@@ -94,6 +94,7 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             }
             benchmark(context);
             weaponCombo(context, world);
+            maceSmash(context, world);
             combatStance(context, world);
         }
     }
@@ -152,6 +153,51 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
         if (health < 0 || health >= 20) {
             throw new AssertionError("the sword combo did not hit the zombie (health " + health + ")");
         }
+    }
+
+    /**
+     * Mace (owner decision 2026-12-05): falling, the click is vanilla's smash attack (more damage than a normal hit);
+     * on the ground the sword combos.
+     */
+    private static void maceSmash(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("kill @e[tag=tc_target]");
+        world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:mace");
+        world.getServer().runCommand("execute at @a run summon minecraft:husk ~ ~ ~1.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"tc_target\"]}");
+        world.getServer().runCommand("execute as @a at @s run tp @s ~ ~6 ~ 0 75");
+        int before = context.computeOnClient(client -> AttackClient.attacksStarted());
+        String state = "never in reach while falling";
+        for (int tick = 0; tick < 40; tick++) {
+            context.waitTicks(1);
+            state = context.computeOnClient(client -> "fall=" + client.player.fallDistance + " onGround=" + client.player.onGround()
+                    + " target=" + (client.hitResult == null ? "none" : client.hitResult.getType()));
+            boolean ready = context.computeOnClient(client -> client.player.fallDistance > 2.0
+                    && client.hitResult != null && client.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.ENTITY);
+            if (ready) {
+                context.getInput().pressKey(options -> options.keyAttack);
+                break;
+            }
+        }
+        context.waitTicks(10);
+        int started = context.computeOnClient(client -> AttackClient.attacksStarted()) - before;
+        float health = world.getServer().computeOnServer(server -> {
+            for (var level : server.getAllLevels()) {
+                for (var entity : level.getAllEntities()) {
+                    if (entity.entityTags().contains("tc_target") && entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                        return living.getHealth();
+                    }
+                }
+            }
+            return -1.0F;
+        });
+        LOGGER.info("[client-gametest] Mace smash: {} ({} True Combat attacks), husk health {}", state, started, health);
+        if (started != 0) {
+            throw new AssertionError("falling with the mace must use vanilla's smash attack, not a combo: " + state);
+        }
+        // A normal mace hit deals 6; the smash adds 4 per fallen block for the first 3 blocks.
+        if (health < 0 || health > 10) {
+            throw new AssertionError("the mace smash did not deal its extra damage (husk health " + health + ", " + state + ")");
+        }
+        world.getServer().runCommand("kill @e[tag=tc_target]");
     }
 
     /** Combat stance: a weapon with the greatsword type shows Epic Fight's greatsword idle stance. */

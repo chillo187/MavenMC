@@ -39,6 +39,9 @@ LEG_SEGMENT = 6.0  # thigh and shin each half of the 12 px leg (Bendable Cuboids
 ARM_BEND_SIGN = -1.0
 LEG_BEND_SIGN = 1.0
 GROUND_Y = 24.0
+ELBOW_Y = 4.0  # Bendable Cuboids bends the arm 0.25 block below its pivot (middle of the 12 px arm)
+MAX_ARM_SHIFT = 3.0
+GRIP_STATS = []
 DEBUG_JOINTS = os.environ.get("EF_DEBUG_JOINTS") == "1"
 
 LOOPING_HINTS = ("idle", "walk", "run", "hold_", "sneak", "swim", "fly", "float", "climb", "sit", "kneel")
@@ -375,6 +378,23 @@ def convert(armature, animation_path):
             previous_item[item] = q
             bones[item]["rotation"][key] = [round(-q[0], 2), round(-q[2], 2), round(-q[1], 2)]
 
+        # Grip: the vanilla hand ends where the arm's direction and length put it, Epic Fight's hand also follows the
+        # shoulder joint (it rises when the arm goes over the head). Move the arm so the held item sits where Epic
+        # Fight holds it, at most MAX_ARM_SHIFT pixels so the arm stays on the shoulder.
+        lift = positions["torso"] - torso_off
+        for side, tool, sign in (("right_arm", "Tool_R", 1.0), ("left_arm", "Tool_L", -1.0)):
+            epic_grip = to_model((g[tool] @ np.array([0.0, 0.0, -0.13, 1.0]))[:3] - shift) * PX + np.array([0.0, 24.0, 0.0]) + lift
+            pivot = VANILLA_PIVOTS[side] + positions[side]
+            elbow = np.array([0.0, ELBOW_Y, 0.0])
+            hand = rot_x(-math.pi / 2) @ rot_y(math.pi) @ np.array([sign, 2.0, -10.0])
+            our_grip = pivot + rotations[side] @ (elbow + rot_x(bends[side]) @ (hand - elbow))
+            delta = epic_grip - our_grip
+            norm = float(np.linalg.norm(delta))
+            GRIP_STATS.append(norm)
+            if norm > MAX_ARM_SHIFT:
+                delta *= MAX_ARM_SHIFT / norm
+            positions[side] = positions[side] + delta
+
         # Arms relative to the torso, for arm-only layers on top of another body pose (Epic Fight joint masks).
         for side in ("right_arm", "left_arm"):
             rot = euler_near(torso_r.T @ rotations[side], previous_local[side])
@@ -430,6 +450,10 @@ def main():
             animations[f"{prefix}{name}_{mask}"] = masked(anim, mask)
     for anim in animations.values():
         anim.pop("_local_arms", None)
+    if GRIP_STATS:
+        stats = sorted(GRIP_STATS)
+        print(f"grip distance before the shift (px): median {stats[len(stats) // 2]:.2f}, "
+              f"p90 {stats[int(len(stats) * 0.9)]:.2f}, max {stats[-1]:.2f}")
     with open(output, "w") as f:
         json.dump({"format_version": "1.8.0", "animations": animations}, f, separators=(",", ":"))
     print(f"wrote {len(animations)} animations to {output}")

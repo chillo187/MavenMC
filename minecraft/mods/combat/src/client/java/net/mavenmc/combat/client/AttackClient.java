@@ -37,6 +37,8 @@ public final class AttackClient {
     private static int sprintTicks;
     private static Started current;
     private static Started pending;
+    /** Direction of the running attack's own motion (Epic Fight locks turning during an attack). */
+    private static float currentYaw;
 
     /** An attack of the own player: when it starts and how it moves the player. */
     private record Started(long begin, WeaponAttack attack, float speed, int length, Optional<Swings.Swing> swing,
@@ -160,6 +162,7 @@ public final class AttackClient {
 
     private static void begin(LocalPlayer player, Started started) {
         current = started;
+        currentYaw = player.getYRot();
         CombatAnimations.play(player, started.attack().animation(), started.attack().fadeTicks(), started.speed(), started.length());
         // Attacks stop the sprint at once instead of sliding on (Epic Fight); the attack's own motion follows.
         player.setSprinting(false);
@@ -203,7 +206,7 @@ public final class AttackClient {
         float t1 = (now + 1 - started.begin()) * started.speed() / 20.0F;
         double[] a = swing.rootAt(t0);
         double[] b = swing.rootAt(t1);
-        double[] step = ObbMath.toWorldOffset(b[0] - a[0], 0.0, b[2] - a[2], player.getYRot());
+        double[] step = ObbMath.toWorldOffset(b[0] - a[0], 0.0, b[2] - a[2], currentYaw);
         Vec3 motion = player.getDeltaMovement();
         player.setDeltaMovement(step[0], motion.y, step[2]);
     }

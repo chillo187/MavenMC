@@ -25,27 +25,29 @@ public final class AttackTargets {
      * Targets the swing touches between two animation times (Epic Fight: the collider is swept from the previous to
      * the current pose with several boxes, more for faster swings). Nearest first.
      *
+     * @param origin  where the attacker's feet are at an animation time (the attack moves the player)
      * @param exclude targets already hit in this phase
      */
-    public static List<LivingEntity> sweep(ServerPlayer player, Swings.Swing swing, AttackPhase phase, Collider collider,
+    public static List<LivingEntity> sweep(ServerPlayer player, java.util.function.Function<Float, Vec3> origin, Swings.Swing swing, AttackPhase phase, Collider collider,
                                            float from, float to, float playSpeed, Set<LivingEntity> exclude) {
         int samples = Math.max(Math.round(collider.count() * playSpeed), collider.count());
         double[] size = {collider.size().x, collider.size().y, collider.size().z};
         double[] center = {collider.center().x, collider.center().y, collider.center().z};
         List<ObbMath.Obb> boxes = new ArrayList<>();
-        Vec3 position = player.position();
         float yaw = player.getYRot();
         for (int i = 0; i < samples; i++) {
             float t = samples == 1 ? to : from + (to - from) * i / (samples - 1);
             for (AttackPhase.Joint joint : phase.joints()) {
                 double[] transform = swing.jointAt(joint, t);
                 if (transform != null) {
+                    Vec3 position = origin.apply(t);
                     boxes.add(ObbMath.toWorld(ObbMath.fromJoint(transform, size, center), position.x, position.y, position.z, yaw));
                 }
             }
         }
         List<LivingEntity> found = new ArrayList<>();
-        for (Entity entity : player.level().getEntities(player, player.getBoundingBox().inflate(SEARCH), AttackTargets::attackable)) {
+        AABB search = player.getBoundingBox().move(origin.apply(to).subtract(player.position())).inflate(SEARCH);
+        for (Entity entity : player.level().getEntities(player, search, AttackTargets::attackable)) {
             if (!(entity instanceof LivingEntity target) || exclude.contains(target)) {
                 continue;
             }

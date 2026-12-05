@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Server side of weapon attacks (plan section 3.3): validates attack requests, runs the combo state per player and
@@ -41,6 +42,8 @@ import net.minecraft.world.item.ItemStack;
 public final class AttackServer {
     private static final Identifier DAMAGE_MODIFIER = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "combo_damage");
     private static final Map<UUID, Attacker> ATTACKERS = new HashMap<>();
+    /** How far the expected position (root motion) may lead the server's position before the server's wins. */
+    private static final double MAX_ROOT_LEAD = 1.5;
     private static int hitsDealt;
     /** Set while True Combat deals a hit: vanilla's sweep attack stays off (the hit boxes replace it). */
     private static boolean dealingHit;
@@ -55,6 +58,9 @@ public final class AttackServer {
         final Optional<Swings.Swing> swing;
         final List<Set<LivingEntity>> tried;
         final int[] hits;
+        /** Feet position and yaw when the attack began (the attack's own motion is added to them). */
+        Vec3 origin;
+        float originYaw;
 
         Running(WeaponAttack attack, Moveset moveset, WeaponType type, long start, float playSpeed) {
             this.attack = attack;
@@ -69,6 +75,28 @@ public final class AttackServer {
                 tried.add(new HashSet<>());
             }
             this.hits = new int[phases];
+        }
+
+        void begin(ServerPlayer player) {
+            origin = player.position();
+            originYaw = player.getYRot();
+        }
+
+        /**
+         * Where the player stands at animation time {@code t}: the start plus the attack's root motion. The client
+         * moves its player along the animation and the server learns of it a little later, so the hit boxes follow
+         * the animation instead of the lagging position – unless the player was stopped (wall, knockback).
+         */
+        Vec3 position(ServerPlayer player, float t) {
+            if (swing.isEmpty() || origin == null) {
+                return player.position();
+            }
+            double[] root = swing.get().rootAt(t);
+            double[] offset = ObbMath.toWorldOffset(root[0], 0.0, root[2], originYaw);
+            Vec3 expected = new Vec3(origin.x + offset[0], player.getY(), origin.z + offset[2]);
+            double dx = expected.x - player.getX();
+            double dz = expected.z - player.getZ();
+            return dx * dx + dz * dz > MAX_ROOT_LEAD * MAX_ROOT_LEAD ? player.position() : expected;
         }
 
         /** Animation time (seconds at normal speed) at a game tick. */
@@ -138,6 +166,7 @@ public final class AttackServer {
             // Buffered tap: the attack starts when the current one has recovered – so does its animation.
             attacker.next = running;
         } else {
+            running.begin(player);
             attacker.current = running;
             attacker.next = null;
             CombatNetworking.broadcastAttack(player, attack.animation(), attack.fadeTicks(), speed, attack.lengthTicks(speed));
@@ -189,6 +218,7 @@ public final class AttackServer {
         if (attacker.next != null && now >= attacker.next.start) {
             attacker.current = attacker.next;
             attacker.next = null;
+            attacker.current.begin(player);
             CombatNetworking.broadcastAttack(player, attacker.current.attack.animation(), attacker.current.attack.fadeTicks(),
                     attacker.current.playSpeed, attacker.current.attack.lengthTicks(attacker.current.playSpeed));
         }
@@ -211,8 +241,8 @@ public final class AttackServer {
             if (running.swing.isPresent()) {
                 float from = Math.max(previous, phase.from());
                 float to = Math.min(current, phase.to());
-                targets = AttackTargets.sweep(player, running.swing.get(), phase, phase.collider().orElse(running.type.collider()),
-                        from, to, running.playSpeed, running.tried.get(i));
+                targets = AttackTargets.sweep(player, t -> running.position(player, t), running.swing.get(), phase,
+                        phase.collider().orElse(running.type.collider()), from, to, running.playSpeed, running.tried.get(i));
             } else {
                 // No swing data (e.g. a data pack animation): one cone test in the middle of the window.
                 float middle = (phase.from() + phase.to()) / 2;

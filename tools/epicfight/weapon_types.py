@@ -5,7 +5,10 @@ Epic Fight values come from ``gameasset/Animations.java`` (attack phases), ``Col
 ``EpicFightMovesets.java`` (which attacks a weapon has) and the weapon capability JSONs (max strikes). They are
 transcribed below; values that are True Combat's own (reach, stances, combo damage) are kept from the current files.
 
-Usage: weapon_types.py <weapon_type dir> <swings.json>
+Usage: weapon_types.py <weapon_type dir> <swings.json> [<True Weapons weapon_type dir>]
+
+With the third argument it also writes the weapon types that True Weapons adds (battle axe, hammer, club – all with
+Epic Fight's axe moveset for now, owner decision 2026-12-05).
 """
 import json
 import os
@@ -47,6 +50,9 @@ A = {
     "sword_dual_auto3": (0.25, 0.25, 0.35, 0.6, 1.6, ["tool_r", "tool_l"]),
     "sword_dual_dash": (0.05, 0.05, 0.3, 0.75, 1.6, ["tool_r", "tool_l"]),
     "sword_dual_airslash": (0.15, 0.15, 0.26, 0.5, None),
+    # Axe (EpicFightMovesets.AXE_1H): no basis attack speed in Epic Fight (1 / animation length).
+    "axe_auto1": (0.05, 0.05, 0.15, 0.7, None), "axe_auto2": (0.05, 0.05, 0.15, 0.85, None),
+    "axe_dash": (0.08, 0.4, 0.46, 0.9, None), "axe_airslash": (0.3, 0.3, 0.4, 0.65, None),
 }
 # Attacks with more than one phase (each phase hits its own targets).
 MULTI = {
@@ -66,6 +72,7 @@ TRANSITION = {
     "trident_auto3": 0.2, "dagger_dual_auto1": 0.05, "dagger_dual_auto2": 0.05, "dagger_dual_auto3": 0.05,
     "dagger_dual_auto4": 0.15, "dagger_dual_dash": 0.1, "sword_dual_auto1": 0.08, "sword_dual_auto2": 0.1,
     "sword_dual_auto3": 0.1, "sword_dual_dash": 0.16, "sword_dual_airslash": 0.1,
+    "axe_auto1": 0.15, "axe_auto2": 0.15, "axe_dash": 0.25, "axe_airslash": 0.1,
 }
 # ColliderPreset: (count, half size x/y/z, centre x/y/z) in the joint's space (blocks).
 COLLIDERS = {
@@ -73,6 +80,7 @@ COLLIDERS = {
     "greatsword": (3, [0.3, 0.5, 1.0], [0, 0, -1.2]), "longsword": (3, [0.2, 0.4, 0.85], [0, 0, -0.85]),
     "dagger": (3, [0.4, 0.4, 0.6], [0, 0, -0.1]), "uchigatana": (5, [0.4, 0.4, 0.7], [0, 0, -0.7]),
     "tachi": (3, [0.2, 0.4, 1.05], [0, 0, -1.05]), "spear": (3, [0.6, 0.6, 1.0], [0, 0, -1.0]),
+    "tools": (3, [0.4, 0.4, 0.55], [0, 0, -0.25]),
     "dual_sword_air_slash": (1, [0.8, 0.4, 1.0], [0, 0.5, -0.5]),
     "dual_dagger_air_slash": (1, [0.8, 0.4, 0.75], [0, 0.5, -0.5]),
 }
@@ -126,6 +134,15 @@ TRAILS = {
     "spear": ([0.0, 0.2, -0.9], [0.0, 0.25, -2.0], [216, 216, 216], 6, 4),
     "trident": ([0.0, 0.0, -0.2], [0.0, -0.22, -1.25], [132, 139, 154], 3, 6),
 }
+# True Weapons' types (namespace true_weapons): Epic Fight's axe moveset (collider TOOLS, max strikes 1, sword
+# guard, default stances). Owner decision 2026-12-05: battle axe, hammer and club are one-handed and use it for now;
+# each keeps its own id so it can get its own moveset later. Values: (reach, sheath, trail begin, trail end).
+WEAPONS_TYPES = {
+    "battle_axe": (3.0, "hip", [0.0, 0.0, -0.3], [0.0, 0.0, -0.85]),
+    "hammer": (3.0, "hip", [0.0, 0.0, -0.3], [0.0, 0.0, -0.85]),
+    "club": (3.0, "hip", [0.0, 0.0, -0.2], [0.0, 0.0, -0.85]),
+}
+AXE_MOVESET = (["axe_auto1", "axe_auto2"], "axe_dash", "axe_airslash")
 DASH_DAMAGE = 1.1  # DashAttackAnimation damage modifier
 AIR_DAMAGE = 1.5  # AirSlashAnimation damage modifier
 
@@ -180,9 +197,33 @@ def guard(entry):
             "break": f"true_combat:ef_{broken}", "break_time": GUARD_BREAK_SECONDS}
 
 
+def write(path, out):
+    with open(path, "w") as f:
+        json.dump(out, f, indent=2)
+        f.write("\n")
+    print("wrote", path)
+
+
+def write_weapons_types(directory, swings):
+    combo, dash, air = AXE_MOVESET
+    for type_name, (reach, sheath, begin, end) in WEAPONS_TYPES.items():
+        attacks = [attack(n, swings, "combo", 1.25 if i == len(combo) - 1 else 1.0) for i, n in enumerate(combo)]
+        out = {
+            "attack_speed": attacks[0]["attack_speed"], "two_handed": False, "reach": reach, "combo_window": 8,
+            "max_targets": 1, "collider": collider("tools"), "combo": attacks,
+            "dash": attack(dash, swings, "dash", DASH_DAMAGE), "air": attack(air, swings, "air", AIR_DAMAGE),
+            "stance": {"idle": "true_combat:ef_idle", "walk": "true_combat:ef_walk", "run": "true_combat:ef_run"},
+            "guard": guard(GUARDS["sword"]), "sheath": sheath,
+            "trail": {"begin": begin, "end": end, "color": [216, 216, 216], "lifetime": 4, "interpolations": 5},
+        }
+        write(os.path.join(directory, type_name + ".json"), out)
+
+
 def main():
     directory, swings_path = sys.argv[1:3]
     swings = json.load(open(swings_path))
+    if len(sys.argv) > 3:
+        write_weapons_types(sys.argv[3], swings)
     for type_name, (combo, dash, air, collider_name, max_targets) in TYPES.items():
         path = os.path.join(directory, type_name + ".json")
         current = json.load(open(path))

@@ -11,6 +11,7 @@ import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.client.TrueBackpacksClient;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.core.BlockPos;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -132,11 +133,12 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             }
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
-            context.getInput().holdKey(context.computeOnClient(client -> client.options.keyShift));
+            KeyMapping shift = context.computeOnClient(client -> client.options.keyShift);
+            context.getInput().holdKey(shift);
             context.waitTicks(3);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
             context.waitTicks(10);
-            context.getInput().releaseKey(context.computeOnClient(client -> client.options.keyShift));
+            context.getInput().releaseKey(shift);
             boolean inHand = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst()
                     .getMainHandItem().is(BackpackItems.get(BackpackTier.BAMBOO)));
             if (!inHand) {

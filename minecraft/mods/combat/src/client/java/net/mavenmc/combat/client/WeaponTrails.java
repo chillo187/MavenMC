@@ -193,7 +193,7 @@ public final class WeaponTrails extends RenderLayer<AvatarRenderState, PlayerMod
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, int r, int g, int b,
                                float alpha, float u, float v) {
         consumer.addVertex(pose, x, y, z).setColor(r, g, b, Math.round(alpha * 255)).setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0.0F, 1.0F, 0.0F);
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0.0F, -1.0F, 0.0F); // model space is upside down: this points up
     }
 
     /** A point given in the joint's frame, in the player's frame (x left, y up, z forward, blocks; row-major 3×3 + origin). */

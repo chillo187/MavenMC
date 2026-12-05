@@ -32,36 +32,8 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           ALL="$JAR:$CLIENT:$FAPI"
           echo "JAR=$JAR CLIENT=$CLIENT"
-          p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
-          p net.minecraft.world.inventory.MenuType "."
-          p net.minecraft.world.inventory.ChestMenu "."
-          p net.minecraft.world.inventory.Slot "public|protected"
-          p net.minecraft.world.inventory.ShulkerBoxSlot "."
-          p net.minecraft.world.inventory.AbstractContainerMenu "public|protected"
-          p net.minecraft.world.inventory.ClickType "."
-          p net.minecraft.world.inventory.ContainerInput "."
-          p net.minecraft.world.SimpleContainer "public"
-          p net.minecraft.world.SimpleMenuProvider "."
-          p net.minecraft.world.MenuProvider "."
-          p net.minecraft.world.Container "public"
-          p net.minecraft.world.ContainerListener "."
-          p net.minecraft.world.item.component.ItemContainerContents "public"
-          p net.minecraft.core.component.DataComponents "CONTAINER|FIRE|DAMAGE_RES|MAX_STACK"
-          p net.minecraft.world.item.Item "public .*use|Properties|canFitInsideContainerItems|onDestroyed"
-          p 'net.minecraft.world.item.Item$Properties' "public"
-          p net.minecraft.world.item.BlockItem "public"
-          p net.minecraft.world.item.ItemStack "public .* (get|set|copy|isEmpty|is|getItem|split|getCount|shrink|matches|isSameItemSameComponents)\\("
-          p net.minecraft.world.InteractionResult "."
-          p net.minecraft.world.entity.player.Player "openMenu|getInventory|containerMenu|isShiftKeyDown|isSecondaryUseActive"
-          p net.minecraft.world.entity.player.Inventory "public|selected"
-          p net.minecraft.world.InteractionHand "."
-          p net.minecraft.client.gui.screens.MenuScreens "."
-          p net.minecraft.client.gui.screens.inventory.ContainerScreen "public"
-          p net.minecraft.world.item.Items "TURTLE|SCUTE|BAMBOO |LEATHER|STRING|IRON_INGOT|NETHERITE_INGOT|DIAMOND "
-          p net.minecraft.world.level.block.ShulkerBoxBlock "public"
-          p net.minecraft.world.item.crafting.SmithingTransformRecipe "public"
-          echo "===== fabric menu classes"; for f in $(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources); do unzip -l "$f" | grep -iE "menu|screenhandler" | grep class | awk '{print $4}'; done | sort -u | head -40
-          echo "===== vanilla data samples"
-          for f in data/minecraft/recipe/chest.json data/minecraft/recipe/netherite_sword_smithing.json data/minecraft/recipe/shulker_box.json data/minecraft/recipe/bundle.json data/minecraft/recipe/turtle_helmet.json; do echo "--- $f"; unzip -p "$JAR" "$f" || echo none; echo; done
-          unzip -l "$JAR" | grep -E "recipe/.*smithing|scute" | head -20
-          echo "--- items/shulker_box.json model"; unzip -p "$CLIENT" assets/minecraft/items/chest.json 2>/dev/null | head -c 1500; echo
+          echo "===== atlases"; unzip -l "$CLIENT" | grep -E "atlases/|entity/turtle" 
+          for f in $(unzip -l "$CLIENT" | grep -oE "assets/minecraft/atlases/[a-z_]+\.json"); do echo "--- $f"; unzip -p "$CLIENT" "$f" | head -c 1500; echo; done
+          echo "--- turtle png"; unzip -p "$CLIENT" assets/minecraft/textures/entity/turtle/big_sea_turtle.png | base64 -w0; echo
+          echo "--- diamond png"; unzip -p "$CLIENT" assets/minecraft/textures/block/diamond_block.png | base64 -w0; echo
+          echo "--- item model tints"; unzip -p "$CLIENT" assets/minecraft/items/leather_chestplate.json; echo

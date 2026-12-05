@@ -169,6 +169,8 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
         int pieces = context.computeOnClient(client -> net.mavenmc.combat.client.WeaponTrails.piecesDrawn()) - before;
         context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
         LOGGER.info("[client-gametest] Weapon trail: {} trail pieces drawn", pieces);
+        LOGGER.info("[benchmark] True Combat weapon trail per player and frame: {} ms on average while a trail is shown",
+                String.format(java.util.Locale.ROOT, "%.4f", context.computeOnClient(client -> net.mavenmc.combat.client.WeaponTrails.averageMillis())));
         if (pieces <= 0) {
             throw new AssertionError("the sword attack drew no weapon trail");
         }

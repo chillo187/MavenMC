@@ -273,6 +273,51 @@ public final class TrueCombatGameTest {
         });
     }
 
+    /**
+     * Cost of the hit detection (PERFORMANCE_STANDARDS, combat plan section 5: below 0.05 ms per attacking player per
+     * server tick): one tick of a sword swing swept against four husks nearby, measured many times.
+     */
+    @GameTest
+    public void hitDetectionCost(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5));
+        player.snapTo(at.x, at.y, at.z, 0, 0);
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
+                .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        helper.spawnWithNoFreeWill(type, 0.8F, 1, 2.8F);
+        helper.spawnWithNoFreeWill(type, 2.2F, 1, 2.8F);
+        helper.spawnWithNoFreeWill(type, 1.5F, 1, 3.4F);
+        helper.spawnWithNoFreeWill(type, 1.5F, 1, 0.6F);
+        var weapon = net.mavenmc.combat.weapon.WeaponTypes.of(helper.getLevel().registryAccess(), player.getMainHandItem(), true)
+                .orElseThrow().value();
+        var attack = weapon.combo().get(0);
+        var swing = net.mavenmc.combat.attack.Swings.get(attack.animation()).orElseThrow();
+        var phase = attack.phases().get(0);
+        var collider = phase.collider().orElse(weapon.collider());
+        net.minecraft.world.phys.Vec3 origin = player.position();
+        int runs = 2000;
+        long[] nanos = new long[runs];
+        int found = 0;
+        for (int i = 0; i < runs; i++) {
+            float from = phase.from() + (i % 4) * 0.05F; // one tick of the hit window
+            long start = System.nanoTime();
+            found += net.mavenmc.combat.attack.AttackTargets.sweep(player, t -> origin, swing, phase, collider, from,
+                    Math.min(from + 0.05F, phase.to()), 1.0F, new java.util.HashSet<>()).size();
+            nanos[i] = System.nanoTime() - start;
+        }
+        java.util.Arrays.sort(nanos);
+        double median = nanos[runs / 2] / 1_000_000.0;
+        double p95 = nanos[(int) (runs * 0.95)] / 1_000_000.0;
+        net.mavenmc.combat.TrueCombat.LOGGER.info("[benchmark] True Combat hit detection per attacking player and tick: median {} ms, p95 {} ms ({} runs, {} targets found)",
+                String.format(java.util.Locale.ROOT, "%.4f", median), String.format(java.util.Locale.ROOT, "%.4f", p95), runs, found);
+        helper.assertTrue(found > 0, "the swing found targets");
+        // Guard for shared CI runners (target 0.05 ms, measured value in the log).
+        helper.assertTrue(median < 0.5, "hit detection too slow: " + median + " ms");
+        helper.succeed();
+    }
+
     @GameTest
     public void twoSwordsAreDualWielded(GameTestHelper helper) {
         ServerPlayer player = roller(helper);

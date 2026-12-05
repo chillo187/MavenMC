@@ -21,11 +21,45 @@
         1.87
       ]
     },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -55
+      ],
+      "translation": [
+        -0.0,
+        11.81,
+        -0.88
+      ],
+      "scale": [
+        1.87,
+        1.87,
+        1.87
+      ]
+    },
     "firstperson_righthand": {
       "rotation": [
         0,
         -90,
         25
+      ],
+      "translation": [
+        1.13,
+        9.16,
+        3.3
+      ],
+      "scale": [
+        1.496,
+        1.496,
+        1.496
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
       ],
       "translation": [
         1.13,

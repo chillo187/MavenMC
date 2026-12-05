@@ -240,8 +240,8 @@ public final class AnimationBench implements FabricClientGameTest {
             client.player.getInventory().setSelectedSlot(slot);
             client.options.fov().set(50);
         });
-        // F1 hides the HUD (hotbar and chat would cover the hands).
-        context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(org.lwjgl.glfw.GLFW.GLFW_KEY_F1));
+        // F1 (GLFW key 290) hides the HUD (hotbar and chat would cover the hands).
+        context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(290));
         List<List<BufferedImage>> rows = new ArrayList<>();
         List<BufferedImage> row = new ArrayList<>();
         LABELS.clear();
@@ -264,7 +264,7 @@ public final class AnimationBench implements FabricClientGameTest {
         context.runOnClient(client -> {
             client.options.fov().set(70);
         });
-        context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(org.lwjgl.glfw.GLFW.GLFW_KEY_F1));
+        context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(290));
         print(Identifier.fromNamespaceAndPath(animation.getNamespace(), animation.getPath() + "_close"), rows);
     }
 

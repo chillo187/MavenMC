@@ -1,0 +1,118 @@
+package net.mavenmc.weapons.gametest;
+
+import com.mojang.serialization.JsonOps;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.weapons.TrueWeapons;
+import net.mavenmc.weapons.WeaponItems;
+import net.mavenmc.weapons.WeaponKind;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+
+/** Server game tests for True Weapons: registration, stats and the True Combat connection (True Combat is loaded). */
+public final class TrueWeaponsGameTest {
+    /** Player base values: 1 damage, 4 attacks per second. */
+    private static final double BASE_DAMAGE = 1.0;
+    private static final double BASE_SPEED = 4.0;
+
+    private static double modifier(ItemStack stack, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute) {
+        ItemAttributeModifiers modifiers = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        return modifiers.modifiers().stream().filter(entry -> entry.attribute().equals(attribute))
+                .mapToDouble(entry -> entry.modifier().amount()).sum();
+    }
+
+    @GameTest
+    public void allWeaponsAreRegistered(GameTestHelper helper) {
+        int count = WeaponItems.all().size();
+        if (count != 64) {
+            throw new AssertionError("expected 64 weapons, got " + count);
+        }
+        for (WeaponItems.Weapon weapon : WeaponItems.all()) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(weapon.item());
+            if (!id.equals(TrueWeapons.id(weapon.material().id() + "_" + weapon.kind().id()))) {
+                throw new AssertionError("unexpected id " + id);
+            }
+            ItemStack stack = new ItemStack(weapon.item());
+            if (!stack.isDamageableItem()) {
+                throw new AssertionError(id + " has no durability");
+            }
+            double speed = BASE_SPEED + modifier(stack, Attributes.ATTACK_SPEED);
+            if (Math.abs(speed - weapon.kind().attackSpeed()) > 1.0E-4) {
+                throw new AssertionError(id + " attack speed " + speed + ", expected " + weapon.kind().attackSpeed());
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void statsFollowTheVanillaSword(GameTestHelper helper) {
+        // Iron: vanilla iron sword damage 6 (spec 2.3 examples).
+        expectDamage(helper, "iron_dagger", 4);
+        expectDamage(helper, "iron_katana", 6);
+        expectDamage(helper, "iron_greatsword", 10);
+        expectDamage(helper, "iron_hammer", 9);
+        // Amethyst: diamond damage, 75 % of diamond durability (owner decision 2026-12-05).
+        expectDamage(helper, "amethyst_katana", 7);
+        expectDamage(helper, "diamond_katana", 7);
+        ItemStack amethyst = stack("amethyst_katana");
+        if (amethyst.getMaxDamage() != 1171) {
+            throw new AssertionError("amethyst durability " + amethyst.getMaxDamage());
+        }
+        if (!stack("netherite_club").has(DataComponents.DAMAGE_RESISTANT)) {
+            throw new AssertionError("netherite weapons must resist fire");
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void weaponsCarryTheirTrueCombatType(GameTestHelper helper) {
+        if (!FabricLoader.getInstance().isModLoaded("true_combat")) {
+            throw new AssertionError("True Combat is expected in the game test environment");
+        }
+        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Identifier.fromNamespaceAndPath("true_combat", "weapon"));
+        var weaponTypes = helper.getLevel().registryAccess()
+                .lookupOrThrow(ResourceKey.<Object>createRegistryKey(Identifier.fromNamespaceAndPath("true_combat", "weapon_type")));
+        for (WeaponItems.Weapon weapon : WeaponItems.all()) {
+            ItemStack stack = new ItemStack(weapon.item());
+            Object value = stack.get(type);
+            if (value == null) {
+                throw new AssertionError(BuiltInRegistries.ITEM.getKey(weapon.item()) + " has no weapon type");
+            }
+            String encoded = encode(type, value);
+            Identifier expected = weapon.kind().weaponType();
+            if (!encoded.contains(expected.toString())) {
+                throw new AssertionError(BuiltInRegistries.ITEM.getKey(weapon.item()) + " has " + encoded);
+            }
+            if (!weaponTypes.containsKey(expected)) {
+                throw new AssertionError("weapon type " + expected + " is not loaded");
+            }
+        }
+        if (WeaponKind.values().length != 8) {
+            throw new AssertionError("expected 8 weapon kinds");
+        }
+        helper.succeed();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> String encode(DataComponentType<T> type, Object value) {
+        return type.codec().encodeStart(JsonOps.INSTANCE, (T) value).getOrThrow().toString();
+    }
+
+    private static ItemStack stack(String path) {
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(TrueWeapons.id(path)));
+    }
+
+    private static void expectDamage(GameTestHelper helper, String path, double expected) {
+        double damage = BASE_DAMAGE + modifier(stack(path), Attributes.ATTACK_DAMAGE);
+        if (Math.abs(damage - expected) > 1.0E-4) {
+            throw new AssertionError(path + " damage " + damage + ", expected " + expected);
+        }
+    }
+}

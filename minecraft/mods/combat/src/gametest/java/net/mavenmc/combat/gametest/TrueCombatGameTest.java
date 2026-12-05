@@ -236,15 +236,15 @@ public final class TrueCombatGameTest {
         ItemStack sword = new ItemStack(Items.IRON_SWORD);
         player.setItemSlot(EquipmentSlot.MAINHAND, sword);
         player.doTick(); // mock players are not ticked: applies the sword's attack speed (attack length depends on it)
-        net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5));
+        net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 2.0));
         player.snapTo(at.x, at.y, at.z, 0, 0); // looking south (+Z); left is +X
         // Husks: zombies would burn in daylight and lose health without a hit. Entity types are looked up by id (26.3 has no EntityType constants).
         @SuppressWarnings("unchecked")
         var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
                 .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
-        var left = helper.spawnWithNoFreeWill(type, 1.9F, 1, 3.0F);
-        var right = helper.spawnWithNoFreeWill(type, 1.1F, 1, 3.0F);
-        var behind = helper.spawnWithNoFreeWill(type, 1.5F, 1, 0.2F);
+        var left = helper.spawnWithNoFreeWill(type, 1.9F, 1, 3.5F);
+        var right = helper.spawnWithNoFreeWill(type, 1.1F, 1, 3.5F);
+        var behind = helper.spawnWithNoFreeWill(type, 1.5F, 1, 0.6F); // not at the structure's edge (suffocation)
         int hitsBefore = net.mavenmc.combat.attack.AttackServer.hitsDealt();
         helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
                 net.mavenmc.combat.weapon.Moveset.Kind.COMBO), 0, "first combo attack");

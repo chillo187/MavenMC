@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :mods:modmenu:compileClientJava --console=plain
+      - run: ./gradlew :mods:modmenu:compileClientJava :mods:combat:compileClientJava --console=plain
       - name: Dump signatures
         run: |
           JAR=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/world/level/block/Block.class" && echo "{}"' | head -1)
@@ -32,6 +32,8 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           ALL="$JAR:$CLIENT:$FAPI"
           echo "JAR=$JAR CLIENT=$CLIENT"
+          echo "===== bendable cuboids jar"; find ~/.gradle/caches -iname '*bendable*cuboids*.jar' -exec sh -c 'ls -l "$1"; sha512sum "$1"; sha1sum "$1"' _ {} \;
+          exit 0
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
           p net.minecraft.client.renderer.SubmitNodeCollector "."
           p 'net.minecraft.client.renderer.SubmitNodeCollector$CustomGeometryRenderer' "."

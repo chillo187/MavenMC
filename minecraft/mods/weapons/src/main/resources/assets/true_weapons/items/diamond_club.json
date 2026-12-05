@@ -1,19 +1,6 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:display_context",
-    "cases": [
-      {
-        "when": "gui",
-        "model": {
-          "type": "minecraft:model",
-          "model": "true_weapons:item/diamond_club"
-        }
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "true_weapons:item/diamond_club_3d"
-    }
+    "type": "minecraft:model",
+    "model": "true_weapons:item/diamond_club"
   }
 }

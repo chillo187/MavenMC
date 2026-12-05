@@ -4,16 +4,20 @@
     "property": "minecraft:display_context",
     "cases": [
       {
-        "when": "gui",
+        "when": [
+          "gui",
+          "fixed",
+          "ground"
+        ],
         "model": {
           "type": "minecraft:model",
-          "model": "true_weapons:item/wooden_katana"
+          "model": "true_weapons:item/wooden_katana_gui"
         }
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "true_weapons:item/wooden_katana_3d"
+      "model": "true_weapons:item/wooden_katana"
     }
   }
 }

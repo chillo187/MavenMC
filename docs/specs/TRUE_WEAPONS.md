@@ -4,9 +4,8 @@
   then the proposed values are used.
 - **License:** GPL-3.0-or-later (owner decision 2026-12-05, same as True Combat).
 - **Phase:** mod track (fifth mod, own chat)
-- **Visual references (owner choice 2026-12-05):** Epic Fight and the "Basic Weapons" mod – **inspiration only**.
-  All models and textures are our own work; no model or texture files of either mod are copied (the Epic Fight
-  permission covers animations and data, not a licence for Basic Weapons assets).
+- **Models and textures (owner decision 2026-12-05):** taken from Epic Fight (written permission, checked by the
+  owner to cover True Weapons) and Basic Weapons (GPL-3.0); see section 5 and `CREDITS.md` of the mod.
 - **Connection to True Combat:** data only, per `docs/guides/TRUE_COMBAT_WEAPONS.md`. True Weapons has no code
   dependency on True Combat; without it the weapons behave like vanilla weapons with their own stats.
 
@@ -96,22 +95,26 @@ Owner decision 2026-12-05: bow, longbow and crossbow each in four tiers by the h
 - All recipes appear in the recipe book.
 
 ## 5. Look
-- **3D models, Vanilla++** (owner decision): low-detail cuboid models in vanilla pixel style, not "too wild".
-- **Same shape per weapon type, colours per material** (owner decision): 8 melee models + bow/longbow/crossbow
-  models; material textures are generated from one template per type (palette per material).
-- Models are aligned like True Combat's test weapons so hit boxes and weapon trails match the blade
-  (`collider`/`trail` adjusted per type where needed).
+- **Models and textures from existing mods** (owner decision 2026-12-05, replaces the own 3D models of the first W2):
+  - dagger, katana (= uchigatana), tachi, longsword, greatsword: **Epic Fight**'s item models and textures, used and
+    modified with the Epic Fight team's written permission (the owner checked that it covers True Weapons, models
+    and textures included);
+  - hammer, club: **Basic Weapons** by Khazoda (code and assets GPL-3.0);
+  - battle axe: neither source has one, so it stays our own sprite (`tools/weapons/shapes.py`);
+  - materials a source lacks (copper and amethyst everywhere, all materials of the katana) are recoloured from the
+    source's iron texture with the material's palette.
+- Inventory, item frame and ground show the source's GUI texture where it has one (Epic Fight's `*_gui`), the hands
+  the larger held texture with the source's own hand transforms (`minecraft:select` on `display_context`).
 - Names: **material + type** (owner decision), e.g. "Eisen-Katana" / "Iron Katana", "Diamant-Großschwert";
   German and English texts.
-- **Inventory icon flat, 3D model in the hand** (owner decision 2026-12-05): the GUI shows a flat vanilla-style
-  sprite, hands/ground/sheath show the 3D model (`minecraft:select` on `display_context`).
 - Own creative tab "True Weapons".
+- Generator: `tools/weapons/generate_assets.py` (needs local checkouts of both sources, see its docstring).
 
 ## 6. Work packages
 | Package | Content | Owner check |
 |---------|---------|-------------|
 | W1 | Mod skeleton, 64 melee items with stats and weapon types, three new types with the axe combos (True Combat update), placeholder models | fight with all types |
-| W2 | 3D models and material textures for the melee weapons | look in hand, inventory, sheathed |
+| W2 | Models and textures for the melee weapons (Epic Fight, Basic Weapons, own battle axe) | look in hand, inventory, sheathed |
 | W3 | Bows, crossbows, longbows in four tiers (behaviour, models, textures) | shooting, draw time |
 | W4 | All recipes, netherite smithing, recipe book | crafting |
 | W5 | Balancing (owner), game tests, animation bench check, benchmark, 0.1.0 prepared (published together with all mods, owner decision 2026-12-05) | final check |
@@ -126,5 +129,5 @@ New movesets for hammer/club, two-handed variants, own animations, special abili
    damage, 25 % less durability) < diamond < netherite.
 4. Bow, longbow, crossbow in four tiers: stick, bamboo, blaze rod, breeze rod.
 5. Names: material + type.
-6. Look: 3D models, Vanilla++, inspired by Epic Fight and Basic Weapons; same shape per type, colour per material.
+6. Look: models and textures taken from Epic Fight (permission checked by the owner) and Basic Weapons (GPL-3.0); missing weapons from Basic Weapons; colour per material (revised 2026-12-05, first version said inspiration only).
 7. Inventory icon flat, 3D model in the hand; license GPL-3.0-or-later; spec approved, balancing at the end.

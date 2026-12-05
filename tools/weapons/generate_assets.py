@@ -1,60 +1,69 @@
 #!/usr/bin/env python3
-"""Writes True Weapons' data-driven resources: item model definitions, models, language files and tags.
+"""Writes True Weapons' resources: textures, item models, item model definitions, language files and tags.
 
-The weapon list (types x materials) must match WeaponKind and WeaponMaterial in the Java code; the game test
-checks that every registered item has its model and names. Run from the repository root:
+Models and textures (owner decision 2026-12-05):
+- dagger, katana, tachi, longsword, greatsword: Epic Fight's item models and textures (used and modified with the
+  Epic Fight team's written permission; katana = Epic Fight's uchigatana, recoloured per material);
+- hammer, club: Basic Weapons by Khazoda (GPL-3.0);
+- battle axe: none of both has one, so it is our own sprite, drawn from tools/weapons/shapes.py;
+- materials a source does not have (copper, amethyst, ...) are recoloured from its iron texture.
+The inventory shows the source's GUI texture where it has one (Epic Fight's *_gui), the hand its held texture.
 
+Run from the repository root with both sources checked out:
+
+    EF_ASSETS=<epicfight checkout>/src/main/resources/assets/epicfight \\
+    BW_ASSETS=<basic-weapons checkout>/common/src/main/resources/assets/basicweapons \\
     python3 tools/weapons/generate_assets.py
-
-W2: every weapon has an own 3D model (shapes.py) with a pixel texture painted per material, and a flat
-inventory icon rendered from the same shape (spec section 5: flat in the inventory, 3D in the hand). The hand
-transforms are True Combat's test-weapon transforms plus -45° around z, so the upright model lies like a vanilla
-sword sprite and hit boxes and trails keep matching.
 """
+import colorsys
 import json
 import math
 import os
-import random
+import shutil
 import sys
 
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from shapes import SHAPES, part_color  # noqa: E402
+from shapes import SHAPES, MATERIALS as MATERIAL_COLORS, part_color  # noqa: E402
 
 ROOT = "minecraft/mods/weapons/src/main/resources"
 NS = "true_weapons"
-COMBAT_TEST_MODELS = "minecraft/mods/combat/src/main/resources/assets/true_combat/models/item/test"
+EF = os.environ.get("EF_ASSETS")
+BW = os.environ.get("BW_ASSETS")
 
-# id, English, German, placeholder texture prefix (vanilla item/<prefix>_<suffix>)
+# id, English, German
 MATERIALS = [
-    ("wooden", "Wooden", "Holz", "wooden"),
-    ("stone", "Stone", "Stein", "stone"),
-    ("copper", "Copper", "Kupfer", "copper"),
-    ("iron", "Iron", "Eisen", "iron"),
-    ("golden", "Golden", "Gold", "golden"),
-    ("amethyst", "Amethyst", "Amethyst", "diamond"),
-    ("diamond", "Diamond", "Diamant", "diamond"),
-    ("netherite", "Netherite", "Netherit", "netherite"),
+    ("wooden", "Wooden", "Holz"),
+    ("stone", "Stone", "Stein"),
+    ("copper", "Copper", "Kupfer"),
+    ("iron", "Iron", "Eisen"),
+    ("golden", "Golden", "Gold"),
+    ("amethyst", "Amethyst", "Amethyst"),
+    ("diamond", "Diamond", "Diamant"),
+    ("netherite", "Netherite", "Netherit"),
 ]
-# id, English, German, placeholder (unused since W2), test model whose display is reused
+# id, English, German, source
 TYPES = [
-    ("dagger", "Dagger", "Dolch", "sword", "dagger"),
-    ("katana", "Katana", "Katana", "sword", "katana"),
-    ("tachi", "Tachi", "Tachi", "sword", "tachi"),
-    ("longsword", "Longsword", "Langschwert", "sword", "longsword"),
-    ("greatsword", "Greatsword", "Großschwert", "sword", "greatsword"),
-    ("battle_axe", "Battle Axe", "Streitaxt", "axe", None),
-    ("hammer", "Hammer", "Hammer", "minecraft:item/mace", None),
-    ("club", "Club", "Keule", "shovel", None),
+    ("dagger", "Dagger", "Dolch", "ef"),
+    ("katana", "Katana", "Katana", "ef_katana"),
+    ("tachi", "Tachi", "Tachi", "ef"),
+    ("longsword", "Longsword", "Langschwert", "ef"),
+    ("greatsword", "Greatsword", "Großschwert", "ef"),
+    ("battle_axe", "Battle Axe", "Streitaxt", "own"),
+    ("hammer", "Hammer", "Hammer", "bw"),
+    ("club", "Club", "Keule", "bw"),
 ]
+EF_MATERIALS = {"wooden", "stone", "iron", "golden", "diamond", "netherite"}
 ENCHANTABLE_TAGS = ["sword", "sharp_weapon", "weapon", "fire_aspect", "durability", "vanishing"]
 
-
-def save_png(image, path):
-    path = os.path.join(ROOT, path)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    image.save(path)
+# Vanilla item/handheld hand transforms (Basic Weapons' models use that parent; our battle axe too).
+HANDHELD = {
+    "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4.0, 0.5], "scale": [0.85, 0.85, 0.85]},
+    "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4.0, 0.5], "scale": [0.85, 0.85, 0.85]},
+    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+}
 
 
 def write(path, data):
@@ -65,87 +74,133 @@ def write(path, data):
         f.write("\n")
 
 
-# Vanilla "item/handheld" hand transforms (used where True Combat has no test weapon).
-HANDHELD = {
-    "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4.0, 0.5], "scale": [0.85, 0.85, 0.85]},
-    "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4.0, 0.5], "scale": [0.85, 0.85, 0.85]},
-    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
-    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
-}
-OTHER_DISPLAY = {
-    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
-    "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
-    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
-    "gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.625, 0.625, 0.625]},
-}
-FACES = {  # face: (texture width axis, height axis, shade)
-    "north": ("x", "y", 0.92), "south": ("x", "y", 1.0), "east": ("z", "y", 0.82), "west": ("z", "y", 0.82),
-    "up": ("x", "z", 1.12), "down": ("x", "z", 0.6),
-}
-ATLAS = 64  # texture size in pixels; one model unit = one pixel
+def save_png(image, path):
+    path = os.path.join(ROOT, path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    image.save(path)
 
 
-def display_for(test_model):
-    """Hand transforms of the test weapon (or vanilla handheld) with -45° around z (rotationXYZ applies z first)."""
-    hands = HANDHELD
-    if test_model:
-        hands = json.load(open(os.path.join(COMBAT_TEST_MODELS, test_model + ".json")))["display"]
-    out = {}
-    for name, t in list(hands.items()) + list(OTHER_DISPLAY.items()):
-        if name == "gui":
-            continue  # the inventory shows the flat icon
-        rot = list(t.get("rotation", [0, 0, 0]))
-        rot[2] = rot[2] - 45
-        out[name] = {"rotation": rot, "translation": t.get("translation", [0, 0, 0]), "scale": t.get("scale", [1, 1, 1])}
+def lum(c):
+    return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255
+
+
+# --- recolouring ----------------------------------------------------------------------------------------------
+
+def material_mask(iron, other):
+    """Pixels that belong to the material: they differ between the iron and another material's texture."""
+    w, h = iron.size
+    return {(x, y) for y in range(h) for x in range(w)
+            if iron.getpixel((x, y))[3] > 0 and iron.getpixel((x, y)) != other.getpixel((x, y))}
+
+
+def blade_mask(image):
+    """For a single texture (uchigatana): light, unsaturated pixels are the blade."""
+    out = set()
+    w, h = image.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = image.getpixel((x, y))
+            if a == 0:
+                continue
+            _, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            if s < 0.12 and v > 0.3:
+                out.add((x, y))
     return out
 
 
-def paint(color, w, h, shade, rng):
-    """One face: base colour, face shade, a little pixel noise and a darker rim, like vanilla textures."""
-    pixels = []
-    for y in range(h):
-        row = []
-        for x in range(w):
-            f = shade * (1 + rng.uniform(-0.06, 0.06))
-            if w > 2 and h > 2 and (x in (0, w - 1) or y in (0, h - 1)):
-                f *= 0.86
-            row.append(tuple(max(0, min(255, round(c * f))) for c in color) + (255,))
-        pixels.append(row)
-    return pixels
+def ramp_from(image, mask):
+    """Colours of the masked pixels sorted by brightness: the material's palette as Epic Fight drew it."""
+    return sorted((image.getpixel(p)[:3] for p in mask), key=lum)
 
 
-def build_model(type_id, material):
-    """Model elements with per-face UVs packed into one ATLAS×ATLAS texture (box UV, one pixel per unit)."""
-    rng = random.Random(f"{type_id}/{material}")
-    image = Image.new("RGBA", (ATLAS, ATLAS), (0, 0, 0, 0))
-    cursor_x, cursor_y, row_h = 0, 0, 0
-    elements = []
-    for x0, y0, z0, x1, y1, z1, part in SHAPES[type_id]:
-        size = {"x": x1 - x0, "y": y1 - y0, "z": z1 - z0}
-        faces = {}
-        for face, (u_axis, v_axis, shade) in FACES.items():
-            w, h = max(1, math.ceil(size[u_axis])), max(1, math.ceil(size[v_axis]))
-            if cursor_x + w > ATLAS:
-                cursor_x, cursor_y, row_h = 0, cursor_y + row_h, 0
-            if cursor_y + h > ATLAS:
-                raise SystemExit(f"atlas full for {type_id}")
-            pixels = paint(part_color(part, material), w, h, shade, rng)
-            for py, row in enumerate(pixels):
-                for px, c in enumerate(row):
-                    image.putpixel((cursor_x + px, cursor_y + py), c)
-            k = 16 / ATLAS
-            faces[face] = {"uv": [cursor_x * k, cursor_y * k, (cursor_x + w) * k, (cursor_y + h) * k], "texture": "#0"}
-            cursor_x += w
-            row_h = max(row_h, h)
-        elements.append({"from": [x0, y0, z0], "to": [x1, y1, z1], "faces": faces})
-    return elements, image
+def synthetic_ramp(base):
+    """A dark-to-light palette around a base colour (for materials no source has)."""
+    out = []
+    for i in range(24):
+        t = i / 23
+        f = 0.45 + 0.75 * t
+        c = tuple(min(255, round(v * f + (255 - v) * max(0.0, t - 0.8) * 1.5)) for v in base)
+        out.append(c)
+    return out
+
+
+def recolor(image, mask, ramp):
+    """Every masked pixel takes the ramp colour at the same brightness rank as in the source."""
+    out = image.copy()
+    pixels = sorted(mask, key=lambda p: lum(image.getpixel(p)))
+    lums = sorted({round(lum(image.getpixel(p)), 4) for p in pixels})
+    for p in pixels:
+        rank = lums.index(round(lum(image.getpixel(p)), 4)) / max(1, len(lums) - 1)
+        c = ramp[min(len(ramp) - 1, round(rank * (len(ramp) - 1)))]
+        out.putpixel(p, tuple(c) + (image.getpixel(p)[3],))
+    return out
+
+
+# Reference palettes: Epic Fight's longsword in each of its materials, synthetic ones for the others.
+def reference_ramps():
+    iron = Image.open(f"{EF}/textures/item/iron_longsword.png").convert("RGBA")
+    diamond = Image.open(f"{EF}/textures/item/diamond_longsword.png").convert("RGBA")
+    mask = material_mask(iron, diamond)
+    ramps = {}
+    for mat in EF_MATERIALS:
+        ramps[mat] = ramp_from(Image.open(f"{EF}/textures/item/{mat}_longsword.png").convert("RGBA"), mask)
+    for mat in ("copper", "amethyst"):
+        ramps[mat] = synthetic_ramp(MATERIAL_COLORS[mat])
+    return ramps
+
+
+# --- sources --------------------------------------------------------------------------------------------------
+
+def ef_model_display(name):
+    model = json.load(open(f"{EF}/models/item/{name}.json"))
+    return model["base"]["display"] if "base" in model else model["display"]
+
+
+def ef_textures(type_id, mat, ramps):
+    """(hand texture, gui texture or None) of an Epic Fight weapon in one material."""
+    ef_name = type_id
+
+    def load(m, suffix=""):
+        path = f"{EF}/textures/item/{m}_{ef_name}{suffix}.png"
+        return Image.open(path).convert("RGBA") if os.path.exists(path) else None
+
+    if mat in EF_MATERIALS:
+        return load(mat), load(mat, "_gui")
+    out = []
+    for suffix in ("", "_gui"):
+        iron, diamond = load("iron", suffix), load("diamond", suffix)
+        if iron is None:
+            out.append(None)
+            continue
+        out.append(recolor(iron, material_mask(iron, diamond), ramps[mat]))
+    return tuple(out)
+
+
+def katana_textures(mat, ramps):
+    hand = Image.open(f"{EF}/textures/item/uchigatana.png").convert("RGBA")
+    gui = Image.open(f"{EF}/textures/item/uchigatana_gui.png").convert("RGBA")
+    if mat == "iron":
+        return hand, gui
+    return recolor(hand, blade_mask(hand), ramps[mat]), recolor(gui, blade_mask(gui), ramps[mat])
+
+
+def bw_texture(type_id, mat, ramps):
+    def load(m):
+        path = f"{BW}/textures/item/{type_id}/{m}_{type_id}.png"
+        return Image.open(path).convert("RGBA") if os.path.exists(path) else None
+
+    own = load(mat)
+    if own is not None:
+        return own
+    iron, diamond = load("iron"), load("diamond")
+    return recolor(iron, material_mask(iron, diamond), ramps[mat])
 
 
 def render_icon(type_id, material):
-    """Flat 16×16 inventory icon: the model seen from the front, laid diagonally like a vanilla sword sprite, with a
-    dark outline around it."""
+    """Our own 16×16 sprite for weapons no source has (battle axe): the shape seen from the front, diagonal like a
+    vanilla sword sprite, with a dark outline."""
     boxes = SHAPES[type_id]
-    # model -> icon: rotate by -45° around (8, 8), so upright becomes bottom-left -> top-right
+
     def to_icon(x, y):
         return ((x - 8) + (y - 8)) / math.sqrt(2), ((y - 8) - (x - 8)) / math.sqrt(2)
 
@@ -173,44 +228,81 @@ def render_icon(type_id, material):
             if part:
                 parts[(px, py)] = part
     for (px, py), part in parts.items():
-        color = part_color(part, material)
-        # light from the top left, like vanilla sprites
         lit = 1.1 if (px + 0.5 - 8) - (8 - py - 0.5) < 0 else 0.95
-        icon.putpixel((px, py), tuple(max(0, min(255, round(c * lit))) for c in color) + (255,))
+        icon.putpixel((px, py), tuple(max(0, min(255, round(c * lit))) for c in part_color(part, material)) + (255,))
     for py in range(16):
         for px in range(16):
             if (px, py) in parts:
                 continue
             near = [parts[(px + ox, py + oy)] for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (px + ox, py + oy) in parts]
             if near:
-                color = part_color(near[0], material)
-                icon.putpixel((px, py), tuple(round(c * 0.38) for c in color) + (255,))
+                icon.putpixel((px, py), tuple(round(c * 0.38) for c in part_color(near[0], material)) + (255,))
     return icon
 
 
+# --- output ---------------------------------------------------------------------------------------------------
+
+def model(texture, display=None, parent="minecraft:item/generated"):
+    out = {"parent": parent, "textures": {"layer0": texture}}
+    if display:
+        out["display"] = display
+    return out
+
+
+def model_ref(path):
+    return {"type": "minecraft:model", "model": path}
+
+
 def main():
+    if not EF or not BW:
+        raise SystemExit("set EF_ASSETS and BW_ASSETS (see the docstring)")
+    for folder in ("models/item", "textures/item", "items"):
+        shutil.rmtree(os.path.join(ROOT, f"assets/{NS}/{folder}"), ignore_errors=True)
+    ramps = reference_ramps()
     ids = []
     en = {"itemGroup.true_weapons": "True Weapons"}
     de = {"itemGroup.true_weapons": "True Weapons"}
-    for type_id, type_en, type_de, placeholder, test_model in TYPES:
-        display = display_for(test_model)
-        for mat_id, mat_en, mat_de, mat_tex in MATERIALS:
+    displays = {
+        "dagger": ef_model_display("dagger"), "tachi": ef_model_display("tachi"),
+        "longsword": ef_model_display("longsword"), "greatsword": ef_model_display("greatsword"),
+        "katana": ef_model_display("uchigatana"),
+    }
+    for type_id, type_en, type_de, source in TYPES:
+        for mat_id, mat_en, mat_de in MATERIALS:
             item = f"{mat_id}_{type_id}"
             ids.append(item)
-            elements, atlas = build_model(type_id, mat_id)
-            save_png(atlas, f"assets/{NS}/textures/item/model/{item}.png")
-            save_png(render_icon(type_id, mat_id), f"assets/{NS}/textures/item/{item}.png")
-            texture = f"{NS}:item/model/{item}"
-            write(f"assets/{NS}/models/item/{item}_3d.json", {
-                "textures": {"0": texture, "particle": texture}, "elements": elements, "display": display})
-            write(f"assets/{NS}/models/item/{item}.json",
-                  {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{item}"}})
-            write(f"assets/{NS}/items/{item}.json", {"model": {
-                "type": "minecraft:select", "property": "minecraft:display_context",
-                "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": f"{NS}:item/{item}"}}],
-                "fallback": {"type": "minecraft:model", "model": f"{NS}:item/{item}_3d"}}})
             en[f"item.{NS}.{item}"] = f"{mat_en} {type_en}"
             de[f"item.{NS}.{item}"] = f"{mat_de}-{type_de}"
+            hand_tex = f"{NS}:item/{item}"
+            gui_tex = None
+            if source == "ef":
+                hand, gui = ef_textures(type_id, mat_id, ramps)
+            elif source == "ef_katana":
+                hand, gui = katana_textures(mat_id, ramps)
+            elif source == "bw":
+                hand, gui = bw_texture(type_id, mat_id, ramps), None
+            else:
+                hand, gui = render_icon(type_id, mat_id), None
+            save_png(hand, f"assets/{NS}/textures/item/{item}.png")
+            if gui is not None:
+                save_png(gui, f"assets/{NS}/textures/item/{item}_gui.png")
+                gui_tex = f"{NS}:item/{item}_gui"
+            if source in ("ef", "ef_katana"):
+                write(f"assets/{NS}/models/item/{item}.json", model(hand_tex, displays[type_id]))
+            else:
+                write(f"assets/{NS}/models/item/{item}.json", model(hand_tex, None, "minecraft:item/handheld"))
+            if gui_tex:
+                # Epic Fight shows a separate small texture in the inventory, item frames and on the ground.
+                gui_display = None
+                if type_id == "katana":
+                    gui_display = {"gui": {"rotation": [0, 0, 0], "translation": [0, 0.5, 0], "scale": [1, 1, 1]}}
+                write(f"assets/{NS}/models/item/{item}_gui.json", model(gui_tex, gui_display))
+                write(f"assets/{NS}/items/{item}.json", {"model": {
+                    "type": "minecraft:select", "property": "minecraft:display_context",
+                    "cases": [{"when": ["gui", "fixed", "ground"], "model": model_ref(f"{NS}:item/{item}_gui")}],
+                    "fallback": model_ref(f"{NS}:item/{item}")}})
+            else:
+                write(f"assets/{NS}/items/{item}.json", {"model": model_ref(f"{NS}:item/{item}")})
     write(f"assets/{NS}/lang/en_us.json", en)
     write(f"assets/{NS}/lang/de_de.json", de)
     for tag in ENCHANTABLE_TAGS:

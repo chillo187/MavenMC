@@ -3,7 +3,7 @@
   "id": "true_weapons",
   "version": "${version}",
   "name": "True Weapons",
-  "description": "Daggers, katanas, tachis, longswords, greatswords, battle axes, hammers and clubs in eight materials. With True Combat every weapon gets its own combos.",
+  "description": "Daggers, katanas, tachis, longswords, greatswords, battle axes, hammers and clubs in eight materials. With True Combat every weapon gets its own combos. Weapon models from Epic Fight by the Epic Fight Team (used with permission, not affiliated) and from Basic Weapons by Khazoda (GPL-3.0).",
   "authors": [
     "MavenMC"
   ],
@@ -23,5 +23,9 @@
   },
   "recommends": {
     "true_combat": ">=0.7.0"
-  }
+  },
+  "contributors": [
+    "Epic Fight Team (weapon models and textures, used with permission)",
+    "Khazoda (Basic Weapons hammer and club textures, GPL-3.0)"
+  ]
 }

@@ -1,4 +1,8 @@
-"""3D shapes and material palettes of True Weapons' melee weapons (W2, spec docs/specs/TRUE_WEAPONS.md section 5).
+"""Shapes and material palettes for True Weapons' own sprites (spec docs/specs/TRUE_WEAPONS.md section 5).
+
+Since the owner decision of 2026-12-05 the weapons use Epic Fight's and Basic Weapons' models; only weapons that
+neither source has (the battle axe) are drawn from these shapes, as a flat sprite. The material colours also seed
+the recolouring of materials the sources lack (copper, amethyst).
 
 Every weapon is built upright in model units (16 = one block): grip at the bottom around y = 0..4, tip at the top,
 centred on x = 8, z = 8. The display transforms add -45° around z, so the model lies diagonally in the hand like a

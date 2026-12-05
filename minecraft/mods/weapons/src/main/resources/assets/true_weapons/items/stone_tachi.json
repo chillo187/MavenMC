@@ -4,16 +4,20 @@
     "property": "minecraft:display_context",
     "cases": [
       {
-        "when": "gui",
+        "when": [
+          "gui",
+          "fixed",
+          "ground"
+        ],
         "model": {
           "type": "minecraft:model",
-          "model": "true_weapons:item/stone_tachi"
+          "model": "true_weapons:item/stone_tachi_gui"
         }
       }
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "true_weapons:item/stone_tachi_3d"
+      "model": "true_weapons:item/stone_tachi"
     }
   }
 }

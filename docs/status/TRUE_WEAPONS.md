@@ -1,8 +1,8 @@
 # True Weapons – status
 _Owned by the True Weapons chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** W1 checked by the owner 2026-12-05. W2 (own 3D models, material textures, flat inventory icons) done
-in CI, waiting for the owner's check. Next: W3 ranged weapons. Balancing at the end (W5).
+**Current:** W2 redone 2026-12-05 with Epic Fight's and Basic Weapons' models and textures (owner decision),
+waiting for the owner's check. Next: W3 ranged weapons. Balancing at the end (W5).
 
 ## Requests to other chats
 - (none) – axe combos request done: True Combat chat merged them 2026-12-05 (commit 1214c40); True Weapons' battle
@@ -19,3 +19,7 @@ in CI, waiting for the owner's check. Next: W3 ranged weapons. Balancing at the 
   (one pixel per model unit), flat 16×16 inventory icons rendered from the same shapes, `minecraft:select` on
   `display_context` (gui = flat icon, everything else = 3D). Hand transforms = True Combat's test weapons − 45° z,
   grip-to-tip length normalized to the vanilla sprite, so hit boxes and trails keep matching.
+- 2026-12-05: owner: use the existing models, not own ones. W2 redone: Epic Fight's models/textures for dagger,
+  katana (uchigatana), tachi, longsword, greatsword (permission checked by the owner, covers True Weapons); Basic
+  Weapons (GPL-3.0) for hammer and club; own sprite for the battle axe (neither has one); copper/amethyst and the
+  katana's materials recoloured from the iron textures. Credits in the mod's `CREDITS.md`.

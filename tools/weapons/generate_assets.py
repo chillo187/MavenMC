@@ -5,7 +5,8 @@ Models and textures (owner decision 2026-12-05):
 - dagger, katana, tachi, longsword, greatsword: Epic Fight's item models and textures (used and modified with the
   Epic Fight team's written permission; katana = Epic Fight's uchigatana, recoloured per material);
 - hammer, club: Basic Weapons by Khazoda (GPL-3.0);
-- battle axe: none of both has one, so it is our own pixel art (tools/weapons/sprites.py);
+- battle axe: Simple Battleaxes by CodenameAwesome (used with permission); gold, copper, amethyst and netherite
+  recoloured from its iron texture with fixed palettes (netherite = the vanilla netherite axe's colours);
 - materials a source does not have (copper, amethyst, ...) are recoloured from its iron texture.
 The inventory shows the source's GUI texture where it has one (Epic Fight's *_gui), the hand its held texture.
 
@@ -13,6 +14,7 @@ Run from the repository root with both sources checked out:
 
     EF_ASSETS=<epicfight checkout>/src/main/resources/assets/epicfight \\
     BW_ASSETS=<basic-weapons checkout>/common/src/main/resources/assets/basicweapons \\
+    SBA_ASSETS=<SimpleBattleaxes-1.0.jar extracted>/assets/simplebattleaxes \\
     python3 tools/weapons/generate_assets.py
 """
 import colorsys
@@ -25,12 +27,13 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sprites import MATERIALS as MATERIAL_COLORS, battle_axe  # noqa: E402
+from sprites import MATERIALS as MATERIAL_COLORS  # noqa: E402
 
 ROOT = "minecraft/mods/weapons/src/main/resources"
 NS = "true_weapons"
 EF = os.environ.get("EF_ASSETS")
 BW = os.environ.get("BW_ASSETS")
+SBA = os.environ.get("SBA_ASSETS")
 
 # id, English, German
 MATERIALS = [
@@ -50,7 +53,7 @@ TYPES = [
     ("tachi", "Tachi", "Tachi", "ef"),
     ("longsword", "Longsword", "Langschwert", "ef"),
     ("greatsword", "Greatsword", "Großschwert", "ef"),
-    ("battle_axe", "Battle Axe", "Streitaxt", "own"),
+    ("battle_axe", "Battle Axe", "Streitaxt", "sba"),
     ("hammer", "Hammer", "Hammer", "bw"),
     ("club", "Club", "Keule", "bw"),
 ]
@@ -84,12 +87,12 @@ HANDHELD_MACE = {
     "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [0, 3, 0.8], "scale": [0.9, 0.9, 0.9]},
     "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [0, 3, 0.8], "scale": [0.9, 0.9, 0.9]},
 }
-LONG_HANDLE = {"club": 2, "battle_axe": 2}  # extra handle pixels (about 15 % of the shaft)
+LONG_HANDLE = {"club": 2}  # extra handle pixels (about 15 % of the shaft)
 HAND_DISPLAY = {
     "hammer": HANDHELD_MACE,
     # mace size (+18 % / +32 %) and a bit more: about 30 % larger; 32×32 canvas with a longer handle (doubled)
     "club": doubled(scaled(HANDHELD_MACE, 1.1)),
-    "battle_axe": doubled(scaled(HANDHELD, 1.15)),
+    "battle_axe": scaled(HANDHELD, 1.15),
 }
 
 
@@ -223,6 +226,40 @@ def bw_texture(type_id, mat, ramps):
     return recolor(iron, material_mask(iron, diamond), ramps[mat])
 
 
+# Simple Battleaxes: wooden, stone, iron, diamond 1:1. The others are recoloured from the iron texture, level by
+# level (owner 2026-12-05: gold more golden than the mod's yellow, netherite like the vanilla netherite tools).
+SBA_OWN = {"wooden", "stone", "iron", "diamond"}
+SBA_HEAD = [(68, 68, 68), (150, 150, 150), (193, 193, 193), (216, 216, 216), (255, 255, 255)]
+SBA_PALETTES = {
+    "golden": [(116, 72, 0), (222, 156, 21), (240, 196, 40), (252, 232, 90), (255, 252, 200)],
+    "copper": [(96, 48, 30), (173, 92, 58), (204, 118, 82), (228, 148, 108), (250, 206, 180)],
+    "amethyst": [(64, 36, 96), (126, 78, 180), (154, 104, 214), (184, 140, 232), (232, 214, 252)],
+    # The vanilla iron axe -> netherite axe colour mapping, head and handle.
+    "netherite": [(74, 41, 64), (93, 86, 93), (79, 60, 62), (112, 103, 112), (134, 123, 134)],
+}
+SBA_NETHERITE_HANDLE = {(40, 30, 11): (35, 16, 18), (73, 54, 21): (47, 33, 34), (104, 78, 30): (96, 52, 50),
+                        (137, 103, 39): (115, 69, 67)}
+
+
+def sba_texture(mat):
+    if mat in SBA_OWN:
+        return Image.open(f"{SBA}/textures/items/{mat}_battleaxe.png").convert("RGBA")
+    iron = Image.open(f"{SBA}/textures/items/iron_battleaxe.png").convert("RGBA")
+    head = dict(zip(SBA_HEAD, SBA_PALETTES[mat]))
+    out = iron.copy()
+    for y in range(iron.height):
+        for x in range(iron.width):
+            r, g, b, a = iron.getpixel((x, y))
+            if a == 0:
+                continue
+            c = (r, g, b)
+            if c in head:
+                out.putpixel((x, y), head[c] + (a,))
+            elif mat == "netherite" and c in SBA_NETHERITE_HANDLE:
+                out.putpixel((x, y), SBA_NETHERITE_HANDLE[c] + (a,))
+    return out
+
+
 def extend_handle(sprite, pixels):
     """Hand texture with a longer handle (owner 2026-12-05: club and battle axe handles about 15 % longer).
 
@@ -260,8 +297,8 @@ def model_ref(path):
 
 
 def main():
-    if not EF or not BW:
-        raise SystemExit("set EF_ASSETS and BW_ASSETS (see the docstring)")
+    if not EF or not BW or not SBA:
+        raise SystemExit("set EF_ASSETS, BW_ASSETS and SBA_ASSETS (see the docstring)")
     for folder in ("models/item", "textures/item", "items"):
         shutil.rmtree(os.path.join(ROOT, f"assets/{NS}/{folder}"), ignore_errors=True)
     ramps = reference_ramps()
@@ -288,7 +325,7 @@ def main():
             elif source == "bw":
                 hand, gui = bw_texture(type_id, mat_id, ramps), None
             else:
-                hand, gui = battle_axe(mat_id), None
+                hand, gui = sba_texture(mat_id), None
             if type_id in LONG_HANDLE:
                 # The inventory keeps the 16×16 sprite; the hand gets the longer handle.
                 gui = hand

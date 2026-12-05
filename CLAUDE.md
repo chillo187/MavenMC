@@ -17,10 +17,10 @@ in the same change (short – details belong in `docs/`).
 - Naming (ADR-0009): project/launcher **MavenMC**; mods are called **"True <Name>"** (e.g. True Combat,
   True Core) with mod IDs `true_<name>` (permanent after first release). Java packages are
   `net.mavenmc.<module>` – never `true` in a package name (`true` is a Java keyword).
-- Source code is hosted in a private GitHub repo (account `chillo187`) during development; the mods are meant to be
-  public later. **True Combat is GPL-3.0-or-later** (ADR-0015, to port Epic Fight code); Epic Fight *assets* are
+- Source code is hosted in the **public** GitHub repo `chillo187/MavenMC` (public with a fresh history since
+  2026-12-05, owner decision); mod releases/downloads stay unpublished until all mods and the launcher are done. **True Combat is GPL-3.0-or-later** (ADR-0015, to port Epic Fight code); Epic Fight *assets* are
   "All rights reserved" and may only be used with the Epic Fight team's written permission.
-  Never publish code, push to public remotes or change repo visibility without owner approval.
+  Never publish releases, push to other remotes or change repo visibility without owner approval.
 - Work **only** in the repository `chillo187/MavenMC`. The owner's GitHub account can reach other, unrelated
   repositories: **never** read, clone, push to or otherwise touch any repository other than MavenMC.
   Public open-source references (e.g. Mod Menu, MIT) may be read via the web per `docs/phases/PHASE_02.md`.
@@ -52,6 +52,10 @@ in the same change (short – details belong in `docs/`).
 - Phases run **one after another**; a phase starts only with explicit owner approval. **Mod development is a
   permanent parallel track** (owner decision 2026-12-02): each True mod is developed in its own chat
   (spec → packages → release); this main chat covers the roadmap phases and cross-mod topics (core, CI, docs).
+- **Parallel chats** (rules in `docs/status/README.md`): each mod belongs to one chat, which edits only its own
+  folder, spec and status file `docs/status/TRUE_<NAME>.md`; changes to another mod are requested, not made;
+  True Core only with the lock in `docs/PROJECT_STATUS.md`; rebase on the newest `main` before every push to it;
+  check in-game conflicts with the combined True ModMenu run.
 - No changes outside the agreed task scope without a stated reason.
 - No destructive operations (deleting files/branches, force-push, rewriting history,
   dropping data) without explicit approval.
@@ -78,7 +82,8 @@ in the same change (short – details belong in `docs/`).
   `docs/ROADMAP.md`, the affected `docs/phases/PHASE_XX.md`, `docs/PROJECT_STATUS.md` and the owner's roadmap
   whiteboard (claude.ai artifact "MavenMC – Ökosystem & Fahrplan"). Tell the owner in one line that it was updated.
 - Larger technical decisions → new ADR in `docs/decisions/` (template `0000-template.md`).
-- Update `docs/PROJECT_STATUS.md` at the end of every work session.
+- Update your status at the end of every work session: mod chats their `docs/status/TRUE_<NAME>.md` (and their
+  row in the PROJECT_STATUS mod table), the main chat `docs/PROJECT_STATUS.md`.
 - Each phase ends with a completion report in `docs/phases/PHASE_XX.md`.
 
 ## Quality gates (from Phase 1 on)

@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-05_ (overview only – mod details are in `docs/status/`)
 
 ## Current phase
 **Phase 0 – Project Foundation: complete.** All decisions recorded, local environment ready.
@@ -9,28 +9,25 @@ Launcher UI concept approved (design reference for Phase 4, see ROADMAP).
 **Phase 1 – Mod Development Foundation: complete (2026-12-02)**, pending the owner's in-game check of the
 networking example (done). Completion report: `docs/phases/PHASE_01.md`.
 
-**Phase 2 – First Mod Collection: completed 2026-12-04** (report in `docs/phases/PHASE_02.md`; True Dodge in
-progress in its own chat). Started 2026-12-02 with True ModMenu. Spec `docs/specs/TRUE_MODMENU.md`
-approved 2026-12-02; 2.1–2.6 done and checked in game; 2.7 done in CI (client game tests on every push,
-performance check `docs/benchmarks/2026-12-02-true-modmenu.md`, release workflow). True ModMenu 0.1.0 is
-released internally (pre-release, owner-checked). Second mod True Timber 0.1.0: complete and released internally (pre-release,
-owner-checked). Mod development continues as a parallel track, one chat per mod. Third mod True HUD (working
-title True InventoryHUD): **True HUD 0.1.0 released internally 2026-12-04** (with True ModMenu 0.1.1 and True Core 0.2.0). Core change: True Core 0.2.0 adds `Setting.Action` (settings button), used by True HUD and True ModMenu.
-Fourth mod **True Combat** (own chat): spec `docs/specs/TRUE_COMBAT.md` approved 2026-12-04 – one mod for all
-combat mechanics, each switchable; "True Dodge" merged into it; 0.1.0 = dodge roll (packages 2.18–2.22). 2.18 done and owner-checked; 2.19 (enchantments) done and owner-checked; 2.20–2.21 done and owner-checked; **True Combat 0.1.0 released internally 2026-12-04** (2.22; benchmark
-`docs/benchmarks/2026-12-04-true-combat.md`). Next: **combat system plan approved 2026-12-04** (`docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`, phases C1–C6; block and parry folded into C4); C1 in progress. 2026-12-04: owner switched to an Epic Fight port – True Combat is GPL-3.0 (ADR-0015), Epic Fight
-animation assets used with written permission (kept privately by the owner, not in the repository). Epic Fight combos checked by the
-owner (OK); combat stances, standstill attacks, `/truecombat testkit` (dev only) and bending arms/legs (Bendable Cuboids,
-ADR-0016) in main. 2026-12-05: repository is public with a fresh history (old history in the owner's private
-archive); wrist (item bones), quaternion blends (SlerpFade), Epic Fight attack speeds, animation bench
-(`AnimationBench`, workflow `bench.yml`) with exact frames matching the Epic Fight reference. Owner decisions 2026-12-05: axe = tool,
-Epic Fight attack rhythm, no lock-on, no skills/books; next C2 → C3 (incl. dual weapons) → C4 (guard). Smooth
-animations checked by the owner (spam jitter fixed). 2026-12-05: C2 (Epic Fight hit boxes from recorded swings,
-ADR-0017; multi-target, durability per target, swing through grass, root motion) and C3 dash/air attacks + dual
-wielding done; C4 guard + C5 stamina done (no parrying, rolls cost stamina, roll key left Alt), waiting for the
-owner's check. R = sheathe/draw into a weapon slot on the body (owner 2026-12-05, replaces the combat/travel
-mode) done, waiting for the owner's check. Fixes 2026-12-05 (bench-verified): left-hand items without the half-turn correction (it made them float; test models now define the left-hand display), off-hand sheath blade down, greatsword diagonal on the back, vanilla spears use the spear moveset (tag). Owner check OK 2026-12-05. Mace = sword combos + vanilla smash after a fall; hold = charged attack postponed (owner 2026-12-05). C2, C4, C5 owner check OK 2026-12-05. C6 done 2026-12-05: weapon trails (setting, owner decision), True Weapons guide, benchmarks (hit detection 0.012 ms median), launcher installs Bendable Cuboids (companion mods); True Combat 0.7.0 prepared (version, changelog) – release waits for the owner's go because releases of the public repository are publicly downloadable. Next: True Weapons in its own chat. Core change: **True Core 0.3.0**
-adds `ManagedConfig.reload()` (backward compatible; used by `/truecombat reload`).
+**Phase 2 – First Mod Collection: completed 2026-12-04** (report in `docs/phases/PHASE_02.md`). Mod development
+continues as a permanent parallel track, one chat per mod. **The status of each mod lives in its own file
+`docs/status/TRUE_<NAME>.md`** (rules: `docs/status/README.md`) so that parallel chats never edit the same lines.
+
+| Mod | Version | State | Status file |
+|-----|---------|-------|-------------|
+| True Core | 0.3.0 | bundled in every mod; changes need a lock (see below) | – |
+| True ModMenu | 0.1.1 | released internally | `docs/status/TRUE_MODMENU.md` |
+| True Timber | 0.1.0 | released internally | `docs/status/TRUE_TIMBER.md` |
+| True HUD | 0.1.0 | released internally | `docs/status/TRUE_HUD.md` |
+| True Combat | 0.7.0 | in development (own chat) | `docs/status/TRUE_COMBAT.md` |
+| True Weapons | – | spec in progress (own chat) | `docs/status/TRUE_WEAPONS.md` (created by its chat) |
+| True Backpacks | – | spec in progress (own chat, started 2026-12-05) | `docs/status/TRUE_BACKPACKS.md` |
+
+**Parallel-chat locks** (one owner at a time; set and clear the entry in the same push as the work):
+
+| Shared area | Locked by | Since |
+|-------------|-----------|-------|
+| True Core (`minecraft/core`) | – | – |
 
 **Phase 4 – MavenMC Launcher: started 2026-12-03** (owner approval). 4.1 plan + ADR-0013 (Tauri 2) written;
 owner decisions 2026-12-03: Windows first, scope 4.2–4.8, no code signing for now. 2026-12-04: Microsoft login
@@ -87,8 +84,8 @@ merged into `main`; the owner pulls `main` and does visual in-game tests (see CL
 | `core` distribution: own mod, bundled jar-in-jar (ADR-0006) | Decided |
 | Mod ID prefix `true_` (ADR-0005) | Decided |
 | Java package root `net.mavenmc` (ADR-0005) | Decided |
-| License: proprietary, source private (ADR-0005) | Decided |
-| Hosting: private GitHub repo under account `chillo187` (ADR-0005) | Decided – repo created at Phase 1 start |
+| License: proprietary (ADR-0005); True Combat GPL-3.0-or-later (ADR-0015) | Decided |
+| Hosting: GitHub repo `chillo187/MavenMC` (ADR-0005) | Decided – public with a fresh history since 2026-12-05 (owner decision; old history in a private archive) |
 | Mod Menu API compatibility via reflection (ADR-0010) | Decided |
 | Tauri vs. alternatives for launcher | Deferred (Phase 4) |
 

@@ -1,1 +1,1 @@
-spam:0,spam:5,spam:1
+sheath:5,sheath:4,sheath:1@hotbar.8,sheath:0,sheath:6

@@ -10,6 +10,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.combat.TrueCombat;
 import net.mavenmc.combat.attack.AttackServer;
+import net.mavenmc.combat.attack.CombatModeServer;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.mavenmc.combat.config.CombatConfig;
 import net.mavenmc.combat.dodge.DodgeServer;
 import net.mavenmc.combat.guard.GuardServer;
@@ -33,6 +35,15 @@ public final class CombatNetworking {
         PayloadTypeRegistry.clientboundPlay().register(AttackAnimationPayload.TYPE, AttackAnimationPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CombatRulesPayload.TYPE, CombatRulesPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(StaminaPayload.TYPE, StaminaPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(CombatModePayload.TYPE, CombatModePayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(CombatModePayload.TYPE, CombatModePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(CombatModePayload.TYPE, (payload, context) ->
+                CombatModeServer.handle(context.player(), payload.combat()));
+        EntityTrackingEvents.START_TRACKING.register((tracked, viewer) -> {
+            if (tracked instanceof ServerPlayer player) {
+                CombatModeServer.startTracking(player, viewer);
+            }
+        });
         PayloadTypeRegistry.serverboundPlay().register(GuardPayload.TYPE, GuardPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(GuardStatePayload.TYPE, GuardStatePayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(GuardPayload.TYPE, (payload, context) ->
@@ -61,6 +72,7 @@ public final class CombatNetworking {
             AttackServer.forget(handler.getPlayer());
             GuardServer.forget(handler.getPlayer());
             StaminaServer.forget(handler.getPlayer());
+            CombatModeServer.forget(handler.getPlayer());
         });
         // Enchanted armor changes the limits (Multi-Dodge, Acrobat, Longfooted).
         ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, current) -> {

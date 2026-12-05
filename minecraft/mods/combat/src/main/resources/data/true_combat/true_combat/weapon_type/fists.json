@@ -110,5 +110,6 @@
     ],
     "shape": "thrust",
     "angle": 30
-  }
+  },
+  "sheath": "hip"
 }

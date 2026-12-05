@@ -12,7 +12,10 @@ import net.mavenmc.combat.TrueCombat;
 import net.mavenmc.combat.config.CombatConfig;
 import net.mavenmc.combat.network.AttackAnimationPayload;
 import net.mavenmc.combat.network.CombatRulesPayload;
+import net.mavenmc.combat.network.CombatModePayload;
 import net.mavenmc.combat.network.DodgeStatePayload;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.mavenmc.combat.network.GuardStatePayload;
 import net.mavenmc.combat.network.StaminaPayload;
 import net.mavenmc.combat.network.RollAnimationPayload;
@@ -28,9 +31,20 @@ public final class TrueCombatClient implements ClientModInitializer {
     public static final KeyMapping ROLL_KEY = new KeyMapping("key.true_combat.dodge_roll", InputConstants.Type.KEYBOARD,
             InputConstants.KEY_LALT, CATEGORY);
 
+    /** Combat mode key: R (Epic Fight's mode switch; owner decision 2026-12-05). */
+    public static final KeyMapping MODE_KEY = new KeyMapping("key.true_combat.combat_mode", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_R, CATEGORY);
+
     @Override
     public void onInitializeClient() {
         KeyMappingHelper.registerKeyMapping(ROLL_KEY);
+        KeyMappingHelper.registerKeyMapping(MODE_KEY);
+        ClientPlayNetworking.registerGlobalReceiver(CombatModePayload.TYPE, (payload, context) -> CombatModeClient.accept(payload));
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof AvatarRenderer<?> avatar) {
+                helper.register(new SheathLayer(avatar, context.getItemModelResolver()));
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(DodgeStatePayload.TYPE, (payload, context) -> DodgeClient.accept(payload));
         ClientPlayNetworking.registerGlobalReceiver(RollAnimationPayload.TYPE, (payload, context) ->
                 DodgeAnimations.start(context.client(), payload.entityId(), payload.directionX(), payload.directionZ()));
@@ -47,6 +61,7 @@ public final class TrueCombatClient implements ClientModInitializer {
             DodgeClient.reset();
             AttackClient.reset();
             GuardClient.reset();
+            CombatModeClient.reset();
             StaminaClient.reset();
             DodgeAnimations.clear();
             StanceAnimations.clear();
@@ -62,6 +77,9 @@ public final class TrueCombatClient implements ClientModInitializer {
             while (ROLL_KEY.consumeClick()) {
                 // Drop presses made while no world is open or the game is paused.
             }
+            while (MODE_KEY.consumeClick()) {
+                // same
+            }
             return;
         }
         DodgeClient.tick();
@@ -72,6 +90,9 @@ public final class TrueCombatClient implements ClientModInitializer {
         CombatAnimations.tick(minecraft);
         while (ROLL_KEY.consumeClick()) {
             DodgeClient.tryRoll(minecraft);
+        }
+        while (MODE_KEY.consumeClick()) {
+            CombatModeClient.toggle(minecraft);
         }
     }
 }

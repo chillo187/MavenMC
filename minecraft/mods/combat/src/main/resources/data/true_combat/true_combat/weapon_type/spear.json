@@ -98,5 +98,6 @@
     "walk": "true_combat:ef_walk_spear",
     "run": "true_combat:ef_run_spear",
     "sneak": "true_combat:ef_hold_spear_arms"
-  }
+  },
+  "sheath": "back"
 }

@@ -39,6 +39,25 @@ LEG_SEGMENT = 6.0  # thigh and shin each half of the 12 px leg (Bendable Cuboids
 ARM_BEND_SIGN = -1.0
 LEG_BEND_SIGN = 1.0
 GROUND_Y = 24.0
+# Left-hand items: Epic Fight draws them with the mirrored display rotation [0, 90, -55], vanilla 26.3 with the
+# right hand's [0, -90, 55] (the model's left-hand rotation is negated once more). The difference (a half turn) and
+# the grip offset it moves are put into the left item bone. Checked on the animation bench (grip in the hand, blade
+# like the right hand's mirror image). "rz180" was the first, rotation-only fix (grip ended up inside the hand).
+LEFT_ITEM_FIX = os.environ.get("LEFT_ITEM_FIX", "A")
+# Vanilla handheld item display (third person): rotation [0, -90, 55] (right) / [0, 90, -55] (left), JOML rotationXYZ.
+HANDHELD_TRANSLATION = np.array([0.0, 4.0, 0.5])
+
+
+def _rot_xyz(x, y, z):
+    rx, ry, rz = (math.radians(v) for v in (x, y, z))
+    cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)
+    mx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    my = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    mz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    return mx @ my @ mz
+
+
+LEFT_K = _rot_xyz(0, 90, -55) @ _rot_xyz(0, -90, 55).T
 # Blender (x right, y forward, z up) -> player frame (x left, y up, z forward): Epic Fight's Blender-to-Minecraft
 # rotation followed by diag(-1, 1, -1).
 SWING_FRAME = np.diag([-1.0, 1.0, -1.0]) @ np.array([[1.0, 0, 0], [0, 0, 1.0], [0, -1.0, 0]])
@@ -394,12 +413,19 @@ def convert(armature, animation_path):
         # the item bone as rotZ(-y) * rotY(-z) * rotX(-x).
         for side, item, tool in (("right_arm", "right_item", "Tool_R"), ("left_arm", "left_item", "Tool_L")):
             vanilla = rotations[side] @ rot_x(bends[side]) @ rot_x(-math.pi / 2) @ rot_y(math.pi)
-            if side == "left_arm":
-                # Measured in game (animation bench, 26.3): the left hand's item frame is turned half around its
-                # z axis compared with the right hand's (left-hand items pointed up instead of down).
-                vanilla = vanilla @ rot_z(math.pi)
             epic = B2M @ g[tool][:3, :3] @ rot_x(-math.pi / 2)
-            q = euler_near(vanilla.T @ epic, previous_item[item])
+            fix = LEFT_ITEM_FIX if side == "left_arm" else None
+            if fix == "rz180":
+                vanilla = vanilla @ rot_z(math.pi)
+            target = epic
+            if fix in ("A", "B"):
+                k = LEFT_K if fix == "A" else LEFT_K.T
+                target = epic @ k
+                arm = rotations[side] @ rot_x(bends[side])
+                offset = arm.T @ epic @ (np.eye(3) - k) @ HANDHELD_TRANSLATION
+                bones[item].setdefault("position", {})[key] = [round(float(offset[0]), 3), round(float(-offset[1]), 3),
+                                                               round(float(offset[2]), 3)]
+            q = euler_near(vanilla.T @ target, previous_item[item])
             previous_item[item] = q
             bones[item]["rotation"][key] = [round(-q[0], 2), round(-q[2], 2), round(-q[1], 2)]
 

@@ -51,6 +51,18 @@ public final class AnimationBench implements FabricClientGameTest {
                     spam(context, Integer.parseInt(entry.trim().substring(5)));
                     continue;
                 }
+                if (entry.trim().startsWith("sheath:")) {
+                    // Travel mode: the weapon in the slot (and an optional off-hand item) shown sheathed.
+                    String[] sheath = entry.trim().substring(7).split("@");
+                    world.getServer().runCommand(sheath.length > 1
+                            ? "execute as @a run item replace entity @s weapon.offhand from entity @s " + sheath[1]
+                            : "execute as @a run item replace entity @s weapon.offhand with air");
+                    context.runOnClient(client -> net.mavenmc.combat.client.CombatModeClient.toggle(client));
+                    context.waitTicks(2);
+                    bench(context, Identifier.fromNamespaceAndPath("true_combat", "ef_idle"), Integer.parseInt(sheath[0]));
+                    context.runOnClient(client -> net.mavenmc.combat.client.CombatModeClient.toggle(client));
+                    continue;
+                }
                 if (entry.trim().startsWith("seq:")) {
                     sequence(context, Integer.parseInt(entry.trim().substring(4)));
                     continue;

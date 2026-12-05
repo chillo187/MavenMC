@@ -24,10 +24,21 @@ import java.util.Optional;
  * @param air         attack while jumping up
  * @param dual        attacks while the off hand holds a weapon of the same type
  * @param guard       guard with the use key (Epic Fight: swords, greatswords, longswords, tachis, katanas)
+ * @param sheath      where the weapon hangs in travel mode (default: at the belt)
  */
 public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> combo, int comboWindow, Optional<Stance> stance,
                          float attackSpeed, int maxTargets, Collider collider, Optional<WeaponAttack> dash,
-                         Optional<WeaponAttack> air, Optional<DualWield> dual, Optional<Guard> guard) {
+                         Optional<WeaponAttack> air, Optional<DualWield> dual, Optional<Guard> guard, Sheath sheath) {
+    /** Where a sheathed weapon is shown (travel mode). */
+    public enum Sheath {
+        /** At the left hip, blade down (swords, daggers, katanas). */
+        HIP,
+        /** Diagonally on the back (greatswords, longswords, spears). */
+        BACK;
+
+        public static final Codec<Sheath> CODEC = net.mavenmc.core.config.ConfigField.enumCodec(Sheath.class);
+    }
+
     public static final Codec<WeaponType> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.BOOL.optionalFieldOf("two_handed", false).forGetter(WeaponType::twoHanded),
             Codec.floatRange(1.0F, 8.0F).optionalFieldOf("reach", 3.0F).forGetter(WeaponType::reach),
@@ -40,7 +51,8 @@ public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> comb
             WeaponAttack.CODEC.optionalFieldOf("dash").forGetter(WeaponType::dash),
             WeaponAttack.CODEC.optionalFieldOf("air").forGetter(WeaponType::air),
             DualWield.CODEC.optionalFieldOf("dual").forGetter(WeaponType::dual),
-            Guard.CODEC.optionalFieldOf("guard").forGetter(WeaponType::guard)
+            Guard.CODEC.optionalFieldOf("guard").forGetter(WeaponType::guard),
+            Sheath.CODEC.optionalFieldOf("sheath", Sheath.HIP).forGetter(WeaponType::sheath)
     ).apply(instance, WeaponType::new));
 
     /** The attacks with one weapon, or with two weapons of this type if {@code dual} and the type supports it. */

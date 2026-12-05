@@ -104,5 +104,6 @@
     "hit": "true_combat:ef_guard_greatsword_hit",
     "break": "true_combat:ef_guard_break2",
     "break_time": 2.0
-  }
+  },
+  "sheath": "back"
 }

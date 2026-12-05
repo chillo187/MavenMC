@@ -116,6 +116,7 @@
     "walk": "true_combat:ef_walk",
     "run": "true_combat:ef_run"
   },
+  "sheath": "hip",
   "dual": {
     "max_targets": 2,
     "combo": [

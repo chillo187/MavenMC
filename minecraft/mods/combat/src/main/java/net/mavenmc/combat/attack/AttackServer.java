@@ -128,7 +128,7 @@ public final class AttackServer {
      */
     public static int handleAttack(ServerPlayer player, CombatConfig config, Moveset.Kind requested) {
         if (!enabled(config) || !player.isAlive() || player.isSpectator() || player.isUsingItem()
-                || net.mavenmc.combat.guard.GuardServer.isStunned(player)) {
+                || net.mavenmc.combat.guard.GuardServer.isStunned(player) || !CombatModeServer.inCombatMode(player)) {
             return -1;
         }
         Optional<WeaponTypes.Wielding> wielding = WeaponTypes.wielding(player.level().registryAccess(), player,

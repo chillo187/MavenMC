@@ -111,7 +111,9 @@ GUARDS = {
     "katana": ("guard_uchigatana", "guard_uchigatana_hit", "guard_break1"),
 }
 DUAL_GUARDS = {"sword": ("guard_dualsword", "guard_dualsword_hit", "guard_break1")}
-GUARD_BREAK_SECONDS = 2.0  # length of guard_break1/2
+GUARD_BREAK_SECONDS = 2.0
+# Travel mode (owner decision 2026-12-05): big weapons on the back, the rest at the belt.
+SHEATHS = {"greatsword": "back", "longsword": "back", "spear": "back", "trident": "back"}  # length of guard_break1/2
 DASH_DAMAGE = 1.1  # DashAttackAnimation damage modifier
 AIR_DAMAGE = 1.5  # AirSlashAnimation damage modifier
 
@@ -188,6 +190,7 @@ def main():
             out["stance"] = current["stance"]
         if type_name in GUARDS:
             out["guard"] = guard(GUARDS[type_name])
+        out["sheath"] = SHEATHS.get(type_name, "hip")
         if type_name in DUAL:
             d_combo, d_dash, (d_air, d_air_collider, d_air_basis, d_air_recovery), d_max = DUAL[type_name]
             out["dual"] = {

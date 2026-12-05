@@ -63,5 +63,11 @@
   "true_combat.config.staminaRegen.tooltip": "Wie schnell die Ausdauer zurückkommt, in Prozent von Epic Fight. Sie beginnt 1,5 Sekunden nach der letzten Aktion.",
   "true_combat.config.weightPenalty": "Rüstungsgewicht (%)",
   "true_combat.config.weightPenalty.tooltip": "Wie stark schwere Rüstung die Ausdauerkosten erhöht (Epic Fight: 100 %, volle Diamantrüstung verdoppelt sie etwa). 0 = Rüstung zählt nicht.",
-  "key.true_combat.dodge_roll": "Ausweichrolle"
+  "key.true_combat.dodge_roll": "Ausweichrolle",
+  "true_combat.config.firstPersonView": "Ego-Sicht",
+  "true_combat.config.firstPersonView.tooltip": "Was die Kampfanimationen in der Ego-Sicht zeigen. Nur Waffe: nur die Waffen bewegen sich, nichts verdeckt die Sicht. Arme und Waffe: wie Epic Fight. Vanilla: keine Kampfanimationen in der Ego-Sicht. Beim Sprinten gilt immer die normale Ego-Sicht.",
+  "true_combat.config.firstPersonView.weapon_only": "Nur Waffe",
+  "true_combat.config.firstPersonView.arms_and_weapon": "Arme und Waffe",
+  "true_combat.config.firstPersonView.vanilla": "Vanilla",
+  "key.true_combat.combat_mode": "Kampfmodus / Waffe wegstecken"
 }

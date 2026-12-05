@@ -122,5 +122,6 @@
     "hit": "true_combat:ef_guard_uchigatana_hit",
     "break": "true_combat:ef_guard_break1",
     "break_time": 2.0
-  }
+  },
+  "sheath": "hip"
 }

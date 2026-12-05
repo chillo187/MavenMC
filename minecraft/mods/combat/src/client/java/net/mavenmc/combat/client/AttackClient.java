@@ -76,6 +76,9 @@ public final class AttackClient {
                 || player.isSpectator()) {
             return false;
         }
+        if (!CombatModeClient.inCombatMode()) {
+            return false; // travel mode: vanilla attack and mining
+        }
         if (GuardClient.isStunned(minecraft)) {
             return true; // staggered after a guard break: no attack, no vanilla swing
         }
@@ -158,7 +161,7 @@ public final class AttackClient {
      */
     public static boolean blocksMining(Minecraft minecraft) {
         LocalPlayer player = minecraft.player;
-        return rules != null && rules.weaponMovesets() && player != null && minecraft.level != null
+        return rules != null && CombatModeClient.inCombatMode() && rules.weaponMovesets() && player != null && minecraft.level != null
                 && swingsThrough(minecraft, player)
                 && WeaponTypes.of(minecraft.level.registryAccess(), player.getMainHandItem(), rules.weaponTypesByName()).isPresent();
     }

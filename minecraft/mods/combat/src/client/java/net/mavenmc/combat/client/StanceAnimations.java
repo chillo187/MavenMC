@@ -7,8 +7,6 @@ import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractModifier;
 import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
-import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonConfiguration;
-import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import java.util.Map;
 import java.util.Optional;
@@ -47,10 +45,7 @@ public final class StanceAnimations {
     public static void initialize() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY, avatar -> {
             PlayerAnimationController controller = new PlayerAnimationController(avatar, (self, data, setter) -> PlayState.STOP);
-            // In first person the arms and items show the stance too (Epic Fight renders the held pose there).
-            controller.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
-            controller.setFirstPersonConfiguration(new FirstPersonConfiguration()
-                    .setShowRightArm(true).setShowLeftArm(true).setShowRightItem(true).setShowLeftItem(true).setShowArmor(true));
+            CombatAnimations.firstPerson(controller, true);
             // Walk and run cycles follow the player's speed like Epic Fight's MovementAnimation.
             controller.addModifierLast(new SpeedModifier(1.0F));
             return controller;
@@ -71,7 +66,7 @@ public final class StanceAnimations {
         for (AbstractClientPlayer player : minecraft.level.players()) {
             Optional<Identifier> wanted = Optional.empty();
             Stance.Motion motion = motion(player);
-            if (active && motion != null) {
+            if (active && motion != null && !CombatModeClient.sheathed(player.getId())) {
                 wanted = WeaponTypes.wielding(minecraft.level.registryAccess(), player, rules.weaponTypesByName())
                         .flatMap(wielding -> wielding.moveset().stance())
                         .flatMap(stance -> stance.animation(motion))
@@ -122,6 +117,9 @@ public final class StanceAnimations {
                 || !(animated.playerAnimLib$getAnimation(LAYER) instanceof PlayerAnimationController controller)) {
             return;
         }
+        // In first person the held pose shows (Epic Fight), but the sprint cycle would swing the weapon through the
+        // view: vanilla first person while running.
+        CombatAnimations.firstPerson(controller, motion != Stance.Motion.RUN);
         speed(controller).speed = motion == Stance.Motion.WALK || motion == Stance.Motion.RUN
                 ? Math.clamp(player.walkAnimation.speed() * 1.16F, 0.3F, 2.0F) : 1.0F;
         Identifier current = CURRENT.get(player);

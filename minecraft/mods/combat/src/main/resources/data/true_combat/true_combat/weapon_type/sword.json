@@ -122,6 +122,7 @@
     "break": "true_combat:ef_guard_break1",
     "break_time": 2.0
   },
+  "sheath": "hip",
   "dual": {
     "max_targets": 2,
     "combo": [

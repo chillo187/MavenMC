@@ -91,7 +91,7 @@ block and parry, stamina, bending limbs, souls-like combat.
 | 2.18 | Skeleton, feature switch, config, key R, networking, roll mechanic + unit/server/client game tests | done, owner-checked 2026-12-04 (roll distance 3.00 blocks in the client game test) ✅ |
 | 2.19 | Enchantments Multi-Dodge, Acrobat, Longfooted | done in CI (data-driven enchantments raising three roll attributes; enchanted roll 6.00 blocks in the client game test); owner-checked 2026-12-04 ✅ |
 | 2.20 | Cooldown display (own HUD element + True HUD module), client settings, sound/particles | done, owner-checked 2026-12-04 ✅ |
-| 2.21 | Roll animation (start of the animation layer) | done, owner-checked 2026-12-04 ✅ (somersault + tucked limbs via two client mixins, broadcast to nearby players) |
+| 2.21 | Roll animation (start of the animation layer) | done, owner-checked 2026-12-04 ✅ (somersault + tucked limbs via two client mixins, broadcast to nearby players); replaced 2026-12-05 by Epic Fight's roll animations (forward roll turned into the direction, backward roll when rolling back, 0.63 s; owner decision) |
 | 2.22 | Client game test, benchmark, icon, CHANGELOG; 0.1.0 release | done ✅ (`docs/benchmarks/2026-12-04-true-combat.md`) |
 
 ### True Combat 0.1.0 – completion (2026-12-04)

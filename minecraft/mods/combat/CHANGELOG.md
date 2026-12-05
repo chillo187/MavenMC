@@ -25,6 +25,8 @@ Combat system phases C1–C6 (docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md).
 
 ### Changed
 - Roll key is now left Alt (was R); rolls cost stamina by default (setting: stamina or hunger with charges).
+- The roll uses Epic Fight's roll animations with bending arms and legs: a forward roll turned into the roll
+  direction (also sideways), a backward roll when rolling back; 0.63 s like Epic Fight.
 
 ### Requires
 - True Core 0.3.0 and the Player Animation Library (both bundled). Recommended on clients: Bendable Cuboids 2.1.0

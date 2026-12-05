@@ -119,7 +119,7 @@ charged", register custom hitbox shapes or special effects). Guide `docs/guides/
 | C4 | Guard and parry per weapon type, stagger | 0.5.0 |
 | C5 | Stamina (+ True HUD module), costs for roll / guard / charged attacks | 0.6.0 |
 | C6 | Lock-on, trails, polish; guide for True Weapons | 0.7.0 |
-| later | Mobs with movesets, first-person polish, True Weapons mod | – |
+| later | Mobs with movesets, first-person polish, True Weapons mod; hold = charged attack (postponed by the owner 2026-12-05) | – |
 
 Effort (honest): C1–C3 are the core and take several working sessions each (code plus animations and CI runs);
 a complete Epic-Fight-like result is not a 1–2 day task, but every phase gives a playable result.

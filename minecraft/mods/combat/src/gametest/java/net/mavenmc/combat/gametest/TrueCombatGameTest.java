@@ -228,6 +228,9 @@ public final class TrueCombatGameTest {
             helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, new ItemStack(spear), true)
                     .map(h -> h.key().identifier().getPath().equals("spear")).orElse(false), "vanilla spears are spears");
         }
+        helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, new ItemStack(Items.MACE), true)
+                .map(h -> h.key().identifier().getPath().equals("sword")).orElse(false),
+                "the mace uses the sword combos (owner decision 2026-12-05)");
         ItemStack component = new ItemStack(Items.STICK);
         component.set(net.mavenmc.combat.weapon.WeaponTypes.COMPONENT,
                 new net.mavenmc.combat.weapon.WeaponComponent(Identifier.fromNamespaceAndPath("true_combat", "dagger")));

@@ -81,7 +81,7 @@ public final class AttackClient {
         }
         Optional<WeaponTypes.Wielding> wielding = WeaponTypes.wielding(minecraft.level.registryAccess(), player,
                 rules.weaponTypesByName());
-        if (wielding.isEmpty()) {
+        if (wielding.isEmpty() || maceSmash(player)) {
             return false;
         }
         // Looking at a block: vanilla mining stays – except for blocks without collision (grass, flowers, …), which
@@ -156,6 +156,15 @@ public final class AttackClient {
      * Whether vanilla's held-down mining must not run: a weapon is held, True Combat attacks and the targeted block
      * is one the weapon swings through.
      */
+    /**
+     * The mace uses the sword combos (owner decision 2026-12-05), but its vanilla smash attack after a fall stays:
+     * falling far enough (vanilla's rule: more than 1.5 blocks, not gliding), the click goes to vanilla.
+     */
+    private static boolean maceSmash(LocalPlayer player) {
+        return player.getMainHandItem().is(net.minecraft.world.item.Items.MACE) && player.fallDistance > 1.5
+                && !player.isFallFlying();
+    }
+
     public static boolean blocksMining(Minecraft minecraft) {
         LocalPlayer player = minecraft.player;
         return rules != null && rules.weaponMovesets() && player != null && minecraft.level != null

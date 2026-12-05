@@ -69,7 +69,7 @@ public final class CombatCommands {
     /** Second dagger and sword for the off hand (dual wielding); they land in the free hotbar slot and the inventory. */
     private static final List<TestWeapon> DUAL_KIT = List.of(TEST_KIT.get(1), TEST_KIT.get(0));
     /** Vanilla weapons with their own model and name (assigned by tags), e.g. the vanilla spear; land in the inventory. */
-    private static final List<String> VANILLA_KIT = List.of("iron_spear");
+    private static final List<String> VANILLA_KIT = List.of("iron_spear", "mace");
 
     /** Gives the test weapons; returns the number of weapon types in the kit. */
     public static int testKit(ServerPlayer player) {

@@ -1,6 +1,16 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "true_backpacks:block/bamboo_backpack"
+    "model": "true_backpacks:block/bamboo_backpack",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -2829100
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      }
+    ]
   }
 }

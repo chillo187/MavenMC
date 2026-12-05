@@ -2,6 +2,7 @@ package net.mavenmc.backpacks.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -20,15 +21,24 @@ public final class TrueBackpacksClient implements ClientModInitializer {
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(TrueBackpacks.id("backpacks"));
     public static final KeyMapping OPEN_KEY = new KeyMapping("key.true_backpacks.open", InputConstants.Type.KEYBOARD,
             InputConstants.KEY_B, CATEGORY);
-    /** Same darkening as the diamond backpack item's constant tint (tools/backpacks/recolor_enderpack.py). */
-    private static final int DIAMOND_TINT = 0xFF989898;
+    /**
+     * Body and pocket tints of the vanilla-texture tiers, the same values as the item models' constant tints
+     * (tools/backpacks/recolor_enderpack.py, TINTS): pockets are tinted less, so they stand out lighter.
+     */
+    private static final Map<BackpackTier, int[]> TINTS = Map.of(
+            BackpackTier.DIAMOND, new int[] {0xFF989898, 0xFFBCBCBC},
+            BackpackTier.BAMBOO, new int[] {0xFFD4D4D4, 0xFFFFFFFF},
+            BackpackTier.TURTLE_SHELL, new int[] {0xFFD0D0D0, 0xFFFFFFFF});
 
     @Override
     public void onInitializeClient() {
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(TrueBackpacksClient::tick);
-        BlockTintSource diamond = state -> DIAMOND_TINT;
-        BlockColorRegistry.register(List.of(diamond), BackpackBlocks.get(BackpackTier.DIAMOND));
+        TINTS.forEach((tier, tints) -> {
+            BlockTintSource body = state -> tints[0];
+            BlockTintSource pockets = state -> tints[1];
+            BlockColorRegistry.register(List.of(body, pockets), BackpackBlocks.get(tier));
+        });
     }
 
     private static void tick(Minecraft minecraft) {

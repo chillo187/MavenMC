@@ -6,6 +6,10 @@
       {
         "type": "minecraft:constant",
         "value": -6776680
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -4408132
       }
     ]
   }

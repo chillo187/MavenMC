@@ -2,7 +2,7 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** B1 done and owner-checked; EnderPack model (with permission) recoloured for the five tiers. Next (owner order 2026-12-05): B3 Trinkets back slot, wearing, key B → B2 place as block → B4 side panel.
+**Current:** B1 + B3 done 2026-12-05 (CI green, owner check of B3 pending): Trinkets back slot, sneak + right-click to wear, key B, worn render, tier looks. Next: B2 (place as block), then B4 (side panel).
 
 ## Requests to other chats
 - (none) – owner decision 2026-12-05: sheathed weapons and the backpack simply overlap, no True Combat change.
@@ -14,3 +14,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - 2026-12-05: B1 done – five tiers, crafting + smithing upgrades (contents kept), open in hand (vanilla chest screen, open backpack locked, no backpack in a backpack), own test models (compact for all tiers, previews vintage and trekking; generator `tools/backpacks/gen_models.py`).
 - 2026-12-05: owner check of B1 OK (functions); trekking model dropped (owner). Compact model v2 (own, more detailed design). Owner asked for a 1:1 copy of the EnderPack model – not possible (All Rights Reserved); only with the author's written permission.
 - 2026-12-05: Lupin gave written permission for the EnderPack model (kept privately by the owner); model integrated and recoloured per tier (`tools/backpacks/recolor_enderpack.py`), own test models removed.
+- 2026-12-05: B3 – Trinkets Updated 4.2.1+26.3 bundled (ADR-0018), slot chest/back for players, sneak + right-click (air or block) puts the backpack on / swaps, key B opens the worn one, data-driven worn render (placement checked with CI screenshots). Tier looks per owner: leather recolour, bamboo = vanilla bamboo block, turtle = own scute plates, diamond = leather with diamond fittings, netherite = recolour + netherite fittings.

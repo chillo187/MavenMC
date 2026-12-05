@@ -69,5 +69,7 @@
   "true_combat.config.firstPersonView.weapon_only": "Nur Waffe",
   "true_combat.config.firstPersonView.arms_and_weapon": "Arme und Waffe",
   "true_combat.config.firstPersonView.vanilla": "Vanilla",
-  "key.true_combat.sheath": "Waffe wegstecken / ziehen"
+  "key.true_combat.sheath": "Waffe wegstecken / ziehen",
+  "true_combat.config.weaponTrails": "Waffenspuren",
+  "true_combat.config.weaponTrails.tooltip": "Ein Lichtstreifen folgt der Klinge beim Angriff, wie in Epic Fight. Nur in der Third-Person-Ansicht sichtbar."
 }

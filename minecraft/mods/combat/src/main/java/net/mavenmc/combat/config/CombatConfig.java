@@ -31,8 +31,9 @@ import net.mavenmc.core.settings.SettingsSchema;
  * @param staminaRegen         stamina regeneration in percent of Epic Fight's speed
  * @param weightPenalty        how much armor makes stamina costs higher, in percent (Epic Fight's weight penalty)
  * @param firstPersonView      client: what the combat animations show in first person
+ * @param weaponTrails         client: a light streak follows the blade during attacks (Epic Fight)
  */
-public record CombatConfig(boolean dodgeEnabled, int rollDistance, int rollCooldown, int rollCharges, int rollHungerCost, boolean hungerBlocksRoll, int invulnerabilityTicks, CooldownDisplay cooldownDisplay, boolean notReadySound, boolean weaponMovesets, boolean weaponTypesByName, boolean combatStances, boolean guardEnabled, RollCost rollCost, int rollStaminaCost, int maxStamina, int staminaRegen, int weightPenalty, FirstPersonView firstPersonView) {
+public record CombatConfig(boolean dodgeEnabled, int rollDistance, int rollCooldown, int rollCharges, int rollHungerCost, boolean hungerBlocksRoll, int invulnerabilityTicks, CooldownDisplay cooldownDisplay, boolean notReadySound, boolean weaponMovesets, boolean weaponTypesByName, boolean combatStances, boolean guardEnabled, RollCost rollCost, int rollStaminaCost, int maxStamina, int staminaRegen, int weightPenalty, FirstPersonView firstPersonView, boolean weaponTrails) {
     /** When the cooldown display below the crosshair is visible (client setting). */
     public enum CooldownDisplay {
         /** Only while a roll is recharging (default). */
@@ -62,14 +63,14 @@ public record CombatConfig(boolean dodgeEnabled, int rollDistance, int rollCoold
     }
 
     public static final String MOD_ID = "true_combat";
-    public static final CombatConfig DEFAULTS = new CombatConfig(true, 3, 4, 1, 50, true, 0, CooldownDisplay.WHILE_RECHARGING, true, true, true, true, true, RollCost.STAMINA, 4, 15, 100, 100, FirstPersonView.WEAPON_ONLY);
+    public static final CombatConfig DEFAULTS = new CombatConfig(true, 3, 4, 1, 50, true, 0, CooldownDisplay.WHILE_RECHARGING, true, true, true, true, true, RollCost.STAMINA, 4, 15, 100, 100, FirstPersonView.WEAPON_ONLY, true);
 
     /** Settings up to the combat stances (a record codec takes at most 16 fields). */
     private record First(boolean dodgeEnabled, int rollDistance, int rollCooldown, int rollCharges, int rollHungerCost, boolean hungerBlocksRoll, int invulnerabilityTicks, CooldownDisplay cooldownDisplay, boolean notReadySound, boolean weaponMovesets, boolean weaponTypesByName, boolean combatStances) {
     }
 
     /** Guard and stamina settings. */
-    private record Second(boolean guardEnabled, RollCost rollCost, int rollStaminaCost, int maxStamina, int staminaRegen, int weightPenalty, FirstPersonView firstPersonView) {
+    private record Second(boolean guardEnabled, RollCost rollCost, int rollStaminaCost, int maxStamina, int staminaRegen, int weightPenalty, FirstPersonView firstPersonView, boolean weaponTrails) {
     }
 
     private static final MapCodec<First> FIRST = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -94,13 +95,14 @@ public record CombatConfig(boolean dodgeEnabled, int rollDistance, int rollCoold
             ConfigField.of(Codec.intRange(5, 60), "maxStamina", DEFAULTS.maxStamina()).forGetter(Second::maxStamina),
             ConfigField.of(Codec.intRange(10, 500), "staminaRegen", DEFAULTS.staminaRegen()).forGetter(Second::staminaRegen),
             ConfigField.of(Codec.intRange(0, 100), "weightPenalty", DEFAULTS.weightPenalty()).forGetter(Second::weightPenalty),
-            ConfigField.of(ConfigField.enumCodec(FirstPersonView.class), "firstPersonView", DEFAULTS.firstPersonView()).forGetter(Second::firstPersonView)
+            ConfigField.of(ConfigField.enumCodec(FirstPersonView.class), "firstPersonView", DEFAULTS.firstPersonView()).forGetter(Second::firstPersonView),
+            ConfigField.of(Codec.BOOL, "weaponTrails", DEFAULTS.weaponTrails()).forGetter(Second::weaponTrails)
     ).apply(instance, Second::new));
 
     public static final Codec<CombatConfig> CODEC = Codec.mapPair(FIRST, SECOND).xmap(
-            pair -> new CombatConfig(pair.getFirst().dodgeEnabled(), pair.getFirst().rollDistance(), pair.getFirst().rollCooldown(), pair.getFirst().rollCharges(), pair.getFirst().rollHungerCost(), pair.getFirst().hungerBlocksRoll(), pair.getFirst().invulnerabilityTicks(), pair.getFirst().cooldownDisplay(), pair.getFirst().notReadySound(), pair.getFirst().weaponMovesets(), pair.getFirst().weaponTypesByName(), pair.getFirst().combatStances(), pair.getSecond().guardEnabled(), pair.getSecond().rollCost(), pair.getSecond().rollStaminaCost(), pair.getSecond().maxStamina(), pair.getSecond().staminaRegen(), pair.getSecond().weightPenalty(), pair.getSecond().firstPersonView()),
+            pair -> new CombatConfig(pair.getFirst().dodgeEnabled(), pair.getFirst().rollDistance(), pair.getFirst().rollCooldown(), pair.getFirst().rollCharges(), pair.getFirst().rollHungerCost(), pair.getFirst().hungerBlocksRoll(), pair.getFirst().invulnerabilityTicks(), pair.getFirst().cooldownDisplay(), pair.getFirst().notReadySound(), pair.getFirst().weaponMovesets(), pair.getFirst().weaponTypesByName(), pair.getFirst().combatStances(), pair.getSecond().guardEnabled(), pair.getSecond().rollCost(), pair.getSecond().rollStaminaCost(), pair.getSecond().maxStamina(), pair.getSecond().staminaRegen(), pair.getSecond().weightPenalty(), pair.getSecond().firstPersonView(), pair.getSecond().weaponTrails()),
             config -> Pair.of(new First(config.dodgeEnabled(), config.rollDistance(), config.rollCooldown(), config.rollCharges(), config.rollHungerCost(), config.hungerBlocksRoll(), config.invulnerabilityTicks(), config.cooldownDisplay(), config.notReadySound(), config.weaponMovesets(), config.weaponTypesByName(), config.combatStances()),
-                    new Second(config.guardEnabled(), config.rollCost(), config.rollStaminaCost(), config.maxStamina(), config.staminaRegen(), config.weightPenalty(), config.firstPersonView()))).codec();
+                    new Second(config.guardEnabled(), config.rollCost(), config.rollStaminaCost(), config.maxStamina(), config.staminaRegen(), config.weightPenalty(), config.firstPersonView(), config.weaponTrails()))).codec();
 
     public static final ConfigSpec<CombatConfig> SPEC = ConfigSpec.of(MOD_ID, CODEC, DEFAULTS);
 
@@ -128,6 +130,7 @@ public record CombatConfig(boolean dodgeEnabled, int rollDistance, int rollCoold
             .toggle("notReadySound", CombatConfig::notReadySound, CombatConfig::withNotReadySound)
             .toggle("combatStances", CombatConfig::combatStances, CombatConfig::withCombatStances)
             .choice("firstPersonView", FirstPersonView.class, CombatConfig::firstPersonView, CombatConfig::withFirstPersonView)
+            .toggle("weaponTrails", CombatConfig::weaponTrails, CombatConfig::withWeaponTrails)
             .build();
 
     /** Whether the server uses stamina at all (guard or rolls that cost stamina). */
@@ -136,78 +139,82 @@ public record CombatConfig(boolean dodgeEnabled, int rollDistance, int rollCoold
     }
 
     public CombatConfig withDodgeEnabled(boolean v) {
-        return new CombatConfig(v, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(v, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withRollDistance(int v) {
-        return new CombatConfig(dodgeEnabled, v, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, v, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withRollCooldown(int v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, v, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, v, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withRollCharges(int v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, v, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, v, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withRollHungerCost(int v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, v, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, v, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withHungerBlocksRoll(boolean v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, v, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, v, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withInvulnerabilityTicks(int v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, v, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, v, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withCooldownDisplay(CooldownDisplay v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, v, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, v, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withNotReadySound(boolean v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, v, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, v, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withWeaponMovesets(boolean v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, v, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, v, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withWeaponTypesByName(boolean v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, v, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, v, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withCombatStances(boolean v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, v, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, v, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withGuardEnabled(boolean v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, v, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, v, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withRollCost(RollCost v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, v, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, v, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withRollStaminaCost(int v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, v, maxStamina, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, v, maxStamina, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withMaxStamina(int v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, v, staminaRegen, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, v, staminaRegen, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withStaminaRegen(int v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, v, weightPenalty, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, v, weightPenalty, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withWeightPenalty(int v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, v, firstPersonView);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, v, firstPersonView, weaponTrails);
     }
 
     public CombatConfig withFirstPersonView(FirstPersonView v) {
-        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, v);
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, v, weaponTrails);
+    }
+
+    public CombatConfig withWeaponTrails(boolean v) {
+        return new CombatConfig(dodgeEnabled, rollDistance, rollCooldown, rollCharges, rollHungerCost, hungerBlocksRoll, invulnerabilityTicks, cooldownDisplay, notReadySound, weaponMovesets, weaponTypesByName, combatStances, guardEnabled, rollCost, rollStaminaCost, maxStamina, staminaRegen, weightPenalty, firstPersonView, v);
     }
 }

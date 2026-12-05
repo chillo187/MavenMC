@@ -94,6 +94,7 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             }
             benchmark(context);
             weaponCombo(context, world);
+            weaponTrail(context, world);
             maceSmash(context, world);
             combatStance(context, world);
         }
@@ -155,6 +156,24 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
         }
     }
 
+    /** Phase C6: a sword attack draws its weapon trail (third person, setting on by default). */
+    private static void weaponTrail(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:iron_sword");
+        context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        context.waitTicks(30); // the combo of the previous test has ended
+        int before = context.computeOnClient(client -> net.mavenmc.combat.client.WeaponTrails.piecesDrawn());
+        context.getInput().pressKey(options -> options.keyAttack);
+        context.waitTicks(2);
+        context.takeScreenshot("true_combat-weapon-trail");
+        context.waitTicks(10);
+        int pieces = context.computeOnClient(client -> net.mavenmc.combat.client.WeaponTrails.piecesDrawn()) - before;
+        context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+        LOGGER.info("[client-gametest] Weapon trail: {} trail pieces drawn", pieces);
+        if (pieces <= 0) {
+            throw new AssertionError("the sword attack drew no weapon trail");
+        }
+    }
+
     /**
      * Mace (owner decision 2026-12-05): falling, the click is vanilla's smash attack (more damage than a normal hit);
      * on the ground the sword combos.
@@ -162,8 +181,8 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
     private static void maceSmash(ClientGameTestContext context, TestSingleplayerContext world) {
         world.getServer().runCommand("kill @e[tag=tc_target]");
         world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:mace");
-        world.getServer().runCommand("execute at @a run summon minecraft:husk ~ ~ ~1.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"tc_target\"]}");
-        world.getServer().runCommand("execute as @a at @s run tp @s ~ ~6 ~ 0 75");
+        world.getServer().runCommand("execute at @a run summon minecraft:husk ~ ~ ~1 {NoAI:1b,PersistenceRequired:1b,Tags:[\"tc_target\"]}");
+        world.getServer().runCommand("execute as @a at @s run tp @s ~ ~6 ~ 0 55");
         int before = context.computeOnClient(client -> AttackClient.attacksStarted());
         String state = "never in reach while falling";
         for (int tick = 0; tick < 40; tick++) {

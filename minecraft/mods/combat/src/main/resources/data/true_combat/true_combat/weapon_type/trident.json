@@ -111,5 +111,24 @@
     "shape": "thrust",
     "angle": 30
   },
-  "sheath": "back"
+  "sheath": "back",
+  "trail": {
+    "begin": [
+      0.0,
+      0.0,
+      -0.2
+    ],
+    "end": [
+      0.0,
+      -0.22,
+      -1.25
+    ],
+    "color": [
+      132,
+      139,
+      154
+    ],
+    "lifetime": 3,
+    "interpolations": 6
+  }
 }

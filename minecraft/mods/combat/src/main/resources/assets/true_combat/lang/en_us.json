@@ -69,5 +69,7 @@
   "true_combat.config.firstPersonView.weapon_only": "Weapon only",
   "true_combat.config.firstPersonView.arms_and_weapon": "Arms and weapon",
   "true_combat.config.firstPersonView.vanilla": "Vanilla",
-  "key.true_combat.sheath": "Sheathe / draw weapon"
+  "key.true_combat.sheath": "Sheathe / draw weapon",
+  "true_combat.config.weaponTrails": "Weapon trails",
+  "true_combat.config.weaponTrails.tooltip": "A light streak follows the blade during attacks, like in Epic Fight. Only drawn in third person."
 }

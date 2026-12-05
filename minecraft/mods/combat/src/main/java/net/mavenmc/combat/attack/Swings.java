@@ -64,7 +64,18 @@ public final class Swings {
                 joints.put(joint, frames(json.getAsJsonArray(key)));
             }
         }
-        return new Swing(json.get("fps").getAsFloat(), json.get("length").getAsFloat(), frames(json.getAsJsonArray("root")), joints);
+        java.util.List<Trail> trails = new java.util.ArrayList<>();
+        if (json.has("trails")) {
+            for (JsonElement element : json.getAsJsonArray("trails")) {
+                JsonObject trail = element.getAsJsonObject();
+                trails.add(new Trail(trail.get("start").getAsFloat(), trail.get("end").getAsFloat(),
+                        AttackPhase.Joint.valueOf(trail.get("joint").getAsString().toUpperCase(java.util.Locale.ROOT)),
+                        trail.has("lifetime") ? trail.get("lifetime").getAsInt() : -1,
+                        trail.has("interpolations") ? trail.get("interpolations").getAsInt() : -1));
+            }
+        }
+        return new Swing(json.get("fps").getAsFloat(), json.get("length").getAsFloat(), frames(json.getAsJsonArray("root")), joints,
+                java.util.List.copyOf(trails));
     }
 
     private static float[][] frames(JsonArray array) {
@@ -80,12 +91,23 @@ public final class Swings {
     }
 
     /**
+     * A weapon trail of an animation (Epic Fight's {@code trail_effects}): drawn while the animation time is between
+     * {@code start} and {@code end} seconds, along the weapon held by {@code joint}.
+     *
+     * @param lifetime       ticks a trail piece stays visible, overriding the weapon's ({@code -1}: the weapon's)
+     * @param interpolations trail pieces per tick, overriding the weapon's ({@code -1}: the weapon's)
+     */
+    public record Trail(float start, float end, AttackPhase.Joint joint, int lifetime, int interpolations) {
+    }
+
+    /**
      * One recorded animation.
      *
      * @param root   per frame: root motion since the start (x, y, z)
      * @param joints per frame: rotation (3×3, row-major) and origin (x, y, z) of each joint
+     * @param trails weapon trails (client only)
      */
-    public record Swing(float fps, float length, float[][] root, Map<AttackPhase.Joint, float[][]> joints) {
+    public record Swing(float fps, float length, float[][] root, Map<AttackPhase.Joint, float[][]> joints, java.util.List<Trail> trails) {
         /** Root motion at animation time {@code t} (seconds). */
         public double[] rootAt(float t) {
             return sample(root, t);

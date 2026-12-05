@@ -99,5 +99,24 @@
     "run": "true_combat:ef_run_spear",
     "sneak": "true_combat:ef_hold_spear_arms"
   },
-  "sheath": "back"
+  "sheath": "back",
+  "trail": {
+    "begin": [
+      0.0,
+      0.2,
+      -0.9
+    ],
+    "end": [
+      0.0,
+      0.25,
+      -2.0
+    ],
+    "color": [
+      216,
+      216,
+      216
+    ],
+    "lifetime": 6,
+    "interpolations": 4
+  }
 }

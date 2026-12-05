@@ -42,6 +42,7 @@ public final class TrueCombatClient implements ClientModInitializer {
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) {
                 helper.register(new SheathLayer(avatar, context.getItemModelResolver()));
+                helper.register(new WeaponTrails(avatar));
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(DodgeStatePayload.TYPE, (payload, context) -> DodgeClient.accept(payload));
@@ -63,6 +64,7 @@ public final class TrueCombatClient implements ClientModInitializer {
             StaminaClient.reset();
             DodgeAnimations.clear();
             StanceAnimations.clear();
+            WeaponTrails.clear();
         });
         ClientTickEvents.END_CLIENT_TICK.register(TrueCombatClient::tick);
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,

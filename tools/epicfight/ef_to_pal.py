@@ -491,6 +491,23 @@ def masked(anim, mask):
     return {**anim, "bones": bones, "loop": True}
 
 
+def trail_effects(animation_path):
+    """Epic Fight's weapon trails of an animation (data/<name>.json next to it): animation time window, joint and
+    optional lifetime/interpolation overrides of the weapon's own trail."""
+    data = os.path.join(os.path.dirname(animation_path), "data", os.path.basename(animation_path))
+    if not os.path.exists(data):
+        return []
+    trails = []
+    for effect in json.load(open(data)).get("trail_effects", []):
+        trail = {"start": effect["start_time"], "end": effect["end_time"],
+                 "joint": {"Tool_R": "tool_r", "Tool_L": "tool_l"}[effect["joint"]]}
+        for key in ("lifetime", "interpolations"):
+            if key in effect:
+                trail[key] = effect[key]
+        trails.append(trail)
+    return trails
+
+
 def main():
     """Usage: ef_to_pal.py <armature.json> <output.json> <prefix> <animation.json>[:<mask>]...
 
@@ -510,6 +527,7 @@ def main():
             anim["bones"]["head"].pop("rotation")
         animations[prefix + name] = anim
         if not name.startswith("guard_"):
+            anim["_swing"]["trails"] = trail_effects(path)
             swings[prefix + name] = anim["_swing"]
         if mask:
             animations[f"{prefix}{name}_{mask}"] = masked(anim, mask)

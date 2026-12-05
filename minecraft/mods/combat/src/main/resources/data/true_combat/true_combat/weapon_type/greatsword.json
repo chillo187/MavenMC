@@ -105,5 +105,24 @@
     "break": "true_combat:ef_guard_break2",
     "break_time": 2.0
   },
-  "sheath": "back"
+  "sheath": "back",
+  "trail": {
+    "begin": [
+      0.0,
+      0.0,
+      -0.2
+    ],
+    "end": [
+      0.0,
+      -0.24,
+      -2.2
+    ],
+    "color": [
+      216,
+      216,
+      216
+    ],
+    "lifetime": 6,
+    "interpolations": 4
+  }
 }

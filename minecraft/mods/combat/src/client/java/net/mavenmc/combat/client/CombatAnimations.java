@@ -87,6 +87,7 @@ public final class CombatAnimations {
             controller.addModifierLast(SlerpFade.atEnd(END_FADE_TICKS));
         }
         played++;
+        WeaponTrails.start(entity, animation, Math.clamp(speed, 0.25F, 4.0F));
         return true;
     }
 

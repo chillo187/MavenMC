@@ -114,6 +114,18 @@ DUAL_GUARDS = {"sword": ("guard_dualsword", "guard_dualsword_hit", "guard_break1
 GUARD_BREAK_SECONDS = 2.0
 # Travel mode (owner decision 2026-12-05): big weapons on the back, the rest at the belt.
 SHEATHS = {"greatsword": "back", "longsword": "back", "spear": "back", "trident": "back"}  # length of guard_break1/2
+# Weapon trails: Epic Fight's item skins (iron variants; sword = vanilla iron sword, katana = uchigatana, trident =
+# vanilla trident). Fists have none.
+TRAILS = {
+    "sword": ([0.0, 0.1, -0.1], [0.0, -0.05, -0.95], [216, 216, 216], 4, 5),
+    "dagger": ([0.0, 0.0, -0.2], [0.0, 0.1, -1.0], [216, 216, 216], 4, 4),
+    "greatsword": ([0.0, 0.0, -0.2], [0.0, -0.24, -2.2], [216, 216, 216], 6, 4),
+    "longsword": ([0.0, 0.0, -0.2], [0.0, 0.2, -1.8], [216, 216, 216], 4, 4),
+    "tachi": ([0.0, 0.0, -0.2], [0.0, 0.4, -1.85], [216, 216, 216], 6, 4),
+    "katana": ([0.0, 0.0, -0.2], [0.0, -0.22, -1.25], [132, 139, 154], 3, 6),
+    "spear": ([0.0, 0.2, -0.9], [0.0, 0.25, -2.0], [216, 216, 216], 6, 4),
+    "trident": ([0.0, 0.0, -0.2], [0.0, -0.22, -1.25], [132, 139, 154], 3, 6),
+}
 DASH_DAMAGE = 1.1  # DashAttackAnimation damage modifier
 AIR_DAMAGE = 1.5  # AirSlashAnimation damage modifier
 
@@ -191,6 +203,10 @@ def main():
         if type_name in GUARDS:
             out["guard"] = guard(GUARDS[type_name])
         out["sheath"] = SHEATHS.get(type_name, "hip")
+        if type_name in TRAILS:
+            begin, end, color, lifetime, interpolations = TRAILS[type_name]
+            out["trail"] = {"begin": begin, "end": end, "color": color, "lifetime": lifetime,
+                            "interpolations": interpolations}
         if type_name in DUAL:
             d_combo, d_dash, (d_air, d_air_collider, d_air_basis, d_air_recovery), d_max = DUAL[type_name]
             out["dual"] = {

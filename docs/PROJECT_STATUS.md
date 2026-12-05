@@ -24,8 +24,10 @@ owner (OK); combat stances, standstill attacks, `/truecombat testkit` (dev only)
 ADR-0016) in main. 2026-12-05: repository is public with a fresh history (old history in the owner's private
 archive); wrist (item bones), quaternion blends (SlerpFade), Epic Fight attack speeds, animation bench
 (`AnimationBench`, workflow `bench.yml`) with exact frames matching the Epic Fight reference. Owner decisions 2026-12-05: axe = tool,
-Epic Fight attack rhythm, no lock-on, no skills/books; next C2 → C3 (incl. dual weapons) → C4 (guard). Waiting
-for the owner's check of the smooth animations. Open: launcher must install Bendable Cuboids with True Combat. Core change: **True Core 0.3.0**
+Epic Fight attack rhythm, no lock-on, no skills/books; next C2 → C3 (incl. dual weapons) → C4 (guard). Smooth
+animations checked by the owner (spam jitter fixed). 2026-12-05: C2 (Epic Fight hit boxes from recorded swings,
+ADR-0017; multi-target, durability per target, swing through grass, root motion) and C3 dash/air attacks + dual
+wielding done, waiting for the owner's check; C4 (guard) waits for the owner's answers on stamina/roll cost/parry. Open: launcher must install Bendable Cuboids with True Combat. Core change: **True Core 0.3.0**
 adds `ManagedConfig.reload()` (backward compatible; used by `/truecombat reload`).
 
 **Phase 4 – MavenMC Launcher: started 2026-12-03** (owner approval). 4.1 plan + ADR-0013 (Tauri 2) written;

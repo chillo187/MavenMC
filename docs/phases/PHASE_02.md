@@ -114,8 +114,8 @@ True Weapons connects via item component / tags / JSON.
 | Phase | Content | Release | Status |
 |-------|---------|---------|--------|
 | C1 | ADR animation layer, weapon-type data + item mapping, attack engine, tap combos for sword/axe/fists, first animations | 0.2.0 | engine done; own animations rejected by the owner (2026-12-04). Now: Epic Fight port (ADR-0015, permission kept privately by the owner) – stage 1 = Epic Fight combo animations converted for the player model (tools/epicfight/ef_to_pal.py) + Epic Fight timings; 9 weapon types (sword, fists, greatsword, longsword, dagger, katana, tachi, spear, trident; owner decision 2026-12-05: the axe is a tool, not a weapon); owner check 2026-12-04 OK. Stage 2 = combat stances (Epic Fight hold/walk/run, joint masks as arm-only variants, client setting `combatStances`); stage 3 = bending arms and legs (Bendable Cuboids, ADR-0016) and the dev-only `/truecombat testkit` |
-| C2 | Swept-OBB collision, multi-target, swing through grass, walls; slow + step forward | 0.3.0 | open |
-| C3 | All weapon types, hold = charged attack, dash (sprint) and jump attacks; dual daggers / dual swords (Epic Fight dual movesets) | 0.4.0 | open |
+| C2 | Swept-OBB collision, multi-target, swing through grass, walls; slow + step forward | 0.3.0 | done 2026-12-05, waiting for the owner's check: Epic Fight colliders swept along recorded swings (ADR-0017), max strikes per weapon, one durability point per target, no vanilla sweep, weapons swing through blocks without collision (empty hand still picks them), root motion (step into each attack) |
+| C3 | All weapon types, hold = charged attack, dash (sprint) and jump attacks; dual daggers / dual swords (Epic Fight dual movesets) | 0.4.0 | dash/air attacks and dual wielding done 2026-12-05 (Epic Fight rules: dash after 8 sprint ticks, air attack while rising; same weapon type in both hands; off-hand phases use the off-hand item), waiting for the owner's check; charged attacks and weapon specials to be discussed with the owner first |
 | C4 | Guard on right click (weapon held up in front) and parry per weapon type, stagger | 0.5.0 | open |
 | C5 | Stamina + True HUD module | 0.6.0 | open (not yet confirmed again by the owner) |
 | C6 | ~~Lock-on~~, trails, polish, True Weapons guide | 0.7.0 | lock-on dropped (owner 2026-12-05) |
@@ -123,7 +123,9 @@ True Weapons connects via item component / tags / JSON.
 Owner decisions 2026-12-05: the axe is a tool, not a weapon; attack rhythm = Epic Fight (a tap during an attack is
 buffered, the next attack starts after the recovery); **no** lock-on and **no** Epic Fight skills/skill books;
 order after the animations are smooth: C2 precise hits → C3 sprint/jump attacks, hold = charged attack, dual
-weapons → C4 guard on right click. Nothing beyond the agreed list without asking the owner first.
+weapons → C4 guard on right click. Nothing beyond the agreed list without asking the owner first. 2026-12-05: the
+sword combo follows Epic Fight again (3 attacks; the 4th was not in Epic Fight's sword moveset). Open questions to
+the owner for C4: stamina together with guard, roll cost (stamina or hunger), parry yes/no.
 
 ## Notes
 - **Settings screen location (2.5):** the settings *model* is in True Core because True ModMenu and every True

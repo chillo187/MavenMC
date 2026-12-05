@@ -21,3 +21,4 @@ never rewrite accepted ADRs – supersede them with a new one.
 | [0014](0014-player-animation-library.md) | Player Animation Library (PAL, MIT) for True Combat animations, bundled | Accepted |
 | [0015](0015-true-combat-gpl.md) | True Combat under GPL-3.0 to port Epic Fight code; Epic Fight assets only with permission | Accepted |
 | [0016](0016-bendable-cuboids.md) | Bendable Cuboids for bending arms and legs | Accepted |
+| [0017](0017-true-combat-swing-data.md) | True Combat hit detection and root motion from recorded Epic Fight swings | Accepted |

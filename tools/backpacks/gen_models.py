@@ -12,19 +12,35 @@ ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "minecraft", "mods", 
 
 # (from, to, material)
 STYLES = {
+    # Compact v2 (own design 2026-12-05): rounded body, layered lid with emblem clasp, carry handle, front pocket
+    # with flap and two strap buckles, side pockets with flaps, base, shoulder straps. Back side faces +z (player).
     "compact": [
-        ((3, 0, 5), (13, 10, 11), "main"),
-        ((3, 10, 4), (13, 13, 11), "main"),
-        ((6, 13, 7), (7, 14, 8), "dark"),
-        ((9, 13, 7), (10, 14, 8), "dark"),
-        ((6, 14, 7), (10, 15, 8), "dark"),
-        ((4, 1, 4), (12, 7, 5), "main"),
-        ((5, 10, 3), (7, 12, 4), "accent"),
-        ((9, 10, 3), (11, 12, 4), "accent"),
-        ((2, 1, 6), (3, 7, 10), "dark"),
-        ((13, 1, 6), (14, 7, 10), "dark"),
-        ((4, 1, 11), (6, 10, 12), "dark"),
-        ((10, 1, 11), (12, 10, 12), "dark"),
+        ((3, 1, 6), (13, 11, 11), "main"),       # body core
+        ((4, 1, 5), (12, 11, 6), "main"),        # rounded front panel
+        ((4, 0, 6), (12, 1, 11), "strap"),       # base
+        ((3, 11, 6), (13, 13, 11), "lid"),       # lid
+        ((4, 11, 4), (12, 13, 6), "lid"),        # lid front lip
+        ((4, 13, 7), (12, 14, 10), "lid"),       # lid top bevel
+        ((6, 14, 8), (7, 15, 9), "strap"),       # handle post
+        ((9, 14, 8), (10, 15, 9), "strap"),      # handle post
+        ((6, 15, 8), (10, 16, 9), "strap"),      # handle grip
+        ((7, 11, 3), (9, 13, 4), "accent"),      # emblem clasp on the lid
+        ((4, 2, 4), (12, 7, 5), "main"),         # front pocket
+        ((4, 7, 3), (12, 9, 5), "lid"),          # pocket flap
+        ((5, 3, 3), (7, 8, 4), "strap"),         # pocket strap
+        ((9, 3, 3), (11, 8, 4), "strap"),        # pocket strap
+        ((5, 4, 2), (7, 5, 3), "accent"),        # buckle
+        ((9, 4, 2), (11, 5, 3), "accent"),       # buckle
+        ((2, 2, 7), (3, 7, 10), "main"),         # side pocket
+        ((1, 7, 7), (3, 9, 10), "lid"),          # side pocket flap
+        ((13, 2, 7), (14, 7, 10), "main"),       # side pocket
+        ((13, 7, 7), (15, 9, 10), "lid"),        # side pocket flap
+        ((2, 9, 8), (3, 11, 9), "strap"),        # side strap loop
+        ((13, 9, 8), (14, 11, 9), "strap"),      # side strap loop
+        ((4, 2, 11), (6, 12, 12), "strap"),      # shoulder strap
+        ((10, 2, 11), (12, 12, 12), "strap"),    # shoulder strap
+        ((4, 12, 10), (6, 13, 12), "strap"),     # shoulder strap top
+        ((10, 12, 10), (12, 13, 12), "strap"),   # shoulder strap top
     ],
     "vintage": [
         ((3, 0, 6), (13, 10, 11), "main"),
@@ -40,31 +56,19 @@ STYLES = {
         ((4, 0, 11), (6, 10, 12), "dark"),
         ((10, 0, 11), (12, 10, 12), "dark"),
     ],
-    "trekking": [
-        ((4, 0, 6), (12, 13, 11), "main"),
-        ((4, 13, 5), (12, 15, 11), "dark"),
-        ((5, 2, 5), (11, 9, 6), "main"),
-        ((4, 10, 5), (12, 11, 6), "dark"),
-        ((3, 0, 7), (4, 5, 10), "trim"),
-        ((12, 0, 7), (13, 5, 10), "trim"),
-        ((7, 12, 4), (9, 14, 5), "metal"),
-        ((5, 1, 11), (7, 13, 12), "dark"),
-        ((9, 1, 11), (11, 13, 12), "dark"),
-    ],
 }
 
 TIERS = {
-    "leather":      {"main": (124, 80, 46),  "dark": (78, 48, 27),  "trim": (196, 176, 136), "metal": (196, 198, 204), "accent": (232, 182, 44), "pattern": "grain"},
-    "bamboo":       {"main": (150, 168, 64), "dark": (96, 112, 40), "trim": (214, 206, 132), "metal": (196, 198, 204), "accent": (232, 182, 44), "pattern": "stripes"},
-    "turtle_shell": {"main": (70, 142, 60),  "dark": (44, 92, 40),  "trim": (198, 186, 124), "metal": (196, 198, 204), "accent": (232, 182, 44), "pattern": "plates"},
-    "diamond":      {"main": (52, 176, 186), "dark": (28, 108, 118), "trim": (124, 80, 46),  "metal": (214, 250, 250), "accent": (120, 236, 228), "pattern": "facets"},
-    "netherite":    {"main": (68, 60, 64),   "dark": (40, 35, 38),  "trim": (98, 88, 92),    "metal": (124, 112, 118), "accent": (214, 126, 64), "pattern": "bricks"},
+    "leather":      {"main": (124, 80, 46),  "dark": (78, 48, 27),  "trim": (196, 176, 136), "metal": (196, 198, 204), "accent": (232, 182, 44), "lid": (98, 60, 34), "strap": (62, 40, 24), "pattern": "grain"},
+    "bamboo":       {"main": (150, 168, 64), "dark": (96, 112, 40), "trim": (214, 206, 132), "metal": (196, 198, 204), "accent": (232, 182, 44), "lid": (118, 140, 50), "strap": (84, 70, 40), "pattern": "stripes"},
+    "turtle_shell": {"main": (70, 142, 60),  "dark": (44, 92, 40),  "trim": (198, 186, 124), "metal": (196, 198, 204), "accent": (232, 182, 44), "lid": (52, 112, 48), "strap": (82, 64, 40), "pattern": "plates"},
+    "diamond":      {"main": (52, 176, 186), "dark": (28, 108, 118), "trim": (124, 80, 46),  "metal": (214, 250, 250), "accent": (120, 236, 228), "lid": (36, 140, 150), "strap": (62, 40, 24), "pattern": "facets"},
+    "netherite":    {"main": (68, 60, 64),   "dark": (40, 35, 38),  "trim": (98, 88, 92),    "metal": (124, 112, 118), "accent": (214, 126, 64), "lid": (50, 44, 48), "strap": (30, 26, 28), "pattern": "bricks"},
 }
 
 # Which texture sets to build: (texture name, style, tier)
 BUILDS = [(f"{tier}_backpack", "compact", tier) for tier in TIERS] + [
     ("preview_vintage", "vintage", "leather"),
-    ("preview_trekking", "trekking", "leather"),
 ]
 
 FACES = ("north", "south", "east", "west", "up", "down")
@@ -83,9 +87,9 @@ def paint(img, x0, y0, w, h, mat, pal, rnd):
     base = pal[mat]
     for y in range(h):
         for x in range(w):
-            c = shade(base, rnd.randint(-7, 7))
-            if mat in ("main", "dark"):
-                p = pal["pattern"] if mat == "main" else "grain"
+            c = shade(base, rnd.randint(-4, 4))
+            if mat in ("main", "dark", "lid", "strap"):
+                p = pal["pattern"] if mat in ("main", "lid") else "grain"
                 if p == "stripes" and x % 3 == 0:
                     c = shade(c, -18)
                 elif p == "plates" and (x % 4 == 0 or y % 4 == 0):
@@ -94,9 +98,11 @@ def paint(img, x0, y0, w, h, mat, pal, rnd):
                     c = shade(c, 22)
                 elif p == "bricks" and (y % 3 == 0 or (x + (y // 3) * 2) % 5 == 0):
                     c = shade(c, -14)
+                if mat == "strap" and min(w, h) == 1 and max(w, h) >= 4 and (x + y) % 3 == 1:
+                    c = shade(c, -30)  # strap holes
                 if (x in (0, w - 1) or y in (0, h - 1)) and w > 2 and h > 2:
                     c = shade(c, -26)
-                elif mat == "main" and w >= 6 and h >= 5 and (x in (1, w - 2) or y in (1, h - 2)) and (x + y) % 2 == 0:
+                elif mat in ("main", "lid") and w >= 6 and h >= 5 and (x in (1, w - 2) or y in (1, h - 2)) and (x + y) % 2 == 0:
                     c = shade(base, 30)  # stitching
             elif mat in ("metal", "accent"):
                 if x == 0 or y == 0:
@@ -109,7 +115,15 @@ def paint(img, x0, y0, w, h, mat, pal, rnd):
 def build(name, style, tier):
     pal = TIERS[tier]
     rnd = random.Random(name)
-    size = 64
+    for size in (64, 128):
+        try:
+            return _build(name, style, pal, rnd, size)
+        except OverflowError:
+            continue
+    raise SystemExit(f"atlas too small for {name}")
+
+
+def _build(name, style, pal, rnd, size):
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     cx = cy = 0
     row_h = 0
@@ -121,7 +135,7 @@ def build(name, style, tier):
             if cx + w > size:
                 cx, cy, row_h = 0, cy + row_h, 0
             if cy + h > size:
-                raise SystemExit(f"atlas too small for {name}")
+                raise OverflowError
             paint(img, cx, cy, w, h, mat, pal, rnd)
             k = 16 / size
             faces[face] = {"uv": [cx * k, cy * k, (cx + w) * k, (cy + h) * k], "texture": "#0"}

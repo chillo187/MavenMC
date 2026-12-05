@@ -32,8 +32,29 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           ALL="$JAR:$CLIENT:$FAPI"
           echo "JAR=$JAR CLIENT=$CLIENT"
-          echo "===== atlases"; unzip -l "$CLIENT" | grep -E "atlases/|entity/turtle" 
-          for f in $(unzip -l "$CLIENT" | grep -oE "assets/minecraft/atlases/[a-z_]+\.json"); do echo "--- $f"; unzip -p "$CLIENT" "$f" | head -c 1500; echo; done
-          echo "--- turtle png"; unzip -p "$CLIENT" assets/minecraft/textures/entity/turtle/turtle.png | base64 -w0; echo
-          echo "--- diamond png"; unzip -p "$CLIENT" assets/minecraft/textures/block/diamond_block.png | base64 -w0; echo
-          echo "--- item model tints"; unzip -p "$CLIENT" assets/minecraft/items/leather_chestplate.json; echo
+          p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
+          p net.minecraft.world.level.block.BaseEntityBlock "public|protected|abstract"
+          p net.minecraft.world.level.block.HorizontalDirectionalBlock "public|protected"
+          p net.minecraft.world.level.block.state.BlockBehaviour "protected .*(use|getShape|getCollisionShape|getDestroyProgress|attack|onPlace|affectNeighbors|getRenderShape|getDrops|rotate|mirror|getAnalog|hasAnalog|propagatesSkylight|getLightBlock)"
+          p 'net.minecraft.world.level.block.state.BlockBehaviour$Properties' "public .*(strength|destroyTime|noOcclusion|sound|setId|noLootTable|pushReaction|mapColor|instabreak|forceSolidOn|ignitedByLava|explosionResistance)"
+          p net.minecraft.world.level.block.Block "public .*(playerWillDestroy|getCloneItemStack|setPlacedBy|defaultBlockState|registerDefaultState|createBlockStateDefinition|getStateForPlacement|box|Block\(|popResource|codec|simpleCodec)|protected .*(createBlockStateDefinition|codec|registerDefaultState)"
+          p net.minecraft.world.level.block.entity.BlockEntity "public|protected"
+          p net.minecraft.world.level.block.entity.BlockEntityType "public|BlockEntitySupplier|<init>"
+          p net.minecraft.world.level.block.entity.BaseContainerBlockEntity "public|protected"
+          p net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity "public|protected"
+          p net.minecraft.world.level.block.ShulkerBoxBlock "public|protected"
+          p net.minecraft.world.Containers "public"
+          p net.minecraft.world.level.storage.ValueOutput "public"
+          p net.minecraft.world.level.storage.ValueInput "public"
+          p net.minecraft.world.ContainerHelper "public"
+          p net.minecraft.world.item.context.UseOnContext "public"
+          p net.minecraft.world.item.context.BlockPlaceContext "public"
+          p net.minecraft.world.phys.shapes.Shapes "public static .*(rotate|box|or)"
+          p net.minecraft.world.level.block.ChestBlock "protected .*(useWithoutItem|useItemOn|getMenuProvider)|public .*getMenuProvider"
+          p net.minecraft.client.color.block.BlockColors "public"
+          p net.minecraft.core.component.DataComponentMap "public static"
+          p net.minecraft.world.level.block.entity.BlockEntity "applyImplicitComponents|collectImplicitComponents|DataComponentInput|removeComponentsFromTag"
+          echo "===== fabric classes"; for f in $(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources); do unzip -l "$f" | grep -iE "blockentity|BlockEntityType|ColorProvider|blockcolor|tint" | grep "api.*class" | awk '{print $4}'; done | sort -u | head -40
+          for c in net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry net.fabricmc.fabric.api.blockview.v2.FabricBlockView; do p $c "public"; done
+          echo "--- shulker blockstate"; unzip -p "$CLIENT" assets/minecraft/blockstates/shulker_box.json | head -c 600; echo
+          echo "--- shulker loot"; unzip -p "$JAR" data/minecraft/loot_table/blocks/shulker_box.json | head -c 1500; echo

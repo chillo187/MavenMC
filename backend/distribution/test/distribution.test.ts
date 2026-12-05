@@ -30,6 +30,14 @@ test("reads Fabric metadata, dependencies and icon from a jar", () => {
   assert.equal(meta.icon?.name, "icon.png");
 });
 
+test("libraries bundled inside the jar are no dependencies", () => {
+  const jar = readFileSync(new URL("./fixtures-bundled/true_bundled-1.0.0+mc26.3.jar", import.meta.url).pathname);
+  const meta = readModMetadata(jar);
+  assert.equal(meta.dependencies.find((d) => d.id === "example_library"), undefined);
+  assert.deepEqual(meta.dependencies.find((d) => d.id === "fabric-api"), { id: "fabric-api", kind: "required", range: "*" });
+  assert.deepEqual(meta.dependencies.find((d) => d.id === "bendable_cuboids"), { id: "bendable_cuboids", kind: "recommended", range: ">=2.1.0" });
+});
+
 test("signatures verify and detect changes", () => {
   const keys = generateKeyPair();
   const data = Buffer.from("catalog");

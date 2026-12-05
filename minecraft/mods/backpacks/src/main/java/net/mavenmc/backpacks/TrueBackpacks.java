@@ -2,6 +2,8 @@ package net.mavenmc.backpacks;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -29,5 +31,8 @@ public final class TrueBackpacks implements ModInitializer {
                 .icon(() -> new ItemStack(BackpackItems.get(BackpackTier.LEATHER)))
                 .displayItems((parameters, output) -> BackpackItems.creativeTabItems().forEach(output::accept))
                 .build());
+        PayloadTypeRegistry.serverboundPlay().register(OpenBackpackPayload.TYPE, OpenBackpackPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(OpenBackpackPayload.TYPE, (payload, context) ->
+                BackpackItem.openWorn(context.player()));
     }
 }

@@ -4,5 +4,7 @@
   "item.true_backpacks.bamboo_backpack": "Bambusrucksack",
   "item.true_backpacks.turtle_shell_backpack": "Schildkrötenpanzer-Rucksack",
   "item.true_backpacks.diamond_backpack": "Diamantrucksack",
-  "item.true_backpacks.netherite_backpack": "Netheritrucksack"
+  "item.true_backpacks.netherite_backpack": "Netheritrucksack",
+  "key.category.true_backpacks.backpacks": "True Backpacks",
+  "key.true_backpacks.open": "Getragenen Rucksack öffnen"
 }

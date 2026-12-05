@@ -31,6 +31,11 @@ dependencies {
     implementation(project(":core"))
     // Bundle true_core into the jar (jar-in-jar, ADR-0006).
     include(project(":core"))
+
+    // Trinkets Updated (MIT): the back slot. Bundled so players install one jar (ADR-0018).
+    val trinketsVersion = providers.gradleProperty("trinkets_version").get()
+    implementation("maven.modrinth:trinkets-updated:$trinketsVersion")
+    include("maven.modrinth:trinkets-updated:$trinketsVersion")
 }
 
 // Known GitHub Actions issue (Fabric docs): the test framework's network synchronizer can fail on CI runners.

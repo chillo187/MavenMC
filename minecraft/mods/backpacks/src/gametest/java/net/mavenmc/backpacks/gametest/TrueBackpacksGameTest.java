@@ -6,6 +6,7 @@ import net.mavenmc.backpacks.BackpackItem;
 import net.mavenmc.backpacks.BackpackItems;
 import net.mavenmc.backpacks.BackpackMenu;
 import net.mavenmc.backpacks.BackpackTier;
+import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.TrueBackpacks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -91,6 +92,31 @@ public final class TrueBackpacksGameTest {
         // The contents are in the item right away.
         ItemStack reopened = backpack.copy();
         check(new BackpackContainer(reopened, backpackSlots).getItem(0).getCount() == 5, "contents not written to the item");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sneakRightClickPutsTheBackpackOn(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        check(BackSlot.inventory(player) != null, "players have no Trinkets back slot");
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackTier.TURTLE_SHELL));
+        player.setItemSlot(EquipmentSlot.MAINHAND, backpack);
+        player.setShiftKeyDown(true);
+        backpack.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        check(BackSlot.worn(player) == backpack, "the backpack is not on the back");
+        check(player.getMainHandItem().isEmpty(), "the backpack is still in the hand");
+
+        // A second backpack swaps with the worn one.
+        ItemStack second = new ItemStack(BackpackItems.get(BackpackTier.LEATHER));
+        player.setItemSlot(EquipmentSlot.MAINHAND, second);
+        second.getItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        check(BackSlot.worn(player) == second && player.getMainHandItem() == backpack, "backpacks did not swap");
+
+        // Key B opens the worn one.
+        player.setShiftKeyDown(false);
+        check(BackpackItem.openWorn(player), "worn backpack did not open");
+        check(player.containerMenu instanceof BackpackMenu menu && menu.getRowCount() == BackpackTier.LEATHER.rows(),
+                "wrong screen for the worn backpack");
         helper.succeed();
     }
 }

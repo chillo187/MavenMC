@@ -6,6 +6,18 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.mavenmc.backpacks.BackpackItems;
 import net.mavenmc.backpacks.BackpackTier;
+import net.mavenmc.backpacks.BackSlot;
+import net.mavenmc.backpacks.client.TrueBackpacksClient;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.CameraType;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.Comparator;
+import java.util.stream.Stream;
+import javax.imageio.ImageIO;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -42,7 +54,64 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             }
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
-            LOGGER.info("[client-gametest] True Backpacks: backpack opened with a real right-click");
+
+            // Wear a backpack and look at it from behind and from the front.
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BackSlot.inventory(player).setItem(0, new ItemStack(BackpackItems.get(BackpackTier.LEATHER)));
+                player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            });
+            context.runOnClient(client -> {
+                client.player.setXRot(10.0F);
+                client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            });
+            context.waitTicks(10);
+            dump(context, "true_backpacks-worn-back");
+            context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            context.waitTicks(10);
+            dump(context, "true_backpacks-worn-front");
+            context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+
+            // Key B opens the worn backpack.
+            context.getInput().pressKey(TrueBackpacksClient.OPEN_KEY);
+            context.waitTicks(10);
+            int wornRows = context.computeOnClient(client -> client.gui.screen() instanceof ContainerScreen screen
+                    ? screen.getMenu().getRowCount() : -1);
+            if (wornRows != BackpackTier.LEATHER.rows()) {
+                throw new AssertionError("key B did not open the worn backpack (rows " + wornRows + ")");
+            }
+            context.runOnClient(client -> client.gui.screen().onClose());
+            context.waitTicks(5);
+            LOGGER.info("[client-gametest] True Backpacks: backpack opened with a real right-click and with key B");
+        }
+    }
+
+    /**
+     * Takes a screenshot and also writes its middle part into the log as base64, so the worn model can be checked
+     * without downloading CI artifacts.
+     */
+    private static void dump(ClientGameTestContext context, String name) {
+        context.takeScreenshot(name);
+        try (Stream<Path> files = Files.list(FabricLoader.getInstance().getGameDir().resolve("screenshots"))) {
+            Path file = files.filter(p -> p.getFileName().toString().contains(name))
+                    .max(Comparator.comparingLong(p -> p.toFile().lastModified())).orElse(null);
+            if (file == null) {
+                LOGGER.warn("[shot] {} not found", name);
+                return;
+            }
+            BufferedImage image = ImageIO.read(file.toFile());
+            int w = Math.min(image.getWidth(), 480);
+            int h = Math.min(image.getHeight(), 360);
+            BufferedImage crop = image.getSubimage((image.getWidth() - w) / 2, (image.getHeight() - h) / 2, w, h);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(crop, "png", out);
+            String data = Base64.getEncoder().encodeToString(out.toByteArray());
+            int parts = (data.length() + 3999) / 4000;
+            for (int i = 0; i < parts; i++) {
+                LOGGER.info("[shot {} {}/{}] {}", name, i + 1, parts, data.substring(i * 4000, Math.min(data.length(), (i + 1) * 4000)));
+            }
+        } catch (Exception e) {
+            LOGGER.warn("[shot] {} failed: {}", name, e.toString());
         }
     }
 }

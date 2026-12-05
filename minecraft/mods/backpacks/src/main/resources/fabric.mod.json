@@ -12,13 +12,17 @@
   "entrypoints": {
     "main": [
       "net.mavenmc.backpacks.TrueBackpacks"
+    ],
+    "client": [
+      "net.mavenmc.backpacks.client.TrueBackpacksClient"
     ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.3",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "trinkets_updated": ">=4.2.1"
   },
   "contributors": [
     "Lupin (backpack model, EnderPack)"

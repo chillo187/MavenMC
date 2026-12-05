@@ -55,22 +55,28 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
 
-            // Wear a backpack and look at it from behind and from the front.
-            world.getServer().runOnServer(server -> {
-                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                BackSlot.inventory(player).setItem(0, new ItemStack(BackpackItems.get(BackpackTier.LEATHER)));
-                player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-            });
-            context.runOnClient(client -> {
-                client.player.setXRot(10.0F);
-                client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-            });
-            context.waitTicks(10);
-            dump(context, "true_backpacks-worn-back");
-            context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-            context.waitTicks(10);
-            dump(context, "true_backpacks-worn-front");
+            // Wear each tier and look at it from behind and from the side (render placement check).
+            for (BackpackTier tier : BackpackTier.values()) {
+                world.getServer().runOnServer(server -> {
+                    ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                    BackSlot.inventory(player).setItem(0, new ItemStack(BackpackItems.get(tier)));
+                    player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+                });
+                context.runOnClient(client -> {
+                    client.player.setXRot(10.0F);
+                    client.player.setYRot(0.0F);
+                    client.player.setYBodyRot(0.0F);
+                    client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                });
+                context.waitTicks(10);
+                dump(context, "worn-" + tier.id() + "-back");
+                context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+                context.waitTicks(10);
+                dump(context, "worn-" + tier.id() + "-front");
+            }
             context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+            world.getServer().runOnServer(server -> BackSlot.inventory(server.getPlayerList().getPlayers().getFirst())
+                    .setItem(0, new ItemStack(BackpackItems.get(BackpackTier.LEATHER))));
 
             // Key B opens the worn backpack.
             context.getInput().pressKey(TrueBackpacksClient.OPEN_KEY);
@@ -100,8 +106,8 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 return;
             }
             BufferedImage image = ImageIO.read(file.toFile());
-            int w = Math.min(image.getWidth(), 480);
-            int h = Math.min(image.getHeight(), 360);
+            int w = Math.min(image.getWidth(), 240);
+            int h = Math.min(image.getHeight(), 260);
             BufferedImage crop = image.getSubimage((image.getWidth() - w) / 2, (image.getHeight() - h) / 2, w, h);
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             ImageIO.write(crop, "png", out);

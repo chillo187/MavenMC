@@ -1,0 +1,45 @@
+{
+  "target": [
+    "true_backpacks:diamond_backpack"
+  ],
+  "render": [
+    {
+      "type": "item",
+      "model_part": "body",
+      "display_context": "none",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "transformation": {
+        "translation": [
+          0,
+          0.05,
+          -0.3
+        ],
+        "left_rotation": {
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "angle": 0.0
+        },
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "right_rotation": {
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "angle": 0
+        }
+      }
+    }
+  ]
+}

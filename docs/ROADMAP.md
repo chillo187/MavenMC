@@ -6,6 +6,8 @@ new True mods are developed continuously, one chat per mod; Phase 2 closed with 
 system in phases C1–C6 (`docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`); weapons follow later in **True Weapons**. Each phase document contains: goals, scope, technical requirements,
 dependencies, acceptance criteria, tests, documentation, completion report.
 
+- **True Weapons** (mod track): spec approved 2026-12-05 (`docs/specs/TRUE_WEAPONS.md`, packages W1–W5, status `docs/status/TRUE_WEAPONS.md`).
+
 | Phase | Name | Main outcome | Depends on |
 |-------|------|--------------|-----------|
 | 0 | Project Foundation | Docs, standards, ADRs, version recommendation, Phase 1 plan | – |

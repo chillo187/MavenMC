@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "true_weapons",
+  "version": "${version}",
+  "name": "True Weapons",
+  "description": "Daggers, katanas, tachis, longswords, greatswords, battle axes, hammers and clubs in eight materials. With True Combat every weapon gets its own combos.",
+  "authors": [
+    "MavenMC"
+  ],
+  "license": "GPL-3.0-or-later",
+  "icon": "assets/true_weapons/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.mavenmc.weapons.TrueWeapons"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "recommends": {
+    "true_combat": ">=0.7.0"
+  }
+}

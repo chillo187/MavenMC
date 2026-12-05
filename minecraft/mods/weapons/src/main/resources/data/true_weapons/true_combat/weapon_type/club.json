@@ -1,0 +1,119 @@
+{
+  "attack_speed": 1.0,
+  "two_handed": false,
+  "reach": 3.0,
+  "combo_window": 8,
+  "max_targets": 1,
+  "collider": {
+    "count": 3,
+    "size": [
+      0.4,
+      0.4,
+      0.55
+    ],
+    "center": [
+      0,
+      0,
+      -0.25
+    ]
+  },
+  "combo": [
+    {
+      "animation": "true_combat:ef_axe_auto1",
+      "transition": 0.15,
+      "recovery": 0.7,
+      "attack_speed": 1.0,
+      "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.05,
+          "to": 0.15,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ]
+    },
+    {
+      "animation": "true_combat:ef_axe_auto2",
+      "transition": 0.15,
+      "recovery": 0.85,
+      "attack_speed": 1.0,
+      "damage": 1.25,
+      "phases": [
+        {
+          "from": 0.05,
+          "to": 0.15,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ]
+    }
+  ],
+  "dash": {
+    "animation": "true_combat:ef_axe_dash",
+    "transition": 0.25,
+    "recovery": 0.9,
+    "attack_speed": 1.1538,
+    "speed_factor": 0.5,
+    "damage": 1.1,
+    "phases": [
+      {
+        "from": 0.4,
+        "to": 0.46,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ]
+  },
+  "air": {
+    "animation": "true_combat:ef_axe_airslash",
+    "transition": 0.1,
+    "recovery": 0.65,
+    "attack_speed": 1.0,
+    "speed_factor": 0.5,
+    "damage": 1.5,
+    "phases": [
+      {
+        "from": 0.3,
+        "to": 0.4,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ]
+  },
+  "stance": {
+    "idle": "true_combat:ef_idle",
+    "walk": "true_combat:ef_walk",
+    "run": "true_combat:ef_run"
+  },
+  "guard": {
+    "animation": "true_combat:ef_guard_sword_upper",
+    "hit": "true_combat:ef_guard_sword_hit",
+    "break": "true_combat:ef_guard_break1",
+    "break_time": 2.0
+  },
+  "sheath": "hip",
+  "trail": {
+    "begin": [
+      0.0,
+      0.0,
+      -0.2
+    ],
+    "end": [
+      0.0,
+      0.0,
+      -0.85
+    ],
+    "color": [
+      216,
+      216,
+      216
+    ],
+    "lifetime": 4,
+    "interpolations": 5
+  }
+}

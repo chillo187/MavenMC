@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "true_weapons_gametest",
+  "version": "1.0.0",
+  "name": "True Weapons - Game Tests",
+  "description": "Automated in-world tests for True Weapons. Never published.",
+  "license": "GPL-3.0-or-later",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.mavenmc.weapons.gametest.TrueWeaponsGameTest"
+    ]
+  },
+  "depends": {
+    "true_weapons": "*"
+  }
+}

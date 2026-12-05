@@ -20,7 +20,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True Timber | 0.1.0 | released internally | `docs/status/TRUE_TIMBER.md` |
 | True HUD | 0.1.0 | released internally | `docs/status/TRUE_HUD.md` |
 | True Combat | 0.7.0 | in development (own chat) | `docs/status/TRUE_COMBAT.md` |
-| True Weapons | – | spec in progress (own chat) | `docs/status/TRUE_WEAPONS.md` (created by its chat) |
+| True Weapons | 0.1.0 (in development) | spec approved 2026-12-05; W1 (64 melee weapons) in development (own chat) | `docs/status/TRUE_WEAPONS.md` |
 | True Backpacks | – | spec in progress (own chat, started 2026-12-05) | `docs/status/TRUE_BACKPACKS.md` |
 
 **Parallel-chat locks** (one owner at a time; set and clear the entry in the same push as the work):

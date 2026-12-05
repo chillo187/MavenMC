@@ -20,13 +20,13 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
-/** Client entrypoint of True Combat: the roll key (R by default, owner decision 2026-12-04) and the state copy. */
+/** Client entrypoint of True Combat: the roll key (left Alt like Epic Fight, owner decision 2026-12-05) and the state copy. */
 public final class TrueCombatClient implements ClientModInitializer {
     public static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "combat"));
-    /** Roll key. Default R (a real key code – never -1, which crashes 26.3). */
-    public static final KeyMapping ROLL_KEY = new KeyMapping("key.true_combat.roll", InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_R, CATEGORY);
+    /** Roll key. Default left Alt (Epic Fight's dodge key; a new id, so saved R bindings do not carry over). */
+    public static final KeyMapping ROLL_KEY = new KeyMapping("key.true_combat.dodge_roll", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_LALT, CATEGORY);
 
     @Override
     public void onInitializeClient() {

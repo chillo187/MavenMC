@@ -1,9 +1,8 @@
 {
-  "key.true_combat.roll": "Ausweichrolle",
   "key.category.true_combat.combat": "True Combat",
   "true_combat.config.category.dodge": "Ausweichrolle (Server)",
   "true_combat.config.dodgeEnabled": "Ausweichrolle aktiv",
-  "true_combat.config.dodgeEnabled.tooltip": "Mit der Rolltaste (Standard R) rollst du in die Richtung, in die du läufst. Aus: niemand kann rollen.",
+  "true_combat.config.dodgeEnabled.tooltip": "Mit der Rolltaste (Standard: linke Alt-Taste) rollst du in die Richtung, in die du läufst. Aus: niemand kann rollen.",
   "true_combat.config.rollDistance": "Rollweite (Blöcke)",
   "true_combat.config.rollDistance.tooltip": "Wie weit eine Rolle auf ebenem Boden geht. Im Wasser die Hälfte.",
   "true_combat.config.rollCooldown": "Abklingzeit (Sekunden)",
@@ -63,5 +62,6 @@
   "true_combat.config.staminaRegen": "Ausdauer-Erholung (%)",
   "true_combat.config.staminaRegen.tooltip": "Wie schnell die Ausdauer zurückkommt, in Prozent von Epic Fight. Sie beginnt 1,5 Sekunden nach der letzten Aktion.",
   "true_combat.config.weightPenalty": "Rüstungsgewicht (%)",
-  "true_combat.config.weightPenalty.tooltip": "Wie stark schwere Rüstung die Ausdauerkosten erhöht (Epic Fight: 100 %, volle Diamantrüstung verdoppelt sie etwa). 0 = Rüstung zählt nicht."
+  "true_combat.config.weightPenalty.tooltip": "Wie stark schwere Rüstung die Ausdauerkosten erhöht (Epic Fight: 100 %, volle Diamantrüstung verdoppelt sie etwa). 0 = Rüstung zählt nicht.",
+  "key.true_combat.dodge_roll": "Ausweichrolle"
 }

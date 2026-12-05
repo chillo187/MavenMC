@@ -1,9 +1,8 @@
 {
-  "key.true_combat.roll": "Dodge roll",
   "key.category.true_combat.combat": "True Combat",
   "true_combat.config.category.dodge": "Dodge roll (server)",
   "true_combat.config.dodgeEnabled": "Dodge roll active",
-  "true_combat.config.dodgeEnabled.tooltip": "Press the roll key (R by default) to roll in the direction you are moving. Off: nobody can roll.",
+  "true_combat.config.dodgeEnabled.tooltip": "Press the roll key (left Alt by default) to roll in the direction you are moving. Off: nobody can roll.",
   "true_combat.config.rollDistance": "Roll distance (blocks)",
   "true_combat.config.rollDistance.tooltip": "How far a roll goes on flat ground. Half in water.",
   "true_combat.config.rollCooldown": "Cooldown (seconds)",
@@ -63,5 +62,6 @@
   "true_combat.config.staminaRegen": "Stamina regeneration (%)",
   "true_combat.config.staminaRegen.tooltip": "How fast stamina comes back, in percent of Epic Fight's speed. It starts 1.5 seconds after the last action.",
   "true_combat.config.weightPenalty": "Armor weight (%)",
-  "true_combat.config.weightPenalty.tooltip": "How much heavy armor raises stamina costs (Epic Fight: 100 %, full diamond armor about doubles them). 0 = armor does not matter."
+  "true_combat.config.weightPenalty.tooltip": "How much heavy armor raises stamina costs (Epic Fight: 100 %, full diamond armor about doubles them). 0 = armor does not matter.",
+  "key.true_combat.dodge_roll": "Dodge roll"
 }

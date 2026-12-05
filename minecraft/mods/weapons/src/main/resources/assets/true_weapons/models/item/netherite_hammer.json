@@ -1,6 +1,6 @@
 {
-  "parent": "true_weapons:item/template/hammer",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/mace"
+    "layer0": "true_weapons:item/netherite_hammer"
   }
 }

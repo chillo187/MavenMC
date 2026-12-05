@@ -1,6 +1,6 @@
 {
-  "parent": "true_weapons:item/template/greatsword",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/golden_sword"
+    "layer0": "true_weapons:item/golden_greatsword"
   }
 }

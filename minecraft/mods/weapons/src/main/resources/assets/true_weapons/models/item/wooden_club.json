@@ -1,6 +1,6 @@
 {
-  "parent": "true_weapons:item/template/club",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/wooden_shovel"
+    "layer0": "true_weapons:item/wooden_club"
   }
 }

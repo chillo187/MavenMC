@@ -1,6 +1,6 @@
 {
-  "parent": "true_weapons:item/template/dagger",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/netherite_sword"
+    "layer0": "true_weapons:item/netherite_dagger"
   }
 }

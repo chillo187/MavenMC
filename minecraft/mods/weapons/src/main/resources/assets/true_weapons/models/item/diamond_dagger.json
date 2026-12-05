@@ -1,6 +1,6 @@
 {
-  "parent": "true_weapons:item/template/dagger",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/diamond_sword"
+    "layer0": "true_weapons:item/diamond_dagger"
   }
 }

@@ -1,0 +1,143 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test (Minecraft mods)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: minecraft
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle (validates the wrapper, caches dependencies)
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Build and run unit tests
+        run: ./gradlew build --stacktrace --warning-mode all
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-reports
+          path: minecraft/**/build/reports/tests/
+          retention-days: 7
+
+  client-game-test:
+    name: Client game tests (True ModMenu, True Timber, True HUD, True Combat)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: minecraft
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Install virtual display and graphics drivers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers
+
+      - name: Run client game tests
+        run: |
+          set -o pipefail
+          xvfb-run -a ./gradlew :mods:modmenu:runClientGameTest --stacktrace 2>&1 | tee client-game-test.log
+          xvfb-run -a ./gradlew :mods:timber:runClientGameTest --stacktrace 2>&1 | tee -a client-game-test.log
+          xvfb-run -a ./gradlew :mods:hud:runClientGameTest --stacktrace 2>&1 | tee -a client-game-test.log
+          xvfb-run -a ./gradlew :mods:combat:runClientGameTest --stacktrace 2>&1 | tee -a client-game-test.log
+          # Fail if a test entrypoint did not run (e.g. test mod not loaded).
+          grep -q "\[benchmark\] Mods screen open time" client-game-test.log
+          grep -q "\[benchmark\] Dodge roll distance" client-game-test.log
+          grep -q "\[client-gametest\] True Timber" client-game-test.log
+          grep -q "\[client-gametest\] True HUD" client-game-test.log
+
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: client-game-test-screenshots
+          path: |
+            minecraft/mods/modmenu/**/screenshots/
+            minecraft/mods/timber/**/screenshots/
+            minecraft/mods/hud/**/screenshots/
+            minecraft/mods/combat/**/screenshots/
+            minecraft/client-game-test.log
+          retention-days: 7
+
+  distribution:
+    name: Distribution (catalog, signing, local server)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Unit tests
+        working-directory: backend/distribution
+        run: npm test
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Build mod jars
+        working-directory: minecraft
+        run: ./gradlew :mods:modmenu:assemble :mods:timber:assemble --stacktrace
+
+      - name: End-to-end – publish, serve locally, download and verify
+        working-directory: backend/distribution
+        run: |
+          set -euo pipefail
+          mkdir -p jars
+          cp ../../minecraft/mods/modmenu/build/libs/*.jar ../../minecraft/mods/timber/build/libs/*.jar jars/
+          node src/cli.ts keygen --out .keys
+          node src/cli.ts publish --jars jars --out publish --key .keys/catalog-signing.private.pem
+          node src/cli.ts serve --dir publish --port 8080 > serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/health && break; sleep 1; done
+          curl -fsSI http://127.0.0.1:8080/catalog/v1/index.json | grep -i "cache-control: no-cache"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" = "404"   # no listing
+          node src/cli.ts verify --url http://127.0.0.1:8080 --pubkey .keys/catalog-signing.public.pem
+          cat serve.log
+          kill %1

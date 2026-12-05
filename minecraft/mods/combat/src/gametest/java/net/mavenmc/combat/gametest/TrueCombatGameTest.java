@@ -1,0 +1,294 @@
+package net.mavenmc.combat.gametest;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.mavenmc.combat.config.CombatConfig;
+import net.mavenmc.combat.dodge.DodgeServer;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+
+/**
+ * Server game tests for the dodge roll: the server side decides whether a roll counts (charges, cooldown,
+ * conditions, hunger, invulnerability) and ignores invalid requests. The roll movement itself is client-side
+ * and covered by the client game test.
+ */
+public final class TrueCombatGameTest {
+    private static final CombatConfig DEFAULTS = CombatConfig.DEFAULTS;
+
+    /** A survival player standing on the ground (mock players start with creative abilities). */
+    private static ServerPlayer roller(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setOnGround(true);
+        return player;
+    }
+
+    private static boolean roll(ServerPlayer player, CombatConfig config) {
+        return DodgeServer.handleRoll(player, 0, 1, config);
+    }
+
+    @GameTest
+    public void rollUsesAChargeAndTheCooldownRefillsIt(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        DodgeServer.reset(player, DEFAULTS);
+        helper.assertTrue(roll(player, DEFAULTS), "first roll must count");
+        helper.assertValueEqual(DodgeServer.state(player, DEFAULTS).charges(), 0, "charges after the roll");
+        helper.assertFalse(roll(player, DEFAULTS), "no second roll without a charge");
+
+        int rechargeTicks = DodgeServer.rechargeTicks(player, DEFAULTS);
+        helper.assertValueEqual(rechargeTicks, 80, "default cooldown 4 s");
+        for (int tick = 1; tick < rechargeTicks; tick++) {
+            helper.assertFalse(DodgeServer.tickPlayer(player, DEFAULTS), "still recharging at tick " + tick);
+        }
+        helper.assertTrue(DodgeServer.tickPlayer(player, DEFAULTS), "full after the cooldown");
+        helper.assertValueEqual(DodgeServer.state(player, DEFAULTS).charges(), 1, "charge back");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void moreChargesAllowRollsInARow(GameTestHelper helper) {
+        CombatConfig config = DEFAULTS.withRollCharges(2);
+        ServerPlayer player = roller(helper);
+        DodgeServer.reset(player, config);
+        helper.assertTrue(roll(player, config), "first roll");
+        helper.assertFalse(roll(player, config), "a second roll in the same tick is too fast");
+        helper.runAfterDelay(12, () -> {
+            helper.assertTrue(roll(player, config), "second roll after the short gap");
+            helper.assertFalse(roll(player, config), "no third charge");
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void rollCostsHunger(GameTestHelper helper) {
+        // 4.00 exhaustion per roll; vanilla only processes exhaustion above 4.00, so start with a little.
+        CombatConfig config = DEFAULTS.withRollHungerCost(400);
+        ServerPlayer player = roller(helper);
+        player.getFoodData().setFoodLevel(20);
+        player.getFoodData().setSaturation(5);
+        player.getFoodData().addExhaustion(0.5F);
+        DodgeServer.reset(player, config);
+        helper.assertTrue(roll(player, config), "roll must count");
+        player.getFoodData().tick(player);
+        helper.assertValueEqual(player.getFoodData().getSaturationLevel(), 4.0F, "saturation after one roll");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void noRollInTheAir(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        DodgeServer.reset(player, DEFAULTS);
+        player.setOnGround(false);
+        helper.assertFalse(roll(player, DEFAULTS), "roll while jumping/falling");
+        helper.assertValueEqual(DodgeServer.state(player, DEFAULTS).charges(), 1, "charge kept");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void noRollWhileUsingAnItem(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        DodgeServer.reset(player, DEFAULTS);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SHIELD));
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.isUsingItem(), "player blocks with the shield");
+        helper.assertFalse(roll(player, DEFAULTS), "roll while blocking");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void noRollWhenHungry(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        DodgeServer.reset(player, DEFAULTS);
+        player.getFoodData().setFoodLevel(6);
+        helper.assertFalse(roll(player, DEFAULTS), "roll at 3 drumsticks");
+        helper.assertTrue(roll(player, DEFAULTS.withHungerBlocksRoll(false)), "allowed when the rule is off");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void switchedOffFeatureRefusesRolls(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        CombatConfig off = DEFAULTS.withDodgeEnabled(false);
+        DodgeServer.reset(player, off);
+        helper.assertFalse(roll(player, off), "dodge roll switched off");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void invalidDirectionsAreIgnored(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        DodgeServer.reset(player, DEFAULTS);
+        helper.assertFalse(DodgeServer.handleRoll(player, Float.NaN, 1, DEFAULTS), "NaN");
+        helper.assertFalse(DodgeServer.handleRoll(player, 30, 0, DEFAULTS), "too long");
+        helper.assertFalse(DodgeServer.handleRoll(player, 0, 0, DEFAULTS), "zero");
+        helper.assertValueEqual(DodgeServer.state(player, DEFAULTS).charges(), 1, "charge kept");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void invulnerabilityProtectsDuringTheRoll(GameTestHelper helper) {
+        CombatConfig config = DEFAULTS.withInvulnerabilityTicks(10);
+        ServerPlayer player = roller(helper);
+        DodgeServer.reset(player, config);
+        helper.assertFalse(DodgeServer.isInvulnerable(player), "not invulnerable before the roll");
+        helper.assertTrue(roll(player, config), "roll must count");
+        helper.assertTrue(DodgeServer.isInvulnerable(player), "invulnerable right after the roll");
+        float health = player.getHealth();
+        player.hurtServer(helper.getLevel(), player.damageSources().generic(), 4);
+        helper.assertValueEqual(player.getHealth(), health, "no damage during the roll");
+        helper.runAfterDelay(11, () -> {
+            helper.assertFalse(DodgeServer.isInvulnerable(player), "window over");
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void noInvulnerabilityByDefault(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        DodgeServer.reset(player, DEFAULTS);
+        helper.assertTrue(roll(player, DEFAULTS), "roll must count");
+        helper.assertFalse(DodgeServer.isInvulnerable(player), "default: no invulnerability");
+        helper.succeed();
+    }
+
+    private static Holder<Enchantment> enchantment(GameTestHelper helper, String name) {
+        return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, name)));
+    }
+
+    private static ItemStack enchanted(GameTestHelper helper, net.minecraft.world.item.Item item, String name, int level) {
+        ItemStack stack = new ItemStack(item);
+        stack.enchant(enchantment(helper, name), level);
+        return stack;
+    }
+
+    @GameTest
+    public void enchantmentsAreLoadedAndAvailableAtTheTable(GameTestHelper helper) {
+        String[] names = {"multi_dodge", "acrobat", "longfooted"};
+        int[] maxLevels = {2, 3, 3};
+        for (int i = 0; i < names.length; i++) {
+            Holder<Enchantment> holder = enchantment(helper, names[i]);
+            helper.assertValueEqual(holder.value().getMaxLevel(), maxLevels[i], names[i] + " max level");
+            helper.assertTrue(holder.is(EnchantmentTags.IN_ENCHANTING_TABLE), names[i] + " in the enchanting table");
+            helper.assertTrue(holder.is(EnchantmentTags.TRADEABLE), names[i] + " tradeable");
+        }
+        helper.assertTrue(enchantment(helper, "multi_dodge").value().canEnchant(new ItemStack(Items.IRON_HELMET)), "Multi-Dodge on helmets");
+        helper.assertFalse(enchantment(helper, "multi_dodge").value().canEnchant(new ItemStack(Items.IRON_BOOTS)), "Multi-Dodge not on boots");
+        helper.assertTrue(enchantment(helper, "acrobat").value().canEnchant(new ItemStack(Items.IRON_CHESTPLATE)), "Acrobat on chestplates");
+        helper.assertTrue(enchantment(helper, "acrobat").value().canEnchant(new ItemStack(Items.IRON_LEGGINGS)), "Acrobat on leggings");
+        helper.assertFalse(enchantment(helper, "acrobat").value().canEnchant(new ItemStack(Items.IRON_HELMET)), "Acrobat not on helmets");
+        helper.assertTrue(enchantment(helper, "longfooted").value().canEnchant(new ItemStack(Items.IRON_BOOTS)), "Longfooted on boots");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void enchantedArmorImprovesTheRoll(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.setItemSlot(EquipmentSlot.HEAD, enchanted(helper, Items.IRON_HELMET, "multi_dodge", 2));
+        player.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.IRON_CHESTPLATE, "acrobat", 3));
+        player.setItemSlot(EquipmentSlot.LEGS, enchanted(helper, Items.IRON_LEGGINGS, "acrobat", 3));
+        player.setItemSlot(EquipmentSlot.FEET, enchanted(helper, Items.IRON_BOOTS, "longfooted", 2));
+        // Vanilla applies the enchantment attributes when the player's tick notices the equipment change. Mock players
+        // are not ticked by a network connection, so run that player tick once by hand.
+        player.doTick();
+        helper.runAfterDelay(1, () -> {
+            helper.assertValueEqual(DodgeServer.maxCharges(player, DEFAULTS), 3, "Multi-Dodge II: 1 + 2 rolls");
+            helper.assertValueEqual(DodgeServer.rechargeTicks(player, DEFAULTS), 50, "Acrobat III twice: 80 / 1.6 ticks");
+            helper.assertValueEqual(DodgeServer.distance(player, DEFAULTS), 5.0F, "Longfooted II: 3 + 2 blocks");
+            helper.succeed();
+        });
+    }
+
+    // ---- Weapon combos (combat system phase C1) ----
+
+    @GameTest
+    public void weaponTypesAreLoadedAndAssigned(GameTestHelper helper) {
+        var access = helper.getLevel().registryAccess();
+        helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, new ItemStack(Items.DIAMOND_SWORD), true)
+                .map(h -> h.key().identifier().getPath().equals("sword")).orElse(false), "diamond sword is a sword");
+        helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, new ItemStack(Items.IRON_AXE), true)
+                .map(h -> h.key().identifier().getPath().equals("axe")).orElse(false), "iron axe is an axe");
+        helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, ItemStack.EMPTY, true)
+                .map(h -> h.key().identifier().getPath().equals("fists")).orElse(false), "empty hand uses fists");
+        helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, new ItemStack(Items.STICK), true).isEmpty(),
+                "a stick is no weapon");
+        ItemStack component = new ItemStack(Items.STICK);
+        component.set(net.mavenmc.combat.weapon.WeaponTypes.COMPONENT,
+                new net.mavenmc.combat.weapon.WeaponComponent(Identifier.fromNamespaceAndPath("true_combat", "axe")));
+        helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, component, true)
+                .map(h -> h.key().identifier().getPath().equals("axe")).orElse(false), "the item component wins");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void swordComboHitsTheTargetInFront(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        player.doTick(); // mock players are not ticked: applies the sword's attack speed (attack length depends on it)
+        net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5));
+        player.snapTo(at.x, at.y, at.z, 0, 0); // looking south (+Z)
+        // Husks: zombies would burn in daylight and lose health without a hit. Entity types are looked up by id (26.3 has no EntityType constants).
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
+                .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        var zombie = helper.spawnWithNoFreeWill(type, 1.5F, 1, 3.5F);
+        var behind = helper.spawnWithNoFreeWill(type, 1.5F, 1, 0.2F);
+        // Target selection: only the husk in front (health could also change by other causes in the test world).
+        var slash = helper.getLevel().registryAccess().lookupOrThrow(net.mavenmc.combat.weapon.WeaponTypes.REGISTRY)
+                .getValue(Identifier.fromNamespaceAndPath("true_combat", "sword")).combo().getFirst();
+        var targets = net.mavenmc.combat.attack.AttackTargets.find(player, 3.0F, slash);
+        helper.assertTrue(targets.contains(zombie), "husk in front is a target");
+        helper.assertFalse(targets.contains(behind), "husk behind is not a target");
+        int hitsBefore = net.mavenmc.combat.attack.AttackServer.hitsDealt();
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS), 0, "first combo attack");
+        helper.assertFalse(player.isSprinting(), "an attack stops the sprint");
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS), -1, "too early for the next");
+        helper.runAfterDelay(8, () -> {
+            helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.hitsDealt() - hitsBefore, 1, "one hit dealt at the hit moment");
+            helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS), 1, "combo continues");
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void combosCanBeSwitchedOff(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS.withWeaponMovesets(false)), -1,
+                "feature off");
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STICK));
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS), -1, "no weapon");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void testKitGivesEveryWeaponType(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.getInventory().clearContent();
+        int given = net.mavenmc.combat.command.CombatCommands.testKit(player);
+        var access = helper.getLevel().registryAccess();
+        java.util.Set<String> types = new java.util.HashSet<>();
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            var stack = player.getInventory().getItem(slot);
+            if (stack.isEmpty()) {
+                continue; // an empty slot counts as fists
+            }
+            net.mavenmc.combat.weapon.WeaponTypes.of(access, stack, false)
+                    .ifPresent(holder -> types.add(holder.key().identifier().getPath()));
+        }
+        helper.assertValueEqual(types.size(), given, "one test weapon per weapon type");
+        helper.assertTrue(types.containsAll(java.util.List.of("greatsword", "longsword", "katana", "tachi", "dagger", "spear")),
+                "heavy and special weapon types are in the kit");
+        helper.succeed();
+    }
+}

@@ -1,0 +1,24 @@
+# Changelog – True HUD
+
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
+
+## [0.1.0+mc26.3] – 2026-12-04 (internal)
+### Added
+- Client-only, freely arrangeable HUD made of modules; works on vanilla servers.
+- Armor HUD beside the hotbar (helmet/chest left, legs/boots right, or one column) with durability in
+  percent, points or bar only; colour from green to red; low-durability warning blink.
+- Potion HUD in three styles (icon + time, icon + name + time, framed with level); effects that end soon blink;
+  the vanilla effect icons are hidden while it is shown (setting).
+- Inventory HUD (27 slots, 9×3 or 3×9, normal or compact; hidden while an inventory is open).
+- Ammo HUD (arrows by kind, fireworks for crossbows) as a row right of the hotbar, by default only with a
+  bow or crossbow in hand.
+- Durability HUD for the held tool left of the off-hand slot.
+- Totem counter on the off-hand slot while a totem is held there.
+- HUD editor (`/truehud edit` or settings button): darkened game with grid, drag with snapping (Shift = free),
+  mouse wheel size, right-click reset, eye to show/hide, reset all.
+- Global HUD size, per-module size, background and text colour stored per module.
+- Module API for other mods (`TrueHudPlugin`, entrypoint `true_hud`; guide `docs/guides/TRUE_HUD_MODULES.md`).
+- Settings in the unified True settings screen (True ModMenu); English and German translations.
+
+### Requires
+- True Core 0.2.0 (bundled); for the settings button True ModMenu 0.1.1.

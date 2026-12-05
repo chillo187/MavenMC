@@ -1,0 +1,157 @@
+# Phase 2 – First Mod Collection
+
+- **Status:** Completed 2026-12-04 with its third mod (True HUD), see the completion report at the end.
+  New True mods continue as a permanent parallel track, one chat per mod (owner decision 2026-12-02).
+- **First mod:** True ModMenu (`true_modmenu`), spec: `docs/specs/TRUE_MODMENU.md`.
+- **Later in this phase (owner's list):** True Combat, True Backpacks, True Timber. True Dodge was merged into
+  True Combat on 2026-12-04 (owner decision: one combat mod with switchable features; dodge roll first).
+  Each gets its own spec and owner approval before implementation.
+
+## Working method for reference mods (owner-approved approach)
+- Third-party mods serve as **functional references** only. Their license is checked first.
+- Permissive licenses (MIT, Apache-2.0): source may be read; adapted code keeps its license notice.
+- All-rights-reserved or unknown licenses (e.g. Better Combat): only public information (descriptions,
+  docs, videos, owner's observations); no reading of their code or jars.
+- Every mod starts with a specification approved by the owner.
+
+## Packages: True ModMenu
+| # | Package | Result |
+|---|---------|--------|
+| 2.1 | Spec + owner approval | `docs/specs/TRUE_MODMENU.md` approved ✅ |
+| 2.2 | Mod skeleton + buttons | `true_modmenu` project; Mods button in title and pause menu opens an empty screen ✅ (pause menu: icon button in the 26.3 icon row) |
+| 2.3 | Mod list | list, icons, search, filters, sorting, badges ✅ |
+| 2.4 | Details + dependencies | details panel, links, dependency status ✅ |
+| 2.5 | True settings UI | settings model in True Core (`SettingsSchema`, `ManagedConfig`, `TrueConfigs`), generated screen in True ModMenu, reset, restart marker; testmod and True ModMenu use it ✅ |
+| 2.6 | Third-party config screens | Mod Menu API bridge (ADR-0010) ✅ |
+| 2.7 | Client game tests, performance check, release build | client game test in CI, `docs/benchmarks/2026-12-02-true-modmenu.md`, release workflow; 0.1.0 internal release ✅ (pre-release `true_modmenu-v0.1.0+mc26.3`, owner-checked 2026-12-02) |
+
+## Result: True ModMenu 0.1.0 (2026-12-02)
+All spec features F1–F15 implemented and checked in game by the owner; CI runs unit tests, server game
+tests and client game tests on every push; open time ~1 ms with 55 mods
+(`docs/benchmarks/2026-12-02-true-modmenu.md`). Deferred: translated validation messages, real 200-mod
+measurement (Phase 6), third-party Mod Menu screens tested with real mods.
+
+## Next mod: True Timber (owner decision 2026-12-02)
+Spec `docs/specs/TRUE_TIMBER.md` approved 2026-12-02 (three felling styles, default instant). Packages 2.8–2.10
+done and checked in game; owner extensions (chopping time, replanting, weak-axe rule) done. 2.11 done in CI:
+client game test, combined dev run (`:mods:modmenu:runClient` loads True Timber, dev only), conflict warning,
+benchmark (`docs/benchmarks/2026-12-02-true-timber.md`), icon.
+
+## Result: True Timber 0.1.0 (2026-12-02)
+Owner-checked in game (final check 2026-12-02); internal pre-release `true_timber-v0.1.0+mc26.3`.
+- Features T1–T19 of the spec, incl. owner extensions: chopping time scales with trunk size, replanting
+  (off by default), weak-axe rule (blunted to 1, never breaks), on/off only via settings and commands.
+- Tests: 9+ unit tests, 12 server game tests (felling, sneaking, protection, grown trees, 2x2, replanting,
+  chopping time, weak axe, benchmark), client game test in a real client world.
+- Lessons: an invalid key binding crashed the 26.3 client and was persisted in options.txt – client game
+  tests now enter a world for every client-side mod; test players have creative abilities (tool-wear checks
+  follow vanilla's rule).
+- Deferred: fall-animation network cost measurement, scan optimisation (per-chunk placed-log cache),
+  enchantment requirement option, mangrove roots.
+
+Later (owner decision 2026-12-02, option A): "True Performance" in measured steps after True Timber.
+Sodium (Polyform Shield) code is off limits; shaders stay with Iris (compatibility instead of own shader mod);
+dynamic lights as a possible own mod later.
+
+## Next mod: True HUD (owner decision 2026-12-02)
+Working title "True InventoryHUD". Spec `docs/specs/TRUE_HUD.md` approved 2026-12-02: client-only universal HUD
+with 5 modules (inventory, armor, potions, ammo, durability), HUD editor and a module
+API for other mods. References: InventoryHUD+ (ARR, public info only), Armor HUD (MIT). Packages 2.12–2.17.
+- 2.12 done and checked in game; FPS removed on the owner's request (module is now the Ping HUD).
+- 2.13 item modules checked in game; adjustments after the check (equipment removed, armor beside the hotbar,
+  no backgrounds, inventory off at first).
+- 2.14 Potion HUD checked in game; follow-ups: potion styles, no overlaps around the hotbar, totem counter on the
+  off-hand slot (owner idea).
+- 2.15 HUD editor (drag with snapping, mouse wheel size, right-click reset, `/truehud edit`, settings button) done
+  in CI. Cross-mod change: True Core 0.2.0 adds `Setting.Action` (button in the settings screen); True ModMenu
+  renders it and now writes back only the settings changed in its screen. True HUD and True ModMenu require
+  True Core ≥ 0.2.0.
+- 2.15 check: drag did not work; editor rebuilt after the owner's mock-up (grid, eye toggle); Ping HUD removed;
+  cause was SDL mouse button numbers in 26.3 (fixed, client game test drives the editor with simulated mouse). Owner check OK.
+- 2.16 module API for other mods (guide `docs/guides/TRUE_HUD_MODULES.md`).
+- 2.17 benchmark (all modules 0.12 ms, default 0.04 ms per frame), icon, changelog; **True HUD 0.1.0 released
+  internally 2026-12-04** together with True ModMenu 0.1.1 (action buttons, merge-on-save) and True Core 0.2.0
+  (bundled).
+
+### True HUD 0.1.0 – completion (2026-12-04)
+- Delivered: armor (beside the hotbar), potion (3 styles), inventory, ammo, durability modules; totem counter;
+  HUD editor with grid, snapping, eye, size, reset; module API for other mods; settings in True ModMenu.
+- Removed after owner checks: FPS/Ping, equipment, coordinates, compass, clock.
+- Tests: unit tests (layout, snapping, durability, effect time, config + migrations v1–v4), client game test
+  (all modules, totem counter, vanilla icon hiding, editor with simulated mouse, API example, benchmark).
+- Lessons: 26.3 mouse input uses SDL button numbers; drive screens with simulated input in client game tests.
+- Later: Backpack HUD and Dodge HUD via the API from True Backpacks / True Combat.
+
+## Packages: True Combat (mod track, own chat)
+Spec `docs/specs/TRUE_COMBAT.md` approved 2026-12-04. One mod for all new combat mechanics, each switchable;
+0.1.0 = dodge roll (reference Combat Roll, GPL-3.0 – public information only). Later features (rough planning):
+block and parry, stamina, bending limbs, souls-like combat.
+| # | Package | Result |
+|---|---------|--------|
+| 2.18 | Skeleton, feature switch, config, key R, networking, roll mechanic + unit/server/client game tests | done, owner-checked 2026-12-04 (roll distance 3.00 blocks in the client game test) ✅ |
+| 2.19 | Enchantments Multi-Dodge, Acrobat, Longfooted | done in CI (data-driven enchantments raising three roll attributes; enchanted roll 6.00 blocks in the client game test); owner-checked 2026-12-04 ✅ |
+| 2.20 | Cooldown display (own HUD element + True HUD module), client settings, sound/particles | done, owner-checked 2026-12-04 ✅ |
+| 2.21 | Roll animation (start of the animation layer) | done, owner-checked 2026-12-04 ✅ (somersault + tucked limbs via two client mixins, broadcast to nearby players) |
+| 2.22 | Client game test, benchmark, icon, CHANGELOG; 0.1.0 release | done ✅ (`docs/benchmarks/2026-12-04-true-combat.md`) |
+
+### True Combat 0.1.0 – completion (2026-12-04)
+- Delivered: feature switch framework; dodge roll (key R, server-validated, charges/cooldown, hunger, conditions,
+  optional invulnerability); enchantments Multi-Dodge, Acrobat, Longfooted via three roll attributes; cooldown
+  display (own element, True HUD module when present); sound, particles, not-ready click; roll animation visible
+  to nearby players; `/truecombat reload`; EN/DE translations; icon; True Core 0.3.0 (`ManagedConfig.reload()`).
+- Tests: unit tests (direction, start speed, recharge, charges, animation curves, config), 11 server game tests
+  (charges, cooldown, conditions, hunger, invulnerability, invalid packets, enchantments), client game test
+  (real key press, distance 3.00 blocks, enchanted rolls, display, animation drawn, benchmark 0.004 ms/frame).
+- Reference Combat Roll (GPL-3.0): only its public description was used.
+- Lessons: 26.3 has no `EntityType.PLAYER` constant (match by id); mock game-test players need `doTick()` for
+  equipment attributes; True HUD's API is in its client source set (`clientCompileOnly` on its jar).
+- Later (owner's list): block and parry, stamina, bending limbs, souls-like combat (Epic Fight: GPL-3.0 code,
+  assets All Rights Reserved – licence question for the owner before that part).
+
+### True Combat combat system (approved 2026-12-04, plan `docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`)
+Own implementation after Epic Fight / Better Combat (public information only); PAL (MIT) as animation layer;
+True Weapons connects via item component / tags / JSON.
+| Phase | Content | Release | Status |
+|-------|---------|---------|--------|
+| C1 | ADR animation layer, weapon-type data + item mapping, attack engine, tap combos for sword/axe/fists, first animations | 0.2.0 | engine done; own animations rejected by the owner (2026-12-04). Now: Epic Fight port (ADR-0015, permission kept privately by the owner) – stage 1 = Epic Fight combo animations converted for the player model (tools/epicfight/ef_to_pal.py) + Epic Fight timings; 10 weapon types (sword, axe, fists, greatsword, longsword, dagger, katana, tachi, spear, trident); owner check 2026-12-04 OK. Stage 2 = combat stances (Epic Fight hold/walk/run, joint masks as arm-only variants, client setting `combatStances`); stage 3 = bending arms and legs (Bendable Cuboids, ADR-0016) and the dev-only `/truecombat testkit` |
+| C2 | Swept-OBB collision, multi-target, swing through grass, walls; slow + step forward | 0.3.0 | open |
+| C3 | All weapon types, hold = charged attack, dash and air attacks | 0.4.0 | open |
+| C4 | Guard and parry per weapon type (former block-and-parry draft), stagger | 0.5.0 | open |
+| C5 | Stamina + True HUD module | 0.6.0 | open |
+| C6 | Lock-on, trails, polish, True Weapons guide | 0.7.0 | open |
+
+## Notes
+- **Settings screen location (2.5):** the settings *model* is in True Core because True ModMenu and every True
+  mod need it. The *screen* lives in True ModMenu, because today only True ModMenu opens it ("core holds only
+  what ≥ 2 mods need today"). It moves to True Core's client source set when a second mod needs to open it
+  (e.g. via a key binding).
+- **Settings behaviour:** edits are checked against the config codec immediately and saved when the screen is
+  closed; invalid drafts are never saved. On a dedicated server the server's own config file applies; the
+  screen edits the local file (singleplayer and client settings).
+- New Minecraft APIs are taken from the real 26.3 jar via the diagnostic workflow
+  `.github/workflows/api-dump.yml` (runs on `tools/**` branches) when the docs do not cover them.
+
+## Completion report (2026-12-04)
+**Result:** the first three True mods are built, owner-checked in game and released internally, and they are
+in the signed catalog (Phase 3): True ModMenu 0.1.1, True Timber 0.1.0, True HUD 0.1.0, with True Core 0.2.0
+bundled.
+
+| Mod | What it does | Measured | Release |
+|-----|--------------|----------|---------|
+| True ModMenu | mod list with search/filters, details, unified True settings screen, Mod Menu API bridge | open ~1 ms with 55 mods | 0.1.0 (2026-12-02), 0.1.1 (2026-12-04) |
+| True Timber | whole-tree felling (instant / shift-down / fall), chop time by trunk size, replanting, weak-axe rule | 100-log tree: scan 4.2 ms, felling 10.6 ms | 0.1.0 (2026-12-02) |
+| True HUD | armor, potion, inventory, ammo, durability modules, totem counter, HUD editor, module API | 0.04 ms/frame default, 0.12 ms all modules | 0.1.0 (2026-12-04) |
+
+- **Shared foundation (True Core):** config system with migrations, settings model (`SettingsSchema`,
+  `ManagedConfig`, `Setting.Action`) – used by all three mods.
+- **Quality gates met:** `./gradlew build` with unit tests and server game tests on every push; client game
+  tests that enter a real world for every client-side mod; benchmarks in `docs/benchmarks/`.
+- **Process established:** spec → owner approval → packages → in-game check → release; license check of
+  reference mods; one chat per mod; handover note for new mod chats.
+- **Lessons:** 26.3 API details are taken from the real jar (api-dump workflow); invalid key codes crash the
+  client and persist in options.txt; test players have creative abilities; 26.3 mouse input uses SDL button
+  numbers; the owner does not edit config files – changed defaults need migrations, settings UI or commands.
+- **Deferred (tracked in the mod sections above):** translated validation messages, real 200-mod measurement
+  (Phase 6), fall-animation network cost, per-chunk placed-log cache, enchantment option and mangrove roots
+  (Timber), Backpack/Dodge HUD modules via the API.
+- **Next:** further mods in the parallel track (True Dodge in progress); roadmap continues with Phase 4.

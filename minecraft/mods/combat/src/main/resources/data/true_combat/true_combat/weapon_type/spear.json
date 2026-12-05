@@ -1,0 +1,33 @@
+{
+  "two_handed": true,
+  "reach": 4.0,
+  "combo_window": 8,
+  "combo": [
+    {
+      "animation": "true_combat:ef_spear_twohand_auto1",
+      "duration": 0.54,
+      "hit_at": 0.556,
+      "transition": 0.1,
+      "damage": 1.0,
+      "shape": "thrust",
+      "angle": 25,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_spear_twohand_auto2",
+      "duration": 0.84,
+      "hit_at": 0.357,
+      "transition": 0.1,
+      "damage": 1.0,
+      "shape": "thrust",
+      "angle": 25,
+      "max_targets": 1
+    }
+  ],
+  "stance": {
+    "idle": "true_combat:ef_hold_spear",
+    "walk": "true_combat:ef_walk_spear",
+    "run": "true_combat:ef_run_spear",
+    "sneak": "true_combat:ef_hold_spear_arms"
+  }
+}

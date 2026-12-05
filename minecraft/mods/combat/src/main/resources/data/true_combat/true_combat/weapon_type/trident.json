@@ -1,0 +1,37 @@
+{
+  "two_handed": true,
+  "reach": 3.5,
+  "combo_window": 8,
+  "combo": [
+    {
+      "animation": "true_combat:ef_trident_auto1",
+      "duration": 0.495,
+      "hit_at": 0.233,
+      "transition": 0.3,
+      "damage": 1.0,
+      "shape": "thrust",
+      "angle": 30,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_trident_auto2",
+      "duration": 0.605,
+      "hit_at": 0.555,
+      "transition": 0.05,
+      "damage": 1.0,
+      "shape": "thrust",
+      "angle": 30,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_trident_auto3",
+      "duration": 0.99,
+      "hit_at": 0.422,
+      "transition": 0.2,
+      "damage": 1.25,
+      "shape": "thrust",
+      "angle": 30,
+      "max_targets": 1
+    }
+  ]
+}

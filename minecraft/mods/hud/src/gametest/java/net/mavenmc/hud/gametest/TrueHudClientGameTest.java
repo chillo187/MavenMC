@@ -1,0 +1,203 @@
+package net.mavenmc.hud.gametest;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.Optional;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.mavenmc.hud.client.HudEditorScreen;
+import net.mavenmc.hud.client.TrueHudClient;
+import net.mavenmc.hud.config.HudConfig;
+import net.mavenmc.hud.layout.LayoutMath;
+import net.mavenmc.hud.layout.ModuleLayout;
+import net.minecraft.client.MouseHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Client game test: a real client enters a singleplayer world. With armor, a bow and arrows, the item modules
+ * must be drawn; with all modules off, nothing is drawn. Guards against
+ * client crashes in the HUD path.
+ */
+public final class TrueHudClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LoggerFactory.getLogger("true_hud/client_gametest");
+    private static final String[] MODULES = {HudConfig.INVENTORY, HudConfig.ARMOR, HudConfig.POTION, HudConfig.AMMO,
+            HudConfig.DURABILITY};
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            world.getServer().runCommand("gamemode survival @a");
+            world.getServer().runCommand("item replace entity @a armor.head with minecraft:diamond_helmet[damage=300]");
+            world.getServer().runCommand("item replace entity @a armor.chest with minecraft:iron_chestplate[damage=235]");
+            world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:bow[damage=100]");
+            world.getServer().runCommand("item replace entity @a inventory.0 with minecraft:arrow 40");
+            world.getServer().runCommand("item replace entity @a inventory.1 with minecraft:spectral_arrow 5");
+            world.getServer().runCommand("item replace entity @a inventory.2 with minecraft:cobblestone 64");
+            world.getServer().runCommand("item replace entity @a weapon.offhand with minecraft:totem_of_undying");
+            world.getServer().runCommand("item replace entity @a inventory.3 with minecraft:totem_of_undying");
+            world.getServer().runCommand("item replace entity @a inventory.4 with minecraft:totem_of_undying");
+            world.getServer().runCommand("effect give @a minecraft:speed 120 1");
+            world.getServer().runCommand("effect give @a minecraft:night_vision infinite");
+
+            setVisible(context, true);
+            context.waitTicks(10);
+            context.takeScreenshot("true_hud-all-modules");
+            expectDrawn(context, 6, "inventory, armor, potion, ammo, durability and the example module from another mod");
+            if (context.computeOnClient(client -> net.mavenmc.hud.client.HudModules.find("someone_else:example").isPresent())) {
+                throw new AssertionError("a module with a foreign id must be rejected");
+            }
+            int totems = context.computeOnClient(client -> TrueHudClient.totemCounter().shownTotems());
+            if (totems != 3) {
+                throw new AssertionError("expected 3 totems on the off-hand slot, got " + totems);
+            }
+            if (!context.computeOnClient(client -> TrueHudClient.hidesVanillaEffects())) {
+                throw new AssertionError("vanilla effect icons should be hidden while the Potion HUD is shown");
+            }
+
+            benchmark(context);
+
+            // HUD editor opens over the world, shows the modules and closes without changing anything.
+            HudConfig before = context.computeOnClient(client -> TrueHudClient.config());
+            context.runOnClient(client -> TrueHudClient.openEditor());
+            context.waitTicks(5);
+            if (!context.computeOnClient(client -> client.gui.screen() instanceof HudEditorScreen)) {
+                throw new AssertionError("the HUD editor did not open");
+            }
+            context.takeScreenshot("true_hud-editor");
+            context.runOnClient(client -> client.gui.screen().onClose());
+            context.waitTicks(2);
+            if (!before.equals(context.computeOnClient(client -> TrueHudClient.config()))) {
+                throw new AssertionError("closing the editor without edits must not change the config");
+            }
+            editWithRealMouse(context);
+
+            setVisible(context, false);
+            context.waitTicks(5);
+            context.takeScreenshot("true_hud-all-off");
+            expectDrawn(context, 0, "nothing with all modules off");
+            LOGGER.info("[client-gametest] True HUD: world entered, modules drawn, editor opened and closed, modules hidden, client alive");
+        }
+    }
+
+    private static void expectDrawn(ClientGameTestContext context, int expected, String what) {
+        int drawn = context.computeOnClient(client -> TrueHudClient.renderer().modulesDrawnLastFrame());
+        if (drawn != expected) {
+            throw new AssertionError("expected " + expected + " drawn HUD modules (" + what + "), got " + drawn);
+        }
+    }
+
+    private static void setVisible(ClientGameTestContext context, boolean visible) {
+        Optional<String> error = context.computeOnClient(client -> {
+            var managed = TrueHudClient.managedConfig();
+            HudConfig config = managed.get();
+            for (String module : MODULES) {
+                config = config.withVisible(module, visible);
+            }
+            // Module from another mod (API, spec E7): stored in the same config under its own id.
+            config = config.withLayout(ExampleHudPlugin.MODULE_ID,
+                    config.layout(ExampleHudPlugin.MODULE_ID, ModuleLayout.at(false, net.mavenmc.hud.layout.Anchor.MIDDLE_RIGHT, 4, 0))
+                            .withVisible(visible));
+            return managed.save(config);
+        });
+        error.ifPresent(message -> {
+            throw new AssertionError("could not save the True HUD config: " + message);
+        });
+    }
+
+    /**
+     * Drives the editor with real (simulated) mouse input, like a player: drag the Armor HUD with the left
+     * button, toggle it with the eye, reset it with the right button. Guards against wrong mouse button numbers
+     * (26.3 uses SDL numbers) and wrong coordinates.
+     */
+    private static void editWithRealMouse(ClientGameTestContext context) {
+        context.runOnClient(client -> TrueHudClient.openEditor());
+        context.waitTicks(5);
+        // Window pixels per GUI pixel (the test input works in window pixels).
+        double factor = context.computeOnClient(client -> 1000.0 / MouseHandler.getScaledXPos(client.getWindow(), 1000.0));
+        LayoutMath.Rect start = context.computeOnClient(client -> editor(client).boundsOf(HudConfig.ARMOR));
+
+        context.getInput().setCursorPos((start.x() + 20) * factor, (start.y() + 8) * factor);
+        context.waitTicks(1);
+        context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
+        for (int step = 0; step < 10; step++) {
+            context.getInput().moveCursor(-4 * factor, -12 * factor);
+            context.waitTicks(1);
+        }
+        context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
+        LayoutMath.Rect moved = context.computeOnClient(client -> editor(client).boundsOf(HudConfig.ARMOR));
+        if (Math.abs(moved.x() - (start.x() - 40)) > 6 || Math.abs(moved.y() - (start.y() - 120)) > 6) {
+            throw new AssertionError("dragging should move the Armor HUD by about (-40, -120): " + start + " -> " + moved);
+        }
+
+        LayoutMath.Rect eye = context.computeOnClient(client -> editor(client).eyeOf(HudConfig.ARMOR));
+        context.getInput().setCursorPos((eye.x() + 4) * factor, (eye.y() + 2) * factor);
+        context.waitTicks(1);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
+        if (context.computeOnClient(client -> editor(client).draftLayout(HudConfig.ARMOR).visible())) {
+            throw new AssertionError("clicking the eye should hide the Armor HUD");
+        }
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
+
+        context.getInput().setCursorPos((moved.x() + 20) * factor, (moved.y() + 10) * factor);
+        context.waitTicks(1);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(2);
+        ModuleLayout reset = context.computeOnClient(client -> editor(client).draftLayout(HudConfig.ARMOR));
+        if (!reset.equals(HudConfig.BUILT_IN_DEFAULTS.get(HudConfig.ARMOR).withVisible(true))) {
+            throw new AssertionError("right click should reset the Armor HUD, got " + reset);
+        }
+        context.takeScreenshot("true_hud-editor-after-input");
+        context.runOnClient(client -> client.gui.screen().onClose());
+        context.waitTicks(2);
+    }
+
+    private static HudEditorScreen editor(net.minecraft.client.Minecraft client) {
+        if (client.gui.screen() instanceof HudEditorScreen editor) {
+            return editor;
+        }
+        throw new AssertionError("the HUD editor is not open: " + client.gui.screen());
+    }
+
+    /**
+     * Spec section 4: time True HUD spends per frame with all built-in modules visible (and the example module).
+     * Measures the HUD element (layout + draw calls); the GPU work is done later by the game for the whole frame.
+     */
+    private static void benchmark(ClientGameTestContext context) {
+        double all = measure(context, "all 6 modules");
+        // Default setup: only Armor and Potion HUD visible.
+        HudConfig full = context.computeOnClient(client -> TrueHudClient.config());
+        context.computeOnClient(client -> TrueHudClient.managedConfig().save(full
+                .withVisible(HudConfig.INVENTORY, false).withVisible(HudConfig.AMMO, false)
+                .withVisible(HudConfig.DURABILITY, false)
+                .withLayout(ExampleHudPlugin.MODULE_ID, full.layout(ExampleHudPlugin.MODULE_ID,
+                        ModuleLayout.at(false, net.mavenmc.hud.layout.Anchor.MIDDLE_RIGHT, 4, 0)).withVisible(false))));
+        measure(context, "default modules (armor, potion)");
+        context.computeOnClient(client -> TrueHudClient.managedConfig().save(full));
+        if (all > 2.0) {
+            throw new AssertionError("True HUD takes too long per frame (guard 2 ms on shared CI): median " + all + " ms");
+        }
+    }
+
+    private static double measure(ClientGameTestContext context, String setup) {
+        int frames = 600;
+        context.runOnClient(client -> TrueHudClient.renderer().startRecording(frames));
+        context.waitTicks(100);
+        long[] nanos = context.computeOnClient(client -> TrueHudClient.renderer().stopRecording());
+        if (nanos.length < 20) {
+            throw new AssertionError("too few frames recorded for the benchmark: " + nanos.length);
+        }
+        long[] sorted = nanos.clone();
+        java.util.Arrays.sort(sorted);
+        double median = sorted[sorted.length / 2] / 1_000_000.0;
+        double p95 = sorted[(int) (sorted.length * 0.95)] / 1_000_000.0;
+        LOGGER.info("[benchmark] True HUD per frame, {}: median {} ms, p95 {} ms ({} frames)", setup,
+                String.format(java.util.Locale.ROOT, "%.3f", median), String.format(java.util.Locale.ROOT, "%.3f", p95), sorted.length);
+        return median;
+    }
+}

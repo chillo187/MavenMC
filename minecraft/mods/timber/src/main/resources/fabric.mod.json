@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "true_timber",
+  "version": "${version}",
+  "name": "True Timber",
+  "description": "Chop one log and the whole tree comes down. Three felling styles, placed-log protection, fair axe costs.",
+  "authors": [
+    "MavenMC"
+  ],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/true_timber/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.mavenmc.timber.TrueTimber"
+    ],
+    "client": [
+      "net.mavenmc.timber.client.TrueTimberClient"
+    ]
+  },
+  "mixins": [
+    "true_timber.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "true_core": ">=0.1.0"
+  }
+}

@@ -1,0 +1,174 @@
+package net.mavenmc.combat.gametest;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.mavenmc.combat.TrueCombat;
+import net.mavenmc.combat.client.AttackClient;
+import net.mavenmc.combat.client.CombatAnimations;
+import net.mavenmc.combat.client.DodgeAnimations;
+import net.mavenmc.combat.client.DodgeClient;
+import net.mavenmc.combat.client.DodgeIndicator;
+import net.mavenmc.combat.client.TrueCombatClient;
+import net.mavenmc.combat.config.CombatConfig;
+import net.minecraft.client.CameraType;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Client game test: a real client enters a singleplayer world, presses the roll key with simulated input and
+ * checks that the player rolled about the configured distance and that the server took the charge.
+ */
+public final class TrueCombatClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LoggerFactory.getLogger("true_combat/client_gametest");
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            world.getServer().runCommand("gamemode survival @a");
+            world.getServer().runCommand("effect give @a minecraft:saturation 60 10 true");
+            context.waitTicks(20);
+
+            if (context.computeOnClient(client -> DodgeClient.rules() == null)) {
+                throw new AssertionError("the server did not send the dodge state on join");
+            }
+            // Third person, so the roll animation of the own player is drawn.
+            context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            context.waitTicks(2);
+            Vec3 start = context.computeOnClient(client -> client.player.position());
+            context.getInput().pressKey(TrueCombatClient.ROLL_KEY);
+            context.waitTicks(4);
+            context.takeScreenshot("true_combat-roll-animation");
+            context.waitTicks(16);
+            if (context.computeOnClient(client -> DodgeAnimations.framesAnimated()) == 0) {
+                throw new AssertionError("the roll animation was never drawn");
+            }
+            context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+            Vec3 end = context.computeOnClient(client -> client.player.position());
+            double distance = Math.hypot(end.x - start.x, end.z - start.z);
+            LOGGER.info("[benchmark] Dodge roll distance {} blocks (configured 3)", String.format(java.util.Locale.ROOT, "%.2f", distance));
+            context.takeScreenshot("true_combat-after-roll-cooldown-display");
+            if (!context.computeOnClient(client -> DodgeIndicator.drawsItself() && DodgeIndicator.hasContent(client))) {
+                throw new AssertionError("the cooldown display must show while the roll recharges (without True HUD)");
+            }
+
+            if (context.computeOnClient(client -> DodgeClient.rollsStarted()) != 1) {
+                throw new AssertionError("the roll key did not start a roll");
+            }
+            if (distance < 2.0 || distance > 4.5) {
+                throw new AssertionError("roll distance " + distance + " is not about 3 blocks");
+            }
+            int charges = context.computeOnClient(client -> DodgeClient.charges().charges());
+            if (charges != 0) {
+                throw new AssertionError("expected the charge to be used, client shows " + charges);
+            }
+
+            // Enchanted armor: Multi-Dodge I (2 rolls) and Longfooted III (6 blocks).
+            world.getServer().runCommand("item replace entity @a armor.head with minecraft:iron_helmet[minecraft:enchantments={\"true_combat:multi_dodge\":1}]");
+            world.getServer().runCommand("item replace entity @a armor.feet with minecraft:iron_boots[minecraft:enchantments={\"true_combat:longfooted\":3}]");
+            context.waitTicks(180); // both charges recharge one after another (2 x 4 s)
+            int maxCharges = context.computeOnClient(client -> DodgeClient.rules().maxCharges());
+            float rollDistance = context.computeOnClient(client -> DodgeClient.rules().distance());
+            if (maxCharges != 2 || rollDistance != 6.0F) {
+                throw new AssertionError("enchantments not applied: " + maxCharges + " rolls, " + rollDistance + " blocks");
+            }
+            Vec3 before = context.computeOnClient(client -> client.player.position());
+            context.getInput().pressKey(TrueCombatClient.ROLL_KEY);
+            context.waitTicks(12);
+            context.getInput().pressKey(TrueCombatClient.ROLL_KEY);
+            context.waitTicks(20);
+            Vec3 after = context.computeOnClient(client -> client.player.position());
+            int rolls = context.computeOnClient(client -> DodgeClient.rollsStarted());
+            LOGGER.info("[benchmark] Enchanted double roll distance {} blocks (2 x 6 configured)",
+                    String.format(java.util.Locale.ROOT, "%.2f", Math.hypot(after.x - before.x, after.z - before.z)));
+            if (rolls != 3) {
+                throw new AssertionError("Multi-Dodge: expected two more rolls, rolls started: " + rolls);
+            }
+            context.waitTicks(200);
+            if (context.computeOnClient(client -> DodgeIndicator.hasContent(client))) {
+                throw new AssertionError("the cooldown display must hide when all rolls are ready");
+            }
+            benchmark(context);
+            weaponCombo(context, world);
+            combatStance(context, world);
+        }
+    }
+
+    /** Cost of the cooldown display per frame (spec section 4: below 0.02 ms), shown with "always" and 2 bars. */
+    private static void benchmark(ClientGameTestContext context) {
+        context.computeOnClient(client -> TrueCombat.managedConfig().save(TrueCombat.config()
+                .withCooldownDisplay(CombatConfig.CooldownDisplay.ALWAYS)));
+        context.waitTicks(5);
+        context.runOnClient(client -> DodgeIndicator.startRecording(600));
+        context.waitTicks(100);
+        long[] nanos = context.computeOnClient(client -> DodgeIndicator.stopRecording());
+        context.computeOnClient(client -> TrueCombat.managedConfig().save(TrueCombat.config()
+                .withCooldownDisplay(CombatConfig.CooldownDisplay.WHILE_RECHARGING)));
+        if (nanos.length < 20) {
+            throw new AssertionError("too few frames recorded for the benchmark: " + nanos.length);
+        }
+        long[] sorted = nanos.clone();
+        java.util.Arrays.sort(sorted);
+        double median = sorted[sorted.length / 2] / 1_000_000.0;
+        double p95 = sorted[(int) (sorted.length * 0.95)] / 1_000_000.0;
+        LOGGER.info("[benchmark] True Combat cooldown display per frame: median {} ms, p95 {} ms ({} frames)",
+                String.format(java.util.Locale.ROOT, "%.4f", median), String.format(java.util.Locale.ROOT, "%.4f", p95), sorted.length);
+        if (median > 0.5) {
+            throw new AssertionError("cooldown display takes too long per frame (guard 0.5 ms on shared CI): " + median + " ms");
+        }
+    }
+
+    /** Phase C1: a real attack click with a sword starts a combo animation and the server hits the zombie in front. */
+    private static void weaponCombo(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:iron_sword");
+        world.getServer().runCommand("tp @a ~ ~ ~ 0 0");
+        world.getServer().runCommand("execute at @a run summon minecraft:husk ~ ~ ~2.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"tc_target\"]}");
+        context.waitTicks(20);
+        int before = context.computeOnClient(client -> AttackClient.attacksStarted());
+        context.getInput().pressKey(options -> options.keyAttack);
+        context.waitTicks(6);
+        context.takeScreenshot("true_combat-sword-combo");
+        context.waitTicks(10);
+        int started = context.computeOnClient(client -> AttackClient.attacksStarted()) - before;
+        int animations = context.computeOnClient(client -> CombatAnimations.played());
+        float health = world.getServer().computeOnServer(server -> {
+            for (var level : server.getAllLevels()) {
+                for (var entity : level.getAllEntities()) {
+                    if (entity.entityTags().contains("tc_target") && entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                        return living.getHealth();
+                    }
+                }
+            }
+            return -1.0F;
+        });
+        LOGGER.info("[client-gametest] True Combat combo: {} attack(s), {} animation(s), zombie health {}", started, animations, health);
+        if (started != 1 || animations < 1) {
+            throw new AssertionError("the attack click did not start a combo attack with animation");
+        }
+        if (health < 0 || health >= 20) {
+            throw new AssertionError("the sword combo did not hit the zombie (health " + health + ")");
+        }
+    }
+
+    /** Combat stance: a weapon with the greatsword type shows Epic Fight's greatsword idle stance. */
+    private static void combatStance(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:iron_sword[true_combat:weapon={type:\"true_combat:greatsword\"}]");
+        context.waitTicks(30);
+        String stance = context.computeOnClient(client -> String.valueOf(net.mavenmc.combat.client.StanceAnimations.current(client.player)));
+        context.takeScreenshot("true_combat-greatsword-stance");
+        LOGGER.info("[client-gametest] True Combat stance: {}", stance);
+        if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("bendable_cuboids")) {
+            throw new AssertionError("Bendable Cuboids is not loaded: arms and legs would not bend");
+        }
+        if (!"true_combat:ef_hold_greatsword".equals(stance)) {
+            throw new AssertionError("holding a greatsword did not show the greatsword stance: " + stance);
+        }
+        world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:stick");
+        context.waitTicks(10);
+        if (context.computeOnClient(client -> net.mavenmc.combat.client.StanceAnimations.current(client.player)) != null) {
+            throw new AssertionError("the stance did not end without a weapon");
+        }
+    }
+}

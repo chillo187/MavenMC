@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "true_testmod_gametest",
+  "version": "1.0.0",
+  "name": "MavenMC Test Mod - Game Tests",
+  "description": "Automated in-world tests for true_testmod. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["net.mavenmc.testmod.gametest.TestModGameTest"]
+  },
+  "depends": {
+    "true_testmod": "*"
+  }
+}

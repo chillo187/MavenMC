@@ -1,0 +1,4 @@
+# Generated bundle and local signing keys never go into git.
+publish/
+.keys/
+jars/

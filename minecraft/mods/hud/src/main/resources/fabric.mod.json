@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "true_hud",
+  "version": "${version}",
+  "name": "True HUD",
+  "description": "A universal, freely arrangeable HUD: inventory, armor, effects, ammo and durability at a glance. Other mods can add their own HUD modules.",
+  "authors": [
+    "MavenMC"
+  ],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/true_hud/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.mavenmc.hud.client.TrueHudClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "true_core": ">=0.2.0"
+  },
+  "breaks": {
+    "true_modmenu": "<0.1.1"
+  }
+}

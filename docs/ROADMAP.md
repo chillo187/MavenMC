@@ -1,0 +1,42 @@
+# Roadmap
+
+Rule: **phases run one after another.** A phase starts only after explicit owner approval and ends with
+a completion report. **Mod development runs as a permanent parallel track** (owner decision 2026-12-02):
+new True mods are developed continuously, one chat per mod; Phase 2 closed with its third mod (True HUD, 2026-12-04). **True Combat** 0.1.0 (dodge roll) released 2026-12-04; next the full combat
+system in phases C1–C6 (`docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`); weapons follow later in **True Weapons**. Each phase document contains: goals, scope, technical requirements,
+dependencies, acceptance criteria, tests, documentation, completion report.
+
+| Phase | Name | Main outcome | Depends on |
+|-------|------|--------------|-----------|
+| 0 | Project Foundation | Docs, standards, ADRs, version recommendation, Phase 1 plan | – |
+| 1 | Mod Development Foundation | Reproducible Fabric build, `core`, test mod, CI, baseline | 0 |
+| 2 | First Mod Collection | First 2–3 real gameplay mods released as files | 1 |
+| 3 | Distribution Backend | Signed catalog, file storage, release flow – local only for now; Docker on own server + domain later (separate step) | 2 |
+| 4 | MavenMC Launcher | Desktop app with MS auth, instances, install/update | 3 |
+| 5 | Community Platform | User modpacks from manifests, ratings, moderation | 3, 4 |
+| 6 | Multiplayer Foundation | Server infra, pinned packs, account linking | 2, 3 |
+| 7 | Dungeon Defense | Instanced co-op game mode | 6 |
+| 8 | Monetization | Compliant cosmetic shop on own servers | 6, 7 |
+| 9 | MMORPG Expansion | Persistent world | 6–8 |
+
+## Phase 0 – Project Foundation (current)
+- Goals: shared understanding, standards, version recommendation, Phase 1 plan.
+- Scope: documentation only; no code, no global installs.
+- Acceptance: all files listed in PROJECT_STATUS exist; owner approves recommendations.
+
+## Interim step – Launcher UI concept (owner request, 2026-12-02) – APPROVED
+Owner approved the design as the reference for Phase 4. No cart/shop element in the launcher:
+purchases are not decided yet and may exist only on our servers (Phase 8).
+Design-only mockup of the launcher (no code): tabs My Modpacks, Mods, Modpacks (filter: MavenMC /
+Community / My Modpacks), Servers, Community (coming soon). Dark UI, cyan + purple accents,
+CurseForge-like layout without ads. Purpose: clarify which metadata every mod must carry
+(name, category, Minecraft version, description, cover image, changelog) before Phase 1.
+Design: owner's design board (private)
+
+## Phase 1 – see [phases/PHASE_01.md](phases/PHASE_01.md)
+
+## Phase 3 – see [phases/PHASE_03.md](phases/PHASE_03.md) (started 2026-12-02, owner approval; local only, no Docker yet; completed and approved 2026-12-03)
+
+## Phase 4 – see [phases/PHASE_04.md](phases/PHASE_04.md) (started 2026-12-03, owner approval)
+
+Phases 2–9 are specified when their predecessor is completed.

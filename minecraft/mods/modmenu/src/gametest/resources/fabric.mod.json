@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "true_modmenu_gametest",
+  "version": "1.0.0",
+  "name": "True ModMenu client game tests",
+  "description": "Automated client tests for True ModMenu. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["net.mavenmc.modmenu.gametest.TrueModMenuClientGameTest"]
+  },
+  "depends": {
+    "true_modmenu": "*"
+  }
+}

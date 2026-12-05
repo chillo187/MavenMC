@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "true_combat_gametest",
+  "version": "1.0.0",
+  "name": "True Combat - Game Tests",
+  "description": "Automated in-world tests for True Combat. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.mavenmc.combat.gametest.TrueCombatGameTest"
+    ],
+    "fabric-client-gametest": [
+      "net.mavenmc.combat.gametest.TrueCombatClientGameTest",
+      "net.mavenmc.combat.gametest.AnimationBench"
+    ]
+  },
+  "depends": {
+    "true_combat": "*"
+  }
+}

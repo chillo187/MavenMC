@@ -1,0 +1,33 @@
+{
+  "two_handed": true,
+  "reach": 3.5,
+  "combo_window": 8,
+  "combo": [
+    {
+      "animation": "true_combat:ef_greatsword_auto1",
+      "duration": 0.65,
+      "hit_at": 0.308,
+      "transition": 0.25,
+      "damage": 1.0,
+      "shape": "horizontal",
+      "angle": 80,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_greatsword_auto2",
+      "duration": 1.5,
+      "hit_at": 0.383,
+      "transition": 0.1,
+      "damage": 1.0,
+      "shape": "horizontal",
+      "angle": 80,
+      "max_targets": 1
+    }
+  ],
+  "stance": {
+    "idle": "true_combat:ef_hold_greatsword",
+    "walk": "true_combat:ef_walk_greatsword",
+    "run": "true_combat:ef_run_greatsword",
+    "sneak": "true_combat:ef_hold_greatsword_arms"
+  }
+}

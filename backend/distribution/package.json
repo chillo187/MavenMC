@@ -1,0 +1,12 @@
+{
+  "name": "@mavenmc/distribution",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MavenMC distribution tooling: signed mod catalog, publish bundle, verification.",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "cli": "node src/cli.ts"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "two_handed": false,
+  "reach": 3.0,
+  "combo_window": 8,
+  "combo": [
+    {
+      "animation": "true_combat:ef_sword_auto1",
+      "duration": 0.64,
+      "hit_at": 0.125,
+      "transition": 0.1,
+      "damage": 1.0,
+      "shape": "horizontal",
+      "angle": 60,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_sword_auto2",
+      "duration": 0.64,
+      "hit_at": 0.25,
+      "transition": 0.1,
+      "damage": 1.0,
+      "shape": "horizontal",
+      "angle": 60,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_sword_auto3",
+      "duration": 0.96,
+      "hit_at": 0.167,
+      "transition": 0.1,
+      "damage": 1.0,
+      "shape": "horizontal",
+      "angle": 60,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_sword_auto4",
+      "duration": 0.64,
+      "hit_at": 0.25,
+      "transition": 0.13,
+      "damage": 1.25,
+      "shape": "horizontal",
+      "angle": 60,
+      "max_targets": 1
+    }
+  ],
+  "stance": {
+    "idle": "true_combat:ef_idle",
+    "walk": "true_combat:ef_walk",
+    "run": "true_combat:ef_run"
+  }
+}

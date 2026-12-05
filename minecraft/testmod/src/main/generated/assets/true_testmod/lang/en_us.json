@@ -1,0 +1,12 @@
+{
+  "block.true_testmod.test_block": "MavenMC Test Block",
+  "item.true_testmod.test_item": "MavenMC Test Item",
+  "true_testmod.config.category.network": "Network",
+  "true_testmod.config.category.welcome": "Welcome message",
+  "true_testmod.config.requestIntervalTicks": "Request interval (ticks)",
+  "true_testmod.config.requestIntervalTicks.tooltip": "Minimum time between two server info requests of one player (20 ticks = 1 second).",
+  "true_testmod.config.welcomeColor": "Colour",
+  "true_testmod.config.welcomeMessage": "Message",
+  "true_testmod.config.welcomeMessage.tooltip": "Text sent to players when they join (1 to 256 characters).",
+  "true_testmod.config.welcomeMessageEnabled": "Send welcome message"
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "true_combat:multi_dodge",
+    "true_combat:acrobat",
+    "true_combat:longfooted"
+  ]
+}

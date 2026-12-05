@@ -1,0 +1,128 @@
+name: Publish catalog
+
+# Builds the signed distribution bundle (catalog + mod files) from all internal mod releases of this
+# repository and stores it as a downloadable workflow artifact (Phase 3.5, ADR-0012). Nothing is uploaded
+# to a server: there is none yet (owner decision: local only). Guide: docs/guides/PUBLISHING_THE_CATALOG.md
+#
+# Signing key: repository secret CATALOG_SIGNING_KEY (Ed25519 private key, PEM). "test_key" uses a throwaway
+# key instead, to try the workflow without the secret – such a bundle must never be used for real.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel of the released versions"
+        type: choice
+        options: [internal, beta, release]
+        default: internal
+      valid_days:
+        description: "Days the launcher accepts this catalog (re-publish before it expires)"
+        default: "30"
+      test_key:
+        description: "Use a throwaway key (test run only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend/distribution
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Signing key
+        env:
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+          TEST_KEY: ${{ inputs.test_key }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ "$TEST_KEY" = "true" ]; then
+            node src/cli.ts keygen --out "$RUNNER_TEMP/keys"
+            mv "$RUNNER_TEMP/keys/catalog-signing.private.pem" "$RUNNER_TEMP/signing.pem"
+            echo "::warning::Test run with a throwaway key – do not use this bundle."
+          else
+            if [ -z "${CATALOG_SIGNING_KEY:-}" ]; then
+              echo "::error::Repository secret CATALOG_SIGNING_KEY is missing (see docs/guides/PUBLISHING_THE_CATALOG.md)."
+              exit 1
+            fi
+            printf '%s\n' "$CATALOG_SIGNING_KEY" > "$RUNNER_TEMP/signing.pem"
+          fi
+          node src/cli.ts pubkey --key "$RUNNER_TEMP/signing.pem" > "$RUNNER_TEMP/catalog-signing.public.pem"
+          # The committed public key (shipped with the launcher) must match the secret.
+          if [ "$TEST_KEY" != "true" ]; then
+            test -f release/catalog-signing.public.pem \
+              || { echo "::error::release/catalog-signing.public.pem is missing"; exit 1; }
+            diff -q release/catalog-signing.public.pem "$RUNNER_TEMP/catalog-signing.public.pem" \
+              || { echo "::error::CATALOG_SIGNING_KEY does not match release/catalog-signing.public.pem"; exit 1; }
+            echo "Signing key matches the committed public key."
+          fi
+          echo "Public key:"; cat "$RUNNER_TEMP/catalog-signing.public.pem"
+
+      - name: Download released mod jars
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p jars
+          gh api --paginate "repos/${{ github.repository }}/releases?per_page=100" \
+            --jq '.[] | select(.draft | not) | select(.tag_name | test("^true_[a-z0-9_]+-v")) | .tag_name as $tag | .published_at as $at
+                  | .assets[] | select(.name | endswith(".jar")) | [$tag, .name, $at, .url] | @tsv' > releases.tsv
+          test -s releases.tsv || { echo "::error::No mod releases found"; exit 1; }
+          echo "{" > released-at.json; first=1
+          while IFS=$'\t' read -r tag name at url; do
+            gh api -H "Accept: application/octet-stream" "$url" > "jars/$name"
+            echo "$tag -> $name ($at)"
+            [ $first = 1 ] || echo "," >> released-at.json; first=0
+            printf '"%s": "%s"\n' "$name" "$at" >> released-at.json
+          done < releases.tsv
+          echo "}" >> released-at.json
+
+      - name: Publish and verify
+        # Inputs are passed as environment variables, never pasted into the script (no script injection).
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          VALID_DAYS: ${{ inputs.valid_days }}
+          TEST_KEY: ${{ inputs.test_key }}
+        run: |
+          set -euo pipefail
+          [[ "$VALID_DAYS" =~ ^[0-9]{1,3}$ ]] || { echo "::error::valid_days must be a number"; exit 1; }
+          node src/cli.ts publish --jars jars --out publish --key "$RUNNER_TEMP/signing.pem" \
+            --channel "$CHANNEL" --valid-days "$VALID_DAYS" \
+            --released-at released-at.json --yanked release/yanked.txt | tee publish.log
+          node src/cli.ts verify --dir publish --pubkey "$RUNNER_TEMP/catalog-signing.public.pem"
+          node src/cli.ts serve --dir publish --port 8080 > serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/health && break; sleep 1; done
+          node src/cli.ts verify --url http://127.0.0.1:8080 --pubkey "$RUNNER_TEMP/catalog-signing.public.pem"
+          kill %1
+          cp "$RUNNER_TEMP/catalog-signing.public.pem" publish/
+          {
+            echo "### Distribution bundle"
+            echo ""
+            echo "- $(cat publish.log)"
+            echo "- Channel: $CHANNEL, test key: $TEST_KEY"
+            echo "- Mods: $(jq -r '[.mods[] | .id + " " + .versions[0].version] | join(", ")' publish/catalog/v1/index.json)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/signing.pem"
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@v5
+        with:
+          name: ${{ inputs.test_key && 'distribution-bundle-TEST' || 'distribution-bundle' }}
+          path: backend/distribution/publish/
+          retention-days: 90

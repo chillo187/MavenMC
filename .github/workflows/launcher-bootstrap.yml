@@ -1,0 +1,81 @@
+name: Launcher bootstrap (lockfiles + icons)
+
+# Helper for the launcher (Phase 4, ADR-0013): the development environment cannot download npm packages or
+# crates, so this workflow resolves dependency versions on GitHub, generates the app icons and commits
+# package-lock.json, Cargo.lock and src-tauri/icons back to the given feature branch. The lockfiles then pin
+# every version; the normal launcher CI uses them with `npm ci` / `--locked`. Never runs on main.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Feature branch to update (not main)"
+        required: true
+      upgrade:
+        description: "Resolve the newest versions of the direct dependencies (otherwise keep package.json ranges)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - name: Refuse main
+        working-directory: .
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          [[ "$BRANCH" =~ ^(feature|fix|ci)/[A-Za-z0-9._/-]+$ ]] || { echo "::error::Only feature/fix/ci branches"; exit 1; }
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.branch }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - name: Resolve npm dependencies
+        env:
+          UPGRADE: ${{ inputs.upgrade }}
+        run: |
+          set -euo pipefail
+          if [ "$UPGRADE" = "true" ] || ! grep -q '"dependencies"' package.json; then
+            npm install --save react@latest react-dom@latest "@tauri-apps/api@^2"
+            npm install --save-dev "@tauri-apps/cli@^2" vite@latest @vitejs/plugin-react@latest typescript@latest @types/react@latest @types/react-dom@latest
+          else
+            npm install
+          fi
+
+      - name: Generate icons
+        run: |
+          npx tauri icon app-icon.png
+          rm -rf src-tauri/icons/android src-tauri/icons/ios
+
+      - name: Resolve crates
+        run: cargo generate-lockfile
+
+      - name: Quick checks
+        run: |
+          npm run build
+          cargo test --locked -p mavenmc-launcher-core
+
+      - name: Commit back
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json Cargo.lock src-tauri/icons
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
+          git commit -m "chore(launcher): lockfiles and icons (bootstrap workflow)"
+          git push origin "HEAD:$BRANCH"

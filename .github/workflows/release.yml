@@ -1,0 +1,70 @@
+name: Release (internal)
+
+# Builds a mod and stores its jar in a pre-release of this private repository
+# (docs/guides/RELEASING_A_MOD.md). Triggered by a tag like "true_modmenu-v0.1.0+mc26.3", or manually
+# (workflow_dispatch) with that tag name; the release then creates the tag on the built commit.
+# Nothing is published publicly: the repository is private, so releases are only visible to its members.
+on:
+  push:
+    tags: ["true_*-v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. true_modmenu-v0.1.0+mc26.3"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: minecraft
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Resolve project from tag
+        id: tag
+        # The tag is passed as an environment variable and checked, never pasted into the script.
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          [[ "$TAG" =~ ^true_[a-z0-9_]+-v[0-9A-Za-z.+-]+$ ]] || { echo "::error::Invalid tag '$TAG'"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          MOD_ID="${TAG%%-v*}"            # true_modmenu
+          VERSION="${TAG#*-v}"            # 0.1.0+mc26.3
+          NAME="${MOD_ID#true_}"          # modmenu
+          if [ -d "mods/$NAME" ]; then PROJECT=":mods:$NAME"; DIR="mods/$NAME"; else PROJECT=":$NAME"; DIR="$NAME"; fi
+          echo "mod_id=$MOD_ID" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "project=$PROJECT" >> "$GITHUB_OUTPUT"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Build and test
+        run: ./gradlew ${{ steps.tag.outputs.project }}:build --stacktrace
+
+      - name: Check jar
+        run: |
+          JAR="${{ steps.tag.outputs.dir }}/build/libs/${{ steps.tag.outputs.mod_id }}-${{ steps.tag.outputs.version }}.jar"
+          test -f "$JAR" || { echo "Jar $JAR not found - does the tag match mod_version?"; exit 1; }
+          unzip -l "$JAR" | grep -q "META-INF/jars/true_core-" || { echo "true_core is not bundled"; exit 1; }
+          echo "JAR=$JAR" >> "$GITHUB_ENV"
+
+      - name: Create pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.tag.outputs.tag }}" "$JAR" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "${{ steps.tag.outputs.mod_id }} ${{ steps.tag.outputs.version }} (internal)" \
+            --notes "Internal build. Changelog: ${{ steps.tag.outputs.dir }}/CHANGELOG.md. Requires Fabric Loader and Fabric API."

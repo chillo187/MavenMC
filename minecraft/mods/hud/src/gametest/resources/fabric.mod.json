@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "true_hud_gametest",
+  "version": "1.0.0",
+  "name": "True HUD - Game Tests",
+  "description": "Automated in-world tests for True HUD. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "net.mavenmc.hud.gametest.TrueHudClientGameTest"
+    ],
+    "true_hud": [
+      "net.mavenmc.hud.gametest.ExampleHudPlugin"
+    ]
+  },
+  "depends": {
+    "true_hud": "*"
+  }
+}

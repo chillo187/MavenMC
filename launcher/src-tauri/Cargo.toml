@@ -1,0 +1,25 @@
+# Desktop shell of the MavenMC Launcher (Tauri 2, ADR-0013). Logic lives in ../core.
+[package]
+name = "mavenmc-launcher"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "mavenmc_launcher_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+mavenmc-launcher-core = { path = "../core" }
+
+[features]
+# Developer test mode: start the game offline with a local name (singleplayer only) while the Microsoft login
+# is deferred. Enabled for internal CI builds only – public release builds must not enable it (PHASE_04).
+offline-test-mode = []

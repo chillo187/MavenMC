@@ -1,0 +1,1 @@
+true_combat:ef_greatsword_auto1@6,true_combat:ef_hold_greatsword@6

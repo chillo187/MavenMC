@@ -1,0 +1,42 @@
+{
+  "two_handed": false,
+  "reach": 2.6,
+  "combo_window": 8,
+  "combo": [
+    {
+      "animation": "true_combat:ef_dagger_auto1",
+      "duration": 0.6,
+      "hit_at": 0.4,
+      "transition": 0.05,
+      "damage": 1.0,
+      "shape": "thrust",
+      "angle": 35,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_dagger_auto2",
+      "duration": 0.6,
+      "hit_at": 0.2,
+      "transition": 0.05,
+      "damage": 1.0,
+      "shape": "thrust",
+      "angle": 35,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_dagger_auto3",
+      "duration": 0.96,
+      "hit_at": 0.562,
+      "transition": 0.05,
+      "damage": 1.25,
+      "shape": "thrust",
+      "angle": 35,
+      "max_targets": 1
+    }
+  ],
+  "stance": {
+    "idle": "true_combat:ef_idle",
+    "walk": "true_combat:ef_walk",
+    "run": "true_combat:ef_run"
+  }
+}

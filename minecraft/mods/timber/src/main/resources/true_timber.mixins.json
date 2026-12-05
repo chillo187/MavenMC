@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "net.mavenmc.timber.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["BlockDisplayAccessor", "BlockItemMixin", "BlockStateBaseMixin", "DisplayAccessor"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

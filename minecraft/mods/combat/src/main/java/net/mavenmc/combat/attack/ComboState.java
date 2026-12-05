@@ -1,0 +1,70 @@
+package net.mavenmc.combat.attack;
+
+/**
+ * Combo progress of one attacker (pure logic, used on server and client). An attack may start when the previous one
+ * is (almost) over; within the combo window the next attack of the combo follows, otherwise the combo restarts.
+ */
+public final class ComboState {
+    /** A tap this many ticks before the current attack ends is accepted (feels responsive, needs no exact timing). */
+    public static final int BUFFER_TICKS = 3;
+
+    private int index = -1;
+    private long start = Long.MIN_VALUE / 2;
+    private int length;
+    private int hitTick;
+    private boolean hitDone = true;
+
+    /**
+     * Which combo attack a tap at {@code now} starts, or -1 if the current attack is not far enough.
+     *
+     * @param comboSize   attacks in the combo
+     * @param comboWindow ticks after an attack in which the combo continues
+     */
+    public int next(long now, int comboSize, int comboWindow) {
+        long end = start + length;
+        if (now < end - BUFFER_TICKS) {
+            return -1;
+        }
+        if (index >= 0 && now <= end + comboWindow) {
+            return (index + 1) % comboSize;
+        }
+        return 0;
+    }
+
+    /** Starts attack {@code index}, which lasts {@code length} ticks and hits at {@code hitTick}. */
+    public void start(int index, long now, int length, int hitTick) {
+        this.index = index;
+        // A buffered tap starts right after the current attack, not in the middle of it.
+        this.start = Math.max(now, start + this.length);
+        this.length = length;
+        this.hitTick = hitTick;
+        this.hitDone = false;
+    }
+
+    /** Whether the hit of the current attack is due at {@code now} and has not happened yet; marks it as done. */
+    public boolean takeHit(long now) {
+        if (!hitDone && now >= start + hitTick) {
+            hitDone = true;
+            return true;
+        }
+        return false;
+    }
+
+    public boolean isAttacking(long now) {
+        return now < start + length;
+    }
+
+    public int index() {
+        return index;
+    }
+
+    public long start() {
+        return start;
+    }
+
+    public void reset() {
+        index = -1;
+        hitDone = true;
+        length = 0;
+    }
+}

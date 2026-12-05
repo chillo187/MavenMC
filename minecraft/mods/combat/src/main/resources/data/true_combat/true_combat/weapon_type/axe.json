@@ -1,0 +1,32 @@
+{
+  "two_handed": false,
+  "reach": 3.0,
+  "combo_window": 8,
+  "combo": [
+    {
+      "animation": "true_combat:ef_axe_auto1",
+      "duration": 0.7,
+      "hit_at": 0.143,
+      "transition": 0.15,
+      "damage": 1.0,
+      "shape": "vertical",
+      "angle": 45,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_axe_auto2",
+      "duration": 0.85,
+      "hit_at": 0.118,
+      "transition": 0.15,
+      "damage": 1.0,
+      "shape": "vertical",
+      "angle": 45,
+      "max_targets": 1
+    }
+  ],
+  "stance": {
+    "idle": "true_combat:ef_idle",
+    "walk": "true_combat:ef_walk",
+    "run": "true_combat:ef_run"
+  }
+}

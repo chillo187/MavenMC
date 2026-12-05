@@ -1,0 +1,66 @@
+name: Benchmark
+
+# Manual only: shared CI runners are noisy, so benchmarks are not run on every push
+# (docs/PERFORMANCE_STANDARDS.md). Results are uploaded as an artifact and shown in the run summary.
+on:
+  workflow_dispatch:
+    inputs:
+      repetitions:
+        description: "Runs per configuration"
+        default: "3"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: Server benchmark
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: minecraft
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Prepare (compile, download Minecraft)
+        run: ./gradlew :core:classes :testmod:classes --console=plain
+
+      - name: Run benchmarks
+        env:
+          REPETITIONS: ${{ inputs.repetitions }}
+        run: |
+          [[ "$REPETITIONS" =~ ^[0-9]{1,2}$ ]] || { echo "::error::repetitions must be a number"; exit 1; }
+          for i in $(seq 1 "$REPETITIONS"); do
+            scripts/benchmark-server.sh core "baseline-$i" build/benchmark
+            scripts/benchmark-server.sh testmod "testmod-$i" build/benchmark
+          done
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Server benchmark ($(date -u +%Y-%m-%d))"
+            echo
+            echo "Runner: $(nproc) CPUs, $(free -m | awk '/Mem:/ {print $2}') MB RAM, $(java -version 2>&1 | head -1)"
+            echo
+            for f in build/benchmark/*.properties; do
+              echo '```'
+              cat "$f"
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: benchmark-results
+          path: minecraft/build/benchmark/
+          retention-days: 30

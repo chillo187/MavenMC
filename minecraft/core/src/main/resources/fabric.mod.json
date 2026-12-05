@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "true_core",
+  "version": "${version}",
+  "name": "True Core",
+  "description": "Shared library for MavenMC mods.",
+  "authors": ["MavenMC"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.mavenmc.core.TrueCore"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  }
+}

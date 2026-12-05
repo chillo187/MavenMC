@@ -1,0 +1,28 @@
+// MavenMC – Gradle multi-project build for all Fabric mods.
+// Versions live in gradle.properties (single source of truth, ADR-0003).
+
+pluginManagement {
+    val loomVersion = providers.gradleProperty("loom_version").get()
+
+    // Shared convention plugin "mavenmc.fabric-mod" (see build-logic/).
+    includeBuild("build-logic")
+
+    repositories {
+        maven("https://maven.fabricmc.net/") { name = "Fabric" }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+
+    plugins {
+        id("net.fabricmc.fabric-loom") version loomVersion
+    }
+}
+
+rootProject.name = "mavenmc"
+
+include("core")
+include("testmod")
+include(":mods:modmenu")
+include(":mods:timber")
+include(":mods:hud")
+include(":mods:combat")

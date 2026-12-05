@@ -1,0 +1,3 @@
+# Withdrawn mod versions (rollback), one per line: <modId>@<version>, e.g. true_timber@0.1.0+mc26.3
+# A withdrawn version stays downloadable for existing installs, but the launcher never offers it for new ones.
+# This list is the source of truth on every catalog run: removing a line un-withdraws the version.

@@ -1,0 +1,99 @@
+name: Launcher
+
+# MavenMC Launcher (Phase 4, ADR-0013): Rust core tests + UI type check on Linux, Windows installer build.
+on:
+  push:
+    paths:
+      - "launcher/**"
+      - ".github/workflows/launcher.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Core tests and UI check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            launcher/target
+          key: launcher-linux-${{ hashFiles('launcher/Cargo.lock') }}
+
+      - name: Core unit tests
+        run: cargo test --locked -p mavenmc-launcher-core
+
+      - name: Display for the game start test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers
+
+      - name: Game installation and start against Mojang and Fabric (network)
+        run: xvfb-run -a cargo test --locked -p mavenmc-launcher-core --test game_install -- --ignored --nocapture --test-threads=1
+
+      - name: UI type check and build
+        run: |
+          npm ci
+          npm run build
+
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: launcher/package-lock.json
+
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal; rustup default stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            launcher/target
+          key: launcher-windows-${{ hashFiles('launcher/Cargo.lock') }}
+
+      - name: Game installation on Windows (network)
+        run: cargo test --locked -p mavenmc-launcher-core --test game_install installs_minecraft_java_and_fabric -- --ignored --nocapture
+
+      - name: Build installer
+        run: |
+          npm ci
+          # Internal build: developer test mode on (offline start while the Microsoft login is deferred).
+          npx tauri build --ci --features offline-test-mode -- --locked
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v5
+        with:
+          name: MavenMC-Launcher-Setup
+          path: launcher/target/release/bundle/nsis/*.exe
+          retention-days: 30

@@ -1,0 +1,68 @@
+package net.mavenmc.hud.gametest;
+
+import net.mavenmc.hud.api.HudModule;
+import net.mavenmc.hud.api.TrueHudPlugin;
+import net.mavenmc.hud.layout.Anchor;
+import net.mavenmc.hud.layout.ModuleLayout;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Example of the module API (spec E7) as another mod would use it: one text module, hidden at first. Also the
+ * reference for {@code docs/guides/TRUE_HUD_MODULES.md}. Registered via the {@code "true_hud"} entrypoint.
+ */
+public final class ExampleHudPlugin implements TrueHudPlugin {
+    public static final String MODULE_ID = "true_hud_gametest:example";
+
+    @Override
+    public void registerModules(net.mavenmc.hud.api.HudModuleRegistrar registrar) {
+        registrar.register(new ExampleModule());
+        // Must be rejected (wrong namespace) without crashing.
+        registrar.register(new ExampleModule() {
+            @Override
+            public String id() {
+                return "someone_else:example";
+            }
+        });
+    }
+
+    private static class ExampleModule implements HudModule {
+        private static final String TEXT = "Dodge ready";
+
+        @Override
+        public String id() {
+            return MODULE_ID;
+        }
+
+        @Override
+        public Component name() {
+            return Component.literal("Example");
+        }
+
+        @Override
+        public ModuleLayout defaultLayout() {
+            return ModuleLayout.at(false, Anchor.MIDDLE_RIGHT, 4, 0);
+        }
+
+        @Override
+        public boolean hasContent(Minecraft minecraft) {
+            return true;
+        }
+
+        @Override
+        public int width(Minecraft minecraft) {
+            return minecraft.font.width(TEXT);
+        }
+
+        @Override
+        public int height(Minecraft minecraft) {
+            return minecraft.font.lineHeight - 1;
+        }
+
+        @Override
+        public void render(GuiGraphicsExtractor graphics, Minecraft minecraft, int textColor) {
+            graphics.text(minecraft.font, TEXT, 0, 0, textColor, true);
+        }
+    }
+}

@@ -1,0 +1,43 @@
+{
+  "two_handed": true,
+  "reach": 3.2,
+  "combo_window": 8,
+  "combo": [
+    {
+      "animation": "true_combat:ef_uchigatana_auto1",
+      "duration": 0.6,
+      "hit_at": 0.667,
+      "transition": 0.05,
+      "damage": 1.0,
+      "shape": "horizontal",
+      "angle": 60,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_uchigatana_auto2",
+      "duration": 0.6,
+      "hit_at": 0.833,
+      "transition": 0.05,
+      "damage": 1.0,
+      "shape": "horizontal",
+      "angle": 60,
+      "max_targets": 1
+    },
+    {
+      "animation": "true_combat:ef_uchigatana_auto3",
+      "duration": 1.0,
+      "hit_at": 0.4,
+      "transition": 0.1,
+      "damage": 1.25,
+      "shape": "horizontal",
+      "angle": 60,
+      "max_targets": 1
+    }
+  ],
+  "stance": {
+    "idle": "true_combat:ef_hold_uchigatana",
+    "walk": "true_combat:ef_walk_uchigatana",
+    "run": "true_combat:ef_run_uchigatana_arms",
+    "sneak": "true_combat:ef_hold_uchigatana_arms"
+  }
+}

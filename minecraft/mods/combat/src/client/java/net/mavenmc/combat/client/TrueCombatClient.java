@@ -1,0 +1,67 @@
+package net.mavenmc.combat.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.mavenmc.combat.TrueCombat;
+import net.mavenmc.combat.config.CombatConfig;
+import net.mavenmc.combat.network.AttackAnimationPayload;
+import net.mavenmc.combat.network.CombatRulesPayload;
+import net.mavenmc.combat.network.DodgeStatePayload;
+import net.mavenmc.combat.network.RollAnimationPayload;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+
+/** Client entrypoint of True Combat: the roll key (R by default, owner decision 2026-12-04) and the state copy. */
+public final class TrueCombatClient implements ClientModInitializer {
+    public static final KeyMapping.Category CATEGORY =
+            KeyMapping.Category.register(Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "combat"));
+    /** Roll key. Default R (a real key code – never -1, which crashes 26.3). */
+    public static final KeyMapping ROLL_KEY = new KeyMapping("key.true_combat.roll", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_R, CATEGORY);
+
+    @Override
+    public void onInitializeClient() {
+        KeyMappingHelper.registerKeyMapping(ROLL_KEY);
+        ClientPlayNetworking.registerGlobalReceiver(DodgeStatePayload.TYPE, (payload, context) -> DodgeClient.accept(payload));
+        ClientPlayNetworking.registerGlobalReceiver(RollAnimationPayload.TYPE, (payload, context) ->
+                DodgeAnimations.start(context.client(), payload.entityId(), payload.directionX(), payload.directionZ()));
+        ClientPlayNetworking.registerGlobalReceiver(CombatRulesPayload.TYPE, (payload, context) -> AttackClient.accept(payload));
+        ClientPlayNetworking.registerGlobalReceiver(AttackAnimationPayload.TYPE, (payload, context) ->
+                CombatAnimations.play(context.client(), payload.entityId(), payload.animation(), payload.fadeTicks()));
+        CombatAnimations.initialize();
+        StanceAnimations.initialize();
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            DodgeClient.reset();
+            AttackClient.reset();
+            DodgeAnimations.clear();
+            StanceAnimations.clear();
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(TrueCombatClient::tick);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,
+                Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "dodge_cooldown"), new DodgeIndicator());
+        TrueCombat.LOGGER.info("[{}] Client initialization complete.", TrueCombat.MOD_ID);
+    }
+
+    private static void tick(Minecraft minecraft) {
+        if (minecraft.player == null || minecraft.isPaused()) {
+            while (ROLL_KEY.consumeClick()) {
+                // Drop presses made while no world is open or the game is paused.
+            }
+            return;
+        }
+        DodgeClient.tick();
+        DodgeAnimations.tick(minecraft);
+        StanceAnimations.tick(minecraft);
+        CombatAnimations.tick(minecraft);
+        while (ROLL_KEY.consumeClick()) {
+            DodgeClient.tryRoll(minecraft);
+        }
+    }
+}

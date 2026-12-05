@@ -1,0 +1,9 @@
+# Cargo workspace of the MavenMC Launcher (ADR-0013). Cargo.lock pins every crate version.
+[workspace]
+members = ["core", "src-tauri"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false

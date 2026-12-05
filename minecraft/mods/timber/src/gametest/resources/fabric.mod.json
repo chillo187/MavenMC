@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "true_timber_gametest",
+  "version": "1.0.0",
+  "name": "True Timber - Game Tests",
+  "description": "Automated in-world tests for True Timber. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.mavenmc.timber.gametest.TrueTimberGameTest"
+    ],
+    "fabric-client-gametest": [
+      "net.mavenmc.timber.gametest.TrueTimberClientGameTest"
+    ]
+  },
+  "depends": {
+    "true_timber": "*"
+  }
+}

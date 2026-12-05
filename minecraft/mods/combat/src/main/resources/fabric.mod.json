@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "id": "true_combat",
+  "version": "${version}",
+  "name": "True Combat",
+  "description": "New combat mechanics for Minecraft, each switchable: dodge roll, weapon combos with weapon types. Combat animations from Epic Fight by the Epic Fight Team, used with permission (True Combat is not affiliated with Epic Fight).",
+  "authors": [
+    "MavenMC"
+  ],
+  "license": "GPL-3.0-or-later",
+  "icon": "assets/true_combat/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.mavenmc.combat.TrueCombat"
+    ],
+    "client": [
+      "net.mavenmc.combat.client.TrueCombatClient"
+    ],
+    "true_hud": [
+      "net.mavenmc.combat.client.DodgeHudPlugin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "true_core": ">=0.3.0",
+    "player_animation_library": ">=1.2.10"
+  },
+  "suggests": {
+    "true_hud": "*"
+  },
+  "mixins": [
+    {
+      "config": "true_combat.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "contributors": [
+    "Epic Fight Team (combat animations and biped armature, used with permission)"
+  ],
+  "recommends": {
+    "bendable_cuboids": ">=2.1.0"
+  }
+}

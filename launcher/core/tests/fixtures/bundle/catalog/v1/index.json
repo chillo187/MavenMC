@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "sequence": 1796083200,
+  "generatedAt": "2026-12-01T00:00:00.000Z",
+  "expiresAt": "2026-12-31T00:00:00.000Z",
+  "mods": [
+    {
+      "id": "true_example",
+      "name": "True Example",
+      "description": "Test fixture.",
+      "icon": {
+        "path": "files/true_example/icon.png",
+        "size": 69,
+        "sha512": "e3f085d57ce91e5e75a99b5e25411a1e74aaaabcf44d11b9a950538d935252b54dff6d1d60530199cf9400b0c8f4e5bf7fe37c30bed4d454e65b665ba0415e52"
+      },
+      "versions": [
+        {
+          "version": "1.0.0+mc26.3",
+          "minecraft": "26.3",
+          "loader": "fabric",
+          "channel": "internal",
+          "releasedAt": "2026-12-01T00:00:00.000Z",
+          "file": {
+            "path": "files/true_example/1.0.0+mc26.3/true_example-1.0.0+mc26.3.jar",
+            "size": 831,
+            "sha512": "8586dffa219f128ce8a79eeffea5f373720c1e4086fe7ba630ba1d5df07a9979946bfadb0b0d9361e8b9f2284731aa695a180f32293a4b9322741838453689ab"
+          },
+          "dependencies": [
+            {
+              "id": "fabricloader",
+              "kind": "required",
+              "range": ">=0.20.1"
+            },
+            {
+              "id": "minecraft",
+              "kind": "required",
+              "range": "~26.3"
+            },
+            {
+              "id": "fabric-api",
+              "kind": "required",
+              "range": "*"
+            },
+            {
+              "id": "true_core",
+              "kind": "required",
+              "range": ">=0.1.0"
+            },
+            {
+              "id": "true_modmenu",
+              "kind": "suggested",
+              "range": "*"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

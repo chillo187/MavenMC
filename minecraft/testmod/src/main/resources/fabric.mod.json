@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "true_testmod",
+  "version": "${version}",
+  "name": "MavenMC Test Mod",
+  "description": "Technical test mod for the MavenMC build. Not for release.",
+  "authors": ["MavenMC"],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.mavenmc.testmod.TestMod"],
+    "client": ["net.mavenmc.testmod.client.TestModClient"],
+    "server": ["net.mavenmc.testmod.server.TestModServer"],
+    "fabric-datagen": ["net.mavenmc.testmod.client.datagen.TestModDataGenerator"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "true_core": ">=0.1.0"
+  }
+}

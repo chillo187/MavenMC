@@ -116,6 +116,12 @@
     "walk": "true_combat:ef_walk",
     "run": "true_combat:ef_run"
   },
+  "guard": {
+    "animation": "true_combat:ef_guard_sword_upper",
+    "hit": "true_combat:ef_guard_sword_hit",
+    "break": "true_combat:ef_guard_break1",
+    "break_time": 2.0
+  },
   "dual": {
     "max_targets": 2,
     "combo": [
@@ -233,6 +239,12 @@
       "walk": "true_combat:ef_hold_dual_arms",
       "run": "true_combat:ef_run_dual",
       "sneak": "true_combat:ef_hold_dual_arms"
+    },
+    "guard": {
+      "animation": "true_combat:ef_guard_dualsword_upper",
+      "hit": "true_combat:ef_guard_dualsword_hit",
+      "break": "true_combat:ef_guard_break1",
+      "break_time": 2.0
     }
   }
 }

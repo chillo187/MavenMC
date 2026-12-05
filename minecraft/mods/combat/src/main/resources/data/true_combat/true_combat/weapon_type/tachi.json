@@ -115,5 +115,11 @@
     "idle": "true_combat:ef_hold_tachi",
     "walk": "true_combat:ef_hold_tachi_right_arm",
     "sneak": "true_combat:ef_hold_tachi_right_arm"
+  },
+  "guard": {
+    "animation": "true_combat:ef_guard_longsword_upper",
+    "hit": "true_combat:ef_guard_longsword_hit",
+    "break": "true_combat:ef_guard_break1",
+    "break_time": 2.0
   }
 }

@@ -56,6 +56,12 @@ public final class DodgeClient {
         return CHARGES;
     }
 
+    private static void notReady(Minecraft minecraft) {
+        if (TrueCombat.config().notReadySound()) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.6F));
+        }
+    }
+
     /** Number of rolls started on this client since the game started (used by the client game test). */
     public static int rollsStarted() {
         return rollsStarted;
@@ -74,9 +80,18 @@ public final class DodgeClient {
         if (DodgeConditions.check(player, rules.enabled(), rules.hungerBlocksRoll()) != DodgeConditions.Result.OK) {
             return false;
         }
-        if (!CHARGES.tryUse(player.level().getGameTime())) {
-            if (CHARGES.charges() == 0 && TrueCombat.config().notReadySound()) {
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.6F));
+        if (GuardClient.isStunned(minecraft)) {
+            return false;
+        }
+        if (rules.staminaCost() > 0.0F) {
+            // Epic Fight: rolls cost stamina; the server checks again and takes it.
+            if (!StaminaClient.affords(rules.staminaCost())) {
+                notReady(minecraft);
+                return false;
+            }
+        } else if (!CHARGES.tryUse(player.level().getGameTime())) {
+            if (CHARGES.charges() == 0) {
+                notReady(minecraft);
             }
             return false;
         }

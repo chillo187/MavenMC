@@ -23,10 +23,11 @@ import java.util.Optional;
  * @param dash        attack while sprinting
  * @param air         attack while jumping up
  * @param dual        attacks while the off hand holds a weapon of the same type
+ * @param guard       guard with the use key (Epic Fight: swords, greatswords, longswords, tachis, katanas)
  */
 public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> combo, int comboWindow, Optional<Stance> stance,
                          float attackSpeed, int maxTargets, Collider collider, Optional<WeaponAttack> dash,
-                         Optional<WeaponAttack> air, Optional<DualWield> dual) {
+                         Optional<WeaponAttack> air, Optional<DualWield> dual, Optional<Guard> guard) {
     public static final Codec<WeaponType> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.BOOL.optionalFieldOf("two_handed", false).forGetter(WeaponType::twoHanded),
             Codec.floatRange(1.0F, 8.0F).optionalFieldOf("reach", 3.0F).forGetter(WeaponType::reach),
@@ -38,7 +39,8 @@ public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> comb
             Collider.CODEC.optionalFieldOf("collider", Collider.SWORD).forGetter(WeaponType::collider),
             WeaponAttack.CODEC.optionalFieldOf("dash").forGetter(WeaponType::dash),
             WeaponAttack.CODEC.optionalFieldOf("air").forGetter(WeaponType::air),
-            DualWield.CODEC.optionalFieldOf("dual").forGetter(WeaponType::dual)
+            DualWield.CODEC.optionalFieldOf("dual").forGetter(WeaponType::dual),
+            Guard.CODEC.optionalFieldOf("guard").forGetter(WeaponType::guard)
     ).apply(instance, WeaponType::new));
 
     /** The attacks with one weapon, or with two weapons of this type if {@code dual} and the type supports it. */
@@ -46,9 +48,9 @@ public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> comb
         if (dual && this.dual.isPresent()) {
             DualWield wield = this.dual.get();
             return new Moveset(wield.combo(), wield.dash(), wield.air(), wield.stance().or(() -> stance),
-                    wield.maxTargets().orElse(maxTargets), true);
+                    wield.maxTargets().orElse(maxTargets), true, wield.guard());
         }
-        return new Moveset(combo, dash, air, stance, maxTargets, false);
+        return new Moveset(combo, dash, air, stance, maxTargets, false, guard);
     }
 
     /** Playback speed of an attack of this type for a weapon with this attack speed attribute. */

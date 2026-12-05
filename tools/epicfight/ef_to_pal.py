@@ -237,6 +237,11 @@ def rot_x(a):
     return np.array([[1.0, 0, 0], [0, c, -s], [0, s, c]])
 
 
+def rot_z(angle):
+    c, s = math.cos(angle), math.sin(angle)
+    return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+
+
 def rot_y(a):
     c, s = math.cos(a), math.sin(a)
     return np.array([[c, 0, s], [0, 1.0, 0], [-s, 0, c]])
@@ -389,6 +394,10 @@ def convert(armature, animation_path):
         # the item bone as rotZ(-y) * rotY(-z) * rotX(-x).
         for side, item, tool in (("right_arm", "right_item", "Tool_R"), ("left_arm", "left_item", "Tool_L")):
             vanilla = rotations[side] @ rot_x(bends[side]) @ rot_x(-math.pi / 2) @ rot_y(math.pi)
+            if side == "left_arm":
+                # Measured in game (animation bench, 26.3): the left hand's item frame is turned half around its
+                # z axis compared with the right hand's (left-hand items pointed up instead of down).
+                vanilla = vanilla @ rot_z(math.pi)
             epic = B2M @ g[tool][:3, :3] @ rot_x(-math.pi / 2)
             q = euler_near(vanilla.T @ epic, previous_item[item])
             previous_item[item] = q
@@ -443,6 +452,12 @@ MASK_ITEMS = {"arms": ("right_item", "left_item"), "right_arm": ("right_item",)}
 
 
 def masked(anim, mask):
+    if mask == "upper":
+        # Upper body over the walking legs (Epic Fight's "root_upper_joints" mask, e.g. the guard poses): torso, arms
+        # and items as in the animation, the head only moves with the neck (it keeps following the view).
+        bones = {bone: anim["bones"][bone] for bone in ("torso", "right_arm", "left_arm", "right_item", "left_item")}
+        bones["head"] = {"position": anim["bones"]["head"]["position"]}
+        return {**anim, "bones": bones}
     bones = {bone: {"rotation": anim["_local_arms"][bone], "bend": anim["bones"][bone]["bend"]} for bone in MASKS[mask]}
     bones.update({item: anim["bones"][item] for item in MASK_ITEMS[mask]})
     return {**anim, "bones": bones, "loop": True}

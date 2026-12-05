@@ -69,20 +69,32 @@ public final class DodgeServer {
             TrueCombat.LOGGER.debug("[{}] Ignored roll of {}: invalid direction.", TrueCombat.MOD_ID, player.getName().getString());
             return false;
         }
-        DodgeConditions.Result result = DodgeConditions.check(player, config.dodgeEnabled(), config.hungerBlocksRoll());
+        boolean stamina = config.rollCost() == CombatConfig.RollCost.STAMINA;
+        DodgeConditions.Result result = DodgeConditions.check(player, config.dodgeEnabled(), !stamina && config.hungerBlocksRoll());
+        if (result == DodgeConditions.Result.OK && net.mavenmc.combat.guard.GuardServer.isStunned(player)) {
+            result = DodgeConditions.Result.USING_ITEM;
+        }
         if (result != DodgeConditions.Result.OK) {
             TrueCombat.LOGGER.debug("[{}] Refused roll of {}: {}.", TrueCombat.MOD_ID, player.getName().getString(), result);
             return false;
         }
         long now = player.level().getGameTime();
-        if (!state(player, config).tryUse(now)) {
-            return false;
+        if (stamina) {
+            // Epic Fight: a roll costs stamina (more with heavy armor); no charges, no cooldown.
+            if (!net.mavenmc.combat.stamina.StaminaServer.tryConsume(player, config, config.rollStaminaCost())) {
+                return false;
+            }
+        } else {
+            if (!state(player, config).tryUse(now)) {
+                return false;
+            }
+            player.causeFoodExhaustion(config.rollHungerCost() / 100.0F);
+            RECHARGING.add(player.getUUID());
         }
-        player.causeFoodExhaustion(config.rollHungerCost() / 100.0F);
+        net.mavenmc.combat.guard.GuardServer.lower(player);
         if (config.invulnerabilityTicks() > 0) {
             INVULNERABLE_UNTIL.put(player.getUUID(), now + config.invulnerabilityTicks());
         }
-        RECHARGING.add(player.getUUID());
         DodgeEffects.play(player);
         CombatNetworking.broadcastRoll(player, directionX, directionZ);
         player.level().sendParticles(ParticleTypes.POOF, player.getX(), player.getY() + 0.1, player.getZ(),
@@ -168,7 +180,9 @@ public final class DodgeServer {
         if (!state.isFull(max)) {
             RECHARGING.add(player.getUUID()); // e.g. more charges after a settings change
         }
-        ServerPlayNetworking.send(player, new DodgeStatePayload(config.dodgeEnabled(), config.hungerBlocksRoll(),
-                Math.min(state.charges(), max), max, state.progress(), rechargeTicks(player, config), distance(player, config)));
+        boolean stamina = config.rollCost() == CombatConfig.RollCost.STAMINA;
+        ServerPlayNetworking.send(player, new DodgeStatePayload(config.dodgeEnabled(), !stamina && config.hungerBlocksRoll(),
+                Math.min(state.charges(), max), max, state.progress(), rechargeTicks(player, config), distance(player, config),
+                stamina ? config.rollStaminaCost() : 0.0F));
     }
 }

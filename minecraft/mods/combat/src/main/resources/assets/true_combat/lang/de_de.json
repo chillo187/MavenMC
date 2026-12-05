@@ -48,5 +48,20 @@
   "true_combat.testkit.longsword": "Test: Langschwert",
   "true_combat.testkit.greatsword": "Test: Großschwert",
   "true_combat.testkit.spear": "Test: Speer",
-  "true_combat.testkit.trident": "Test: Dreizack"
+  "true_combat.testkit.trident": "Test: Dreizack",
+  "true_combat.config.rollCost": "Kosten der Rolle",
+  "true_combat.config.rollCost.tooltip": "Ausdauer: wie bei Epic Fight kostet jede Rolle Ausdauer (mehr mit schwerer Rüstung), keine Abklingzeit. Hunger: mehrere Rollen hintereinander mit Abklingzeit, kostet Hunger.",
+  "true_combat.config.rollCost.stamina": "Ausdauer",
+  "true_combat.config.rollCost.hunger": "Hunger",
+  "true_combat.config.rollStaminaCost": "Ausdauer pro Rolle",
+  "true_combat.config.rollStaminaCost.tooltip": "So viel Ausdauer kostet eine Rolle (Epic Fight: 4 von 15). Schwere Rüstung erhöht das.",
+  "true_combat.config.category.stamina": "Abwehr und Ausdauer (Server)",
+  "true_combat.config.guardEnabled": "Abwehr aktiv",
+  "true_combat.config.guardEnabled.tooltip": "Rechtsklick halten mit Schwert, Großschwert, Langschwert, Tachi oder Katana wehrt Nahkampftreffer von vorn ab. Jeder abgewehrte Treffer kostet Ausdauer, mehrere hintereinander mehr; ohne Ausdauer bricht die Abwehr und du taumelst. Pfeile, Explosionen, Magie und Feuer werden nicht abgewehrt.",
+  "true_combat.config.maxStamina": "Ausdauer",
+  "true_combat.config.maxStamina.tooltip": "Ausdauer, wenn voll (Epic Fight: 15).",
+  "true_combat.config.staminaRegen": "Ausdauer-Erholung (%)",
+  "true_combat.config.staminaRegen.tooltip": "Wie schnell die Ausdauer zurückkommt, in Prozent von Epic Fight. Sie beginnt 1,5 Sekunden nach der letzten Aktion.",
+  "true_combat.config.weightPenalty": "Rüstungsgewicht (%)",
+  "true_combat.config.weightPenalty.tooltip": "Wie stark schwere Rüstung die Ausdauerkosten erhöht (Epic Fight: 100 %, volle Diamantrüstung verdoppelt sie etwa). 0 = Rüstung zählt nicht."
 }

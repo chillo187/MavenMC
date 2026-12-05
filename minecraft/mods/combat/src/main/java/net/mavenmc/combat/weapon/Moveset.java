@@ -12,9 +12,10 @@ import java.util.Optional;
  * @param stance     animations while the weapon is held
  * @param maxTargets how many targets one hit window can hit
  * @param dual       whether both hands hold the weapon (the off hand deals the hits of its phases)
+ * @param guard      guard with the use key (none: the weapon cannot guard)
  */
 public record Moveset(List<WeaponAttack> combo, Optional<WeaponAttack> dash, Optional<WeaponAttack> air,
-                      Optional<Stance> stance, int maxTargets, boolean dual) {
+                      Optional<Stance> stance, int maxTargets, boolean dual, Optional<Guard> guard) {
     /** Kind of attack (chosen by the attacker's movement). */
     public enum Kind {
         COMBO, DASH, AIR

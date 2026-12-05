@@ -101,6 +101,17 @@ DUAL = {
 }
 DUAL_STANCE = {"idle": "true_combat:ef_hold_dual", "walk": "true_combat:ef_hold_dual_arms",
                "run": "true_combat:ef_run_dual", "sneak": "true_combat:ef_hold_dual_arms"}
+# GuardSkill: hold pose (upper body over the legs), reaction to a blocked hit, guard break (stuns for its length).
+# Epic Fight's guard works with these weapon categories only (no dagger, spear, fists or trident).
+GUARDS = {
+    "sword": ("guard_sword", "guard_sword_hit", "guard_break1"),
+    "greatsword": ("guard_greatsword", "guard_greatsword_hit", "guard_break2"),
+    "longsword": ("guard_longsword", "guard_longsword_hit", "guard_break1"),
+    "tachi": ("guard_longsword", "guard_longsword_hit", "guard_break1"),
+    "katana": ("guard_uchigatana", "guard_uchigatana_hit", "guard_break1"),
+}
+DUAL_GUARDS = {"sword": ("guard_dualsword", "guard_dualsword_hit", "guard_break1")}
+GUARD_BREAK_SECONDS = 2.0  # length of guard_break1/2
 DASH_DAMAGE = 1.1  # DashAttackAnimation damage modifier
 AIR_DAMAGE = 1.5  # AirSlashAnimation damage modifier
 
@@ -149,6 +160,12 @@ def attack(name, swings, kind, damage=1.0, air_collider=None, basis_override=Non
     return out
 
 
+def guard(entry):
+    hold, hit, broken = entry
+    return {"animation": f"true_combat:ef_{hold}_upper", "hit": f"true_combat:ef_{hit}",
+            "break": f"true_combat:ef_{broken}", "break_time": GUARD_BREAK_SECONDS}
+
+
 def main():
     directory, swings_path = sys.argv[1:3]
     swings = json.load(open(swings_path))
@@ -169,6 +186,8 @@ def main():
         }
         if "stance" in current:
             out["stance"] = current["stance"]
+        if type_name in GUARDS:
+            out["guard"] = guard(GUARDS[type_name])
         if type_name in DUAL:
             d_combo, d_dash, (d_air, d_air_collider, d_air_basis, d_air_recovery), d_max = DUAL[type_name]
             out["dual"] = {
@@ -180,6 +199,8 @@ def main():
                               basis_override=d_air_basis, recovery_override=d_air_recovery, old=old),
                 "stance": DUAL_STANCE,
             }
+            if type_name in DUAL_GUARDS:
+                out["dual"]["guard"] = guard(DUAL_GUARDS[type_name])
         with open(path, "w") as f:
             json.dump(out, f, indent=2)
             f.write("\n")

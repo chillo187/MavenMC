@@ -1,6 +1,7 @@
 package net.mavenmc.combat.client.mixin;
 
 import net.mavenmc.combat.client.AttackClient;
+import net.mavenmc.combat.client.GuardClient;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.world.phys.Vec2;
@@ -20,6 +21,9 @@ public abstract class KeyboardInputMixin extends ClientInput {
     private void trueCombat$lockMovementWhileAttacking(CallbackInfo ci) {
         if (AttackClient.isMovementLocked()) {
             this.moveVector = Vec2.ZERO;
+        } else if (GuardClient.isGuarding()) {
+            // Epic Fight: half speed while the guard is up.
+            this.moveVector = this.moveVector.scale(0.5F);
         }
     }
 }

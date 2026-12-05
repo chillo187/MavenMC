@@ -27,6 +27,10 @@ class CombatConfigTest {
         assertEquals(CombatConfig.CooldownDisplay.WHILE_RECHARGING, defaults.cooldownDisplay());
         assertTrue(defaults.notReadySound());
         assertTrue(defaults.combatStances());
+        assertTrue(defaults.guardEnabled());
+        assertEquals(CombatConfig.RollCost.STAMINA, defaults.rollCost(), "Epic Fight: rolls cost stamina");
+        assertEquals(4, defaults.rollStaminaCost());
+        assertEquals(15, defaults.maxStamina());
     }
 
     @Test

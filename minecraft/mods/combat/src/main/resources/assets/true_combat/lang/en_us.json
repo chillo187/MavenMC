@@ -48,5 +48,20 @@
   "true_combat.testkit.longsword": "Test: Longsword",
   "true_combat.testkit.greatsword": "Test: Greatsword",
   "true_combat.testkit.spear": "Test: Spear",
-  "true_combat.testkit.trident": "Test: Trident"
+  "true_combat.testkit.trident": "Test: Trident",
+  "true_combat.config.rollCost": "Roll cost",
+  "true_combat.config.rollCost.tooltip": "Stamina: like Epic Fight, each roll costs stamina (more with heavy armor), no cooldown. Hunger: rolls in a row with a cooldown, costing hunger.",
+  "true_combat.config.rollCost.stamina": "Stamina",
+  "true_combat.config.rollCost.hunger": "Hunger",
+  "true_combat.config.rollStaminaCost": "Stamina per roll",
+  "true_combat.config.rollStaminaCost.tooltip": "Stamina a roll costs (Epic Fight: 4 of 15). Heavy armor raises it.",
+  "true_combat.config.category.stamina": "Guard and stamina (server)",
+  "true_combat.config.guardEnabled": "Guard active",
+  "true_combat.config.guardEnabled.tooltip": "Hold right click with a sword, greatsword, longsword, tachi or katana to block melee hits from the front. Each blocked hit costs stamina, more for hits in a row; without stamina the guard breaks and you stagger. Arrows, explosions, magic and fire are not blocked.",
+  "true_combat.config.maxStamina": "Stamina",
+  "true_combat.config.maxStamina.tooltip": "Stamina when full (Epic Fight: 15).",
+  "true_combat.config.staminaRegen": "Stamina regeneration (%)",
+  "true_combat.config.staminaRegen.tooltip": "How fast stamina comes back, in percent of Epic Fight's speed. It starts 1.5 seconds after the last action.",
+  "true_combat.config.weightPenalty": "Armor weight (%)",
+  "true_combat.config.weightPenalty.tooltip": "How much heavy armor raises stamina costs (Epic Fight: 100 %, full diamond armor about doubles them). 0 = armor does not matter."
 }

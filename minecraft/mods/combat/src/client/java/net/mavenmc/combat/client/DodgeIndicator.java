@@ -28,36 +28,59 @@ public final class DodgeIndicator implements HudElement {
     private static final int FILLING_COLOR = 0x99FFFFFF;
     private static final boolean TRUE_HUD = FabricLoader.getInstance().isModLoaded("true_hud");
 
+    /** Width of the stamina bar (as wide as five charge bars). */
+    static final int STAMINA_WIDTH = 5 * BAR_WIDTH + 4 * GAP;
+    private static final int STAMINA_COLOR_LOW = 0xE6FF5040;
+
+    /** Whether roll charges are shown (rolls cost hunger and use charges). */
+    private static boolean showsCharges() {
+        DodgeStatePayload rules = DodgeClient.rules();
+        return rules != null && rules.enabled() && rules.staminaCost() <= 0.0F;
+    }
+
     /** Whether the display has something to show right now (rules from the server and the display setting). */
     public static boolean hasContent(Minecraft minecraft) {
-        DodgeStatePayload rules = DodgeClient.rules();
-        if (rules == null || !rules.enabled() || minecraft.player == null || minecraft.player.isSpectator()) {
+        if (minecraft.player == null || minecraft.player.isSpectator() || (!showsCharges() && !StaminaClient.used())) {
             return false;
         }
         return switch (TrueCombat.config().cooldownDisplay()) {
             case OFF -> false;
             case ALWAYS -> true;
-            case WHILE_RECHARGING -> !DodgeClient.charges().isFull(rules.maxCharges());
+            case WHILE_RECHARGING -> (showsCharges() && !DodgeClient.charges().isFull(DodgeClient.rules().maxCharges()))
+                    || (StaminaClient.used() && StaminaClient.stamina() < StaminaClient.max() - 0.01F);
         };
     }
 
-    /** Width of the bars for the current number of charges. */
+    /** Width of the bars for the current number of charges (or of the stamina bar). */
     public static int width() {
         DodgeStatePayload rules = DodgeClient.rules();
         int bars = rules == null ? 1 : Math.max(1, rules.maxCharges());
-        return bars * BAR_WIDTH + (bars - 1) * GAP;
+        int charges = showsCharges() ? bars * BAR_WIDTH + (bars - 1) * GAP : 0;
+        return Math.max(charges, StaminaClient.used() ? STAMINA_WIDTH : 0);
     }
 
     public static int height() {
-        return BAR_HEIGHT;
+        return showsCharges() && StaminaClient.used() ? 2 * BAR_HEIGHT + GAP : BAR_HEIGHT;
     }
 
     /** Draws the bars with their top-left corner at ({@code x}, {@code y}). */
     public static void draw(GuiGraphicsExtractor graphics, int x, int y, int readyColor) {
-        DodgeStatePayload rules = DodgeClient.rules();
-        if (rules == null) {
+        if (StaminaClient.used()) {
+            // Stamina (Epic Fight): one bar, below the roll charges if those are shown too.
+            int top = showsCharges() ? y + BAR_HEIGHT + GAP : y;
+            int left = x + (width() - STAMINA_WIDTH) / 2;
+            float ratio = StaminaClient.max() <= 0.0F ? 0.0F : Math.clamp(StaminaClient.stamina() / StaminaClient.max(), 0.0F, 1.0F);
+            int filled = Math.round(STAMINA_WIDTH * ratio);
+            graphics.fill(left, top, left + STAMINA_WIDTH, top + BAR_HEIGHT, EMPTY_COLOR);
+            if (filled > 0) {
+                graphics.fill(left, top, left + filled, top + BAR_HEIGHT, ratio < 0.25F ? STAMINA_COLOR_LOW : readyColor);
+            }
+        }
+        if (!showsCharges()) {
             return;
         }
+        DodgeStatePayload rules = DodgeClient.rules();
+        x += (width() - (Math.max(1, rules.maxCharges()) * BAR_WIDTH + (Math.max(1, rules.maxCharges()) - 1) * GAP)) / 2;
         DodgeCharges charges = DodgeClient.charges();
         int ready = charges.charges();
         for (int bar = 0; bar < rules.maxCharges(); bar++) {

@@ -13,6 +13,8 @@ import net.mavenmc.combat.config.CombatConfig;
 import net.mavenmc.combat.network.AttackAnimationPayload;
 import net.mavenmc.combat.network.CombatRulesPayload;
 import net.mavenmc.combat.network.DodgeStatePayload;
+import net.mavenmc.combat.network.GuardStatePayload;
+import net.mavenmc.combat.network.StaminaPayload;
 import net.mavenmc.combat.network.RollAnimationPayload;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -36,11 +38,16 @@ public final class TrueCombatClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(AttackAnimationPayload.TYPE, (payload, context) ->
                 CombatAnimations.play(context.client(), payload.entityId(), payload.animation(), payload.fadeTicks(), payload.speed(),
                         payload.lockTicks()));
+        ClientPlayNetworking.registerGlobalReceiver(StaminaPayload.TYPE, (payload, context) -> StaminaClient.accept(payload));
+        ClientPlayNetworking.registerGlobalReceiver(GuardStatePayload.TYPE, (payload, context) ->
+                GuardClient.accept(context.client(), payload));
         CombatAnimations.initialize();
         StanceAnimations.initialize();
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             DodgeClient.reset();
             AttackClient.reset();
+            GuardClient.reset();
+            StaminaClient.reset();
             DodgeAnimations.clear();
             StanceAnimations.clear();
         });
@@ -61,6 +68,7 @@ public final class TrueCombatClient implements ClientModInitializer {
         DodgeAnimations.tick(minecraft);
         StanceAnimations.tick(minecraft);
         AttackClient.tick(minecraft);
+        GuardClient.tick(minecraft);
         CombatAnimations.tick(minecraft);
         while (ROLL_KEY.consumeClick()) {
             DodgeClient.tryRoll(minecraft);

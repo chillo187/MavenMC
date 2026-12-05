@@ -12,6 +12,8 @@ import net.mavenmc.combat.TrueCombat;
 import net.mavenmc.combat.attack.AttackServer;
 import net.mavenmc.combat.config.CombatConfig;
 import net.mavenmc.combat.dodge.DodgeServer;
+import net.mavenmc.combat.guard.GuardServer;
+import net.mavenmc.combat.stamina.StaminaServer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,6 +32,11 @@ public final class CombatNetworking {
         PayloadTypeRegistry.serverboundPlay().register(AttackPayload.TYPE, AttackPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AttackAnimationPayload.TYPE, AttackAnimationPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CombatRulesPayload.TYPE, CombatRulesPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(StaminaPayload.TYPE, StaminaPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(GuardPayload.TYPE, GuardPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(GuardStatePayload.TYPE, GuardStatePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(GuardPayload.TYPE, (payload, context) ->
+                GuardServer.handleGuard(context.player(), TrueCombat.config(), payload.guarding()));
         ServerPlayNetworking.registerGlobalReceiver(AttackPayload.TYPE, (payload, context) ->
                 AttackServer.handleAttack(context.player(), TrueCombat.config(), payload.kind()));
 
@@ -41,23 +48,32 @@ public final class CombatNetworking {
         ServerTickEvents.END_SERVER_TICK.register(ticked -> {
             DodgeServer.tick(ticked, TrueCombat.config());
             AttackServer.tick(ticked);
+            GuardServer.tick(ticked, TrueCombat.config());
+            StaminaServer.tick(ticked, TrueCombat.config(), AttackServer::isAttacking);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, joined) -> {
             DodgeServer.reset(handler.getPlayer(), TrueCombat.config());
+            StaminaServer.reset(handler.getPlayer(), TrueCombat.config());
             sendRules(handler.getPlayer());
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, stopped) -> {
             DodgeServer.forget(handler.getPlayer());
             AttackServer.forget(handler.getPlayer());
+            GuardServer.forget(handler.getPlayer());
+            StaminaServer.forget(handler.getPlayer());
         });
         // Enchanted armor changes the limits (Multi-Dodge, Acrobat, Longfooted).
         ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, current) -> {
             if (entity instanceof ServerPlayer player && slot.isArmor()) {
                 DodgeServer.equipmentChanged(player);
+                StaminaServer.resend(player, TrueCombat.config()); // armor weight changes stamina costs
             }
         });
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
-                DodgeServer.reset(newPlayer, TrueCombat.config()));
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            DodgeServer.reset(newPlayer, TrueCombat.config());
+            GuardServer.forget(newPlayer);
+            StaminaServer.reset(newPlayer, TrueCombat.config());
+        });
     }
 
     /** Tells the clients of players who see {@code roller} to play the roll animation (spec D12). */
@@ -84,7 +100,8 @@ public final class CombatNetworking {
     public static void sendRules(ServerPlayer player) {
         if (ServerPlayNetworking.canSend(player, CombatRulesPayload.TYPE)) {
             CombatConfig config = TrueCombat.config();
-            ServerPlayNetworking.send(player, new CombatRulesPayload(AttackServer.enabled(config), config.weaponTypesByName()));
+            ServerPlayNetworking.send(player, new CombatRulesPayload(AttackServer.enabled(config), config.weaponTypesByName(),
+                    config.guardEnabled() && AttackServer.enabled(config)));
         }
     }
 
@@ -93,6 +110,7 @@ public final class CombatNetworking {
         if (server != null) {
             server.execute(() -> PlayerLookup.all(server).forEach(player -> {
                 DodgeServer.sendState(player, TrueCombat.config());
+                StaminaServer.resend(player, TrueCombat.config());
                 sendRules(player);
             }));
         }

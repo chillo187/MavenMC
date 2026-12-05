@@ -7,6 +7,7 @@ import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractModifier;
 import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
+import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonConfiguration;
 import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import java.util.Map;
@@ -36,6 +37,9 @@ public final class StanceAnimations {
     private static final double MOVING = 0.02 * 0.02;
     private static final Map<AbstractClientPlayer, Identifier> CURRENT = new WeakHashMap<>();
     private static final Map<AbstractClientPlayer, Integer> FADING_OUT = new WeakHashMap<>();
+    /** Ticks the vanilla pose stays after a vanilla arm swing (mining, placing): the swing must be visible. */
+    private static final int SWING_HOLD_TICKS = 8;
+    private static final Map<AbstractClientPlayer, Integer> SWING_HOLD = new WeakHashMap<>();
 
     private StanceAnimations() {
     }
@@ -43,7 +47,10 @@ public final class StanceAnimations {
     public static void initialize() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY, avatar -> {
             PlayerAnimationController controller = new PlayerAnimationController(avatar, (self, data, setter) -> PlayState.STOP);
-            controller.setFirstPersonMode(FirstPersonMode.NONE);
+            // In first person the arms and items show the stance too (Epic Fight renders the held pose there).
+            controller.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
+            controller.setFirstPersonConfiguration(new FirstPersonConfiguration()
+                    .setShowRightArm(true).setShowLeftArm(true).setShowRightItem(true).setShowLeftItem(true).setShowArmor(true));
             // Walk and run cycles follow the player's speed like Epic Fight's MovementAnimation.
             controller.addModifierLast(new SpeedModifier(1.0F));
             return controller;
@@ -78,6 +85,20 @@ public final class StanceAnimations {
     static Stance.Motion motion(AbstractClientPlayer player) {
         if (!player.isAlive() || player.isSpectator() || player.isPassenger() || player.isSleeping() || player.isFallFlying()
                 || player.isSwimming() || player.isVisuallySwimming() || player.isUsingItem() || player.getAbilities().flying) {
+            return null;
+        }
+        // Vanilla arm swings (mining a block, placing, …) replace the stance for a moment, so they stay visible.
+        if (player.isSwinging()) {
+            SWING_HOLD.put(player, SWING_HOLD_TICKS);
+            return null;
+        }
+        Integer hold = SWING_HOLD.get(player);
+        if (hold != null) {
+            if (hold <= 1) {
+                SWING_HOLD.remove(player);
+            } else {
+                SWING_HOLD.put(player, hold - 1);
+            }
             return null;
         }
         if (player.isCrouching()) {

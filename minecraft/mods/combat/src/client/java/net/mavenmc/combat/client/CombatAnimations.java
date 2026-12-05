@@ -79,6 +79,25 @@ public final class CombatAnimations {
         return true;
     }
 
+    /** Whether an attack-layer animation (attack, guard) runs on this player. */
+    public static boolean isPlaying(Entity entity) {
+        return (Object) entity instanceof IAnimatedAvatar animated
+                && animated.playerAnimLib$getAnimation(LAYER) instanceof PlayerAnimationController controller
+                && controller.isActive() && !FADING_OUT.containsKey(entity);
+    }
+
+    /** Ends the attack-layer animation of a player with a blend back into the stance (guard lowered). */
+    public static void stop(Entity entity, int fadeTicks) {
+        if ((Object) entity instanceof IAnimatedAvatar animated
+                && animated.playerAnimLib$getAnimation(LAYER) instanceof PlayerAnimationController controller
+                && controller.isActive()) {
+            LOCKED_UNTIL.remove(entity);
+            controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
+            controller.addModifierLast(SlerpFade.now(fadeTicks));
+            FADING_OUT.put(entity, fadeTicks);
+        }
+    }
+
     /** Plays an animation on the player with this entity id, if the client knows it. */
     public static void play(Minecraft minecraft, int entityId, Identifier animation, int fadeTicks, float speed, int lockTicks) {
         if (minecraft.level != null) {

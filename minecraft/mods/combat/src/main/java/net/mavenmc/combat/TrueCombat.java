@@ -57,6 +57,9 @@ public final class TrueCombat implements ModInitializer {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
                 !(entity instanceof ServerPlayer player && DodgeServer.isInvulnerable(player)
                         && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)));
+        // Guard (Epic Fight): blocked hits do no damage; the stamina pays for them.
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                !(entity instanceof ServerPlayer player && net.mavenmc.combat.guard.GuardServer.tryBlock(player, source, config.get())));
         config.addListener(updated -> CombatNetworking.sendStateToAll());
         LOGGER.info("[{}] Initialized (dodge roll {}).", MOD_ID, config.get().dodgeEnabled() ? "on" : "off");
     }

@@ -23,7 +23,9 @@ import net.minecraft.world.level.GameType;
  * and covered by the client game test.
  */
 public final class TrueCombatGameTest {
-    private static final CombatConfig DEFAULTS = CombatConfig.DEFAULTS;
+    /** Roll tests run with the charges rules (rolls cost hunger); stamina rolls have their own tests. */
+    private static final CombatConfig DEFAULTS = CombatConfig.DEFAULTS.withRollCost(CombatConfig.RollCost.HUNGER);
+    private static final CombatConfig STAMINA = CombatConfig.DEFAULTS;
 
     /** A survival player standing on the ground (mock players start with creative abilities). */
     private static ServerPlayer roller(GameTestHelper helper) {
@@ -298,6 +300,69 @@ public final class TrueCombatGameTest {
             helper.assertFalse(player.isSprinting(), "the dash attack ends the sprint");
             helper.succeed();
         });
+    }
+
+    @GameTest
+    public void rollsCostStaminaByDefault(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        DodgeServer.reset(player, STAMINA);
+        net.mavenmc.combat.stamina.StaminaServer.reset(player, STAMINA);
+        // 15 stamina, 4 per roll (Epic Fight): three rolls in a row, the fourth fails – no cooldown in between.
+        helper.assertTrue(roll(player, STAMINA), "first roll");
+        helper.assertTrue(roll(player, STAMINA), "second roll right away");
+        helper.assertTrue(roll(player, STAMINA), "third roll");
+        helper.assertFalse(roll(player, STAMINA), "fourth roll: not enough stamina");
+        helper.assertValueEqual(net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).stamina(), 3.0F, "stamina left");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void guardBlocksHitsFromTheFront(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 2.0));
+        player.snapTo(at.x, at.y, at.z, 0, 0); // looking south (+Z)
+        net.mavenmc.combat.stamina.StaminaServer.reset(player, STAMINA);
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
+                .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        var front = helper.spawnWithNoFreeWill(type, 1.5F, 1, 3.5F);
+        var behind = helper.spawnWithNoFreeWill(type, 1.5F, 1, 0.6F);
+        net.mavenmc.combat.guard.GuardServer.handleGuard(player, STAMINA, true);
+        helper.assertTrue(net.mavenmc.combat.guard.GuardServer.isGuarding(player), "guard up");
+        var level = helper.getLevel();
+        float health = player.getHealth();
+        player.hurtServer(level, level.damageSources().mobAttack(front), 4.0F);
+        helper.assertValueEqual(player.getHealth(), health, "hit from the front blocked");
+        float afterFirst = net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).stamina();
+        helper.assertTrue(afterFirst < 15.0F, "blocking costs stamina");
+        player.hurtServer(level, level.damageSources().mobAttack(behind), 4.0F);
+        helper.assertTrue(player.getHealth() < health, "hit from behind not blocked");
+        health = player.getHealth();
+        player.invulnerableTime = 0;
+        player.hurtServer(level, level.damageSources().generic(), 1.0F);
+        helper.assertTrue(player.getHealth() < health, "damage without an attacker not blocked");
+        // Hits in a row cost more and more (penalty 0.6 each, impact 0.5) until the guard breaks.
+        for (int hit = 0; hit < 20 && net.mavenmc.combat.guard.GuardServer.isGuarding(player); hit++) {
+            player.hurtServer(level, level.damageSources().mobAttack(front), 1.0F);
+        }
+        helper.assertFalse(net.mavenmc.combat.guard.GuardServer.isGuarding(player), "the guard broke");
+        helper.assertTrue(net.mavenmc.combat.guard.GuardServer.isStunned(player), "stunned after the guard break");
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, STAMINA,
+                net.mavenmc.combat.weapon.Moveset.Kind.COMBO), -1, "no attack while stunned");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void daggersCannotGuard(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        ItemStack dagger = new ItemStack(Items.STICK);
+        dagger.set(net.mavenmc.combat.weapon.WeaponTypes.COMPONENT,
+                new net.mavenmc.combat.weapon.WeaponComponent(Identifier.fromNamespaceAndPath("true_combat", "dagger")));
+        player.setItemSlot(EquipmentSlot.MAINHAND, dagger);
+        net.mavenmc.combat.guard.GuardServer.handleGuard(player, STAMINA, true);
+        helper.assertFalse(net.mavenmc.combat.guard.GuardServer.isGuarding(player), "Epic Fight: no guard with a dagger");
+        helper.succeed();
     }
 
     @GameTest

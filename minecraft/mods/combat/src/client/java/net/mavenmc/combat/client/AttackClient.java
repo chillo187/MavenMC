@@ -76,6 +76,9 @@ public final class AttackClient {
                 || player.isSpectator()) {
             return false;
         }
+        if (GuardClient.isStunned(minecraft)) {
+            return true; // staggered after a guard break: no attack, no vanilla swing
+        }
         Optional<WeaponTypes.Wielding> wielding = WeaponTypes.wielding(minecraft.level.registryAccess(), player,
                 rules.weaponTypesByName());
         if (wielding.isEmpty()) {
@@ -161,6 +164,7 @@ public final class AttackClient {
     }
 
     private static void begin(LocalPlayer player, Started started) {
+        GuardClient.lowerForAttack(player);
         current = started;
         currentYaw = player.getYRot();
         CombatAnimations.play(player, started.attack().animation(), started.attack().fadeTicks(), started.speed(), started.length());
@@ -214,7 +218,7 @@ public final class AttackClient {
     /** Whether the own attack is running: the walking input is ignored (KeyboardInputMixin). */
     public static boolean isMovementLocked() {
         Minecraft minecraft = Minecraft.getInstance();
-        return minecraft.level != null && COMBO.isAttacking(minecraft.level.getGameTime());
+        return minecraft.level != null && (COMBO.isAttacking(minecraft.level.getGameTime()) || GuardClient.isStunned(minecraft));
     }
 
     /** Attacks started on this client (client game test). */

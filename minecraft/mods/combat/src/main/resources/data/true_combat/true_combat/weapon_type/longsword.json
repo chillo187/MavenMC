@@ -116,5 +116,11 @@
     "walk": "true_combat:ef_walk_longsword",
     "run": "true_combat:ef_run_longsword",
     "sneak": "true_combat:ef_hold_longsword_arms"
+  },
+  "guard": {
+    "animation": "true_combat:ef_guard_longsword_upper",
+    "hit": "true_combat:ef_guard_longsword_hit",
+    "break": "true_combat:ef_guard_break1",
+    "break_time": 2.0
   }
 }

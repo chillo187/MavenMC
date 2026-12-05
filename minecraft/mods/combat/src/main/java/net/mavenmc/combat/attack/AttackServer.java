@@ -127,7 +127,8 @@ public final class AttackServer {
      * @return the combo index that started (dash and air attacks: the unchanged combo index), or -1 if refused
      */
     public static int handleAttack(ServerPlayer player, CombatConfig config, Moveset.Kind requested) {
-        if (!enabled(config) || !player.isAlive() || player.isSpectator() || player.isUsingItem()) {
+        if (!enabled(config) || !player.isAlive() || player.isSpectator() || player.isUsingItem()
+                || net.mavenmc.combat.guard.GuardServer.isStunned(player)) {
             return -1;
         }
         Optional<WeaponTypes.Wielding> wielding = WeaponTypes.wielding(player.level().registryAccess(), player,
@@ -161,6 +162,9 @@ public final class AttackServer {
             state.start(index, now, attack.lengthTicks(speed));
         }
         Running running = new Running(attack, moveset, type, state.start(), speed);
+        // An attack lowers the guard and is an action (no stamina regeneration meanwhile, Epic Fight).
+        net.mavenmc.combat.guard.GuardServer.lower(player);
+        net.mavenmc.combat.stamina.StaminaServer.action(player, config);
         player.setSprinting(false); // attacks are done from a standstill (the client stops its input)
         if (running.start > now) {
             // Buffered tap: the attack starts when the current one has recovered – so does its animation.
@@ -257,6 +261,7 @@ public final class AttackServer {
                 }
                 running.tried.get(i).add(target);
                 hit(player, target, running.attack, phase.hand());
+                net.mavenmc.combat.guard.GuardServer.dealtDamage(player);
                 running.hits[i]++;
             }
         }
@@ -329,6 +334,12 @@ public final class AttackServer {
     /** Whether True Combat is dealing a hit right now (vanilla's sweep attack is skipped then). */
     public static boolean dealingHit() {
         return dealingHit;
+    }
+
+    /** Whether the player's attack is running (until its recovery). */
+    public static boolean isAttacking(ServerPlayer player) {
+        Attacker attacker = ATTACKERS.get(player.getUUID());
+        return attacker != null && attacker.state.isAttacking(player.level().getGameTime());
     }
 
     public static void forget(ServerPlayer player) {

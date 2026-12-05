@@ -98,5 +98,11 @@
     "walk": "true_combat:ef_walk_greatsword",
     "run": "true_combat:ef_run_greatsword",
     "sneak": "true_combat:ef_hold_greatsword_arms"
+  },
+  "guard": {
+    "animation": "true_combat:ef_guard_greatsword_upper",
+    "hit": "true_combat:ef_guard_greatsword_hit",
+    "break": "true_combat:ef_guard_break2",
+    "break_time": 2.0
   }
 }

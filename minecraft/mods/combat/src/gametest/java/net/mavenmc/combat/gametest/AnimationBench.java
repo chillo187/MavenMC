@@ -234,12 +234,11 @@ public final class AnimationBench implements FabricClientGameTest {
         printSheet("spam_slot" + slot, sheet);
     }
 
-    /** One frame from four sides with a narrow field of view and no HUD, so the hands fill the picture. */
+    /** One frame from four sides with a narrow field of view and the picture cut above the hotbar, so the hands fill the picture. */
     private static void closeUp(ClientGameTestContext context, Identifier animation, int slot) {
         context.runOnClient(client -> {
             client.player.getInventory().setSelectedSlot(slot);
-            client.options.fov().set(45);
-            client.options.hideGui = true;
+            client.options.fov().set(50);
         });
         List<List<BufferedImage>> rows = new ArrayList<>();
         List<BufferedImage> row = new ArrayList<>();
@@ -262,7 +261,6 @@ public final class AnimationBench implements FabricClientGameTest {
         rows.add(row);
         context.runOnClient(client -> {
             client.options.fov().set(70);
-            client.options.hideGui = false;
         });
         print(Identifier.fromNamespaceAndPath(animation.getNamespace(), animation.getPath() + "_close"), rows);
     }
@@ -271,8 +269,10 @@ public final class AnimationBench implements FabricClientGameTest {
     private static BufferedImage cropLower(Path shot) {
         try {
             BufferedImage full = ImageIO.read(shot.toFile());
-            int size = full.getHeight() * 13 / 20;
-            BufferedImage part = full.getSubimage((full.getWidth() - size) / 2, full.getHeight() - size, size, size);
+            // Ends above the hotbar.
+            int size = full.getHeight() * 11 / 20;
+            int bottom = full.getHeight() * 22 / 25;
+            BufferedImage part = full.getSubimage((full.getWidth() - size) / 2, bottom - size, size, size);
             BufferedImage cell = new BufferedImage(CELL, CELL, BufferedImage.TYPE_INT_RGB);
             Graphics2D g = cell.createGraphics();
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);

@@ -1,0 +1,86 @@
+# True Backpacks – specification (draft)
+
+_Status: draft 2026-12-05, waiting for the owner's answers to the open questions (section 9)._
+_Owned by the True Backpacks chat (see `docs/status/README.md`)._
+
+## 1. Goal
+Backpacks for more inventory space that fit the vanilla look: craft one, put items in, wear it on the back,
+upgrade it later without losing its contents. Mod id `true_backpacks`, Java package `net.mavenmc.backpacks`.
+
+## 2. References and licences
+| Mod | Licence | How we may use it |
+|-----|---------|-------------------|
+| Inmis (Fabric, Draylar) | MIT | may read the source; ideas: tier ladder, opening the first backpack by key, wearing |
+| Traveler's Backpack (Fabric/NeoForge) | LGPL-3.0-only | public information only, no code copied (LGPL would spread); ideas: worn 3D backpack, tier upgrades at the smithing table, tool slots |
+| Sophisticated Backpacks | changed to All Rights Reserved (old versions GPL/LGPL) | public information only; ideas: function upgrades (pickup, magnet, feeding, sorting) |
+| Vanilla bundle | Minecraft | the vanilla reference for item storage in an item |
+
+All textures and models are our own (style like vanilla leather/metal items).
+
+## 3. Proposed scope of 0.1.0 (pending section 9)
+- **Backpack item** in tiers (Q1), crafted at the crafting table; higher tiers at the smithing table, contents
+  stay (Q2).
+- **Open** with right-click while holding it; the screen looks like a vanilla chest with the backpack's rows,
+  plus a sort button.
+- **Wear it on the back** (Q3) – visible as a 3D backpack on the player (Q9); open the worn backpack with a key or a
+  button in the inventory (Q4).
+- **Colour** with vanilla dyes (Q7).
+- **Safety rules:** no backpack inside a backpack (Q6); contents can never be duplicated (server-authoritative,
+  screen closes when the item leaves the player's hands or back).
+- **Death:** a worn or carried backpack drops like any item, with its contents inside (Q10).
+- **Settings** in the True settings screen (e.g. show the backpack on the back yes/no, sort order).
+- **True HUD module** (optional, through the existing module API): free slots of the worn backpack.
+
+Not in 0.1.0 (later packages, Q8): function upgrades (pickup, magnet, feeding, void, crafting grid), placing the
+backpack as a block (Q5), ender backpack shared between backpacks.
+
+## 4. Technical outline (development decision, ADR when implemented)
+- Contents live **in the item itself** (data component, like vanilla shulker boxes/bundles): no extra world
+  data, survives dropping, chests, hoppers and death; capacity per tier is limited so the item data stays small.
+- **Back slot:** an own equipment slot handled by True Backpacks (no dependency on Trinkets/Accessories, which may
+  not exist for 26.3); stored with the player and synced to clients.
+- Client/server split as usual; the server validates every open/close/sort packet.
+- Rendering: a render layer on the player model (like True Combat's sheath layer).
+
+## 5. Interaction with other mods
+- **True Combat:** sheathed weapons also hang on the player's back (weapon slot, `SheathLayer`). Both on the back
+  needs an agreed placement (Q9). Any change on the True Combat side is requested from the True Combat chat, not
+  made here.
+- **True HUD:** optional module via `docs/guides/TRUE_HUD_MODULES.md`.
+- **True ModMenu:** added to the `localRuntime` list for the combined test run.
+- **True Core:** no change planned.
+
+## 6. Packages (draft)
+| # | Content | Owner check |
+|---|---------|-------------|
+| B1 | Mod skeleton, backpack items (tiers), crafting recipes, open/close screen, contents in the item, no nesting, tests | craft, fill, close, reopen, drop and pick up |
+| B2 | Smithing upgrade keeping contents, dyes, sort button, settings | upgrade and colour |
+| B3 | Back slot, wearing, open the worn backpack, 3D model on the back (with True Combat placement) | wear it, look in third person |
+| B4 | True HUD module, icon, benchmark, CHANGELOG, internal release 0.1.0 | final check |
+| later | function upgrades, block placement, … (Q5, Q8) | – |
+
+## 7. Tests
+Unit tests (capacity, nesting rules, upgrade keeps contents), server game tests (open/insert/extract, no duplication
+when the item is dropped while open, death drop), client game test that enters a world, opens the screen with
+real simulated input and takes a screenshot.
+
+## 8. Performance
+Backpack contents are only read when opened or rendered as a HUD module; the back model is one extra render layer.
+Measure the render layer and opening time in the benchmark before release.
+
+## 9. Open questions for the owner (with recommendation)
+1. **Tiers and size:** Recommendation: 5 tiers like vanilla materials – Leather 18 slots (2 rows), Copper 27, Iron
+   36, Gold 45, Diamond 54 (double chest), Netherite 54 + fire/lava proof. Alternative: fewer tiers.
+2. **Upgrading:** Recommendation: at the smithing table (backpack + material), contents and colour stay.
+3. **Wearing:** Recommendation: own back slot next to the armour (the chestplate stays free). Alternative: the
+   backpack goes into the chestplate slot (simpler, but then no chest armour).
+4. **Opening the worn backpack:** Recommendation: a button in the inventory screen, plus a key `B` (free in
+   vanilla). Without a key it is only the button.
+5. **Place as a block in the world:** Recommendation: not in 0.1.0, maybe later.
+6. **Nesting:** Recommendation: no backpacks inside backpacks; shulker boxes allowed (like in a chest).
+7. **Colours:** Recommendation: yes, with all 16 vanilla dyes (cheap to add).
+8. **Function upgrades later:** which do you want at all? Candidates: pickup (collects items into the backpack),
+   magnet, feeding, void (deletes chosen items), crafting grid, tool slots. Recommendation: decide after 0.1.0.
+9. **Look on the back together with True Combat's sheathed weapons:** Recommendation: the backpack sits on the
+   back, sheathed weapons hang at its side (sword left/greatsword diagonal over it); True Combat chat adjusts.
+10. **Death:** Recommendation: like vanilla items (drops with contents; with keepInventory it stays).

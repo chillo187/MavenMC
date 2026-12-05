@@ -1,7 +1,6 @@
 name: API dump (diagnostic)
 
-# Diagnostic: prints the EnderPack model files (used in True Backpacks with the author's written permission,
-# 2026-12-05) so they can be converted. Runs only on tools/** branches.
+# Diagnostic: Trinkets Updated for 26.3 – versions, data files and public API. Runs only on tools/** branches.
 on:
   push:
     branches: ["tools/**"]
@@ -15,22 +14,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Fetch EnderPack and print its assets
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Trinkets
         run: |
-          curl -sSL "https://api.modrinth.com/v2/project/HaS8KaHF/version" -o versions.json
+          curl -sSL https://maven.nucleoid.xyz/releases/eu/pb4/trinkets/maven-metadata.xml | tail -30
+          curl -sSL "https://api.modrinth.com/v2/project/trinkets-updated/version" -o v.json
           python3 - <<'PY'
           import json
-          v = json.load(open("versions.json"))
-          for x in v[:8]:
-              print(x["version_number"], x["loaders"], x["game_versions"], [f["url"] for f in x["files"] if f.get("primary")])
-          fab = [x for x in v if "fabric" in x["loaders"]][0]
-          url = [f["url"] for f in fab["files"] if f.get("primary")][0]
+          v = json.load(open("v.json"))
+          for x in v[:12]:
+              print(x["id"], x["version_number"], x["game_versions"], x["loaders"], [f["url"] for f in x["files"] if f.get("primary")])
+          sel = [x for x in v if "26.3" in x["game_versions"]]
+          print("26.3 builds:", [x["version_number"] for x in sel])
+          url = [f["url"] for f in (sel or v)[0]["files"] if f.get("primary")][0]
           open("url.txt", "w").write(url)
           PY
-          curl -sSL "$(cat url.txt)" -o ep.jar
-          ls -l ep.jar
-          unzip -l ep.jar
-          mkdir ep && cd ep && unzip -q ../ep.jar
-          for f in $(find . -path '*assets*' -name '*.json' | sort); do echo "=== FILE $f"; cat "$f"; echo; done
-          for f in $(find . -path '*assets*' -name '*.png' | sort); do echo "=== PNG $f"; base64 -w0 "$f"; echo; done
-          for f in $(find . -maxdepth 2 -iname '*license*' -o -maxdepth 2 -name 'fabric.mod.json'); do echo "=== FILE $f"; cat "$f"; echo; done
+          curl -sSL "$(cat url.txt)" -o t.jar; ls -l t.jar
+          unzip -l t.jar | grep -v "\.class" | head -120
+          mkdir t && cd t && unzip -q ../t.jar
+          cat fabric.mod.json; echo
+          for f in $(find data -name '*.json' | sort | head -60); do echo "=== $f"; cat "$f"; echo; done
+          find . -name '*.class' -path '*api*' | sed 's|^\./||;s|\.class$||;s|/|.|g' | grep -v '\$' | sort > classes.txt
+          wc -l classes.txt; cat classes.txt
+          for c in $(cat classes.txt); do echo "===== $c"; javap -cp . -p "$c" 2>/dev/null | grep -E "public|interface|class" | head -40; done

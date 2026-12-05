@@ -49,7 +49,8 @@ public final class WeaponTrails extends RenderLayer<AvatarRenderState, PlayerMod
     private static final float MODEL_ORIGIN = 1.501F;
     private static final Map<Integer, List<Job>> JOBS = new HashMap<>();
     private static int piecesDrawn;
-    private static long submitNanos;
+    /** Recent preparation times per player and frame in nanoseconds (benchmark). */
+    private static final long[] SUBMIT_NANOS = new long[256];
     private static int submits;
 
     /** One running animation with trails: its start (entity age in ticks), speed and the trail style per hand. */
@@ -94,9 +95,15 @@ public final class WeaponTrails extends RenderLayer<AvatarRenderState, PlayerMod
         JOBS.clear();
     }
 
-    /** Average time per player and frame spent preparing trails, in milliseconds (client game test benchmark). */
-    public static double averageMillis() {
-        return submits == 0 ? 0.0 : submitNanos / 1_000_000.0 / submits;
+    /** Median time per player and frame spent preparing trails, in milliseconds (client game test benchmark). */
+    public static double medianMillis() {
+        int count = Math.min(submits, SUBMIT_NANOS.length);
+        if (count == 0) {
+            return 0.0;
+        }
+        long[] sorted = java.util.Arrays.copyOf(SUBMIT_NANOS, count);
+        java.util.Arrays.sort(sorted);
+        return sorted[count / 2] / 1_000_000.0;
     }
 
     /** Trail pieces drawn so far (client game test). */
@@ -132,8 +139,7 @@ public final class WeaponTrails extends RenderLayer<AvatarRenderState, PlayerMod
         if (jobs.isEmpty()) {
             JOBS.remove(state.id);
         }
-        submitNanos += System.nanoTime() - started;
-        submits++;
+        SUBMIT_NANOS[submits++ % SUBMIT_NANOS.length] = System.nanoTime() - started;
     }
 
     /** Draws one trail as a strip of quads from its oldest visible piece to the newest. */

@@ -23,3 +23,9 @@ EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR
 ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 (Copyright line as in the library's LICENSE file, which ships inside the bundled jar.)
+
+## EnderPack backpack model
+- Used by: True Backpacks (backpack model and texture, recoloured for the five tiers).
+- Author: Lupin – EnderPack, https://modrinth.com/mod/enderpack. Licence: All Rights Reserved; used, recoloured,
+  modified and distributed with the author's written permission (2026-12-05), including in this public repository.
+  Not free for others to reuse. Details: `tools/backpacks/enderpack/NOTICE.md`.

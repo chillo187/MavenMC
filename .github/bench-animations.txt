@@ -1,1 +1,1 @@
-close:true_combat:ef_hold_dual@1@hotbar.8,close:true_combat:dbg_k1@1@hotbar.8,close:true_combat:dbg_k1_np@1@hotbar.8,close:true_combat:dbg_k_rx@1@hotbar.8,close:true_combat:dbg_k_rx_np@1@hotbar.8,close:true_combat:dbg_k1@0@inventory.0
+close:true_combat:ef_hold_dual@1@hotbar.8,close:true_combat:dbg_none@1@hotbar.8,close:true_combat:dbg_k1_np@1@hotbar.8,close:true_combat:ef_hold_dual@0@inventory.0,close:true_combat:dbg_none@0@inventory.0,close:true_combat:dbg_k1_np@0@inventory.0

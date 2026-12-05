@@ -33,13 +33,15 @@ jobs:
           ALL="$JAR:$CLIENT:$FAPI"
           echo "JAR=$JAR CLIENT=$CLIENT"
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
-          p net.minecraft.world.entity.LivingEntity "wing|ttackAnim|oRot"
-          p 'net.minecraft.world.entity.LivingEntity$SwingState' "."
-          p 'net.minecraft.world.entity.LivingEntity$SwingDescription' "."
-          p net.minecraft.client.renderer.entity.state.ArmedEntityRenderState "."
-          p net.minecraft.client.renderer.entity.state.LivingEntityRenderState "ttack|wing"
-          p net.minecraft.client.multiplayer.MultiPlayerGameMode "isDestroying|destroy"
-          p net.minecraft.client.renderer.block.model.ItemTransform "."
-          javap -cp "$ALL" -p -c net.minecraft.client.renderer.block.model.ItemTransform | awk '/ apply\(/,/^$/' | grep -E "invoke|fneg|ldc|getfield|ifeq|fconst" | head -40
+          p net.minecraft.world.entity.Entity "hurtMarked|getRandom|knockback"
+          p net.minecraft.world.entity.LivingEntity "knockback|getRandom"
+          p net.minecraft.sounds.SoundEvents "SHIELD_BLOCK|SHIELD_BREAK|ANVIL_LAND|PLAYER_ATTACK_KNOCKBACK"
+          p net.minecraft.world.damagesource.DamageTypes "MAGIC|THORNS"
+          p net.minecraft.client.Minecraft "UseItem|rightClickDelay|startAttack|options"
+          p net.minecraft.world.level.Level "playSound\("
+          p net.minecraft.world.entity.player.Player "getAbilities|getFoodData"
+          p net.minecraft.client.player.LocalPlayer "isUsingItem|sprint|Sprint"
+          p net.minecraft.client.KeyMapping "isDown|setDown"
+          p net.minecraft.world.entity.monster.Enemy "."
           echo "===== Minecraft.continueAttack bytecode"
           javap -cp "$ALL" -p -c net.minecraft.client.Minecraft | awk '/ continueAttack\(/,/^$/' | grep -E "invoke|getfield" | head -40

@@ -134,6 +134,18 @@ on the back, sword/dagger/katana/tachi at the belt; bare hands keep the combat f
 items, sheaths, spears). Owner decisions 2026-12-05: mace = sword combos + vanilla smash attack after a fall; hold =
 charged attack not for now (moved to "later").
 
+## Packages: True Weapons (mod track, own chat)
+Spec `docs/specs/TRUE_WEAPONS.md` approved 2026-12-05: 64 melee weapons (8 types × 8 materials), bows/crossbows/
+longbows in four tiers, 3D models (Vanilla++), GPL-3.0-or-later.
+
+| Package | Content | State |
+|---------|---------|-------|
+| W1 | Mod skeleton, melee items + weapon types, axe combos in True Combat, placeholder models | in progress |
+| W2 | 3D models and material textures (melee) | open |
+| W3 | Bows, crossbows, longbows (4 tiers) | open |
+| W4 | Recipes, netherite smithing | open |
+| W5 | Balancing, tests, bench, benchmark, release 0.1.0 | open |
+
 ## Notes
 - **Settings screen location (2.5):** the settings *model* is in True Core because True ModMenu and every True
   mod need it. The *screen* lives in True ModMenu, because today only True ModMenu opens it ("core holds only

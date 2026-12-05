@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-05_
 
 ## Current phase
 **Phase 0 – Project Foundation: complete.** All decisions recorded, local environment ready.
@@ -29,7 +29,7 @@ animations checked by the owner (spam jitter fixed). 2026-12-05: C2 (Epic Fight 
 ADR-0017; multi-target, durability per target, swing through grass, root motion) and C3 dash/air attacks + dual
 wielding done; C4 guard + C5 stamina done (no parrying, rolls cost stamina, roll key left Alt), waiting for the
 owner's check. R = sheathe/draw into a weapon slot on the body (owner 2026-12-05, replaces the combat/travel
-mode) done, waiting for the owner's check. Fixes 2026-12-05 (bench-verified): left-hand items without the half-turn correction (it made them float; test models now define the left-hand display), off-hand sheath blade down, greatsword diagonal on the back, vanilla spears use the spear moveset (tag). Owner check OK 2026-12-05. Mace = sword combos + vanilla smash after a fall; hold = charged attack postponed (owner 2026-12-05). C2, C4, C5 owner check OK 2026-12-05. C6 done 2026-12-05: weapon trails (setting, owner decision), True Weapons guide, benchmarks (hit detection 0.012 ms median), launcher installs Bendable Cuboids (companion mods); True Combat 0.7.0 prepared (version, changelog), visual checks OK 2026-12-05. **No releases for now** (owner 2026-12-05): nothing is published until all mods and the launcher are done; then everything goes public together. Next: True Weapons in its own chat. Core change: **True Core 0.3.0**
+mode) done, waiting for the owner's check. Fixes 2026-12-05 (bench-verified): left-hand items without the half-turn correction (it made them float; test models now define the left-hand display), off-hand sheath blade down, greatsword diagonal on the back, vanilla spears use the spear moveset (tag). Owner check OK 2026-12-05. Mace = sword combos + vanilla smash after a fall; hold = charged attack postponed (owner 2026-12-05). C2, C4, C5 owner check OK 2026-12-05. C6 done 2026-12-05: weapon trails (setting, owner decision), True Weapons guide, benchmarks (hit detection 0.012 ms median), launcher installs Bendable Cuboids (companion mods); True Combat 0.7.0 prepared (version, changelog), visual checks OK 2026-12-05. **No releases for now** (owner 2026-12-05): nothing is published until all mods and the launcher are done; then everything goes public together. Next: True Weapons in its own chat. **True Weapons spec approved 2026-12-05** (`docs/specs/TRUE_WEAPONS.md`, W1–W5); W1 in progress. Core change: **True Core 0.3.0**
 adds `ManagedConfig.reload()` (backward compatible; used by `/truecombat reload`).
 
 **Phase 4 – MavenMC Launcher: started 2026-12-03** (owner approval). 4.1 plan + ADR-0013 (Tauri 2) written;

@@ -1,7 +1,8 @@
 # Specification: True Weapons (`true_weapons`)
 
-- **Status:** Draft 2026-12-05 – owner decisions on scope, materials, names and look recorded (section 8);
-  waiting for the owner's approval of the whole spec.
+- **Status:** Approved by the owner 2026-12-05 (decisions in section 8). Balancing is done at the end (W5); until
+  then the proposed values are used.
+- **License:** GPL-3.0-or-later (owner decision 2026-12-05, same as True Combat).
 - **Phase:** mod track (fifth mod, own chat)
 - **Visual references (owner choice 2026-12-05):** Epic Fight and the "Basic Weapons" mod – **inspiration only**.
   All models and textures are our own work; no model or texture files of either mod are copied (the Epic Fight
@@ -99,6 +100,8 @@ Owner decision 2026-12-05: bow, longbow and crossbow each in four tiers by the h
   (`collider`/`trail` adjusted per type where needed).
 - Names: **material + type** (owner decision), e.g. "Eisen-Katana" / "Iron Katana", "Diamant-Großschwert";
   German and English texts.
+- **Inventory icon flat, 3D model in the hand** (owner decision 2026-12-05): the GUI shows a flat vanilla-style
+  sprite, hands/ground/sheath show the 3D model (`minecraft:select` on `display_context`).
 - Own creative tab "True Weapons".
 
 ## 6. Work packages
@@ -108,7 +111,7 @@ Owner decision 2026-12-05: bow, longbow and crossbow each in four tiers by the h
 | W2 | 3D models and material textures for the melee weapons | look in hand, inventory, sheathed |
 | W3 | Bows, crossbows, longbows in four tiers (behaviour, models, textures) | shooting, draw time |
 | W4 | All recipes, netherite smithing, recipe book | crafting |
-| W5 | Game tests, animation bench check, benchmark, release 0.1.0 | final check |
+| W5 | Balancing (owner), game tests, animation bench check, benchmark, 0.1.0 prepared (published together with all mods, owner decision 2026-12-05) | final check |
 
 ## 7. Out of scope for 0.1.0
 New movesets for hammer/club, two-handed variants, own animations, special abilities, new arrow types, shields.
@@ -121,3 +124,4 @@ New movesets for hammer/club, two-handed variants, own animations, special abili
 4. Bow, longbow, crossbow in four tiers: stick, bamboo, blaze rod, breeze rod.
 5. Names: material + type.
 6. Look: 3D models, Vanilla++, inspired by Epic Fight and Basic Weapons; same shape per type, colour per material.
+7. Inventory icon flat, 3D model in the hand; license GPL-3.0-or-later; spec approved, balancing at the end.

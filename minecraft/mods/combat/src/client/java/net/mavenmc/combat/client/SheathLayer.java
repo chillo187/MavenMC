@@ -98,7 +98,7 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
     /** Placement values (tuned on the animation bench). */
     static final class Placement {
         float backX = 0.0F;
-        float backY = 0.45F;
+        float backY = -0.05F;
         float backZ = 0.2F;
         float backTilt = 40.0F;
         float hipX = 0.32F;

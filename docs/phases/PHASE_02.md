@@ -126,9 +126,10 @@ order after the animations are smooth: C2 precise hits → C3 sprint/jump attack
 weapons → C4 guard on right click. Nothing beyond the agreed list without asking the owner first. 2026-12-05: the
 sword combo follows Epic Fight again (3 attacks; the 4th was not in Epic Fight's sword moveset). Open questions to
 the owner for C4 answered 2026-12-05: stamina with the guard, rolls cost stamina (switchable), no parrying.
-Done 2026-12-05 (owner, variant A, waiting for the owner's check): R switches between combat mode and travel mode –
-in travel mode the held weapon is shown sheathed (greatsword/longsword/spear/trident on the back, sword/dagger/katana/
-tachi at the belt), vanilla rules apply; no extra inventory slot, no speed bonus. Also: setting "first person view"
+Changed 2026-12-05 after the owner's test (his intent: the weapon always visible on the body): R moves the weapon
+in the hand (and a dual off-hand weapon) into a weapon slot on the body (saved with the player, synced, dropped on
+death like the inventory) and draws it back into the hand or a free hotbar slot; greatsword/longsword/spear/trident
+on the back, sword/dagger/katana/tachi at the belt; bare hands keep the combat fist combos; no speed bonus. Also: setting "first person view"
 (weapon only by default, owner request), vanilla first person while sprinting.
 
 ## Notes

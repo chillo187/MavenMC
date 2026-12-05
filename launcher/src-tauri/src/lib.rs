@@ -296,7 +296,7 @@ async fn set_instance_mods(state: tauri::State<'_, AppState>, id: String, mods: 
 fn install(store: &InstanceStore, catalog_dir: &std::path::Path, url: &str, id: &str, mods: &[String]) -> Result<Instance, String> {
     let fetch = HttpFetch::new(url);
     let loaded = CatalogStore::new(catalog_dir, OFFICIAL_PUBLIC_KEY_PEM).load(&fetch, now_unix())?;
-    store.set_mods(id, &loaded.catalog, mods, &fetch)
+    store.set_mods(id, &loaded.catalog, mods, &fetch, &fetch)
 }
 
 #[derive(Serialize)]

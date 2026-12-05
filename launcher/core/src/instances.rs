@@ -11,6 +11,7 @@
 
 use crate::catalog::{verify_file, Catalog, CatalogMod, CatalogVersion};
 use crate::catalog_client::Fetch;
+use crate::companions::{self, Companion};
 use crate::time::{format_utc, now_unix};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -124,11 +125,13 @@ impl InstanceStore {
         Ok(self.dir(id)?.join("minecraft"))
     }
 
-    /// Installs exactly the chosen mods plus their True dependencies: downloads missing or changed jars,
-    /// verifies each against the catalog and removes jars of mods that are no longer wanted.
-    pub fn set_mods(&self, id: &str, catalog: &Catalog, wanted: &[String], fetch: &dyn Fetch) -> Result<Instance, String> {
+    /// Installs exactly the chosen mods plus their True dependencies and companion mods: downloads missing or
+    /// changed jars, verifies each against the catalog (companions: against the pinned hash) and removes jars of
+    /// mods that are no longer wanted. `external` fetches companion mods from their own addresses.
+    pub fn set_mods(&self, id: &str, catalog: &Catalog, wanted: &[String], fetch: &dyn Fetch, external: &dyn Fetch) -> Result<Instance, String> {
         let mut instance = self.get(id)?;
         let plan = plan_mods(catalog, &instance.minecraft, wanted)?;
+        let extra = companions_for(&plan, &instance.minecraft);
         let mods_dir = self.dir(id)?.join("minecraft").join("mods");
         fs::create_dir_all(&mods_dir).map_err(io)?;
 
@@ -151,6 +154,23 @@ impl InstanceStore {
                 size: file.size,
                 sha512: file.sha512.clone(),
                 explicit: planned.explicit,
+            });
+        }
+        for companion in extra {
+            let target = mods_dir.join(companion.file_name);
+            let present = fs::read(&target).map(|data| verify_file(&data, &companion.file()).is_ok()).unwrap_or(false);
+            if !present {
+                let data = companions::download(companion, external)?;
+                write_atomic(&target, &data).map_err(io)?;
+            }
+            installed.push(InstalledMod {
+                id: companion.id.to_string(),
+                name: companion.name.to_string(),
+                version: companion.version.to_string(),
+                file_name: companion.file_name.to_string(),
+                size: companion.size,
+                sha512: companion.sha512.to_string(),
+                explicit: false,
             });
         }
         // Remove jars this launcher installed before and that are no longer part of the instance.
@@ -204,9 +224,9 @@ pub fn plan_mods<'a>(catalog: &'a Catalog, minecraft: &str, wanted: &[String]) -
             .rev()
             .find(|v| v.minecraft == minecraft && !v.yanked && v.loader == "fabric")
             .ok_or_else(|| format!("{} gibt es nicht für Minecraft {minecraft}.", m.name))?;
-        for dep in version.dependencies.iter().filter(|d| d.kind == "depends") {
+        for dep in version.dependencies.iter().filter(|d| is_required(&d.kind)) {
             let dep_id = dep.id.as_str();
-            if PROVIDED_BY_GAME.contains(&dep_id) || BUNDLED_IN_MODS.contains(&dep_id) {
+            if PROVIDED_BY_GAME.contains(&dep_id) || BUNDLED_IN_MODS.contains(&dep_id) || companions::find(dep_id, minecraft).is_some() {
                 continue;
             }
             if !by_id.contains_key(dep_id) {
@@ -224,6 +244,27 @@ pub fn plan_mods<'a>(catalog: &'a Catalog, minecraft: &str, wanted: &[String]) -
         }
     }
     Ok(chosen.into_values().collect())
+}
+
+/// Required dependency: `depends` in fabric.mod.json, `required` in the catalog (backend/distribution/src/modmeta.ts).
+fn is_required(kind: &str) -> bool {
+    kind == "depends" || kind == "required"
+}
+
+/// Companion mods the planned mods require or recommend (e.g. Bendable Cuboids for True Combat), each once.
+pub fn companions_for(plan: &[PlannedMod<'_>], minecraft: &str) -> Vec<&'static Companion> {
+    let mut out: Vec<&'static Companion> = Vec::new();
+    for planned in plan {
+        for dep in &planned.version.dependencies {
+            let wanted = is_required(&dep.kind) || dep.kind == "recommends" || dep.kind == "recommended";
+            if let Some(companion) = companions::find(&dep.id, minecraft).filter(|_| wanted) {
+                if !out.contains(&companion) {
+                    out.push(companion);
+                }
+            }
+        }
+    }
+    out
 }
 
 fn validate_name(name: &str) -> Result<String, String> {
@@ -335,6 +376,19 @@ mod tests {
     }
 
     #[test]
+    fn recommended_companions_are_planned_once_and_catalog_kinds_work() {
+        let c = catalog(vec![
+            ("true_combat", vec![version("1.0", &[("true_core", "required"), ("bendable_cuboids", "recommended")], false)]),
+            ("true_other", vec![version("1.0", &[("bendable_cuboids", "depends"), ("true_combat", "required")], false)]),
+        ]);
+        let plan = plan_mods(&c, "26.3", &["true_other".into()]).unwrap();
+        assert_eq!(plan.len(), 2, "the required True mod is added, the companion is not a catalog mod");
+        let extra = companions_for(&plan, "26.3");
+        assert_eq!(extra.iter().map(|c| c.id).collect::<Vec<_>>(), vec!["bendable_cuboids"]);
+        assert!(companions_for(&plan, "1.21").is_empty(), "companions are pinned per Minecraft version");
+    }
+
+    #[test]
     fn slugs_and_names() {
         assert_eq!(slug("Abenteuer-Start"), "abenteuer-start");
         assert_eq!(slug("Magie & Technik"), "magie-technik");
@@ -375,16 +429,16 @@ mod tests {
         let root = temp_root("install");
         let store = InstanceStore::new(&root);
         let inst = store.create("Test").unwrap();
-        let after = store.set_mods(&inst.id, &c, &["true_example".into()], &DirFetch(bundle.clone())).unwrap();
+        let after = store.set_mods(&inst.id, &c, &["true_example".into()], &DirFetch(bundle.clone()), &DirFetch(bundle.clone())).unwrap();
         assert_eq!(after.mods.len(), 1);
         let jar = root.join("test/minecraft/mods").join(&after.mods[0].file_name);
         assert!(jar.is_file());
         // A manipulated jar on disk is replaced by the verified one.
         fs::write(&jar, b"broken").unwrap();
-        store.set_mods(&inst.id, &c, &["true_example".into()], &DirFetch(bundle.clone())).unwrap();
+        store.set_mods(&inst.id, &c, &["true_example".into()], &DirFetch(bundle.clone()), &DirFetch(bundle.clone())).unwrap();
         assert_ne!(fs::read(&jar).unwrap(), b"broken");
         // Deselecting removes the jar.
-        let empty = store.set_mods(&inst.id, &c, &[], &DirFetch(bundle)).unwrap();
+        let empty = store.set_mods(&inst.id, &c, &[], &DirFetch(bundle.clone()), &DirFetch(bundle)).unwrap();
         assert!(empty.mods.is_empty() && !jar.exists());
         fs::remove_dir_all(root).unwrap();
     }

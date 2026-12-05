@@ -3,6 +3,7 @@
 
 pub mod catalog;
 pub mod catalog_client;
+pub mod companions;
 pub mod download;
 pub mod game;
 pub mod instances;

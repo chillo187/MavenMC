@@ -39,7 +39,9 @@ impl HttpFetch {
 
 impl Fetch for HttpFetch {
     fn get(&self, path: &str, max_bytes: u64) -> Result<Vec<u8>, String> {
-        let url = format!("{}/{}", self.base, path);
+        // Absolute https addresses (pinned companion mods) are used as they are; everything else is relative to
+        // the catalog server.
+        let url = if path.starts_with("https://") { path.to_string() } else { format!("{}/{}", self.base, path) };
         let response = self.agent.get(&url).call().map_err(|e| match e {
             ureq::Error::Status(code, _) => format!("Server antwortet mit {code} für {path}"),
             ureq::Error::Transport(t) => format!("Server nicht erreichbar ({t})"),

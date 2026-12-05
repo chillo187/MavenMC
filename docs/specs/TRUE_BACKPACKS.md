@@ -68,19 +68,21 @@ real simulated input and takes a screenshot.
 Backpack contents are only read when opened or rendered as a HUD module; the back model is one extra render layer.
 Measure the render layer and opening time in the benchmark before release.
 
-## 9. Open questions for the owner (with recommendation)
-1. **Tiers and size:** Recommendation: 5 tiers like vanilla materials – Leather 18 slots (2 rows), Copper 27, Iron
-   36, Gold 45, Diamond 54 (double chest), Netherite 54 + fire/lava proof. Alternative: fewer tiers.
-2. **Upgrading:** Recommendation: at the smithing table (backpack + material), contents and colour stay.
-3. **Wearing:** Recommendation: own back slot next to the armour (the chestplate stays free). Alternative: the
-   backpack goes into the chestplate slot (simpler, but then no chest armour).
-4. **Opening the worn backpack:** Recommendation: a button in the inventory screen, plus a key `B` (free in
-   vanilla). Without a key it is only the button.
-5. **Place as a block in the world:** Recommendation: not in 0.1.0, maybe later.
-6. **Nesting:** Recommendation: no backpacks inside backpacks; shulker boxes allowed (like in a chest).
-7. **Colours:** Recommendation: yes, with all 16 vanilla dyes (cheap to add).
-8. **Function upgrades later:** which do you want at all? Candidates: pickup (collects items into the backpack),
-   magnet, feeding, void (deletes chosen items), crafting grid, tool slots. Recommendation: decide after 0.1.0.
-9. **Look on the back together with True Combat's sheathed weapons:** Recommendation: the backpack sits on the
-   back, sheathed weapons hang at its side (sword left/greatsword diagonal over it); True Combat chat adjusts.
-10. **Death:** Recommendation: like vanilla items (drops with contents; with keepInventory it stays).
+## 9. Owner decisions 2026-12-05
+1. Slot look: standard Trinkets popup on hover over the chestplate slot (no sidebar).
+2. Only the back slot; ring/necklace/head slots later in **True Accessories**.
+3. Slots per tier: Leather 18, Bamboo 27, Turtle Shell 36, Diamond 45, Netherite 54.
+4. Crafting: Leather backpack = 6 leather (top and bottom row), string – iron ingot – string (middle row), like
+   Backpacked's recipe. Higher tiers at the smithing table with the tier material (bamboo, turtle scute, diamond,
+   netherite ingot); contents stay. Smithing template: none (exact smithing recipe form checked against 26.3).
+5. Netherite backpack is fire- and lava-proof like all netherite items.
+6. Placed backpack: hoppers in/out, other players may open and mine it (like a chest).
+7. Death: the backpack drops with its contents like a normal item.
+8. Pickup: matching stack in the backpack first; when the inventory is full, free backpack slots are used too.
+9. Side panel and recipe book: opening one closes the other; panel only in the survival inventory.
+10. No dyeing.
+11. Models: owner favourites 1. EnderPack (Lupin), 2. Backpacked (MrCrayfish, Vintage look on his screenshot).
+    EnderPack is All Rights Reserved and Backpacked's assets are LGPL-2.1 → **no copying**. We build 2–3 own test
+    models (an "ender-style" compact block pack and a "vintage" leather pack with flap and buckles), the owner picks
+    one; the chosen shape is recoloured per tier. Using the EnderPack model itself needs the author's written
+    permission (owner may ask, like the Epic Fight permission).

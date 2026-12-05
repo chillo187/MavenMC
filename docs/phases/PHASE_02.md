@@ -169,3 +169,13 @@ bundled.
   (Phase 6), fall-animation network cost, per-chunk placed-log cache, enchantment option and mangrove roots
   (Timber), Backpack/Dodge HUD modules via the API.
 - **Next:** further mods in the parallel track (True Dodge in progress); roadmap continues with Phase 4.
+
+## Packages: True Backpacks (mod track, own chat)
+Spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05; status in `docs/status/TRUE_BACKPACKS.md`.
+| # | Content | State |
+|---|---------|-------|
+| B1 | Skeleton, 5 tier items, recipes/smithing upgrades, open in hand, contents in the item, no nesting, 2–3 test models | in progress |
+| B2 | Place as block, open, sneak-pickup, mining returns the item | open |
+| B3 | Trinkets back slot, sneak-equip, key B, 3D model on the back | open |
+| B4 | Side panel left of the inventory, pickup into the backpack | open |
+| B5 | True HUD module, icon, benchmark, CHANGELOG, 0.1.0 | open |

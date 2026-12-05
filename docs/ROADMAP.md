@@ -3,7 +3,7 @@
 Rule: **phases run one after another.** A phase starts only after explicit owner approval and ends with
 a completion report. **Mod development runs as a permanent parallel track** (owner decision 2026-12-02):
 new True mods are developed continuously, one chat per mod; Phase 2 closed with its third mod (True HUD, 2026-12-04). **True Combat** 0.1.0 (dodge roll) released 2026-12-04; next the full combat
-system in phases C1–C6 (`docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`); weapons follow later in **True Weapons**. Each phase document contains: goals, scope, technical requirements,
+system in phases C1–C6 (`docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`); weapons follow later in **True Weapons**. **True Backpacks** (own chat, spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05): tiered backpacks with a Trinkets back slot, packages B1–B5. Each phase document contains: goals, scope, technical requirements,
 dependencies, acceptance criteria, tests, documentation, completion report.
 
 - **True Weapons** (mod track): spec approved 2026-12-05 (`docs/specs/TRUE_WEAPONS.md`, packages W1–W5, status `docs/status/TRUE_WEAPONS.md`).

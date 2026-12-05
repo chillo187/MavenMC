@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :mods:modmenu:compileClientJava :mods:combat:compileClientJava --console=plain
+      - run: ./gradlew :mods:modmenu:compileClientJava --console=plain
       - name: Dump signatures
         run: |
           JAR=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/world/level/block/Block.class" && echo "{}"' | head -1)
@@ -32,29 +32,36 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           ALL="$JAR:$CLIENT:$FAPI"
           echo "JAR=$JAR CLIENT=$CLIENT"
-          echo "===== bendable cuboids jar"; find ~/.gradle/caches -iname '*bendable*cuboids*.jar' -exec sh -c 'ls -l "$1"; sha512sum "$1"; sha1sum "$1"' _ {} \;
-          curl -sSL -o /tmp/bc.jar "https://cdn.modrinth.com/data/OI3FlFon/versions/DbUl93Sa/BendableCuboidsMerged-2.1.0%2Bmc.26.3.jar"; ls -l /tmp/bc.jar; sha512sum /tmp/bc.jar; sha1sum /tmp/bc.jar
-          exit 0
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
-          p net.minecraft.client.renderer.SubmitNodeCollector "."
-          p 'net.minecraft.client.renderer.SubmitNodeCollector$CustomGeometryRenderer' "."
-          p net.minecraft.client.renderer.OrderedSubmitNodeCollector "Custom|submit"
-          p net.minecraft.client.renderer.rendertype.RenderTypes "Translucent|translucent|lightning|Lightning|beacon|Beacon|energy|Emissive|emissive|debugQuads|Quads"
-          p net.minecraft.client.renderer.RenderType "static|public"
-          p net.minecraft.client.renderer.rendertype.RenderType "static|public"
-          p com.mojang.blaze3d.vertex.VertexConsumer "addVertex|setColor|setUv|setLight|setOverlay|setNormal"
-          p net.minecraft.client.renderer.entity.state.EntityRenderState "public|double|float"
-          p net.minecraft.client.renderer.entity.state.LivingEntityRenderState "bodyRot|yRot|scale"
-          p net.minecraft.client.renderer.entity.state.AvatarRenderState "id|public"
-          p net.minecraft.client.renderer.texture.OverlayTexture "NO_OVERLAY"
-          p net.minecraft.client.renderer.LightTexture "FULL|pack"
-          p net.minecraft.world.entity.Entity "fallDistance|isFallFlying|getPosition\\(|xo|yo|zo"
-          p net.minecraft.world.entity.LivingEntity "isFallFlying|fallDistance"
-          p net.minecraft.world.item.MaceItem "."
-          p net.minecraft.world.entity.player.Player "attack\\(|canCriticalAttack|isSweepAttack|getAttackStrengthScale"
-          echo "===== Player.attack bytecode"
-          javap -cp "$ALL" -p -c net.minecraft.world.entity.player.Player | awk '/ void attack\(/,/^$/' | grep -E "invoke|getfield" | head -80
-          echo "===== MaceItem bytecode"
-          javap -cp "$ALL" -p -c net.minecraft.world.item.MaceItem | grep -E "invoke|getfield|public" | head -80
-          echo "===== client startAttack bytecode"
-          javap -cp "$ALL" -p -c net.minecraft.client.Minecraft | awk '/ boolean startAttack\(/,/^$/' | grep -E "invoke|getfield" | head -60
+          p net.minecraft.world.inventory.MenuType "."
+          p net.minecraft.world.inventory.ChestMenu "."
+          p net.minecraft.world.inventory.Slot "public|protected"
+          p net.minecraft.world.inventory.ShulkerBoxSlot "."
+          p net.minecraft.world.inventory.AbstractContainerMenu "public|protected"
+          p net.minecraft.world.inventory.ClickType "."
+          p net.minecraft.world.inventory.ContainerInput "."
+          p net.minecraft.world.SimpleContainer "public"
+          p net.minecraft.world.SimpleMenuProvider "."
+          p net.minecraft.world.MenuProvider "."
+          p net.minecraft.world.Container "public"
+          p net.minecraft.world.ContainerListener "."
+          p net.minecraft.world.item.component.ItemContainerContents "public"
+          p net.minecraft.core.component.DataComponents "CONTAINER|FIRE|DAMAGE_RES|MAX_STACK"
+          p net.minecraft.world.item.Item "public .*use|Properties|canFitInsideContainerItems|onDestroyed"
+          p 'net.minecraft.world.item.Item$Properties' "public"
+          p net.minecraft.world.item.BlockItem "public"
+          p net.minecraft.world.item.ItemStack "public .* (get|set|copy|isEmpty|is|getItem|split|getCount|shrink|matches|isSameItemSameComponents)\\("
+          p net.minecraft.world.InteractionResult "."
+          p net.minecraft.world.entity.player.Player "openMenu|getInventory|containerMenu|isShiftKeyDown|isSecondaryUseActive"
+          p net.minecraft.world.entity.player.Inventory "public|selected"
+          p net.minecraft.world.InteractionHand "."
+          p net.minecraft.client.gui.screens.MenuScreens "."
+          p net.minecraft.client.gui.screens.inventory.ContainerScreen "public"
+          p net.minecraft.world.item.Items "TURTLE|SCUTE|BAMBOO |LEATHER|STRING|IRON_INGOT|NETHERITE_INGOT|DIAMOND "
+          p net.minecraft.world.level.block.ShulkerBoxBlock "public"
+          p net.minecraft.world.item.crafting.SmithingTransformRecipe "public"
+          echo "===== fabric menu classes"; for f in $(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources); do unzip -l "$f" | grep -iE "menu|screenhandler" | grep class | awk '{print $4}'; done | sort -u | head -40
+          echo "===== vanilla data samples"
+          for f in data/minecraft/recipe/chest.json data/minecraft/recipe/netherite_sword_smithing.json data/minecraft/recipe/shulker_box.json data/minecraft/recipe/bundle.json data/minecraft/recipe/turtle_helmet.json; do echo "--- $f"; unzip -p "$JAR" "$f" || echo none; echo; done
+          unzip -l "$JAR" | grep -E "recipe/.*smithing|scute" | head -20
+          echo "--- items/shulker_box.json model"; unzip -p "$CLIENT" assets/minecraft/items/chest.json 2>/dev/null | head -c 1500; echo

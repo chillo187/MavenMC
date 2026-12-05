@@ -1,0 +1,6 @@
+{
+  "parent": "true_weapons:item/template/tachi",
+  "textures": {
+    "layer0": "minecraft:item/netherite_sword"
+  }
+}

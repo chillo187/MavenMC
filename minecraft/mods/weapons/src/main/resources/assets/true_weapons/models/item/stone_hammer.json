@@ -1,0 +1,6 @@
+{
+  "parent": "true_weapons:item/template/hammer",
+  "textures": {
+    "layer0": "minecraft:item/mace"
+  }
+}

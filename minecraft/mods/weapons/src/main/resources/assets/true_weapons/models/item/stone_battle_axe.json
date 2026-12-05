@@ -1,0 +1,6 @@
+{
+  "parent": "true_weapons:item/template/battle_axe",
+  "textures": {
+    "layer0": "minecraft:item/stone_axe"
+  }
+}

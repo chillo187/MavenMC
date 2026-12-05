@@ -49,6 +49,8 @@ public final class WeaponTrails extends RenderLayer<AvatarRenderState, PlayerMod
     private static final float MODEL_ORIGIN = 1.501F;
     private static final Map<Integer, List<Job>> JOBS = new HashMap<>();
     private static int piecesDrawn;
+    private static long submitNanos;
+    private static int submits;
 
     /** One running animation with trails: its start (entity age in ticks), speed and the trail style per hand. */
     private record Job(Swings.Swing swing, int startAge, float speed, Optional<Trail> main, Optional<Trail> off) {
@@ -92,6 +94,11 @@ public final class WeaponTrails extends RenderLayer<AvatarRenderState, PlayerMod
         JOBS.clear();
     }
 
+    /** Average time per player and frame spent preparing trails, in milliseconds (client game test benchmark). */
+    public static double averageMillis() {
+        return submits == 0 ? 0.0 : submitNanos / 1_000_000.0 / submits;
+    }
+
     /** Trail pieces drawn so far (client game test). */
     public static int piecesDrawn() {
         return piecesDrawn;
@@ -107,6 +114,7 @@ public final class WeaponTrails extends RenderLayer<AvatarRenderState, PlayerMod
             JOBS.remove(state.id);
             return;
         }
+        long started = System.nanoTime();
         float age = state.ageInTicks;
         float scale = PLAYER_SCALE * state.scale;
         for (Iterator<Job> it = jobs.iterator(); it.hasNext(); ) {
@@ -124,6 +132,8 @@ public final class WeaponTrails extends RenderLayer<AvatarRenderState, PlayerMod
         if (jobs.isEmpty()) {
             JOBS.remove(state.id);
         }
+        submitNanos += System.nanoTime() - started;
+        submits++;
     }
 
     /** Draws one trail as a strip of quads from its oldest visible piece to the newest. */
@@ -183,7 +193,7 @@ public final class WeaponTrails extends RenderLayer<AvatarRenderState, PlayerMod
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, int r, int g, int b,
                                float alpha, float u, float v) {
         consumer.addVertex(pose, x, y, z).setColor(r, g, b, Math.round(alpha * 255)).setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0.0F, 1.0F, 0.0F);
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(FULL_BRIGHT).setNormal(pose, 0.0F, -1.0F, 0.0F); // model space is upside down: this points up
     }
 
     /** A point given in the joint's frame, in the player's frame (x left, y up, z forward, blocks; row-major 3×3 + origin). */

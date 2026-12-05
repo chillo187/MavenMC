@@ -339,7 +339,7 @@ public final class TrueCombatGameTest {
         player.hurtServer(level, level.damageSources().mobAttack(behind), 4.0F);
         helper.assertTrue(player.getHealth() < health, "hit from behind not blocked");
         health = player.getHealth();
-        player.invulnerableTime = 0;
+        ((net.mavenmc.combat.mixin.EntityAccessor) player).trueCombat$setInvulnerableTime(0);
         player.hurtServer(level, level.damageSources().generic(), 1.0F);
         helper.assertTrue(player.getHealth() < health, "damage without an attacker not blocked");
         // Hits in a row cost more and more (penalty 0.6 each, impact 0.5) until the guard breaks.

@@ -151,15 +151,18 @@ public final class GuardServer {
         PENALTY.put(player.getUUID(), penalty);
         LAST_GUARD_TICK.put(player.getUUID(), player.level().getGameTime());
         boolean afforded = StaminaServer.tryConsume(player, config, penalty * VANILLA_IMPACT);
-        // Pushed back a little, away from the attacker.
-        player.knockback(KNOCKBACK, offender.getX() - player.getX(), offender.getZ() - player.getZ());
-        player.hurtMarked = true;
+        // Pushed back a little, away from the attacker (the client moves its player: send the new motion).
+        Vec3 away = new Vec3(player.getX() - offender.getX(), 0.0, player.getZ() - offender.getZ());
+        if (away.lengthSqr() > 1.0E-6) {
+            player.setDeltaMovement(player.getDeltaMovement().add(away.normalize().scale(KNOCKBACK)));
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+        }
         if (afforded) {
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK.value(),
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK,
                     SoundSource.PLAYERS, 1.0F, 0.9F + player.getRandom().nextFloat() * 0.2F);
             broadcast(player, GuardStatePayload.Event.BLOCKED, guard.get().hit(), 0, true);
         } else {
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BREAK.value(),
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BREAK,
                     SoundSource.PLAYERS, 1.0F, 1.0F);
             GUARDING.remove(player.getUUID());
             LAST_GUARD_TICK.put(player.getUUID(), player.level().getGameTime());

@@ -10,6 +10,8 @@ Combat system phases C1–C6 (docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md).
   fists, greatsword, longsword, dagger, katana, tachi, spear, trident; vanilla swords, the mace (sword combos, its
   vanilla smash attack after a fall stays) and all vanilla spears are assigned automatically. Weapon types are data
   (`data/<ns>/true_combat/weapon_type/`), items connect via component, tag or id (guide: TRUE_COMBAT_WEAPONS.md).
+- Epic Fight's axe combos (`true_combat:ef_axe_*`, with swing data) for weapon mods; True Weapons uses them for its
+  battle axe, hammer and club. Vanilla axes stay tools.
 - Combat stances (hold, walk, run per weapon type) with bending arms and legs (Bendable Cuboids, recommended).
 - Precise hits: Epic Fight's hit boxes swept along the recorded swing, several targets per swing, one durability
   point per target, weapons swing through grass and flowers, the attack steps forward (root motion).

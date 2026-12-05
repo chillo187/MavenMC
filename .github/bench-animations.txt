@@ -1,1 +1,1 @@
-spam:0,spam:5,spam:1
+true_combat:ef_hold_dual@1@hotbar.8,true_combat:ef_dagger_dual_auto2@1@hotbar.8,true_combat:ef_guard_sword_upper@0,true_combat:ef_guard_greatsword_upper@5,true_combat:ef_guard_dualsword_upper@0@inventory.0,true_combat:ef_guard_break2@5

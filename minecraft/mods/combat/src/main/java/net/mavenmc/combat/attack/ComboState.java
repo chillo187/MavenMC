@@ -7,6 +7,8 @@ package net.mavenmc.combat.attack;
 public final class ComboState {
     /** A tap this many ticks before the current attack ends is accepted (feels responsive, needs no exact timing). */
     public static final int BUFFER_TICKS = 3;
+    /** Longer than any attack: a stored start further in the future belongs to another world's clock. */
+    private static final int MAX_AHEAD_TICKS = 200;
 
     private int index = -1;
     private long start = Long.MIN_VALUE / 2;
@@ -58,12 +60,13 @@ public final class ComboState {
     }
 
     /**
-     * The game time of another world (or a restarted server) can be smaller than the stored start: then the stored
-     * attack belongs to the old world and is forgotten. Without this, attacks and walking stayed blocked after
+     * The game time of another world (or a restarted server) can be much smaller than the stored start: then the
+     * stored attack belongs to the old world and is forgotten. Without this, attacks and walking stayed blocked after
      * switching to a newer world until its clock caught up.
      */
     private void clampToClock(long now) {
-        if (now < start) {
+        // A buffered attack starts in the future, but never further than one attack ahead.
+        if (start - now > MAX_AHEAD_TICKS) {
             reset();
         }
     }

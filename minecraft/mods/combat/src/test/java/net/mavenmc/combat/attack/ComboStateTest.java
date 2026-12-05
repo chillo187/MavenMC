@@ -48,4 +48,15 @@ class ComboStateTest {
         assertFalse(state.isAttacking(100), "attack of the old world is forgotten");
         assertEquals(0, state.next(100, 3, 10), "a new combo starts at once");
     }
+
+    @Test
+    void aBufferedAttackIsKept() {
+        ComboState state = new ComboState();
+        state.start(0, 100, 10, 4);
+        assertEquals(1, state.next(108, 3, 10), "tap in the buffer: second attack");
+        state.start(1, 108, 10, 4); // starts at 110, two ticks in the future
+        assertTrue(state.isAttacking(109));
+        assertEquals(1, state.index(), "the buffered attack is not forgotten (spamming restarted the combo)");
+        assertEquals(-1, state.next(109, 3, 10), "spam during the buffered attack is ignored");
+    }
 }

@@ -51,14 +51,20 @@ SHAPES = {
     ] + _blade([(5.5, 17.5, 6, 10), (17.5, 19.5, 6.5, 9.5), (19.5, 20.5, 7, 9)], 7.4, 8.6) + [
         (7.6, 6.5, 7.2, 8.4, 16.5, 8.8, "fuller"),
     ],
-    # Wooden shaft, one-sided head with a bright edge and a back spike.
+    # Wooden shaft, double-bitted head (owner request 2026-12-05): a crescent blade with a bright edge on both sides.
     "battle_axe": [
-        (7.5, -2, 7.5, 8.5, 19, 8.5, "shaft"),
-        (7.25, -3, 7.25, 8.75, -2, 8.75, "pommel"),
-        (8.5, 13, 7.6, 12, 18, 8.4, "metal"),
-        (12, 12, 7.6, 13.5, 19, 8.4, "edge"),
-        (5.5, 14.5, 7.6, 7.5, 16.5, 8.4, "metal"),
-        (7.25, 18, 7.25, 8.75, 19.5, 8.75, "metal"),
+        (7.5, -4, 7.5, 8.5, 17, 8.5, "shaft"),
+        (7, -5, 7, 9, -4, 9, "pommel"),
+        (7, 9.5, 7.4, 9, 16.5, 8.6, "guard"),
+        (9, 10.5, 7.6, 11, 15.5, 8.4, "metal"),
+        (11, 9.5, 7.6, 12.5, 16.5, 8.4, "metal"),
+        (12.5, 8.5, 7.6, 13.5, 17.5, 8.4, "metal"),
+        (13.5, 8, 7.6, 14.5, 18, 8.4, "edge"),
+        (5, 10.5, 7.6, 7, 15.5, 8.4, "metal"),
+        (3.5, 9.5, 7.6, 5, 16.5, 8.4, "metal"),
+        (2.5, 8.5, 7.6, 3.5, 17.5, 8.4, "metal"),
+        (1.5, 8, 7.6, 2.5, 18, 8.4, "edge"),
+        (7.25, 16.5, 7.25, 8.75, 18.5, 8.75, "guard"),
     ],
     # Wooden shaft with a metal band, block head with darker striking faces.
     "hammer": [
@@ -135,4 +141,4 @@ def _normalized(boxes):
             for x0, y0, z0, x1, y1, z1, p in boxes]
 
 
-SHAPES = {name: _normalized(boxes) for name, boxes in SHAPES.items()}
+SHAPES = {name: boxes if name == "battle_axe" else _normalized(boxes) for name, boxes in SHAPES.items()}

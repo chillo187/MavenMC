@@ -23,3 +23,5 @@ waiting for the owner's check. Next: W3 ranged weapons. Balancing at the end (W5
   katana (uchigatana), tachi, longsword, greatsword (permission checked by the owner, covers True Weapons); Basic
   Weapons (GPL-3.0) for hammer and club; own sprite for the battle axe (neither has one); copper/amethyst and the
   katana's materials recoloured from the iron textures. Credits in the mod's `CREDITS.md`.
+- 2026-12-05: owner check of W2: looks right except sizes. Club ~30 % larger (mace transforms × 1.1), hammer as
+  large as the vanilla mace (`item/handheld_mace` transforms), battle axe double-bitted and 15 % larger.

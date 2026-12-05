@@ -66,6 +66,25 @@ HANDHELD = {
 }
 
 
+def scaled(display, factor):
+    """Hand transforms with a larger scale (owner: club about 30 %, battle axe 10-20 % larger than handheld)."""
+    return {k: {**v, "scale": [round(c * factor, 3) for c in v["scale"]]} for k, v in display.items()}
+
+
+# Vanilla item/handheld_mace hand transforms (owner: the hammer is as large as the mace).
+HANDHELD_MACE = {
+    "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4.0, 1], "scale": [1, 1, 1]},
+    "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4.0, 1], "scale": [1, 1, 1]},
+    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [0, 3, 0.8], "scale": [0.9, 0.9, 0.9]},
+    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [0, 3, 0.8], "scale": [0.9, 0.9, 0.9]},
+}
+HAND_DISPLAY = {
+    "hammer": HANDHELD_MACE,
+    "club": scaled(HANDHELD_MACE, 1.1),  # mace size (+18 % / +32 %) and a bit more: about 30 % larger
+    "battle_axe": scaled(HANDHELD, 1.15),
+}
+
+
 def write(path, data):
     path = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -290,7 +309,8 @@ def main():
             if source in ("ef", "ef_katana"):
                 write(f"assets/{NS}/models/item/{item}.json", model(hand_tex, displays[type_id]))
             else:
-                write(f"assets/{NS}/models/item/{item}.json", model(hand_tex, None, "minecraft:item/handheld"))
+                write(f"assets/{NS}/models/item/{item}.json",
+                      model(hand_tex, HAND_DISPLAY.get(type_id), "minecraft:item/handheld"))
             if gui_tex:
                 # Epic Fight shows a separate small texture in the inventory, item frames and on the ground.
                 gui_display = None

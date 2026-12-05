@@ -3,7 +3,7 @@
   "id": "true_backpacks",
   "version": "${version}",
   "name": "True Backpacks",
-  "description": "Backpacks in five tiers: carry them, place them like a chest and wear them on your back.",
+  "description": "Backpacks in five tiers: carry them, place them like a chest and wear them on your back. Backpack model by Lupin (EnderPack, https://modrinth.com/mod/enderpack), used with permission.",
   "authors": [
     "MavenMC"
   ],
@@ -19,5 +19,8 @@
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*"
-  }
+  },
+  "contributors": [
+    "Lupin (backpack model, EnderPack)"
+  ]
 }

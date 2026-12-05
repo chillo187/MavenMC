@@ -81,8 +81,7 @@ Measure the render layer and opening time in the benchmark before release.
 8. Pickup: matching stack in the backpack first; when the inventory is full, free backpack slots are used too.
 9. Side panel and recipe book: opening one closes the other; panel only in the survival inventory.
 10. No dyeing.
-11. Models: owner favourites 1. EnderPack (Lupin), 2. Backpacked (MrCrayfish, Vintage look on his screenshot).
-    EnderPack is All Rights Reserved and Backpacked's assets are LGPL-2.1 → **no copying**. We build 2–3 own test
-    models (an "ender-style" compact block pack and a "vintage" leather pack with flap and buckles), the owner picks
-    one; the chosen shape is recoloured per tier. Using the EnderPack model itself needs the author's written
-    permission (owner may ask, like the Epic Fight permission).
+11. Models: the **EnderPack model by Lupin**, recoloured per tier – used with the author's written permission
+    (2026-12-05: use, recolour, modify, distribute, public repository; credit + link required). Own test models
+    (compact/vintage/trekking) were rejected by the owner and removed. Credits: mod description, fabric.mod.json
+    contributors, `docs/THIRD_PARTY_NOTICES.md`, `tools/backpacks/enderpack/NOTICE.md`.

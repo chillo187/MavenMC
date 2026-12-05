@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "minecraft:diamond",
+  "base": "true_backpacks:turtle_shell_backpack",
+  "result": {
+    "id": "true_backpacks:diamond_backpack"
+  }
+}

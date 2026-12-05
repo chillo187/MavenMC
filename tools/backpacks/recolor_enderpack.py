@@ -7,8 +7,8 @@ for others to reuse.
 
 Recolour: every body pixel keeps its brightness rank but takes the tier's colour ramp; bright, saturated pixels
 (clasps, eyes) take the tier's accent ramp. Owner decisions 2026-12-05: leather stays a recolour; bamboo uses the
-vanilla bamboo block (stripes); turtle shell gets a scute-plate texture; diamond is the leather backpack with diamond
-accents (handle and straps from the vanilla diamond block, diamond clasps); netherite keeps its recolour with more
+vanilla bamboo block (stripes); turtle shell uses the shell of the vanilla turtle texture (added to the block atlas by
+assets/minecraft/atlases/blocks.json); diamond is made of the vanilla diamond block, darkened by an item tint; netherite keeps its recolour with more
 contrast and netherite-block fittings. Vanilla textures are only referenced by id, never copied.
 Usage: python3 tools/backpacks/recolor_enderpack.py
 """
@@ -26,8 +26,7 @@ TIERS = {
     "diamond":      {"body": [(12, 56, 62), (22, 90, 98), (38, 136, 144), (76, 190, 196), (156, 236, 232)], "accent": [(150, 230, 226), (230, 255, 252)]},
     "netherite":    {"body": [(24, 20, 23), (42, 36, 40), (64, 56, 60), (92, 82, 86), (130, 118, 122)], "accent": [(166, 98, 52), (238, 160, 96)]},
 }
-TIERS["diamond"]["body"] = TIERS["leather"]["body"]
-TIERS["diamond"]["accent"] = [(90, 220, 214), (210, 255, 250)]
+TIERS["diamond"]["accent"] = [(200, 240, 255), (255, 255, 255)]
 
 # Element roles in the EnderPack model (index -> role): main body parts, fittings (handle, pocket straps), eyes.
 DETAIL = {1, 2, 4, 10, 11}
@@ -36,33 +35,14 @@ EYES = {6, 7}
 FACE_TEXTURES = {
     "leather": (None, None),
     "bamboo": ("minecraft:block/bamboo_block", "minecraft:block/stripped_bamboo_block"),
-    "turtle_shell": ("true_backpacks:block/turtle_shell_plates", None),
-    "diamond": (None, "minecraft:block/diamond_block"),
+    "turtle_shell": ("minecraft:entity/turtle/turtle", None),
+    "diamond": ("minecraft:block/diamond_block", "minecraft:block/diamond_block"),
     "netherite": (None, "minecraft:block/netherite_block"),
 }
 
 
-def turtle_plates():
-    """Own 16x16 scute-plate texture: green plates with dark seams and lighter centres."""
-    import random
-    rnd = random.Random(7)
-    img = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            row = y // 5
-            xo = (x + (3 if row % 2 else 0)) % 16
-            seam = (y % 5 == 0) or (xo % 6 == 0)
-            edge = (y % 5 == 1) or (xo % 6 == 1)
-            if seam:
-                c = (34, 74, 32)
-            elif edge:
-                c = (98, 160, 72)
-            else:
-                c = (70, 136, 58)
-            c = tuple(max(0, min(255, v + rnd.randint(-4, 4))) for v in c)
-            img.putpixel((x, y), c + (255,))
-    return img
-
+# Diamond is made of the vanilla diamond block, darkened by a constant item tint (owner 2026-12-05: "not so bright").
+TINTED = {"diamond": -4671304}  # 0xFFB8B8B8
 
 # Diamond and netherite also get the band under the lid (element 5) as a fitting.
 FITTING_BAND = {"diamond", "netherite"}
@@ -79,8 +59,16 @@ def retexture(element, index, tier):
     size = {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy), "up": (dx, dz), "down": (dx, dz)}
     for face, data in element["faces"].items():
         w, h = size[face]
-        data["uv"] = [0, 0, min(w, 16), min(h, 16)]
+        if texture == "minecraft:entity/turtle/turtle":
+            # The shell top of the vanilla turtle texture (128x64): pixels x 38..57, y 43..63, sampled 1:1 around
+            # its centre so every face shows real scutes.
+            cx, cy = 47.5, 53.0
+            data["uv"] = [(cx - w / 2) * 16 / 128, (cy - h / 2) * 16 / 64, (cx + w / 2) * 16 / 128, (cy + h / 2) * 16 / 64]
+        else:
+            data["uv"] = [0, 0, min(w, 16), min(h, 16)]
         data["texture"] = "#detail" if is_detail else "#body"
+        if tier in TINTED:
+            data["tintindex"] = 0
     return element
 
 
@@ -142,10 +130,12 @@ def main():
         with open(os.path.join(OUT, "models", "block", name + ".json"), "w") as fh:
             json.dump(m, fh, indent=2)
             fh.write("\n")
+        item_model = {"type": "minecraft:model", "model": f"true_backpacks:block/{name}"}
+        if tier in TINTED:
+            item_model["tints"] = [{"type": "minecraft:constant", "value": TINTED[tier]}]
         with open(os.path.join(OUT, "items", name + ".json"), "w") as fh:
-            json.dump({"model": {"type": "minecraft:model", "model": f"true_backpacks:block/{name}"}}, fh, indent=2)
+            json.dump({"model": item_model}, fh, indent=2)
             fh.write("\n")
-    turtle_plates().save(os.path.join(OUT, "textures", "block", "turtle_shell_plates.png"))
     print("recoloured", len(TIERS), "tiers")
 
 

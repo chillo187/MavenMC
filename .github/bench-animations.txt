@@ -1,1 +1,1 @@
-spam:0,spam:5,spam:1
+true_combat:dbg_asis@1@hotbar.8,true_combat:dbg_lzero@1@hotbar.8,true_combat:dbg_ly180@1@hotbar.8,true_combat:dbg_lz180@1@hotbar.8,true_combat:dbg_lx180@1@hotbar.8,true_combat:dbg_lneg@1@hotbar.8

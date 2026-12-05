@@ -145,7 +145,8 @@ public final class CombatAnimations {
                 || !(animated.playerAnimLib$getAnimation(LAYER) instanceof PlayerAnimationController controller)) {
             return "no controller";
         }
-        return "active=" + controller.isActive() + " state=" + controller.getAnimationState() + " ticks="
+        return "anim=" + (controller.getCurrentAnimation() == null ? null : controller.getCurrentAnimation().animation().getNameOrId())
+                + " active=" + controller.isActive() + " state=" + controller.getAnimationState() + " ticks="
                 + controller.getAnimationTicks() + " modifiers="
                 + controller.getModifiers().stream().map(m -> m.getClass().getSimpleName()).toList();
     }

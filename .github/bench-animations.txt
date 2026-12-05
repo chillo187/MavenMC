@@ -1,1 +1,1 @@
-true_combat:ef_longsword_auto3@4,seq:5,seq:0
+spam:0,spam:5

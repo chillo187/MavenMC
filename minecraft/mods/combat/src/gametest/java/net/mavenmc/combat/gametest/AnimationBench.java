@@ -234,12 +234,14 @@ public final class AnimationBench implements FabricClientGameTest {
         printSheet("spam_slot" + slot, sheet);
     }
 
-    /** One frame from four sides with a narrow field of view and the picture cut above the hotbar, so the hands fill the picture. */
+    /** One frame from four sides with a narrow field of view and no HUD, so the hands fill the picture. */
     private static void closeUp(ClientGameTestContext context, Identifier animation, int slot) {
         context.runOnClient(client -> {
             client.player.getInventory().setSelectedSlot(slot);
             client.options.fov().set(50);
         });
+        // F1 hides the HUD (hotbar and chat would cover the hands).
+        context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(org.lwjgl.glfw.GLFW.GLFW_KEY_F1));
         List<List<BufferedImage>> rows = new ArrayList<>();
         List<BufferedImage> row = new ArrayList<>();
         LABELS.clear();
@@ -262,6 +264,7 @@ public final class AnimationBench implements FabricClientGameTest {
         context.runOnClient(client -> {
             client.options.fov().set(70);
         });
+        context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(org.lwjgl.glfw.GLFW.GLFW_KEY_F1));
         print(Identifier.fromNamespaceAndPath(animation.getNamespace(), animation.getPath() + "_close"), rows);
     }
 
@@ -269,9 +272,8 @@ public final class AnimationBench implements FabricClientGameTest {
     private static BufferedImage cropLower(Path shot) {
         try {
             BufferedImage full = ImageIO.read(shot.toFile());
-            // Ends above the hotbar.
             int size = full.getHeight() * 11 / 20;
-            int bottom = full.getHeight() * 22 / 25;
+            int bottom = full.getHeight();
             BufferedImage part = full.getSubimage((full.getWidth() - size) / 2, bottom - size, size, size);
             BufferedImage cell = new BufferedImage(CELL, CELL, BufferedImage.TYPE_INT_RGB);
             Graphics2D g = cell.createGraphics();

@@ -21,7 +21,10 @@ combat mechanics, each switchable; "True Dodge" merged into it; 0.1.0 = dodge ro
 `docs/benchmarks/2026-12-04-true-combat.md`). Next: **combat system plan approved 2026-12-04** (`docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`, phases C1–C6; block and parry folded into C4); C1 in progress. 2026-12-04: owner switched to an Epic Fight port – True Combat is GPL-3.0 (ADR-0015), Epic Fight
 animation assets used with written permission (kept privately by the owner, not in the repository). Epic Fight combos checked by the
 owner (OK); combat stances, standstill attacks, `/truecombat testkit` (dev only) and bending arms/legs (Bendable Cuboids,
-ADR-0016) in main, waiting for the owner's check. Open: launcher must install Bendable Cuboids with True Combat. Core change: **True Core 0.3.0**
+ADR-0016) in main. 2026-12-05: repository is public with a fresh history (old history in the owner's private
+archive); wrist (item bones), quaternion blends (SlerpFade), Epic Fight attack speeds, animation bench
+(`AnimationBench`, workflow `bench.yml`) with exact frames matching the Epic Fight reference. Waiting for the owner's
+check; open owner question: axe keeps combat combos? Open: launcher must install Bendable Cuboids with True Combat. Core change: **True Core 0.3.0**
 adds `ManagedConfig.reload()` (backward compatible; used by `/truecombat reload`).
 
 **Phase 4 – MavenMC Launcher: started 2026-12-03** (owner approval). 4.1 plan + ADR-0013 (Tauri 2) written;

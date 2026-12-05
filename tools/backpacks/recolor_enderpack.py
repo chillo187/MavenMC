@@ -42,7 +42,7 @@ FACE_TEXTURES = {
 
 
 # Diamond is made of the vanilla diamond block, darkened by a constant item tint (owner 2026-12-05: "not so bright").
-TINTED = {"diamond": -4671304}  # 0xFFB8B8B8
+TINTED = {"diamond": -6776680}  # 0xFF989898 (owner 2026-12-05: darker)
 
 # Diamond and netherite also get the band under the lid (element 5) as a fitting.
 FITTING_BAND = {"diamond", "netherite"}

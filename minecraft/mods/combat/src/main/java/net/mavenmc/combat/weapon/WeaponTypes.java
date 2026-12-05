@@ -70,8 +70,8 @@ public final class WeaponTypes {
             }
         }
         Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        // Fallback for other mods' weapons only: vanilla items are assigned by tags (e.g. vanilla spears keep their
-        // own charge attack).
+        // Fallback for other mods' weapons only: vanilla items are assigned by tags (vanilla spears: tag
+        // weapon_type/spear, owner decision 2026-12-05; their charge on the use key stays).
         if (byName && !itemId.getNamespace().equals("minecraft")) {
             String path = itemId.getPath();
             for (Holder.Reference<WeaponType> type : registry.listElements().toList()) {

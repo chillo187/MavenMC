@@ -224,6 +224,10 @@ public final class TrueCombatGameTest {
                 .map(h -> h.key().identifier().getPath().equals("fists")).orElse(false), "empty hand uses fists");
         helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, new ItemStack(Items.STICK), true).isEmpty(),
                 "a stick is no weapon");
+        for (var spear : java.util.List.of(Items.WOODEN_SPEAR, Items.IRON_SPEAR, Items.NETHERITE_SPEAR)) {
+            helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, new ItemStack(spear), true)
+                    .map(h -> h.key().identifier().getPath().equals("spear")).orElse(false), "vanilla spears are spears");
+        }
         ItemStack component = new ItemStack(Items.STICK);
         component.set(net.mavenmc.combat.weapon.WeaponTypes.COMPONENT,
                 new net.mavenmc.combat.weapon.WeaponComponent(Identifier.fromNamespaceAndPath("true_combat", "dagger")));

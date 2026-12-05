@@ -68,6 +68,8 @@ public final class CombatCommands {
             new TestWeapon("trident", "trident", null, 0, 0));
     /** Second dagger and sword for the off hand (dual wielding); they land in the free hotbar slot and the inventory. */
     private static final List<TestWeapon> DUAL_KIT = List.of(TEST_KIT.get(1), TEST_KIT.get(0));
+    /** Vanilla weapons with their own model and name (assigned by tags), e.g. the vanilla spear; land in the inventory. */
+    private static final List<String> VANILLA_KIT = List.of("iron_spear");
 
     /** Gives the test weapons; returns the number of weapon types in the kit. */
     public static int testKit(ServerPlayer player) {
@@ -89,6 +91,8 @@ public final class CombatCommands {
             }
             player.getInventory().add(stack); // a full inventory simply gets fewer test weapons
         }
+        VANILLA_KIT.forEach(item -> player.getInventory().add(
+                new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(item)))));
         return TEST_KIT.size();
     }
 

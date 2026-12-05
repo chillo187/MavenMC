@@ -56,7 +56,8 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
             draw(poseStack, collector, light, state, mainState, sheath(minecraft, sheathed.main()), false);
         }
         if (!sheathed.off().isEmpty()) {
-            items.updateForLiving(offState, sheathed.off(), ItemDisplayContext.THIRD_PERSON_LEFT_HAND, living);
+            // Same display as the main weapon, so the second weapon hangs the same way (blade down) at the other hip.
+            items.updateForLiving(offState, sheathed.off(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, living);
             draw(poseStack, collector, light, state, offState, sheath(minecraft, sheathed.off()), true);
         }
     }
@@ -78,8 +79,8 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
         getParentModel().body.translateAndRotate(poseStack);
         float side = offHand ? -1.0F : 1.0F;
         if (sheath == WeaponType.Sheath.BACK) {
-            // Centre of the back, handle above the right shoulder, blade down to the left hip; flat against the back.
-            poseStack.translate(SHEATH.backX, SHEATH.backY, SHEATH.backZ);
+            // Handle above the right shoulder, blade down across the back to the left hip; flat against the back.
+            poseStack.translate(SHEATH.backX * side, SHEATH.backY, SHEATH.backZ);
             poseStack.rotateDegrees(Axis.ZP, SHEATH.backTilt);
             poseStack.rotateDegrees(Axis.YP, 90.0F);
             poseStack.rotateDegrees(Axis.XP, 90.0F);
@@ -97,10 +98,10 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 
     /** Placement values (tuned on the animation bench). */
     static final class Placement {
-        float backX = 0.0F;
+        float backX = -0.12F;
         float backY = -0.05F;
         float backZ = 0.2F;
-        float backTilt = 40.0F;
+        float backTilt = -40.0F;
         float hipX = 0.32F;
         float hipY = 0.62F;
         float hipZ = 0.0F;

@@ -51,6 +51,16 @@ public final class AnimationBench implements FabricClientGameTest {
                     spam(context, Integer.parseInt(entry.trim().substring(5)));
                     continue;
                 }
+                if (entry.trim().startsWith("close:")) {
+                    // Close-up of the first frame from four sides (narrow field of view): held items in detail.
+                    String[] close = entry.trim().substring(6).split("@");
+                    world.getServer().runCommand(close.length > 2
+                            ? "execute as @a run item replace entity @s weapon.offhand from entity @s " + close[2]
+                            : "execute as @a run item replace entity @s weapon.offhand with air");
+                    context.waitTicks(2);
+                    closeUp(context, Identifier.parse(close[0]), Integer.parseInt(close[1]));
+                    continue;
+                }
                 if (entry.trim().startsWith("sheath:")) {
                     // Travel mode: the weapon in the slot (and an optional off-hand item) shown sheathed.
                     String[] sheath = entry.trim().substring(7).split("@");
@@ -224,6 +234,52 @@ public final class AnimationBench implements FabricClientGameTest {
         printSheet("spam_slot" + slot, sheet);
     }
 
+    /** One frame from four sides with a 30° field of view, so the hands fill the picture. */
+    private static void closeUp(ClientGameTestContext context, Identifier animation, int slot) {
+        context.runOnClient(client -> {
+            client.player.getInventory().setSelectedSlot(slot);
+            client.options.fov().set(30);
+        });
+        List<List<BufferedImage>> rows = new ArrayList<>();
+        List<BufferedImage> row = new ArrayList<>();
+        LABELS.clear();
+        for (float view : VIEWS) {
+            context.runOnClient(client -> {
+                client.options.setCameraType(view == 180.0F ? CameraType.THIRD_PERSON_BACK : CameraType.THIRD_PERSON_FRONT);
+                client.player.setXRot(view == 180.0F ? 10.0F : -10.0F);
+                client.player.yBodyRot = 0.0F;
+                client.player.yBodyRotO = 0.0F;
+                client.player.setYHeadRot(view == 180.0F ? 0.0F : view);
+                client.player.setYRot(view == 180.0F ? 0.0F : view);
+            });
+            context.waitTicks(10);
+            context.runOnClient(client -> CombatAnimations.showFrame(client.player, animation, 0));
+            context.waitTicks(3);
+            LABELS.add((int) view + " deg");
+            row.add(cropLower(context.takeScreenshot("bench-close-" + animation.getPath() + "-" + (int) view)));
+        }
+        rows.add(row);
+        context.runOnClient(client -> client.options.fov().set(70));
+        print(Identifier.fromNamespaceAndPath(animation.getNamespace(), animation.getPath() + "_close"), rows);
+    }
+
+    /** The lower middle of the picture: with a narrow field of view the hands sit below the centre (the eyes). */
+    private static BufferedImage cropLower(Path shot) {
+        try {
+            BufferedImage full = ImageIO.read(shot.toFile());
+            int size = full.getHeight() * 11 / 20;
+            BufferedImage part = full.getSubimage((full.getWidth() - size) / 2, full.getHeight() - size, size, size);
+            BufferedImage cell = new BufferedImage(CELL, CELL, BufferedImage.TYPE_INT_RGB);
+            Graphics2D g = cell.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.drawImage(part, 0, 0, CELL, CELL, null);
+            g.dispose();
+            return cell;
+        } catch (Exception e) {
+            throw new AssertionError("cannot read screenshot " + shot, e);
+        }
+    }
+
     private static BufferedImage crop(Path shot) {
         try {
             BufferedImage full = ImageIO.read(shot.toFile());
@@ -242,7 +298,7 @@ public final class AnimationBench implements FabricClientGameTest {
     }
 
     private static void print(Identifier animation, List<List<BufferedImage>> rows) {
-        BufferedImage sheet = new BufferedImage(CELL * SAMPLES, CELL * rows.size(), BufferedImage.TYPE_INT_RGB);
+        BufferedImage sheet = new BufferedImage(CELL * rows.get(0).size(), CELL * rows.size(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g = sheet.createGraphics();
         for (int r = 0; r < rows.size(); r++) {
             for (int c = 0; c < rows.get(r).size(); c++) {

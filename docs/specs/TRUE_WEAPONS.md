@@ -100,8 +100,9 @@ Owner decision 2026-12-05: bow, longbow and crossbow each in four tiers by the h
     modified with the Epic Fight team's written permission (the owner checked that it covers True Weapons, models
     and textures included);
   - hammer, club: **Basic Weapons** by Khazoda (code and assets GPL-3.0);
-  - battle axe: neither source has one, so it stays our own sprite (`tools/weapons/shapes.py`), double-bitted
-    and 15 % larger than vanilla tools in the hand;
+  - battle axe: neither source has one, so it is our own pixel art (`tools/weapons/sprites.py`) after the owner's
+    reference: double-bitted with flared bits, 15 % larger than vanilla tools in the hand;
+  - club and battle axe: handle about 15 % longer in the hand;
   - sizes in the hand (owner 2026-12-05): hammer as large as the vanilla mace, club about 30 % larger than
     vanilla tools;
   - materials a source lacks (copper and amethyst everywhere, all materials of the katana) are recoloured from the

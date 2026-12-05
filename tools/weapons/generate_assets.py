@@ -5,7 +5,7 @@ Models and textures (owner decision 2026-12-05):
 - dagger, katana, tachi, longsword, greatsword: Epic Fight's item models and textures (used and modified with the
   Epic Fight team's written permission; katana = Epic Fight's uchigatana, recoloured per material);
 - hammer, club: Basic Weapons by Khazoda (GPL-3.0);
-- battle axe: none of both has one, so it is our own sprite, drawn from tools/weapons/shapes.py;
+- battle axe: none of both has one, so it is our own pixel art (tools/weapons/sprites.py);
 - materials a source does not have (copper, amethyst, ...) are recoloured from its iron texture.
 The inventory shows the source's GUI texture where it has one (Epic Fight's *_gui), the hand its held texture.
 
@@ -25,7 +25,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from shapes import SHAPES, MATERIALS as MATERIAL_COLORS, part_color  # noqa: E402
+from sprites import MATERIALS as MATERIAL_COLORS, battle_axe  # noqa: E402
 
 ROOT = "minecraft/mods/weapons/src/main/resources"
 NS = "true_weapons"
@@ -71,6 +71,12 @@ def scaled(display, factor):
     return {k: {**v, "scale": [round(c * factor, 3) for c in v["scale"]]} for k, v in display.items()}
 
 
+def doubled(display):
+    """Hand transforms for the 32×32 canvas of extend_handle: x and y twice as large, depth unchanged."""
+    return {k: {**v, "scale": [round(v["scale"][0] * 2, 3), round(v["scale"][1] * 2, 3), v["scale"][2]]}
+            for k, v in display.items()}
+
+
 # Vanilla item/handheld_mace hand transforms (owner: the hammer is as large as the mace).
 HANDHELD_MACE = {
     "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4.0, 1], "scale": [1, 1, 1]},
@@ -78,10 +84,12 @@ HANDHELD_MACE = {
     "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [0, 3, 0.8], "scale": [0.9, 0.9, 0.9]},
     "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [0, 3, 0.8], "scale": [0.9, 0.9, 0.9]},
 }
+LONG_HANDLE = {"club": 2, "battle_axe": 2}  # extra handle pixels (about 15 % of the shaft)
 HAND_DISPLAY = {
     "hammer": HANDHELD_MACE,
-    "club": scaled(HANDHELD_MACE, 1.1),  # mace size (+18 % / +32 %) and a bit more: about 30 % larger
-    "battle_axe": scaled(HANDHELD, 1.15),
+    # mace size (+18 % / +32 %) and a bit more: about 30 % larger; 32×32 canvas with a longer handle (doubled)
+    "club": doubled(scaled(HANDHELD_MACE, 1.1)),
+    "battle_axe": doubled(scaled(HANDHELD, 1.15)),
 }
 
 
@@ -215,48 +223,27 @@ def bw_texture(type_id, mat, ramps):
     return recolor(iron, material_mask(iron, diamond), ramps[mat])
 
 
-def render_icon(type_id, material):
-    """Our own 16×16 sprite for weapons no source has (battle axe): the shape seen from the front, diagonal like a
-    vanilla sword sprite, with a dark outline."""
-    boxes = SHAPES[type_id]
+def extend_handle(sprite, pixels):
+    """Hand texture with a longer handle (owner 2026-12-05: club and battle axe handles about 15 % longer).
 
-    def to_icon(x, y):
-        return ((x - 8) + (y - 8)) / math.sqrt(2), ((y - 8) - (x - 8)) / math.sqrt(2)
-
-    points = [to_icon(x, y) for b in boxes for x in (b[0], b[3]) for y in (b[1], b[4])]
-    min_x, max_x = min(p[0] for p in points), max(p[0] for p in points)
-    min_y, max_y = min(p[1] for p in points), max(p[1] for p in points)
-    scale = 15.0 / max(max_x - min_x, max_y - min_y)
-    cx, cy = (min_x + max_x) / 2, (min_y + max_y) / 2
-
-    def sample(px, py):
-        ix = (px - 8) / scale + cx
-        iy = (8 - py) / scale + cy
-        mx, my = 8 + (ix - iy) / math.sqrt(2), 8 + (ix + iy) / math.sqrt(2)
-        best = None
-        for x0, y0, z0, x1, y1, z1, part in boxes:
-            if x0 <= mx <= x1 and y0 <= my <= y1 and (best is None or z1 > best[0]):
-                best = (z1, part)
-        return best[1] if best else None
-
-    icon = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    parts = {}
-    for py in range(16):
-        for px in range(16):
-            part = sample(px + 0.5, py + 0.5)
-            if part:
-                parts[(px, py)] = part
-    for (px, py), part in parts.items():
-        lit = 1.1 if (px + 0.5 - 8) - (8 - py - 0.5) < 0 else 0.95
-        icon.putpixel((px, py), tuple(max(0, min(255, round(c * lit))) for c in part_color(part, material)) + (255,))
-    for py in range(16):
-        for px in range(16):
-            if (px, py) in parts:
-                continue
-            near = [parts[(px + ox, py + oy)] for ox, oy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (px + ox, py + oy) in parts]
-            if near:
-                icon.putpixel((px, py), tuple(round(c * 0.38) for c in part_color(near[0], material)) + (255,))
-    return icon
+    The 16×16 sprite is put in the middle of a 32×32 canvas (the model then shows it at half size, so the hand
+    transforms double x and y), and the handle end at the bottom left is moved `pixels` further out; the gap is
+    filled with copies of the shaft. The sprite's other pixels stay exactly where they were.
+    """
+    canvas = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    filled = {(x, y): sprite.getpixel((x, y)) for y in range(16) for x in range(16) if sprite.getpixel((x, y))[3] > 0}
+    t_min = min(x - y for x, y in filled)  # position along the shaft (bottom left = smallest)
+    end = {p: c for p, c in filled.items() if p[0] - p[1] <= t_min + 2}
+    shaft = {p: c for p, c in filled.items() if t_min + 3 <= p[0] - p[1] <= t_min + 4}
+    for (x, y), c in filled.items():
+        if (x, y) not in end:
+            canvas.putpixel((x + 8, y + 8), c)
+    for k in range(1, pixels + 1):
+        for (x, y), c in shaft.items():
+            canvas.putpixel((x + 8 - k, y + 8 + k), c)
+    for (x, y), c in end.items():
+        canvas.putpixel((x + 8 - pixels, y + 8 + pixels), c)
+    return canvas
 
 
 # --- output ---------------------------------------------------------------------------------------------------
@@ -301,7 +288,11 @@ def main():
             elif source == "bw":
                 hand, gui = bw_texture(type_id, mat_id, ramps), None
             else:
-                hand, gui = render_icon(type_id, mat_id), None
+                hand, gui = battle_axe(mat_id), None
+            if type_id in LONG_HANDLE:
+                # The inventory keeps the 16×16 sprite; the hand gets the longer handle.
+                gui = hand
+                hand = extend_handle(hand, LONG_HANDLE[type_id])
             save_png(hand, f"assets/{NS}/textures/item/{item}.png")
             if gui is not None:
                 save_png(gui, f"assets/{NS}/textures/item/{item}_gui.png")

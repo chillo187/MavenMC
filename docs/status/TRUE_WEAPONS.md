@@ -25,3 +25,6 @@ waiting for the owner's check. Next: W3 ranged weapons. Balancing at the end (W5
   katana's materials recoloured from the iron textures. Credits in the mod's `CREDITS.md`.
 - 2026-12-05: owner check of W2: looks right except sizes. Club ~30 % larger (mace transforms × 1.1), hammer as
   large as the vanilla mace (`item/handheld_mace` transforms), battle axe double-bitted and 15 % larger.
+- 2026-12-05: owner: battle axe must look like his reference (double-bitted axe with flared bits). Redrawn as own
+  pixel art after that reference (`tools/weapons/sprites.py`); club and battle axe handles 2 px (~15 %) longer in
+  the hand (32×32 hand texture, inventory keeps the 16×16 sprite).

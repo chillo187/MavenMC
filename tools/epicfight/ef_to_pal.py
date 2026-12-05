@@ -39,11 +39,13 @@ LEG_SEGMENT = 6.0  # thigh and shin each half of the 12 px leg (Bendable Cuboids
 ARM_BEND_SIGN = -1.0
 LEG_BEND_SIGN = 1.0
 GROUND_Y = 24.0
-# Left-hand items: Epic Fight draws them with the mirrored display rotation [0, 90, -55], vanilla 26.3 with the
-# right hand's [0, -90, 55] (the model's left-hand rotation is negated once more). The difference (a half turn) and
-# the grip offset it moves are put into the left item bone. Checked on the animation bench (grip in the hand, blade
-# like the right hand's mirror image). "rz180" was the first, rotation-only fix (grip ended up inside the hand).
-LEFT_ITEM_FIX = os.environ.get("LEFT_ITEM_FIX", "A")
+# Left-hand items: Epic Fight (1.21.1) and vanilla 26.3 both draw them with the model's left-hand display, whose
+# rotation the renderer negates once more, so no correction is needed: the left item bone follows Tool_L like the
+# right one. Checked on the animation bench 2026-12-05 (close-ups: grip in the hand, both blades hang outwards).
+# The earlier corrections ("rz180", "A" = half turn plus grip offset) rested on a wrong premise and made the second
+# dagger and sword float; they stay selectable for comparison only. The wrong-looking test dagger came from its item
+# model, which lacked a left-hand display (fixed in models/item/test).
+LEFT_ITEM_FIX = os.environ.get("LEFT_ITEM_FIX", "none")
 # Vanilla handheld item display (third person): rotation [0, -90, 55] (right) / [0, 90, -55] (left), JOML rotationXYZ.
 HANDHELD_TRANSLATION = np.array([0.0, 4.0, 0.5])
 

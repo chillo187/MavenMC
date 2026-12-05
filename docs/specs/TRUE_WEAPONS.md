@@ -1,0 +1,123 @@
+# Specification: True Weapons (`true_weapons`)
+
+- **Status:** Draft 2026-12-05 – owner decisions on scope, materials, names and look recorded (section 8);
+  waiting for the owner's approval of the whole spec.
+- **Phase:** mod track (fifth mod, own chat)
+- **Visual references (owner choice 2026-12-05):** Epic Fight and the "Basic Weapons" mod – **inspiration only**.
+  All models and textures are our own work; no model or texture files of either mod are copied (the Epic Fight
+  permission covers animations and data, not a licence for Basic Weapons assets).
+- **Connection to True Combat:** data only, per `docs/guides/TRUE_COMBAT_WEAPONS.md`. True Weapons has no code
+  dependency on True Combat; without it the weapons behave like vanilla weapons with their own stats.
+
+## 1. Goal
+Real weapons for the True Combat movesets: melee weapons in eight materials and stronger bows, longbows and
+crossbows in four tiers. "Vanilla++": real 3D models, but close to the vanilla look.
+
+## 2. Melee weapons
+
+### 2.1 Weapon types (8)
+| Type | Item id suffix | True Combat moveset | Hands |
+|------|----------------|---------------------|-------|
+| Dagger | `_dagger` | `true_combat:dagger` (built-in, dual wield) | one |
+| Katana | `_katana` | `true_combat:katana` (built-in) | two |
+| Tachi | `_tachi` | `true_combat:tachi` (built-in) | two |
+| Longsword | `_longsword` | `true_combat:longsword` (built-in) | two |
+| Greatsword | `_greatsword` | `true_combat:greatsword` (built-in) | two |
+| Battle axe | `_battle_axe` | new type `true_weapons:battle_axe` – Epic Fight axe combos | one |
+| Hammer | `_hammer` | new type `true_weapons:hammer` – Epic Fight axe combos | one |
+| Club | `_club` | new type `true_weapons:club` – Epic Fight axe combos | one |
+
+- Owner decision 2026-12-05: battle axe, hammer and club are **one-handed for now** and all use the **Epic Fight
+  axe combos**. They get separate type ids so they can get their own movesets later without renaming.
+- Vanilla axes stay tools (owner decision); the battle axe is a separate weapon item.
+- The vanilla spear is not part of True Weapons (vanilla already has spears in all materials; True Combat gives
+  them the spear moveset).
+- Technical consequence: the Epic Fight axe animations (`axe_auto1`, `axe_auto2`, `axe_dash`, `axe_airslash`) and
+  their swing data are added to True Combat's converted animation set (`tools/epicfight/regen.sh`), together with
+  an axe stance if Epic Fight has one. This is a small True Combat update.
+
+### 2.2 Materials (8)
+Strength order (owner decision 2026-12-05): wood < stone < copper < iron < amethyst ≈ diamond < netherite;
+gold stays weak but highly enchantable, as in vanilla.
+
+| Material | Damage vs. vanilla sword of the material | Durability | Repair item |
+|----------|-------------------------------------------|------------|-------------|
+| Wood | vanilla wood | vanilla wood | planks |
+| Stone | vanilla stone | vanilla stone | stone tool materials |
+| Copper | vanilla copper | vanilla copper | copper ingot |
+| Iron | vanilla iron | vanilla iron | iron ingot |
+| Gold | vanilla gold | vanilla gold | gold ingot |
+| Amethyst | **same as diamond** | **75 % of diamond** | amethyst shard |
+| Diamond | vanilla diamond | vanilla diamond | diamond |
+| Netherite | vanilla netherite (smithing upgrade from diamond) | vanilla netherite | netherite ingot |
+
+Enchantability follows the vanilla material; amethyst uses the iron value (tunable).
+
+### 2.3 Stats per type (proposal, tuned in W1 on the animation bench)
+Damage = vanilla sword damage of the material + type offset. Attack speed per type (equals the weapon type's
+`attack_speed`, so animations play at Epic Fight speed).
+
+| Type | Damage offset | Attack speed | Iron example |
+|------|---------------|--------------|--------------|
+| Dagger | −2 | 2.4 | 4 |
+| Katana | 0 | 2.0 | 6 |
+| Tachi | +1 | 1.2 | 7 |
+| Longsword | +1 | 1.2 | 7 |
+| Greatsword | +4 | 1.0 | 10 |
+| Battle axe | +2 | 1.0 | 8 |
+| Hammer | +3 | 0.9 | 9 |
+| Club | +1 | 1.1 | 7 |
+
+Total: **64 melee weapons** (8 types × 8 materials).
+
+## 3. Ranged weapons
+Owner decision 2026-12-05: bow, longbow and crossbow each in four tiers by the handle material:
+**stick < bamboo < blaze rod < breeze rod**. Higher tier = better.
+
+- **Stick tier of bow and crossbow = the vanilla items** (unchanged, same recipe). New: bamboo, blaze rod and
+  breeze rod bows and crossbows, and the longbow in all four tiers.
+  → **10 new ranged items** (3 bows, 3 crossbows, 4 longbows).
+- Tier effects (proposal): arrow damage × 1.0 / 1.15 / 1.3 / 1.5, durability 384 / 500 / 700 / 1000 (bow and
+  longbow; crossbow from its vanilla 465 upward in the same steps).
+- Longbow vs. bow of the same tier (proposal): about 1.5× draw time, +25 % arrow speed (range), +25 % damage,
+  two-handed (off hand ignored while drawing).
+- Enchantments: the same as the vanilla item (bow enchantments for bows/longbows, crossbow enchantments for
+  crossbows).
+
+## 4. Recipes
+- Melee weapons: crafting table, one shape per weapon type (same for every material, like vanilla tools); exact
+  shapes in W4. Netherite only via smithing table (diamond weapon + netherite upgrade template + netherite ingot).
+- Ranged weapons: vanilla bow/crossbow shapes with the stick replaced by bamboo, blaze rod or breeze rod; the
+  longbow gets its own, taller shape.
+- All recipes appear in the recipe book.
+
+## 5. Look
+- **3D models, Vanilla++** (owner decision): low-detail cuboid models in vanilla pixel style, not "too wild".
+- **Same shape per weapon type, colours per material** (owner decision): 8 melee models + bow/longbow/crossbow
+  models; material textures are generated from one template per type (palette per material).
+- Models are aligned like True Combat's test weapons so hit boxes and weapon trails match the blade
+  (`collider`/`trail` adjusted per type where needed).
+- Names: **material + type** (owner decision), e.g. "Eisen-Katana" / "Iron Katana", "Diamant-Großschwert";
+  German and English texts.
+- Own creative tab "True Weapons".
+
+## 6. Work packages
+| Package | Content | Owner check |
+|---------|---------|-------------|
+| W1 | Mod skeleton, 64 melee items with stats and weapon types, three new types with the axe combos (True Combat update), placeholder models | fight with all types |
+| W2 | 3D models and material textures for the melee weapons | look in hand, inventory, sheathed |
+| W3 | Bows, crossbows, longbows in four tiers (behaviour, models, textures) | shooting, draw time |
+| W4 | All recipes, netherite smithing, recipe book | crafting |
+| W5 | Game tests, animation bench check, benchmark, release 0.1.0 | final check |
+
+## 7. Out of scope for 0.1.0
+New movesets for hammer/club, two-handed variants, own animations, special abilities, new arrow types, shields.
+
+## 8. Owner decisions (2026-12-05)
+1. Weapon types: dagger, katana, tachi, longsword, greatsword, hammer, club, battle axe; spear stays vanilla.
+2. Hammer, club, battle axe: one-handed for now, all with the Epic Fight axe combos.
+3. Materials: wood, stone, copper, iron, gold, amethyst, diamond, netherite; copper < iron < amethyst (diamond
+   damage, 25 % less durability) < diamond < netherite.
+4. Bow, longbow, crossbow in four tiers: stick, bamboo, blaze rod, breeze rod.
+5. Names: material + type.
+6. Look: 3D models, Vanilla++, inspired by Epic Fight and Basic Weapons; same shape per type, colour per material.

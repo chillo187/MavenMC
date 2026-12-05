@@ -114,6 +114,27 @@ public final class CombatAnimations {
         }
     }
 
+    /** Shows one frame of an animation and holds it (animation test bench). */
+    public static void showFrame(Entity entity, Identifier animation, float tick) {
+        if ((Object) entity instanceof IAnimatedAvatar animated
+                && animated.playerAnimLib$getAnimation(LAYER) instanceof PlayerAnimationController controller) {
+            controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
+            controller.triggerAnimation(animation, tick);
+        }
+    }
+
+    /** Pauses or resumes the attack layer of a player (animation test bench). */
+    public static void setPaused(Entity entity, boolean paused) {
+        if ((Object) entity instanceof IAnimatedAvatar animated
+                && animated.playerAnimLib$getAnimation(LAYER) instanceof PlayerAnimationController controller) {
+            if (paused) {
+                controller.pause();
+            } else {
+                controller.unpause();
+            }
+        }
+    }
+
     /** State of the attack layer of a player (animation test bench). */
     public static String debugState(Entity entity) {
         if (!((Object) entity instanceof IAnimatedAvatar animated)

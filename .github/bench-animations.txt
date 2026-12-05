@@ -1,1 +1,1 @@
-true_combat:ef_greatsword_auto1@6,true_combat:ef_hold_greatsword@6
+true_combat:ef_greatsword_auto1@6,true_combat:ef_greatsword_auto2@6,true_combat:ef_sword_auto1@0,true_combat:ef_sword_auto2@0,true_combat:ef_longsword_auto1@5,true_combat:ef_uchigatana_auto1@3,true_combat:ef_dagger_auto1@2,true_combat:ef_walk_greatsword@6

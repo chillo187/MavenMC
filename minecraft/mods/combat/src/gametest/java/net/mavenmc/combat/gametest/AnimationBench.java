@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class AnimationBench implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("true_combat/bench");
-    private static final int[] TICKS = {0, 2, 4, 6, 8, 11, 14, 18, 24};
+    private static final int SAMPLES = 9;
     /** Camera angles relative to the player's body: front, front-left, front-right (degrees), back. */
     private static final float[] VIEWS = {0.0F, 45.0F, -45.0F, 180.0F};
     private static final int CELL = 180;
@@ -59,6 +59,13 @@ public final class AnimationBench implements FabricClientGameTest {
         context.runOnClient(client -> client.player.getInventory().setSelectedSlot(slot));
         List<List<BufferedImage>> rows = new ArrayList<>();
         LABELS.clear();
+        float length = context.computeOnClient(client ->
+                com.zigythebird.playeranim.animation.PlayerAnimResources.getAnimation(animation).length());
+        int[] ticks = new int[SAMPLES];
+        for (int i = 0; i < SAMPLES; i++) {
+            ticks[i] = Math.round(length * i / (SAMPLES - 1));
+        }
+        LOGGER.info("BENCH-TICKS {} {}", animation, java.util.Arrays.toString(ticks));
         for (float view : VIEWS) {
             List<BufferedImage> row = new ArrayList<>();
             context.runOnClient(client -> {
@@ -72,24 +79,18 @@ public final class AnimationBench implements FabricClientGameTest {
                 client.player.setYRot(view == 180.0F ? 0.0F : view);
             });
             context.waitTicks(10);
-            String holding = context.computeOnClient(client -> client.player.getMainHandItem().toString());
-            LOGGER.info("bench holding {}", holding);
-            context.runOnClient(client -> CombatAnimations.play(client.player, animation, 0));
-            int done = 0;
-            int start = context.computeOnClient(client -> client.player.tickCount);
-            for (int tick : TICKS) {
-                context.waitTicks(tick - done);
-                done = tick;
-                // Screenshots take game ticks themselves: label each picture with the real time since the start.
-                int elapsed = context.computeOnClient(client -> client.player.tickCount) - start;
+            for (int tick : ticks) {
+                // Exact frame: start the animation at this tick and hold it, so pictures match the reference.
+                context.runOnClient(client -> CombatAnimations.showFrame(client.player, animation, Math.max(0, tick - 1)));
+                context.waitTicks(1);
+                context.runOnClient(client -> CombatAnimations.setPaused(client.player, true));
+                context.waitTicks(1);
                 if (rows.isEmpty()) {
-                    LABELS.add(elapsed + " ticks");
+                    LABELS.add(tick + " ticks");
                 }
-                String state = context.computeOnClient(client -> CombatAnimations.debugState(client.player)
-                        + " playerTick=" + client.player.tickCount + " gameTime=" + client.level.getGameTime());
-                LOGGER.info("bench {} view {} tick {}: {}", animation, view, tick, state);
                 Path shot = context.takeScreenshot("bench-" + animation.getPath() + "-" + (int) view + "-" + tick);
                 row.add(crop(shot));
+                context.runOnClient(client -> CombatAnimations.setPaused(client.player, false));
             }
             rows.add(row);
             context.waitTicks(30);
@@ -115,7 +116,7 @@ public final class AnimationBench implements FabricClientGameTest {
     }
 
     private static void print(Identifier animation, List<List<BufferedImage>> rows) {
-        BufferedImage sheet = new BufferedImage(CELL * TICKS.length, CELL * rows.size(), BufferedImage.TYPE_INT_RGB);
+        BufferedImage sheet = new BufferedImage(CELL * SAMPLES, CELL * rows.size(), BufferedImage.TYPE_INT_RGB);
         Graphics2D g = sheet.createGraphics();
         for (int r = 0; r < rows.size(); r++) {
             for (int c = 0; c < rows.get(r).size(); c++) {

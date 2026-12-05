@@ -67,6 +67,16 @@ public final class CombatAnimations {
      *                would fade out at the end of every loop)
      */
     public static boolean play(Entity entity, Identifier animation, int fadeTicks, float speed, int lockTicks, boolean endFade) {
+        return play(entity, animation, fadeTicks, speed, lockTicks, endFade, true);
+    }
+
+    /**
+     * Plays an animation.
+     *
+     * @param firstPerson show it in first person (setting {@code firstPersonView}); {@code false}: vanilla first person
+     */
+    public static boolean play(Entity entity, Identifier animation, int fadeTicks, float speed, int lockTicks, boolean endFade,
+                               boolean firstPerson) {
         if (!(entity instanceof Avatar) || !((Object) entity instanceof IAnimatedAvatar animated)
                 || !PlayerAnimResources.hasAnimation(animation)) {
             return false;
@@ -79,7 +89,7 @@ public final class CombatAnimations {
         FADING_OUT.remove(entity);
         LOCKED_UNTIL.put(entity, entity.level().getGameTime() + lockTicks);
         speed(controller).speed = Math.clamp(speed, 0.25F, 4.0F);
-        firstPerson(controller, true);
+        firstPerson(controller, firstPerson);
         // Blend from the current pose (previous attack, stance or vanilla) into the attack, the short way round.
         controller.replaceAnimationWithFade(SlerpFade.in(fadeTicks), animation);
         // ... and back into the stance over the last ticks instead of snapping when the animation ends.

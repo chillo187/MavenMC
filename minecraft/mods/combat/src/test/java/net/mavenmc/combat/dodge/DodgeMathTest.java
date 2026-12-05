@@ -69,13 +69,16 @@ class DodgeMathTest {
     }
 
     @Test
-    void rollAnimationTurnsOnceAndTucksInAndOut() {
-        assertEquals(0.0F, DodgeMath.rollAngle(0), 1.0E-4);
-        assertEquals(180.0F, DodgeMath.rollAngle(0.5F), 1.0E-4);
-        assertEquals(360.0F, DodgeMath.rollAngle(1), 1.0E-4);
-        assertTrue(DodgeMath.rollAngle(0.1F) < 36.0F, "slow start");
-        assertEquals(0.0F, DodgeMath.tuck(0), 1.0E-4);
-        assertEquals(1.0F, DodgeMath.tuck(0.5F), 1.0E-4);
-        assertEquals(0.0F, DodgeMath.tuck(1), 1.0E-4);
+    void rollStyleFollowsEpicFight() {
+        // Player looks south (yaw 0). South = (0, 1), north = (0, -1), east = (1, 0) is on the player's left.
+        assertEquals(0.0F, DodgeMath.yawOf(0, 1), 1.0E-4);
+        assertFalse(DodgeMath.rollsBackward(0, 1, 0), "forward");
+        assertFalse(DodgeMath.rollsBackward(1, 0, 0), "sideways rolls forward, turned");
+        assertEquals(-90.0F, DodgeMath.rollBodyYaw(1, 0, 0), 1.0E-3);
+        assertTrue(DodgeMath.rollsBackward(0, -1, 0), "back");
+        assertEquals(0.0F, DodgeMath.rollBodyYaw(0, -1, 0), 1.0E-3);
+        float d = (float) Math.sqrt(0.5);
+        assertTrue(DodgeMath.rollsBackward(d, -d, 0), "back-diagonal rolls backward");
+        assertEquals(45.0F, DodgeMath.rollBodyYaw(d, -d, 0), 1.0E-3);
     }
 }

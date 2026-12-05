@@ -2,7 +2,9 @@ package net.mavenmc.combat.client;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.mavenmc.combat.dodge.DodgeMath;
+import net.mavenmc.combat.config.CombatConfig;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 
 /**
@@ -11,9 +13,13 @@ import net.minecraft.world.entity.Entity;
  * Client thread only. Start of the animation layer that later True Combat features build on.
  */
 public final class DodgeAnimations {
-    /** One playing roll: the entity's tick count at the start and the world direction. */
-    private record Roll(int startTick, float directionX, float directionZ) {
+    /** One playing roll: the entity's tick count at the start, the world direction and where the body faces. */
+    private record Roll(int startTick, float directionX, float directionZ, float bodyYaw) {
     }
+
+    private static final Identifier ROLL_FORWARD = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "ef_roll_forward");
+    private static final Identifier ROLL_BACKWARD = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "ef_roll_backward");
+    private static final int FADE_TICKS = 2;
 
     private static final Int2ObjectOpenHashMap<Roll> ROLLS = new Int2ObjectOpenHashMap<>();
     private static int framesAnimated;
@@ -21,9 +27,22 @@ public final class DodgeAnimations {
     private DodgeAnimations() {
     }
 
-    /** Starts the roll animation of an entity in the given world direction (unit vector). */
+    /**
+     * Starts the roll of an entity in the given world direction (unit vector): Epic Fight's forward roll, turned into
+     * the roll direction, or its backward roll when the roll goes back (owner decision 2026-12-05).
+     */
     public static void start(Entity entity, float directionX, float directionZ) {
-        ROLLS.put(entity.getId(), new Roll(entity.tickCount, directionX, directionZ));
+        float yaw = entity.getYRot();
+        boolean backward = DodgeMath.rollsBackward(directionX, directionZ, yaw);
+        ROLLS.put(entity.getId(), new Roll(entity.tickCount, directionX, directionZ, DodgeMath.rollBodyYaw(directionX, directionZ, yaw)));
+        // Third person only: in first person the roll would spin the held items through the view.
+        CombatAnimations.play(entity, backward ? ROLL_BACKWARD : ROLL_FORWARD, FADE_TICKS, 1.0F, DodgeMath.ANIMATION_TICKS, true, false);
+    }
+
+    /** Where the body faces during the roll (yaw in degrees). */
+    public static float bodyYaw(int entityId) {
+        Roll roll = ROLLS.get(entityId);
+        return roll == null ? 0 : roll.bodyYaw();
     }
 
     /** Starts the roll animation of the entity with this id, if the client knows it. */

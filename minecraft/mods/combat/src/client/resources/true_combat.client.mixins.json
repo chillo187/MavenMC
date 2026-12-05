@@ -5,8 +5,7 @@
   "client": [
     "AvatarRendererMixin",
     "KeyboardInputMixin",
-    "MinecraftMixin",
-    "PlayerModelMixin"
+    "MinecraftMixin"
   ],
   "injectors": {
     "defaultRequire": 1

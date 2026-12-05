@@ -5,7 +5,7 @@ public final class DodgeMath {
     /** Minimum time between two rolls in ticks, even with several charges (one roll takes about this long). */
     public static final int MIN_TICKS_BETWEEN_ROLLS = 10;
     /** Length of the roll animation in ticks (one somersault). */
-    public static final int ANIMATION_TICKS = 10;
+    public static final int ANIMATION_TICKS = 13; // Epic Fight roll: 0.63 s (owner decision 2026-12-05)
     /** Horizontal drag of a player standing in water (vanilla fluid movement). */
     private static final double WATER_DRAG = 0.8;
     /** Vanilla multiplies the block friction with this factor for walking entities. */
@@ -67,20 +67,34 @@ public final class DodgeMath {
         return Math.max(1, (int) Math.round(cooldownSeconds * 20 / speed));
     }
 
-    /**
-     * Rotation of the body during the roll in degrees: one full turn, slow at start and end (smoothstep).
-     *
-     * @param progress 0 at the start of the roll, 1 at the end
-     */
-    public static float rollAngle(float progress) {
-        float p = Math.clamp(progress, 0.0F, 1.0F);
-        return 360.0F * p * p * (3.0F - 2.0F * p);
+    /** Yaw in degrees (Minecraft: 0 = south, 90 = west) of a world direction. */
+    public static float yawOf(float x, float z) {
+        return (float) Math.toDegrees(Math.atan2(-x, z));
     }
 
-    /** How far arms and legs are tucked in (0 = normal pose, 1 = fully tucked): in and out once during the roll. */
-    public static float tuck(float progress) {
-        float p = Math.clamp(progress, 0.0F, 1.0F);
-        return (float) Math.sin(Math.PI * p);
+    /**
+     * Epic Fight's roll: a roll that goes back (more than 100° away from where the player looks, back-diagonals
+     * included) is a backward roll, everything else a forward roll.
+     */
+    public static boolean rollsBackward(float x, float z, float playerYaw) {
+        return Math.abs(wrapDegrees(yawOf(x, z) - playerYaw)) > 100.0F;
+    }
+
+    /** Where the body faces during the roll (Epic Fight turns the model): the roll direction, backwards for a back roll. */
+    public static float rollBodyYaw(float x, float z, float playerYaw) {
+        float yaw = yawOf(x, z);
+        return wrapDegrees(rollsBackward(x, z, playerYaw) ? yaw + 180.0F : yaw);
+    }
+
+    private static float wrapDegrees(float degrees) {
+        float wrapped = degrees % 360.0F;
+        if (wrapped >= 180.0F) {
+            wrapped -= 360.0F;
+        }
+        if (wrapped < -180.0F) {
+            wrapped += 360.0F;
+        }
+        return wrapped;
     }
 
     /** Checks a direction received from a client: finite and roughly of length 1. */

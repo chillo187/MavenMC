@@ -2,7 +2,7 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** B1 + B3 done 2026-12-05 (CI green, owner check of B3 pending): Trinkets back slot, sneak + right-click to wear, key B, worn render, tier looks. Next: B2 (place as block), then B4 (side panel).
+**Current:** B1, B3, B2 done 2026-12-05 (CI green; owner check of B2 pending). Next: B4 (side panel left of the inventory, pickup into the worn backpack), then B5 (HUD module, icon, benchmark, 0.1.0).
 
 ## Requests to other chats
 - (none) – owner decision 2026-12-05: sheathed weapons and the backpack simply overlap, no True Combat change.
@@ -16,3 +16,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - 2026-12-05: Lupin gave written permission for the EnderPack model (kept privately by the owner); model integrated and recoloured per tier (`tools/backpacks/recolor_enderpack.py`), own test models removed.
 - 2026-12-05: B3 – Trinkets Updated 4.2.1+26.3 bundled (ADR-0018), slot chest/back for players, sneak + right-click (air or block) puts the backpack on / swaps, key B opens the worn one, data-driven worn render (placement checked with CI screenshots). Tier looks per owner: leather recolour, bamboo = vanilla bamboo block, turtle = own scute plates, diamond = leather with diamond fittings, netherite = recolour + netherite fittings.
 - 2026-12-05: owner feedback – diamond now fully vanilla diamond block, darkened with a constant item tint; turtle shell uses the shell of the vanilla turtle texture (single sprite added to the block atlas). Own scute texture removed.
+- 2026-12-05: B2 – right-click on a block places the backpack like a chest (front towards the player), right-click opens it, sneak + right-click with an empty hand takes it back into the hand, mining with anything puts it into the inventory, other removal drops it with contents; hoppers work but never move a backpack; placed diamond backpack uses the same darkening tint.

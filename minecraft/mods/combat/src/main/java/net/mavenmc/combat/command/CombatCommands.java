@@ -40,6 +40,11 @@ public final class CombatCommands {
                 .then(Commands.literal("reload").executes(context -> reload(context.getSource())));
         if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
             root.then(Commands.literal("testkit").executes(context -> testKit(context.getSource().getPlayerOrException())));
+            // Same as the sheathe key (animation bench).
+            root.then(Commands.literal("sheathe").executes(context -> {
+                net.mavenmc.combat.attack.SheathServer.toggle(context.getSource().getPlayerOrException(), TrueCombat.config());
+                return 1;
+            }));
         }
         dispatcher.register(root);
     }

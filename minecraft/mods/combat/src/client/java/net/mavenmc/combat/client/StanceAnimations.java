@@ -66,7 +66,7 @@ public final class StanceAnimations {
         for (AbstractClientPlayer player : minecraft.level.players()) {
             Optional<Identifier> wanted = Optional.empty();
             Stance.Motion motion = motion(player);
-            if (active && motion != null && !CombatModeClient.sheathed(player.getId())) {
+            if (active && motion != null) {
                 wanted = WeaponTypes.wielding(minecraft.level.registryAccess(), player, rules.weaponTypesByName())
                         .flatMap(wielding -> wielding.moveset().stance())
                         .flatMap(stance -> stance.animation(motion))

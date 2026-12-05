@@ -73,7 +73,6 @@ public final class GuardServer {
 
     private static boolean canGuard(ServerPlayer player, CombatConfig config) {
         return player.isAlive() && !player.isSpectator() && player.onGround() && !isStunned(player)
-                && net.mavenmc.combat.attack.CombatModeServer.inCombatMode(player)
                 && !AttackServer.isAttacking(player) && guard(player, config).isPresent();
     }
 

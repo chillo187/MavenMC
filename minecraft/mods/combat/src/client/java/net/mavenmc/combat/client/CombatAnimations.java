@@ -45,6 +45,7 @@ public final class CombatAnimations {
             PlayerAnimationController controller = new PlayerAnimationController(avatar, (self, data, setter) -> PlayState.STOP);
             // Attack animations play at the weapon's attack speed (Epic Fight: attack speed / basis attack speed).
             controller.addModifierLast(new SpeedModifier(1.0F));
+            controller.addModifierLast(new FirstPersonLift(avatar));
             firstPerson(controller, true);
             return controller;
         });
@@ -56,6 +57,16 @@ public final class CombatAnimations {
      * @return {@code false} if the entity cannot be animated or the animation does not exist
      */
     public static boolean play(Entity entity, Identifier animation, int fadeTicks, float speed, int lockTicks) {
+        return play(entity, animation, fadeTicks, speed, lockTicks, true);
+    }
+
+    /**
+     * Plays an animation.
+     *
+     * @param endFade blend back into the stance before the animation ends (not for looping poses like the guard: they
+     *                would fade out at the end of every loop)
+     */
+    public static boolean play(Entity entity, Identifier animation, int fadeTicks, float speed, int lockTicks, boolean endFade) {
         if (!(entity instanceof Avatar) || !((Object) entity instanceof IAnimatedAvatar animated)
                 || !PlayerAnimResources.hasAnimation(animation)) {
             return false;
@@ -72,7 +83,9 @@ public final class CombatAnimations {
         // Blend from the current pose (previous attack, stance or vanilla) into the attack, the short way round.
         controller.replaceAnimationWithFade(SlerpFade.in(fadeTicks), animation);
         // ... and back into the stance over the last ticks instead of snapping when the animation ends.
-        controller.addModifierLast(SlerpFade.atEnd(END_FADE_TICKS));
+        if (endFade) {
+            controller.addModifierLast(SlerpFade.atEnd(END_FADE_TICKS));
+        }
         played++;
         return true;
     }

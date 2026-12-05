@@ -69,5 +69,5 @@
   "true_combat.config.firstPersonView.weapon_only": "Weapon only",
   "true_combat.config.firstPersonView.arms_and_weapon": "Arms and weapon",
   "true_combat.config.firstPersonView.vanilla": "Vanilla",
-  "key.true_combat.combat_mode": "Combat mode / sheathe weapon"
+  "key.true_combat.sheath": "Sheathe / draw weapon"
 }

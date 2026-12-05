@@ -57,10 +57,12 @@ public final class AnimationBench implements FabricClientGameTest {
                     world.getServer().runCommand(sheath.length > 1
                             ? "execute as @a run item replace entity @s weapon.offhand from entity @s " + sheath[1]
                             : "execute as @a run item replace entity @s weapon.offhand with air");
-                    context.runOnClient(client -> net.mavenmc.combat.client.CombatModeClient.toggle(client));
+                    context.runOnClient(client -> client.player.getInventory().setSelectedSlot(Integer.parseInt(sheath[0])));
+                    context.waitTicks(2);
+                    world.getServer().runCommand("execute as @a run truecombat sheathe");
                     context.waitTicks(2);
                     bench(context, Identifier.fromNamespaceAndPath("true_combat", "ef_idle"), Integer.parseInt(sheath[0]));
-                    context.runOnClient(client -> net.mavenmc.combat.client.CombatModeClient.toggle(client));
+                    world.getServer().runCommand("execute as @a run truecombat sheathe"); // draw again
                     continue;
                 }
                 if (entry.trim().startsWith("seq:")) {

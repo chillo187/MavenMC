@@ -12,7 +12,7 @@ import net.mavenmc.combat.TrueCombat;
 import net.mavenmc.combat.config.CombatConfig;
 import net.mavenmc.combat.network.AttackAnimationPayload;
 import net.mavenmc.combat.network.CombatRulesPayload;
-import net.mavenmc.combat.network.CombatModePayload;
+import net.mavenmc.combat.network.SheathPayload;
 import net.mavenmc.combat.network.DodgeStatePayload;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -31,15 +31,14 @@ public final class TrueCombatClient implements ClientModInitializer {
     public static final KeyMapping ROLL_KEY = new KeyMapping("key.true_combat.dodge_roll", InputConstants.Type.KEYBOARD,
             InputConstants.KEY_LALT, CATEGORY);
 
-    /** Combat mode key: R (Epic Fight's mode switch; owner decision 2026-12-05). */
-    public static final KeyMapping MODE_KEY = new KeyMapping("key.true_combat.combat_mode", InputConstants.Type.KEYBOARD,
+    /** Sheathe/draw key: R (owner decision 2026-12-05): the main weapon goes on the back or belt and comes back. */
+    public static final KeyMapping SHEATH_KEY = new KeyMapping("key.true_combat.sheath", InputConstants.Type.KEYBOARD,
             InputConstants.KEY_R, CATEGORY);
 
     @Override
     public void onInitializeClient() {
         KeyMappingHelper.registerKeyMapping(ROLL_KEY);
-        KeyMappingHelper.registerKeyMapping(MODE_KEY);
-        ClientPlayNetworking.registerGlobalReceiver(CombatModePayload.TYPE, (payload, context) -> CombatModeClient.accept(payload));
+        KeyMappingHelper.registerKeyMapping(SHEATH_KEY);
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) {
                 helper.register(new SheathLayer(avatar, context.getItemModelResolver()));
@@ -61,7 +60,6 @@ public final class TrueCombatClient implements ClientModInitializer {
             DodgeClient.reset();
             AttackClient.reset();
             GuardClient.reset();
-            CombatModeClient.reset();
             StaminaClient.reset();
             DodgeAnimations.clear();
             StanceAnimations.clear();
@@ -77,7 +75,7 @@ public final class TrueCombatClient implements ClientModInitializer {
             while (ROLL_KEY.consumeClick()) {
                 // Drop presses made while no world is open or the game is paused.
             }
-            while (MODE_KEY.consumeClick()) {
+            while (SHEATH_KEY.consumeClick()) {
                 // same
             }
             return;
@@ -91,8 +89,10 @@ public final class TrueCombatClient implements ClientModInitializer {
         while (ROLL_KEY.consumeClick()) {
             DodgeClient.tryRoll(minecraft);
         }
-        while (MODE_KEY.consumeClick()) {
-            CombatModeClient.toggle(minecraft);
+        while (SHEATH_KEY.consumeClick()) {
+            if (AttackClient.rules() != null && AttackClient.rules().weaponMovesets()) {
+                ClientPlayNetworking.send(SheathPayload.INSTANCE);
+            }
         }
     }
 }

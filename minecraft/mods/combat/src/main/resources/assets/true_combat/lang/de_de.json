@@ -69,5 +69,5 @@
   "true_combat.config.firstPersonView.weapon_only": "Nur Waffe",
   "true_combat.config.firstPersonView.arms_and_weapon": "Arme und Waffe",
   "true_combat.config.firstPersonView.vanilla": "Vanilla",
-  "key.true_combat.combat_mode": "Kampfmodus / Waffe wegstecken"
+  "key.true_combat.sheath": "Waffe wegstecken / ziehen"
 }

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.Optional;
 import net.mavenmc.combat.network.CombatRulesPayload;
+import net.mavenmc.combat.weapon.SheathedWeapons;
 import net.mavenmc.combat.weapon.WeaponType;
 import net.mavenmc.combat.weapon.WeaponTypes;
 import net.minecraft.client.Minecraft;
@@ -21,9 +22,10 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Draws sheathed weapons in travel mode: greatswords, longswords and spears diagonally on the back, swords, daggers
- * and katanas at the belt (the off-hand weapon of a dual pair at the other side). The hands show nothing meanwhile
- * (ItemInHandLayerMixin).
+ * Draws the weapons in the weapon slot on the body (owner decision 2026-12-05): greatswords, longswords, spears and
+ * tridents diagonally on the back, the others at the belt, blade down (the off-hand weapon of a dual pair at the
+ * other hip). The item is drawn exactly as in the hand (third person display), held by a virtual hand on the body,
+ * so every weapon keeps its own size and shape.
  */
 public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private final ItemModelResolver items;
@@ -38,50 +40,72 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || !CombatModeClient.sheathed(state.id)) {
+        if (minecraft.level == null) {
             return;
         }
         Entity entity = minecraft.level.getEntity(state.id);
         if (!(entity instanceof LivingEntity living)) {
             return;
         }
-        CombatRulesPayload rules = AttackClient.rules();
-        boolean byName = rules != null && rules.weaponTypesByName();
-        ItemStack main = living.getMainHandItem();
-        Optional<WeaponType> mainType = main.isEmpty() ? Optional.empty()
-                : WeaponTypes.of(minecraft.level.registryAccess(), main, byName).map(holder -> holder.value());
-        if (mainType.isPresent()) {
-            items.updateForLiving(mainState, main, ItemDisplayContext.FIXED, living);
-            draw(poseStack, collector, light, state, mainState, mainType.get().sheath(), false);
+        SheathedWeapons sheathed = living.getAttached(SheathedWeapons.ATTACHMENT);
+        if (sheathed == null || sheathed.isEmpty()) {
+            return;
         }
-        ItemStack off = living.getOffhandItem();
-        if (!off.isEmpty()) {
-            Optional<WeaponType> offType = WeaponTypes.of(minecraft.level.registryAccess(), off, byName).map(holder -> holder.value());
-            if (offType.isPresent()) {
-                items.updateForLiving(offState, off, ItemDisplayContext.FIXED, living);
-                draw(poseStack, collector, light, state, offState, offType.get().sheath(), true);
-            }
+        if (!sheathed.main().isEmpty()) {
+            items.updateForLiving(mainState, sheathed.main(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, living);
+            draw(poseStack, collector, light, state, mainState, sheath(minecraft, sheathed.main()), false);
+        }
+        if (!sheathed.off().isEmpty()) {
+            items.updateForLiving(offState, sheathed.off(), ItemDisplayContext.THIRD_PERSON_LEFT_HAND, living);
+            draw(poseStack, collector, light, state, offState, sheath(minecraft, sheathed.off()), true);
         }
     }
 
+    private static WeaponType.Sheath sheath(Minecraft minecraft, ItemStack stack) {
+        CombatRulesPayload rules = AttackClient.rules();
+        Optional<WeaponType> type = WeaponTypes.of(minecraft.level.registryAccess(), stack, rules != null && rules.weaponTypesByName())
+                .map(holder -> holder.value());
+        return type.map(WeaponType::sheath).orElse(WeaponType.Sheath.HIP);
+    }
+
+    /**
+     * A virtual hand on the body holds the item. Body space: x to the player's left, y down, z backwards, 16 units
+     * per block. A hand with its arm pointing backwards (x rotation +90°) holds a weapon blade down.
+     */
     private void draw(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state,
-                      ItemStackRenderState item, WeaponType.Sheath sheath, boolean otherSide) {
+                      ItemStackRenderState item, WeaponType.Sheath sheath, boolean offHand) {
         poseStack.pushPose();
         getParentModel().body.translateAndRotate(poseStack);
-        // Body space: x to the player's left, y down, z backwards, 1/16 per pixel; the item is a flat sprite in its
-        // xy plane (FIXED display), blade towards the top right.
+        float side = offHand ? -1.0F : 1.0F;
         if (sheath == WeaponType.Sheath.BACK) {
-            poseStack.translate(otherSide ? 0.1 : -0.05, 0.38, 0.19);
-            poseStack.rotateDegrees(Axis.ZP, otherSide ? 90.0F : 0.0F);
-            poseStack.scale(1.1F, 1.1F, 1.1F);
-        } else {
-            float side = otherSide ? -1.0F : 1.0F;
-            poseStack.translate(side * 0.31, 0.66, 0.02);
+            // Centre of the back, handle above the right shoulder, blade down to the left hip; flat against the back.
+            poseStack.translate(SHEATH.backX, SHEATH.backY, SHEATH.backZ);
+            poseStack.rotateDegrees(Axis.ZP, SHEATH.backTilt);
             poseStack.rotateDegrees(Axis.YP, 90.0F);
-            poseStack.rotateDegrees(Axis.ZP, side > 0 ? 160.0F : -20.0F);
-            poseStack.scale(0.8F, 0.8F, 0.8F);
+            poseStack.rotateDegrees(Axis.XP, 90.0F);
+        } else {
+            // At the hip, blade down and a little backwards, flat against the leg.
+            poseStack.translate(side * SHEATH.hipX, SHEATH.hipY, SHEATH.hipZ);
+            poseStack.rotateDegrees(Axis.XP, SHEATH.hipTilt);
         }
+        // The vanilla hand turn (ItemInHandLayer) before the item's own third person display.
+        poseStack.rotateDegrees(Axis.XP, -90.0F);
+        poseStack.rotateDegrees(Axis.YP, 180.0F);
         item.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();
     }
+
+    /** Placement values (tuned on the animation bench). */
+    static final class Placement {
+        float backX = 0.0F;
+        float backY = 0.45F;
+        float backZ = 0.2F;
+        float backTilt = 40.0F;
+        float hipX = 0.32F;
+        float hipY = 0.62F;
+        float hipZ = 0.0F;
+        float hipTilt = 110.0F;
+    }
+
+    static final Placement SHEATH = new Placement();
 }

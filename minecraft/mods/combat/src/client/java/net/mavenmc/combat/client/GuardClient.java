@@ -57,7 +57,7 @@ public final class GuardClient {
      */
     public static boolean handlesUse(Minecraft minecraft) {
         LocalPlayer player = minecraft.player;
-        if (player == null || !CombatModeClient.inCombatMode() || guard(minecraft).isEmpty()) {
+        if (player == null || guard(minecraft).isEmpty()) {
             return false;
         }
         ItemStack offHand = player.getOffhandItem();
@@ -79,7 +79,7 @@ public final class GuardClient {
         }
         // Once up, the guard stays while the key is held, wherever the crosshair moves (looking down at the ground
         // lowered it before); what the crosshair points at only matters when raising it.
-        boolean target = guarding ? guard(minecraft).isPresent() && CombatModeClient.inCombatMode() : handlesUse(minecraft);
+        boolean target = guarding ? guard(minecraft).isPresent() : handlesUse(minecraft);
         boolean wanted = minecraft.options.keyUse.isDown() && target && player.onGround()
                 && !AttackClient.isMovementLocked() && !isStunned(minecraft) && !player.isUsingItem();
         if (wanted != guarding) {
@@ -99,7 +99,7 @@ public final class GuardClient {
         // Back into the guard pose after a blocked hit's reaction.
         for (Map.Entry<Entity, Identifier> entry : POSES.entrySet()) {
             if (!CombatAnimations.isPlaying(entry.getKey())) {
-                CombatAnimations.play(entry.getKey(), entry.getValue(), 3, 1.0F, Integer.MAX_VALUE / 4);
+                CombatAnimations.play(entry.getKey(), entry.getValue(), 3, 1.0F, Integer.MAX_VALUE / 4, false);
             }
         }
     }
@@ -130,7 +130,7 @@ public final class GuardClient {
 
     private static void raise(AbstractClientPlayer player, Identifier pose) {
         POSES.put(player, pose);
-        CombatAnimations.play(player, pose, 5, 1.0F, Integer.MAX_VALUE / 4);
+        CombatAnimations.play(player, pose, 5, 1.0F, Integer.MAX_VALUE / 4, false);
     }
 
     private static void lower(AbstractClientPlayer player) {

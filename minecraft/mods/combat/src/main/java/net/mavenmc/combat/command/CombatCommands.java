@@ -54,7 +54,6 @@ public final class CombatCommands {
 
     private static final List<TestWeapon> TEST_KIT = List.of(
             new TestWeapon("sword", "iron_sword", null, 0, 0),
-            new TestWeapon("axe", "iron_axe", null, 0, 0),
             new TestWeapon("dagger", "iron_sword", "test/dagger", 4.0, 2.4),
             new TestWeapon("katana", "iron_sword", "test/katana", 6.0, 2.0),
             new TestWeapon("tachi", "iron_sword", "test/tachi", 7.0, 1.2),

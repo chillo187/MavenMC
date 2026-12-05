@@ -53,7 +53,7 @@ public final class AnimationBench implements FabricClientGameTest {
                 }
                 String[] parts = entry.trim().split("@");
                 Identifier animation = Identifier.parse(parts[0]);
-                int slot = parts.length > 1 ? Integer.parseInt(parts[1]) : 6; // 6 = test greatsword
+                int slot = parts.length > 1 ? Integer.parseInt(parts[1]) : 5; // 5 = test greatsword
                 bench(context, animation, slot);
             }
         }

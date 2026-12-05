@@ -216,17 +216,17 @@ public final class TrueCombatGameTest {
         var access = helper.getLevel().registryAccess();
         helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, new ItemStack(Items.DIAMOND_SWORD), true)
                 .map(h -> h.key().identifier().getPath().equals("sword")).orElse(false), "diamond sword is a sword");
-        helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, new ItemStack(Items.IRON_AXE), true)
-                .map(h -> h.key().identifier().getPath().equals("axe")).orElse(false), "iron axe is an axe");
+        helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, new ItemStack(Items.IRON_AXE), true).isEmpty(),
+                "an axe is a tool, not a weapon (owner decision 2026-12-05)");
         helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, ItemStack.EMPTY, true)
                 .map(h -> h.key().identifier().getPath().equals("fists")).orElse(false), "empty hand uses fists");
         helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, new ItemStack(Items.STICK), true).isEmpty(),
                 "a stick is no weapon");
         ItemStack component = new ItemStack(Items.STICK);
         component.set(net.mavenmc.combat.weapon.WeaponTypes.COMPONENT,
-                new net.mavenmc.combat.weapon.WeaponComponent(Identifier.fromNamespaceAndPath("true_combat", "axe")));
+                new net.mavenmc.combat.weapon.WeaponComponent(Identifier.fromNamespaceAndPath("true_combat", "dagger")));
         helper.assertTrue(net.mavenmc.combat.weapon.WeaponTypes.of(access, component, true)
-                .map(h -> h.key().identifier().getPath().equals("axe")).orElse(false), "the item component wins");
+                .map(h -> h.key().identifier().getPath().equals("dagger")).orElse(false), "the item component wins");
         helper.succeed();
     }
 

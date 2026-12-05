@@ -27,7 +27,6 @@ class WeaponTypeTest {
         assertEquals(4, sword.combo().size(), "Epic Fight sword combo");
         assertEquals(1.25F, sword.combo().get(3).damage(), "combo finisher");
         assertEquals(2, sword.combo().getFirst().fadeTicks());
-        assertEquals(2, load("axe").combo().size());
         assertEquals(HitShape.THRUST, load("fists").combo().getFirst().shape());
         for (String type : new String[]{"greatsword", "longsword", "dagger", "katana", "tachi", "spear", "trident"}) {
             assertTrue(load(type).combo().size() >= 2, type);
@@ -66,7 +65,7 @@ class WeaponTypeTest {
                         .getAsJsonObject("animations").keySet().forEach(name -> animations.add("true_combat:" + name));
             }
         }
-        for (String type : new String[]{"sword", "axe", "fists", "greatsword", "longsword", "dagger", "katana", "tachi", "spear", "trident"}) {
+        for (String type : new String[]{"sword", "fists", "greatsword", "longsword", "dagger", "katana", "tachi", "spear", "trident"}) {
             WeaponType weapon = load(type);
             weapon.combo().forEach(attack -> assertTrue(animations.contains(attack.animation().toString()), attack.animation().toString()));
             weapon.stance().ifPresent(stance -> {

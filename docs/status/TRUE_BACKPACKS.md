@@ -12,3 +12,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
   Sophisticated Backpacks ARR); spec draft written.
 - 2026-12-05: owner approved the spec (tiers Leather/Bamboo/Turtle Shell/Diamond/Netherite, no abilities, Trinkets back slot, place/equip rules, own test models).
 - 2026-12-05: B1 done – five tiers, crafting + smithing upgrades (contents kept), open in hand (vanilla chest screen, open backpack locked, no backpack in a backpack), own test models (compact for all tiers, previews vintage and trekking; generator `tools/backpacks/gen_models.py`).
+- 2026-12-05: owner check of B1 OK (functions); trekking model dropped (owner). Compact model v2 (own, more detailed design). Owner asked for a 1:1 copy of the EnderPack model – not possible (All Rights Reserved); only with the author's written permission.

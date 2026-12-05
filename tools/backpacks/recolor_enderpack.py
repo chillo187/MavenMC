@@ -6,7 +6,10 @@ written permission (2026-12-05; credit: Lupin, EnderPack https://modrinth.com/mo
 for others to reuse.
 
 Recolour: every body pixel keeps its brightness rank but takes the tier's colour ramp; bright, saturated pixels
-(clasps, eyes) take the tier's accent ramp.
+(clasps, eyes) take the tier's accent ramp. Owner decisions 2026-12-05: leather stays a recolour; bamboo uses the
+vanilla bamboo block (stripes); turtle shell gets a scute-plate texture; diamond is the leather backpack with diamond
+accents (handle and straps from the vanilla diamond block, diamond clasps); netherite keeps its recolour with more
+contrast and netherite-block fittings. Vanilla textures are only referenced by id, never copied.
 Usage: python3 tools/backpacks/recolor_enderpack.py
 """
 import colorsys, copy, json, os
@@ -21,8 +24,61 @@ TIERS = {
     "bamboo":       {"body": [(46, 58, 18), (74, 92, 30), (106, 128, 46), (142, 164, 68), (186, 200, 108)], "accent": [(150, 110, 30), (236, 196, 64)]},
     "turtle_shell": {"body": [(20, 48, 24), (32, 74, 36), (50, 106, 48), (76, 140, 64), (128, 178, 98)], "accent": [(170, 150, 80), (240, 228, 150)]},
     "diamond":      {"body": [(12, 56, 62), (22, 90, 98), (38, 136, 144), (76, 190, 196), (156, 236, 232)], "accent": [(150, 230, 226), (230, 255, 252)]},
-    "netherite":    {"body": [(22, 18, 20), (38, 33, 36), (58, 52, 56), (82, 74, 78), (114, 104, 108)], "accent": [(170, 92, 40), (240, 150, 80)]},
+    "netherite":    {"body": [(24, 20, 23), (42, 36, 40), (64, 56, 60), (92, 82, 86), (130, 118, 122)], "accent": [(166, 98, 52), (238, 160, 96)]},
 }
+TIERS["diamond"]["body"] = TIERS["leather"]["body"]
+TIERS["diamond"]["accent"] = [(90, 220, 214), (210, 255, 250)]
+
+# Element roles in the EnderPack model (index -> role): main body parts, fittings (handle, pocket straps), eyes.
+DETAIL = {1, 2, 4, 10, 11}
+EYES = {6, 7}
+# Per tier: texture for "body" and "detail" faces (None = the recoloured atlas).
+FACE_TEXTURES = {
+    "leather": (None, None),
+    "bamboo": ("minecraft:block/bamboo_block", "minecraft:block/stripped_bamboo_block"),
+    "turtle_shell": ("true_backpacks:block/turtle_shell_plates", None),
+    "diamond": (None, "minecraft:block/diamond_block"),
+    "netherite": (None, "minecraft:block/netherite_block"),
+}
+
+
+def turtle_plates():
+    """Own 16x16 scute-plate texture: green plates with dark seams and lighter centres."""
+    import random
+    rnd = random.Random(7)
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            row = y // 4
+            xo = (x + (2 if row % 2 else 0)) % 16
+            seam = (y % 4 == 0) or (xo % 5 == 0)
+            centre = (y % 4 == 2) and (xo % 5 in (2, 3))
+            if seam:
+                c = (38, 82, 34)
+            elif centre:
+                c = (112, 168, 78)
+            else:
+                c = (68, 132, 56)
+            c = tuple(max(0, min(255, v + rnd.randint(-6, 6))) for v in c)
+            if seam and rnd.random() < 0.15:
+                c = (150, 128, 70)  # worn edge
+            img.putpixel((x, y), c + (255,))
+    return img
+
+
+def retexture(element, index, tier):
+    body, detail = FACE_TEXTURES[tier]
+    texture = None if index in EYES else (detail if index in DETAIL else body)
+    if texture is None:
+        return element
+    f, t = element["from"], element["to"]
+    dx, dy, dz = t[0] - f[0], t[1] - f[1], t[2] - f[2]
+    size = {"north": (dx, dy), "south": (dx, dy), "east": (dz, dy), "west": (dz, dy), "up": (dx, dz), "down": (dx, dz)}
+    for face, data in element["faces"].items():
+        w, h = size[face]
+        data["uv"] = [0, 0, min(w, 16), min(h, 16)]
+        data["texture"] = "#detail" if index in DETAIL else "#body"
+    return element
 
 
 def lerp_ramp(ramp, t):
@@ -73,13 +129,20 @@ def main():
         m.pop("groups", None)
         m.pop("format_version", None)
         m["credit"] = "Model by Lupin (EnderPack), used and recoloured with permission"
+        m["elements"] = [retexture(e, i, tier) for i, e in enumerate(m["elements"])]
         m["textures"] = {"1": f"true_backpacks:block/{name}", "particle": f"true_backpacks:block/{name}"}
+        body, detail = FACE_TEXTURES[tier]
+        if body:
+            m["textures"]["body"] = body
+        if detail:
+            m["textures"]["detail"] = detail
         with open(os.path.join(OUT, "models", "block", name + ".json"), "w") as fh:
             json.dump(m, fh, indent=2)
             fh.write("\n")
         with open(os.path.join(OUT, "items", name + ".json"), "w") as fh:
             json.dump({"model": {"type": "minecraft:model", "model": f"true_backpacks:block/{name}"}}, fh, indent=2)
             fh.write("\n")
+    turtle_plates().save(os.path.join(OUT, "textures", "block", "turtle_shell_plates.png"))
     print("recoloured", len(TIERS), "tiers")
 
 

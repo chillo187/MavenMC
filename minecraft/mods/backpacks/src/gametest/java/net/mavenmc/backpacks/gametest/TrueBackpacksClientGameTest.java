@@ -10,6 +10,7 @@ import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.client.TrueBackpacksClient;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
+import net.minecraft.core.BlockPos;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
@@ -55,28 +56,40 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
 
-            // Wear each tier and look at it from behind and from the side (render placement check).
-            for (BackpackTier tier : BackpackTier.values()) {
-                world.getServer().runOnServer(server -> {
-                    ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                    BackSlot.inventory(player).setItem(0, new ItemStack(BackpackItems.get(tier)));
-                    player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-                });
-                context.runOnClient(client -> {
-                    client.player.setXRot(10.0F);
-                    client.player.setYRot(0.0F);
-                    client.player.setYBodyRot(0.0F);
-                    client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                });
-                context.waitTicks(10);
-                dump(context, "worn-" + tier.id() + "-back");
-                context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-                context.waitTicks(10);
-                dump(context, "worn-" + tier.id() + "-front");
-            }
+            // Wear a backpack and look at it from behind (render placement check).
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BackSlot.inventory(player).setItem(0, new ItemStack(BackpackItems.get(BackpackTier.DIAMOND)));
+                player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            });
+            context.runOnClient(client -> {
+                client.player.setXRot(10.0F);
+                client.player.setYRot(0.0F);
+                client.player.setYBodyRot(0.0F);
+                client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            });
+            context.waitTicks(10);
+            dump(context, "worn-back", 240, 260);
             context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
-            world.getServer().runOnServer(server -> BackSlot.inventory(server.getPlayerList().getPlayers().getFirst())
-                    .setItem(0, new ItemStack(BackpackItems.get(BackpackTier.LEATHER))));
+
+            // All five tiers as big item displays in front of the player (texture check), two angles.
+            BlockPos at = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().blockPosition());
+            String[][] rotations = {{"0f,0.985f,0f,-0.174f", "2.6"}, {"0f,0.342f,0f,0.94f", "1.0"}};
+            for (String[] rotation : rotations) {
+                for (BackpackTier tier : BackpackTier.values()) {
+                    double x = at.getX() + 0.5 + (tier.ordinal() - 2) * 1.3;
+                    world.getServer().runCommand("summon minecraft:item_display " + x + " " + (at.getY() + Double.parseDouble(rotation[1]))
+                            + " " + (at.getZ() + 4.5) + " {item:{id:\"true_backpacks:" + tier.itemId() + "\",count:1},"
+                            + "transformation:{left_rotation:[" + rotation[0] + "],right_rotation:[0f,0f,0f,1f],"
+                            + "translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}");
+                }
+            }
+            context.runOnClient(client -> {
+                client.player.setXRot(0.0F);
+                client.player.setYRot(0.0F);
+            });
+            context.waitTicks(10);
+            dump(context, "tiers", 760, 420);
 
             // Key B opens the worn backpack.
             context.getInput().pressKey(TrueBackpacksClient.OPEN_KEY);
@@ -96,7 +109,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
      * Takes a screenshot and also writes its middle part into the log as base64, so the worn model can be checked
      * without downloading CI artifacts.
      */
-    private static void dump(ClientGameTestContext context, String name) {
+    private static void dump(ClientGameTestContext context, String name, int cropWidth, int cropHeight) {
         context.takeScreenshot(name);
         try (Stream<Path> files = Files.list(FabricLoader.getInstance().getGameDir().resolve("screenshots"))) {
             Path file = files.filter(p -> p.getFileName().toString().contains(name))
@@ -106,8 +119,8 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 return;
             }
             BufferedImage image = ImageIO.read(file.toFile());
-            int w = Math.min(image.getWidth(), 240);
-            int h = Math.min(image.getHeight(), 260);
+            int w = Math.min(image.getWidth(), cropWidth);
+            int h = Math.min(image.getHeight(), cropHeight);
             BufferedImage crop = image.getSubimage((image.getWidth() - w) / 2, (image.getHeight() - h) / 2, w, h);
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             ImageIO.write(crop, "png", out);

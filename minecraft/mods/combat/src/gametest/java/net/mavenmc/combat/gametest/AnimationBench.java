@@ -116,7 +116,7 @@ public final class AnimationBench implements FabricClientGameTest {
         List<String> labels = new ArrayList<>();
         int[] step = {0};
         Runnable shoot = () -> {
-            String state = context.computeOnClient(client -> "pos=" + client.player.position() + " screen=" + client.screen
+            String state = context.computeOnClient(client -> "pos=" + client.player.position() + " screen=" + client.gui.screen()
                     + " attacks=" + net.mavenmc.combat.client.AttackClient.attacksStarted() + " layer="
                     + CombatAnimations.debugState(client.player) + " stance="
                     + net.mavenmc.combat.client.StanceAnimations.current(client.player));

@@ -35,8 +35,8 @@ jobs:
           curl -sSL "$(cat url.txt)" -o t.jar; ls -l t.jar
           unzip -l t.jar | grep -v "\.class" | head -120
           mkdir t && cd t && unzip -q ../t.jar
-          cat fabric.mod.json; echo
-          for f in $(find data -name '*.json' | sort | head -60); do echo "=== $f"; cat "$f"; echo; done
-          find . -name '*.class' -path '*api*' | sed 's|^\./||;s|\.class$||;s|/|.|g' | grep -v '\$' | sort > classes.txt
-          wc -l classes.txt; cat classes.txt
-          for c in $(cat classes.txt); do echo "===== $c"; javap -cp . -p "$c" 2>/dev/null | grep -E "public|interface|class" | head -40; done
+          for f in assets/trinkets/trinkets/*.json; do echo "=== $f"; cat "$f"; echo; done
+          ls eu/pb4/trinkets/impl/data/ eu/pb4/trinkets/impl/slots/
+          for c in eu/pb4/trinkets/impl/data/*.class; do echo "=== strings $c"; strings "$c" | grep -E "^[a-z_]{3,30}$" | sort -u | tr '\n' ' '; echo; done
+          for c in eu.pb4.trinkets.api.component.TrinketDataComponents eu.pb4.trinkets.api.component.TrinketEquippable eu.pb4.trinkets.api.ext.TrinketsLivingEntityExtension eu.pb4.trinkets.api.ext.TrinketsItemStackExtension eu.pb4.trinkets.api.callback.TrinketCallback eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElements eu.pb4.trinkets.api.SlotType; do echo "===== $c"; javap -cp . "$c" | grep -E "public|static"; done
+          for c in $(ls eu/pb4/trinkets/impl/client/render/*.class | head -20); do echo "=== strings $c"; strings "$c" | grep -E "^[a-z_:/]{3,40}$" | sort -u | tr '\n' ' '; echo; done

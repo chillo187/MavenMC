@@ -38,4 +38,14 @@ class ComboStateTest {
         assertTrue(combo.isAttacking(59));
         assertFalse(combo.isAttacking(60));
     }
+
+    @Test
+    void anOlderClockForgetsTheAttack() {
+        ComboState state = new ComboState();
+        state.start(0, 5000, 20, 8);
+        assertTrue(state.isAttacking(5005));
+        // Another world with an earlier game time: nothing is running there.
+        assertFalse(state.isAttacking(100), "attack of the old world is forgotten");
+        assertEquals(0, state.next(100, 3, 10), "a new combo starts at once");
+    }
 }

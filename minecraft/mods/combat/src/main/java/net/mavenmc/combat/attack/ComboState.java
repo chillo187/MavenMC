@@ -21,6 +21,7 @@ public final class ComboState {
      * @param comboWindow ticks after an attack in which the combo continues
      */
     public int next(long now, int comboSize, int comboWindow) {
+        clampToClock(now);
         long end = start + length;
         if (now < end - BUFFER_TICKS) {
             return -1;
@@ -33,6 +34,7 @@ public final class ComboState {
 
     /** Starts attack {@code index}, which lasts {@code length} ticks and hits at {@code hitTick}. */
     public void start(int index, long now, int length, int hitTick) {
+        clampToClock(now);
         this.index = index;
         // A buffered tap starts right after the current attack, not in the middle of it.
         this.start = Math.max(now, start + this.length);
@@ -51,7 +53,19 @@ public final class ComboState {
     }
 
     public boolean isAttacking(long now) {
+        clampToClock(now);
         return now < start + length;
+    }
+
+    /**
+     * The game time of another world (or a restarted server) can be smaller than the stored start: then the stored
+     * attack belongs to the old world and is forgotten. Without this, attacks and walking stayed blocked after
+     * switching to a newer world until its clock caught up.
+     */
+    private void clampToClock(long now) {
+        if (now < start) {
+            reset();
+        }
     }
 
     public int index() {
@@ -64,6 +78,7 @@ public final class ComboState {
 
     public void reset() {
         index = -1;
+        start = Long.MIN_VALUE / 2;
         hitDone = true;
         length = 0;
     }

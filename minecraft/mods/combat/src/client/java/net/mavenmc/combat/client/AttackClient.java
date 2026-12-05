@@ -168,6 +168,10 @@ public final class AttackClient {
         current = started;
         currentYaw = player.getYRot();
         CombatAnimations.play(player, started.attack().animation(), started.attack().fadeTicks(), started.speed(), started.length());
+        if (net.mavenmc.combat.TrueCombat.config().firstPersonView() == net.mavenmc.combat.config.CombatConfig.FirstPersonView.VANILLA) {
+            // Vanilla first person: at least the vanilla arm swing shows the attack there.
+            player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false);
+        }
         // Attacks stop the sprint at once instead of sliding on (Epic Fight); the attack's own motion follows.
         player.setSprinting(false);
         if (started.kind() != Moveset.Kind.AIR) {

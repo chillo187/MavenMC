@@ -365,6 +365,25 @@ public final class TrueCombatGameTest {
     }
 
     @GameTest
+    public void weaponsAreSheathedAndDrawn(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        player.getInventory().setSelectedSlot(0);
+        player.getInventory().setItem(0, sword);
+        net.mavenmc.combat.attack.SheathServer.toggle(player, STAMINA);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "the hand is empty after sheathing");
+        helper.assertTrue(net.mavenmc.combat.attack.SheathServer.sheathed(player).main() == sword, "the sword is on the body");
+        // A torch in the hand: drawing uses a free hotbar slot and selects it.
+        player.getInventory().setItem(0, new ItemStack(Items.TORCH));
+        net.mavenmc.combat.attack.SheathServer.toggle(player, STAMINA);
+        helper.assertValueEqual(player.getInventory().getSelectedSlot(), 1, "drawn into the next free slot");
+        helper.assertTrue(player.getMainHandItem() == sword, "the sword is back in the hand");
+        helper.assertTrue(net.mavenmc.combat.attack.SheathServer.sheathed(player).isEmpty(), "the weapon slot is empty");
+        helper.assertTrue(player.getInventory().getItem(0).is(Items.TORCH), "the torch stays");
+        helper.succeed();
+    }
+
+    @GameTest
     public void combosCanBeSwitchedOff(GameTestHelper helper) {
         ServerPlayer player = roller(helper);
         player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));

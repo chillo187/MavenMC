@@ -33,15 +33,18 @@ jobs:
           ALL="$JAR:$CLIENT:$FAPI"
           echo "JAR=$JAR CLIENT=$CLIENT"
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
-          p net.minecraft.world.entity.Entity "hurtMarked|getRandom|knockback"
-          p net.minecraft.world.entity.LivingEntity "knockback|getRandom"
-          p net.minecraft.sounds.SoundEvents "SHIELD_BLOCK|SHIELD_BREAK|ANVIL_LAND|PLAYER_ATTACK_KNOCKBACK"
-          p net.minecraft.world.damagesource.DamageTypes "MAGIC|THORNS"
-          p net.minecraft.client.Minecraft "UseItem|rightClickDelay|startAttack|options"
-          p net.minecraft.world.level.Level "playSound\("
-          p net.minecraft.world.entity.player.Player "getAbilities|getFoodData"
-          p net.minecraft.client.player.LocalPlayer "isUsingItem|sprint|Sprint"
-          p net.minecraft.client.KeyMapping "isDown|setDown"
-          p net.minecraft.world.entity.monster.Enemy "."
+          p net.minecraft.client.renderer.entity.layers.RenderLayer "."
+          p net.minecraft.client.renderer.entity.layers.ItemInHandLayer "."
+          p net.minecraft.client.renderer.entity.player.AvatarRenderer "extract|Layer|submit|class"
+          p net.minecraft.client.renderer.entity.state.AvatarRenderState "."
+          p net.minecraft.client.renderer.entity.state.EntityRenderState "public"
+          p net.minecraft.client.renderer.entity.state.HumanoidRenderState "public"
+          p net.minecraft.client.renderer.item.ItemStackRenderState "public"
+          p net.minecraft.client.renderer.item.ItemModelResolver "public"
+          p net.minecraft.client.model.HumanoidModel "body|ModelPart|translateToHand|setupAnim"
+          p net.minecraft.client.model.geom.ModelPart "translateAndRotate|public float|public boolean visible"
+          p net.minecraft.client.renderer.entity.EntityRendererProvider\$Context "getItemModelResolver|public"
+          for c in $(unzip -l $(find ~/.gradle/caches -name 'fabric-rendering-v1*.jar' | grep -v sources | head -1) | awk '{print $4}' | grep -E "LivingEntity.*Callback|RenderLayer.*Callback|LayerRegistration" | sed 's/\.class$//; s#/#.#g'); do echo "===== $c"; javap -cp "$ALL" -public "$c"; done
+          javap -cp "$ALL" -p -c net.minecraft.client.renderer.entity.layers.ItemInHandLayer | awk '/ submit\(/,/^$/' | grep -E "invoke|getfield" | head -30
           echo "===== Minecraft.continueAttack bytecode"
           javap -cp "$ALL" -p -c net.minecraft.client.Minecraft | awk '/ continueAttack\(/,/^$/' | grep -E "invoke|getfield" | head -40

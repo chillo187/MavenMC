@@ -33,6 +33,7 @@ jobs:
           ALL="$JAR:$CLIENT:$FAPI"
           echo "JAR=$JAR CLIENT=$CLIENT"
           echo "===== bendable cuboids jar"; find ~/.gradle/caches -iname '*bendable*cuboids*.jar' -exec sh -c 'ls -l "$1"; sha512sum "$1"; sha1sum "$1"' _ {} \;
+          curl -sSL -o /tmp/bc.jar "https://cdn.modrinth.com/data/OI3FlFon/versions/DbUl93Sa/BendableCuboidsMerged-2.1.0%2Bmc.26.3.jar"; ls -l /tmp/bc.jar; sha512sum /tmp/bc.jar; sha1sum /tmp/bc.jar
           exit 0
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
           p net.minecraft.client.renderer.SubmitNodeCollector "."

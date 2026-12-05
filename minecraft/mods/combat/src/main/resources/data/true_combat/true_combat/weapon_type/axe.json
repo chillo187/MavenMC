@@ -1,4 +1,5 @@
 {
+  "attack_speed": 1.0,
   "two_handed": false,
   "reach": 3.0,
   "combo_window": 8,

@@ -71,8 +71,8 @@ public final class CombatNetworking {
     }
 
     /** Tells the clients of players who see {@code attacker} to play an attack animation. */
-    public static void broadcastAttack(ServerPlayer attacker, Identifier animation, int fadeTicks) {
-        AttackAnimationPayload payload = new AttackAnimationPayload(attacker.getId(), animation, fadeTicks);
+    public static void broadcastAttack(ServerPlayer attacker, Identifier animation, int fadeTicks, float speed) {
+        AttackAnimationPayload payload = new AttackAnimationPayload(attacker.getId(), animation, fadeTicks, speed);
         for (ServerPlayer viewer : PlayerLookup.tracking(attacker)) {
             if (viewer != attacker && ServerPlayNetworking.canSend(viewer, AttackAnimationPayload.TYPE)) {
                 ServerPlayNetworking.send(viewer, payload);

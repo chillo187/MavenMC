@@ -7,7 +7,8 @@ import com.zigythebird.playeranim.api.PlayerAnimationFactory;
 import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonConfiguration;
 import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
-import com.zigythebird.playeranimcore.easing.EasingType;
+import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractModifier;
+import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import net.mavenmc.combat.config.CombatConfig;
 import java.util.Map;
@@ -28,7 +29,8 @@ public final class CombatAnimations {
     /** PAL layer of True Combat (priority above vanilla, below emote mods that use higher values). */
     public static final Identifier LAYER = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "combat");
     private static final int PRIORITY = 1000;
-    private static final int END_FADE_TICKS = 4;
+    /** Blend back into the stance at the end of an attack (Epic Fight blends into the living motion like this). */
+    private static final int END_FADE_TICKS = 6;
     private static final Map<Entity, Integer> FADING_OUT = new WeakHashMap<>();
     private static int played;
 
@@ -39,6 +41,8 @@ public final class CombatAnimations {
     public static void initialize() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY, avatar -> {
             PlayerAnimationController controller = new PlayerAnimationController(avatar, (self, data, setter) -> PlayState.STOP);
+            // Attack animations play at the weapon's attack speed (Epic Fight: attack speed / basis attack speed).
+            controller.addModifierLast(new SpeedModifier(1.0F));
             // In first person the arms and the held items follow the animation (otherwise attacks would be invisible).
             controller.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
             controller.setFirstPersonConfiguration(new FirstPersonConfiguration()
@@ -52,7 +56,7 @@ public final class CombatAnimations {
      *
      * @return {@code false} if the entity cannot be animated or the animation does not exist
      */
-    public static boolean play(Entity entity, Identifier animation, int fadeTicks) {
+    public static boolean play(Entity entity, Identifier animation, int fadeTicks, float speed) {
         if (!(entity instanceof Avatar) || !((Object) entity instanceof IAnimatedAvatar animated)
                 || !PlayerAnimResources.hasAnimation(animation)) {
             return false;
@@ -63,23 +67,21 @@ public final class CombatAnimations {
         // A new attack replaces an ending one that is still fading out.
         controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
         FADING_OUT.remove(entity);
-        if (fadeTicks > 0
-                ? controller.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(fadeTicks, EasingType.EASE_IN_OUT_SINE), animation)
-                : controller.triggerAnimation(animation)) {
-            // Blend back into the stance over the last ticks instead of snapping when the animation ends.
-            controller.addModifierLast(AbstractFadeModifier.standardFadeOut(END_FADE_TICKS, EasingType.EASE_IN_OUT_SINE));
-            played++;
-            return true;
-        }
-        return false;
+        speed(controller).speed = Math.clamp(speed, 0.25F, 4.0F);
+        // Blend from the current pose (previous attack, stance or vanilla) into the attack, the short way round.
+        controller.replaceAnimationWithFade(SlerpFade.in(fadeTicks), animation);
+        // ... and back into the stance over the last ticks instead of snapping when the animation ends.
+        controller.addModifierLast(SlerpFade.atEnd(END_FADE_TICKS));
+        played++;
+        return true;
     }
 
     /** Plays an animation on the player with this entity id, if the client knows it. */
-    public static void play(Minecraft minecraft, int entityId, Identifier animation, int fadeTicks) {
+    public static void play(Minecraft minecraft, int entityId, Identifier animation, int fadeTicks, float speed) {
         if (minecraft.level != null) {
             Entity entity = minecraft.level.getEntity(entityId);
             if (entity != null) {
-                play(entity, animation, fadeTicks);
+                play(entity, animation, fadeTicks, speed);
             }
         }
     }
@@ -101,14 +103,15 @@ public final class CombatAnimations {
             if (left != null) {
                 if (left <= 1) {
                     controller.stop();
-                    controller.removeModifierIf(modifier -> modifier instanceof FadeOut);
+                    controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
                     FADING_OUT.remove(player);
                 } else {
                     FADING_OUT.put(player, left - 1);
                 }
             } else if (controller.isActive() && StanceAnimations.isMoving(player)
                     && !(player == minecraft.player && AttackClient.isMovementLocked())) {
-                controller.addModifierLast(new FadeOut(END_FADE_TICKS));
+                controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
+                controller.addModifierLast(SlerpFade.now(END_FADE_TICKS));
                 FADING_OUT.put(player, END_FADE_TICKS);
             }
         }
@@ -118,21 +121,22 @@ public final class CombatAnimations {
     public static void showFrame(Entity entity, Identifier animation, float tick) {
         if ((Object) entity instanceof IAnimatedAvatar animated
                 && animated.playerAnimLib$getAnimation(LAYER) instanceof PlayerAnimationController controller) {
-            controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
+            controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier || modifier instanceof SpeedModifier);
+            // Speed 0 holds the animation exactly at this tick (pausing would keep the pose of the last frame).
+            controller.addModifier(new SpeedModifier(0.0F), 0);
             controller.triggerAnimation(animation, tick);
         }
     }
 
-    /** Pauses or resumes the attack layer of a player (animation test bench). */
-    public static void setPaused(Entity entity, boolean paused) {
-        if ((Object) entity instanceof IAnimatedAvatar animated
-                && animated.playerAnimLib$getAnimation(LAYER) instanceof PlayerAnimationController controller) {
-            if (paused) {
-                controller.pause();
-            } else {
-                controller.unpause();
+    private static SpeedModifier speed(PlayerAnimationController controller) {
+        for (AbstractModifier modifier : controller.getModifiers()) {
+            if (modifier instanceof SpeedModifier speed) {
+                return speed;
             }
         }
+        SpeedModifier speed = new SpeedModifier(1.0F);
+        controller.addModifier(speed, 0);
+        return speed;
     }
 
     /** State of the attack layer of a player (animation test bench). */

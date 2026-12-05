@@ -35,6 +35,14 @@ class WeaponTypeTest {
     }
 
     @Test
+    void attackSpeedsFollowEpicFight() throws Exception {
+        assertEquals(1.0F, load("greatsword").attackSpeed(), "greatsword: slow");
+        assertEquals(2.4F, load("dagger").attackSpeed(), "dagger: fast");
+        assertEquals(1.0F, load("sword").playSpeed(1.6), 1.0E-6, "an iron sword plays at Epic Fight's speed");
+        assertEquals(1.6F, load("greatsword").playSpeed(1.6), 1.0E-6, "a light item with the greatsword type plays faster");
+    }
+
+    @Test
     void stancesFollowEpicFight() throws Exception {
         Stance greatsword = load("greatsword").stance().orElseThrow();
         assertEquals("true_combat:ef_hold_greatsword", greatsword.animation(Stance.Motion.IDLE).orElseThrow().toString());

@@ -17,13 +17,22 @@ import java.util.Optional;
  * @param combo        attacks in order; tapping attack runs through them
  * @param comboWindow  ticks after an attack in which the next tap continues the combo
  * @param stance       animations while the weapon is held (optional; without it the vanilla poses stay)
+ * @param attackSpeed  attack speed the animations are made for (Epic Fight's "basis attack speed"): a weapon with this
+ *                     attack speed plays them at normal speed, a faster weapon faster (attack speed / this value)
  */
-public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> combo, int comboWindow, Optional<Stance> stance) {
+public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> combo, int comboWindow, Optional<Stance> stance,
+                         float attackSpeed) {
     public static final Codec<WeaponType> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.BOOL.optionalFieldOf("two_handed", false).forGetter(WeaponType::twoHanded),
             Codec.floatRange(1.0F, 8.0F).optionalFieldOf("reach", 3.0F).forGetter(WeaponType::reach),
             WeaponAttack.CODEC.listOf(1, 8).fieldOf("combo").forGetter(WeaponType::combo),
             Codec.intRange(0, 40).optionalFieldOf("combo_window", 10).forGetter(WeaponType::comboWindow),
-            Stance.CODEC.optionalFieldOf("stance").forGetter(WeaponType::stance)
+            Stance.CODEC.optionalFieldOf("stance").forGetter(WeaponType::stance),
+            Codec.floatRange(0.1F, 10.0F).optionalFieldOf("attack_speed", 1.6F).forGetter(WeaponType::attackSpeed)
     ).apply(instance, WeaponType::new));
+
+    /** Playback speed of the attack animations for a weapon with this attack speed attribute. */
+    public float playSpeed(double attackSpeedAttribute) {
+        return (float) (attackSpeedAttribute / attackSpeed);
+    }
 }

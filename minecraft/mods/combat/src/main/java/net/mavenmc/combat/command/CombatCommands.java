@@ -9,7 +9,12 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import java.util.List;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.mavenmc.combat.TrueCombat;
 import net.minecraft.commands.CommandSourceStack;
@@ -39,30 +44,45 @@ public final class CombatCommands {
         dispatcher.register(root);
     }
 
-    /** Weapon type, base item and test model ({@code null}: the base item's own model) of every test weapon. */
-    private static final String[][] TEST_KIT = {
-            {"sword", "iron_sword", null},
-            {"axe", "iron_axe", null},
-            {"dagger", "iron_sword", "test/dagger"},
-            {"katana", "iron_sword", "test/katana"},
-            {"tachi", "iron_sword", "test/tachi"},
-            {"longsword", "iron_sword", "test/longsword"},
-            {"greatsword", "iron_sword", "test/greatsword"},
-            {"spear", "iron_sword", "test/spear"},
-            {"trident", "trident", null},
-    };
+    /**
+     * Test weapons: weapon type, base item, test model ({@code null}: the base item's own) and, for the new types,
+     * attack damage and attack speed. The attack speed equals the weapon type's {@code attack_speed}, so the attacks
+     * play exactly at Epic Fight's speed (greatsword slow, dagger fast).
+     */
+    private record TestWeapon(String type, String item, String model, double damage, double speed) {
+    }
+
+    private static final List<TestWeapon> TEST_KIT = List.of(
+            new TestWeapon("sword", "iron_sword", null, 0, 0),
+            new TestWeapon("axe", "iron_axe", null, 0, 0),
+            new TestWeapon("dagger", "iron_sword", "test/dagger", 4.0, 2.4),
+            new TestWeapon("katana", "iron_sword", "test/katana", 6.0, 2.0),
+            new TestWeapon("tachi", "iron_sword", "test/tachi", 7.0, 1.2),
+            new TestWeapon("longsword", "iron_sword", "test/longsword", 7.0, 1.2),
+            new TestWeapon("greatsword", "iron_sword", "test/greatsword", 10.0, 1.0),
+            new TestWeapon("spear", "iron_sword", "test/spear", 7.0, 1.2),
+            new TestWeapon("trident", "trident", null, 0, 0));
 
     public static int testKit(ServerPlayer player) {
-        for (String[] entry : TEST_KIT) {
-            ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(entry[1])));
-            stack.set(WeaponTypes.COMPONENT, new WeaponComponent(Identifier.fromNamespaceAndPath(TrueCombat.MOD_ID, entry[0])));
-            stack.set(DataComponents.CUSTOM_NAME, Component.translatable("true_combat.testkit." + entry[0]));
-            if (entry[2] != null) {
-                stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(TrueCombat.MOD_ID, entry[2]));
+        for (TestWeapon weapon : TEST_KIT) {
+            ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(weapon.item())));
+            stack.set(WeaponTypes.COMPONENT, new WeaponComponent(Identifier.fromNamespaceAndPath(TrueCombat.MOD_ID, weapon.type())));
+            stack.set(DataComponents.CUSTOM_NAME, Component.translatable("true_combat.testkit." + weapon.type()));
+            if (weapon.model() != null) {
+                stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath(TrueCombat.MOD_ID, weapon.model()));
+            }
+            if (weapon.speed() > 0) {
+                // Players have a base attack speed of 4 and a base damage of 1; the vanilla ids show them in the tooltip.
+                stack.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
+                        .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Identifier.withDefaultNamespace("base_attack_damage"),
+                                weapon.damage() - 1.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                        .add(Attributes.ATTACK_SPEED, new AttributeModifier(Identifier.withDefaultNamespace("base_attack_speed"),
+                                weapon.speed() - 4.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                        .build());
             }
             player.getInventory().add(stack); // a full inventory simply gets fewer test weapons
         }
-        return TEST_KIT.length;
+        return TEST_KIT.size();
     }
 
     private static int reload(CommandSourceStack source) {

@@ -8,7 +8,6 @@ import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeMod
 import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractModifier;
 import com.zigythebird.playeranimcore.animation.layered.modifier.SpeedModifier;
 import com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode;
-import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import java.util.Map;
 import java.util.Optional;
@@ -31,7 +30,8 @@ public final class StanceAnimations {
     public static final Identifier LAYER = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "stance");
     /** Below the attack layer (1000), so attacks cover the stance. */
     private static final int PRIORITY = 900;
-    private static final int FADE_TICKS = 4;
+    /** Blend time between stance motions (Epic Fight's living motions blend over about this long). */
+    private static final int FADE_TICKS = 5;
     /** Squared horizontal speed (blocks per tick) above which a player counts as moving. */
     private static final double MOVING = 0.02 * 0.02;
     private static final Map<AbstractClientPlayer, Identifier> CURRENT = new WeakHashMap<>();
@@ -105,19 +105,19 @@ public final class StanceAnimations {
                 ? Math.clamp(player.walkAnimation.speed() * 1.16F, 0.3F, 2.0F) : 1.0F;
         Identifier current = CURRENT.get(player);
         if (wanted != null && !wanted.equals(current)) {
-            controller.removeModifierIf(modifier -> modifier instanceof FadeOut);
+            controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
             FADING_OUT.remove(player);
-            controller.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(FADE_TICKS, EasingType.EASE_IN_OUT_SINE), wanted);
+            controller.replaceAnimationWithFade(SlerpFade.in(FADE_TICKS), wanted);
             CURRENT.put(player, wanted);
         } else if (wanted == null && current != null) {
-            controller.addModifierLast(new FadeOut(FADE_TICKS));
+            controller.addModifierLast(SlerpFade.now(FADE_TICKS));
             FADING_OUT.put(player, FADE_TICKS);
             CURRENT.remove(player);
         } else if (wanted == null && FADING_OUT.containsKey(player)) {
             int left = FADING_OUT.get(player) - 1;
             if (left <= 0) {
                 controller.stop();
-                controller.removeModifierIf(modifier -> modifier instanceof FadeOut);
+                controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
                 FADING_OUT.remove(player);
             } else {
                 FADING_OUT.put(player, left);

@@ -47,6 +47,10 @@ public final class AnimationBench implements FabricClientGameTest {
             world.getServer().runCommand("execute as @a run truecombat testkit");
             context.waitTicks(20);
             for (String entry : list.split(",")) {
+                if (entry.trim().startsWith("seq:")) {
+                    sequence(context, Integer.parseInt(entry.trim().substring(4)));
+                    continue;
+                }
                 String[] parts = entry.trim().split("@");
                 Identifier animation = Identifier.parse(parts[0]);
                 int slot = parts.length > 1 ? Integer.parseInt(parts[1]) : 6; // 6 = test greatsword
@@ -80,22 +84,79 @@ public final class AnimationBench implements FabricClientGameTest {
             });
             context.waitTicks(10);
             for (int tick : ticks) {
-                // Exact frame: start the animation at this tick and hold it, so pictures match the reference.
-                context.runOnClient(client -> CombatAnimations.showFrame(client.player, animation, Math.max(0, tick - 1)));
-                context.waitTicks(1);
-                context.runOnClient(client -> CombatAnimations.setPaused(client.player, true));
-                context.waitTicks(1);
+                // Exact frame: the animation is held at this tick, so the picture matches the reference.
+                context.runOnClient(client -> CombatAnimations.showFrame(client.player, animation, tick));
+                context.waitTicks(2);
                 if (rows.isEmpty()) {
                     LABELS.add(tick + " ticks");
                 }
                 Path shot = context.takeScreenshot("bench-" + animation.getPath() + "-" + (int) view + "-" + tick);
                 row.add(crop(shot));
-                context.runOnClient(client -> CombatAnimations.setPaused(client.player, false));
             }
             rows.add(row);
             context.waitTicks(30);
         }
         print(animation, rows);
+    }
+
+    /**
+     * Real play with the test weapon in {@code slot}: stand, walk (W), stop, a full combo and the way back into the
+     * stance, a picture every 2 ticks – shows transitions (stance changes, combo links, end of the combo).
+     */
+    private static void sequence(ClientGameTestContext context, int slot) {
+        context.runOnClient(client -> {
+            client.player.getInventory().setSelectedSlot(slot);
+            client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            client.player.setYRot(30.0F);
+            client.player.setYHeadRot(30.0F);
+            client.player.setXRot(-10.0F);
+        });
+        context.waitTicks(20);
+        List<BufferedImage> shots = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        int[] step = {0};
+        Runnable shoot = () -> {
+            Path shot = context.takeScreenshot("bench-seq-" + slot + "-" + step[0]);
+            shots.add(crop(shot));
+            labels.add(String.valueOf(step[0]));
+            step[0] += 2;
+        };
+        for (int i = 0; i < 3; i++) {
+            shoot.run();
+            context.waitTicks(2);
+        }
+        context.getInput().holdKey(options -> options.keyUp);
+        for (int i = 0; i < 6; i++) {
+            shoot.run();
+            context.waitTicks(2);
+        }
+        context.getInput().releaseKey(options -> options.keyUp);
+        for (int i = 0; i < 3; i++) {
+            shoot.run();
+            context.waitTicks(2);
+        }
+        for (int attack = 0; attack < 4; attack++) {
+            context.getInput().pressKey(options -> options.keyAttack);
+            for (int i = 0; i < 5; i++) {
+                shoot.run();
+                context.waitTicks(2);
+            }
+        }
+        for (int i = 0; i < 10; i++) {
+            shoot.run();
+            context.waitTicks(2);
+        }
+        int columns = 12;
+        int rowsCount = (shots.size() + columns - 1) / columns;
+        BufferedImage sheet = new BufferedImage(CELL * columns, CELL * rowsCount, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = sheet.createGraphics();
+        for (int i = 0; i < shots.size(); i++) {
+            g.drawImage(shots.get(i), (i % columns) * CELL, (i / columns) * CELL, null);
+            g.setColor(Color.YELLOW);
+            g.drawString(labels.get(i), (i % columns) * CELL + 4, (i / columns) * CELL + 14);
+        }
+        g.dispose();
+        printSheet("sequence_slot" + slot, sheet);
     }
 
     private static BufferedImage crop(Path shot) {
@@ -126,6 +187,10 @@ public final class AnimationBench implements FabricClientGameTest {
             }
         }
         g.dispose();
+        printSheet(animation.toString(), sheet);
+    }
+
+    private static void printSheet(String animation, BufferedImage sheet) {
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             ImageIO.write(sheet, "png", out);

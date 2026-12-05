@@ -70,7 +70,8 @@ public final class AttackServer {
         state.start(index, now, length, HitMath.hitTick(length, attack.hitAt()));
         ACTIVE.put(player.getUUID(), new Active(state, type, attack));
         player.setSprinting(false); // attacks are done from a standstill (the client stops its input)
-        CombatNetworking.broadcastAttack(player, attack.animation(), attack.fadeTicks());
+        CombatNetworking.broadcastAttack(player, attack.animation(), attack.fadeTicks(),
+                type.playSpeed(player.getAttributeValue(Attributes.ATTACK_SPEED)));
         return index;
     }
 

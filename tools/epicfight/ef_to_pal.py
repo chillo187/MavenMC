@@ -161,7 +161,11 @@ def euler_near(r, previous):
     x, y, z = euler_zyx_deg(r)
     candidates = [[x, y, z], [x + 180.0, 180.0 - y, z + 180.0]]
     if previous is None:
-        return min(candidates, key=lambda c: abs(c[1]))
+        # First key: the solution closest to the rest pose (all angles small), the same for every animation, so
+        # blends between animations and from the vanilla pose stay short.
+        wrap = lambda v: (v + 180.0) % 360.0 - 180.0
+        candidates = [[wrap(v) for v in c] for c in candidates]
+        return min(candidates, key=lambda c: sum(abs(v) for v in c))
     candidates = [unwrap(previous, c) for c in candidates]
     return min(candidates, key=lambda c: sum(abs(a - b) for a, b in zip(c, previous)))
 

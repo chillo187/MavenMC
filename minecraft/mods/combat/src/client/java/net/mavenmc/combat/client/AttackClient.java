@@ -11,6 +11,7 @@ import net.mavenmc.combat.weapon.WeaponType;
 import net.mavenmc.combat.weapon.WeaponTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.core.Holder;
 import net.minecraft.world.phys.HitResult;
 
@@ -69,7 +70,8 @@ public final class AttackClient {
         WeaponAttack attack = type.combo().get(index);
         int length = HitMath.durationTicks(player.getCurrentItemAttackStrengthDelay(), attack.duration());
         COMBO.start(index, now, length, HitMath.hitTick(length, attack.hitAt()));
-        CombatAnimations.play(player, attack.animation(), attack.fadeTicks());
+        CombatAnimations.play(player, attack.animation(), attack.fadeTicks(),
+                type.playSpeed(player.getAttributeValue(Attributes.ATTACK_SPEED)));
         // Attacks are done from a standstill (Epic Fight): stop the sprint at once instead of sliding on.
         player.setSprinting(false);
         player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);

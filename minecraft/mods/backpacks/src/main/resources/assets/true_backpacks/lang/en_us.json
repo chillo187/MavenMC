@@ -6,5 +6,10 @@
   "item.true_backpacks.diamond_backpack": "Diamond Backpack",
   "item.true_backpacks.netherite_backpack": "Netherite Backpack",
   "key.category.true_backpacks.backpacks": "True Backpacks",
-  "key.true_backpacks.open": "Open worn backpack"
+  "key.true_backpacks.open": "Open worn backpack",
+  "block.true_backpacks.leather_backpack": "Leather Backpack",
+  "block.true_backpacks.bamboo_backpack": "Bamboo Backpack",
+  "block.true_backpacks.turtle_shell_backpack": "Turtle Shell Backpack",
+  "block.true_backpacks.diamond_backpack": "Diamond Backpack",
+  "block.true_backpacks.netherite_backpack": "Netherite Backpack"
 }

@@ -1,0 +1,143 @@
+package net.mavenmc.backpacks;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
+/**
+ * The contents of a placed backpack plus the backpack item itself (name and other components), so taking it back gives
+ * exactly the same backpack. Hoppers can move items in and out, but never a backpack (no nesting).
+ */
+public final class BackpackBlockEntity extends BlockEntity implements Container {
+    private NonNullList<ItemStack> items;
+    private ItemStack backpack = ItemStack.EMPTY;
+    private boolean taken;
+
+    public BackpackBlockEntity(BlockPos pos, BlockState state) {
+        super(BackpackBlocks.BLOCK_ENTITY, pos, state);
+        items = NonNullList.withSize(tierOf(state).slots(), ItemStack.EMPTY);
+    }
+
+    private static BackpackTier tierOf(BlockState state) {
+        return state.getBlock() instanceof BackpackBlock block ? block.tier() : BackpackTier.LEATHER;
+    }
+
+    public BackpackTier tier() {
+        return tierOf(getBlockState());
+    }
+
+    /** Fills this placed backpack from the backpack item that was placed. */
+    public void fromItem(ItemStack stack) {
+        backpack = stack.copy();
+        backpack.setCount(1);
+        backpack.set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+        stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
+        setChanged();
+    }
+
+    /** The backpack item with the current contents. */
+    public ItemStack toItem() {
+        ItemStack result = backpack.isEmpty() ? new ItemStack(BackpackItems.get(tier())) : backpack.copy();
+        result.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
+        return result;
+    }
+
+    /** Takes the backpack out of the world: returns the item and empties this block, so nothing drops twice. */
+    public ItemStack takeAsItem() {
+        ItemStack result = toItem();
+        taken = true;
+        items.clear();
+        return result;
+    }
+
+    /** Removed by anything but a player (explosion, piston, command): the backpack drops with its contents. */
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        if (!taken && level != null) {
+            Block.popResource(level, pos, toItem());
+            taken = true;
+        }
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        items = NonNullList.withSize(tier().slots(), ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(input, items);
+        backpack = input.read("backpack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, items);
+        if (!backpack.isEmpty()) {
+            output.store("backpack", ItemStack.CODEC, backpack);
+        }
+    }
+
+    @Override
+    public int getContainerSize() {
+        return items.size();
+    }
+
+    @Override
+    public boolean isEmpty() {
+        for (ItemStack stack : items) {
+            if (!stack.isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public ItemStack getItem(int slot) {
+        return items.get(slot);
+    }
+
+    @Override
+    public ItemStack removeItem(int slot, int amount) {
+        ItemStack removed = ContainerHelper.removeItem(items, slot, amount);
+        if (!removed.isEmpty()) {
+            setChanged();
+        }
+        return removed;
+    }
+
+    @Override
+    public ItemStack removeItemNoUpdate(int slot) {
+        return ContainerHelper.takeItem(items, slot);
+    }
+
+    @Override
+    public void setItem(int slot, ItemStack stack) {
+        items.set(slot, stack);
+        setChanged();
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return BackpackRules.mayStore(stack);
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return !taken && Container.stillValidBlockEntity(this, player);
+    }
+
+    @Override
+    public void clearContent() {
+        items.clear();
+    }
+}

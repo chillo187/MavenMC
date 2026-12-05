@@ -17,14 +17,12 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class BackpackMenu extends ChestMenu {
     private final int lockedInventorySlot;
-    private final ItemStack backpack;
     private final Predicate<Player> stillThere;
 
     public BackpackMenu(int containerId, Inventory inventory, Container container, int rows, int lockedInventorySlot,
-                        ItemStack backpack, Predicate<Player> stillThere) {
+                        Predicate<Player> stillThere) {
         super(typeFor(rows), containerId, inventory, container, rows);
         this.lockedInventorySlot = lockedInventorySlot;
-        this.backpack = backpack;
         this.stillThere = stillThere;
         for (int i = 0; i < slots.size(); i++) {
             Slot old = slots.get(i);
@@ -67,7 +65,7 @@ public final class BackpackMenu extends ChestMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return !backpack.isEmpty() && stillThere.test(player);
+        return stillThere.test(player);
     }
 
     /** A backpack slot: refuses backpacks. */

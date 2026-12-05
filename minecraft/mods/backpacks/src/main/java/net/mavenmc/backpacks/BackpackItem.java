@@ -1,6 +1,10 @@
 package net.mavenmc.backpacks;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -9,7 +13,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.Level;
 
 /**
@@ -40,7 +47,7 @@ public class BackpackItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    /** Sneak + right-click on a block also puts the backpack on (placing as a block follows in B2). */
+    /** Right-click on a block places the backpack like a chest; sneak + right-click puts it on instead. */
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
@@ -50,14 +57,39 @@ public class BackpackItem extends Item {
             }
             return InteractionResult.SUCCESS;
         }
-        return InteractionResult.PASS;
+        BlockPlaceContext place = new BlockPlaceContext(context);
+        if (!place.canPlace()) {
+            return InteractionResult.FAIL;
+        }
+        if (player instanceof ServerPlayer && context.getLevel() instanceof ServerLevel level) {
+            ItemStack stack = context.getItemInHand();
+            place(level, place.getClickedPos(), context.getHorizontalDirection().getOpposite(), stack);
+            player.setItemInHand(context.getHand(), ItemStack.EMPTY);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Places a backpack item as a block facing the given direction (front towards it); the contents move along. */
+    public static boolean place(ServerLevel level, BlockPos pos, Direction facing, ItemStack stack) {
+        if (!(stack.getItem() instanceof BackpackItem item)) {
+            return false;
+        }
+        BlockState state = BackpackBlocks.get(item.tier()).defaultBlockState().setValue(BackpackBlock.FACING, facing);
+        if (!level.setBlock(pos, state, 3)) {
+            return false;
+        }
+        if (level.getBlockEntity(pos) instanceof BackpackBlockEntity backpack) {
+            backpack.fromItem(stack);
+        }
+        level.playSound(null, pos, state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+        return true;
     }
 
     /** Opens the backpack in the given hand (server side). */
     public static void open(ServerPlayer player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         int lockedSlot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : Inventory.SLOT_OFFHAND;
-        open(player, stack, lockedSlot, p -> p.getItemInHand(hand) == stack);
+        open(player, stack, lockedSlot, p -> !stack.isEmpty() && p.getItemInHand(hand) == stack);
     }
 
     /** Opens the backpack worn on the back (server side, key B). Returns false if none is worn. */
@@ -66,7 +98,7 @@ public class BackpackItem extends Item {
         if (!(stack.getItem() instanceof BackpackItem)) {
             return false;
         }
-        open(player, stack, -1, p -> BackSlot.worn(p) == stack);
+        open(player, stack, -1, p -> !stack.isEmpty() && BackSlot.worn(p) == stack);
         return true;
     }
 
@@ -76,7 +108,7 @@ public class BackpackItem extends Item {
         }
         BackpackTier tier = item.tier();
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BackpackMenu(id, inventory,
-                new BackpackContainer(stack, tier.slots()), tier.rows(), lockedSlot, stack, stillThere),
+                new BackpackContainer(stack, tier.slots()), tier.rows(), lockedSlot, stillThere),
                 Component.translatable(stack.getItem().getDescriptionId())));
     }
 

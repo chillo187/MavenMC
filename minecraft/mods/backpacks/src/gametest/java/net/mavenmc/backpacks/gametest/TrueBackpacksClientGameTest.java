@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.mavenmc.backpacks.BackpackBlocks;
 import net.mavenmc.backpacks.BackpackItems;
 import net.mavenmc.backpacks.BackpackTier;
 import net.mavenmc.backpacks.BackSlot;
@@ -84,12 +85,64 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                             + "translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}");
                 }
             }
+            for (BackpackTier tier : BackpackTier.values()) {
+                int x = at.getX() + (tier.ordinal() - 2) * 2;
+                world.getServer().runCommand("setblock " + x + " " + at.getY() + " " + (at.getZ() + 3)
+                        + " true_backpacks:" + tier.itemId() + "[facing=north]");
+            }
             context.runOnClient(client -> {
                 client.player.setXRot(0.0F);
                 client.player.setYRot(0.0F);
             });
             context.waitTicks(10);
             dump(context, "tiers", 760, 420);
+            world.getServer().runCommand("kill @e[type=minecraft:item_display]");
+            world.getServer().runCommand("fill " + (at.getX() - 6) + " " + at.getY() + " " + (at.getZ() + 3) + " "
+                    + (at.getX() + 6) + " " + at.getY() + " " + (at.getZ() + 3) + " minecraft:air");
+
+            // Place a backpack with a real right-click on the ground, open it, take it back with sneak + right-click.
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst()
+                    .setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(BackpackItems.get(BackpackTier.BAMBOO))));
+            context.runOnClient(client -> {
+                client.player.setYRot(0.0F);
+                client.player.setXRot(55.0F);
+            });
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(10);
+            BlockPos placedAt = world.getServer().computeOnServer(server -> {
+                var level = server.overworld();
+                for (BlockPos pos : BlockPos.betweenClosed(at.offset(-3, -2, -3), at.offset(3, 2, 3))) {
+                    if (level.getBlockState(pos).getBlock() == BackpackBlocks.get(BackpackTier.BAMBOO)) {
+                        return pos.immutable();
+                    }
+                }
+                return null;
+            });
+            if (placedAt == null) {
+                throw new AssertionError("real right-click on the ground did not place the backpack");
+            }
+            dump(context, "placed", 480, 300);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(10);
+            int placedRows = context.computeOnClient(client -> client.gui.screen() instanceof ContainerScreen screen
+                    ? screen.getMenu().getRowCount() : -1);
+            if (placedRows != BackpackTier.BAMBOO.rows()) {
+                throw new AssertionError("right-click did not open the placed backpack (rows " + placedRows + ")");
+            }
+            context.runOnClient(client -> client.gui.screen().onClose());
+            context.waitTicks(5);
+            context.getInput().holdKey(context.computeOnClient(client -> client.options.keyShift));
+            context.waitTicks(3);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(10);
+            context.getInput().releaseKey(context.computeOnClient(client -> client.options.keyShift));
+            boolean inHand = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst()
+                    .getMainHandItem().is(BackpackItems.get(BackpackTier.BAMBOO)));
+            if (!inHand) {
+                throw new AssertionError("sneak + right-click did not take the placed backpack back into the hand");
+            }
+            context.runOnClient(client -> client.player.setXRot(0.0F));
 
             // Key B opens the worn backpack.
             context.getInput().pressKey(TrueBackpacksClient.OPEN_KEY);
@@ -101,7 +154,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             }
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
-            LOGGER.info("[client-gametest] True Backpacks: backpack opened with a real right-click and with key B");
+            LOGGER.info("[client-gametest] True Backpacks: opened by right-click and key B, placed, opened and picked up again");
         }
     }
 

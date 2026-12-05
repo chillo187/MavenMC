@@ -26,6 +26,7 @@ public final class TrueBackpacks implements ModInitializer {
     @Override
     public void onInitialize() {
         BackpackItems.register();
+        BackpackBlocks.register();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + MOD_ID))
                 .icon(() -> new ItemStack(BackpackItems.get(BackpackTier.LEATHER)))

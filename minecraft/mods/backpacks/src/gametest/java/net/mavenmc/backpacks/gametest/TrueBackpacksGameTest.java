@@ -7,6 +7,13 @@ import net.mavenmc.backpacks.BackpackItems;
 import net.mavenmc.backpacks.BackpackMenu;
 import net.mavenmc.backpacks.BackpackTier;
 import net.mavenmc.backpacks.BackSlot;
+import net.mavenmc.backpacks.BackpackBlock;
+import net.mavenmc.backpacks.BackpackBlocks;
+import net.mavenmc.backpacks.BackpackBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
 import net.mavenmc.backpacks.TrueBackpacks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -117,6 +124,78 @@ public final class TrueBackpacksGameTest {
         check(BackpackItem.openWorn(player), "worn backpack did not open");
         check(player.containerMenu instanceof BackpackMenu menu && menu.getRowCount() == BackpackTier.LEATHER.rows(),
                 "wrong screen for the worn backpack");
+        helper.succeed();
+    }
+
+    private static ItemStack filledBackpack(BackpackTier tier) {
+        ItemStack backpack = new ItemStack(BackpackItems.get(tier));
+        BackpackContainer container = new BackpackContainer(backpack, tier.slots());
+        container.setItem(3, new ItemStack(Items.FEATHER, 7));
+        return backpack;
+    }
+
+    private static BackpackBlockEntity placed(GameTestHelper helper, BlockPos relative, ItemStack stack) {
+        BlockPos pos = helper.absolutePos(relative);
+        check(BackpackItem.place(helper.getLevel(), pos, Direction.NORTH, stack), "backpack could not be placed");
+        check(helper.getLevel().getBlockEntity(pos) instanceof BackpackBlockEntity, "no block entity");
+        return (BackpackBlockEntity) helper.getLevel().getBlockEntity(pos);
+    }
+
+    @GameTest
+    public void placedBackpackKeepsItsContents(GameTestHelper helper) {
+        BackpackBlockEntity backpack = placed(helper, new BlockPos(1, 1, 1), filledBackpack(BackpackTier.NETHERITE));
+        check(backpack.getContainerSize() == BackpackTier.NETHERITE.slots(), "wrong size");
+        check(backpack.getItem(3).is(Items.FEATHER) && backpack.getItem(3).getCount() == 7, "contents lost when placing");
+        check(!backpack.canPlaceItem(0, new ItemStack(BackpackItems.get(BackpackTier.LEATHER))), "hopper could insert a backpack");
+        check(helper.getBlockState(new BlockPos(1, 1, 1)).getValue(BackpackBlock.FACING) == Direction.NORTH, "wrong facing");
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BackpackBlock.open(player, backpack);
+        check(player.containerMenu instanceof BackpackMenu menu && menu.getRowCount() == BackpackTier.NETHERITE.rows(),
+                "placed backpack did not open");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void miningPutsTheBackpackIntoTheInventory(GameTestHelper helper) {
+        placed(helper, new BlockPos(1, 1, 1), filledBackpack(BackpackTier.BAMBOO));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(1, 1, 1)));
+        helper.assertBlockNotPresent(BackpackBlocks.get(BackpackTier.BAMBOO), new BlockPos(1, 1, 1));
+        int slot = player.getInventory().findSlotMatchingItem(new ItemStack(BackpackItems.get(BackpackTier.BAMBOO)));
+        boolean found = false;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.is(BackpackItems.get(BackpackTier.BAMBOO))) {
+                found = new BackpackContainer(stack, BackpackTier.BAMBOO.slots()).getItem(3).getCount() == 7;
+            }
+        }
+        check(found, "mined backpack (with contents) is not in the inventory, slot " + slot);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void sneakPickUpPutsTheBackpackIntoTheHand(GameTestHelper helper) {
+        BackpackBlockEntity backpack = placed(helper, new BlockPos(1, 1, 1), filledBackpack(BackpackTier.TURTLE_SHELL));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        BackpackBlock.pickUp(player, backpack);
+        helper.assertBlockNotPresent(BackpackBlocks.get(BackpackTier.TURTLE_SHELL), new BlockPos(1, 1, 1));
+        ItemStack held = player.getMainHandItem();
+        check(held.is(BackpackItems.get(BackpackTier.TURTLE_SHELL)), "backpack is not in the hand");
+        check(new BackpackContainer(held, BackpackTier.TURTLE_SHELL.slots()).getItem(3).getCount() == 7, "contents lost");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void removedBackpackDropsWithContents(GameTestHelper helper) {
+        placed(helper, new BlockPos(1, 1, 1), filledBackpack(BackpackTier.LEATHER));
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.getLevel().removeBlock(pos, false);
+        var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos.getX() - 1, pos.getY() - 1, pos.getZ() - 1, pos.getX() + 2, pos.getY() + 2, pos.getZ() + 2));
+        check(drops.size() == 1 && drops.getFirst().getItem().is(BackpackItems.get(BackpackTier.LEATHER)),
+                "expected exactly one dropped backpack, got " + drops.size());
+        check(new BackpackContainer(drops.getFirst().getItem(), BackpackTier.LEATHER.slots()).getItem(3).getCount() == 7,
+                "dropped backpack lost its contents");
         helper.succeed();
     }
 }

@@ -37,6 +37,7 @@ dependencies {
     localRuntime(project(":mods:timber"))
     localRuntime(project(":mods:hud"))
     localRuntime(project(":mods:combat"))
+    localRuntime(project(":mods:backpacks"))
     localRuntime(project(":mods:weapons"))
 }
 

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "minecraft:bamboo",
+  "base": "true_backpacks:leather_backpack",
+  "result": {
+    "id": "true_backpacks:bamboo_backpack"
+  }
+}

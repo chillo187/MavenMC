@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "true_backpacks",
+  "version": "${version}",
+  "name": "True Backpacks",
+  "description": "Backpacks in five tiers: carry them, place them like a chest and wear them on your back.",
+  "authors": [
+    "MavenMC"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.mavenmc.backpacks.TrueBackpacks"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

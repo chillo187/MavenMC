@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "true_backpacks_gametest",
+  "version": "1.0.0",
+  "name": "True Backpacks - Game Tests",
+  "description": "Automated in-world tests for True Backpacks. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.mavenmc.backpacks.gametest.TrueBackpacksGameTest"
+    ],
+    "fabric-client-gametest": [
+      "net.mavenmc.backpacks.gametest.TrueBackpacksClientGameTest"
+    ]
+  },
+  "depends": {
+    "true_backpacks": "*"
+  }
+}

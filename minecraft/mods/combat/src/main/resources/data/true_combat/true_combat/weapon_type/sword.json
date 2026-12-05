@@ -3,51 +3,236 @@
   "two_handed": false,
   "reach": 3.0,
   "combo_window": 8,
+  "max_targets": 2,
+  "collider": {
+    "count": 3,
+    "size": [
+      0.4,
+      0.4,
+      0.7
+    ],
+    "center": [
+      0,
+      0,
+      -0.35
+    ]
+  },
   "combo": [
     {
       "animation": "true_combat:ef_sword_auto1",
-      "duration": 0.64,
-      "hit_at": 0.125,
       "transition": 0.1,
+      "recovery": 0.4,
+      "attack_speed": 1.6,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.0,
+          "to": 0.1,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "horizontal",
-      "angle": 60,
-      "max_targets": 1
+      "angle": 60
     },
     {
       "animation": "true_combat:ef_sword_auto2",
-      "duration": 0.64,
-      "hit_at": 0.25,
       "transition": 0.1,
+      "recovery": 0.4,
+      "attack_speed": 1.6,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.05,
+          "to": 0.15,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "horizontal",
-      "angle": 60,
-      "max_targets": 1
+      "angle": 60
     },
     {
       "animation": "true_combat:ef_sword_auto3",
-      "duration": 0.96,
-      "hit_at": 0.167,
       "transition": 0.1,
-      "damage": 1.0,
-      "shape": "horizontal",
-      "angle": 60,
-      "max_targets": 1
-    },
-    {
-      "animation": "true_combat:ef_sword_auto4",
-      "duration": 0.64,
-      "hit_at": 0.25,
-      "transition": 0.13,
+      "recovery": 0.6,
+      "attack_speed": 1.6,
       "damage": 1.25,
+      "phases": [
+        {
+          "from": 0.05,
+          "to": 0.15,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "horizontal",
-      "angle": 60,
-      "max_targets": 1
+      "angle": 60
     }
   ],
+  "dash": {
+    "animation": "true_combat:ef_sword_dash",
+    "transition": 0.1,
+    "recovery": 0.65,
+    "attack_speed": 1.6,
+    "speed_factor": 0.5,
+    "damage": 1.1,
+    "phases": [
+      {
+        "from": 0.15,
+        "to": 0.25,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "horizontal",
+    "angle": 60
+  },
+  "air": {
+    "animation": "true_combat:ef_sword_airslash",
+    "transition": 0.1,
+    "recovery": 0.5,
+    "attack_speed": 1.6215,
+    "speed_factor": 0.5,
+    "damage": 1.5,
+    "phases": [
+      {
+        "from": 0.15,
+        "to": 0.26,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "horizontal",
+    "angle": 60
+  },
   "stance": {
     "idle": "true_combat:ef_idle",
     "walk": "true_combat:ef_walk",
     "run": "true_combat:ef_run"
+  },
+  "dual": {
+    "max_targets": 2,
+    "combo": [
+      {
+        "animation": "true_combat:ef_sword_dual_auto1",
+        "transition": 0.08,
+        "recovery": 0.3,
+        "attack_speed": 1.6,
+        "damage": 1.0,
+        "phases": [
+          {
+            "from": 0.1,
+            "to": 0.2,
+            "joints": [
+              "tool_r"
+            ]
+          }
+        ],
+        "shape": "horizontal",
+        "angle": 60
+      },
+      {
+        "animation": "true_combat:ef_sword_dual_auto2",
+        "transition": 0.1,
+        "recovery": 0.3,
+        "attack_speed": 1.6,
+        "damage": 1.0,
+        "phases": [
+          {
+            "from": 0.1,
+            "to": 0.2,
+            "joints": [
+              "tool_l"
+            ],
+            "hand": "off"
+          }
+        ],
+        "shape": "horizontal",
+        "angle": 60
+      },
+      {
+        "animation": "true_combat:ef_sword_dual_auto3",
+        "transition": 0.1,
+        "recovery": 0.6,
+        "attack_speed": 1.6,
+        "damage": 1.25,
+        "phases": [
+          {
+            "from": 0.25,
+            "to": 0.35,
+            "joints": [
+              "tool_r",
+              "tool_l"
+            ]
+          }
+        ],
+        "shape": "horizontal",
+        "angle": 60
+      }
+    ],
+    "dash": {
+      "animation": "true_combat:ef_sword_dual_dash",
+      "transition": 0.16,
+      "recovery": 0.75,
+      "attack_speed": 1.6,
+      "speed_factor": 0.5,
+      "damage": 1.1,
+      "phases": [
+        {
+          "from": 0.05,
+          "to": 0.3,
+          "joints": [
+            "tool_r",
+            "tool_l"
+          ]
+        }
+      ],
+      "shape": "horizontal",
+      "angle": 60
+    },
+    "air": {
+      "animation": "true_combat:ef_sword_dual_airslash",
+      "transition": 0.1,
+      "recovery": 0.5,
+      "attack_speed": 1.6215,
+      "speed_factor": 0.5,
+      "damage": 1.5,
+      "phases": [
+        {
+          "from": 0.15,
+          "to": 0.26,
+          "joints": [
+            "torso"
+          ],
+          "collider": {
+            "count": 1,
+            "size": [
+              0.8,
+              0.4,
+              1.0
+            ],
+            "center": [
+              0,
+              0.5,
+              -0.5
+            ]
+          }
+        }
+      ],
+      "shape": "horizontal",
+      "angle": 60
+    },
+    "stance": {
+      "idle": "true_combat:ef_hold_dual",
+      "walk": "true_combat:ef_hold_dual_arms",
+      "run": "true_combat:ef_run_dual",
+      "sneak": "true_combat:ef_hold_dual_arms"
+    }
   }
 }

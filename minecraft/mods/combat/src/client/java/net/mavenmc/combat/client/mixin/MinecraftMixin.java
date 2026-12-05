@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -13,7 +14,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <p>Mixin justification: Fabric API has no client event for the attack key before vanilla attacks; its
  * {@code AttackEntityCallback} fires only when an entity is targeted and cannot start an attack into the air.
  * {@code Minecraft.startAttack} is the single entry point of the attack click; looking at a block keeps vanilla
- * mining, and the injection does nothing when the server does not run the attack engine.
+ * mining, and the injection does nothing when the server does not run the attack engine. Blocks without collision
+ * (grass, flowers, …) are swung through with a weapon (Epic Fight), so holding the button must not mine them either:
+ * {@code continueAttack} is the only place of held-down mining.
  */
 @Mixin(Minecraft.class)
 abstract class MinecraftMixin {
@@ -21,6 +24,13 @@ abstract class MinecraftMixin {
     private void trueCombat$comboAttack(CallbackInfoReturnable<Boolean> info) {
         if (AttackClient.onAttackPressed((Minecraft) (Object) this)) {
             info.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
+    private void trueCombat$swingThroughGrass(boolean down, CallbackInfo info) {
+        if (down && AttackClient.blocksMining((Minecraft) (Object) this)) {
+            info.cancel();
         }
     }
 }

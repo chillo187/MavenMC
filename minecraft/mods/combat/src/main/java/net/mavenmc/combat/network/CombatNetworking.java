@@ -31,7 +31,7 @@ public final class CombatNetworking {
         PayloadTypeRegistry.clientboundPlay().register(AttackAnimationPayload.TYPE, AttackAnimationPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(CombatRulesPayload.TYPE, CombatRulesPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(AttackPayload.TYPE, (payload, context) ->
-                AttackServer.handleAttack(context.player(), TrueCombat.config()));
+                AttackServer.handleAttack(context.player(), TrueCombat.config(), payload.kind()));
 
         ServerPlayNetworking.registerGlobalReceiver(RollRequestPayload.TYPE, (payload, context) ->
                 DodgeServer.handleRoll(context.player(), payload.directionX(), payload.directionZ(), TrueCombat.config()));
@@ -71,8 +71,8 @@ public final class CombatNetworking {
     }
 
     /** Tells the clients of players who see {@code attacker} to play an attack animation. */
-    public static void broadcastAttack(ServerPlayer attacker, Identifier animation, int fadeTicks, float speed) {
-        AttackAnimationPayload payload = new AttackAnimationPayload(attacker.getId(), animation, fadeTicks, speed);
+    public static void broadcastAttack(ServerPlayer attacker, Identifier animation, int fadeTicks, float speed, int lockTicks) {
+        AttackAnimationPayload payload = new AttackAnimationPayload(attacker.getId(), animation, fadeTicks, speed, lockTicks);
         for (ServerPlayer viewer : PlayerLookup.tracking(attacker)) {
             if (viewer != attacker && ServerPlayNetworking.canSend(viewer, AttackAnimationPayload.TYPE)) {
                 ServerPlayNetworking.send(viewer, payload);

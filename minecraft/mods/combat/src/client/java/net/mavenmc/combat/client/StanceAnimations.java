@@ -65,8 +65,8 @@ public final class StanceAnimations {
             Optional<Identifier> wanted = Optional.empty();
             Stance.Motion motion = motion(player);
             if (active && motion != null) {
-                wanted = WeaponTypes.of(minecraft.level.registryAccess(), player.getMainHandItem(), rules.weaponTypesByName())
-                        .flatMap(holder -> holder.value().stance())
+                wanted = WeaponTypes.wielding(minecraft.level.registryAccess(), player, rules.weaponTypesByName())
+                        .flatMap(wielding -> wielding.moveset().stance())
                         .flatMap(stance -> stance.animation(motion))
                         .filter(PlayerAnimResources::hasAnimation);
             }

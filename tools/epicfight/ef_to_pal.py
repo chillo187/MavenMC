@@ -39,6 +39,9 @@ LEG_SEGMENT = 6.0  # thigh and shin each half of the 12 px leg (Bendable Cuboids
 ARM_BEND_SIGN = -1.0
 LEG_BEND_SIGN = 1.0
 GROUND_Y = 24.0
+# Blender (x right, y forward, z up) -> player frame (x left, y up, z forward): Epic Fight's Blender-to-Minecraft
+# rotation followed by diag(-1, 1, -1).
+SWING_FRAME = np.diag([-1.0, 1.0, -1.0]) @ np.array([[1.0, 0, 0], [0, 0, 1.0], [0, -1.0, 0]])
 ELBOW_Y = 4.0  # Bendable Cuboids bends the arm 0.25 block below its pivot (middle of the 12 px arm)
 MAX_ARM_SHIFT = 3.0
 GRIP_STATS = []
@@ -308,6 +311,7 @@ def convert(armature, animation_path):
               "right_leg": np.array([0, 0, 1.0]), "left_leg": np.array([0, 0, 1.0])}
     root_rest = rest["Root"][:3, 3]
     neck_rest = rest["Head"][:3, 3]
+    swing = {"fps": FPS, "length": round(length, 4), "root": [], "tool_r": [], "tool_l": [], "torso": [], "shoulder_r": []}
 
     for i in range(frames):
         t = min(length, i / FPS)
@@ -323,6 +327,18 @@ def convert(armature, animation_path):
             rm = rest[g_name or name]
             moved = gm[:3, :3] @ (rm[:3, :3].T @ (point - rm[:3, 3])) + gm[:3, 3]
             return to_model(moved - shift - point) * PX
+
+        # Server data (hit detection, root motion): joints in the player's frame L = (left, up, forward), blocks,
+        # feet at the origin, relative to the moving root; root = horizontal root motion since the start.
+        motion = shift.copy()
+        if coord_at is not None:
+            coord_delta = coord_at(t)[:3, 3] - coord0[:3, 3]
+            motion += np.array([coord_delta[0], coord_delta[1], 0.0])  # Epic Fight keeps most root motion in Coord
+        swing["root"].append([round(float(v), 4) for v in SWING_FRAME @ motion])
+        for joint, out in (("Tool_R", "tool_r"), ("Tool_L", "tool_l"), ("Torso", "torso"), ("Shoulder_R", "shoulder_r")):
+            rot = SWING_FRAME @ g[joint][:3, :3]
+            org = SWING_FRAME @ (g[joint][:3, 3] - shift)
+            swing[out].append([round(float(v), 4) for v in list(rot.flatten()) + list(org)])
 
         key = f"{t:.4f}".rstrip("0").rstrip(".") if t else "0.0"
         torso_r = delta_rot(g["Chest"], rest["Chest"])
@@ -411,10 +427,11 @@ def convert(armature, animation_path):
             bones[bone]["position"][key] = [round(float(p[0]), 3), round(float(-p[1]), 3), round(float(p[2]), 3)]
 
     name = os.path.splitext(os.path.basename(animation_path))[0]
-    anim = {"animation_length": round(length, 4), "bones": bones, "_local_arms": local_arms}
+    anim = {"animation_length": round(length, 4), "bones": bones, "_local_arms": local_arms, "_swing": swing}
     if DEBUG_JOINTS:
         anim["_joints"] = debug_joints  # Epic Fight joint positions for the preview tool, not used by PAL
-    if name.startswith(LOOPING_HINTS) or "_idle" in name or "_walk" in name or "_run" in name:
+    guard_hold = name.startswith("guard_") and not name.startswith("guard_break") and "_hit" not in name
+    if name.startswith(LOOPING_HINTS) or "_idle" in name or "_walk" in name or "_run" in name or guard_hold:
         anim["loop"] = True
     return name, anim
 
@@ -435,21 +452,31 @@ def main():
     """Usage: ef_to_pal.py <armature.json> <output.json> <prefix> <animation.json>[:<mask>]...
 
     With ``:arms`` or ``:right_arm`` an additional animation ``<name>_<mask>`` with only those bones is written."""
-    armature_path, output, prefix = sys.argv[1:4]
+    args = [a for a in sys.argv[1:] if not a.startswith("--swings=")]
+    swings_out = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--swings=")), None)
+    armature_path, output, prefix = args[:3]
     armature = load_armature(armature_path)
     animations = {}
-    for arg in sys.argv[4:]:
+    swings = {}
+    for arg in args[3:]:
         path, _, mask = arg.partition(":")
         name, anim = convert(armature, path)
-        if name.startswith(("hold_", "walk_", "run_")) or name in ("idle", "walk", "run"):
+        if name.startswith(("hold_", "walk_", "run_")) or name in ("idle", "walk", "run") or name == "run_dual":
             # Stances last while the player looks around: the head keeps following the view (vanilla), only its
             # pivot moves with the neck.
             anim["bones"]["head"].pop("rotation")
         animations[prefix + name] = anim
+        if not name.startswith("guard_"):
+            swings[prefix + name] = anim["_swing"]
         if mask:
             animations[f"{prefix}{name}_{mask}"] = masked(anim, mask)
     for anim in animations.values():
         anim.pop("_local_arms", None)
+        anim.pop("_swing", None)
+    if swings_out:
+        with open(swings_out, "w") as f:
+            json.dump(swings, f, separators=(",", ":"))
+        print(f"wrote swing data of {len(swings)} animations to {swings_out}")
     if GRIP_STATS:
         stats = sorted(GRIP_STATS)
         print(f"grip distance before the shift (px): median {stats[len(stats) // 2]:.2f}, "

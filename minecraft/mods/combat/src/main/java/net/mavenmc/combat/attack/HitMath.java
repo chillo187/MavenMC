@@ -2,7 +2,7 @@ package net.mavenmc.combat.attack;
 
 import net.mavenmc.combat.weapon.HitShape;
 
-/** Pure maths of the attack hit area (unit-tested). Phase C2 replaces the cone test with swept boxes. */
+/** Pure maths of the attack hit area (unit-tested). The cone is the fallback for animations without swing data; normally {@link ObbMath} decides. */
 public final class HitMath {
     private HitMath() {
     }
@@ -39,15 +39,5 @@ public final class HitMath {
             return 0;
         }
         return Math.toDegrees(Math.atan2(ax * bz - az * bx, ax * bx + az * bz));
-    }
-
-    /** Attack length in ticks from the weapon's vanilla cooldown and the attack's duration factor. */
-    public static int durationTicks(float cooldownTicks, float duration) {
-        return Math.max(2, Math.round(cooldownTicks * duration));
-    }
-
-    /** Tick of the hit inside an attack of the given length. */
-    public static int hitTick(int durationTicks, float hitAt) {
-        return Math.clamp(Math.round(durationTicks * hitAt), 1, durationTicks);
     }
 }

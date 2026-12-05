@@ -9,30 +9,50 @@ import java.util.Optional;
  * A weapon type (data-driven, combat system plan section 3.1): how all weapons of this type attack. Loaded from
  * {@code data/<namespace>/true_combat/weapon_type/<name>.json} and synced to clients. Items get a type through the
  * item component {@code true_combat:weapon}, the item tag {@code #<namespace>:weapon_type/<name>} or their id
- * (see {@link WeaponTypes}). Later phases add charged, dash, air and guard entries – all optional, so existing
- * files keep working.
+ * (see {@link WeaponTypes}). Everything but the combo is optional, so simple files keep working.
  *
- * @param twoHanded    the off hand is ignored while this weapon is held
- * @param reach        attack reach in blocks
- * @param combo        attacks in order; tapping attack runs through them
- * @param comboWindow  ticks after an attack in which the next tap continues the combo
- * @param stance       animations while the weapon is held (optional; without it the vanilla poses stay)
- * @param attackSpeed  attack speed the animations are made for (Epic Fight's "basis attack speed"): a weapon with this
- *                     attack speed plays them at normal speed, a faster weapon faster (attack speed / this value)
+ * @param twoHanded   the off hand is ignored while this weapon is held
+ * @param reach       reach in blocks of the fallback hit area (animations without swing data)
+ * @param combo       attacks in order; tapping attack runs through them
+ * @param comboWindow ticks after an attack in which the next tap continues the combo
+ * @param stance      animations while the weapon is held (optional; without it the vanilla poses stay)
+ * @param attackSpeed attack speed the animations are made for (Epic Fight's "basis attack speed"): a weapon with this
+ *                    attack speed plays them at normal speed, a faster weapon faster (attack speed / this value)
+ * @param maxTargets  how many targets one hit window can hit (Epic Fight's max strikes)
+ * @param collider    hit box along the weapon (Epic Fight's collider preset)
+ * @param dash        attack while sprinting
+ * @param air         attack while jumping up
+ * @param dual        attacks while the off hand holds a weapon of the same type
  */
 public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> combo, int comboWindow, Optional<Stance> stance,
-                         float attackSpeed) {
+                         float attackSpeed, int maxTargets, Collider collider, Optional<WeaponAttack> dash,
+                         Optional<WeaponAttack> air, Optional<DualWield> dual) {
     public static final Codec<WeaponType> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.BOOL.optionalFieldOf("two_handed", false).forGetter(WeaponType::twoHanded),
             Codec.floatRange(1.0F, 8.0F).optionalFieldOf("reach", 3.0F).forGetter(WeaponType::reach),
             WeaponAttack.CODEC.listOf(1, 8).fieldOf("combo").forGetter(WeaponType::combo),
             Codec.intRange(0, 40).optionalFieldOf("combo_window", 10).forGetter(WeaponType::comboWindow),
             Stance.CODEC.optionalFieldOf("stance").forGetter(WeaponType::stance),
-            Codec.floatRange(0.1F, 10.0F).optionalFieldOf("attack_speed", 1.6F).forGetter(WeaponType::attackSpeed)
+            Codec.floatRange(0.1F, 10.0F).optionalFieldOf("attack_speed", 1.6F).forGetter(WeaponType::attackSpeed),
+            Codec.intRange(1, 16).optionalFieldOf("max_targets", 1).forGetter(WeaponType::maxTargets),
+            Collider.CODEC.optionalFieldOf("collider", Collider.SWORD).forGetter(WeaponType::collider),
+            WeaponAttack.CODEC.optionalFieldOf("dash").forGetter(WeaponType::dash),
+            WeaponAttack.CODEC.optionalFieldOf("air").forGetter(WeaponType::air),
+            DualWield.CODEC.optionalFieldOf("dual").forGetter(WeaponType::dual)
     ).apply(instance, WeaponType::new));
 
-    /** Playback speed of the attack animations for a weapon with this attack speed attribute. */
-    public float playSpeed(double attackSpeedAttribute) {
-        return (float) (attackSpeedAttribute / attackSpeed);
+    /** The attacks with one weapon, or with two weapons of this type if {@code dual} and the type supports it. */
+    public Moveset moveset(boolean dual) {
+        if (dual && this.dual.isPresent()) {
+            DualWield wield = this.dual.get();
+            return new Moveset(wield.combo(), wield.dash(), wield.air(), wield.stance().or(() -> stance),
+                    wield.maxTargets().orElse(maxTargets), true);
+        }
+        return new Moveset(combo, dash, air, stance, maxTargets, false);
+    }
+
+    /** Playback speed of an attack of this type for a weapon with this attack speed attribute. */
+    public float playSpeed(WeaponAttack attack, double attackSpeedAttribute) {
+        return attack.playSpeed(attackSpeedAttribute, attackSpeed);
     }
 }

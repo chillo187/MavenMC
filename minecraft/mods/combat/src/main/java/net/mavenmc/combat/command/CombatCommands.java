@@ -61,9 +61,12 @@ public final class CombatCommands {
             new TestWeapon("greatsword", "iron_sword", "test/greatsword", 10.0, 1.0),
             new TestWeapon("spear", "iron_sword", "test/spear", 7.0, 1.2),
             new TestWeapon("trident", "trident", null, 0, 0));
+    /** Second dagger and sword for the off hand (dual wielding); they land in the free hotbar slot and the inventory. */
+    private static final List<TestWeapon> DUAL_KIT = List.of(TEST_KIT.get(1), TEST_KIT.get(0));
 
+    /** Gives the test weapons; returns the number of weapon types in the kit. */
     public static int testKit(ServerPlayer player) {
-        for (TestWeapon weapon : TEST_KIT) {
+        for (TestWeapon weapon : java.util.stream.Stream.concat(TEST_KIT.stream(), DUAL_KIT.stream()).toList()) {
             ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(weapon.item())));
             stack.set(WeaponTypes.COMPONENT, new WeaponComponent(Identifier.fromNamespaceAndPath(TrueCombat.MOD_ID, weapon.type())));
             stack.set(DataComponents.CUSTOM_NAME, Component.translatable("true_combat.testkit." + weapon.type()));

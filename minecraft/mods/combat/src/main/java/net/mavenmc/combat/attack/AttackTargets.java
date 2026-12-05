@@ -3,6 +3,9 @@ package net.mavenmc.combat.attack;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import net.mavenmc.combat.weapon.AttackPhase;
+import net.mavenmc.combat.weapon.Collider;
 import net.mavenmc.combat.weapon.WeaponAttack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -10,18 +13,64 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Finds the targets of an attack on the server (reach, hit area, line of sight, allies). */
+/** Finds the targets of an attack on the server (hit boxes along the swing, line of sight, allies). */
 public final class AttackTargets {
+    /** Search radius around the player: the longest collider (greatsword) reaches about 3.5 blocks. */
+    private static final double SEARCH = 5.0;
+
     private AttackTargets() {
     }
 
-    public static List<LivingEntity> find(ServerPlayer player, float reach, WeaponAttack attack) {
+    /**
+     * Targets the swing touches between two animation times (Epic Fight: the collider is swept from the previous to
+     * the current pose with several boxes, more for faster swings). Nearest first.
+     *
+     * @param exclude targets already hit in this phase
+     */
+    public static List<LivingEntity> sweep(ServerPlayer player, Swings.Swing swing, AttackPhase phase, Collider collider,
+                                           float from, float to, float playSpeed, Set<LivingEntity> exclude) {
+        int samples = Math.max(Math.round(collider.count() * playSpeed), collider.count());
+        double[] size = {collider.size().x, collider.size().y, collider.size().z};
+        double[] center = {collider.center().x, collider.center().y, collider.center().z};
+        List<ObbMath.Obb> boxes = new ArrayList<>();
+        Vec3 position = player.position();
+        float yaw = player.getYRot();
+        for (int i = 0; i < samples; i++) {
+            float t = samples == 1 ? to : from + (to - from) * i / (samples - 1);
+            for (AttackPhase.Joint joint : phase.joints()) {
+                double[] transform = swing.jointAt(joint, t);
+                if (transform != null) {
+                    boxes.add(ObbMath.toWorld(ObbMath.fromJoint(transform, size, center), position.x, position.y, position.z, yaw));
+                }
+            }
+        }
+        List<LivingEntity> found = new ArrayList<>();
+        for (Entity entity : player.level().getEntities(player, player.getBoundingBox().inflate(SEARCH), AttackTargets::attackable)) {
+            if (!(entity instanceof LivingEntity target) || exclude.contains(target)) {
+                continue;
+            }
+            AABB box = target.getBoundingBox();
+            for (ObbMath.Obb obb : boxes) {
+                if (ObbMath.intersects(obb, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ)) {
+                    if (valid(player, target)) {
+                        found.add(target);
+                    }
+                    break;
+                }
+            }
+        }
+        found.sort(Comparator.comparingDouble(target -> target.distanceToSqr(player)));
+        return found;
+    }
+
+    /** Fallback for animations without swing data: everything inside a cone in front of the player. */
+    public static List<LivingEntity> cone(ServerPlayer player, float reach, WeaponAttack attack, Set<LivingEntity> exclude) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getViewVector(1.0F);
         AABB search = player.getBoundingBox().inflate(reach + 1.0);
         List<LivingEntity> found = new ArrayList<>();
         for (Entity entity : player.level().getEntities(player, search, AttackTargets::attackable)) {
-            if (!(entity instanceof LivingEntity target) || player.isAlliedTo(target) || player.isPassengerOfSameVehicle(target)) {
+            if (!(entity instanceof LivingEntity target) || exclude.contains(target) || !valid(player, target)) {
                 continue;
             }
             AABB box = target.getBoundingBox();
@@ -30,17 +79,17 @@ public final class AttackTargets {
             if (eye.distanceTo(closest) > reach) {
                 continue;
             }
-            Vec3 to = box.getCenter().subtract(eye);
-            if (!HitMath.inArea(attack.shape(), attack.angle(), look.x, look.y, look.z, to.x, to.y, to.z)) {
-                continue;
+            Vec3 direction = box.getCenter().subtract(eye);
+            if (HitMath.inArea(attack.shape(), attack.angle(), look.x, look.y, look.z, direction.x, direction.y, direction.z)) {
+                found.add(target);
             }
-            if (!player.hasLineOfSight(target)) {
-                continue;
-            }
-            found.add(target);
         }
         found.sort(Comparator.comparingDouble(target -> target.distanceToSqr(player)));
-        return found.size() > attack.maxTargets() ? found.subList(0, attack.maxTargets()) : found;
+        return found;
+    }
+
+    private static boolean valid(ServerPlayer player, LivingEntity target) {
+        return !player.isAlliedTo(target) && !player.isPassengerOfSameVehicle(target) && player.hasLineOfSight(target);
     }
 
     private static boolean attackable(Entity entity) {

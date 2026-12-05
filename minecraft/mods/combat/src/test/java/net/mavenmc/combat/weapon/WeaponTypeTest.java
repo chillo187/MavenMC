@@ -24,9 +24,15 @@ class WeaponTypeTest {
     @Test
     void shippedWeaponTypesParse() throws Exception {
         WeaponType sword = load("sword");
-        assertEquals(4, sword.combo().size(), "Epic Fight sword combo");
-        assertEquals(1.25F, sword.combo().get(3).damage(), "combo finisher");
+        assertEquals(3, sword.combo().size(), "Epic Fight sword combo");
+        assertEquals(1.25F, sword.combo().get(2).damage(), "combo finisher");
         assertEquals(2, sword.combo().getFirst().fadeTicks());
+        assertEquals(2, sword.maxTargets(), "Epic Fight: a sword hits up to 2 targets");
+        assertEquals(5, load("greatsword").maxTargets());
+        assertTrue(sword.dash().isPresent() && sword.air().isPresent(), "dash and air attack");
+        assertEquals(3, sword.moveset(true).combo().size(), "dual swords");
+        assertEquals(4, load("dagger").moveset(true).combo().size(), "dual daggers");
+        assertTrue(load("greatsword").dual().isEmpty(), "no dual wielding of greatswords");
         assertEquals(HitShape.THRUST, load("fists").combo().getFirst().shape());
         for (String type : new String[]{"greatsword", "longsword", "dagger", "katana", "tachi", "spear", "trident"}) {
             assertTrue(load(type).combo().size() >= 2, type);
@@ -37,8 +43,13 @@ class WeaponTypeTest {
     void attackSpeedsFollowEpicFight() throws Exception {
         assertEquals(1.0F, load("greatsword").attackSpeed(), "greatsword: slow");
         assertEquals(2.4F, load("dagger").attackSpeed(), "dagger: fast");
-        assertEquals(1.0F, load("sword").playSpeed(1.6), 1.0E-6, "an iron sword plays at Epic Fight's speed");
-        assertEquals(1.6F, load("greatsword").playSpeed(1.6), 1.0E-6, "a light item with the greatsword type plays faster");
+        WeaponType sword = load("sword");
+        assertEquals(1.0F, sword.playSpeed(sword.combo().getFirst(), 1.6), 1.0E-6, "an iron sword plays at Epic Fight's speed");
+        WeaponType greatsword = load("greatsword");
+        assertEquals(1.6F, greatsword.playSpeed(greatsword.combo().getFirst(), 1.6), 1.0E-6,
+                "a light item with the greatsword type plays faster");
+        assertEquals(1.25F, sword.playSpeed(sword.dash().orElseThrow(), 2.4), 1.0E-6, "dash attacks scale half (Epic Fight)");
+        assertEquals(8, sword.combo().getFirst().lengthTicks(1.0F), "recovery 0.4 s");
     }
 
     @Test
@@ -67,7 +78,23 @@ class WeaponTypeTest {
         }
         for (String type : new String[]{"sword", "fists", "greatsword", "longsword", "dagger", "katana", "tachi", "spear", "trident"}) {
             WeaponType weapon = load(type);
-            weapon.combo().forEach(attack -> assertTrue(animations.contains(attack.animation().toString()), attack.animation().toString()));
+            for (boolean dual : new boolean[]{false, true}) {
+                Moveset moveset = weapon.moveset(dual);
+                java.util.List<WeaponAttack> attacks = new java.util.ArrayList<>(moveset.combo());
+                moveset.dash().ifPresent(attacks::add);
+                moveset.air().ifPresent(attacks::add);
+                attacks.forEach(attack -> {
+                    assertTrue(animations.contains(attack.animation().toString()), attack.animation().toString());
+                    assertTrue(net.mavenmc.combat.attack.Swings.get(attack.animation()).isPresent(), "swing data " + attack.animation());
+                    attack.phases().forEach(phase -> assertTrue(phase.from() <= phase.to() && phase.to() <= attack.recovery() + 0.3F,
+                            "hit window inside the attack: " + attack.animation()));
+                });
+                moveset.stance().ifPresent(stance -> {
+                    for (Stance.Motion motion : Stance.Motion.values()) {
+                        stance.animation(motion).ifPresent(id -> assertTrue(animations.contains(id.toString()), id.toString()));
+                    }
+                });
+            }
             weapon.stance().ifPresent(stance -> {
                 for (Stance.Motion motion : Stance.Motion.values()) {
                     stance.animation(motion).ifPresent(id -> assertTrue(animations.contains(id.toString()), id.toString()));
@@ -82,9 +109,11 @@ class WeaponTypeTest {
         WeaponType type = WeaponType.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
         WeaponAttack attack = type.combo().getFirst();
         assertEquals(3.0F, type.reach());
-        assertEquals(1.0F, attack.duration());
+        assertEquals(0.5F, attack.recovery());
         assertEquals(HitShape.HORIZONTAL, attack.shape());
-        assertEquals(1, attack.maxTargets());
+        assertEquals(1, type.maxTargets());
+        assertEquals(1, attack.hitPhases().size(), "one default hit window");
+        assertTrue(type.dash().isEmpty() && type.dual().isEmpty());
         assertTrue(!type.twoHanded());
         assertTrue(type.stance().isEmpty());
     }

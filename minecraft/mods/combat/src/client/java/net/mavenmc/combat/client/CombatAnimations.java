@@ -32,6 +32,8 @@ public final class CombatAnimations {
     /** Blend back into the stance at the end of an attack (Epic Fight blends into the living motion like this). */
     private static final int END_FADE_TICKS = 6;
     private static final Map<Entity, Integer> FADING_OUT = new WeakHashMap<>();
+    /** Game time until which a player's attack runs: its own motion (root motion) does not end the animation. */
+    private static final Map<Entity, Long> LOCKED_UNTIL = new WeakHashMap<>();
     private static int played;
 
     private CombatAnimations() {
@@ -56,7 +58,7 @@ public final class CombatAnimations {
      *
      * @return {@code false} if the entity cannot be animated or the animation does not exist
      */
-    public static boolean play(Entity entity, Identifier animation, int fadeTicks, float speed) {
+    public static boolean play(Entity entity, Identifier animation, int fadeTicks, float speed, int lockTicks) {
         if (!(entity instanceof Avatar) || !((Object) entity instanceof IAnimatedAvatar animated)
                 || !PlayerAnimResources.hasAnimation(animation)) {
             return false;
@@ -67,6 +69,7 @@ public final class CombatAnimations {
         // A new attack replaces an ending one that is still fading out.
         controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
         FADING_OUT.remove(entity);
+        LOCKED_UNTIL.put(entity, entity.level().getGameTime() + lockTicks);
         speed(controller).speed = Math.clamp(speed, 0.25F, 4.0F);
         // Blend from the current pose (previous attack, stance or vanilla) into the attack, the short way round.
         controller.replaceAnimationWithFade(SlerpFade.in(fadeTicks), animation);
@@ -77,11 +80,11 @@ public final class CombatAnimations {
     }
 
     /** Plays an animation on the player with this entity id, if the client knows it. */
-    public static void play(Minecraft minecraft, int entityId, Identifier animation, int fadeTicks, float speed) {
+    public static void play(Minecraft minecraft, int entityId, Identifier animation, int fadeTicks, float speed, int lockTicks) {
         if (minecraft.level != null) {
             Entity entity = minecraft.level.getEntity(entityId);
             if (entity != null) {
-                play(entity, animation, fadeTicks, speed);
+                play(entity, animation, fadeTicks, speed, lockTicks);
             }
         }
     }
@@ -109,6 +112,7 @@ public final class CombatAnimations {
                     FADING_OUT.put(player, left - 1);
                 }
             } else if (controller.isActive() && StanceAnimations.isMoving(player)
+                    && minecraft.level.getGameTime() >= LOCKED_UNTIL.getOrDefault(player, Long.MIN_VALUE)
                     && !(player == minecraft.player && AttackClient.isMovementLocked())) {
                 controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
                 controller.addModifierLast(SlerpFade.now(END_FADE_TICKS));

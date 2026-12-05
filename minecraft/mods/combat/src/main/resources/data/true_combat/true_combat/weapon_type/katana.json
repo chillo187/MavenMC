@@ -3,38 +3,114 @@
   "two_handed": true,
   "reach": 3.2,
   "combo_window": 8,
+  "max_targets": 1,
+  "collider": {
+    "count": 5,
+    "size": [
+      0.4,
+      0.4,
+      0.7
+    ],
+    "center": [
+      0,
+      0,
+      -0.7
+    ]
+  },
   "combo": [
     {
       "animation": "true_combat:ef_uchigatana_auto1",
-      "duration": 0.6,
-      "hit_at": 0.667,
       "transition": 0.05,
+      "recovery": 0.3,
+      "attack_speed": 2.0,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.15,
+          "to": 0.25,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "horizontal",
-      "angle": 60,
-      "max_targets": 1
+      "angle": 60
     },
     {
       "animation": "true_combat:ef_uchigatana_auto2",
-      "duration": 0.6,
-      "hit_at": 0.833,
       "transition": 0.05,
+      "recovery": 0.3,
+      "attack_speed": 2.0,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.2,
+          "to": 0.3,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "horizontal",
-      "angle": 60,
-      "max_targets": 1
+      "angle": 60
     },
     {
       "animation": "true_combat:ef_uchigatana_auto3",
-      "duration": 1.0,
-      "hit_at": 0.4,
       "transition": 0.1,
+      "recovery": 0.5,
+      "attack_speed": 2.0,
       "damage": 1.25,
+      "phases": [
+        {
+          "from": 0.15,
+          "to": 0.25,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "horizontal",
-      "angle": 60,
-      "max_targets": 1
+      "angle": 60
     }
   ],
+  "dash": {
+    "animation": "true_combat:ef_uchigatana_dash",
+    "transition": 0.1,
+    "recovery": 0.6,
+    "attack_speed": 2.0,
+    "speed_factor": 0.5,
+    "damage": 1.1,
+    "phases": [
+      {
+        "from": 0.05,
+        "to": 0.15,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "horizontal",
+    "angle": 60
+  },
+  "air": {
+    "animation": "true_combat:ef_uchigatana_airslash",
+    "transition": 0.1,
+    "recovery": 0.3,
+    "attack_speed": 2.0,
+    "speed_factor": 0.5,
+    "damage": 1.5,
+    "phases": [
+      {
+        "from": 0.05,
+        "to": 0.16,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "horizontal",
+    "angle": 60
+  },
   "stance": {
     "idle": "true_combat:ef_hold_uchigatana",
     "walk": "true_combat:ef_walk_uchigatana",

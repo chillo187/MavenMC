@@ -33,6 +33,7 @@
     "true_hud": "*"
   },
   "mixins": [
+    "true_combat.mixins.json",
     {
       "config": "true_combat.client.mixins.json",
       "environment": "client"

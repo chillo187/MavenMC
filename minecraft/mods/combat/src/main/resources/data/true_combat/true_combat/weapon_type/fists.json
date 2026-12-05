@@ -3,36 +3,112 @@
   "two_handed": false,
   "reach": 3.0,
   "combo_window": 8,
+  "max_targets": 1,
+  "collider": {
+    "count": 3,
+    "size": [
+      0.4,
+      0.4,
+      0.4
+    ],
+    "center": [
+      0,
+      0,
+      0
+    ]
+  },
   "combo": [
     {
       "animation": "true_combat:ef_fist_auto1",
-      "duration": 0.48,
-      "hit_at": 0.667,
       "transition": 0.08,
+      "recovery": 0.15,
+      "attack_speed": 3.2,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.05,
+          "to": 0.15,
+          "joints": [
+            "tool_l"
+          ]
+        }
+      ],
       "shape": "thrust",
-      "angle": 30,
-      "max_targets": 1
+      "angle": 30
     },
     {
       "animation": "true_combat:ef_fist_auto2",
-      "duration": 0.48,
-      "hit_at": 0.667,
       "transition": 0.08,
+      "recovery": 0.15,
+      "attack_speed": 3.2,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.05,
+          "to": 0.15,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "thrust",
-      "angle": 30,
-      "max_targets": 1
+      "angle": 30
     },
     {
       "animation": "true_combat:ef_fist_auto3",
-      "duration": 1.6,
-      "hit_at": 0.2,
       "transition": 0.08,
+      "recovery": 0.5,
+      "attack_speed": 3.2,
       "damage": 1.25,
+      "phases": [
+        {
+          "from": 0.05,
+          "to": 0.15,
+          "joints": [
+            "tool_l"
+          ]
+        }
+      ],
       "shape": "thrust",
-      "angle": 30,
-      "max_targets": 1
+      "angle": 30
     }
-  ]
+  ],
+  "dash": {
+    "animation": "true_combat:ef_fist_dash",
+    "transition": 0.06,
+    "recovery": 0.7,
+    "attack_speed": 1.0909,
+    "speed_factor": 0.0,
+    "damage": 1.1,
+    "phases": [
+      {
+        "from": 0.15,
+        "to": 0.3,
+        "joints": [
+          "shoulder_r"
+        ]
+      }
+    ],
+    "shape": "thrust",
+    "angle": 30
+  },
+  "air": {
+    "animation": "true_combat:ef_fist_airslash",
+    "transition": 0.1,
+    "recovery": 0.4,
+    "attack_speed": 4.0,
+    "speed_factor": 0.5,
+    "damage": 1.5,
+    "phases": [
+      {
+        "from": 0.15,
+        "to": 0.26,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "thrust",
+    "angle": 30
+  }
 }

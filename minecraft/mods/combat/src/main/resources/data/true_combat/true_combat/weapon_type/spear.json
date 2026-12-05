@@ -3,28 +3,96 @@
   "two_handed": true,
   "reach": 4.0,
   "combo_window": 8,
+  "max_targets": 4,
+  "collider": {
+    "count": 3,
+    "size": [
+      0.6,
+      0.6,
+      1.0
+    ],
+    "center": [
+      0,
+      0,
+      -1.0
+    ]
+  },
   "combo": [
     {
       "animation": "true_combat:ef_spear_twohand_auto1",
-      "duration": 0.54,
-      "hit_at": 0.556,
       "transition": 0.1,
+      "recovery": 0.45,
+      "attack_speed": 1.2,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.2,
+          "to": 0.3,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "thrust",
-      "angle": 25,
-      "max_targets": 1
+      "angle": 25
     },
     {
       "animation": "true_combat:ef_spear_twohand_auto2",
-      "duration": 0.84,
-      "hit_at": 0.357,
       "transition": 0.1,
+      "recovery": 0.7,
+      "attack_speed": 1.2,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.2,
+          "to": 0.3,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "thrust",
-      "angle": 25,
-      "max_targets": 1
+      "angle": 25
     }
   ],
+  "dash": {
+    "animation": "true_combat:ef_spear_dash",
+    "transition": 0.1,
+    "recovery": 0.8,
+    "attack_speed": 1.2,
+    "speed_factor": 0.5,
+    "damage": 1.1,
+    "phases": [
+      {
+        "from": 0.3,
+        "to": 0.4,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "thrust",
+    "angle": 25
+  },
+  "air": {
+    "animation": "true_combat:ef_spear_twohand_airslash",
+    "transition": 0.1,
+    "recovery": 0.6,
+    "attack_speed": 1.4286,
+    "speed_factor": 0.5,
+    "damage": 1.5,
+    "phases": [
+      {
+        "from": 0.25,
+        "to": 0.36,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "thrust",
+    "angle": 25
+  },
   "stance": {
     "idle": "true_combat:ef_hold_spear",
     "walk": "true_combat:ef_walk_spear",

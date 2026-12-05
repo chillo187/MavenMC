@@ -3,36 +3,112 @@
   "two_handed": true,
   "reach": 3.5,
   "combo_window": 8,
+  "max_targets": 4,
+  "collider": {
+    "count": 3,
+    "size": [
+      0.6,
+      0.6,
+      1.0
+    ],
+    "center": [
+      0,
+      0,
+      -1.0
+    ]
+  },
   "combo": [
     {
       "animation": "true_combat:ef_trident_auto1",
-      "duration": 0.495,
-      "hit_at": 0.233,
       "transition": 0.3,
+      "recovery": 0.45,
+      "attack_speed": 1.1111,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.05,
+          "to": 0.16,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "thrust",
-      "angle": 30,
-      "max_targets": 1
+      "angle": 30
     },
     {
       "animation": "true_combat:ef_trident_auto2",
-      "duration": 0.605,
-      "hit_at": 0.555,
       "transition": 0.05,
+      "recovery": 0.55,
+      "attack_speed": 1.1111,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.25,
+          "to": 0.36,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "thrust",
-      "angle": 30,
-      "max_targets": 1
+      "angle": 30
     },
     {
       "animation": "true_combat:ef_trident_auto3",
-      "duration": 0.99,
-      "hit_at": 0.422,
       "transition": 0.2,
+      "recovery": 0.9,
+      "attack_speed": 1.1111,
       "damage": 1.25,
+      "phases": [
+        {
+          "from": 0.3,
+          "to": 0.46,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "thrust",
-      "angle": 30,
-      "max_targets": 1
+      "angle": 30
     }
-  ]
+  ],
+  "dash": {
+    "animation": "true_combat:ef_spear_dash",
+    "transition": 0.1,
+    "recovery": 0.8,
+    "attack_speed": 1.2,
+    "speed_factor": 0.5,
+    "damage": 1.1,
+    "phases": [
+      {
+        "from": 0.3,
+        "to": 0.4,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "thrust",
+    "angle": 30
+  },
+  "air": {
+    "animation": "true_combat:ef_spear_onehand_airslash",
+    "transition": 0.1,
+    "recovery": 0.4,
+    "attack_speed": 1.6667,
+    "speed_factor": 0.5,
+    "damage": 1.5,
+    "phases": [
+      {
+        "from": 0.15,
+        "to": 0.26,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "thrust",
+    "angle": 30
+  }
 }

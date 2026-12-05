@@ -3,28 +3,96 @@
   "two_handed": true,
   "reach": 3.5,
   "combo_window": 8,
+  "max_targets": 5,
+  "collider": {
+    "count": 3,
+    "size": [
+      0.3,
+      0.5,
+      1.0
+    ],
+    "center": [
+      0,
+      0,
+      -1.2
+    ]
+  },
   "combo": [
     {
       "animation": "true_combat:ef_greatsword_auto1",
-      "duration": 0.65,
-      "hit_at": 0.308,
       "transition": 0.25,
+      "recovery": 0.65,
+      "attack_speed": 1.0,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.15,
+          "to": 0.25,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "horizontal",
-      "angle": 80,
-      "max_targets": 1
+      "angle": 80
     },
     {
       "animation": "true_combat:ef_greatsword_auto2",
-      "duration": 1.5,
-      "hit_at": 0.383,
       "transition": 0.1,
+      "recovery": 1.5,
+      "attack_speed": 1.0,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.5,
+          "to": 0.65,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "horizontal",
-      "angle": 80,
-      "max_targets": 1
+      "angle": 80
     }
   ],
+  "dash": {
+    "animation": "true_combat:ef_greatsword_dash",
+    "transition": 0.2,
+    "recovery": 1.2,
+    "attack_speed": 1.0,
+    "speed_factor": 0.5,
+    "damage": 1.1,
+    "phases": [
+      {
+        "from": 0.35,
+        "to": 0.6,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "horizontal",
+    "angle": 80
+  },
+  "air": {
+    "animation": "true_combat:ef_greatsword_airslash",
+    "transition": 0.1,
+    "recovery": 0.75,
+    "attack_speed": 1.0,
+    "speed_factor": 0.5,
+    "damage": 1.5,
+    "phases": [
+      {
+        "from": 0.55,
+        "to": 0.71,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "horizontal",
+    "angle": 80
+  },
   "stance": {
     "idle": "true_combat:ef_hold_greatsword",
     "walk": "true_combat:ef_walk_greatsword",

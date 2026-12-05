@@ -13,8 +13,6 @@ public final class ComboState {
     private int index = -1;
     private long start = Long.MIN_VALUE / 2;
     private int length;
-    private int hitTick;
-    private boolean hitDone = true;
 
     /**
      * Which combo attack a tap at {@code now} starts, or -1 if the current attack is not far enough.
@@ -34,24 +32,32 @@ public final class ComboState {
         return 0;
     }
 
-    /** Starts attack {@code index}, which lasts {@code length} ticks and hits at {@code hitTick}. */
-    public void start(int index, long now, int length, int hitTick) {
+    /** Starts combo attack {@code index}, which lasts {@code length} ticks. */
+    public void start(int index, long now, int length) {
         clampToClock(now);
         this.index = index;
+        begin(now, length);
+    }
+
+    /**
+     * Starts an attack outside the combo (dash or air attack, Epic Fight): the combo position stays, so the next tap
+     * continues where the combo was.
+     */
+    public void startSpecial(long now, int length) {
+        clampToClock(now);
+        begin(now, length);
+    }
+
+    private void begin(long now, int length) {
         // A buffered tap starts right after the current attack, not in the middle of it.
         this.start = Math.max(now, start + this.length);
         this.length = length;
-        this.hitTick = hitTick;
-        this.hitDone = false;
     }
 
-    /** Whether the hit of the current attack is due at {@code now} and has not happened yet; marks it as done. */
-    public boolean takeHit(long now) {
-        if (!hitDone && now >= start + hitTick) {
-            hitDone = true;
-            return true;
-        }
-        return false;
+    /** Whether a new attack may be started at {@code now} (the current one is over or nearly over). */
+    public boolean ready(long now) {
+        clampToClock(now);
+        return now >= start + length - BUFFER_TICKS;
     }
 
     public boolean isAttacking(long now) {
@@ -79,10 +85,13 @@ public final class ComboState {
         return start;
     }
 
+    public int length() {
+        return length;
+    }
+
     public void reset() {
         index = -1;
         start = Long.MIN_VALUE / 2;
-        hitDone = true;
         length = 0;
     }
 }

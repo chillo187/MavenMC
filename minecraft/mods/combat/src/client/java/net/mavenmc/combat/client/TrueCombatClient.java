@@ -34,7 +34,8 @@ public final class TrueCombatClient implements ClientModInitializer {
                 DodgeAnimations.start(context.client(), payload.entityId(), payload.directionX(), payload.directionZ()));
         ClientPlayNetworking.registerGlobalReceiver(CombatRulesPayload.TYPE, (payload, context) -> AttackClient.accept(payload));
         ClientPlayNetworking.registerGlobalReceiver(AttackAnimationPayload.TYPE, (payload, context) ->
-                CombatAnimations.play(context.client(), payload.entityId(), payload.animation(), payload.fadeTicks(), payload.speed()));
+                CombatAnimations.play(context.client(), payload.entityId(), payload.animation(), payload.fadeTicks(), payload.speed(),
+                        payload.lockTicks()));
         CombatAnimations.initialize();
         StanceAnimations.initialize();
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {

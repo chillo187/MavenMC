@@ -3,38 +3,114 @@
   "two_handed": true,
   "reach": 3.3,
   "combo_window": 8,
+  "max_targets": 3,
+  "collider": {
+    "count": 3,
+    "size": [
+      0.2,
+      0.4,
+      1.05
+    ],
+    "center": [
+      0,
+      0,
+      -1.05
+    ]
+  },
   "combo": [
     {
       "animation": "true_combat:ef_tachi_auto1",
-      "duration": 0.66,
-      "hit_at": 0.682,
       "transition": 0.1,
+      "recovery": 0.55,
+      "attack_speed": 1.2,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.35,
+          "to": 0.4,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "horizontal",
-      "angle": 65,
-      "max_targets": 1
+      "angle": 65
     },
     {
       "animation": "true_combat:ef_tachi_auto2",
-      "duration": 0.6,
-      "hit_at": 0.5,
       "transition": 0.15,
+      "recovery": 0.5,
+      "attack_speed": 1.2,
       "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.2,
+          "to": 0.3,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "horizontal",
-      "angle": 65,
-      "max_targets": 1
+      "angle": 65
     },
     {
       "animation": "true_combat:ef_tachi_auto3",
-      "duration": 1.02,
-      "hit_at": 0.294,
       "transition": 0.15,
+      "recovery": 0.85,
+      "attack_speed": 1.2,
       "damage": 1.25,
+      "phases": [
+        {
+          "from": 0.2,
+          "to": 0.3,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
       "shape": "horizontal",
-      "angle": 65,
-      "max_targets": 1
+      "angle": 65
     }
   ],
+  "dash": {
+    "animation": "true_combat:ef_tachi_dash",
+    "transition": 0.1,
+    "recovery": 1.0,
+    "attack_speed": 1.2,
+    "speed_factor": 0.5,
+    "damage": 1.1,
+    "phases": [
+      {
+        "from": 0.3,
+        "to": 0.4,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "horizontal",
+    "angle": 65
+  },
+  "air": {
+    "animation": "true_combat:ef_longsword_airslash",
+    "transition": 0.1,
+    "recovery": 0.5,
+    "attack_speed": 1.4286,
+    "speed_factor": 0.5,
+    "damage": 1.5,
+    "phases": [
+      {
+        "from": 0.3,
+        "to": 0.41,
+        "joints": [
+          "tool_r"
+        ]
+      }
+    ],
+    "shape": "horizontal",
+    "angle": 65
+  },
   "stance": {
     "idle": "true_combat:ef_hold_tachi",
     "walk": "true_combat:ef_hold_tachi_right_arm",

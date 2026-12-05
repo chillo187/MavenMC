@@ -12,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -80,5 +81,30 @@ public final class WeaponTypes {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * What a player attacks with: the main hand's weapon type and whether the off hand holds a weapon of the same
+     * type (dual wielding, Epic Fight: two swords or two daggers).
+     */
+    public static Optional<Wielding> wielding(RegistryAccess access, LivingEntity entity, boolean byName) {
+        return of(access, entity.getMainHandItem(), byName).map(main -> {
+            ItemStack offHand = entity.getOffhandItem();
+            boolean dual = !main.value().twoHanded() && main.value().dual().isPresent() && !offHand.isEmpty()
+                    && !entity.getMainHandItem().isEmpty()
+                    && of(access, offHand, byName).map(off -> off.key().equals(main.key())).orElse(false);
+            return new Wielding(main, dual);
+        });
+    }
+
+    /** The weapon type in the main hand and whether both hands wield it. */
+    public record Wielding(Holder.Reference<WeaponType> holder, boolean dual) {
+        public WeaponType type() {
+            return holder.value();
+        }
+
+        public Moveset moveset() {
+            return holder.value().moveset(dual);
+        }
     }
 }

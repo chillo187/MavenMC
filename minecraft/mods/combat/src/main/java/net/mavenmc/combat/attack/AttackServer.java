@@ -1,14 +1,19 @@
 package net.mavenmc.combat.attack;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.mavenmc.combat.TrueCombat;
 import net.mavenmc.combat.config.CombatConfig;
+import net.mavenmc.combat.mixin.LivingEntityAccessor;
 import net.mavenmc.combat.network.CombatNetworking;
+import net.mavenmc.combat.weapon.AttackPhase;
+import net.mavenmc.combat.weapon.Moveset;
 import net.mavenmc.combat.weapon.WeaponAttack;
 import net.mavenmc.combat.weapon.WeaponType;
 import net.mavenmc.combat.weapon.WeaponTypes;
@@ -16,31 +21,67 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 
 /**
- * Server side of weapon combos (plan section 3.3): validates attack requests, runs the combo state per player and
- * deals the hit at the right moment of the attack. Damage goes through vanilla {@code Player.attack}, so damage
- * attributes, enchantments, critical hits and other mods keep working. Server thread only.
+ * Server side of weapon attacks (plan section 3.3): validates attack requests, runs the combo state per player and
+ * deals the hits. Hit detection follows Epic Fight: during each hit window the weapon's hit box is swept along the
+ * recorded swing; every target it touches is hit once per window, up to the weapon's maximum. Damage goes through
+ * vanilla {@code Player.attack} per target, so damage attributes, enchantments, critical hits, durability (one point
+ * per target) and other mods keep working. Server thread only.
  */
 public final class AttackServer {
     private static final Identifier DAMAGE_MODIFIER = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "combo_damage");
-    private static final Map<UUID, Active> ACTIVE = new HashMap<>();
-    private static final Map<UUID, ComboState> STATES = new HashMap<>();
+    private static final Map<UUID, Attacker> ATTACKERS = new HashMap<>();
     private static int hitsDealt;
+    /** Set while True Combat deals a hit: vanilla's sweep attack stays off (the hit boxes replace it). */
+    private static boolean dealingHit;
 
-    /** The attack that is running for a player (only players with a running attack are ticked). */
-    private record Active(ComboState state, WeaponType type, WeaponAttack attack) {
+    /** One attack: its data and its progress (targets per hit window). */
+    private static final class Running {
+        final WeaponAttack attack;
+        final Moveset moveset;
+        final WeaponType type;
+        final long start;
+        final float playSpeed;
+        final Optional<Swings.Swing> swing;
+        final List<Set<LivingEntity>> tried;
+        final int[] hits;
+
+        Running(WeaponAttack attack, Moveset moveset, WeaponType type, long start, float playSpeed) {
+            this.attack = attack;
+            this.moveset = moveset;
+            this.type = type;
+            this.start = start;
+            this.playSpeed = playSpeed;
+            this.swing = Swings.get(attack.animation());
+            int phases = attack.hitPhases().size();
+            this.tried = new java.util.ArrayList<>(phases);
+            for (int i = 0; i < phases; i++) {
+                tried.add(new HashSet<>());
+            }
+            this.hits = new int[phases];
+        }
+
+        /** Animation time (seconds at normal speed) at a game tick. */
+        float time(long tick) {
+            return (tick - start) * playSpeed / 20.0F;
+        }
     }
 
-    /** Animation of a buffered attack, shown to other players when the attack really starts. */
-    private record PendingAnimation(long begin, Identifier animation, int fadeTicks, float speed) {
+    /** Combo state, the running attack and a buffered next one of a player. */
+    private static final class Attacker {
+        final ComboState state = new ComboState();
+        Running current;
+        Running next;
     }
-
-    private static final Map<UUID, PendingAnimation> PENDING = new HashMap<>();
 
     private AttackServer() {
     }
@@ -53,51 +94,81 @@ public final class AttackServer {
     /**
      * Handles an attack tap of a player.
      *
-     * @return the combo index that started, or -1 if the request was refused
+     * @param requested kind the client chose from its movement (checked against the server's view)
+     * @return the combo index that started (dash and air attacks: the unchanged combo index), or -1 if refused
      */
-    public static int handleAttack(ServerPlayer player, CombatConfig config) {
+    public static int handleAttack(ServerPlayer player, CombatConfig config, Moveset.Kind requested) {
         if (!enabled(config) || !player.isAlive() || player.isSpectator() || player.isUsingItem()) {
             return -1;
         }
-        Optional<Holder.Reference<WeaponType>> holder = WeaponTypes.of(player.level().registryAccess(), player.getMainHandItem(),
+        Optional<WeaponTypes.Wielding> wielding = WeaponTypes.wielding(player.level().registryAccess(), player,
                 config.weaponTypesByName());
-        if (holder.isEmpty()) {
+        if (wielding.isEmpty()) {
             return -1;
         }
-        WeaponType type = holder.get().value();
-        ComboState state = STATES.computeIfAbsent(player.getUUID(), id -> new ComboState());
+        WeaponType type = wielding.get().type();
+        Moveset moveset = wielding.get().moveset();
+        Attacker attacker = ATTACKERS.computeIfAbsent(player.getUUID(), id -> new Attacker());
+        ComboState state = attacker.state;
         long now = player.level().getGameTime();
-        int index = state.next(now, type.combo().size(), type.comboWindow());
-        if (index < 0) {
-            return -1;
-        }
-        WeaponAttack attack = type.combo().get(index);
-        int length = HitMath.durationTicks(player.getCurrentItemAttackStrengthDelay(), attack.duration());
-        state.start(index, now, length, HitMath.hitTick(length, attack.hitAt()));
-        ACTIVE.put(player.getUUID(), new Active(state, type, attack));
-        player.setSprinting(false); // attacks are done from a standstill (the client stops its input)
-        float speed = type.playSpeed(player.getAttributeValue(Attributes.ATTACK_SPEED));
-        if (state.start() > now) {
-            // Buffered tap: the attack starts when the current one has recovered – so does its animation.
-            PENDING.put(player.getUUID(), new PendingAnimation(state.start(), attack.animation(), attack.fadeTicks(), speed));
+        Moveset.Kind kind = plausible(player, requested) ? requested : Moveset.Kind.COMBO;
+        Optional<WeaponAttack> special = moveset.special(kind);
+        WeaponAttack attack;
+        float speed;
+        if (special.isPresent()) {
+            if (!state.ready(now)) {
+                return -1;
+            }
+            attack = special.get();
+            speed = type.playSpeed(attack, player.getAttributeValue(Attributes.ATTACK_SPEED));
+            state.startSpecial(now, attack.lengthTicks(speed));
         } else {
-            PENDING.remove(player.getUUID());
-            CombatNetworking.broadcastAttack(player, attack.animation(), attack.fadeTicks(), speed);
+            int index = state.next(now, moveset.combo().size(), type.comboWindow());
+            if (index < 0) {
+                return -1;
+            }
+            attack = moveset.combo().get(index);
+            speed = type.playSpeed(attack, player.getAttributeValue(Attributes.ATTACK_SPEED));
+            state.start(index, now, attack.lengthTicks(speed));
         }
-        return index;
+        Running running = new Running(attack, moveset, type, state.start(), speed);
+        player.setSprinting(false); // attacks are done from a standstill (the client stops its input)
+        if (running.start > now) {
+            // Buffered tap: the attack starts when the current one has recovered – so does its animation.
+            attacker.next = running;
+        } else {
+            attacker.current = running;
+            attacker.next = null;
+            CombatNetworking.broadcastAttack(player, attack.animation(), attack.fadeTicks(), speed, attack.lengthTicks(speed));
+        }
+        return state.index();
+    }
+
+    /**
+     * Whether the attack kind the client asked for fits what the server sees. The client stops sprinting when it
+     * attacks, but the server learns that only after the attack request.
+     */
+    private static boolean plausible(ServerPlayer player, Moveset.Kind kind) {
+        return switch (kind) {
+            case COMBO -> true;
+            case DASH -> player.isSprinting();
+            case AIR -> !player.onGround() && !player.isInWater();
+        };
     }
 
     /** Deals due hits and forgets finished attacks (once per server tick). */
     public static void tick(MinecraftServer server) {
-        if (ACTIVE.isEmpty()) {
+        if (ATTACKERS.isEmpty()) {
             return;
         }
-        Iterator<Map.Entry<UUID, Active>> iterator = ACTIVE.entrySet().iterator();
+        Iterator<Map.Entry<UUID, Attacker>> iterator = ATTACKERS.entrySet().iterator();
         while (iterator.hasNext()) {
-            Map.Entry<UUID, Active> entry = iterator.next();
+            Map.Entry<UUID, Attacker> entry = iterator.next();
             ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-            if (player == null || !tickPlayer(player, entry.getValue())) {
+            if (player == null) {
                 iterator.remove();
+            } else {
+                tickPlayer(player, entry.getValue());
             }
         }
     }
@@ -105,30 +176,70 @@ public final class AttackServer {
     /**
      * Runs one tick of a player's attack.
      *
-     * @return {@code true} while the attack is still running
+     * @return {@code true} while an attack is still running
      */
     public static boolean tickPlayer(ServerPlayer player) {
-        Active active = ACTIVE.get(player.getUUID());
-        return active != null && tickPlayer(player, active);
+        Attacker attacker = ATTACKERS.get(player.getUUID());
+        return attacker != null && tickPlayer(player, attacker);
     }
 
-    private static boolean tickPlayer(ServerPlayer player, Active active) {
+    private static boolean tickPlayer(ServerPlayer player, Attacker attacker) {
         long now = player.level().getGameTime();
-        PendingAnimation pending = PENDING.get(player.getUUID());
-        if (pending != null && now >= pending.begin()) {
-            PENDING.remove(player.getUUID());
-            CombatNetworking.broadcastAttack(player, pending.animation(), pending.fadeTicks(), pending.speed());
+        if (attacker.next != null && now >= attacker.next.start) {
+            attacker.current = attacker.next;
+            attacker.next = null;
+            CombatNetworking.broadcastAttack(player, attacker.current.attack.animation(), attacker.current.attack.fadeTicks(),
+                    attacker.current.playSpeed, attacker.current.attack.lengthTicks(attacker.current.playSpeed));
         }
-        if (active.state().takeHit(now) && player.isAlive()) {
-            hit(player, active.type(), active.attack());
+        Running running = attacker.current;
+        if (running != null && player.isAlive() && now > running.start) {
+            hitWindows(player, running, running.time(now - 1), running.time(now));
         }
-        return active.state().isAttacking(now);
+        return attacker.state.isAttacking(now);
     }
 
-    private static void hit(ServerPlayer player, WeaponType type, WeaponAttack attack) {
-        List<LivingEntity> targets = AttackTargets.find(player, type.reach(), attack);
-        if (targets.isEmpty()) {
-            return;
+    /** Hits what the attack touches between two animation times. */
+    private static void hitWindows(ServerPlayer player, Running running, float previous, float current) {
+        List<AttackPhase> phases = running.attack.hitPhases();
+        for (int i = 0; i < phases.size(); i++) {
+            AttackPhase phase = phases.get(i);
+            if (current < phase.from() || previous >= phase.to() || running.hits[i] >= running.moveset.maxTargets()) {
+                continue;
+            }
+            List<LivingEntity> targets;
+            if (running.swing.isPresent()) {
+                float from = Math.max(previous, phase.from());
+                float to = Math.min(current, phase.to());
+                targets = AttackTargets.sweep(player, running.swing.get(), phase, phase.collider().orElse(running.type.collider()),
+                        from, to, running.playSpeed, running.tried.get(i));
+            } else {
+                // No swing data (e.g. a data pack animation): one cone test in the middle of the window.
+                float middle = (phase.from() + phase.to()) / 2;
+                if (previous > middle || current < middle) {
+                    continue;
+                }
+                targets = AttackTargets.cone(player, running.type.reach(), running.attack, running.tried.get(i));
+            }
+            for (LivingEntity target : targets) {
+                if (running.hits[i] >= running.moveset.maxTargets()) {
+                    break;
+                }
+                running.tried.get(i).add(target);
+                hit(player, target, running.attack, phase.hand());
+                running.hits[i]++;
+            }
+        }
+    }
+
+    /**
+     * Deals one hit through vanilla's player attack. The attack always has full strength (Epic Fight has no attack
+     * cooldown; the attack speed sets the animation speed instead), targets keep no hurt cooldown from it (so the
+     * next hit window and other attackers can hit again), and off-hand hits use the off-hand item.
+     */
+    private static void hit(ServerPlayer player, LivingEntity target, WeaponAttack attack, AttackPhase.Hand hand) {
+        boolean offHand = hand == AttackPhase.Hand.OFF && !player.getOffhandItem().isEmpty();
+        if (offHand) {
+            swapHands(player);
         }
         AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
         boolean modified = damage != null && attack.damage() != 1.0F;
@@ -136,22 +247,60 @@ public final class AttackServer {
             damage.addTransientModifier(new AttributeModifier(DAMAGE_MODIFIER, attack.damage() - 1.0,
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
+        int invulnerableBefore = target.invulnerableTime;
         try {
-            for (LivingEntity target : targets) {
-                player.attack(target);
-                hitsDealt++;
-            }
+            ((LivingEntityAccessor) player).trueCombat$setAttackStrengthTicker(Integer.MAX_VALUE / 2);
+            target.invulnerableTime = 0;
+            dealingHit = true;
+            player.attack(target);
+            hitsDealt++;
         } finally {
+            dealingHit = false;
+            target.invulnerableTime = invulnerableBefore;
             if (modified) {
                 damage.removeModifier(DAMAGE_MODIFIER);
+            }
+            if (offHand) {
+                swapHands(player);
             }
         }
     }
 
+    /**
+     * Swaps the main and off hand items together with their main-hand attribute modifiers (attack damage and speed),
+     * without the equip events of a real swap. Called twice around an off-hand hit.
+     */
+    private static void swapHands(ServerPlayer player) {
+        Inventory inventory = player.getInventory();
+        ItemStack main = player.getMainHandItem();
+        ItemStack off = player.getOffhandItem();
+        main.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> remove(player, attribute, modifier));
+        off.forEachModifier(EquipmentSlot.MAINHAND, (attribute, modifier) -> add(player, attribute, modifier));
+        inventory.setItem(inventory.getSelectedSlot(), off);
+        inventory.setItem(Inventory.SLOT_OFFHAND, main);
+    }
+
+    private static void remove(ServerPlayer player, Holder<Attribute> attribute, AttributeModifier modifier) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        if (instance != null) {
+            instance.removeModifier(modifier.id());
+        }
+    }
+
+    private static void add(ServerPlayer player, Holder<Attribute> attribute, AttributeModifier modifier) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        if (instance != null) {
+            instance.addOrUpdateTransientModifier(modifier);
+        }
+    }
+
+    /** Whether True Combat is dealing a hit right now (vanilla's sweep attack is skipped then). */
+    public static boolean dealingHit() {
+        return dealingHit;
+    }
+
     public static void forget(ServerPlayer player) {
-        ACTIVE.remove(player.getUUID());
-        PENDING.remove(player.getUUID());
-        STATES.remove(player.getUUID());
+        ATTACKERS.remove(player.getUUID());
     }
 
     /** Hits dealt since the server started (game tests). */

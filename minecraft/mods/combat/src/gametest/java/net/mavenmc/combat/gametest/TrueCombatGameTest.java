@@ -231,31 +231,70 @@ public final class TrueCombatGameTest {
     }
 
     @GameTest
-    public void swordComboHitsTheTargetInFront(GameTestHelper helper) {
+    public void swordComboHitsTheTargetsInFront(GameTestHelper helper) {
         ServerPlayer player = roller(helper);
-        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        player.setItemSlot(EquipmentSlot.MAINHAND, sword);
         player.doTick(); // mock players are not ticked: applies the sword's attack speed (attack length depends on it)
         net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5));
-        player.snapTo(at.x, at.y, at.z, 0, 0); // looking south (+Z)
+        player.snapTo(at.x, at.y, at.z, 0, 0); // looking south (+Z); left is +X
         // Husks: zombies would burn in daylight and lose health without a hit. Entity types are looked up by id (26.3 has no EntityType constants).
         @SuppressWarnings("unchecked")
         var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
                 .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
-        var zombie = helper.spawnWithNoFreeWill(type, 1.5F, 1, 3.5F);
+        var left = helper.spawnWithNoFreeWill(type, 1.9F, 1, 3.0F);
+        var right = helper.spawnWithNoFreeWill(type, 1.1F, 1, 3.0F);
         var behind = helper.spawnWithNoFreeWill(type, 1.5F, 1, 0.2F);
-        // Target selection: only the husk in front (health could also change by other causes in the test world).
-        var slash = helper.getLevel().registryAccess().lookupOrThrow(net.mavenmc.combat.weapon.WeaponTypes.REGISTRY)
-                .getValue(Identifier.fromNamespaceAndPath("true_combat", "sword")).combo().getFirst();
-        var targets = net.mavenmc.combat.attack.AttackTargets.find(player, 3.0F, slash);
-        helper.assertTrue(targets.contains(zombie), "husk in front is a target");
-        helper.assertFalse(targets.contains(behind), "husk behind is not a target");
         int hitsBefore = net.mavenmc.combat.attack.AttackServer.hitsDealt();
-        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS), 0, "first combo attack");
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
+                net.mavenmc.combat.weapon.Moveset.Kind.COMBO), 0, "first combo attack");
         helper.assertFalse(player.isSprinting(), "an attack stops the sprint");
-        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS), -1, "too early for the next");
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
+                net.mavenmc.combat.weapon.Moveset.Kind.COMBO), -1, "too early for the next");
         helper.runAfterDelay(8, () -> {
-            helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.hitsDealt() - hitsBefore, 1, "one hit dealt at the hit moment");
-            helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS), 1, "combo continues");
+            // The slash sweeps through both husks in front (a sword hits up to 2 targets per swing, Epic Fight).
+            helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.hitsDealt() - hitsBefore, 2, "both husks in front hit");
+            helper.assertTrue(left.getHealth() < left.getMaxHealth() && right.getHealth() < right.getMaxHealth(), "both took damage");
+            helper.assertValueEqual(behind.getHealth(), behind.getMaxHealth(), "husk behind untouched");
+            helper.assertValueEqual(sword.getDamageValue(), 2, "one durability point per target hit");
+            helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
+                    net.mavenmc.combat.weapon.Moveset.Kind.COMBO), 1, "combo continues");
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void twoSwordsAreDualWielded(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        var access = helper.getLevel().registryAccess();
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        var single = net.mavenmc.combat.weapon.WeaponTypes.wielding(access, player, false).orElseThrow();
+        helper.assertFalse(single.dual(), "one sword");
+        player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.STONE_SWORD));
+        var dual = net.mavenmc.combat.weapon.WeaponTypes.wielding(access, player, false).orElseThrow();
+        helper.assertTrue(dual.dual(), "two swords");
+        helper.assertValueEqual(dual.moveset().combo().getFirst().animation().getPath(), "ef_sword_dual_auto1", "dual moveset");
+        helper.assertValueEqual(dual.moveset().combo().get(1).phases().getFirst().hand(),
+                net.mavenmc.combat.weapon.AttackPhase.Hand.OFF, "second dual attack strikes with the off hand");
+        player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+        helper.assertFalse(net.mavenmc.combat.weapon.WeaponTypes.wielding(access, player, false).orElseThrow().dual(),
+                "sword and shield");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dashAttackNeedsASprint(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        player.doTick();
+        player.setSprinting(false);
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
+                net.mavenmc.combat.weapon.Moveset.Kind.DASH), 0, "without a sprint: a normal combo attack");
+        helper.runAfterDelay(20, () -> {
+            player.setSprinting(true);
+            helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
+                    net.mavenmc.combat.weapon.Moveset.Kind.DASH), 0, "dash attack: the combo position stays");
+            helper.assertFalse(player.isSprinting(), "the dash attack ends the sprint");
             helper.succeed();
         });
     }
@@ -264,10 +303,12 @@ public final class TrueCombatGameTest {
     public void combosCanBeSwitchedOff(GameTestHelper helper) {
         ServerPlayer player = roller(helper);
         player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
-        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS.withWeaponMovesets(false)), -1,
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS.withWeaponMovesets(false),
+                net.mavenmc.combat.weapon.Moveset.Kind.COMBO), -1,
                 "feature off");
         player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STICK));
-        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS), -1, "no weapon");
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
+                net.mavenmc.combat.weapon.Moveset.Kind.COMBO), -1, "no weapon");
         helper.succeed();
     }
 

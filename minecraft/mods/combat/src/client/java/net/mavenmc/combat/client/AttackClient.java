@@ -11,6 +11,7 @@ import net.mavenmc.combat.weapon.WeaponType;
 import net.mavenmc.combat.weapon.WeaponTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.core.Holder;
 import net.minecraft.world.phys.HitResult;
@@ -38,6 +39,7 @@ public final class AttackClient {
 
     public static void reset() {
         rules = null;
+        pending = null;
         COMBO.reset();
     }
 
@@ -70,8 +72,15 @@ public final class AttackClient {
         WeaponAttack attack = type.combo().get(index);
         int length = HitMath.durationTicks(player.getCurrentItemAttackStrengthDelay(), attack.duration());
         COMBO.start(index, now, length, HitMath.hitTick(length, attack.hitAt()));
-        CombatAnimations.play(player, attack.animation(), attack.fadeTicks(),
-                type.playSpeed(player.getAttributeValue(Attributes.ATTACK_SPEED)));
+        float speed = type.playSpeed(player.getAttributeValue(Attributes.ATTACK_SPEED));
+        if (COMBO.start() > now) {
+            // Buffered tap: play the animation when the current attack has recovered, not in the middle of it
+            // (starting early cut the previous swing short – spamming looked wild).
+            pending = new PendingAnimation(COMBO.start(), attack.animation(), attack.fadeTicks(), speed);
+        } else {
+            pending = null;
+            CombatAnimations.play(player, attack.animation(), attack.fadeTicks(), speed);
+        }
         // Attacks are done from a standstill (Epic Fight): stop the sprint at once instead of sliding on.
         player.setSprinting(false);
         player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
@@ -79,6 +88,20 @@ public final class AttackClient {
         attacksStarted++;
         return true;
     }
+
+    /** Starts the animation of a buffered attack when that attack begins. */
+    public static void tick(Minecraft minecraft) {
+        if (pending != null && minecraft.player != null && minecraft.level != null
+                && minecraft.level.getGameTime() >= pending.begin()) {
+            CombatAnimations.play(minecraft.player, pending.animation(), pending.fadeTicks(), pending.speed());
+            pending = null;
+        }
+    }
+
+    private record PendingAnimation(long begin, Identifier animation, int fadeTicks, float speed) {
+    }
+
+    private static PendingAnimation pending;
 
     /** Whether the own attack is running: the walking input is ignored (KeyboardInputMixin). */
     public static boolean isMovementLocked() {

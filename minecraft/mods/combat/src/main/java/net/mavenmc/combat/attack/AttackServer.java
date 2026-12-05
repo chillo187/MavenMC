@@ -36,6 +36,12 @@ public final class AttackServer {
     private record Active(ComboState state, WeaponType type, WeaponAttack attack) {
     }
 
+    /** Animation of a buffered attack, shown to other players when the attack really starts. */
+    private record PendingAnimation(long begin, Identifier animation, int fadeTicks, float speed) {
+    }
+
+    private static final Map<UUID, PendingAnimation> PENDING = new HashMap<>();
+
     private AttackServer() {
     }
 
@@ -70,8 +76,14 @@ public final class AttackServer {
         state.start(index, now, length, HitMath.hitTick(length, attack.hitAt()));
         ACTIVE.put(player.getUUID(), new Active(state, type, attack));
         player.setSprinting(false); // attacks are done from a standstill (the client stops its input)
-        CombatNetworking.broadcastAttack(player, attack.animation(), attack.fadeTicks(),
-                type.playSpeed(player.getAttributeValue(Attributes.ATTACK_SPEED)));
+        float speed = type.playSpeed(player.getAttributeValue(Attributes.ATTACK_SPEED));
+        if (state.start() > now) {
+            // Buffered tap: the attack starts when the current one has recovered – so does its animation.
+            PENDING.put(player.getUUID(), new PendingAnimation(state.start(), attack.animation(), attack.fadeTicks(), speed));
+        } else {
+            PENDING.remove(player.getUUID());
+            CombatNetworking.broadcastAttack(player, attack.animation(), attack.fadeTicks(), speed);
+        }
         return index;
     }
 
@@ -102,6 +114,11 @@ public final class AttackServer {
 
     private static boolean tickPlayer(ServerPlayer player, Active active) {
         long now = player.level().getGameTime();
+        PendingAnimation pending = PENDING.get(player.getUUID());
+        if (pending != null && now >= pending.begin()) {
+            PENDING.remove(player.getUUID());
+            CombatNetworking.broadcastAttack(player, pending.animation(), pending.fadeTicks(), pending.speed());
+        }
         if (active.state().takeHit(now) && player.isAlive()) {
             hit(player, active.type(), active.attack());
         }
@@ -133,6 +150,7 @@ public final class AttackServer {
 
     public static void forget(ServerPlayer player) {
         ACTIVE.remove(player.getUUID());
+        PENDING.remove(player.getUUID());
         STATES.remove(player.getUUID());
     }
 

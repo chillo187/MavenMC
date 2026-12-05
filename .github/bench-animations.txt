@@ -1,1 +1,1 @@
-seq:6,seq:0,seq:2,true_combat:ef_greatsword_auto1@6,true_combat:ef_sword_auto1@0
+true_combat:ef_longsword_auto3@5,seq:5,seq:0

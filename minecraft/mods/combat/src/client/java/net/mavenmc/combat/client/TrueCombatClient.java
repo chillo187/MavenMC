@@ -59,6 +59,7 @@ public final class TrueCombatClient implements ClientModInitializer {
         DodgeClient.tick();
         DodgeAnimations.tick(minecraft);
         StanceAnimations.tick(minecraft);
+        AttackClient.tick(minecraft);
         CombatAnimations.tick(minecraft);
         while (ROLL_KEY.consumeClick()) {
             DodgeClient.tryRoll(minecraft);

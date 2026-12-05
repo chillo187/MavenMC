@@ -28,48 +28,34 @@ jobs:
       - name: Dump signatures
         run: |
           JAR=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/world/level/block/Block.class" && echo "{}"' | head -1)
+          CLIENT=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/Minecraft.class" && echo "{}"' | head -1)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
-          echo "JAR=$JAR"
-          JAR="$JAR:$FAPI"
-          for c in 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' net.minecraft.world.level.block.state.BlockBehaviour net.minecraft.world.entity.player.Player net.minecraft.core.registries.BuiltInRegistries net.minecraft.core.Registry net.minecraft.core.DefaultedRegistry net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents net.minecraft.world.level.block.SaplingBlock net.minecraft.world.level.block.state.BlockState; do
-            echo "===== PUBLIC $c"
-            javap -cp "$JAR" -public "$c" | grep -E "class|interface|DestroyProgress|DestroySpeed|getDestroySpeed|hasCorrectToolForDrops| BLOCK;|getKey|getOptional|getValue|containsKey|KeyMapping\(|Category|register|consumeClick|isDown|END_CLIENT_TICK|canSurvive|KEYSYM|UNKNOWN|getId" || echo "MISSING $c"
-          done
-          find ~/.gradle/caches -name 'fabric-key*.jar' | head -3
-          exit 0
-          for c in \
-            net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$Before' \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$After' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry \
-            'net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry$Builder' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentTarget \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentType \
-            net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback \
-            net.minecraft.tags.BlockTags \
-            net.minecraft.tags.ItemTags \
-            net.minecraft.world.level.block.LeavesBlock \
-            net.minecraft.world.level.block.Block \
-            net.minecraft.world.level.block.state.BlockBehaviour \
-            'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' \
-            net.minecraft.world.level.Level \
-            net.minecraft.server.level.ServerLevel \
-            net.minecraft.world.item.ItemStack \
-            net.minecraft.world.item.BlockItem \
-            net.minecraft.world.item.context.BlockPlaceContext \
-            net.minecraft.world.entity.Display \
-            'net.minecraft.world.entity.Display$BlockDisplay' \
-            com.mojang.math.Transformation \
-            net.minecraft.world.entity.Entity \
-            net.minecraft.world.entity.player.Player \
-            net.minecraft.server.level.ServerPlayer \
-            net.minecraft.world.level.chunk.ChunkAccess \
-            net.minecraft.world.level.chunk.LevelChunk \
-            net.minecraft.world.item.enchantment.EnchantmentHelper \
-            net.minecraft.world.entity.EntityType \
-            net.minecraft.sounds.SoundEvents \
-            net.minecraft.core.particles.BlockParticleOption \
-            net.minecraft.core.BlockPos ; do
-          echo "===== $c"
-            javap -cp "$JAR" -protected "$c" || echo "MISSING $c"
-          done
+          ALL="$JAR:$CLIENT:$FAPI"
+          echo "JAR=$JAR CLIENT=$CLIENT"
+          p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
+          p net.minecraft.client.Minecraft "Attack|hitResult|gameMode"
+          p net.minecraft.world.entity.LivingEntity "attackStrength|AttackStrength|yBodyRot|swing|getItemInHand|setItemInHand|hurtServer|isBlocking|blockUsingItem|getUseItem|isDamageSourceBlocked|applyItemBlocking"
+          p net.minecraft.world.entity.player.Player "attack|Attack|sweep|Sweep|crit|Crit|disableShield|getItemBySlot|setItemSlot|getInventory|blockUsingItem|hurtServer|isBlocking"
+          p net.minecraft.world.entity.player.Inventory "setItem|getItem|SLOT|Selected|selected"
+          p net.minecraft.world.item.ItemStack "Modifier|hurtEnemy|postHurtEnemy|hurtAndBreak|is\(|getItem\(|getUseAnimation|isEmpty"
+          p net.minecraft.world.entity.ai.attributes.AttributeInstance "Modifier"
+          p net.minecraft.world.entity.ai.attributes.AttributeMap "getInstance|Modifier"
+          p net.minecraft.world.item.component.ItemAttributeModifiers "forEach|modifiers|compute"
+          p 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' "Collision|isAir|canBeReplaced|blocksMotion"
+          p net.minecraft.world.entity.Entity "setDeltaMovement|getDeltaMovement|getYRot|onGround|isSprinting|isInWater|isInLiquid|isPassenger|fallDistance|isFallFlying|isSwimming|getBoundingBox|isPickable|getPose"
+          p net.minecraft.world.phys.AABB "public|intersects|clip"
+          p net.minecraft.world.damagesource.DamageSource "getDirectEntity|getEntity|is\(|getSourcePosition|isDirect"
+          p net.minecraft.tags.DamageTypeTags "BYPASSES|IS_PROJECTILE|IS_EXPLOSION|IS_FIRE|WITCH|MAGIC|NO_KNOCK|BYPASSES_SHIELD"
+          p net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents "ALLOW|AFTER"
+          p 'net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$AllowDamage' "allow"
+          p net.fabricmc.fabric.api.event.player.UseItemCallback "interact|EVENT"
+          p net.minecraft.client.player.LocalPlayer "isUsingItem|startUsingItem|input|aiStep"
+          p net.minecraft.client.Options "keyUse|keyAttack"
+          p net.minecraft.client.KeyMapping "isDown|consumeClick|setDown"
+          p net.minecraft.world.InteractionHand "MAIN|OFF"
+          p net.minecraft.world.entity.EquipmentSlot "MAINHAND|OFFHAND"
+          p net.minecraft.world.item.ItemUseAnimation "BLOCK|NONE"
+          echo "===== Player.attack bytecode"
+          javap -cp "$ALL" -p -c net.minecraft.world.entity.player.Player | awk '/ attack\(net.minecraft.world.entity.Entity\)/,/^$/' | grep -E "invoke|getfield|putfield" | head -150
+          echo "===== Minecraft.continueAttack bytecode"
+          javap -cp "$ALL" -p -c net.minecraft.client.Minecraft | awk '/ continueAttack\(/,/^$/' | grep -E "invoke|getfield" | head -40

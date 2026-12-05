@@ -47,6 +47,11 @@ servers tab (Phase 6), instance backups, launcher self-update, macOS/Linux insta
   `minecraft/` game folder; nothing outside `instances/` is written or deleted.
 - Dependency resolution: chosen mods + required True mods; Minecraft, Java, Fabric Loader and Fabric API are
   provided by the game installation (4.5); True Core is bundled in every mod (jar-in-jar).
+- Companion mods (2026-12-05, ADR-0016): third-party libraries a True mod requires or recommends but must not
+  bundle (Bendable Cuboids for True Combat) are pinned in `launcher/core/src/companions.rs` (version, Modrinth URL,
+  size, SHA-512) and installed with the mod, downloaded from Modrinth and verified; they show up as dependencies.
+  Update the pin together with `bendable_cuboids_version`. Libraries inside a mod jar (jar-in-jar) are left out of
+  the catalog's dependencies (`backend/distribution/src/modmeta.ts`).
 - Known simplification: dependency version ranges are not evaluated yet – the newest non-withdrawn version for
   the instance's Minecraft version is used. Revisit when mods have several supported versions at the same time.
 

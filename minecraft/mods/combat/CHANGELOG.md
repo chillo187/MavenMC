@@ -2,6 +2,34 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
+## [0.7.0+mc26.3] – 2026-12-05 (internal)
+Combat system phases C1–C6 (docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md).
+
+### Added
+- **Weapon combos** after Epic Fight (animations and timings used with the Epic Fight team's permission): sword,
+  fists, greatsword, longsword, dagger, katana, tachi, spear, trident; vanilla swords, the mace (sword combos, its
+  vanilla smash attack after a fall stays) and all vanilla spears are assigned automatically. Weapon types are data
+  (`data/<ns>/true_combat/weapon_type/`), items connect via component, tag or id (guide: TRUE_COMBAT_WEAPONS.md).
+- Combat stances (hold, walk, run per weapon type) with bending arms and legs (Bendable Cuboids, recommended).
+- Precise hits: Epic Fight's hit boxes swept along the recorded swing, several targets per swing, one durability
+  point per target, weapons swing through grass and flowers, the attack steps forward (root motion).
+- Dash attack (after sprinting), air attack (while jumping up), dual daggers and dual swords.
+- **Guard** on the use key (sword, dual swords, greatsword, longsword, tachi, katana): blocks melee hits from the
+  front for stamina, guard break stuns. No parrying.
+- **Stamina** (Epic Fight values, armor weight) with a bar below the crosshair (True HUD module).
+- Weapon slot on the body: R sheathes the weapon (belt or back) and draws it again; bare hands keep the combat fist
+  combos.
+- **Weapon trails** (Epic Fight's swing trail), switchable in the settings.
+- Settings: weapon combos, weapon types by name, combat stances, guard, stamina values, first person view (weapon
+  only / arms and weapon / vanilla), weapon trails.
+
+### Changed
+- Roll key is now left Alt (was R); rolls cost stamina by default (setting: stamina or hunger with charges).
+
+### Requires
+- True Core 0.3.0 and the Player Animation Library (both bundled). Recommended on clients: Bendable Cuboids 2.1.0
+  (the MavenMC Launcher installs it). Client and server both need True Combat.
+
 ## [0.1.0+mc26.3] – 2026-12-04 (internal)
 ### Added
 - One mod for new combat mechanics; every mechanic ("feature") can be switched on/off on its own.

@@ -21,7 +21,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True HUD | 0.1.0 | released internally | `docs/status/TRUE_HUD.md` |
 | True Combat | 0.7.0 | in development (own chat) | `docs/status/TRUE_COMBAT.md` |
 | True Weapons | 0.1.0 (in development) | spec approved 2026-12-05; W1 (64 melee weapons) in development (own chat) | `docs/status/TRUE_WEAPONS.md` |
-| True Backpacks | – | spec approved 2026-12-05, B1 in progress (own chat) | `docs/status/TRUE_BACKPACKS.md` |
+| True Backpacks | 0.1.0 (dev) | B1 done, owner check pending (own chat) | `docs/status/TRUE_BACKPACKS.md` |
 
 **Parallel-chat locks** (one owner at a time; set and clear the entry in the same push as the work):
 

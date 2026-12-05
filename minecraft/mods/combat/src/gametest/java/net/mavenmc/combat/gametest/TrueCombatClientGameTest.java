@@ -9,6 +9,7 @@ import net.mavenmc.combat.client.CombatAnimations;
 import net.mavenmc.combat.client.DodgeAnimations;
 import net.mavenmc.combat.client.DodgeClient;
 import net.mavenmc.combat.client.DodgeIndicator;
+import net.mavenmc.combat.client.StaminaClient;
 import net.mavenmc.combat.client.TrueCombatClient;
 import net.mavenmc.combat.config.CombatConfig;
 import net.minecraft.client.CameraType;
@@ -60,9 +61,10 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             if (distance < 2.0 || distance > 4.5) {
                 throw new AssertionError("roll distance " + distance + " is not about 3 blocks");
             }
-            int charges = context.computeOnClient(client -> DodgeClient.charges().charges());
-            if (charges != 0) {
-                throw new AssertionError("expected the charge to be used, client shows " + charges);
+            // Rolls cost stamina by default (Epic Fight): 15 → 11.
+            float stamina = context.computeOnClient(client -> StaminaClient.stamina());
+            if (stamina > 11.5F) {
+                throw new AssertionError("expected the roll to cost stamina, client shows " + stamina);
             }
 
             // Enchanted armor: Multi-Dodge I (2 rolls) and Longfooted III (6 blocks).

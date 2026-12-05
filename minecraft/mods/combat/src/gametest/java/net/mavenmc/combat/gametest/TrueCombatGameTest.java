@@ -331,20 +331,19 @@ public final class TrueCombatGameTest {
         net.mavenmc.combat.guard.GuardServer.handleGuard(player, STAMINA, true);
         helper.assertTrue(net.mavenmc.combat.guard.GuardServer.isGuarding(player), "guard up");
         var level = helper.getLevel();
-        float health = player.getHealth();
-        player.hurtServer(level, level.damageSources().mobAttack(front), 4.0F);
-        helper.assertValueEqual(player.getHealth(), health, "hit from the front blocked");
-        float afterFirst = net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).stamina();
-        helper.assertTrue(afterFirst < 15.0F, "blocking costs stamina");
-        player.hurtServer(level, level.damageSources().mobAttack(behind), 4.0F);
-        helper.assertTrue(player.getHealth() < health, "hit from behind not blocked");
-        health = player.getHealth();
-        ((net.mavenmc.combat.mixin.EntityAccessor) player).trueCombat$setInvulnerableTime(0);
-        player.hurtServer(level, level.damageSources().generic(), 1.0F);
-        helper.assertTrue(player.getHealth() < health, "damage without an attacker not blocked");
-        // Hits in a row cost more and more (penalty 0.6 each, impact 0.5) until the guard breaks.
+        // The damage hook is tested directly (mock players have spawn protection against real damage).
+        helper.assertTrue(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().mobAttack(front), STAMINA),
+                "hit from the front blocked");
+        helper.assertValueEqual(net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).stamina(), 15.0F - 0.3F,
+                "first block: penalty 0.6 × impact 0.5");
+        helper.assertFalse(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().mobAttack(behind), STAMINA),
+                "hit from behind not blocked");
+        helper.assertFalse(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().generic(), STAMINA),
+                "damage without an attacker not blocked");
+        // Hits in a row cost more and more until the guard breaks.
         for (int hit = 0; hit < 20 && net.mavenmc.combat.guard.GuardServer.isGuarding(player); hit++) {
-            player.hurtServer(level, level.damageSources().mobAttack(front), 1.0F);
+            helper.assertTrue(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().mobAttack(front), STAMINA),
+                    "blocked (also the breaking hit does no damage, Epic Fight)");
         }
         helper.assertFalse(net.mavenmc.combat.guard.GuardServer.isGuarding(player), "the guard broke");
         helper.assertTrue(net.mavenmc.combat.guard.GuardServer.isStunned(player), "stunned after the guard break");

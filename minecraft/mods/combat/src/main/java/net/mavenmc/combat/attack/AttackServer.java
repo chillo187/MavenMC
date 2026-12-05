@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.mavenmc.combat.TrueCombat;
 import net.mavenmc.combat.config.CombatConfig;
+import net.mavenmc.combat.mixin.EntityAccessor;
 import net.mavenmc.combat.mixin.LivingEntityAccessor;
 import net.mavenmc.combat.network.CombatNetworking;
 import net.mavenmc.combat.weapon.AttackPhase;
@@ -247,16 +248,17 @@ public final class AttackServer {
             damage.addTransientModifier(new AttributeModifier(DAMAGE_MODIFIER, attack.damage() - 1.0,
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
-        int invulnerableBefore = target.invulnerableTime;
+        EntityAccessor cooldown = (EntityAccessor) target;
+        int invulnerableBefore = cooldown.trueCombat$getInvulnerableTime();
         try {
             ((LivingEntityAccessor) player).trueCombat$setAttackStrengthTicker(Integer.MAX_VALUE / 2);
-            target.invulnerableTime = 0;
+            cooldown.trueCombat$setInvulnerableTime(0);
             dealingHit = true;
             player.attack(target);
             hitsDealt++;
         } finally {
             dealingHit = false;
-            target.invulnerableTime = invulnerableBefore;
+            cooldown.trueCombat$setInvulnerableTime(invulnerableBefore);
             if (modified) {
                 damage.removeModifier(DAMAGE_MODIFIER);
             }

@@ -1,7 +1,7 @@
 name: API dump (diagnostic)
 
-# Prints public/protected signatures of Minecraft client classes from the exact jar our build uses,
-# so new code can be written against the real 26.3 API instead of guesses. Runs only on tools/** branches.
+# Diagnostic: prints the EnderPack model files (used in True Backpacks with the author's written permission,
+# 2026-12-05) so they can be converted. Runs only on tools/** branches.
 on:
   push:
     branches: ["tools/**"]
@@ -13,63 +13,24 @@ permissions:
 jobs:
   dump:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: minecraft
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "25"
-      - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :mods:modmenu:compileClientJava --console=plain
-      - name: Dump signatures
+      - name: Fetch EnderPack and print its assets
         run: |
-          JAR=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/world/level/block/Block.class" && echo "{}"' | head -1)
-          FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
-          echo "JAR=$JAR"
-          JAR="$JAR:$FAPI"
-          for c in 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' net.minecraft.world.level.block.state.BlockBehaviour net.minecraft.world.entity.player.Player net.minecraft.core.registries.BuiltInRegistries net.minecraft.core.Registry net.minecraft.core.DefaultedRegistry net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents net.minecraft.world.level.block.SaplingBlock net.minecraft.world.level.block.state.BlockState; do
-            echo "===== PUBLIC $c"
-            javap -cp "$JAR" -public "$c" | grep -E "class|interface|DestroyProgress|DestroySpeed|getDestroySpeed|hasCorrectToolForDrops| BLOCK;|getKey|getOptional|getValue|containsKey|KeyMapping\(|Category|register|consumeClick|isDown|END_CLIENT_TICK|canSurvive|KEYSYM|UNKNOWN|getId" || echo "MISSING $c"
-          done
-          find ~/.gradle/caches -name 'fabric-key*.jar' | head -3
-          exit 0
-          for c in \
-            net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$Before' \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$After' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry \
-            'net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry$Builder' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentTarget \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentType \
-            net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback \
-            net.minecraft.tags.BlockTags \
-            net.minecraft.tags.ItemTags \
-            net.minecraft.world.level.block.LeavesBlock \
-            net.minecraft.world.level.block.Block \
-            net.minecraft.world.level.block.state.BlockBehaviour \
-            'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' \
-            net.minecraft.world.level.Level \
-            net.minecraft.server.level.ServerLevel \
-            net.minecraft.world.item.ItemStack \
-            net.minecraft.world.item.BlockItem \
-            net.minecraft.world.item.context.BlockPlaceContext \
-            net.minecraft.world.entity.Display \
-            'net.minecraft.world.entity.Display$BlockDisplay' \
-            com.mojang.math.Transformation \
-            net.minecraft.world.entity.Entity \
-            net.minecraft.world.entity.player.Player \
-            net.minecraft.server.level.ServerPlayer \
-            net.minecraft.world.level.chunk.ChunkAccess \
-            net.minecraft.world.level.chunk.LevelChunk \
-            net.minecraft.world.item.enchantment.EnchantmentHelper \
-            net.minecraft.world.entity.EntityType \
-            net.minecraft.sounds.SoundEvents \
-            net.minecraft.core.particles.BlockParticleOption \
-            net.minecraft.core.BlockPos ; do
-          echo "===== $c"
-            javap -cp "$JAR" -protected "$c" || echo "MISSING $c"
-          done
+          curl -sSL "https://api.modrinth.com/v2/project/HaS8KaHF/version" -o versions.json
+          python3 - <<'PY'
+          import json
+          v = json.load(open("versions.json"))
+          for x in v[:8]:
+              print(x["version_number"], x["loaders"], x["game_versions"], [f["url"] for f in x["files"] if f.get("primary")])
+          fab = [x for x in v if "fabric" in x["loaders"]][0]
+          url = [f["url"] for f in fab["files"] if f.get("primary")][0]
+          open("url.txt", "w").write(url)
+          PY
+          curl -sSL "$(cat url.txt)" -o ep.jar
+          ls -l ep.jar
+          unzip -l ep.jar
+          mkdir ep && cd ep && unzip -q ../ep.jar
+          for f in $(find . -path '*assets*' -name '*.json' | sort); do echo "=== FILE $f"; cat "$f"; echo; done
+          for f in $(find . -path '*assets*' -name '*.png' | sort); do echo "=== PNG $f"; base64 -w0 "$f"; echo; done
+          for f in $(find . -maxdepth 2 -iname '*license*' -o -maxdepth 2 -name 'fabric.mod.json'); do echo "=== FILE $f"; cat "$f"; echo; done

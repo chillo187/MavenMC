@@ -96,7 +96,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             int wornRows = context.computeOnClient(client -> client.gui.screen() instanceof ContainerScreen screen
                     ? screen.getMenu().getRowCount() : -1);
-            if (wornRows != BackpackTier.LEATHER.rows()) {
+            if (wornRows != BackpackTier.DIAMOND.rows()) {
                 throw new AssertionError("key B did not open the worn backpack (rows " + wornRows + ")");
             }
             context.runOnClient(client -> client.gui.screen().onClose());

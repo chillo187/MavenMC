@@ -49,26 +49,29 @@ def turtle_plates():
     img = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
-            row = y // 4
-            xo = (x + (2 if row % 2 else 0)) % 16
-            seam = (y % 4 == 0) or (xo % 5 == 0)
-            centre = (y % 4 == 2) and (xo % 5 in (2, 3))
+            row = y // 5
+            xo = (x + (3 if row % 2 else 0)) % 16
+            seam = (y % 5 == 0) or (xo % 6 == 0)
+            edge = (y % 5 == 1) or (xo % 6 == 1)
             if seam:
-                c = (38, 82, 34)
-            elif centre:
-                c = (112, 168, 78)
+                c = (34, 74, 32)
+            elif edge:
+                c = (98, 160, 72)
             else:
-                c = (68, 132, 56)
-            c = tuple(max(0, min(255, v + rnd.randint(-6, 6))) for v in c)
-            if seam and rnd.random() < 0.15:
-                c = (150, 128, 70)  # worn edge
+                c = (70, 136, 58)
+            c = tuple(max(0, min(255, v + rnd.randint(-4, 4))) for v in c)
             img.putpixel((x, y), c + (255,))
     return img
 
 
+# Diamond and netherite also get the band under the lid (element 5) as a fitting.
+FITTING_BAND = {"diamond", "netherite"}
+
+
 def retexture(element, index, tier):
     body, detail = FACE_TEXTURES[tier]
-    texture = None if index in EYES else (detail if index in DETAIL else body)
+    is_detail = index in DETAIL or (index == 5 and tier in FITTING_BAND)
+    texture = None if index in EYES else (detail if is_detail else body)
     if texture is None:
         return element
     f, t = element["from"], element["to"]
@@ -77,7 +80,7 @@ def retexture(element, index, tier):
     for face, data in element["faces"].items():
         w, h = size[face]
         data["uv"] = [0, 0, min(w, 16), min(h, 16)]
-        data["texture"] = "#detail" if index in DETAIL else "#body"
+        data["texture"] = "#detail" if is_detail else "#body"
     return element
 
 

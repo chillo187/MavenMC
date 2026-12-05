@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.PushReaction;
 
 /** Registers the placed backpacks (one block per tier, same ids as the items) and their block entity type. */
 public final class BackpackBlocks {
@@ -31,8 +30,7 @@ public final class BackpackBlocks {
                     .strength(0.3F)
                     .sound(soundOf(tier))
                     .noOcclusion()
-                    .noLootTable()
-                    .pushReaction(PushReaction.DESTROY);
+                    .noLootTable();
             BLOCKS.put(tier, Registry.register(BuiltInRegistries.BLOCK, key, new BackpackBlock(tier, properties)));
         }
         BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, TrueBackpacks.id("backpack"),

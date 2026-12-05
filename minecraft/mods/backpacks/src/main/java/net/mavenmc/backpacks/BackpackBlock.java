@@ -99,7 +99,7 @@ public final class BackpackBlock extends BaseEntityBlock {
         } else if (!player.getInventory().add(item)) {
             Block.popResource(level, pos, item);
         }
-        level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     /** Mining by a player puts the backpack (with contents) into the inventory instead of dropping it. */

@@ -77,7 +77,10 @@ public final class GuardClient {
         if (player == null || minecraft.level == null) {
             return;
         }
-        boolean wanted = minecraft.options.keyUse.isDown() && handlesUse(minecraft) && player.onGround()
+        // Once up, the guard stays while the key is held, wherever the crosshair moves (looking down at the ground
+        // lowered it before); what the crosshair points at only matters when raising it.
+        boolean target = guarding ? guard(minecraft).isPresent() : handlesUse(minecraft);
+        boolean wanted = minecraft.options.keyUse.isDown() && target && player.onGround()
                 && !AttackClient.isMovementLocked() && !isStunned(minecraft) && !player.isUsingItem();
         if (wanted != guarding) {
             guarding = wanted;

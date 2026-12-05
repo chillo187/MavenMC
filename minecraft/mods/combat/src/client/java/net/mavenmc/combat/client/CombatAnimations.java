@@ -45,10 +45,7 @@ public final class CombatAnimations {
             PlayerAnimationController controller = new PlayerAnimationController(avatar, (self, data, setter) -> PlayState.STOP);
             // Attack animations play at the weapon's attack speed (Epic Fight: attack speed / basis attack speed).
             controller.addModifierLast(new SpeedModifier(1.0F));
-            // In first person the arms and the held items follow the animation (otherwise attacks would be invisible).
-            controller.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
-            controller.setFirstPersonConfiguration(new FirstPersonConfiguration()
-                    .setShowRightArm(true).setShowLeftArm(true).setShowRightItem(true).setShowLeftItem(true).setShowArmor(true));
+            firstPerson(controller, true);
             return controller;
         });
     }
@@ -71,12 +68,31 @@ public final class CombatAnimations {
         FADING_OUT.remove(entity);
         LOCKED_UNTIL.put(entity, entity.level().getGameTime() + lockTicks);
         speed(controller).speed = Math.clamp(speed, 0.25F, 4.0F);
+        firstPerson(controller, true);
         // Blend from the current pose (previous attack, stance or vanilla) into the attack, the short way round.
         controller.replaceAnimationWithFade(SlerpFade.in(fadeTicks), animation);
         // ... and back into the stance over the last ticks instead of snapping when the animation ends.
         controller.addModifierLast(SlerpFade.atEnd(END_FADE_TICKS));
         played++;
         return true;
+    }
+
+    /**
+     * What a layer shows in first person (client setting {@code firstPersonView}): only the weapons (default – the
+     * arms and shoulder armor covered too much of the view), arms and weapons like Epic Fight, or vanilla.
+     *
+     * @param allowed {@code false}: vanilla first person for this animation (e.g. the sprint cycle)
+     */
+    static void firstPerson(PlayerAnimationController controller, boolean allowed) {
+        CombatConfig.FirstPersonView view = net.mavenmc.combat.TrueCombat.config().firstPersonView();
+        if (!allowed || view == CombatConfig.FirstPersonView.VANILLA) {
+            controller.setFirstPersonMode(FirstPersonMode.NONE);
+            return;
+        }
+        boolean arms = view == CombatConfig.FirstPersonView.ARMS_AND_WEAPON;
+        controller.setFirstPersonMode(FirstPersonMode.THIRD_PERSON_MODEL);
+        controller.setFirstPersonConfiguration(new FirstPersonConfiguration()
+                .setShowRightArm(arms).setShowLeftArm(arms).setShowRightItem(true).setShowLeftItem(true).setShowArmor(false));
     }
 
     /** Whether an attack-layer animation (attack, guard) runs on this player. */

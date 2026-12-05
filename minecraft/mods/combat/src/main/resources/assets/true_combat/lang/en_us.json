@@ -63,5 +63,10 @@
   "true_combat.config.staminaRegen.tooltip": "How fast stamina comes back, in percent of Epic Fight's speed. It starts 1.5 seconds after the last action.",
   "true_combat.config.weightPenalty": "Armor weight (%)",
   "true_combat.config.weightPenalty.tooltip": "How much heavy armor raises stamina costs (Epic Fight: 100 %, full diamond armor about doubles them). 0 = armor does not matter.",
-  "key.true_combat.dodge_roll": "Dodge roll"
+  "key.true_combat.dodge_roll": "Dodge roll",
+  "true_combat.config.firstPersonView": "First person view",
+  "true_combat.config.firstPersonView.tooltip": "What the combat animations show in first person. Weapon only: just the weapons move, nothing else covers the view. Arms and weapon: like Epic Fight. Vanilla: no combat animations in first person. While sprinting the normal first person view is used.",
+  "true_combat.config.firstPersonView.weapon_only": "Weapon only",
+  "true_combat.config.firstPersonView.arms_and_weapon": "Arms and weapon",
+  "true_combat.config.firstPersonView.vanilla": "Vanilla"
 }

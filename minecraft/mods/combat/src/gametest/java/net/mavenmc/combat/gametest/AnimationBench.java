@@ -58,6 +58,11 @@ public final class AnimationBench implements FabricClientGameTest {
                 String[] parts = entry.trim().split("@");
                 Identifier animation = Identifier.parse(parts[0]);
                 int slot = parts.length > 1 ? Integer.parseInt(parts[1]) : 5; // 5 = test greatsword
+                // Optional third part: inventory slot whose item goes into the off hand (dual wielding, e.g. hotbar.8).
+                world.getServer().runCommand(parts.length > 2
+                        ? "execute as @a run item replace entity @s weapon.offhand from entity @s " + parts[2]
+                        : "execute as @a run item replace entity @s weapon.offhand with air");
+                context.waitTicks(2);
                 bench(context, animation, slot);
             }
         }

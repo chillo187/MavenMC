@@ -253,7 +253,8 @@ public final class TrueCombatGameTest {
                 net.mavenmc.combat.weapon.Moveset.Kind.COMBO), -1, "too early for the next");
         helper.runAfterDelay(8, () -> {
             // The slash sweeps through both husks in front (a sword hits up to 2 targets per swing, Epic Fight).
-            helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.hitsDealt() - hitsBefore, 2, "both husks in front hit");
+            // (The global hit counter is not checked: game tests run side by side and attack too.)
+            helper.assertTrue(net.mavenmc.combat.attack.AttackServer.hitsDealt() - hitsBefore >= 2, "hits dealt");
             helper.assertTrue(left.getHealth() < left.getMaxHealth() && right.getHealth() < right.getMaxHealth(), "both took damage");
             helper.assertValueEqual(behind.getHealth(), behind.getMaxHealth(), "husk behind untouched");
             helper.assertValueEqual(sword.getDamageValue(), 2, "one durability point per target hit");

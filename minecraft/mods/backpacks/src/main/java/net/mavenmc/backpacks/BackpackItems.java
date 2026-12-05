@@ -22,7 +22,7 @@ public final class BackpackItems {
      * Model previews for the owner's model choice (spec section 9, decision 11): decoration only, removed once the
      * owner has picked a model.
      */
-    static final List<String> PREVIEW_IDS = List.of("preview_vintage", "preview_trekking");
+    static final List<String> PREVIEW_IDS = List.of("preview_vintage");
 
     private BackpackItems() {
     }

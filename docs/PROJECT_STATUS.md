@@ -27,7 +27,8 @@ archive); wrist (item bones), quaternion blends (SlerpFade), Epic Fight attack s
 Epic Fight attack rhythm, no lock-on, no skills/books; next C2 → C3 (incl. dual weapons) → C4 (guard). Smooth
 animations checked by the owner (spam jitter fixed). 2026-12-05: C2 (Epic Fight hit boxes from recorded swings,
 ADR-0017; multi-target, durability per target, swing through grass, root motion) and C3 dash/air attacks + dual
-wielding done, waiting for the owner's check; C4 (guard) waits for the owner's answers on stamina/roll cost/parry. Open: launcher must install Bendable Cuboids with True Combat. Core change: **True Core 0.3.0**
+wielding done; C4 guard + C5 stamina done (no parrying, rolls cost stamina, roll key left Alt), waiting for the
+owner's check. Next: R = combat/travel mode with sheathed weapons (variant A, no extra slot). Open: launcher must install Bendable Cuboids with True Combat. Core change: **True Core 0.3.0**
 adds `ManagedConfig.reload()` (backward compatible; used by `/truecombat reload`).
 
 **Phase 4 – MavenMC Launcher: started 2026-12-03** (owner approval). 4.1 plan + ADR-0013 (Tauri 2) written;

@@ -1,8 +1,8 @@
 # True Weapons – status
 _Owned by the True Weapons chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** W2 redone 2026-12-05 with Epic Fight's and Basic Weapons' models and textures (owner decision),
-waiting for the owner's check. Next: W3 ranged weapons. Balancing at the end (W5).
+**Current:** W1, W2 checked by the owner. W3 (ranged weapons) done in CI with placeholder looks (vanilla bow/crossbow
+models, tinted per tier) – texture sources still open; waiting for the owner's check. Next: W4 recipes.
 
 ## Requests to other chats
 - (none) – axe combos request done: True Combat chat merged them 2026-12-05 (commit 1214c40); True Weapons' battle
@@ -32,3 +32,7 @@ waiting for the owner's check. Next: W3 ranged weapons. Balancing at the end (W5
   are collected by the owner at the end). Gold recoloured warmer, netherite in the vanilla netherite axe colours
   (head and handle); no handle extension for the axe (already long).
 - 2026-12-06: owner check: club held further back (hand transforms moved 3.5 units along the handle). Owner rule: test commands always start all True mods (`:mods:modmenu:runClient`), added to CLAUDE.md on his request.
+- 2026-12-06: W3 – bamboo/blaze/breeze bows and crossbows, longbows in all four tiers (stick bow/crossbow = vanilla).
+  Arrow damage ×1.0/1.15/1.3/1.5 (set on the created arrow, base 2.0), durability 384/500/700/1000 (crossbow
+  465/600/850/1200); longbow 1.5× draw time, +25 % arrow speed and damage, larger in the hand. Looks: vanilla
+  models with a constant tint per tier (placeholder, no files copied).

@@ -146,9 +146,9 @@
     "angle": 80
   },
   "stance": {
-    "idle": "true_combat:ef_hold_greatsword",
-    "walk": "true_combat:ef_walk_greatsword",
-    "run": "true_combat:ef_run_greatsword",
+    "idle": "true_combat:efx_hold_twohand_heavy",
+    "walk": "true_combat:efx_walk_twohand_heavy",
+    "run": "true_combat:efx_run_twohand_heavy",
     "sneak": "true_combat:ef_hold_greatsword_arms"
   },
   "guard": {

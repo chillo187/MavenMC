@@ -165,5 +165,11 @@
     ],
     "lifetime": 3,
     "interpolations": 6
+  },
+  "stance": {
+    "idle": "true_combat:efx_hold_onehand_polearm",
+    "walk": "true_combat:efx_walk_onehand_polearm",
+    "run": "true_combat:efx_run_onehand_polearm",
+    "sneak": "true_combat:efx_hold_onehand_polearm_arms"
   }
 }

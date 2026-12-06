@@ -1,0 +1,38 @@
+package net.mavenmc.combat.client.mixin;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.zigythebird.playeranim.accessors.IAvatarAnimationState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Epic Fight's item skin of the trident: Epic Fight holds it 0.37 blocks further along the shaft than other items
+ * (its Tool joint correction is translate(0, 0, -0.5) instead of the general translate(0, 0, -0.13)), so the hands
+ * grip the shaft and the trident does not lie through the body. Only while a PAL animation drives the pose.
+ *
+ * <p>Mixin justification: Fabric API has no hook between the held-item pose and the item submit; the shift must come
+ * after PAL's item-bone rotation (same injection point as PAL, lower priority = applied after it).
+ */
+@Mixin(value = ItemInHandLayer.class, priority = 1100)
+public class ItemInHandLayerMixin {
+    /** Epic Fight's trident grip minus its general grip, in the held item's frame (blocks). */
+    private static final float TRIDENT_SHIFT = 0.37F;
+
+    @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
+    private void trueCombat$tridentGrip(ArmedEntityRenderState renderState, ItemStackRenderState itemStackRenderState, ItemStack itemStack,
+                                        HumanoidArm arm, PoseStack poseStack, SubmitNodeCollector collector, int light, CallbackInfo ci) {
+        if (itemStack.is(Items.TRIDENT) && renderState instanceof IAvatarAnimationState state
+                && state.playerAnimLib$getAnimManager() != null && state.playerAnimLib$getAnimManager().isActive()) {
+            poseStack.translate(0.0F, TRIDENT_SHIFT, 0.0F);
+        }
+    }
+}

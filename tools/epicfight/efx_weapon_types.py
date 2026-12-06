@@ -4,7 +4,8 @@
 Combos (5 hits), dash and air attacks of each weapon type come from Epic Fight Extra's movesets
 (WeaponCapabilityPresetsX); their timings, hit windows, hands, damage and speeds from efx_attacks.json (read from Epic
 Fight Extra's bytecode by efx_attacks.py). Everything else in the weapon type files (reach, collider, max targets,
-stances, guard, sheath, trail) is kept – stances and guards follow in E2.
+guard, sheath, trail) is kept. Stances (E2): Epic Fight Extra's living motions of the same moveset (the attacks end
+in these poses, so the blend back is short); sneak and the dual walk keep Epic Fight's arm poses.
 
 Usage: efx_weapon_types.py <weapon_type dir> <efx swings.json> [<True Weapons weapon_type dir>]
 
@@ -36,6 +37,27 @@ DUAL = {
     "sword": (["sword_dual_auto%d" % i for i in range(1, 6)], "sword_dual_dash", "sword_dual_airslash"),
     "dagger": (["dagger_dual_auto%d" % i for i in range(1, 6)], "dagger_dual_dash", "dagger_dual_airslash"),
 }
+ONE_LIGHT = {"idle": "true_combat:efx_hold_onehand_light", "walk": "true_combat:efx_walk_onehand_light",
+             "run": "true_combat:efx_run_onehand_light"}
+ONE_MEDIUM = {"idle": "true_combat:efx_hold_onehand_medium", "walk": "true_combat:efx_walk_onehand_medium",
+              "run": "true_combat:efx_run_onehand_medium", "sneak": "true_combat:efx_hold_onehand_medium_arms"}
+POLEARM = {"idle": "true_combat:efx_hold_onehand_polearm", "walk": "true_combat:efx_walk_onehand_polearm",
+           "run": "true_combat:efx_run_onehand_polearm", "sneak": "true_combat:efx_hold_onehand_polearm_arms"}
+# WeaponCapabilityPresetsX: IDLE/WALK/RUN (SNEAK) living motion modifiers per style.
+STANCES = {
+    "sword": ONE_LIGHT,
+    "dagger": ONE_LIGHT,
+    "greatsword": {"idle": "true_combat:efx_hold_twohand_heavy", "walk": "true_combat:efx_walk_twohand_heavy",
+                   "run": "true_combat:efx_run_twohand_heavy", "sneak": "true_combat:ef_hold_greatsword_arms"},
+    "longsword": ONE_MEDIUM,
+    "tachi": ONE_MEDIUM,
+    "katana": {"idle": "true_combat:efx_hold_uchigatana", "walk": "true_combat:efx_walk_onehand_medium",
+               "run": "true_combat:efx_run_uchigatana_arms", "sneak": "true_combat:efx_hold_uchigatana_arms"},
+    "spear": POLEARM,
+    "trident": POLEARM,
+}
+DUAL_STANCE = {"idle": "true_combat:efx_hold_dual_light", "walk": "true_combat:ef_hold_dual_arms",
+               "run": "true_combat:efx_run_dual_light", "sneak": "true_combat:ef_hold_dual_arms"}
 # True Weapons (namespace true_weapons): battle axe and club with the axe moveset, hammer with the one-handed hammer.
 WEAPONS = {
     "battle_axe": (["axe_auto%d" % i for i in range(1, 6)], "axe_dash", "axe_airslash"),
@@ -106,8 +128,12 @@ def write(path, out):
     print("wrote", path)
 
 
-def update(path, names, swings, dual=None, fists=False):
+def update(path, names, swings, dual=None, fists=False, stance=None):
     current = json.load(open(path))
+    if stance:
+        current["stance"] = stance
+        if dual:
+            current["dual"]["stance"] = DUAL_STANCE
     old = current["combo"][0]
     combo, dash, air = moveset(names, swings, fists, old)
     current["attack_speed"] = combo[0]["attack_speed"]
@@ -122,7 +148,8 @@ def main():
     directory, swings_path = sys.argv[1:3]
     swings = json.load(open(swings_path))
     for type_name, names in MOVESETS.items():
-        update(os.path.join(directory, type_name + ".json"), names, swings, DUAL.get(type_name), type_name == "fists")
+        update(os.path.join(directory, type_name + ".json"), names, swings, DUAL.get(type_name), type_name == "fists",
+               STANCES.get(type_name))
     if len(sys.argv) > 3:
         for type_name, names in WEAPONS.items():
             update(os.path.join(sys.argv[3], type_name + ".json"), names, swings)

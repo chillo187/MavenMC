@@ -234,7 +234,7 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
         if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("bendable_cuboids")) {
             throw new AssertionError("Bendable Cuboids is not loaded: arms and legs would not bend");
         }
-        if (!"true_combat:ef_hold_greatsword".equals(stance)) {
+        if (!"true_combat:efx_hold_twohand_heavy".equals(stance)) {
             throw new AssertionError("holding a greatsword did not show the greatsword stance: " + stance);
         }
         world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:stick");

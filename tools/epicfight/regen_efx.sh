@@ -18,5 +18,13 @@ NAMES="$NAMES sword_dash sword_airslash sword_dual_dash sword_dual_airslash fist
   tachi_dash tachi_airslash uchigatana_dash uchigatana_airslash spear_twohand_dash spear_twohand_airslash spear_dash
   axe_dash axe_airslash hammer_onehand_dash hammer_onehand_airslash"
 python3 tools/epicfight/ef_to_pal.py "$ARM" "$OUT" efx_ --swings=$SW $(for n in $NAMES; do echo "$A/$n.json"; done)
+# Epic Fight Extra's living motions (hold, walk, run) for the weapon types (phase E2): the attacks end in these poses.
+L=$EFX_ROOT/assets/epicfightx/animmodels/animations/biped/living
+STANCES=minecraft/mods/combat/src/main/resources/assets/true_combat/player_animations/epicfightx_stances.json
+python3 tools/epicfight/ef_to_pal.py "$ARM" "$STANCES" efx_ $L/hold_onehand_light.json $L/walk_onehand_light.json \
+  $L/run_onehand_light.json $L/hold_dual_light.json $L/run_dual_light.json $L/hold_twohand_heavy.json \
+  $L/walk_twohand_heavy.json $L/run_twohand_heavy.json $L/hold_onehand_medium.json:arms $L/walk_onehand_medium.json \
+  $L/run_onehand_medium.json $L/hold_uchigatana.json:arms $L/run_uchigatana.json:arms $L/hold_onehand_polearm.json:arms \
+  $L/walk_onehand_polearm.json $L/run_onehand_polearm.json
 python3 tools/epicfight/efx_attacks.py "$EFX_ROOT" tools/epicfight/efx_attacks.json
 python3 tools/epicfight/efx_weapon_types.py minecraft/mods/combat/src/main/resources/data/true_combat/true_combat/weapon_type $SW

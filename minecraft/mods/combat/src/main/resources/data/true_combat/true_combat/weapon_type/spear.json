@@ -163,10 +163,10 @@
     "angle": 25
   },
   "stance": {
-    "idle": "true_combat:ef_hold_spear",
-    "walk": "true_combat:ef_walk_spear",
-    "run": "true_combat:ef_run_spear",
-    "sneak": "true_combat:ef_hold_spear_arms"
+    "idle": "true_combat:efx_hold_onehand_polearm",
+    "walk": "true_combat:efx_walk_onehand_polearm",
+    "run": "true_combat:efx_run_onehand_polearm",
+    "sneak": "true_combat:efx_hold_onehand_polearm_arms"
   },
   "sheath": "back",
   "trail": {

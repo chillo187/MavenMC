@@ -161,9 +161,9 @@
     "angle": 35
   },
   "stance": {
-    "idle": "true_combat:ef_idle",
-    "walk": "true_combat:ef_walk",
-    "run": "true_combat:ef_run"
+    "idle": "true_combat:efx_hold_onehand_light",
+    "walk": "true_combat:efx_walk_onehand_light",
+    "run": "true_combat:efx_run_onehand_light"
   },
   "sheath": "hip",
   "trail": {
@@ -396,9 +396,9 @@
       "angle": 35
     },
     "stance": {
-      "idle": "true_combat:ef_hold_dual",
+      "idle": "true_combat:efx_hold_dual_light",
       "walk": "true_combat:ef_hold_dual_arms",
-      "run": "true_combat:ef_run_dual",
+      "run": "true_combat:efx_run_dual_light",
       "sneak": "true_combat:ef_hold_dual_arms"
     }
   }

@@ -56,14 +56,16 @@ class WeaponTypeTest {
     }
 
     @Test
-    void stancesFollowEpicFight() throws Exception {
+    void stancesFollowEpicFightExtra() throws Exception {
+        // E2: the Epic Fight Extra attacks end in Epic Fight Extra's hold poses, so the stances come from there too.
         Stance greatsword = load("greatsword").stance().orElseThrow();
-        assertEquals("true_combat:ef_hold_greatsword", greatsword.animation(Stance.Motion.IDLE).orElseThrow().toString());
-        assertEquals("true_combat:ef_run_greatsword", greatsword.animation(Stance.Motion.RUN).orElseThrow().toString());
-        Stance tachi = load("tachi").stance().orElseThrow();
-        assertEquals(tachi.animation(Stance.Motion.WALK), tachi.animation(Stance.Motion.RUN), "run falls back to walk");
-        assertEquals("true_combat:ef_idle", load("sword").stance().orElseThrow().animation(Stance.Motion.IDLE).orElseThrow().toString(),
-                "one-handed weapons use Epic Fight's general stance");
+        assertEquals("true_combat:efx_hold_twohand_heavy", greatsword.animation(Stance.Motion.IDLE).orElseThrow().toString());
+        assertEquals("true_combat:efx_run_twohand_heavy", greatsword.animation(Stance.Motion.RUN).orElseThrow().toString());
+        assertEquals("true_combat:efx_hold_onehand_medium", load("tachi").stance().orElseThrow().animation(Stance.Motion.IDLE)
+                .orElseThrow().toString());
+        assertEquals("true_combat:efx_hold_onehand_light", load("sword").stance().orElseThrow().animation(Stance.Motion.IDLE)
+                .orElseThrow().toString(), "one-handed light weapons");
+        assertTrue(load("trident").stance().isPresent(), "the trident holds like a polearm");
         assertTrue(load("fists").stance().isEmpty(), "the empty hand keeps the vanilla poses");
         Stance minimal = new Stance(Identifier.parse("x:idle"), Optional.empty(), Optional.empty(), Optional.empty());
         assertEquals(minimal.animation(Stance.Motion.IDLE), minimal.animation(Stance.Motion.RUN), "run falls back to idle");
@@ -73,7 +75,7 @@ class WeaponTypeTest {
     @Test
     void everyReferencedAnimationExists() throws Exception {
         Set<String> animations = new HashSet<>();
-        for (String file : new String[]{"epicfight_combat", "epicfight_stances", "epicfightx_combat"}) {
+        for (String file : new String[]{"epicfight_combat", "epicfight_stances", "epicfightx_combat", "epicfightx_stances"}) {
             try (var in = WeaponTypeTest.class.getResourceAsStream("/assets/true_combat/player_animations/" + file + ".json")) {
                 JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject()
                         .getAsJsonObject("animations").keySet().forEach(name -> animations.add("true_combat:" + name));

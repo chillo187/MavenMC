@@ -153,10 +153,10 @@
     "angle": 60
   },
   "stance": {
-    "idle": "true_combat:ef_hold_uchigatana",
-    "walk": "true_combat:ef_walk_uchigatana",
-    "run": "true_combat:ef_run_uchigatana_arms",
-    "sneak": "true_combat:ef_hold_uchigatana_arms"
+    "idle": "true_combat:efx_hold_uchigatana",
+    "walk": "true_combat:efx_walk_onehand_medium",
+    "run": "true_combat:efx_run_uchigatana_arms",
+    "sneak": "true_combat:efx_hold_uchigatana_arms"
   },
   "guard": {
     "animation": "true_combat:ef_guard_uchigatana_upper",

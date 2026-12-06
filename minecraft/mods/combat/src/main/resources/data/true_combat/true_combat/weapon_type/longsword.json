@@ -146,10 +146,10 @@
     "angle": 65
   },
   "stance": {
-    "idle": "true_combat:ef_hold_longsword",
-    "walk": "true_combat:ef_walk_longsword",
-    "run": "true_combat:ef_run_longsword",
-    "sneak": "true_combat:ef_hold_longsword_arms"
+    "idle": "true_combat:efx_hold_onehand_medium",
+    "walk": "true_combat:efx_walk_onehand_medium",
+    "run": "true_combat:efx_run_onehand_medium",
+    "sneak": "true_combat:efx_hold_onehand_medium_arms"
   },
   "guard": {
     "animation": "true_combat:ef_guard_longsword_upper",

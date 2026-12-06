@@ -127,7 +127,7 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
         float hipTilt = 110.0F;
         float rangedY = 0.35F;
         float rangedZ = 0.2F;
-        float rangedTilt = 0.0F;
+        float rangedTilt = 90.0F; // same diagonal as the greatsword: right shoulder to left hip
         float rangedScale = 0.8F;
     }
 

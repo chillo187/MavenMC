@@ -1,11 +1,20 @@
 # True Weapons – status
 _Owned by the True Weapons chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** W1, W2 checked by the owner. W3 (ranged weapons) done in CI with placeholder looks (vanilla bow/crossbow
-models, tinted per tier) – texture sources still open; waiting for the owner's check. Next: W4 recipes.
+**Current:** W3 looks and mechanics done (2026-12-06) after the owner's concept decisions; waiting for the owner's
+check. Next: W4 recipes. Balancing at the end (W5).
 
 ## Requests to other chats
-- (none) – axe combos request done: True Combat chat merged them 2026-12-05 (commit 1214c40); True Weapons' battle
+- **True Combat chat (2026-12-06, owner approved):** Epic Fight Extra (epicfightx 1.2.2, NeoForge 1.21.1; the owner
+  has the permission, the jar stays with the owner) for smoother combat animations. Findings: same biped skeleton as
+  Epic Fight (no `Coord` joint), so `tools/epicfight/ef_to_pal.py` should read it; animations are baked at 30
+  keyframes/s (e.g. `longsword_auto1` 43 keyframes vs. 5 in Epic Fight, `greatsword_auto1` 61) – that is why they
+  look smoother; 5-hit combos (`*_auto1`–`_auto5`) for all weapon types incl. `axe_*` (True Weapons' battle axe,
+  hammer, club); per-attack trail windows in `combat/data/*.json`; first-person animations in `*/pov/`; bow and
+  crossbow animations (aim/shot up/mid/down, crossbow reload, hold/jump). Requested: evaluate and port the
+  smoother animations and the 5-hit combos; later the bow/crossbow animations (see also epicfight_extra_bow_restore:
+  bows were held in the wrong direction in EFX; keep the arrow visible in the hand while drawing).
+- Done: axe combos request: True Combat chat merged them 2026-12-05 (commit 1214c40); True Weapons' battle
   axe, hammer and club types regenerated with `tools/epicfight/weapon_types.py` (unchanged, already matching).
 
 ## History
@@ -36,3 +45,10 @@ models, tinted per tier) – texture sources still open; waiting for the owner's
   Arrow damage ×1.0/1.15/1.3/1.5 (set on the created arrow, base 2.0), durability 384/500/700/1000 (crossbow
   465/600/850/1200); longbow 1.5× draw time, +25 % arrow speed and damage, larger in the hand. Looks: vanilla
   models with a constant tint per tier (placeholder, no files copied).
+- 2026-12-06: W3 concept approved by the owner. Looks: Extra Bows (MIT) frames recoloured per tier (bamboo from
+  iron, blaze from golden, breeze from diamond; blaze/breeze restrung), Extra Bows 3D item definitions (3D arrow in
+  the hand, ammo overlays incl. multishot; the 3D crossbow needs Ewan Howell's Better Bows files we do not have, so
+  crossbows show the 2D overlays), longbow = Longbow mod design with tier recolours. Mechanics: longbow 2.25× draw
+  time, +50 % arrow speed, 0.25 spread, +25 % damage; zoom for our bows (longbow over its longer draw), charged-
+  crossbow arm pose and first-person hands via client mixins (vanilla checks `Items.BOW`/`Items.CROSSBOW` there –
+  found with a temporary diagnostics branch `ci/weapons-diag`, not merged). Mobs with tiered bows: not planned.

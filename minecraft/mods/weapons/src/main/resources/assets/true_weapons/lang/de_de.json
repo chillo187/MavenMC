@@ -65,13 +65,13 @@
   "item.true_weapons.diamond_club": "Diamant-Keule",
   "item.true_weapons.netherite_club": "Netherit-Keule",
   "item.true_weapons.bamboo_bow": "Bambus-Bogen",
+  "item.true_weapons.bamboo_crossbow": "Bambus-Armbrust",
   "item.true_weapons.blaze_bow": "Lohen-Bogen",
+  "item.true_weapons.blaze_crossbow": "Lohen-Armbrust",
   "item.true_weapons.breeze_bow": "Böen-Bogen",
+  "item.true_weapons.breeze_crossbow": "Böen-Armbrust",
   "item.true_weapons.longbow": "Langbogen",
   "item.true_weapons.bamboo_longbow": "Bambus-Langbogen",
   "item.true_weapons.blaze_longbow": "Lohen-Langbogen",
-  "item.true_weapons.breeze_longbow": "Böen-Langbogen",
-  "item.true_weapons.bamboo_crossbow": "Bambus-Armbrust",
-  "item.true_weapons.blaze_crossbow": "Lohen-Armbrust",
-  "item.true_weapons.breeze_crossbow": "Böen-Armbrust"
+  "item.true_weapons.breeze_longbow": "Böen-Langbogen"
 }

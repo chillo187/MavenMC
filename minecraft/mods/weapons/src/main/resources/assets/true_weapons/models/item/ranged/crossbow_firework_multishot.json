@@ -1,0 +1,6 @@
+{
+  "parent": "true_weapons:item/ranged/crossbow_arrow",
+  "textures": {
+    "layer0": "true_weapons:item/ranged/bb_crossbow_firework_multishot"
+  }
+}

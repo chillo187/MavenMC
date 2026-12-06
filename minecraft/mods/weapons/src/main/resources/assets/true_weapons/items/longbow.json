@@ -4,31 +4,31 @@
     "property": "minecraft:using_item",
     "on_false": {
       "type": "minecraft:model",
-      "model": "true_weapons:item/longbow/bow"
+      "model": "true_weapons:item/ranged/wooden_longbow_standby"
     },
     "on_true": {
       "type": "minecraft:range_dispatch",
       "property": "minecraft:use_duration",
-      "scale": 0.03333,
+      "scale": 0.02222,
       "entries": [
         {
-          "threshold": 0.65,
+          "threshold": 0.45,
           "model": {
             "type": "minecraft:model",
-            "model": "true_weapons:item/longbow/bow_pulling_1"
+            "model": "true_weapons:item/ranged/wooden_longbow_pulling_1"
           }
         },
         {
           "threshold": 0.9,
           "model": {
             "type": "minecraft:model",
-            "model": "true_weapons:item/longbow/bow_pulling_2"
+            "model": "true_weapons:item/ranged/wooden_longbow_pulling_2"
           }
         }
       ],
       "fallback": {
         "type": "minecraft:model",
-        "model": "true_weapons:item/longbow/bow_pulling_0"
+        "model": "true_weapons:item/ranged/wooden_longbow_pulling_0"
       }
     }
   }

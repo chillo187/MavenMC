@@ -1,0 +1,6 @@
+{
+  "parent": "true_weapons:item/ranged/breeze_bow_standby",
+  "textures": {
+    "layer0": "true_weapons:item/ranged/breeze_bow_pulling"
+  }
+}

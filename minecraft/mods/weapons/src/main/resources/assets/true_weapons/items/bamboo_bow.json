@@ -1,59 +1,122 @@
 {
   "model": {
     "type": "minecraft:condition",
-    "property": "minecraft:using_item",
     "on_false": {
-      "type": "minecraft:model",
-      "model": "minecraft:item/bow",
-      "tints": [
+      "type": "minecraft:composite",
+      "models": [
         {
-          "type": "minecraft:constant",
-          "value": 12110938
+          "type": "minecraft:model",
+          "model": "true_weapons:item/ranged/bow_string_standby"
+        },
+        {
+          "type": "minecraft:model",
+          "model": "true_weapons:item/ranged/bamboo_bow_standby"
         }
       ]
     },
     "on_true": {
       "type": "minecraft:range_dispatch",
-      "property": "minecraft:use_duration",
-      "scale": 0.05,
       "entries": [
         {
-          "threshold": 0.65,
           "model": {
-            "type": "minecraft:model",
-            "model": "minecraft:item/bow_pulling_1",
-            "tints": [
+            "type": "minecraft:composite",
+            "models": [
               {
-                "type": "minecraft:constant",
-                "value": 12110938
+                "type": "minecraft:model",
+                "model": "true_weapons:item/ranged/bow_string_pulling_1"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "true_weapons:item/ranged/bamboo_bow_standby"
+              },
+              {
+                "type": "minecraft:select",
+                "property": "display_context",
+                "cases": [
+                  {
+                    "when": "gui",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "true_weapons:item/ranged/arrow_pulling_1"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "true_weapons:item/ranged/bb_arrow_pulling_1"
+                }
               }
             ]
-          }
+          },
+          "threshold": 0.65
         },
         {
-          "threshold": 0.9,
           "model": {
-            "type": "minecraft:model",
-            "model": "minecraft:item/bow_pulling_2",
-            "tints": [
+            "type": "minecraft:composite",
+            "models": [
               {
-                "type": "minecraft:constant",
-                "value": 12110938
+                "type": "minecraft:model",
+                "model": "true_weapons:item/ranged/bow_string_pulling_2"
+              },
+              {
+                "type": "minecraft:model",
+                "model": "true_weapons:item/ranged/bamboo_bow_pulling"
+              },
+              {
+                "type": "minecraft:select",
+                "property": "display_context",
+                "cases": [
+                  {
+                    "when": "gui",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "true_weapons:item/ranged/arrow_pulling_2"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "true_weapons:item/ranged/bb_arrow_pulling_2"
+                }
               }
             ]
-          }
+          },
+          "threshold": 0.9
         }
       ],
       "fallback": {
-        "type": "minecraft:model",
-        "model": "minecraft:item/bow_pulling_0",
-        "tints": [
+        "type": "minecraft:composite",
+        "models": [
           {
-            "type": "minecraft:constant",
-            "value": 12110938
+            "type": "minecraft:model",
+            "model": "true_weapons:item/ranged/bow_string_pulling_0"
+          },
+          {
+            "type": "minecraft:model",
+            "model": "true_weapons:item/ranged/bamboo_bow_standby"
+          },
+          {
+            "type": "minecraft:select",
+            "property": "display_context",
+            "cases": [
+              {
+                "when": "gui",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "true_weapons:item/ranged/arrow_pulling_0"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:model",
+              "model": "true_weapons:item/ranged/bb_arrow_pulling_0"
+            }
           }
         ]
-      }
-    }
+      },
+      "property": "minecraft:use_duration",
+      "scale": 0.05
+    },
+    "property": "minecraft:using_item"
   }
 }

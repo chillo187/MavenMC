@@ -21,7 +21,7 @@ fails above 0.5 ms per damage event (guard for shared CI runners).
 
 ## By design (not timed)
 - No per-tick server work: items and bows only act when used; tier values are constants.
-- Client: the hit marker is drawn only while it is shown (1 s); the bow/crossbow mixins replace vanilla's item
+- Client: the hit marker is drawn only while it is shown (0.5 s); the bow/crossbow mixins replace vanilla's item
   checks with one extra type check and run only where vanilla already checks the held item.
 - Models are static resources (no runtime model generation).
 

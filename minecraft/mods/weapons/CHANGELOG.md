@@ -12,7 +12,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   further and more precisely and hits harder, with zoom while drawing.
 - 3D models in the hand (inventory icons stay flat), 3D arrows and loaded ammo on bows and crossbows, also on the
   vanilla crossbow.
-- Hit markers: a marker over the crosshair and a sound when your projectile hits a living entity (red on a kill);
+- Hit markers: a marker over the crosshair for half a second and a sound when your projectile hits a living entity (red on a kill);
   decided by the server.
 - Recipes for all weapons (one shape per type, netherite via smithing table), all in the recipe book.
 - English and German translations.

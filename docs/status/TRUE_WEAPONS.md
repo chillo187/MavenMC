@@ -5,6 +5,13 @@ _Owned by the True Weapons chat. Only that chat edits this file (see `docs/statu
 check. Next: W4 recipes. Balancing at the end (W5).
 
 ## Requests to other chats
+- **True Combat chat (2026-12-06, owner request):**
+  1. Sheathe key (R) also for bows, crossbows and longbows (vanilla bow/crossbow and all True Weapons ranged items,
+     i.e. `BowItem`/`CrossbowItem` subclasses, or an item tag such as `true_combat:sheathable`): diagonally on the
+     back like the greatsword. Today only items with a weapon type can be sheathed (`SheathServer.toggle`).
+  2. Greatsword on the back (owner screenshot 2026-12-06): the blade tip reaches into the ground – place it a bit
+     higher and a bit further to the right (e.g. a per-weapon-type back offset, or move `SheathLayer.SHEATH.backY`
+     up / `backX` right for long weapons).
 - **True Combat chat (2026-12-06, owner approved):** Epic Fight Extra (epicfightx 1.2.2, NeoForge 1.21.1; the owner
   has the permission, the jar stays with the owner) for smoother combat animations. Findings: same biped skeleton as
   Epic Fight (no `Coord` joint), so `tools/epicfight/ef_to_pal.py` should read it; animations are baked at 30
@@ -68,7 +75,7 @@ check. Next: W4 recipes. Balancing at the end (W5).
   grip, string). Vanilla crossbow in the hands = Extra Bows 3D crossbow with Better Bows' vanilla-coloured frame and
   stock (flat string like ours). New: hit markers for ranged weapons (owner request), modelled on Tfarcenim's
   HitMarker (CC0, texture and sound reused): server sends `true_weapons:hitmarker` to the shooter when a projectile
-  damages (white) or kills (red) a living entity; client draws it over the crosshair for 1 s and plays the sound.
+  damages (white) or kills (red) a living entity; client draws it over the crosshair for 1 s (0.5 s since owner check 2026-12-06) and plays the sound.
   Obsolete branches (`ci/weapons-diag`, merged feature branches) to be deleted by the owner (owner approved;
   branch deletion is blocked for Claude in this environment).
 - 2026-12-06: W4 – 74 recipes (56 melee crafting, 8 netherite smithing, 10 ranged) with recipe-book unlocks,

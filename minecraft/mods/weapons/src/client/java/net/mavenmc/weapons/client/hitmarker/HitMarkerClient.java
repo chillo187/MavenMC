@@ -12,11 +12,11 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 
-/** Draws the hit marker over the crosshair for one second (red on a kill) and plays the hit sound. */
+/** Draws the hit marker over the crosshair for half a second (red on a kill) and plays the hit sound. */
 public final class HitMarkerClient {
     private static final Identifier TEXTURE = TrueWeapons.id("textures/gui/hitmarker.png");
     private static final int SIZE = 11;
-    private static final int SHOW_TICKS = 20;
+    private static final int SHOW_TICKS = 10; // half a second (owner 2026-12-06: 1 s was too long)
     private static final int WHITE = 0xFFFFFFFF;
     private static final int RED = 0xFFFF0000;
 

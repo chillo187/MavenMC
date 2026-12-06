@@ -5,6 +5,11 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 **Current:** True Backpacks 0.2.0 – B1–B5 owner-checked (0.1.0); B6 (worn backpack as inventory extension) done 2026-12-06, owner check pending. Not released (owner decision: everything goes public together). Credits: EnderPack model by Lupin (with permission), Trinkets Updated (MIT, bundled).
 
 ## Requests to other chats
+- **To True HUD (2026-12-06, owner report):** the ammo module (`AmmoModule`) counts only inventory and offhand, so
+  arrows/rockets in the worn backpack are shot (B6) but not shown. Please add a small optional extension point in
+  the True HUD module API that lets another mod contribute extra item stacks to the ammo count (e.g. a provider
+  registered from the `true_hud` entrypoint, returning the stacks to count each tick). True Backpacks will then
+  register the worn backpack contents from `BackpackHudPlugin` – no hard dependency either way.
 - (none) – owner decision 2026-12-05: sheathed weapons and the backpack simply overlap, no True Combat change.
 
 ## History

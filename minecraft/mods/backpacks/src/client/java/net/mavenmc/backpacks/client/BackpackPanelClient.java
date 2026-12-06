@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.BackpackItem;
 import net.mavenmc.backpacks.BackpackPanel;
+import net.mavenmc.backpacks.SlotIndices;
 import net.mavenmc.backpacks.WornBackpackSlot;
 import net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor;
 import net.mavenmc.backpacks.client.mixin.AbstractRecipeBookScreenAccessor;
@@ -72,6 +73,7 @@ public final class BackpackPanelClient {
     }
 
     private static void update(InventoryScreen screen) {
+        SlotIndices.fix(screen.getMenu());
         boolean worn = wornSlots() > 0;
         if (recipeBookOpen(screen)) {
             wanted = false;

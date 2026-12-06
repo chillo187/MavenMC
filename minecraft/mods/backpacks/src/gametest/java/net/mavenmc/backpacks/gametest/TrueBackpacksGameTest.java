@@ -238,6 +238,7 @@ public final class TrueBackpacksGameTest {
     @GameTest
     public void inventoryMenuShowsTheWornBackpack(GameTestHelper helper) {
         ServerPlayer player = wearing(helper, filledBackpack(BackpackTier.LEATHER));
+        player.inventoryMenu.broadcastChanges();
         int panelSlots = 0;
         Slot feathers = null;
         Slot beyond = null;

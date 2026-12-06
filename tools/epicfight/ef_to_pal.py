@@ -182,6 +182,37 @@ def euler_zyx_deg(r):
     return [math.degrees(x), math.degrees(y), math.degrees(z)]
 
 
+MAX_KEY_STEP = 12.0  # degrees per key step at most (else extra keys, up to MAX_SUBDIVISION per base frame)
+MAX_SUBDIVISION = 12
+
+
+WRAP_LIMIT = 190.0
+WRAP_GAP = 0.0002
+
+
+def wrap_channel(keys):
+    """Keeps the angles of one rotation channel (time key -> [x, y, z] degrees) within +-WRAP_LIMIT; see convert."""
+    items = sorted(keys.items(), key=lambda kv: float(kv[0]))
+    out = {}
+    offset = [0.0, 0.0, 0.0]
+    previous_time = None
+    for key, value in items:
+        t = float(key)
+        shifted = [v + o for v, o in zip(value, offset)]
+        if any(abs(v) > WRAP_LIMIT for v in shifted) and previous_time is not None and t - previous_time > 2 * WRAP_GAP:
+            # Keep the old offset just before this key, then jump to the wrapped angles.
+            before = f"{t - WRAP_GAP:.5f}".rstrip("0").rstrip(".")
+            out[before] = [round(v, 2) for v in shifted]
+        for i in range(3):
+            while value[i] + offset[i] > WRAP_LIMIT:
+                offset[i] -= 360.0
+            while value[i] + offset[i] < -WRAP_LIMIT:
+                offset[i] += 360.0
+        out[key] = [round(v + o, 2) for v, o in zip(value, offset)]
+        previous_time = t
+    return out
+
+
 def euler_near(r, previous):
     """Euler angles of r closest to the previous keyframe. Every rotation has two Euler solutions; PAL interpolates
     the angles linearly, so jumping between the solutions (near y = +-90 degrees) spins a limb wildly in between."""
@@ -322,147 +353,179 @@ def convert(armature, animation_path):
         return B2M @ (g_now[:3, :3] @ g_rest[:3, :3].T) @ B2M.T
 
     frames = max(2, int(math.ceil(length * FPS)) + 1)
-    bones = {b: {"rotation": {}, "position": {}} for b in ("head", "torso", "right_arm", "left_arm", "right_leg", "left_leg")}
-    for limb in ("right_arm", "left_arm", "right_leg", "left_leg"):
-        bones[limb]["bend"] = {}
-    bones["right_item"] = {"rotation": {}}
-    bones["left_item"] = {"rotation": {}}
-    previous = {b: None for b in bones}
-    previous_local = {"right_arm": None, "left_arm": None}
-    local_arms = {"right_arm": {}, "left_arm": {}}
-    cycle = os.path.basename(animation_path).startswith(("walk", "run"))
-    debug_joints = {}
-    previous_item = {"right_item": None, "left_item": None}
-    prev_z = {"right_arm": np.array([0, 0, 1.0]), "left_arm": np.array([0, 0, 1.0]),
-              "right_leg": np.array([0, 0, 1.0]), "left_leg": np.array([0, 0, 1.0])}
-    root_rest = rest["Root"][:3, 3]
-    neck_rest = rest["Head"][:3, 3]
-    swing = {"fps": FPS, "length": round(length, 4), "root": [], "tool_r": [], "tool_l": [], "torso": [], "shoulder_r": []}
+    base_times = [min(length, i / FPS) for i in range(frames)]
 
-    for i in range(frames):
-        t = min(length, i / FPS)
-        g = frame_globals(t)
-        # Horizontal root motion stays out of the model (the attack engine moves the player instead); height
-        # changes (crouching, jumping attacks) are kept.
-        root_now = g["Root"][:3, 3]
-        shift = np.array([root_now[0] - root_rest[0], root_now[1] - root_rest[1], 0.0])
+    def run(times):
+        bones = {b: {"rotation": {}, "position": {}} for b in ("head", "torso", "right_arm", "left_arm", "right_leg", "left_leg")}
+        for limb in ("right_arm", "left_arm", "right_leg", "left_leg"):
+            bones[limb]["bend"] = {}
+        bones["right_item"] = {"rotation": {}}
+        bones["left_item"] = {"rotation": {}}
+        previous = {b: None for b in bones}
+        previous_local = {"right_arm": None, "left_arm": None}
+        local_arms = {"right_arm": {}, "left_arm": {}}
+        cycle = os.path.basename(animation_path).startswith(("walk", "run"))
+        debug_joints = {}
+        previous_item = {"right_item": None, "left_item": None}
+        prev_z = {"right_arm": np.array([0, 0, 1.0]), "left_arm": np.array([0, 0, 1.0]),
+                  "right_leg": np.array([0, 0, 1.0]), "left_leg": np.array([0, 0, 1.0])}
+        root_rest = rest["Root"][:3, 3]
+        neck_rest = rest["Head"][:3, 3]
+        swing = {"fps": FPS, "length": round(length, 4), "root": [], "tool_r": [], "tool_l": [], "torso": [], "shoulder_r": []}
 
-        def pos(name, rest_point=None, g_name=None):
-            point = rest_point if rest_point is not None else rest[name][:3, 3]
-            gm = g[g_name or name]
-            rm = rest[g_name or name]
-            moved = gm[:3, :3] @ (rm[:3, :3].T @ (point - rm[:3, 3])) + gm[:3, 3]
-            return to_model(moved - shift - point) * PX
+        for t in times:
+            on_base = any(abs(t - b) < 1e-9 for b in base_times)
+            g = frame_globals(t)
+            # Horizontal root motion stays out of the model (the attack engine moves the player instead); height
+            # changes (crouching, jumping attacks) are kept.
+            root_now = g["Root"][:3, 3]
+            shift = np.array([root_now[0] - root_rest[0], root_now[1] - root_rest[1], 0.0])
 
-        # Server data (hit detection, root motion): joints in the player's frame L = (left, up, forward), blocks,
-        # feet at the origin, relative to the moving root; root = horizontal root motion since the start.
-        motion = shift.copy()
-        if coord_at is not None:
-            coord_delta = coord_at(t)[:3, 3] - coord0[:3, 3]
-            motion += np.array([coord_delta[0], coord_delta[1], 0.0])  # Epic Fight keeps most root motion in Coord
-        swing["root"].append([round(float(v), 4) for v in SWING_FRAME @ motion])
-        for joint, out in (("Tool_R", "tool_r"), ("Tool_L", "tool_l"), ("Torso", "torso"), ("Shoulder_R", "shoulder_r")):
-            rot = SWING_FRAME @ g[joint][:3, :3]
-            org = SWING_FRAME @ (g[joint][:3, 3] - shift)
-            swing[out].append([round(float(v), 4) for v in list(rot.flatten()) + list(org)])
+            def pos(name, rest_point=None, g_name=None):
+                point = rest_point if rest_point is not None else rest[name][:3, 3]
+                gm = g[g_name or name]
+                rm = rest[g_name or name]
+                moved = gm[:3, :3] @ (rm[:3, :3].T @ (point - rm[:3, 3])) + gm[:3, 3]
+                return to_model(moved - shift - point) * PX
 
-        key = f"{t:.4f}".rstrip("0").rstrip(".") if t else "0.0"
-        torso_r = delta_rot(g["Chest"], rest["Chest"])
-        rotations = {"head": delta_rot(g["Head"], rest["Head"]), "torso": torso_r}
-        torso_off = pos(None, neck_rest, "Chest")
-        positions = {
-            # Head and arms hang on the vanilla torso box (pivot at the neck), so they never come off the body:
-            # head pivot = neck, arm pivots = the torso's shoulder points.
-            "head": torso_off,
-            "torso": torso_off,
-            "right_leg": pos("Thigh_R"),
-            "left_leg": pos("Thigh_L"),
-        }
-        for side in ("right_arm", "left_arm"):
-            positions[side] = torso_off + torso_r @ VANILLA_PIVOTS[side] - VANILLA_PIVOTS[side]
-        bends = {}
-        for side, arm, hand, tool in (("right_arm", "Arm_R", "Hand_R", "Tool_R"), ("left_arm", "Arm_L", "Hand_L", "Tool_L")):
-            upper = to_model(g[hand][:3, 3] - g[arm][:3, 3])  # shoulder -> elbow (Hand_* sits at the elbow)
-            lower = to_model(g[tool][:3, 3] - g[hand][:3, 3])  # elbow -> grip
-            reference, _ = limb_rotation(upper, delta_rot(g[tool], rest[tool]), prev_z[side])
-            rotations[side], bends[side] = bent_limb(upper, lower, reference, ARM_BEND_SIGN)
-            prev_z[side] = rotations[side][:, 2]
-        for side, thigh, leg in (("right_leg", "Thigh_R", "Leg_R"), ("left_leg", "Thigh_L", "Leg_L")):
-            foot = g[leg][:3, 3] + g[leg][:3, 1] * 0.375
-            upper = to_model(g[leg][:3, 3] - g[thigh][:3, 3])  # hip -> knee
-            lower = to_model(foot - g[leg][:3, 3])  # knee -> foot
-            # Walk/run cycles: the legs keep facing forward (a twisted leg box looks like scissors).
-            frame = np.eye(3) if cycle else delta_rot(g[thigh], rest[thigh])
-            reference, _ = limb_rotation(upper, frame, prev_z[side])
-            rotations[side], bends[side] = bent_limb(upper, lower, reference, LEG_BEND_SIGN)
-            prev_z[side] = rotations[side][:, 2]
+            # Server data (hit detection, root motion): joints in the player's frame L = (left, up, forward), blocks,
+            # feet at the origin, relative to the moving root; root = horizontal root motion since the start.
+            motion = shift.copy()
+            if coord_at is not None:
+                coord_delta = coord_at(t)[:3, 3] - coord0[:3, 3]
+                motion += np.array([coord_delta[0], coord_delta[1], 0.0])  # Epic Fight keeps most root motion in Coord
+            if on_base:  # the server reads the swing at fixed FPS
+                swing["root"].append([round(float(v), 4) for v in SWING_FRAME @ motion])
+                for joint, out in (("Tool_R", "tool_r"), ("Tool_L", "tool_l"), ("Torso", "torso"), ("Shoulder_R", "shoulder_r")):
+                    rot = SWING_FRAME @ g[joint][:3, :3]
+                    org = SWING_FRAME @ (g[joint][:3, 3] - shift)
+                    swing[out].append([round(float(v), 4) for v in list(rot.flatten()) + list(org)])
 
-        # When a foot would sink into the ground, lift the whole body.
-        lowest = max(VANILLA_PIVOTS[s][1] + positions[s][1] + limb_end(rotations[s], bends[s], LEG_SEGMENT)[1]
-                     for s in ("right_leg", "left_leg"))
-        if lowest > GROUND_Y:
-            for b in positions:
-                positions[b] = positions[b] + np.array([0.0, GROUND_Y - lowest, 0.0])
+            key = f"{t:.5f}".rstrip("0").rstrip(".") if t else "0.0"
+            torso_r = delta_rot(g["Chest"], rest["Chest"])
+            rotations = {"head": delta_rot(g["Head"], rest["Head"]), "torso": torso_r}
+            torso_off = pos(None, neck_rest, "Chest")
+            positions = {
+                # Head and arms hang on the vanilla torso box (pivot at the neck), so they never come off the body:
+                # head pivot = neck, arm pivots = the torso's shoulder points.
+                "head": torso_off,
+                "torso": torso_off,
+                "right_leg": pos("Thigh_R"),
+                "left_leg": pos("Thigh_L"),
+            }
+            for side in ("right_arm", "left_arm"):
+                positions[side] = torso_off + torso_r @ VANILLA_PIVOTS[side] - VANILLA_PIVOTS[side]
+            bends = {}
+            for side, arm, hand, tool in (("right_arm", "Arm_R", "Hand_R", "Tool_R"), ("left_arm", "Arm_L", "Hand_L", "Tool_L")):
+                upper = to_model(g[hand][:3, 3] - g[arm][:3, 3])  # shoulder -> elbow (Hand_* sits at the elbow)
+                lower = to_model(g[tool][:3, 3] - g[hand][:3, 3])  # elbow -> grip
+                reference, _ = limb_rotation(upper, delta_rot(g[tool], rest[tool]), prev_z[side])
+                rotations[side], bends[side] = bent_limb(upper, lower, reference, ARM_BEND_SIGN)
+                prev_z[side] = rotations[side][:, 2]
+            for side, thigh, leg in (("right_leg", "Thigh_R", "Leg_R"), ("left_leg", "Thigh_L", "Leg_L")):
+                foot = g[leg][:3, 3] + g[leg][:3, 1] * 0.375
+                upper = to_model(g[leg][:3, 3] - g[thigh][:3, 3])  # hip -> knee
+                lower = to_model(foot - g[leg][:3, 3])  # knee -> foot
+                # Walk/run cycles: the legs keep facing forward (a twisted leg box looks like scissors).
+                frame = np.eye(3) if cycle else delta_rot(g[thigh], rest[thigh])
+                reference, _ = limb_rotation(upper, frame, prev_z[side])
+                rotations[side], bends[side] = bent_limb(upper, lower, reference, LEG_BEND_SIGN)
+                prev_z[side] = rotations[side][:, 2]
 
-        if DEBUG_JOINTS:
+            # When a foot would sink into the ground, lift the whole body.
+            lowest = max(VANILLA_PIVOTS[s][1] + positions[s][1] + limb_end(rotations[s], bends[s], LEG_SEGMENT)[1]
+                         for s in ("right_leg", "left_leg"))
+            if lowest > GROUND_Y:
+                for b in positions:
+                    positions[b] = positions[b] + np.array([0.0, GROUND_Y - lowest, 0.0])
+
+            if DEBUG_JOINTS:
+                lift = positions["torso"] - torso_off
+                debug_joints[key] = {j: (to_model(g[j][:3, 3] - shift) * PX + np.array([0.0, 24.0, 0.0]) + lift).round(2).tolist()
+                                     for j in ("Head", "Chest", "Arm_R", "Hand_R", "Tool_R", "Arm_L", "Hand_L", "Tool_L",
+                                               "Thigh_R", "Leg_R", "Thigh_L", "Leg_L")}
+
+            # Wrist: turn the held item like Epic Fight's Tool joint. Epic Fight draws the item at
+            # Tool * translate(0, 0, -0.13) * rotX(-90); vanilla at arm * bend * rotX(-90) * rotY(180), then PAL applies
+            # the item bone as rotZ(-y) * rotY(-z) * rotX(-x).
+            for side, item, tool in (("right_arm", "right_item", "Tool_R"), ("left_arm", "left_item", "Tool_L")):
+                vanilla = rotations[side] @ rot_x(bends[side]) @ rot_x(-math.pi / 2) @ rot_y(math.pi)
+                epic = B2M @ g[tool][:3, :3] @ rot_x(-math.pi / 2)
+                fix = LEFT_ITEM_FIX if side == "left_arm" else None
+                if fix == "rz180":
+                    vanilla = vanilla @ rot_z(math.pi)
+                target = epic
+                if fix in ("A", "B"):
+                    k = LEFT_K if fix == "A" else LEFT_K.T
+                    target = epic @ k
+                    arm = rotations[side] @ rot_x(bends[side])
+                    offset = arm.T @ epic @ (np.eye(3) - k) @ HANDHELD_TRANSLATION
+                    bones[item].setdefault("position", {})[key] = [round(float(offset[0]), 3), round(float(-offset[1]), 3),
+                                                                   round(float(offset[2]), 3)]
+                q = euler_near(vanilla.T @ target, previous_item[item])
+                previous_item[item] = q
+                bones[item]["rotation"][key] = [round(-q[0], 2), round(-q[2], 2), round(-q[1], 2)]
+
+            # Grip: the vanilla hand ends where the arm's direction and length put it, Epic Fight's hand also follows the
+            # shoulder joint (it rises when the arm goes over the head). Move the arm so the held item sits where Epic
+            # Fight holds it, at most MAX_ARM_SHIFT pixels so the arm stays on the shoulder.
             lift = positions["torso"] - torso_off
-            debug_joints[key] = {j: (to_model(g[j][:3, 3] - shift) * PX + np.array([0.0, 24.0, 0.0]) + lift).round(2).tolist()
-                                 for j in ("Head", "Chest", "Arm_R", "Hand_R", "Tool_R", "Arm_L", "Hand_L", "Tool_L",
-                                           "Thigh_R", "Leg_R", "Thigh_L", "Leg_L")}
+            for side, tool, sign in (("right_arm", "Tool_R", 1.0), ("left_arm", "Tool_L", -1.0)):
+                epic_grip = to_model((g[tool] @ np.array([0.0, 0.0, -0.13, 1.0]))[:3] - shift) * PX + np.array([0.0, 24.0, 0.0]) + lift
+                pivot = VANILLA_PIVOTS[side] + positions[side]
+                elbow = np.array([0.0, ELBOW_Y, 0.0])
+                hand = rot_x(-math.pi / 2) @ rot_y(math.pi) @ np.array([sign, 2.0, -10.0])
+                our_grip = pivot + rotations[side] @ (elbow + rot_x(bends[side]) @ (hand - elbow))
+                delta = epic_grip - our_grip
+                norm = float(np.linalg.norm(delta))
+                if on_base:
+                    GRIP_STATS.append(norm)
+                if norm > MAX_ARM_SHIFT:
+                    delta *= MAX_ARM_SHIFT / norm
+                positions[side] = positions[side] + delta
 
-        # Wrist: turn the held item like Epic Fight's Tool joint. Epic Fight draws the item at
-        # Tool * translate(0, 0, -0.13) * rotX(-90); vanilla at arm * bend * rotX(-90) * rotY(180), then PAL applies
-        # the item bone as rotZ(-y) * rotY(-z) * rotX(-x).
-        for side, item, tool in (("right_arm", "right_item", "Tool_R"), ("left_arm", "left_item", "Tool_L")):
-            vanilla = rotations[side] @ rot_x(bends[side]) @ rot_x(-math.pi / 2) @ rot_y(math.pi)
-            epic = B2M @ g[tool][:3, :3] @ rot_x(-math.pi / 2)
-            fix = LEFT_ITEM_FIX if side == "left_arm" else None
-            if fix == "rz180":
-                vanilla = vanilla @ rot_z(math.pi)
-            target = epic
-            if fix in ("A", "B"):
-                k = LEFT_K if fix == "A" else LEFT_K.T
-                target = epic @ k
-                arm = rotations[side] @ rot_x(bends[side])
-                offset = arm.T @ epic @ (np.eye(3) - k) @ HANDHELD_TRANSLATION
-                bones[item].setdefault("position", {})[key] = [round(float(offset[0]), 3), round(float(-offset[1]), 3),
-                                                               round(float(offset[2]), 3)]
-            q = euler_near(vanilla.T @ target, previous_item[item])
-            previous_item[item] = q
-            bones[item]["rotation"][key] = [round(-q[0], 2), round(-q[2], 2), round(-q[1], 2)]
+            # Arms relative to the torso, for arm-only layers on top of another body pose (Epic Fight joint masks).
+            for side in ("right_arm", "left_arm"):
+                rot = euler_near(torso_r.T @ rotations[side], previous_local[side])
+                previous_local[side] = rot
+                local_arms[side][key] = [round(v, 2) for v in rot]
+            for side in bends:
+                bones[side]["bend"][key] = [round(math.degrees(bends[side]), 2), 0.0, 0.0]
 
-        # Grip: the vanilla hand ends where the arm's direction and length put it, Epic Fight's hand also follows the
-        # shoulder joint (it rises when the arm goes over the head). Move the arm so the held item sits where Epic
-        # Fight holds it, at most MAX_ARM_SHIFT pixels so the arm stays on the shoulder.
-        lift = positions["torso"] - torso_off
-        for side, tool, sign in (("right_arm", "Tool_R", 1.0), ("left_arm", "Tool_L", -1.0)):
-            epic_grip = to_model((g[tool] @ np.array([0.0, 0.0, -0.13, 1.0]))[:3] - shift) * PX + np.array([0.0, 24.0, 0.0]) + lift
-            pivot = VANILLA_PIVOTS[side] + positions[side]
-            elbow = np.array([0.0, ELBOW_Y, 0.0])
-            hand = rot_x(-math.pi / 2) @ rot_y(math.pi) @ np.array([sign, 2.0, -10.0])
-            our_grip = pivot + rotations[side] @ (elbow + rot_x(bends[side]) @ (hand - elbow))
-            delta = epic_grip - our_grip
-            norm = float(np.linalg.norm(delta))
-            GRIP_STATS.append(norm)
-            if norm > MAX_ARM_SHIFT:
-                delta *= MAX_ARM_SHIFT / norm
-            positions[side] = positions[side] + delta
+            for bone in ("head", "torso", "right_arm", "left_arm", "right_leg", "left_leg"):
+                rot = euler_near(rotations[bone], previous[bone])
+                previous[bone] = rot
+                bones[bone]["rotation"][key] = [round(v, 2) for v in rot]
+                p = positions[bone]
+                bones[bone]["position"][key] = [round(float(p[0]), 3), round(float(-p[1]), 3), round(float(p[2]), 3)]
+        return bones, local_arms, swing, debug_joints
 
-        # Arms relative to the torso, for arm-only layers on top of another body pose (Epic Fight joint masks).
-        for side in ("right_arm", "left_arm"):
-            rot = euler_near(torso_r.T @ rotations[side], previous_local[side])
-            previous_local[side] = rot
-            local_arms[side][key] = [round(v, 2) for v in rot]
-        for side in bends:
-            bones[side]["bend"][key] = [round(math.degrees(bends[side]), 2), 0.0, 0.0]
-
-        for bone in ("head", "torso", "right_arm", "left_arm", "right_leg", "left_leg"):
-            rot = euler_near(rotations[bone], previous[bone])
-            previous[bone] = rot
-            bones[bone]["rotation"][key] = [round(v, 2) for v in rot]
-            p = positions[bone]
-            bones[bone]["position"][key] = [round(float(p[0]), 3), round(float(-p[1]), 3), round(float(p[2]), 3)]
-
+    # PAL interpolates Euler angles linearly between keys. Where a bone turns far between two keys (fast swings,
+    # or near the Euler singularity), the straight line between the angles leaves the real path and the limb or the
+    # held item spins through the body for a moment. Such intervals get extra keys until every step is small.
+    bones, local_arms, swing, debug_joints = run(base_times)
+    extra = []
+    for a, b in zip(base_times, base_times[1:]):
+        ka = f"{a:.5f}".rstrip("0").rstrip(".") if a else "0.0"
+        kb = f"{b:.5f}".rstrip("0").rstrip(".") if b else "0.0"
+        step = 0.0
+        for bone in bones.values():
+            rot = bone.get("rotation", {})
+            if ka in rot and kb in rot:
+                step = max(step, max(abs(x - y) for x, y in zip(rot[ka], rot[kb])))
+        parts = min(MAX_SUBDIVISION, int(math.ceil(step / MAX_KEY_STEP)))
+        extra += [a + (b - a) * k / parts for k in range(1, parts)]
+    if extra:
+        bones, local_arms, swing, debug_joints = run(sorted(base_times + extra))
+    # PAL also blends linearly between animations (combo transitions, fades to the stance). Angles that wound up
+    # past +-180 degrees during a swing would spin the limb or item the long way round in such a blend, so every
+    # channel is kept within +-WRAP_LIMIT: where an angle leaves it, it jumps by 360 degrees within WRAP_GAP seconds
+    # (the same rotation, too short to be seen).
+    for bone in bones.values():
+        if "rotation" in bone:
+            bone["rotation"] = wrap_channel(bone["rotation"])
+    for side in local_arms:
+        local_arms[side] = wrap_channel(local_arms[side])
     name = os.path.splitext(os.path.basename(animation_path))[0]
     anim = {"animation_length": round(length, 4), "bones": bones, "_local_arms": local_arms, "_swing": swing}
     if DEBUG_JOINTS:

@@ -53,6 +53,14 @@ public final class AnimationBench implements FabricClientGameTest {
                     context.waitTicks(2);
                     continue;
                 }
+                if (entry.trim().startsWith("one:")) {
+                    // n clicks (one per attack, as soon as allowed), then every tick until the pose is back:
+                    // transitions and the fade at the end. one:slot@clicks@yaw
+                    String[] one = entry.trim().substring(4).split("@");
+                    single(context, Integer.parseInt(one[0]), one.length > 1 ? Integer.parseInt(one[1]) : 1,
+                            one.length > 2 ? Float.parseFloat(one[2]) : 30.0F);
+                    continue;
+                }
                 if (entry.trim().startsWith("spam:")) {
                     spam(context, Integer.parseInt(entry.trim().substring(5)));
                     continue;
@@ -204,6 +212,38 @@ public final class AnimationBench implements FabricClientGameTest {
     }
 
     /** Clicks attack every tick for 3 seconds (spamming), then waits; a picture and the layer state every tick. */
+    private static void single(ClientGameTestContext context, int slot, int clicks, float yaw) {
+        context.runOnClient(client -> {
+            client.player.getInventory().setSelectedSlot(slot);
+            client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            client.player.setYRot(yaw);
+            client.player.setYHeadRot(yaw);
+            client.player.setYBodyRot(yaw);
+            client.player.setXRot(-10.0F);
+        });
+        context.waitTicks(20);
+        List<BufferedImage> shots = new ArrayList<>();
+        int started = context.computeOnClient(client -> net.mavenmc.combat.client.AttackClient.attacksStarted());
+        int total = 28 + 22 * clicks;
+        for (int tick = 0; tick < total; tick++) {
+            int done = context.computeOnClient(client -> net.mavenmc.combat.client.AttackClient.attacksStarted()) - started;
+            if (done < clicks) {
+                context.getInput().pressKey(options -> options.keyAttack);
+            }
+            shots.add(crop(context.takeScreenshot("bench-one-" + slot + "-" + tick)));
+        }
+        int columns = 14;
+        BufferedImage sheet = new BufferedImage(CELL * columns, CELL * ((shots.size() + columns - 1) / columns), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = sheet.createGraphics();
+        for (int i = 0; i < shots.size(); i++) {
+            g.drawImage(shots.get(i), (i % columns) * CELL, (i / columns) * CELL, null);
+            g.setColor(Color.YELLOW);
+            g.drawString(String.valueOf(i), (i % columns) * CELL + 4, (i / columns) * CELL + 14);
+        }
+        g.dispose();
+        printSheet("one_slot" + slot + "_x" + clicks, sheet);
+    }
+
     private static void spam(ClientGameTestContext context, int slot) {
         context.runOnClient(client -> {
             client.player.getInventory().setSelectedSlot(slot);

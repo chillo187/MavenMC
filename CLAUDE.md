@@ -38,6 +38,8 @@ in the same change (short – details belong in `docs/`).
 - Plans stay small: one topic after another.
 - Every message to the owner contains all commands and steps needed now, complete and copy-ready.
   Never refer to instructions from an earlier message ("as described before").
+- Test commands for the owner always start **all** True mods (`.\gradlew.bat :mods:modmenu:runClient`) for
+  compatibility, not only the mod under test – unless a test strictly needs one mod alone (owner rule 2026-12-06).
 - Code, identifiers, file names, commit messages and technical docs in **English**.
 
 ## Workflow (since 2026-12-02)

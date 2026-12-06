@@ -31,3 +31,4 @@ waiting for the owner's check. Next: W3 ranged weapons. Balancing at the end (W5
 - 2026-12-05: battle axe replaced by Simple Battleaxes (CodenameAwesome, permission obtained by the owner; credits
   are collected by the owner at the end). Gold recoloured warmer, netherite in the vanilla netherite axe colours
   (head and handle); no handle extension for the axe (already long).
+- 2026-12-06: owner check: club held further back (hand transforms moved 3.5 units along the handle). Owner rule: test commands always start all True mods (`:mods:modmenu:runClient`), added to CLAUDE.md on his request.

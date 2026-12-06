@@ -80,6 +80,31 @@ def doubled(display):
             for k, v in display.items()}
 
 
+def shifted(display, units):
+    """Moves the item along its handle (towards the head) so the hand holds it further back (owner 2026-12-06: club).
+
+    The model point p ends up at T + R·S·p, so moving the content by v gives T' = T + R·S·v; v runs along the
+    sprite's diagonal (1, 1) in model units. Rotation as Minecraft's ItemTransform: rotationXYZ (z first); for the
+    left hand ItemTransform mirrors the stored values (x translation, y and z rotation negated).
+    """
+    out = {}
+    for name, t in display.items():
+        left = "lefthand" in name
+        rx, ry, rz = (math.radians(a) for a in t["rotation"])
+        if left:
+            ry, rz = -ry, -rz
+        x, y, z = units * t["scale"][0], units * t["scale"][1], 0.0
+        # rotate around z, then y, then x (v' = Rx·Ry·Rz·v)
+        x, y = x * math.cos(rz) - y * math.sin(rz), x * math.sin(rz) + y * math.cos(rz)
+        x, z = x * math.cos(ry) + z * math.sin(ry), -x * math.sin(ry) + z * math.cos(ry)
+        y, z = y * math.cos(rx) - z * math.sin(rx), y * math.sin(rx) + z * math.cos(rx)
+        tr = t["translation"]
+        if left:
+            x = -x
+        out[name] = {**t, "translation": [round(tr[0] + x, 3), round(tr[1] + y, 3), round(tr[2] + z, 3)]}
+    return out
+
+
 # Vanilla item/handheld_mace hand transforms (owner: the hammer is as large as the mace).
 HANDHELD_MACE = {
     "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4.0, 1], "scale": [1, 1, 1]},
@@ -88,10 +113,11 @@ HANDHELD_MACE = {
     "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [0, 3, 0.8], "scale": [0.9, 0.9, 0.9]},
 }
 LONG_HANDLE = {"club": 2}  # extra handle pixels (about 15 % of the shaft)
+CLUB_GRIP_SHIFT = 3.5  # model units the club moves forward, so the hand sits near the handle end
 HAND_DISPLAY = {
     "hammer": HANDHELD_MACE,
     # mace size (+18 % / +32 %) and a bit more: about 30 % larger; 32×32 canvas with a longer handle (doubled)
-    "club": doubled(scaled(HANDHELD_MACE, 1.1)),
+    "club": doubled(shifted(scaled(HANDHELD_MACE, 1.1), CLUB_GRIP_SHIFT)),
     "battle_axe": scaled(HANDHELD, 1.15),
 }
 

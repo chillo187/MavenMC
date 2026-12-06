@@ -86,10 +86,9 @@ def advancement(name, unlock):
     write(f"advancement/recipes/combat/{name}.json", {
         "parent": "minecraft:recipes/root",
         "criteria": {
-            "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": f"{NS}:{name}"}},
             "has_material": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": unlock}]}},
         },
-        "requirements": [["has_the_recipe", "has_material"]],
+        "requirements": [["has_material"]],
         "rewards": {"recipes": [f"{NS}:{name}"]},
     })
 

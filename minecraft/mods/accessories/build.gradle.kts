@@ -42,4 +42,10 @@ dependencies {
 // Known GitHub Actions issue (Fabric docs): the test framework's network synchronizer can fail on CI runners.
 tasks.matching { it.name == "runClientGameTest" }.configureEach {
     (this as JavaExec).jvmArgs("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
+    // PREVIEW ONLY (branch feature/accessories-ui-preview): start with Trinkets' grouped sidebar layout.
+    doFirst {
+        val dir = (this as JavaExec).workingDir.resolve("config")
+        dir.mkdirs()
+        dir.resolve("trinkets.json").writeText("{\"uiStyle\": \"grouped_sidebar\"}")
+    }
 }

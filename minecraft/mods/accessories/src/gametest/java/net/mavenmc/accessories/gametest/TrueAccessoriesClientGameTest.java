@@ -72,16 +72,14 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
 
             // Trinkets' alternative layout (config "uiStyle": "grouped_sidebar"): all slot groups in a side bar.
             context.runOnClient(client -> {
-                eu.pb4.trinkets.impl.TrinketsConfig.instance.uiStyle = "grouped_sidebar";
-                client.gui.setScreen(new InventoryScreen(client.player));
+                                client.gui.setScreen(new InventoryScreen(client.player));
             });
             context.waitTicks(10);
             dump(context, "sidebar", 900, 460);
             context.getInput().setCursorPos(0, 0);
             context.runOnClient(client -> {
                 client.gui.screen().onClose();
-                eu.pb4.trinkets.impl.TrinketsConfig.instance.uiStyle = "default";
-            });
+                            });
             context.waitTicks(5);
 
             // The elytra in its slot from behind (worn render check).

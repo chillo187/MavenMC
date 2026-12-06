@@ -51,8 +51,6 @@ TINTS = {
 TINTED = set(TINTS)
 # Pockets and the band under the lid (front pocket 12/13, side pockets 8/9, band 5).
 POCKETS = {5, 8, 9, 12, 13}
-# Body parts that get dark edge strips on the vanilla-texture tiers (the EnderPack texture already has dark edges).
-OUTLINED = {0, 3, 5, 8, 9, 12, 13}
 EDGE_COLOR = {"bamboo": (52, 64, 22), "turtle_shell": (24, 56, 28), "diamond": (18, 70, 78)}
 
 # Diamond and netherite also get the band under the lid (element 5) as a fitting.
@@ -83,33 +81,37 @@ def retexture(element, index, tier):
     return element
 
 
-def edge_strips(element, tier):
-    """Twelve thin dark cuboids along the edges of a box: a 1-pixel dark outline on every face, slightly raised."""
-    f, t = element["from"], element["to"]
-    e = 0.02
-    strips = []
-    for axis in range(3):
-        others = [a for a in range(3) if a != axis]
-        for lo0 in (True, False):
-            for lo1 in (True, False):
-                a, b = others
-                start = [0.0, 0.0, 0.0]
-                end = [0.0, 0.0, 0.0]
-                start[axis], end[axis] = f[axis] - e, t[axis] + e
-                if lo0:
-                    start[a], end[a] = f[a] - e, min(f[a] + 1, t[a])
-                else:
-                    start[a], end[a] = max(t[a] - 1, f[a]), t[a] + e
-                if lo1:
-                    start[b], end[b] = f[b] - e, min(f[b] + 1, t[b])
-                else:
-                    start[b], end[b] = max(t[b] - 1, f[b]), t[b] + e
-                strip = {"from": [round(v, 3) for v in start], "to": [round(v, 3) for v in end],
-                         "faces": {face: {"uv": [0, 0, 1, 1], "texture": "#edge"} for face in ("north", "east", "south", "west", "up", "down")}}
-                if "rotation" in element:
-                    strip["rotation"] = element["rotation"]
-                strips.append(strip)
-    return strips
+def shade_mask(src, tier):
+    """The two darkest body tones of the EnderPack texture are its outlines; they become opaque tier-dark pixels,
+    everything else transparent (cut-out)."""
+    img = Image.new("RGBA", src.size, (0, 0, 0, 0))
+    spx, px = src.load(), img.load()
+    dark = EDGE_COLOR[tier]
+    lighter = tuple(min(255, c + 22) for c in dark)
+    for y in range(src.height):
+        for x in range(src.width):
+            r, g, b, a = spx[x, y]
+            if not a:
+                continue
+            luminance = round(0.3 * r + 0.59 * g + 0.11 * b)
+            if luminance <= 11:
+                px[x, y] = dark + (255,)
+            elif luminance <= 15:
+                px[x, y] = lighter + (255,)
+    return img
+
+
+def shade_overlay(element):
+    """A copy of an element, a hair larger, that draws the outline mask over the vanilla texture."""
+    e = 0.01
+    overlay = copy.deepcopy(element)
+    overlay["from"] = [round(v - e, 3) for v in element["from"]]
+    overlay["to"] = [round(v + e, 3) for v in element["to"]]
+    for data in overlay["faces"].values():
+        data["texture"] = "#shade"
+        data.pop("tintindex", None)
+    overlay.pop("name", None)
+    return overlay
 
 
 def lerp_ramp(ramp, t):
@@ -180,10 +182,11 @@ def main():
         original = copy.deepcopy(m["elements"])
         m["elements"] = [retexture(e, i, tier) for i, e in enumerate(m["elements"])]
         if tier in EDGE_COLOR:
-            for i in sorted(OUTLINED):
-                m["elements"].extend(edge_strips(original[i], tier))
-            edge = Image.new("RGBA", (4, 4), EDGE_COLOR[tier] + (255,))
-            edge.save(os.path.join(OUT, "textures", "block", f"{tier}_edge.png"))
+            # Owner 2026-12-06: the outlines exactly where the EnderPack texture has them, as a cut-out overlay.
+            shade_mask(src, tier).save(os.path.join(OUT, "textures", "block", f"{tier}_shade.png"))
+            for i, element in enumerate(original):
+                if i not in EYES:
+                    m["elements"].append(shade_overlay(element))
         m["textures"] = {"1": f"true_backpacks:block/{name}", "particle": f"true_backpacks:block/{name}"}
         body, detail = FACE_TEXTURES[tier]
         if body:
@@ -191,7 +194,7 @@ def main():
         if detail:
             m["textures"]["detail"] = detail
         if tier in EDGE_COLOR:
-            m["textures"]["edge"] = f"true_backpacks:block/{tier}_edge"
+            m["textures"]["shade"] = f"true_backpacks:block/{tier}_shade"
         with open(os.path.join(OUT, "models", "block", name + ".json"), "w") as fh:
             json.dump(m, fh, indent=2)
             fh.write("\n")

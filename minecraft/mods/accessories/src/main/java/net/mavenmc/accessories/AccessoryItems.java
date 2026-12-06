@@ -19,8 +19,9 @@ import net.minecraft.world.item.Item;
 
 /**
  * Registers the accessory items. Each item carries its bonus as a Trinkets attribute modifier component, which
- * Trinkets applies only while the item sits in one of its slots. The modifier is not "unique", so Trinkets gives
- * every slot its own modifier id and two identical rings count twice (owner decision Q6).
+ * Trinkets applies only while the item sits in one of its slots. The entry is marked "unique": Trinkets then adds the
+ * slot to the modifier id (checked in the 26.3 jar), so every slot has its own modifier and two identical rings count
+ * twice (owner decision Q6).
  * No durability (no max damage) and not enchantable (no enchantable component) – owner decision Q8.
  */
 public final class AccessoryItems {
@@ -49,7 +50,7 @@ public final class AccessoryItems {
         Holder<Attribute> holder = BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute);
         AttributeModifier modifier = new AttributeModifier(TrueAccessories.id(accessory.itemId()), accessory.amount(),
                 operation(accessory.operation()));
-        return TrinketsAttributeModifiersComponent.builder().add(holder, modifier, false).build();
+        return TrinketsAttributeModifiersComponent.builder().add(holder, modifier, true).build();
     }
 
     private static AttributeModifier.Operation operation(Accessory.Operation operation) {

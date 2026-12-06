@@ -19,6 +19,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import java.util.List;
+import net.mavenmc.weapons.hitmarker.HitMarkers;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,6 +36,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 /** Server game tests for True Weapons: registration, stats and the True Combat connection (True Combat is loaded). */
 public final class TrueWeaponsGameTest {
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("true_weapons");
     /** Player base values: 1 damage, 4 attacks per second. */
     private static final double BASE_DAMAGE = 1.0;
     private static final double BASE_SPEED = 4.0;
@@ -153,6 +161,65 @@ public final class TrueWeaponsGameTest {
             throw new AssertionError("katana shape crafts " + match.map(h -> h.id().identifier().toString()).orElse("nothing"));
         }
         helper.succeed();
+    }
+
+    @GameTest
+    public void hitMarkersOnlyForTheShootersProjectiles(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        LivingEntity target = helper.spawnWithNoFreeWill(EntityType.HUSK, 1.5F, 1, 1.5F);
+        var arrow = EntityType.ARROW.create(level, EntitySpawnReason.COMMAND);
+        arrow.setOwner(player);
+        helper.assertTrue(HitMarkers.shooter(target, level.damageSources().arrow(arrow, player)) == player,
+                "own arrow gives a hit marker");
+        helper.assertTrue(HitMarkers.shooter(target, level.damageSources().playerAttack(player)) == null,
+                "melee gives no hit marker");
+        helper.assertTrue(HitMarkers.shooter(target, level.damageSources().arrow(arrow, null)) == null,
+                "arrow without a shooter gives no hit marker");
+        helper.assertTrue(HitMarkers.shooter(player, level.damageSources().arrow(arrow, player)) == null,
+                "shooting yourself gives no hit marker");
+        helper.succeed();
+    }
+
+    /** Cost of the hit-marker check per damage event (it runs for every damage on the server). */
+    @GameTest
+    public void hitMarkerBenchmark(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        LivingEntity target = helper.spawnWithNoFreeWill(EntityType.HUSK, 1.5F, 1, 1.5F);
+        var arrow = EntityType.ARROW.create(level, EntitySpawnReason.COMMAND);
+        arrow.setOwner(player);
+        DamageSource arrowHit = level.damageSources().arrow(arrow, player);
+        DamageSource generic = level.damageSources().generic();
+        double withArrow = medianDamageMillis(level, target, arrowHit);
+        double withGeneric = medianDamageMillis(level, target, generic);
+        long start = System.nanoTime();
+        int marked = 0;
+        for (int i = 0; i < 100_000; i++) {
+            if (HitMarkers.shooter(target, (i & 1) == 0 ? arrowHit : generic) != null) {
+                marked++;
+            }
+        }
+        double checkMicros = (System.nanoTime() - start) / 1000.0 / 100_000;
+        LOGGER.info("[benchmark] True Weapons hit marker: check {} µs per damage event; full damage "
+                + "event median {} ms (arrow) vs {} ms (generic); {} marked", String.format("%.4f", checkMicros),
+                String.format("%.4f", withArrow), String.format("%.4f", withGeneric), marked);
+        helper.assertTrue(marked == 50_000, "every second event is an arrow hit");
+        helper.assertTrue(withArrow < 0.5, "damage event with hit marker below 0.5 ms (CI guard)");
+        helper.succeed();
+    }
+
+    private static double medianDamageMillis(ServerLevel level, LivingEntity target, DamageSource source) {
+        double[] samples = new double[501];
+        for (int i = 0; i < samples.length; i++) {
+            target.setHealth(target.getMaxHealth());
+            target.invulnerableTime = 0;
+            long start = System.nanoTime();
+            target.hurtServer(level, source, 0.5F);
+            samples[i] = (System.nanoTime() - start) / 1.0E6;
+        }
+        java.util.Arrays.sort(samples);
+        return samples[samples.length / 2];
     }
 
     private static void expectRecipe(RecipeManager recipes, String path) {

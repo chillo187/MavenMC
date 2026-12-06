@@ -35,9 +35,15 @@ public final class HitMarkers {
     }
 
     private static void send(LivingEntity target, DamageSource source, boolean kill) {
-        if (source.getDirectEntity() instanceof Projectile && source.getEntity() instanceof ServerPlayer player
-                && player != target && ServerPlayNetworking.canSend(player, HitMarkerPayload.TYPE)) {
+        ServerPlayer player = shooter(target, source);
+        if (player != null && ServerPlayNetworking.canSend(player, HitMarkerPayload.TYPE)) {
             ServerPlayNetworking.send(player, new HitMarkerPayload(kill));
         }
+    }
+
+    /** The player who gets a hit marker for this damage (the projectile owner, never the target), or {@code null}. */
+    public static ServerPlayer shooter(LivingEntity target, DamageSource source) {
+        return source.getDirectEntity() instanceof Projectile && source.getEntity() instanceof ServerPlayer player
+                && player != target ? player : null;
     }
 }

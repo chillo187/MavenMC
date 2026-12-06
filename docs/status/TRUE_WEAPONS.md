@@ -1,17 +1,11 @@
 # True Weapons – status
 _Owned by the True Weapons chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** W3 looks and mechanics done (2026-12-06) after the owner's concept decisions; waiting for the owner's
-check. Next: W4 recipes. Balancing at the end (W5).
+**Current:** 0.1.0 complete (2026-12-06, W1–W5 checked by the owner, balancing kept as is); not released –
+published together with all True mods. Open for the owner: credits for the ranged/hit-marker sources (owner collects
+them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 
 ## Requests to other chats
-- **True Combat chat (2026-12-06, owner request):**
-  1. Sheathe key (R) also for bows, crossbows and longbows (vanilla bow/crossbow and all True Weapons ranged items,
-     i.e. `BowItem`/`CrossbowItem` subclasses, or an item tag such as `true_combat:sheathable`): diagonally on the
-     back like the greatsword. Today only items with a weapon type can be sheathed (`SheathServer.toggle`).
-  2. Greatsword on the back (owner screenshot 2026-12-06): the blade tip reaches into the ground – place it a bit
-     higher and a bit further to the right (e.g. a per-weapon-type back offset, or move `SheathLayer.SHEATH.backY`
-     up / `backX` right for long weapons).
 - **True Combat chat (2026-12-06, owner approved):** Epic Fight Extra (epicfightx 1.2.2, NeoForge 1.21.1; the owner
   has the permission, the jar stays with the owner) for smoother combat animations. Findings: same biped skeleton as
   Epic Fight (no `Coord` joint), so `tools/epicfight/ef_to_pal.py` should read it; animations are baked at 30
@@ -21,6 +15,8 @@ check. Next: W4 recipes. Balancing at the end (W5).
   crossbow animations (aim/shot up/mid/down, crossbow reload, hold/jump). Requested: evaluate and port the
   smoother animations and the 5-hit combos; later the bow/crossbow animations (see also epicfight_extra_bow_restore:
   bows were held in the wrong direction in EFX; keep the arrow visible in the hand while drawing).
+- Done: ranged weapons on the back with R and greatsword back position (requested 2026-12-06): True Combat chat,
+  in `main` with commit c0ed3ad; owner check OK.
 - Done: axe combos request: True Combat chat merged them 2026-12-05 (commit 1214c40); True Weapons' battle
   axe, hammer and club types regenerated with `tools/epicfight/weapon_types.py` (unchanged, already matching).
 
@@ -89,3 +85,5 @@ check. Next: W4 recipes. Balancing at the end (W5).
   numbers and DPS above it (server sends `true_weapons:dummy_hit` to tracking players), never dies (health refilled),
   removed by a sneaking creative punch or /kill; hit markers only for projectiles as before. Texture drawn in
   `tools/weapons/dummy.py`. Owner check: the dummy is now solid (no walking through it).
+- 2026-12-06: owner check OK (solid dummy, ranged weapons on the back, greatsword position). W5 done – True
+  Weapons 0.1.0 complete, not released.

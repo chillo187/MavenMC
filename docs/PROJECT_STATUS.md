@@ -20,7 +20,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True Timber | 0.1.0 | released internally | `docs/status/TRUE_TIMBER.md` |
 | True HUD | 0.1.0 | released internally | `docs/status/TRUE_HUD.md` |
 | True Combat | 0.7.0 | in development (own chat) | `docs/status/TRUE_COMBAT.md` |
-| True Weapons | 0.1.0 (in development) | spec approved 2026-12-05; W1 (64 melee weapons) in development (own chat) | `docs/status/TRUE_WEAPONS.md` |
+| True Weapons | 0.1.0 | 0.1.0 complete 2026-12-06 (W1–W5 checked by the owner); not released (own chat) | `docs/status/TRUE_WEAPONS.md` |
 | True Backpacks | 0.2.0 | 0.1.0 complete 2026-12-06; B6 (inventory extension) owner check pending; not released (own chat) | `docs/status/TRUE_BACKPACKS.md` |
 | True Accessories | 0.1.0 (in development) | spec approved 2026-12-06; A1 (slots) done, waiting for owner check (own chat) | `docs/status/TRUE_ACCESSORIES.md` |
 

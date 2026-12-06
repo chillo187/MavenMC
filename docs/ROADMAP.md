@@ -6,7 +6,7 @@ new True mods are developed continuously, one chat per mod; Phase 2 closed with 
 system in phases C1–C6 (`docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`); weapons follow later in **True Weapons**. **True Backpacks** (own chat, spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05): tiered backpacks with a Trinkets back slot, packages B1–B5. **True Accessories** (own chat, spec `docs/specs/TRUE_ACCESSORIES.md` approved 2026-12-06): Trinkets slots for head piece, glasses, necklace, elytra, two rings, belt and gloves with small attribute bonuses, chest loot, packages A1–A5. Each phase document contains: goals, scope, technical requirements,
 dependencies, acceptance criteria, tests, documentation, completion report.
 
-- **True Weapons** (mod track): spec approved 2026-12-05 (`docs/specs/TRUE_WEAPONS.md`, packages W1–W5, status `docs/status/TRUE_WEAPONS.md`).
+- **True Weapons** (mod track): 0.1.0 complete 2026-12-06 (`docs/specs/TRUE_WEAPONS.md`, packages W1–W5, status `docs/status/TRUE_WEAPONS.md`); not released.
 
 | Phase | Name | Main outcome | Depends on |
 |-------|------|--------------|-----------|

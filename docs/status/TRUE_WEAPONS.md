@@ -6,6 +6,12 @@ published together with all True mods. Open for the owner: credits for the range
 them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 
 ## Requests to other chats
+- **True Combat chat (2026-12-06, owner question "what happens to a sheathed weapon on death?"):** checked in the
+  code (`TrueCombat` ALLOW_DEATH → `SheathServer.beforeDeath`): the weapons go back into the inventory just before
+  death and drop with it (keepInventory: they stay), so nothing is lost. Please add a game test for this (death with
+  a sheathed weapon → item dropped / kept with keepInventory) and check two edge cases: (1) a totem of undying saves
+  the player – ALLOW_DEATH already ran, so the weapon is unsheathed into the inventory although the player lives;
+  (2) keepInventory with a full inventory – `give()` drops the weapon on the ground instead of keeping it.
 - **True Combat chat (2026-12-06, owner approved):** Epic Fight Extra (epicfightx 1.2.2, NeoForge 1.21.1; the owner
   has the permission, the jar stays with the owner) for smoother combat animations. Findings: same biped skeleton as
   Epic Fight (no `Coord` joint), so `tools/epicfight/ef_to_pal.py` should read it; animations are baked at 30

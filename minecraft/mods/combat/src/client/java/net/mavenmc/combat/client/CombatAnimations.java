@@ -170,7 +170,7 @@ public final class CombatAnimations {
                 } else {
                     FADING_OUT.put(player, left - 1);
                 }
-            } else if (controller.isActive() && StanceAnimations.isMoving(player)
+            } else if (controller.isActive() && walksOn(minecraft, player)
                     && minecraft.level.getGameTime() >= LOCKED_UNTIL.getOrDefault(player, Long.MIN_VALUE)
                     && !(player == minecraft.player && AttackClient.isMovementLocked())) {
                 controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
@@ -178,6 +178,18 @@ public final class CombatAnimations {
                 FADING_OUT.put(player, END_FADE_TICKS);
             }
         }
+    }
+
+    /**
+     * Whether the player walks on by themselves. The own player: movement keys – the slide of the attack's root
+     * motion is no walking (it used to cut the end of every last attack short, so the weapon snapped into the
+     * stance). Other players: their movement (no input is known).
+     */
+    private static boolean walksOn(Minecraft minecraft, AbstractClientPlayer player) {
+        if (player == minecraft.player) {
+            return minecraft.player.input.getMoveVector().lengthSquared() > 0.0F;
+        }
+        return StanceAnimations.isMoving(player);
     }
 
     /** Shows one frame of an animation and holds it (animation test bench). */

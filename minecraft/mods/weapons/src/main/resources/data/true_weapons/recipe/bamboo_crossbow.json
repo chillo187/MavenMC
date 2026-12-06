@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:bamboo",
+    "$": "minecraft:iron_ingot",
+    "~": "minecraft:string",
+    "&": "minecraft:tripwire_hook"
+  },
+  "pattern": [
+    "#$#",
+    "~&~",
+    " # "
+  ],
+  "result": {
+    "id": "true_weapons:bamboo_crossbow"
+  }
+}

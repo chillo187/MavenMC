@@ -18,7 +18,13 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import java.util.List;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 /** Server game tests for True Weapons: registration, stats and the True Combat connection (True Combat is loaded). */
@@ -125,6 +131,34 @@ public final class TrueWeaponsGameTest {
             throw new AssertionError("bamboo crossbow tier");
         }
         helper.succeed();
+    }
+
+    @GameTest
+    public void everyWeaponHasARecipe(GameTestHelper helper) {
+        RecipeManager recipes = helper.getLevel().getServer().getRecipeManager();
+        for (WeaponItems.Weapon weapon : WeaponItems.all()) {
+            String path = BuiltInRegistries.ITEM.getKey(weapon.item()).getPath();
+            expectRecipe(recipes, weapon.material().id().equals("netherite") ? path + "_smithing" : path);
+        }
+        for (var item : RangedItems.all()) {
+            expectRecipe(recipes, BuiltInRegistries.ITEM.getKey(item).getPath());
+        }
+        // The katana shape with iron ingots crafts the iron katana (diagonal blade, stick bottom left).
+        ItemStack iron = new ItemStack(Items.IRON_INGOT);
+        ItemStack stick = new ItemStack(Items.STICK);
+        CraftingInput input = CraftingInput.of(3, 3, List.of(ItemStack.EMPTY, ItemStack.EMPTY, iron,
+                ItemStack.EMPTY, iron, ItemStack.EMPTY, stick, ItemStack.EMPTY, ItemStack.EMPTY));
+        var match = recipes.getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
+        if (match.isEmpty() || !match.get().id().identifier().equals(TrueWeapons.id("iron_katana"))) {
+            throw new AssertionError("katana shape crafts " + match.map(h -> h.id().identifier().toString()).orElse("nothing"));
+        }
+        helper.succeed();
+    }
+
+    private static void expectRecipe(RecipeManager recipes, String path) {
+        if (recipes.byKey(ResourceKey.create(Registries.RECIPE, TrueWeapons.id(path))).isEmpty()) {
+            throw new AssertionError("missing recipe " + path);
+        }
     }
 
     private static void expectDurability(String path, int expected) {

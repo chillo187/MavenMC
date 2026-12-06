@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "net.mavenmc.weapons.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AbstractClientPlayerMixin",
+    "AvatarRendererMixin",
+    "FirstPersonHandsAndItemsMixin",
+    "FirstPersonHandsAndItemsRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

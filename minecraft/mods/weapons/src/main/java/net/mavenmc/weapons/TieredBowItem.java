@@ -22,6 +22,11 @@ public class TieredBowItem extends BowItem {
         return tier;
     }
 
+    /** Draw time compared to the vanilla bow (1 = 20 ticks to full power); the longbow overrides it. */
+    public float drawTime() {
+        return 1.0F;
+    }
+
     /** Arrow damage multiplier (tier, and +25 % for longbows). */
     public float damageMultiplier() {
         return damage;

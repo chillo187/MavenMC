@@ -27,8 +27,8 @@ public abstract class ServerPlaceRecipeMixin {
 
     @Inject(method = "moveItemToGrid", at = @At("RETURN"), cancellable = true)
     private void trueBackpacks$takeFromBackpack(Slot slot, Holder<Item> item, int count, CallbackInfoReturnable<Integer> cir) {
-        int remaining = cir.getReturnValueI();
-        if (remaining != count) {
+        // Vanilla returns ITEM_NOT_FOUND (-1) when the inventory has no matching stack.
+        if (cir.getReturnValueI() != -1) {
             return;
         }
         ItemStack taken = BackpackInventory.takeForCrafting(inventory.player, item, slot.getItem(), count);

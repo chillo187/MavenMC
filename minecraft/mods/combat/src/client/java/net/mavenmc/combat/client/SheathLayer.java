@@ -51,7 +51,11 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
         if (sheathed == null || sheathed.isEmpty()) {
             return;
         }
-        if (!sheathed.main().isEmpty()) {
+        if (!sheathed.main().isEmpty() && net.mavenmc.combat.attack.SheathServer.isRanged(sheathed.main())) {
+            // Bows and crossbows lie flat on the back like in an item frame (their hand display points them away).
+            items.updateForLiving(mainState, sheathed.main(), ItemDisplayContext.FIXED, living);
+            drawRanged(poseStack, collector, light, state, mainState);
+        } else if (!sheathed.main().isEmpty()) {
             items.updateForLiving(mainState, sheathed.main(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, living);
             draw(poseStack, collector, light, state, mainState, sheath(minecraft, sheathed.main()), false);
         }
@@ -99,16 +103,32 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
         poseStack.popPose();
     }
 
+    /** A bow or crossbow flat against the back, string side out, a little tilted (item frame display). */
+    private void drawRanged(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state,
+                            ItemStackRenderState item) {
+        poseStack.pushPose();
+        getParentModel().body.translateAndRotate(poseStack);
+        poseStack.translate(0.0F, SHEATH.rangedY, SHEATH.rangedZ);
+        poseStack.rotateDegrees(Axis.ZP, 180.0F + SHEATH.rangedTilt); // body space is upside down
+        poseStack.scale(SHEATH.rangedScale, SHEATH.rangedScale, SHEATH.rangedScale);
+        item.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        poseStack.popPose();
+    }
+
     /** Placement values (tuned on the animation bench). */
     static final class Placement {
         float backX = -0.2F;
-        float backY = -0.25F; // owner 2026-12-06: the greatsword tip reached into the ground
+        float backY = -0.35F; // owner 2026-12-06: the greatsword tip reached into the ground
         float backZ = 0.2F;
         float backTilt = -40.0F;
         float hipX = 0.32F;
         float hipY = 0.62F;
         float hipZ = 0.0F;
         float hipTilt = 110.0F;
+        float rangedY = 0.35F;
+        float rangedZ = 0.2F;
+        float rangedTilt = 0.0F;
+        float rangedScale = 0.8F;
     }
 
     static final Placement SHEATH = new Placement();

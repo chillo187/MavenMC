@@ -39,6 +39,7 @@ dependencies {
     localRuntime(project(":mods:combat"))
     localRuntime(project(":mods:backpacks"))
     localRuntime(project(":mods:weapons"))
+    localRuntime(project(":mods:accessories"))
 }
 
 // Known GitHub Actions issue (Fabric docs): the test framework's network synchronizer can fail on CI runners.

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "true_accessories_gametest",
+  "version": "1.0.0",
+  "name": "True Accessories - Game Tests",
+  "description": "Automated in-world tests for True Accessories. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.mavenmc.accessories.gametest.TrueAccessoriesGameTest"
+    ],
+    "fabric-client-gametest": [
+      "net.mavenmc.accessories.gametest.TrueAccessoriesClientGameTest"
+    ]
+  },
+  "depends": {
+    "true_accessories": "*"
+  }
+}

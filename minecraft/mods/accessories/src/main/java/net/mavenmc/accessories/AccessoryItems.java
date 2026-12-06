@@ -1,0 +1,71 @@
+package net.mavenmc.accessories;
+
+import eu.pb4.trinkets.api.component.TrinketDataComponents;
+import eu.pb4.trinkets.api.component.TrinketsAttributeModifiersComponent;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.Item;
+
+/**
+ * Registers the accessory items. Each item carries its bonus as a Trinkets attribute modifier component, which
+ * Trinkets applies only while the item sits in one of its slots. The modifier is not "unique", so Trinkets gives
+ * every slot its own modifier id and two identical rings count twice (owner decision Q6).
+ * No durability (no max damage) and not enchantable (no enchantable component) – owner decision Q8.
+ */
+public final class AccessoryItems {
+    private static final Map<Accessory, Item> ITEMS = new EnumMap<>(Accessory.class);
+
+    private AccessoryItems() {
+    }
+
+    static void register() {
+        for (Accessory accessory : Accessory.values()) {
+            ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, TrueAccessories.id(accessory.itemId()));
+            Item.Properties properties = new Item.Properties()
+                    .stacksTo(1)
+                    .component(TrinketDataComponents.ATTRIBUTE_MODIFIERS, modifiers(accessory))
+                    .setId(key);
+            ITEMS.put(accessory, Registry.register(BuiltInRegistries.ITEM, key, new Item(properties)));
+        }
+    }
+
+    static TrinketsAttributeModifiersComponent modifiers(Accessory accessory) {
+        Identifier attributeId = Identifier.withDefaultNamespace(accessory.attribute());
+        Attribute attribute = BuiltInRegistries.ATTRIBUTE.getValue(attributeId);
+        if (attribute == null) {
+            throw new IllegalStateException("Unknown attribute " + attributeId + " for " + accessory);
+        }
+        Holder<Attribute> holder = BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute);
+        AttributeModifier modifier = new AttributeModifier(TrueAccessories.id(accessory.itemId()), accessory.amount(),
+                operation(accessory.operation()));
+        return TrinketsAttributeModifiersComponent.builder().add(holder, modifier, false).build();
+    }
+
+    private static AttributeModifier.Operation operation(Accessory.Operation operation) {
+        return switch (operation) {
+            case ADD_VALUE -> AttributeModifier.Operation.ADD_VALUE;
+            case ADD_MULTIPLIED_BASE -> AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
+            case ADD_MULTIPLIED_TOTAL -> AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
+        };
+    }
+
+    public static Item get(Accessory accessory) {
+        return ITEMS.get(accessory);
+    }
+
+    /** Accessories in table order (creative tab order). */
+    public static List<Item> creativeTabItems() {
+        return Collections.unmodifiableList(new ArrayList<>(ITEMS.values()));
+    }
+}

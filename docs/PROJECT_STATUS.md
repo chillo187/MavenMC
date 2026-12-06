@@ -22,7 +22,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True Combat | 0.7.0 | in development (own chat) | `docs/status/TRUE_COMBAT.md` |
 | True Weapons | 0.1.0 | 0.1.0 complete 2026-12-06 (W1–W5 checked by the owner); not released (own chat) | `docs/status/TRUE_WEAPONS.md` |
 | True Backpacks | 0.2.0 | 0.1.0 complete 2026-12-06; B6 (inventory extension) owner check pending; not released (own chat) | `docs/status/TRUE_BACKPACKS.md` |
-| True Accessories | 0.1.0 (in development) | spec approved 2026-12-06; A1 checked; A2 (all 23 items) done, waiting for owner check (own chat) | `docs/status/TRUE_ACCESSORIES.md` |
+| True Accessories | 0.1.0 (in development) | spec approved 2026-12-06; A1 checked; A2/A2b (28 items, feet slot) done, waiting for owner check (own chat) | `docs/status/TRUE_ACCESSORIES.md` |
 
 **Parallel-chat locks** (one owner at a time; set and clear the entry in the same push as the work):
 

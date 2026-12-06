@@ -2,9 +2,8 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** A1 checked by the owner 2026-12-06; A2 done (CI green), waiting for the owner's check. Owner asked
-2026-12-06 to analyse Artifacts and Jewelry (RPG Series) as inspiration for more items (proposal in chat, open).
-Next: A3 (chest loot).
+**Current:** A1 checked by the owner 2026-12-06; A2 done (CI green), waiting for the owner's check. A2b (feet slot +
+5 items from the Artifacts analysis) done. Open: ruby + ruby ore, stamina jewellery (proposal in chat). Next: A3.
 
 ## Requests to other chats
 - (none)
@@ -32,3 +31,5 @@ Next: A3 (chest loot).
   `tools/accessories/gen_textures.py`) and bonuses (several per item possible; percentages as ADD_MULTIPLIED_BASE).
   Trinkets shows slot and bonuses in the tooltip ("When equipped: …", checked via log screenshot). Game test checks
   every bonus while worn and after taking it off.
+- 2026-12-06: Artifacts (MIT) and Jewelry (RPG Series, ARR – ideas only) analysed; owner decisions Q17–Q19. A2b –
+  feet slot `feet/shoes` and rabbit-foot shoes, flippers, running shoes, steadfast spikes, shrinking charm (28 items).

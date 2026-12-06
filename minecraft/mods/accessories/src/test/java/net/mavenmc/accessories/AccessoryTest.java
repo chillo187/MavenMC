@@ -14,7 +14,7 @@ class AccessoryTest {
     @Test
     void slotsFollowTheOwnerDecisions() {
         assertEquals(List.of("head/hat", "head/face", "chest/necklace", "hand/ring", "offhand/ring", "hand/glove",
-                "legs/belt", "chest/cape"), AccessoryKind.allSlots());
+                "legs/belt", "feet/shoes", "chest/cape"), AccessoryKind.allSlots());
         assertEquals(2, AccessoryKind.RING.slots().size(), "one ring per hand");
         assertEquals(1, AccessoryKind.GLOVES.slots().size(), "one slot for a pair of gloves");
     }
@@ -44,10 +44,10 @@ class AccessoryTest {
 
     @Test
     void approvedListIsComplete() {
-        // Spec section 4: 5 rings, 5 necklaces, 3 head pieces, 3 glasses, 4 belts, 3 gloves.
-        int[] expected = {3, 3, 5, 5, 4, 3};
+        // Spec section 4: 5 rings, 6 necklaces, 3 head pieces, 3 glasses, 4 belts, 3 gloves, 4 shoes.
+        int[] expected = {3, 3, 6, 5, 4, 3, 4};
         AccessoryKind[] order = {AccessoryKind.HEAD_PIECE, AccessoryKind.GLASSES, AccessoryKind.NECKLACE,
-                AccessoryKind.RING, AccessoryKind.BELT, AccessoryKind.GLOVES};
+                AccessoryKind.RING, AccessoryKind.BELT, AccessoryKind.GLOVES, AccessoryKind.SHOES};
         for (int i = 0; i < order.length; i++) {
             AccessoryKind kind = order[i];
             long count = java.util.Arrays.stream(Accessory.values()).filter(a -> a.kind() == kind).count();

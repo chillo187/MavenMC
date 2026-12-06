@@ -23,6 +23,8 @@ public enum Accessory {
             add("water_movement_efficiency", 0.33)),
     BLAZE_NECKLACE("blaze_necklace", AccessoryKind.NECKLACE, percent("burning_time", -0.30)),
     NETHERITE_NECKLACE("netherite_necklace", AccessoryKind.NECKLACE, add("knockback_resistance", 0.10)),
+    /** Idea from Artifacts' Charm of Shrinking (owner decision Q18): the wearer is a quarter smaller. */
+    SHRINKING_CHARM("shrinking_charm", AccessoryKind.NECKLACE, percent("scale", -0.25)),
 
     // Head pieces
     GOLDEN_CIRCLET("golden_circlet", AccessoryKind.HEAD_PIECE, add("luck", 1.0)),
@@ -44,7 +46,15 @@ public enum Accessory {
     // Gloves (one slot for the pair)
     LEATHER_GLOVES("leather_gloves", AccessoryKind.GLOVES, percent("attack_speed", 0.05)),
     IRON_GAUNTLETS("iron_gauntlets", AccessoryKind.GLOVES, add("attack_knockback", 0.5)),
-    CLIMBERS_GLOVES("climbers_gloves", AccessoryKind.GLOVES, percent("block_break_speed", 0.10));
+    CLIMBERS_GLOVES("climbers_gloves", AccessoryKind.GLOVES, percent("block_break_speed", 0.10)),
+
+    // Shoes (feet slot, ideas from Artifacts, owner decisions Q17/Q18)
+    RABBIT_FOOT_SHOES("rabbit_foot_shoes", AccessoryKind.SHOES, percent("jump_strength", 0.10),
+            percent("fall_damage_multiplier", -0.20)),
+    FLIPPERS("flippers", AccessoryKind.SHOES, add("water_movement_efficiency", 0.5)),
+    RUNNING_SHOES("running_shoes", AccessoryKind.SHOES, percent("movement_speed", 0.05), add("step_height", 0.4)),
+    STEADFAST_SPIKES("steadfast_spikes", AccessoryKind.SHOES, add("knockback_resistance", 0.20),
+            add("explosion_knockback_resistance", 0.20));
 
     /** Mirrors the vanilla attribute modifier operations, so this table stays testable without Minecraft. */
     public enum Operation {

@@ -33,6 +33,7 @@ copied.
   | Ring (off hand) | `offhand/ring` | offhand slot | |
   | Gloves | `hand/glove` (Q13) | Trinkets "hand" group slot | |
   | Belt | `legs/belt` | leggings slot | |
+  | Shoes | `feet/shoes` | boots slot | added 2026-12-06 (Q17) |
 
   Exact popup positions of the hand groups are checked with a CI screenshot in A1.
 - **Items:** jewellery from vanilla materials, each with one small bonus from vanilla attributes (section 4;
@@ -101,6 +102,16 @@ Only vanilla attributes, so tooltips, other mods and commands understand them. B
 | Iron gauntlets | +0.5 attack knockback |
 | Climber's gloves | +10 % mining speed |
 
+**Shoes (feet slot, ideas from Artifacts, Q17/Q18):**
+| Item | Bonus |
+|------|-------|
+| Rabbit-foot shoes | +10 % jump strength, −20 % fall damage |
+| Flippers | faster swimming (`water_movement_efficiency` +0.5) |
+| Running shoes | +5 % movement speed, step up full blocks |
+| Steadfast spikes | +20 % knockback and explosion knockback resistance |
+
+**Extra necklace (idea from Artifacts, Q18):** Shrinking charm – the wearer is 25 % smaller (`scale`).
+
 **Elytra slot:** the vanilla elytra (no bonus of its own; flying as vanilla, Q12).
 
 ## 5. Technical outline (development decision, ADR when implemented)
@@ -166,3 +177,12 @@ inventory, hovers the armour slots with real simulated input and dumps a screens
     temples, shipwrecks; valuable pieces (diamond, emerald, netherite, blaze, prismarine) in strongholds, ancient
     cities, bastions, end cities, underwater ruins; at most one piece per chest, 5–15 % chance; chests only.
 16. Identical rings stack (two diamond rings = +2 attack damage), as decided in Q6.
+
+## 11. Owner decisions 2026-12-06 (inspiration from Artifacts and Jewelry)
+Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Series) – All Rights Reserved, ideas only.
+
+17. New feet slot (`feet/shoes`, popup at the boots slot): yes.
+18. New attribute-only items now (package A2b): rabbit-foot shoes, flippers, running shoes, steadfast spikes, shrinking
+    charm.
+19. Artifacts-style special abilities (night vision goggles, flame pendant, double jump, magnet, …): maybe later.
+20. Owner idea: ruby gem with ruby ore; stamina bonus jewellery for True Combat – proposal in chat, open.

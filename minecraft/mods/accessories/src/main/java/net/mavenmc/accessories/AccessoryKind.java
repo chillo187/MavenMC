@@ -14,7 +14,9 @@ public enum AccessoryKind {
     RING("hand/ring", "offhand/ring"),
     /** One slot for a pair of gloves (owner decision Q13). */
     GLOVES("hand/glove"),
-    BELT("legs/belt");
+    BELT("legs/belt"),
+    /** Feet slot (owner decision Q17, 2026-12-06): popup at the boots slot. */
+    SHOES("feet/shoes");
 
     /** The elytra slot (owner decisions Q1, Q12): holds the vanilla elytra, no own items. */
     public static final String ELYTRA_SLOT = "chest/cape";

@@ -30,8 +30,8 @@ import org.slf4j.LoggerFactory;
 public final class TrueAccessoriesClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("true_accessories/client_gametest");
     /** Slot positions of the vanilla survival inventory (InventoryMenu), relative to the screen's left/top. */
-    private static final int[][] HOVER = {{8, 8}, {8, 26}, {8, 44}, {77, 62}, {8, 142}, {26, 142}};
-    private static final String[] HOVER_NAMES = {"popup-head", "popup-chest", "popup-legs", "popup-offhand",
+    private static final int[][] HOVER = {{8, 8}, {8, 26}, {8, 44}, {8, 62}, {77, 62}, {8, 142}, {26, 142}};
+    private static final String[] HOVER_NAMES = {"popup-head", "popup-chest", "popup-legs", "popup-feet", "popup-offhand",
             "tooltip-ring", "tooltip-necklace"};
 
     @Override
@@ -48,6 +48,7 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
                 TrueAccessoriesGameTest.slot(player, "offhand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
                 TrueAccessoriesGameTest.slot(player, "hand/glove").setItem(0, stack(Accessory.LEATHER_GLOVES));
                 TrueAccessoriesGameTest.slot(player, "legs/belt").setItem(0, stack(Accessory.LEATHER_BELT));
+                TrueAccessoriesGameTest.slot(player, "feet/shoes").setItem(0, stack(Accessory.RUNNING_SHOES));
                 player.getInventory().setItem(0, stack(Accessory.DIAMOND_RING));
                 player.getInventory().setItem(1, stack(Accessory.PRISMARINE_NECKLACE));
             });

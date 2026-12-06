@@ -322,6 +322,89 @@ def model_ref(path):
     return {"type": "minecraft:model", "model": path}
 
 
+# Ranged weapons (W3): placeholders that reuse the vanilla bow/crossbow models, tinted per handle tier, until the
+# owner picks texture sources. Longbows use the bow models with larger hand transforms and a 1.5× draw time.
+RANGED_TIERS = [  # id prefix, English, German, tint
+    ("", "", "", None),
+    ("bamboo_", "Bamboo ", "Bambus-", 0xB8CC5A),
+    ("blaze_", "Blaze ", "Lohen-", 0xFFB43C),
+    ("breeze_", "Breeze ", "Böen-", 0x96C8FF),
+]
+LONGBOW_SCALE = 1.3
+
+
+def tinted(model_path, tint):
+    out = {"type": "minecraft:model", "model": model_path}
+    if tint is not None:
+        out["tints"] = [{"type": "minecraft:constant", "value": tint}]
+    return out
+
+
+def bow_definition(prefix, tint, scale):
+    def m(name):
+        return tinted(f"{prefix}{name}", tint)
+    return {"model": {
+        "type": "minecraft:condition", "property": "minecraft:using_item",
+        "on_false": m("bow"),
+        "on_true": {"type": "minecraft:range_dispatch", "property": "minecraft:use_duration", "scale": scale,
+                    "entries": [{"threshold": 0.65, "model": m("bow_pulling_1")},
+                                {"threshold": 0.9, "model": m("bow_pulling_2")}],
+                    "fallback": m("bow_pulling_0")}}}
+
+
+def crossbow_definition(tint):
+    def m(name):
+        return tinted(f"minecraft:item/{name}", tint)
+    return {"model": {
+        "type": "minecraft:select", "property": "minecraft:charge_type",
+        "cases": [{"when": "arrow", "model": m("crossbow_arrow")}, {"when": "rocket", "model": m("crossbow_firework")}],
+        "fallback": {"type": "minecraft:condition", "property": "minecraft:using_item",
+                     "on_false": m("crossbow"),
+                     "on_true": {"type": "minecraft:range_dispatch", "property": "minecraft:crossbow/pull",
+                                 "entries": [{"threshold": 0.58, "model": m("crossbow_pulling_1")},
+                                             {"threshold": 1.0, "model": m("crossbow_pulling_2")}],
+                                 "fallback": m("crossbow_pulling_0")}}}}
+
+
+def ranged(en, de):
+    """Writes the ranged weapons; returns (bows incl. longbows, crossbows) item ids."""
+    bows, crossbows = [], []
+    # Vanilla bow hand transforms, larger for the longbow.
+    bow_display = {
+        "thirdperson_righthand": {"rotation": [-80, 260, -40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
+        "thirdperson_lefthand": {"rotation": [-80, -280, 40], "translation": [-1, -2, 2.5], "scale": [0.9, 0.9, 0.9]},
+        "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+        "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
+    }
+    longbow_display = scaled(bow_display, LONGBOW_SCALE)
+    for state in ("bow", "bow_pulling_0", "bow_pulling_1", "bow_pulling_2"):
+        write(f"assets/{NS}/models/item/longbow/{state}.json",
+              {"parent": "minecraft:item/generated", "textures": {"layer0": f"minecraft:item/{state}"},
+               "display": longbow_display})
+    for prefix, t_en, t_de, tint in RANGED_TIERS:
+        if prefix:
+            bow = f"{prefix}bow"
+            bows.append(bow)
+            write(f"assets/{NS}/items/{bow}.json", bow_definition("minecraft:item/", tint, 0.05))
+            en[f"item.{NS}.{bow}"] = f"{t_en}Bow"
+            de[f"item.{NS}.{bow}"] = f"{t_de}Bogen"
+    for prefix, t_en, t_de, tint in RANGED_TIERS:
+        longbow = f"{prefix}longbow"
+        bows.append(longbow)
+        # use_duration is in seconds × scale: the longbow needs 1.5× as long for each pull stage.
+        write(f"assets/{NS}/items/{longbow}.json", bow_definition(f"{NS}:item/longbow/", tint, round(0.05 / 1.5, 5)))
+        en[f"item.{NS}.{longbow}"] = f"{t_en}Longbow"
+        de[f"item.{NS}.{longbow}"] = f"{t_de}Langbogen" if prefix else "Langbogen"
+    for prefix, t_en, t_de, tint in RANGED_TIERS:
+        if prefix:
+            crossbow = f"{prefix}crossbow"
+            crossbows.append(crossbow)
+            write(f"assets/{NS}/items/{crossbow}.json", crossbow_definition(tint))
+            en[f"item.{NS}.{crossbow}"] = f"{t_en}Crossbow"
+            de[f"item.{NS}.{crossbow}"] = f"{t_de}Armbrust"
+    return bows, crossbows
+
+
 def main():
     if not EF or not BW or not SBA:
         raise SystemExit("set EF_ASSETS, BW_ASSETS and SBA_ASSETS (see the docstring)")
@@ -377,10 +460,16 @@ def main():
                     "fallback": model_ref(f"{NS}:item/{item}")}})
             else:
                 write(f"assets/{NS}/items/{item}.json", {"model": model_ref(f"{NS}:item/{item}")})
+    bows, crossbows = ranged(en, de)
     write(f"assets/{NS}/lang/en_us.json", en)
     write(f"assets/{NS}/lang/de_de.json", de)
-    for tag in ENCHANTABLE_TAGS:
-        write(f"data/minecraft/tags/item/enchantable/{tag}.json", {"values": [f"{NS}:{i}" for i in ids]})
+    tags = {tag: list(ids) for tag in ENCHANTABLE_TAGS}
+    tags["bow"] = bows
+    tags["crossbow"] = crossbows
+    tags["durability"] = tags["durability"] + bows + crossbows
+    tags["vanishing"] = tags["vanishing"] + bows + crossbows
+    for tag, values in tags.items():
+        write(f"data/minecraft/tags/item/enchantable/{tag}.json", {"values": [f"{NS}:{i}" for i in values]})
     write(f"data/{NS}/tags/item/amethyst_tool_materials.json", {"values": ["minecraft:amethyst_shard"]})
     print(f"wrote resources for {len(ids)} weapons")
 

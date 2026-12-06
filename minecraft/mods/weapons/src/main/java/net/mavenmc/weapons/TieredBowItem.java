@@ -1,0 +1,38 @@
+package net.mavenmc.weapons;
+
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+/** A bow of a handle tier: arrows deal {@link RangedTier#damage()} times the damage. */
+public class TieredBowItem extends BowItem {
+    private final RangedTier tier;
+    private final float damage;
+
+    public TieredBowItem(RangedTier tier, float extraDamage, Properties properties) {
+        super(properties);
+        this.tier = tier;
+        this.damage = tier.damage() * extraDamage;
+    }
+
+    public RangedTier tier() {
+        return tier;
+    }
+
+    /** Arrow damage multiplier (tier, and +25 % for longbows). */
+    public float damageMultiplier() {
+        return damage;
+    }
+
+    @Override
+    protected Projectile createProjectile(Level level, LivingEntity shooter, ItemStack weapon, ItemStack ammo, boolean crit) {
+        Projectile projectile = super.createProjectile(level, shooter, weapon, ammo, crit);
+        if (projectile instanceof AbstractArrow arrow) {
+            arrow.setBaseDamage(arrow.getBaseDamage() * damage);
+        }
+        return projectile;
+    }
+}

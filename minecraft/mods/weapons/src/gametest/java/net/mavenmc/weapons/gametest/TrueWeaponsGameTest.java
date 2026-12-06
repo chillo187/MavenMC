@@ -3,6 +3,11 @@ package net.mavenmc.weapons.gametest;
 import com.mojang.serialization.JsonOps;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.weapons.LongbowItem;
+import net.mavenmc.weapons.RangedItems;
+import net.mavenmc.weapons.RangedTier;
+import net.mavenmc.weapons.TieredBowItem;
+import net.mavenmc.weapons.TieredCrossbowItem;
 import net.mavenmc.weapons.TrueWeapons;
 import net.mavenmc.weapons.WeaponItems;
 import net.mavenmc.weapons.WeaponKind;
@@ -98,6 +103,35 @@ public final class TrueWeaponsGameTest {
             throw new AssertionError("expected 8 weapon kinds");
         }
         helper.succeed();
+    }
+
+    @GameTest
+    public void rangedWeaponsHaveTheirTiers(GameTestHelper helper) {
+        if (RangedItems.all().size() != 10) {
+            throw new AssertionError("expected 10 ranged weapons, got " + RangedItems.all().size());
+        }
+        expectDurability("bamboo_bow", 500);
+        expectDurability("breeze_longbow", 1000);
+        expectDurability("longbow", 384);
+        expectDurability("blaze_crossbow", 850);
+        if (!(stack("breeze_longbow").getItem() instanceof LongbowItem longbow)
+                || Math.abs(longbow.damageMultiplier() - RangedTier.BREEZE.damage() * LongbowItem.EXTRA_DAMAGE) > 1.0E-4) {
+            throw new AssertionError("breeze longbow damage multiplier");
+        }
+        if (!(stack("blaze_bow").getItem() instanceof TieredBowItem bow) || bow.tier() != RangedTier.BLAZE) {
+            throw new AssertionError("blaze bow tier");
+        }
+        if (!(stack("bamboo_crossbow").getItem() instanceof TieredCrossbowItem crossbow) || crossbow.tier() != RangedTier.BAMBOO) {
+            throw new AssertionError("bamboo crossbow tier");
+        }
+        helper.succeed();
+    }
+
+    private static void expectDurability(String path, int expected) {
+        int durability = stack(path).getMaxDamage();
+        if (durability != expected) {
+            throw new AssertionError(path + " durability " + durability + ", expected " + expected);
+        }
     }
 
     @SuppressWarnings("unchecked")

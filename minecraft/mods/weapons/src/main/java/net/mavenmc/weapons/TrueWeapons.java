@@ -24,12 +24,16 @@ public final class TrueWeapons implements ModInitializer {
     @Override
     public void onInitialize() {
         WeaponItems.register();
+        RangedItems.register();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + MOD_ID))
                 .icon(() -> new ItemStack(WeaponItems.all().stream()
                         .filter(w -> w.kind() == WeaponKind.KATANA && w.material() == WeaponMaterial.DIAMOND)
                         .findFirst().orElseThrow().item()))
-                .displayItems((parameters, output) -> WeaponItems.all().forEach(w -> output.accept(w.item())))
+                .displayItems((parameters, output) -> {
+                    WeaponItems.all().forEach(w -> output.accept(w.item()));
+                    RangedItems.all().forEach(output::accept);
+                })
                 .build());
         CombatIntegration.register();
     }

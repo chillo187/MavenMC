@@ -164,6 +164,29 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             if (activePanelSlots != BackpackTier.DIAMOND.slots()) {
                 throw new AssertionError("side panel shows " + activePanelSlots + " slots");
             }
+            // Fold the panel in with its button (real mouse click) and out again.
+            int[] buttonCenter = context.computeOnClient(client -> {
+                for (var widget : net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(client.gui.screen())) {
+                    if (widget.getMessage().getString().equals(">")) {
+                        return new int[] {widget.getX() + widget.getWidth() / 2, widget.getY() + widget.getHeight() / 2};
+                    }
+                }
+                return null;
+            });
+            if (buttonCenter == null) {
+                throw new AssertionError("panel button missing");
+            }
+            double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+            context.getInput().setCursorPos(buttonCenter[0] * scale, buttonCenter[1] * scale);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            dump(context, "inventory-panel-folded", 900, 500);
+            boolean folded = context.computeOnClient(client -> !net.mavenmc.backpacks.BackpackPanel.visible);
+            if (!folded) {
+                throw new AssertionError("panel button did not fold the panel in");
+            }
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
 

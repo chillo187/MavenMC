@@ -81,9 +81,9 @@ public final class BackpackPanelClient {
         BackpackPanel.visible = worn && wanted;
         if (button != null) {
             AbstractContainerScreenAccessor pos = (AbstractContainerScreenAccessor) screen;
-            int x = BackpackPanel.visible ? pos.trueBackpacks$leftPos() + WornBackpackSlot.PANEL_X - 13 : pos.trueBackpacks$leftPos() - 13;
-            button.setX(x);
-            button.setY(pos.trueBackpacks$topPos() + 4);
+            // Just above the corner between panel and inventory: visible in both states, never over a slot.
+            button.setX(pos.trueBackpacks$leftPos() - 13);
+            button.setY(pos.trueBackpacks$topPos() - 13);
             button.visible = worn;
             button.setMessage(Component.literal(BackpackPanel.visible ? ">" : "<"));
         }

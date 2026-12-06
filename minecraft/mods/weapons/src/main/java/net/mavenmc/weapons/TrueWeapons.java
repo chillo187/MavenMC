@@ -2,6 +2,7 @@ package net.mavenmc.weapons;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.mavenmc.weapons.hitmarker.HitMarkers;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -36,5 +37,6 @@ public final class TrueWeapons implements ModInitializer {
                 })
                 .build());
         CombatIntegration.register();
+        HitMarkers.register();
     }
 }

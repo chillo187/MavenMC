@@ -1,0 +1,8 @@
+{
+  "hitmarker": {
+    "subtitle": "subtitles.true_weapons.hitmarker",
+    "sounds": [
+      "true_weapons:hitmarker"
+    ]
+  }
+}

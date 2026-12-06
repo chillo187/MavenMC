@@ -439,28 +439,14 @@ def copy_texture(src, name, image=None):
     save_png(image if image is not None else Image.open(src).convert("RGBA"), f"assets/{NS}/textures/{RANGED}/{name}.png")
 
 
-def vanilla_crossbow(tree, tier):
-    """The vanilla crossbow (stick tier) gets the same 3D ammo in the hands as ours (owner 2026-12-06). Built from a
-    tier crossbow's tree: our stock/frame/string layers become the vanilla crossbow model of that string state; the
-    inventory keeps the vanilla item definition."""
-    layer_prefix = f"{NS}:{RANGED}/{tier}_crossbow"
-
-    def vanilla_for(models):
-        state = next((m["model"].rsplit("_", 1)[-1] if "pulling" in m["model"] else "standby") for m in models
-                     if m.get("type", "").endswith("model") and "crossbow_string" in m.get("model", ""))
-        return {"type": "minecraft:model",
-                "model": "minecraft:item/crossbow" if state == "standby" else f"minecraft:item/crossbow_pulling_{state}"}
+def vanilla_crossbow(tree):
+    """The vanilla crossbow (stick tier) looks like ours in the hands (owner 2026-12-06): the Extra Bows 3D crossbow
+    with Better Bows' vanilla-coloured frame and stock, flat string, 3D ammo. The inventory keeps the vanilla look."""
 
     def hand(node):
         if isinstance(node, dict):
             if node.get("type") in ("select", "minecraft:select") and "display_context" in node.get("property", ""):
                 return hand(node["fallback"])
-            if node.get("type") in ("composite", "minecraft:composite"):
-                models = node["models"]
-                own = [m for m in models if isinstance(m.get("model"), str)
-                       and (m["model"].startswith(layer_prefix) or "crossbow_string" in m["model"])]
-                rest = [hand(m) for m in models if m not in own]
-                return {"type": "minecraft:composite", "models": ([vanilla_for(own)] if own else []) + rest}
             return {k: hand(v) for k, v in node.items()}
         if isinstance(node, list):
             return [hand(v) for v in node]
@@ -564,7 +550,12 @@ def ranged(en, de):
         tree = rewrite_tree(json.load(open(f"{E3D}/bows/items/{src}_crossbow.json")), names)
         write(f"assets/{NS}/items/{crossbow}.json", tree)
         if src == "iron":
-            vanilla_crossbow(tree["model"], tier)
+            for part in ("crossbow_base", "crossbow"):
+                copy_texture(f"{BBP}/textures/item/better_bows/{part}.png", f"vanilla_{part}")
+                copy_model(f"{e3d_models}/{src}_{part}.json", f"vanilla_{part}", {"layer0": f"bows:item/vanilla_{part}"})
+            vanilla_crossbow(rewrite_tree(json.load(open(f"{E3D}/bows/items/{src}_crossbow.json")), {
+                f"bows:item/{src}_crossbow_base": f"{NS}:{RANGED}/vanilla_crossbow_base",
+                f"bows:item/{src}_crossbow": f"{NS}:{RANGED}/vanilla_crossbow"})["model"])
         crossbows.append(crossbow)
         en[f"item.{NS}.{crossbow}"] = f"{t_en}Crossbow"
         de[f"item.{NS}.{crossbow}"] = f"{t_de}Armbrust"
@@ -613,6 +604,34 @@ def ranged(en, de):
         model["display"] = {**model.get("display", {}), **longbow_scale(model.get("display", {}))}
         write(f"assets/{NS}/models/{RANGED}/longbow_arrow_{state}.json", model)
 
+    def fill_arrow_gaps(image, arrow):
+        """Where the drawn arrow crosses the bow, the bow (wood, grip, string) continues on both sides: those arrow
+        pixels get the nearer bow pixel's colour, so the bow has no gap once the 2D arrow is removed."""
+        filled = image.copy()
+        gaps = {}
+        for x, y in arrow:
+            best = None
+            for dx, dy in ((1, 0), (0, 1), (1, -1), (1, 1)):
+                ends = []
+                for sign in (1, -1):
+                    for step in range(1, 4):
+                        px, py = x + sign * step * dx, y + sign * step * dy
+                        if not (0 <= px < 16 and 0 <= py < 16):
+                            break
+                        if (px, py) not in arrow:
+                            if image.getpixel((px, py))[3]:
+                                ends.append((step, (px, py)))
+                            break
+                if len(ends) == 2:
+                    near = min(ends)
+                    if best is None or near[0] < best[0]:
+                        best = near
+            if best:
+                gaps[(x, y)] = image.getpixel(best[1])
+        for pixel, colour in gaps.items():
+            filled.putpixel(pixel, colour)
+        return filled, arrow - gaps.keys()
+
     alt = Image.open(f"{eb_tex}/bow_alt_standby.png").convert("RGBA")
     base = Image.open(f"{eb_tex}/bow_standby.png").convert("RGBA")
     red = sorted({alt.getpixel((x, y))[:3] for y in range(16) for x in range(16)
@@ -649,14 +668,15 @@ def ranged(en, de):
             write(f"assets/{NS}/models/{RANGED}/{name}.json", {"parent": "minecraft:item/generated",
                   "textures": {"layer0": f"{NS}:{RANGED}/{name}"}, "display": longbow_display})
             gui = {"type": "minecraft:model", "model": f"{NS}:{RANGED}/{name}"}
-            # Hands: frame with depth, flat string, 3D arrow.
-            frame_image, string_image = image.copy(), Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+            # Hands: frame with depth, flat string, 3D arrow; the bow is closed where the 2D arrow crossed it.
+            hand_image, arrow_only = fill_arrow_gaps(image, arrow) if arrow else (image, set())
+            frame_image, string_image = hand_image.copy(), Image.new("RGBA", (16, 16), (0, 0, 0, 0))
             for y in range(16):
                 for x in range(16):
-                    r, g, b, a = image.getpixel((x, y))
+                    r, g, b, a = hand_image.getpixel((x, y))
                     if not a:
                         continue
-                    if (x, y) in arrow:
+                    if (x, y) in arrow_only:
                         frame_image.putpixel((x, y), (0, 0, 0, 0))
                     elif colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)[1] < 0.1 or (restrung and is_red(r, g, b)):
                         string_image.putpixel((x, y), (r, g, b, a))
@@ -695,8 +715,8 @@ def main():
         shutil.rmtree(os.path.join(ROOT, f"assets/{NS}/{folder}"), ignore_errors=True)
     ramps = reference_ramps()
     ids = []
-    en = {"itemGroup.true_weapons": "True Weapons"}
-    de = {"itemGroup.true_weapons": "True Weapons"}
+    en = {"itemGroup.true_weapons": "True Weapons", "subtitles.true_weapons.hitmarker": "Projectile hits"}
+    de = {"itemGroup.true_weapons": "True Weapons", "subtitles.true_weapons.hitmarker": "Geschoss trifft"}
     displays = {
         "dagger": ef_model_display("dagger"), "tachi": ef_model_display("tachi"),
         "longsword": ef_model_display("longsword"), "greatsword": ef_model_display("greatsword"),

@@ -13,6 +13,9 @@
   "entrypoints": {
     "main": [
       "net.mavenmc.weapons.TrueWeapons"
+    ],
+    "client": [
+      "net.mavenmc.weapons.client.TrueWeaponsClient"
     ]
   },
   "depends": {

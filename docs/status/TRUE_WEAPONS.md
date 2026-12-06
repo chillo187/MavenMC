@@ -64,3 +64,9 @@ check. Next: W4 recipes. Balancing at the end (W5).
   tier) gets the same 3D ammo via an `assets/minecraft/items/crossbow.json` override (inventory unchanged).
   Temporary branch `ci/weapons-diag` (javap dump of vanilla classes, found the hardcoded bow/crossbow checks) – delete
   after owner approval. Next: W4 recipes.
+- 2026-12-06: owner check: longbow gaps where the 2D arrow was removed → those pixels now continue the bow (wood,
+  grip, string). Vanilla crossbow in the hands = Extra Bows 3D crossbow with Better Bows' vanilla-coloured frame and
+  stock (flat string like ours). New: hit markers for ranged weapons (owner request), modelled on Tfarcenim's
+  HitMarker (CC0, texture and sound reused): server sends `true_weapons:hitmarker` to the shooter when a projectile
+  damages (white) or kills (red) a living entity; client draws it over the crosshair for 1 s and plays the sound.
+  Branch `ci/weapons-diag` deleted (owner: delete what is no longer needed).

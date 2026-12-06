@@ -1,5 +1,6 @@
 {
   "itemGroup.true_weapons": "True Weapons",
+  "subtitles.true_weapons.hitmarker": "Projectile hits",
   "item.true_weapons.wooden_dagger": "Wooden Dagger",
   "item.true_weapons.stone_dagger": "Stone Dagger",
   "item.true_weapons.copper_dagger": "Copper Dagger",

@@ -1,5 +1,6 @@
 {
   "itemGroup.true_weapons": "True Weapons",
+  "subtitles.true_weapons.hitmarker": "Geschoss trifft",
   "item.true_weapons.wooden_dagger": "Holz-Dolch",
   "item.true_weapons.stone_dagger": "Stein-Dolch",
   "item.true_weapons.copper_dagger": "Kupfer-Dolch",

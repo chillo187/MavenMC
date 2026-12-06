@@ -27,5 +27,11 @@
   "contributors": [
     "Epic Fight Team (weapon models and textures, used with permission)",
     "Khazoda (Basic Weapons hammer and club textures, GPL-3.0)"
+  ],
+  "mixins": [
+    {
+      "config": "true_weapons.client.mixins.json",
+      "environment": "client"
+    }
   ]
 }

@@ -3,8 +3,30 @@
     "type": "minecraft:condition",
     "property": "minecraft:using_item",
     "on_false": {
-      "type": "minecraft:model",
-      "model": "true_weapons:item/ranged/bamboo_longbow_standby"
+      "type": "minecraft:select",
+      "property": "minecraft:display_context",
+      "cases": [
+        {
+          "when": "gui",
+          "model": {
+            "type": "minecraft:model",
+            "model": "true_weapons:item/ranged/bamboo_longbow_standby"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:composite",
+        "models": [
+          {
+            "type": "minecraft:model",
+            "model": "true_weapons:item/ranged/bamboo_longbow_standby_frame"
+          },
+          {
+            "type": "minecraft:model",
+            "model": "true_weapons:item/ranged/bamboo_longbow_standby_string"
+          }
+        ]
+      }
     },
     "on_true": {
       "type": "minecraft:range_dispatch",
@@ -30,7 +52,11 @@
               "models": [
                 {
                   "type": "minecraft:model",
-                  "model": "true_weapons:item/ranged/bamboo_longbow_pulling_1_hand"
+                  "model": "true_weapons:item/ranged/bamboo_longbow_pulling_1_frame"
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "true_weapons:item/ranged/bamboo_longbow_pulling_1_string"
                 },
                 {
                   "type": "minecraft:model",
@@ -59,7 +85,11 @@
               "models": [
                 {
                   "type": "minecraft:model",
-                  "model": "true_weapons:item/ranged/bamboo_longbow_pulling_2_hand"
+                  "model": "true_weapons:item/ranged/bamboo_longbow_pulling_2_frame"
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "true_weapons:item/ranged/bamboo_longbow_pulling_2_string"
                 },
                 {
                   "type": "minecraft:model",
@@ -87,7 +117,11 @@
           "models": [
             {
               "type": "minecraft:model",
-              "model": "true_weapons:item/ranged/bamboo_longbow_pulling_0_hand"
+              "model": "true_weapons:item/ranged/bamboo_longbow_pulling_0_frame"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "true_weapons:item/ranged/bamboo_longbow_pulling_0_string"
             },
             {
               "type": "minecraft:model",

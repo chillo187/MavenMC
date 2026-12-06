@@ -1,9 +1,0 @@
-{
-  "parent": "true_weapons:item/ranged/bbp_crossbow_arrow",
-  "textures": {
-    "crossbow": "true_weapons:item/ranged/breeze_crossbow",
-    "base": "true_weapons:item/ranged/breeze_crossbow_base",
-    "particle": "true_weapons:item/ranged/breeze_crossbow_base",
-    "string": "true_weapons:item/ranged/bbp_crossbow_strings_alt"
-  }
-}

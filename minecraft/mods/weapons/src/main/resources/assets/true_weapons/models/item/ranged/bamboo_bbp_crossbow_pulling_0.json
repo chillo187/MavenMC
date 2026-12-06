@@ -1,9 +1,0 @@
-{
-  "parent": "true_weapons:item/ranged/bbp_crossbow_pulling_0",
-  "textures": {
-    "crossbow": "true_weapons:item/ranged/bamboo_crossbow",
-    "base": "true_weapons:item/ranged/bamboo_crossbow_base",
-    "particle": "true_weapons:item/ranged/bamboo_crossbow_base",
-    "string": "true_weapons:item/ranged/bbp_crossbow_strings"
-  }
-}

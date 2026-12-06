@@ -439,41 +439,47 @@ def copy_texture(src, name, image=None):
     save_png(image if image is not None else Image.open(src).convert("RGBA"), f"assets/{NS}/textures/{RANGED}/{name}.png")
 
 
-def better_bows_crossbow(tier, restrung):
-    """Better Bows' 3D crossbow (hand view) with our tier textures: its texture layout equals Extra Bows 3D's
-    frame/stock split, so the recoloured tier textures fit; blaze and breeze get red strings."""
-    tree = json.load(open(f"{BBP}/items/crossbow.json"))["model"]["fallback"]
-    strings = f"{NS}:{RANGED}/bbp_crossbow_strings_alt" if restrung else f"{NS}:{RANGED}/bbp_crossbow_strings"
-    tier_textures = {"crossbow": f"{NS}:{RANGED}/{tier}_crossbow", "base": f"{NS}:{RANGED}/{tier}_crossbow_base",
-                     "particle": f"{NS}:{RANGED}/{tier}_crossbow_base", "string": strings}
+def vanilla_crossbow(tree, tier):
+    """The vanilla crossbow (stick tier) gets the same 3D ammo in the hands as ours (owner 2026-12-06). Built from a
+    tier crossbow's tree: our stock/frame/string layers become the vanilla crossbow model of that string state; the
+    inventory keeps the vanilla item definition."""
+    layer_prefix = f"{NS}:{RANGED}/{tier}_crossbow"
 
-    def textures_of(path):
-        model = json.load(open(f"{BBP}/models/item/better_bows/{path}.json"))
-        own = model.get("textures", {})
-        parent = model.get("parent", "")
-        return {**(textures_of(parent.split("better_bows/")[1]) if "better_bows/" in parent else {}), **own}
+    def vanilla_for(models):
+        state = next((m["model"].rsplit("_", 1)[-1] if "pulling" in m["model"] else "standby") for m in models
+                     if m.get("type", "").endswith("model") and "crossbow_string" in m.get("model", ""))
+        return {"type": "minecraft:model",
+                "model": "minecraft:item/crossbow" if state == "standby" else f"minecraft:item/crossbow_pulling_{state}"}
 
-    def walk(node):
+    def hand(node):
         if isinstance(node, dict):
-            out = {}
-            for k, v in node.items():
-                if k == "model" and isinstance(v, str) and "better_bows/" in v:
-                    path = v.split("better_bows/")[1]
-                    copy_better_bows(path)
-                    if "crossbow" in textures_of(path):
-                        write(f"assets/{NS}/models/{RANGED}/{tier}_bbp_{path}.json",
-                              {"parent": f"{NS}:{RANGED}/bbp_{path}", "textures": tier_textures})
-                        out[k] = f"{NS}:{RANGED}/{tier}_bbp_{path}"
-                    else:
-                        out[k] = f"{NS}:{RANGED}/bbp_{path}"
-                else:
-                    out[k] = walk(v)
-            return out
+            if node.get("type") in ("select", "minecraft:select") and "display_context" in node.get("property", ""):
+                return hand(node["fallback"])
+            if node.get("type") in ("composite", "minecraft:composite"):
+                models = node["models"]
+                own = [m for m in models if isinstance(m.get("model"), str)
+                       and (m["model"].startswith(layer_prefix) or "crossbow_string" in m["model"])]
+                rest = [hand(m) for m in models if m not in own]
+                return {"type": "minecraft:composite", "models": ([vanilla_for(own)] if own else []) + rest}
+            return {k: hand(v) for k, v in node.items()}
         if isinstance(node, list):
-            return [walk(v) for v in node]
+            return [hand(v) for v in node]
         return node
 
-    return walk(tree)
+    gui = {"type": "minecraft:select", "property": "minecraft:charge_type",
+           "cases": [{"when": "arrow", "model": {"type": "minecraft:model", "model": "minecraft:item/crossbow_arrow"}},
+                     {"when": "rocket", "model": {"type": "minecraft:model", "model": "minecraft:item/crossbow_firework"}}],
+           "fallback": {"type": "minecraft:condition", "property": "minecraft:using_item",
+                        "on_false": {"type": "minecraft:model", "model": "minecraft:item/crossbow"},
+                        "on_true": {"type": "minecraft:range_dispatch", "property": "minecraft:crossbow/pull",
+                                    "entries": [{"threshold": 0.58, "model": {"type": "minecraft:model",
+                                                 "model": "minecraft:item/crossbow_pulling_1"}},
+                                                {"threshold": 1.0, "model": {"type": "minecraft:model",
+                                                 "model": "minecraft:item/crossbow_pulling_2"}}],
+                                    "fallback": {"type": "minecraft:model", "model": "minecraft:item/crossbow_pulling_0"}}}}
+    write("assets/minecraft/items/crossbow.json", {"model": {
+        "type": "minecraft:select", "property": "minecraft:display_context",
+        "cases": [{"when": "gui", "model": gui}], "fallback": hand(tree)}})
 
 
 def ranged(en, de):
@@ -490,14 +496,6 @@ def ranged(en, de):
             copy_model(f"{e3d_models}/arrow_{state}.json", f"arrow_{state}")
             copy_model(f"{E3D}/better_bows/models/item/arrow_{state}.json", f"bb_arrow_{state}",
                        {"arrow": "entity/projectiles/arrow", "particle": "entity/projectiles/arrow"})
-    # Better Bows' 3D crossbow strings, and a red ("restrung") copy for blaze and breeze.
-    strings = Image.open(f"{BBP}/textures/item/better_bows/crossbow_strings.png").convert("RGBA")
-    copy_texture(None, "bbp_crossbow_strings", strings)
-    alt = Image.open(f"{eb_tex}/crossbow_alt_standby.png").convert("RGBA")
-    base_string = Image.open(f"{eb_tex}/crossbow_standby.png").convert("RGBA")
-    red = sorted({alt.getpixel((x, y))[:3] for y in range(16) for x in range(16)
-                  if alt.getpixel((x, y))[3] and alt.getpixel((x, y)) != base_string.getpixel((x, y))}, key=lum)
-    copy_texture(None, "bbp_crossbow_strings_alt", rank_recolor(strings, red or [(120, 20, 20), (200, 50, 40)]))
     # The 3D arrow uses the vanilla arrow entity texture; item models can only use the items atlas, so the texture
     # is added to it by reference (no file is copied).
     write("assets/minecraft/atlases/items.json",
@@ -561,12 +559,12 @@ def ranged(en, de):
             for state in ("standby", "pulling_0", "pulling_1", "pulling_2"):
                 names[f"bows:item/crossbow_string_{state}"] = f"{NS}:{RANGED}/crossbow_string_alt_{state}"
         crossbow = f"{prefix}crossbow"
-        inventory = rewrite_tree(json.load(open(f"{E3D}/bows/items/{src}_crossbow.json")), names)["model"]
-        hand = better_bows_crossbow(tier, restrung)
-        # Inventory: Extra Bows 3D's flat composite with ammo overlays; hands: Better Bows' 3D crossbow in our colours.
-        write(f"assets/{NS}/items/{crossbow}.json", {"model": {
-            "type": "minecraft:select", "property": "minecraft:display_context",
-            "cases": [{"when": "gui", "model": inventory}], "fallback": hand}})
+        # Extra Bows 3D as designed: crossbow layers with depth, a flat string (owner 2026-12-06: the string is a
+        # thin thread), 3D ammo in the hands (Better Bows' arrows), 2D ammo overlays in the inventory.
+        tree = rewrite_tree(json.load(open(f"{E3D}/bows/items/{src}_crossbow.json")), names)
+        write(f"assets/{NS}/items/{crossbow}.json", tree)
+        if src == "iron":
+            vanilla_crossbow(tree["model"], tier)
         crossbows.append(crossbow)
         en[f"item.{NS}.{crossbow}"] = f"{t_en}Crossbow"
         de[f"item.{NS}.{crossbow}"] = f"{t_de}Armbrust"
@@ -574,7 +572,9 @@ def ranged(en, de):
     # Longbows: the Longbow mod's four textures; wood recoloured per tier, red string for blaze and breeze. In the
     # hands the drawn 2D arrow is removed and the 3D arrow (as on the bows) is shown instead (owner 2026-12-06);
     # larger than a bow in third person, vanilla bow size in first person (it filled the screen at 1.3×).
-    bow_display = json.load(open(f"{e3d_models}/bow_string_standby.json"))["display"]
+    # Extra Bows 3D: the frame has depth, the string is flat (its z scale is 0) – the longbow gets the same split.
+    bow_display = json.load(open(f"{e3d_models}/iron_bow_standby.json"))["display"]
+    string_display = json.load(open(f"{e3d_models}/bow_string_standby.json"))["display"]
     arrow_model = json.load(open(f"{E3D}/better_bows/models/item/arrow_pulling_0.json"))
 
     def longbow_scale(display):
@@ -582,6 +582,7 @@ def ranged(en, de):
                 for k, v in display.items() if "person" in k}
 
     longbow_display = longbow_scale(bow_display)
+    longbow_string_display = longbow_scale(string_display)
     vanilla_arrow = Image.open(f"{eb_tex}/arrow_pulling_0.png").convert("RGBA")
     arrow_pixels = [(x, y) for y in range(16) for x in range(16) if vanilla_arrow.getpixel((x, y))[3]]
 
@@ -616,6 +617,11 @@ def ranged(en, de):
     base = Image.open(f"{eb_tex}/bow_standby.png").convert("RGBA")
     red = sorted({alt.getpixel((x, y))[:3] for y in range(16) for x in range(16)
                   if alt.getpixel((x, y))[3] and alt.getpixel((x, y)) != base.getpixel((x, y))}, key=lum)
+    red_set = set(red)
+
+    def is_red(r, g, b):
+        return (r, g, b) in red_set
+
     for prefix, t_en, t_de, src, restrung in RANGED_TIERS:
         tier = prefix.rstrip("_") or "wooden"
         states = {}
@@ -639,24 +645,34 @@ def ranged(en, de):
                 if restrung and string:
                     image = rank_recolor(image, list(red), string)
             name = f"{tier}_longbow_{state}"
-            copy_texture(None, name, image)  # inventory: with the 2D arrow
+            copy_texture(None, name, image)  # inventory: the original sprite with its 2D arrow
             write(f"assets/{NS}/models/{RANGED}/{name}.json", {"parent": "minecraft:item/generated",
                   "textures": {"layer0": f"{NS}:{RANGED}/{name}"}, "display": longbow_display})
             gui = {"type": "minecraft:model", "model": f"{NS}:{RANGED}/{name}"}
-            if not arrow:
-                states[state] = gui
-                continue
-            hand_image = image.copy()
-            for p in arrow:
-                hand_image.putpixel(p, (0, 0, 0, 0))
-            copy_texture(None, f"{name}_hand", hand_image)
-            write(f"assets/{NS}/models/{RANGED}/{name}_hand.json", {"parent": "minecraft:item/generated",
-                  "textures": {"layer0": f"{NS}:{RANGED}/{name}_hand"}, "display": longbow_display})
+            # Hands: frame with depth, flat string, 3D arrow.
+            frame_image, string_image = image.copy(), Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+            for y in range(16):
+                for x in range(16):
+                    r, g, b, a = image.getpixel((x, y))
+                    if not a:
+                        continue
+                    if (x, y) in arrow:
+                        frame_image.putpixel((x, y), (0, 0, 0, 0))
+                    elif colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)[1] < 0.1 or (restrung and is_red(r, g, b)):
+                        string_image.putpixel((x, y), (r, g, b, a))
+                        frame_image.putpixel((x, y), (0, 0, 0, 0))
+            parts = []
+            for part, part_image, display in (("frame", frame_image, longbow_display),
+                                              ("string", string_image, longbow_string_display)):
+                copy_texture(None, f"{name}_{part}", part_image)
+                write(f"assets/{NS}/models/{RANGED}/{name}_{part}.json", {"parent": "minecraft:item/generated",
+                      "textures": {"layer0": f"{NS}:{RANGED}/{name}_{part}"}, "display": display})
+                parts.append({"type": "minecraft:model", "model": f"{NS}:{RANGED}/{name}_{part}"})
+            if arrow:
+                parts.append({"type": "minecraft:model", "model": f"{NS}:{RANGED}/longbow_arrow_{state}"})
             states[state] = {"type": "minecraft:select", "property": "minecraft:display_context",
                              "cases": [{"when": "gui", "model": gui}],
-                             "fallback": {"type": "minecraft:composite", "models": [
-                                 {"type": "minecraft:model", "model": f"{NS}:{RANGED}/{name}_hand"},
-                                 {"type": "minecraft:model", "model": f"{NS}:{RANGED}/longbow_arrow_{state}"}]}}
+                             "fallback": {"type": "minecraft:composite", "models": parts}}
         longbow = f"{prefix}longbow"
         # use_duration in seconds × scale: the longbow needs 2.25× as long (Longbow mod thresholds 0.45 / 0.9).
         write(f"assets/{NS}/items/{longbow}.json", {"model": {

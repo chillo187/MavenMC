@@ -47,6 +47,12 @@ public final class AnimationBench implements FabricClientGameTest {
             world.getServer().runCommand("execute as @a run truecombat testkit");
             context.waitTicks(20);
             for (String entry : list.split(",")) {
+                if (entry.trim().startsWith("cmd:")) {
+                    // A server command before the next entry (e.g. put a bow into a hotbar slot).
+                    world.getServer().runCommand("execute as @a run " + entry.trim().substring(4));
+                    context.waitTicks(2);
+                    continue;
+                }
                 if (entry.trim().startsWith("spam:")) {
                     spam(context, Integer.parseInt(entry.trim().substring(5)));
                     continue;

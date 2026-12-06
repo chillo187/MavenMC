@@ -34,7 +34,7 @@ public final class SheathServer {
         Inventory inventory = player.getInventory();
         SheathedWeapons stored = sheathed(player);
         ItemStack hand = player.getMainHandItem();
-        boolean weaponInHand = !hand.isEmpty() && WeaponTypes.of(player.level().registryAccess(), hand, config.weaponTypesByName()).isPresent();
+        boolean weaponInHand = sheathable(player, hand, config);
         GuardServer.lower(player);
         if (weaponInHand) {
             // Sheathe (and swap with a weapon that was already sheathed).
@@ -68,6 +68,21 @@ public final class SheathServer {
             sound(player, true);
         }
     }
+
+    /** Items with a weapon type, plus bows and crossbows (owner request 2026-12-06) and the tag {@code true_combat:sheathable}. */
+    public static boolean sheathable(ServerPlayer player, ItemStack stack, CombatConfig config) {
+        return !stack.isEmpty() && (WeaponTypes.of(player.level().registryAccess(), stack, config.weaponTypesByName()).isPresent()
+                || isRanged(stack));
+    }
+
+    /** Ranged weapons hang on the back: vanilla bows and crossbows (also other mods' subclasses) and the tag. */
+    public static boolean isRanged(ItemStack stack) {
+        return stack.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem || stack.is(SHEATHABLE);
+    }
+
+    /** Further items that can be sheathed onto the back (e.g. a weapon mod's ranged weapons that are no bows). */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> SHEATHABLE = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "sheathable"));
 
     private static int freeHotbarSlot(Inventory inventory) {
         for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {

@@ -22,8 +22,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Draws the weapons in the weapon slot on the body (owner decision 2026-12-05): greatswords, longswords, spears and
- * tridents diagonally on the back, the others at the belt, blade down (the off-hand weapon of a dual pair at the
+ * Draws the weapons in the weapon slot on the body (owner decision 2026-12-05): greatswords, longswords, spears,
+ * tridents, bows and crossbows diagonally on the back, the others at the belt, blade down (the off-hand weapon of a dual pair at the
  * other hip). The item is drawn exactly as in the hand (third person display), held by a virtual hand on the body,
  * so every weapon keeps its own size and shape.
  */
@@ -63,6 +63,9 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
     }
 
     private static WeaponType.Sheath sheath(Minecraft minecraft, ItemStack stack) {
+        if (net.mavenmc.combat.attack.SheathServer.isRanged(stack)) {
+            return WeaponType.Sheath.BACK; // bows and crossbows diagonally on the back (owner request 2026-12-06)
+        }
         CombatRulesPayload rules = AttackClient.rules();
         Optional<WeaponType> type = WeaponTypes.of(minecraft.level.registryAccess(), stack, rules != null && rules.weaponTypesByName())
                 .map(holder -> holder.value());
@@ -98,8 +101,8 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 
     /** Placement values (tuned on the animation bench). */
     static final class Placement {
-        float backX = -0.12F;
-        float backY = -0.05F;
+        float backX = -0.2F;
+        float backY = -0.25F; // owner 2026-12-06: the greatsword tip reached into the ground
         float backZ = 0.2F;
         float backTilt = -40.0F;
         float hipX = 0.32F;

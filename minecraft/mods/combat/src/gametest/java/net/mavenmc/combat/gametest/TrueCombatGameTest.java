@@ -435,6 +435,26 @@ public final class TrueCombatGameTest {
         helper.succeed();
     }
 
+    /** Bows and crossbows can be sheathed onto the back too (owner request 2026-12-06); other items cannot. */
+    @GameTest
+    public void rangedWeaponsAreSheathed(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.getInventory().setSelectedSlot(0);
+        for (var item : java.util.List.of(Items.BOW, Items.CROSSBOW)) {
+            ItemStack ranged = new ItemStack(item);
+            player.getInventory().setItem(0, ranged);
+            net.mavenmc.combat.attack.SheathServer.toggle(player, STAMINA);
+            helper.assertTrue(net.mavenmc.combat.attack.SheathServer.sheathed(player).main() == ranged, item + " is on the back");
+            net.mavenmc.combat.attack.SheathServer.toggle(player, STAMINA);
+            helper.assertTrue(player.getMainHandItem() == ranged, item + " is drawn again");
+        }
+        ItemStack torch = new ItemStack(Items.TORCH);
+        player.getInventory().setItem(0, torch);
+        net.mavenmc.combat.attack.SheathServer.toggle(player, STAMINA);
+        helper.assertTrue(player.getMainHandItem() == torch, "a torch is not sheathed");
+        helper.succeed();
+    }
+
     @GameTest
     public void combosCanBeSwitchedOff(GameTestHelper helper) {
         ServerPlayer player = roller(helper);

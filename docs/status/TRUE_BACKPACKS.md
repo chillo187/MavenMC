@@ -5,11 +5,7 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 **Current:** True Backpacks 0.2.0 – B1–B5 owner-checked (0.1.0); B6 (worn backpack as inventory extension) done 2026-12-06, owner check pending. Not released (owner decision: everything goes public together). Credits: EnderPack model by Lupin (with permission), Trinkets Updated (MIT, bundled).
 
 ## Requests to other chats
-- **To True HUD (2026-12-06, owner report):** the ammo module (`AmmoModule`) counts only inventory and offhand, so
-  arrows/rockets in the worn backpack are shot (B6) but not shown. Please add a small optional extension point in
-  the True HUD module API that lets another mod contribute extra item stacks to the ammo count (e.g. a provider
-  registered from the `true_hud` entrypoint, returning the stacks to count each tick). True Backpacks will then
-  register the worn backpack contents from `BackpackHudPlugin` – no hard dependency either way.
+- (none) – True HUD ammo source request done by the True HUD chat (True HUD 0.2.0, 2026-12-06).
 - (none) – owner decision 2026-12-05: sheathed weapons and the backpack simply overlap, no True Combat change.
 
 ## History
@@ -28,3 +24,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - 2026-12-06: B5 – True HUD module `true_backpacks:backpack` (icon + used/total slots, right of the hotbar, optional), icon in the True ModMenu frame (`tools/backpacks/make_icon.py`), benchmark `docs/benchmarks/2026-12-06-true-backpacks.md`, CHANGELOG 0.1.0.
 - 2026-12-06: owner check of B5 OK (icon, credits, HUD module, editor). True Backpacks 0.1.0 finished.
 - 2026-12-06: owner request B6 – the worn backpack counts as inventory extension: bow/crossbow ammunition, pick block into the hotbar, recipe book counts and uses its items (spec section 10). Version 0.2.0.
+- 2026-12-06: worn backpack registered as ammo source for the True HUD Ammo HUD (`registerAmmoSource`, breaks true_hud <0.2.0).

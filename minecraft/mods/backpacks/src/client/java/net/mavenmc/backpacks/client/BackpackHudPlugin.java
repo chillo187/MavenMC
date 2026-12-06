@@ -16,7 +16,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 
 /**
  * Optional True HUD integration (entrypoint {@code true_hud}, spec section 3): the worn backpack's icon with its used
- * and total slots, e.g. "12/45". Fabric only loads this class when True HUD is installed.
+ * and total slots, e.g. "12/45", plus the backpack contents as an extra source for True HUD's Ammo HUD. Fabric only loads this class when True HUD is installed.
  */
 public final class BackpackHudPlugin implements TrueHudPlugin {
     public static final String MODULE_ID = "true_backpacks:backpack";
@@ -24,6 +24,16 @@ public final class BackpackHudPlugin implements TrueHudPlugin {
     @Override
     public void registerModules(HudModuleRegistrar registrar) {
         registrar.register(new BackpackModule());
+        // B6: bows and crossbows shoot from the worn backpack, so the Ammo HUD counts its contents too (True HUD 0.2.0).
+        registrar.registerAmmoSource((minecraft, sink) -> {
+            ItemStack worn = BackSlot.worn(minecraft.player);
+            if (worn.getItem() instanceof BackpackItem) {
+                ItemContainerContents contents = worn.get(DataComponents.CONTAINER);
+                if (contents != null) {
+                    contents.nonEmptyItems().forEach(sink);
+                }
+            }
+        });
     }
 
     static final class BackpackModule implements HudModule {

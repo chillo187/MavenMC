@@ -37,6 +37,9 @@
       "environment": "client"
     }
   ],
+  "breaks": {
+    "true_hud": "<0.2.0"
+  },
   "suggests": {
     "true_hud": "*"
   },

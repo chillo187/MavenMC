@@ -4,6 +4,7 @@
 - B6: the worn backpack works as an inventory extension – bows and crossbows take ammunition from it, pick block
   (middle mouse button) moves a block from it into the hotbar, the recipe book counts and uses its items.
   The inventory is always used first.
+- The True HUD Ammo HUD also counts arrows and rockets in the worn backpack (needs True HUD 0.2.0).
 
 ## 0.1.0 – 2026-12-06 (ready, not published – owner decision: no public releases before all mods and the launcher are done)
 - B1: five backpack tiers (Leather 18, Bamboo 27, Turtle Shell 36, Diamond 45, Netherite 54 slots), crafting and

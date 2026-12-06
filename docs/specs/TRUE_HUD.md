@@ -37,8 +37,8 @@ HUD modules through a small API, so no mechanic needs its own hard-wired overlay
 | E4 | Global HUD size | one slider for all modules (owner mock-up: "HUD-Größe") |
 | E5 | Hide rules | all modules hide with F1 (hidden HUD) and in spectator mode |
 | E6 | Settings | toggles and options in the unified True settings screen (True ModMenu) and `config/true_hud.json`; button "Open HUD editor" |
-| E7b | Ammo sources (0.2.0) | other mods add stacks to the Ammo HUD count (`AmmoSource`, request of True Backpacks 2026-12-06) |
 | E7 | Module API | other mods register modules (id, name, default position, size, render, "has data"); they appear in the editor and the settings like built-in modules; optional – no hard dependency between mods |
+| E7b | Ammo sources (0.2.0) | other mods add stacks to the Ammo HUD count (`AmmoSource`, request of True Backpacks 2026-12-06) |
 
 ### 2.3 Later (not in 0.1.0)
 - **Backpack HUD** (free backpack slots) – delivered by True Backpacks through the API (E7).

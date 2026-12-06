@@ -96,7 +96,8 @@ public void registerModules(HudModuleRegistrar registrar) {
 
 `registerAmmoSource` exists from True HUD 0.2.0 on. Add `"breaks": { "true_hud": "<0.2.0" }` to your
 `fabric.mod.json` (or check the version first); with an older True HUD the call fails and the whole plugin is
-skipped. A source that throws is logged and switched off; the game keeps running.
+skipped. A source that throws is logged and switched off; the game keeps running. Do not create item stacks in
+static fields of the plugin class – they cannot be built while mods are initialised.
 
 Working example: `minecraft/mods/hud/src/gametest/java/net/mavenmc/hud/gametest/ExampleHudPlugin.java`
 (checked by the client game test).

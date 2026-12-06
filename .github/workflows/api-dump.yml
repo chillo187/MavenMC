@@ -33,11 +33,23 @@ jobs:
           ALL="$JAR:$CLIENT:$FAPI"
           echo "JAR=$JAR CLIENT=$CLIENT"
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
-          echo "===== fabric render layer classes"; for f in $(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources); do unzip -l "$f" | grep -iE "RenderLayer|ChunkSection|RenderType" | grep "api.*class" | awk '{print $4}'; done | sort -u
-          p net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap "public"
-          p net.fabricmc.fabric.api.client.rendering.v1.ChunkSectionLayerMap "public"
-          p net.minecraft.client.renderer.chunk.ChunkSectionLayer "public static final"
-          p net.minecraft.client.renderer.ItemBlockRenderTypes "public static"
-          echo "--- glass model"; unzip -p "$CLIENT" assets/minecraft/models/block/glass.json; echo
+          p net.minecraft.world.inventory.InventoryMenu "public|protected|private final|static"
+          p net.minecraft.world.inventory.Slot "isActive|isHighlightable|public .*(x|y);"
+          p net.minecraft.client.gui.screens.inventory.InventoryScreen "."
+          p net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen "."
+          p net.minecraft.client.gui.screens.inventory.AbstractContainerScreen "protected|public"
+          p net.minecraft.client.gui.screens.recipebook.RecipeBookComponent "public .*(isVisible|toggleVisibility|setVisible|updateScreenPosition)"
+          p net.minecraft.client.gui.GuiGraphicsExtractor "public .*(blit|Sprite|fill|text|outline)"
+          p net.minecraft.client.gui.components.Button "public static|builder"
+          p 'net.minecraft.client.gui.components.Button$Builder' "public"
+          p net.minecraft.client.gui.components.ImageButton "public"
+          p net.minecraft.client.gui.components.WidgetSprites "public"
+          p net.minecraft.world.entity.item.ItemEntity "public .*(playerTouch|getItem|setItem|hasPickUpDelay|getTarget|getOwner)"
+          p net.minecraft.world.entity.player.Player "public .*(take|onItemPickup|awardStat)"
+          p net.minecraft.world.entity.player.Inventory "public .*(getFreeSlot|getSlotWithRemainingSpace|add\(|placeItemBackInInventory|getNonEquipmentItems)"
+          p net.fabricmc.fabric.api.client.screen.v1.ScreenEvents "public"
+          p net.fabricmc.fabric.api.client.screen.v1.Screens "public"
+          for c in $(javap -cp "$ALL" -p net.fabricmc.fabric.api.client.screen.v1.ScreenEvents | grep -oE "ScreenEvents\$[A-Za-z]+" | sort -u); do p "net.fabricmc.fabric.api.client.screen.v1.$c" "abstract"; done
+          unzip -l "$CLIENT" | grep -E "textures/gui/(sprites/)?(container/(generic|inventory)|recipe_book|widget/button)" | head -20
           echo "--- shulker blockstate"; unzip -p "$CLIENT" assets/minecraft/blockstates/shulker_box.json | head -c 600; echo
           echo "--- shulker loot"; unzip -p "$JAR" data/minecraft/loot_table/blocks/shulker_box.json | head -c 1500; echo

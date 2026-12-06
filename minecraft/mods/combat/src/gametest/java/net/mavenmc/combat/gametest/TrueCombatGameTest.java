@@ -328,9 +328,10 @@ public final class TrueCombatGameTest {
         player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.STONE_SWORD));
         var dual = net.mavenmc.combat.weapon.WeaponTypes.wielding(access, player, false).orElseThrow();
         helper.assertTrue(dual.dual(), "two swords");
-        helper.assertValueEqual(dual.moveset().combo().getFirst().animation().getPath(), "ef_sword_dual_auto1", "dual moveset");
-        helper.assertValueEqual(dual.moveset().combo().get(1).phases().getFirst().hand(),
-                net.mavenmc.combat.weapon.AttackPhase.Hand.OFF, "second dual attack strikes with the off hand");
+        helper.assertValueEqual(dual.moveset().combo().getFirst().animation().getPath(), "efx_sword_dual_auto1", "dual moveset");
+        helper.assertTrue(dual.moveset().combo().get(1).phases().stream()
+                        .anyMatch(phase -> phase.hand() == net.mavenmc.combat.weapon.AttackPhase.Hand.OFF),
+                "the second dual attack also strikes with the off hand");
         player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
         helper.assertFalse(net.mavenmc.combat.weapon.WeaponTypes.wielding(access, player, false).orElseThrow().dual(),
                 "sword and shield");

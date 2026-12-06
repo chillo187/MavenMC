@@ -27,6 +27,14 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ServerboundPickItemFromBlockPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.player.StackedItemContents;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 
 /** Server game tests for True Backpacks B1: registration, contents in the item, no nesting, locked open backpack. */
 public final class TrueBackpacksGameTest {
@@ -270,6 +278,69 @@ public final class TrueBackpacksGameTest {
      * Benchmark (B5, docs/benchmarks): the per-pickup cost of the backpack check and the cost of reading all panel
      * slots once (what the inventory menu sync does every tick), with a full netherite backpack as the worst case.
      */
+    private static ServerPlayer survivalWearing(GameTestHelper helper, ItemStack backpack) {
+        ServerPlayer player = wearing(helper, backpack);
+        player.setGameMode(GameType.SURVIVAL);
+        return player;
+    }
+
+    @GameTest
+    public void bowUsesArrowsFromTheWornBackpack(GameTestHelper helper) {
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackTier.LEATHER));
+        new BackpackContainer(backpack, BackpackTier.LEATHER.slots()).setItem(5, new ItemStack(Items.ARROW, 5));
+        ServerPlayer player = survivalWearing(helper, backpack);
+        ItemStack bow = new ItemStack(Items.BOW);
+        player.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        check(player.getProjectile(bow).is(Items.ARROW), "bow does not see the arrows in the backpack");
+        Items.BOW.releaseUsing(bow, helper.getLevel(), player, bow.getUseDuration(player) - 20);
+        ItemStack left = new BackpackContainer(BackSlot.worn(player), BackpackTier.LEATHER.slots()).getItem(5);
+        check(left.is(Items.ARROW) && left.getCount() == 4, "arrow was not taken from the backpack: " + left);
+        player.getInventory().setItem(9, new ItemStack(Items.SPECTRAL_ARROW, 1));
+        check(player.getProjectile(bow).is(Items.SPECTRAL_ARROW), "inventory arrows must come first");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void pickBlockTakesTheBlockOutOfTheBackpack(GameTestHelper helper) {
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackTier.LEATHER));
+        new BackpackContainer(backpack, BackpackTier.LEATHER.slots()).setItem(2, new ItemStack(Items.STONE, 10));
+        ServerPlayer player = survivalWearing(helper, backpack);
+        for (int i = 0; i < 9; i++) {
+            player.getInventory().setItem(i, new ItemStack(Items.DIRT, 1));
+        }
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 1.5);
+        player.connection.handlePickItemFromBlock(new ServerboundPickItemFromBlockPacket(pos, false));
+        ItemStack selected = player.getInventory().getSelectedItem();
+        check(selected.is(Items.STONE) && selected.getCount() == 10, "stone is not selected in the hotbar: " + selected);
+        ItemStack swapped = new BackpackContainer(BackSlot.worn(player), BackpackTier.LEATHER.slots()).getItem(2);
+        check(swapped.is(Items.DIRT), "the hotbar item did not go into the backpack: " + swapped);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void recipeBookUsesItemsFromTheBackpack(GameTestHelper helper) {
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackTier.LEATHER));
+        new BackpackContainer(backpack, BackpackTier.LEATHER.slots()).setItem(0, new ItemStack(Items.OAK_LOG, 3));
+        ServerPlayer player = survivalWearing(helper, backpack);
+        RecipeHolder<?> planks = helper.getLevel().getServer().getRecipeManager()
+                .byKey(ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace("oak_planks")))
+                .orElseThrow();
+        StackedItemContents available = new StackedItemContents();
+        player.getInventory().fillStackedContents(available);
+        check(available.canCraft(planks.value(), null), "recipe book does not count the backpack logs");
+        player.inventoryMenu.handlePlacement(false, false, planks, helper.getLevel(), player.getInventory());
+        boolean inGrid = false;
+        for (int i = 1; i <= 4; i++) {
+            inGrid |= player.inventoryMenu.getSlot(i).getItem().is(Items.OAK_LOG);
+        }
+        check(inGrid, "no log was placed in the crafting grid");
+        ItemStack left = new BackpackContainer(BackSlot.worn(player), BackpackTier.LEATHER.slots()).getItem(0);
+        check(left.getCount() == 2, "log was not taken from the backpack: " + left);
+        helper.succeed();
+    }
+
     @GameTest
     public void benchmarkPickupAndPanel(GameTestHelper helper) {
         ItemStack backpack = new ItemStack(BackpackItems.get(BackpackTier.NETHERITE));

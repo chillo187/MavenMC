@@ -69,4 +69,5 @@ check. Next: W4 recipes. Balancing at the end (W5).
   stock (flat string like ours). New: hit markers for ranged weapons (owner request), modelled on Tfarcenim's
   HitMarker (CC0, texture and sound reused): server sends `true_weapons:hitmarker` to the shooter when a projectile
   damages (white) or kills (red) a living entity; client draws it over the crosshair for 1 s and plays the sound.
-  Branch `ci/weapons-diag` deleted (owner: delete what is no longer needed).
+  Obsolete branches (`ci/weapons-diag`, merged feature branches) to be deleted by the owner (owner approved;
+  branch deletion is blocked for Claude in this environment).

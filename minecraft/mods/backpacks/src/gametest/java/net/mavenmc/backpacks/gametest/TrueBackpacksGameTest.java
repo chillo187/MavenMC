@@ -239,23 +239,24 @@ public final class TrueBackpacksGameTest {
     public void inventoryMenuShowsTheWornBackpack(GameTestHelper helper) {
         ServerPlayer player = wearing(helper, filledBackpack(BackpackTier.LEATHER));
         int panelSlots = 0;
-        Slot first = null;
-        for (Slot slot : player.inventoryMenu.slots) {
+        Slot feathers = null;
+        Slot beyond = null;
+        for (int i = 0; i < player.inventoryMenu.slots.size(); i++) {
+            Slot slot = player.inventoryMenu.slots.get(i);
+            check(slot.index == i, "slot " + i + " has index " + slot.index);
             if (slot instanceof WornBackpackSlot) {
-                if (first == null) {
-                    first = slot;
-                }
                 panelSlots++;
+                if (slot.getContainerSlot() == 3) {
+                    feathers = slot;
+                } else if (slot.getContainerSlot() == BackpackTier.LEATHER.slots()) {
+                    beyond = slot;
+                }
             }
         }
         check(panelSlots == BackpackTier.NETHERITE.slots(), "inventory menu has " + panelSlots + " panel slots");
-        Slot feathers = player.inventoryMenu.slots.get(first.index + 3);
-        check(feathers.isActive() && feathers.getItem().is(Items.FEATHER) && feathers.getItem().getCount() == 7,
-                "panel does not show the backpack contents: active=" + feathers.isActive() + " item=" + feathers.getItem()
-                        + " slot=" + feathers.getContainerSlot() + " size=" + feathers.container.getContainerSize()
-                        + " worn=" + BackSlot.worn(player) + " class=" + feathers.getClass().getSimpleName());
-        check(!player.inventoryMenu.slots.get(first.index + BackpackTier.LEATHER.slots()).isActive(),
-                "panel slot beyond the leather backpack is active");
+        check(feathers != null && feathers.isActive() && feathers.getItem().is(Items.FEATHER) && feathers.getItem().getCount() == 7,
+                "panel does not show the backpack contents");
+        check(beyond != null && !beyond.isActive(), "panel slot beyond the leather backpack is active");
         feathers.setByPlayer(ItemStack.EMPTY);
         check(new BackpackContainer(BackSlot.worn(player), BackpackTier.LEATHER.slots()).getItem(3).isEmpty(),
                 "taking from the panel did not change the backpack");

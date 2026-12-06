@@ -88,4 +88,4 @@ check. Next: W4 recipes. Balancing at the end (W5).
   owner chose an own look): creative tab only, no recipe, no armour; red hurt flash and wobble on hits, rising damage
   numbers and DPS above it (server sends `true_weapons:dummy_hit` to tracking players), never dies (health refilled),
   removed by a sneaking creative punch or /kill; hit markers only for projectiles as before. Texture drawn in
-  `tools/weapons/dummy.py`.
+  `tools/weapons/dummy.py`. Owner check: the dummy is now solid (no walking through it).

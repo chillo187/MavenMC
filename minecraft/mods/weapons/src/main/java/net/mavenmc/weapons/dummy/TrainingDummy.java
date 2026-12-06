@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 /**
  * Training dummy (owner request 2026-12-06): takes every hit like a mob (red flash, hurt sound, armour 0), reports
  * the damage to nearby players for the damage numbers and DPS display, and never dies – its health is refilled after
- * every hit. No equipment, no knockback, not pushable. Removed by a sneaking creative player's punch or /kill.
+ * every hit. No equipment, no knockback, not pushable, solid. Removed by a sneaking creative player's punch or /kill.
  */
 public class TrainingDummy extends LivingEntity {
     private static final double HEALTH = 1024.0;
@@ -70,6 +70,12 @@ public class TrainingDummy extends LivingEntity {
     @Override
     public boolean canUseSlot(EquipmentSlot slot) {
         return false;
+    }
+
+    /** Solid like a boat or shulker: players and mobs can't walk through it (owner 2026-12-06). */
+    @Override
+    public boolean canBeCollidedWith(Entity entity) {
+        return isAlive();
     }
 
     @Override

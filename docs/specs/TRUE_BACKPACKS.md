@@ -85,3 +85,12 @@ Measure the render layer and opening time in the benchmark before release.
     (2026-12-05: use, recolour, modify, distribute, public repository; credit + link required). Own test models
     (compact/vintage/trekking) were rejected by the owner and removed. Credits: mod description, fabric.mod.json
     contributors, `docs/THIRD_PARTY_NOTICES.md`, `tools/backpacks/enderpack/NOTICE.md`.
+
+## 10. Owner decisions 2026-12-06 (B6)
+1. The **worn** backpack counts as an extension of the player inventory; backpacks merely carried in the inventory
+   do not. The inventory itself is always searched first.
+2. Bows and crossbows take ammunition (arrows, crossbow fireworks) from the worn backpack.
+3. Pick block (middle mouse button): a block that is not in the inventory but in the worn backpack moves into the
+   hotbar and is selected; the hotbar item it replaces goes into the freed backpack slot (a backpack goes to a free
+   inventory slot instead). Creative mode is unchanged.
+4. Recipe book: counts the backpack items as available and moves missing ingredients out of the backpack.

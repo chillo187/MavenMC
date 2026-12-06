@@ -12,6 +12,9 @@ public enum RangedTier {
     BLAZE("blaze_", 1.3F, 700, 850),
     BREEZE("breeze_", 1.5F, 1000, 1200);
 
+    /** Base damage of vanilla arrows (AbstractArrow's default); tiers multiply it. */
+    public static final double ARROW_BASE_DAMAGE = 2.0;
+
     private final String prefix;
     private final float damage;
     private final int bowDurability;

@@ -24,7 +24,8 @@ public class TieredCrossbowItem extends CrossbowItem {
     protected Projectile createProjectile(Level level, LivingEntity shooter, ItemStack weapon, ItemStack ammo, boolean crit) {
         Projectile projectile = super.createProjectile(level, shooter, weapon, ammo, crit);
         if (projectile instanceof AbstractArrow arrow) {
-            arrow.setBaseDamage(arrow.getBaseDamage() * tier.damage());
+            // AbstractArrow has no base-damage getter in 26.3; every vanilla arrow starts at 2.0.
+            arrow.setBaseDamage(RangedTier.ARROW_BASE_DAMAGE * tier.damage());
         }
         return projectile;
     }

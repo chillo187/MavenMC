@@ -184,6 +184,7 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
     private static void maceSmash(ClientGameTestContext context, TestSingleplayerContext world) {
         world.getServer().runCommand("kill @e[tag=tc_target]");
         world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:mace");
+        context.waitTicks(40); // the previous attack has ended and the mace is fully charged, as a player would wait
         world.getServer().runCommand("execute at @a run summon minecraft:husk ~ ~ ~1 {NoAI:1b,PersistenceRequired:1b,Tags:[\"tc_target\"]}");
         world.getServer().runCommand("execute as @a at @s run tp @s ~ ~6 ~ 0 55");
         int before = context.computeOnClient(client -> AttackClient.attacksStarted());
@@ -191,6 +192,7 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
         for (int tick = 0; tick < 40; tick++) {
             context.waitTicks(1);
             state = context.computeOnClient(client -> "fall=" + client.player.fallDistance + " onGround=" + client.player.onGround()
+                    + " strength=" + client.player.getAttackStrengthScale(0.0F)
                     + " target=" + (client.hitResult == null ? "none" : client.hitResult.getType()));
             boolean ready = context.computeOnClient(client -> client.player.fallDistance > 2.0
                     && client.hitResult != null && client.hitResult.getType() == net.minecraft.world.phys.HitResult.Type.ENTITY);

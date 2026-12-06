@@ -24,14 +24,15 @@ class WeaponTypeTest {
     @Test
     void shippedWeaponTypesParse() throws Exception {
         WeaponType sword = load("sword");
-        assertEquals(3, sword.combo().size(), "Epic Fight sword combo");
-        assertEquals(1.25F, sword.combo().get(2).damage(), "combo finisher");
-        assertEquals(2, sword.combo().getFirst().fadeTicks());
+        assertEquals(5, sword.combo().size(), "Epic Fight Extra: 5-hit sword combo");
+        assertEquals(1.2F, sword.combo().get(4).damage(), 1.0E-6, "combo finisher (Epic Fight Extra)");
+        assertEquals(3, sword.combo().getFirst().fadeTicks(), "transition 0.15 s");
         assertEquals(2, sword.maxTargets(), "Epic Fight: a sword hits up to 2 targets");
         assertEquals(5, load("greatsword").maxTargets());
         assertTrue(sword.dash().isPresent() && sword.air().isPresent(), "dash and air attack");
-        assertEquals(3, sword.moveset(true).combo().size(), "dual swords");
-        assertEquals(4, load("dagger").moveset(true).combo().size(), "dual daggers");
+        assertEquals(5, sword.moveset(true).combo().size(), "dual swords");
+        assertEquals(5, load("dagger").moveset(true).combo().size(), "dual daggers");
+        assertEquals(2, sword.moveset(true).combo().getFirst().phases().size(), "both blades hit (two phases)");
         assertTrue(load("greatsword").dual().isEmpty(), "no dual wielding of greatswords");
         assertEquals(HitShape.THRUST, load("fists").combo().getFirst().shape());
         for (String type : new String[]{"greatsword", "longsword", "dagger", "katana", "tachi", "spear", "trident"}) {
@@ -48,8 +49,10 @@ class WeaponTypeTest {
         WeaponType greatsword = load("greatsword");
         assertEquals(1.6F, greatsword.playSpeed(greatsword.combo().getFirst(), 1.6), 1.0E-6,
                 "a light item with the greatsword type plays faster");
-        assertEquals(1.25F, sword.playSpeed(sword.dash().orElseThrow(), 2.4), 1.0E-6, "dash attacks scale half (Epic Fight)");
-        assertEquals(8, sword.combo().getFirst().lengthTicks(1.0F), "recovery 0.4 s");
+        assertEquals(1.5F, sword.playSpeed(sword.dash().orElseThrow(), 2.4), 1.0E-6,
+                "Epic Fight Extra's sword dash scales fully with the attack speed");
+        assertEquals(1.25F, sword.playSpeed(sword.air().orElseThrow(), 2.4), 1.0E-6, "air attacks scale half (Epic Fight)");
+        assertEquals(10, sword.combo().getFirst().lengthTicks(1.0F), "recovery 0.5 s");
     }
 
     @Test
@@ -70,7 +73,7 @@ class WeaponTypeTest {
     @Test
     void everyReferencedAnimationExists() throws Exception {
         Set<String> animations = new HashSet<>();
-        for (String file : new String[]{"epicfight_combat", "epicfight_stances"}) {
+        for (String file : new String[]{"epicfight_combat", "epicfight_stances", "epicfightx_combat"}) {
             try (var in = WeaponTypeTest.class.getResourceAsStream("/assets/true_combat/player_animations/" + file + ".json")) {
                 JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject()
                         .getAsJsonObject("animations").keySet().forEach(name -> animations.add("true_combat:" + name));

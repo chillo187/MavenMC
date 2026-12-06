@@ -177,5 +177,13 @@ Spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05; status in `docs/status/
 | B1 | Skeleton, 5 tier items, recipes/smithing upgrades, open in hand, contents in the item, no nesting, model (EnderPack, with permission) | done 2026-12-05, owner-checked |
 | B2 | Place as block, open, sneak-pickup, mining returns the item | done 2026-12-05, owner-checked |
 | B3 | Trinkets back slot, sneak-equip, key B, 3D model on the back (done before B2, owner order) | done 2026-12-05, owner-checked |
-| B4 | Side panel left of the inventory, pickup into the backpack | done 2026-12-06, owner check pending |
-| B5 | True HUD module, icon, benchmark, CHANGELOG, 0.1.0 | open |
+| B4 | Side panel left of the inventory, pickup into the backpack | done 2026-12-06, owner-checked |
+| B5 | True HUD module, icon, benchmark, CHANGELOG, 0.1.0 | done 2026-12-06, owner check pending |
+
+### True Backpacks – completion (2026-12-06)
+True Backpacks 0.1.0: five tiers (Leather 18, Bamboo 27, Turtle Shell 36, Diamond 45, Netherite 54 slots) with the
+EnderPack model by Lupin (written permission), crafting + smithing upgrades that keep the contents, open in the hand,
+place like a chest, Trinkets back slot (bundled, ADR-0018) with render on the back, key B, side panel at the
+inventory, pickup into the worn backpack, optional True HUD module. Tests: unit, server game tests (contents, no
+nesting, placing/mining/pick-up, drops, back slot, panel, pickup, benchmark), client game test with real input and
+screenshot checks. Performance: `docs/benchmarks/2026-12-06-true-backpacks.md`. Not released (owner decision).

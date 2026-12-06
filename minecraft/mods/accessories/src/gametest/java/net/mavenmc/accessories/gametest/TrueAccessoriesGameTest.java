@@ -85,35 +85,39 @@ public final class TrueAccessoriesGameTest {
         slot(player, "hand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
         slot(player, "offhand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
         slot(player, "chest/necklace").setItem(0, stack(Accessory.GOLDEN_HEART_NECKLACE));
-        helper.runAfterDelay(3, () -> {
-            double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-            double health = player.getAttributeValue(Attributes.MAX_HEALTH);
-            check(Math.abs(damage - (baseDamage + 2.0)) < 1e-6,
-                    "two diamond rings should give +2 attack damage, got " + (damage - baseDamage));
-            check(Math.abs(health - (baseHealth + 2.0)) < 1e-6,
-                    "the golden heart necklace should give +2 max health, got " + (health - baseHealth));
-            slot(player, "hand/ring").setItem(0, ItemStack.EMPTY);
-            slot(player, "offhand/ring").setItem(0, ItemStack.EMPTY);
-            slot(player, "chest/necklace").setItem(0, ItemStack.EMPTY);
-            helper.runAfterDelay(3, () -> {
-                check(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage) < 1e-6,
-                        "attack damage bonus stays after taking the rings off");
-                check(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth) < 1e-6,
-                        "health bonus stays after taking the necklace off");
-                helper.succeed();
-            });
-        });
+        // Mock players are not ticked by the server; Trinkets updates the modifiers in the entity tick.
+        tick(player);
+        double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double health = player.getAttributeValue(Attributes.MAX_HEALTH);
+        check(Math.abs(damage - (baseDamage + 2.0)) < 1e-6,
+                "two diamond rings should give +2 attack damage, got " + (damage - baseDamage));
+        check(Math.abs(health - (baseHealth + 2.0)) < 1e-6,
+                "the golden heart necklace should give +2 max health, got " + (health - baseHealth));
+        slot(player, "hand/ring").setItem(0, ItemStack.EMPTY);
+        slot(player, "offhand/ring").setItem(0, ItemStack.EMPTY);
+        slot(player, "chest/necklace").setItem(0, ItemStack.EMPTY);
+        tick(player);
+        check(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage) < 1e-6,
+                "attack damage bonus stays after taking the rings off");
+        check(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth) < 1e-6,
+                "health bonus stays after taking the necklace off");
+        helper.succeed();
+    }
+
+    private static void tick(ServerPlayer player) {
+        for (int i = 0; i < 3; i++) {
+            player.doTick();
+        }
     }
 
     @GameTest
     public void elytraInItsSlotLetsThePlayerGlide(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         slot(player, AccessoryKind.ELYTRA_SLOT).setItem(0, new ItemStack(Items.ELYTRA));
-        helper.runAfterDelay(2, () -> {
-            player.setOnGround(false);
-            check(canGlide(player), "an elytra in the elytra slot does not let the player glide");
-            helper.succeed();
-        });
+        tick(player);
+        player.setOnGround(false);
+        check(canGlide(player), "an elytra in the elytra slot does not let the player glide");
+        helper.succeed();
     }
 
     /** {@code LivingEntity.canGlide()} is protected; the test reads it the way the game does each tick. */

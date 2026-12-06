@@ -6,7 +6,12 @@
     "AbstractContainerMenuInvoker",
     "AbstractContainerMenuMixin",
     "InventoryMenuMixin",
-    "ItemEntityMixin"
+    "InventoryMixin",
+    "ItemEntityMixin",
+    "PlayerMixin",
+    "ProjectileWeaponItemMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerPlaceRecipeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

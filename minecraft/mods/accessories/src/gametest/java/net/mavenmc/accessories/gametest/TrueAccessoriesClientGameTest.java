@@ -1,0 +1,116 @@
+package net.mavenmc.accessories.gametest;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.Comparator;
+import java.util.stream.Stream;
+import javax.imageio.ImageIO;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.accessories.Accessory;
+import net.mavenmc.accessories.AccessoryItems;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Client game test: a real client enters a world with all accessory slots filled, opens the survival inventory and
+ * hovers the armour and offhand slots with the real cursor, so the Trinkets popups show up; screenshots of each
+ * popup and of the worn elytra are written into the log (base64) for the placement check.
+ */
+public final class TrueAccessoriesClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LoggerFactory.getLogger("true_accessories/client_gametest");
+    /** Slot positions of the vanilla survival inventory (InventoryMenu), relative to the screen's left/top. */
+    private static final int[][] HOVER = {{8, 8}, {8, 26}, {8, 44}, {77, 62}};
+    private static final String[] HOVER_NAMES = {"popup-head", "popup-chest", "popup-legs", "popup-offhand"};
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                TrueAccessoriesGameTest.slot(player, "head/hat").setItem(0, stack(Accessory.GOLDEN_CIRCLET));
+                TrueAccessoriesGameTest.slot(player, "head/face").setItem(0, stack(Accessory.DIVING_GOGGLES));
+                TrueAccessoriesGameTest.slot(player, "chest/necklace").setItem(0, stack(Accessory.GOLDEN_HEART_NECKLACE));
+                TrueAccessoriesGameTest.slot(player, "chest/cape").setItem(0, new ItemStack(Items.ELYTRA));
+                TrueAccessoriesGameTest.slot(player, "hand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
+                TrueAccessoriesGameTest.slot(player, "offhand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
+                TrueAccessoriesGameTest.slot(player, "hand/glove").setItem(0, stack(Accessory.LEATHER_GLOVES));
+                TrueAccessoriesGameTest.slot(player, "legs/belt").setItem(0, stack(Accessory.LEATHER_BELT));
+                player.getInventory().setItem(0, stack(Accessory.DIAMOND_RING));
+            });
+            context.waitTicks(5);
+
+            context.runOnClient(client -> client.gui.setScreen(new InventoryScreen(client.player)));
+            context.waitTicks(10);
+            dump(context, "inventory", 700, 420);
+            double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+            int[] origin = context.computeOnClient(client -> new int[] {
+                    (client.gui.screen().width - 176) / 2, (client.gui.screen().height - 166) / 2});
+            for (int i = 0; i < HOVER.length; i++) {
+                double x = (origin[0] + HOVER[i][0] + 8) * scale;
+                double y = (origin[1] + HOVER[i][1] + 8) * scale;
+                context.getInput().setCursorPos(x, y);
+                context.waitTicks(5);
+                dump(context, HOVER_NAMES[i], 700, 420);
+            }
+            context.runOnClient(client -> client.gui.screen().onClose());
+            context.waitTicks(5);
+
+            // The elytra in its slot from behind (worn render check).
+            context.runOnClient(client -> {
+                client.player.setXRot(10.0F);
+                client.player.setYRot(0.0F);
+                client.player.setYBodyRot(0.0F);
+                client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            });
+            context.waitTicks(10);
+            dump(context, "worn-back", 300, 300);
+            context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+            LOGGER.info("[client-gametest] True Accessories: inventory popups and worn elytra captured");
+        }
+    }
+
+    private static ItemStack stack(Accessory accessory) {
+        return new ItemStack(AccessoryItems.get(accessory));
+    }
+
+    /**
+     * Takes a screenshot and also writes its middle part into the log as base64, so the placement can be checked
+     * without downloading CI artifacts (same helper as True Backpacks' client game test).
+     */
+    private static void dump(ClientGameTestContext context, String name, int cropWidth, int cropHeight) {
+        context.takeScreenshot(name);
+        try (Stream<Path> files = Files.list(FabricLoader.getInstance().getGameDir().resolve("screenshots"))) {
+            Path file = files.filter(p -> p.getFileName().toString().contains(name))
+                    .max(Comparator.comparingLong(p -> p.toFile().lastModified())).orElse(null);
+            if (file == null) {
+                LOGGER.warn("[shot] {} not found", name);
+                return;
+            }
+            BufferedImage image = ImageIO.read(file.toFile());
+            int w = Math.min(image.getWidth(), cropWidth);
+            int h = Math.min(image.getHeight(), cropHeight);
+            BufferedImage crop = image.getSubimage((image.getWidth() - w) / 2, (image.getHeight() - h) / 2, w, h);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(crop, "png", out);
+            String data = Base64.getEncoder().encodeToString(out.toByteArray());
+            int parts = (data.length() + 3999) / 4000;
+            for (int i = 0; i < parts; i++) {
+                LOGGER.info("[shot {} {}/{}] {}", name, i + 1, parts, data.substring(i * 4000, Math.min(data.length(), (i + 1) * 4000)));
+            }
+        } catch (Exception e) {
+            LOGGER.warn("[shot] {} failed: {}", name, e.toString());
+        }
+    }
+}

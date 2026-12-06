@@ -78,12 +78,14 @@ jobs:
           xvfb-run -a ./gradlew :mods:hud:runClientGameTest --stacktrace 2>&1 | tee -a client-game-test.log
           xvfb-run -a ./gradlew :mods:combat:runClientGameTest --stacktrace 2>&1 | tee -a client-game-test.log
           xvfb-run -a ./gradlew :mods:backpacks:runClientGameTest --stacktrace 2>&1 | tee -a client-game-test.log
+          xvfb-run -a ./gradlew :mods:accessories:runClientGameTest --stacktrace 2>&1 | tee -a client-game-test.log
           # Fail if a test entrypoint did not run (e.g. test mod not loaded).
           grep -q "\[benchmark\] Mods screen open time" client-game-test.log
           grep -q "\[benchmark\] Dodge roll distance" client-game-test.log
           grep -q "\[client-gametest\] True Timber" client-game-test.log
           grep -q "\[client-gametest\] True HUD" client-game-test.log
           grep -q "\[client-gametest\] True Backpacks" client-game-test.log
+          grep -q "\[client-gametest\] True Accessories" client-game-test.log
 
       - name: Upload screenshots
         if: ${{ !cancelled() }}
@@ -96,6 +98,7 @@ jobs:
             minecraft/mods/hud/**/screenshots/
             minecraft/mods/combat/**/screenshots/
             minecraft/mods/backpacks/**/screenshots/
+            minecraft/mods/accessories/**/screenshots/
             minecraft/client-game-test.log
           retention-days: 7
 

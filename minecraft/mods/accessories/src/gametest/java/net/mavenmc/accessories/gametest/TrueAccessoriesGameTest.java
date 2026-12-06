@@ -1,0 +1,129 @@
+package net.mavenmc.accessories.gametest;
+
+import eu.pb4.trinkets.api.TrinketInventory;
+import eu.pb4.trinkets.api.TrinketSlotUtils;
+import eu.pb4.trinkets.api.TrinketsApi;
+import java.lang.reflect.Method;
+import java.util.Map;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.mavenmc.accessories.Accessory;
+import net.mavenmc.accessories.AccessoryItems;
+import net.mavenmc.accessories.AccessoryKind;
+import net.mavenmc.accessories.TrueAccessories;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Server game tests for True Accessories A1: slots, bonuses while worn, stacking rings, elytra slot. */
+public final class TrueAccessoriesGameTest {
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    /** The Trinkets inventory of a slot id {@code group/slot}, or {@code null}. */
+    static TrinketInventory slot(LivingEntity entity, String slotId) {
+        String[] parts = slotId.split("/");
+        Map<String, Map<String, TrinketInventory>> groups = TrinketsApi.getAttachment(entity).getInventory();
+        Map<String, TrinketInventory> group = groups.get(parts[0]);
+        TrinketInventory inventory = group == null ? null : group.get(parts[1]);
+        return inventory == null || inventory.getContainerSize() == 0 ? null : inventory;
+    }
+
+    private static ItemStack stack(Accessory accessory) {
+        return new ItemStack(AccessoryItems.get(accessory));
+    }
+
+    @GameTest
+    public void allAccessoriesAreRegistered(GameTestHelper helper) {
+        for (Accessory accessory : Accessory.values()) {
+            check(AccessoryItems.get(accessory) != null, accessory + " missing");
+            check(BuiltInRegistries.ITEM.getKey(AccessoryItems.get(accessory))
+                    .equals(TrueAccessories.id(accessory.itemId())), accessory + " has a wrong id");
+            ItemStack stack = stack(accessory);
+            check(stack.getMaxStackSize() == 1, accessory + " must not stack");
+            check(!stack.isDamageableItem(), accessory + " must not lose durability");
+            check(!stack.isEnchantable(), accessory + " must not be enchantable");
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void playersHaveAllAccessorySlots(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        for (String slotId : AccessoryKind.allSlots()) {
+            check(slot(player, slotId) != null, "players have no Trinkets slot " + slotId);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void accessoriesOnlyFitTheirSlots(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        for (Accessory accessory : Accessory.values()) {
+            for (String slotId : AccessoryKind.allSlots()) {
+                boolean fits = TrinketSlotUtils.mayPlace(slot(player, slotId).getOrCreateSlotAccess(0), stack(accessory));
+                boolean expected = accessory.kind().slots().contains(slotId);
+                check(fits == expected, accessory + (expected ? " does not fit " : " fits ") + slotId);
+            }
+        }
+        check(TrinketSlotUtils.mayPlace(slot(player, AccessoryKind.ELYTRA_SLOT).getOrCreateSlotAccess(0),
+                new ItemStack(Items.ELYTRA)), "the elytra does not fit the elytra slot");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void bonusesApplyWhileWornAndIdenticalRingsStack(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        double baseDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        double baseHealth = player.getAttributeValue(Attributes.MAX_HEALTH);
+        slot(player, "hand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
+        slot(player, "offhand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
+        slot(player, "chest/necklace").setItem(0, stack(Accessory.GOLDEN_HEART_NECKLACE));
+        helper.runAfterDelay(3, () -> {
+            double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+            double health = player.getAttributeValue(Attributes.MAX_HEALTH);
+            check(Math.abs(damage - (baseDamage + 2.0)) < 1e-6,
+                    "two diamond rings should give +2 attack damage, got " + (damage - baseDamage));
+            check(Math.abs(health - (baseHealth + 2.0)) < 1e-6,
+                    "the golden heart necklace should give +2 max health, got " + (health - baseHealth));
+            slot(player, "hand/ring").setItem(0, ItemStack.EMPTY);
+            slot(player, "offhand/ring").setItem(0, ItemStack.EMPTY);
+            slot(player, "chest/necklace").setItem(0, ItemStack.EMPTY);
+            helper.runAfterDelay(3, () -> {
+                check(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage) < 1e-6,
+                        "attack damage bonus stays after taking the rings off");
+                check(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth) < 1e-6,
+                        "health bonus stays after taking the necklace off");
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest
+    public void elytraInItsSlotLetsThePlayerGlide(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        slot(player, AccessoryKind.ELYTRA_SLOT).setItem(0, new ItemStack(Items.ELYTRA));
+        helper.runAfterDelay(2, () -> {
+            player.setOnGround(false);
+            check(canGlide(player), "an elytra in the elytra slot does not let the player glide");
+            helper.succeed();
+        });
+    }
+
+    /** {@code LivingEntity.canGlide()} is protected; the test reads it the way the game does each tick. */
+    private static boolean canGlide(LivingEntity entity) {
+        try {
+            Method method = LivingEntity.class.getDeclaredMethod("canGlide");
+            method.setAccessible(true);
+            return (boolean) method.invoke(entity);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("canGlide not readable: " + e);
+        }
+    }
+}

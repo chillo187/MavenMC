@@ -183,34 +183,7 @@ def euler_zyx_deg(r):
 
 
 MAX_KEY_STEP = 12.0  # degrees per key step at most (else extra keys, up to MAX_SUBDIVISION per base frame)
-MAX_SUBDIVISION = 12
-
-
-WRAP_LIMIT = 190.0
-WRAP_GAP = 0.0002
-
-
-def wrap_channel(keys):
-    """Keeps the angles of one rotation channel (time key -> [x, y, z] degrees) within +-WRAP_LIMIT; see convert."""
-    items = sorted(keys.items(), key=lambda kv: float(kv[0]))
-    out = {}
-    offset = [0.0, 0.0, 0.0]
-    previous_time = None
-    for key, value in items:
-        t = float(key)
-        shifted = [v + o for v, o in zip(value, offset)]
-        if any(abs(v) > WRAP_LIMIT for v in shifted) and previous_time is not None and t - previous_time > 2 * WRAP_GAP:
-            # Keep the old offset just before this key, then jump to the wrapped angles.
-            before = f"{t - WRAP_GAP:.5f}".rstrip("0").rstrip(".")
-            out[before] = [round(v, 2) for v in shifted]
-        for i in range(3):
-            while value[i] + offset[i] > WRAP_LIMIT:
-                offset[i] -= 360.0
-            while value[i] + offset[i] < -WRAP_LIMIT:
-                offset[i] += 360.0
-        out[key] = [round(v + o, 2) for v, o in zip(value, offset)]
-        previous_time = t
-    return out
+MAX_SUBDIVISION = 48
 
 
 def euler_near(r, previous):
@@ -517,15 +490,9 @@ def convert(armature, animation_path):
         extra += [a + (b - a) * k / parts for k in range(1, parts)]
     if extra:
         bones, local_arms, swing, debug_joints = run(sorted(base_times + extra))
-    # PAL also blends linearly between animations (combo transitions, fades to the stance). Angles that wound up
-    # past +-180 degrees during a swing would spin the limb or item the long way round in such a blend, so every
-    # channel is kept within +-WRAP_LIMIT: where an angle leaves it, it jumps by 360 degrees within WRAP_GAP seconds
-    # (the same rotation, too short to be seen).
-    for bone in bones.values():
-        if "rotation" in bone:
-            bone["rotation"] = wrap_channel(bone["rotation"])
-    for side in local_arms:
-        local_arms[side] = wrap_channel(local_arms[side])
+    # Angles are left unwrapped (they may wind past +-180 degrees during a swing): a jump by 360 degrees between two
+    # keys, however short, is a full spin that a render frame can land in (seen as a flick of the weapon). Blends
+    # between animations go through quaternions (SlerpFade), which do not care about the winding.
     name = os.path.splitext(os.path.basename(animation_path))[0]
     anim = {"animation_length": round(length, 4), "bones": bones, "_local_arms": local_arms, "_swing": swing}
     if DEBUG_JOINTS:

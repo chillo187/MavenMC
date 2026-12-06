@@ -12,6 +12,11 @@ import org.joml.Vector3f;
  * blend between, say, -170 and +170 degrees spins the limb almost once around – the "arm spins when pressing W" and
  * "weapon turns in all directions on the way back" effects. This fade converts both poses to quaternions and
  * slerps them (like Epic Fight's own pose blending); positions, scale and bend stay linear.
+ *
+ * <p>Limbs are drawn as {@code rotZ(z) * rotY(y) * rotX(x)}, but PAL draws the held-item bones ({@code right_item},
+ * {@code left_item}) as {@code rotZ(-y) * rotY(-z) * rotX(-x)} (ItemInHandLayer mixin). The quaternions must use the
+ * same convention as the renderer, otherwise the "short way" of the blend is computed for a different orientation
+ * and the weapon turns through the body during the fade (up to half a turn, measured on the EFX attack ends).
  */
 public final class SlerpFade extends AbstractFadeModifier {
     private final FadeType type;
@@ -74,12 +79,31 @@ public final class SlerpFade extends AbstractFadeModifier {
             transitionAnimation.get3DTransform(bone);
         }
         float a = getAlpha(bone.getName(), progress);
-        Quaternionf from = new Quaternionf().rotationZYX(bone.rotation.z, bone.rotation.y, bone.rotation.x);
-        Quaternionf to = new Quaternionf().rotationZYX(target.rotation.z, target.rotation.y, target.rotation.x);
-        Vector3f euler = from.slerp(to, a).getEulerAnglesZYX(new Vector3f());
-        bone.rotation.set(euler);
+        slerpRotation(bone.rotation, target.rotation, a, isItem(bone.getName()));
         bone.position.lerp(target.position, a);
         bone.scale.lerp(target.scale, a);
         bone.bend += (target.bend - bone.bend) * a;
+    }
+
+    static boolean isItem(String boneName) {
+        return "right_item".equals(boneName) || "left_item".equals(boneName);
+    }
+
+    /** Blends {@code from} towards {@code to} the short way, in the renderer's rotation convention of the bone. */
+    static void slerpRotation(Vector3f from, Vector3f to, float alpha, boolean item) {
+        Quaternionf a = toQuaternion(from, item);
+        Quaternionf b = toQuaternion(to, item);
+        Vector3f euler = a.slerp(b, alpha).getEulerAnglesZYX(new Vector3f());
+        if (item) {
+            from.set(-euler.x, -euler.z, -euler.y);
+        } else {
+            from.set(euler);
+        }
+    }
+
+    private static Quaternionf toQuaternion(Vector3f rotation, boolean item) {
+        return item
+                ? new Quaternionf().rotationZYX(-rotation.y, -rotation.z, -rotation.x)
+                : new Quaternionf().rotationZYX(rotation.z, rotation.y, rotation.x);
     }
 }

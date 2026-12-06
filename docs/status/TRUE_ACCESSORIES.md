@@ -2,7 +2,7 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** spec approved 2026-12-06; A1 (skeleton, all slots, elytra slot) in development.
+**Current:** A1 done 2026-12-06 (CI green), waiting for the owner's check. Next: A2 (all items, textures).
 
 ## Requests to other chats
 - (none)
@@ -16,3 +16,12 @@ _Owned by the True Accessories chat. Only that chat edits this file (see `docs/s
   questions Q12–Q16 added to the spec.
 - 2026-12-06: owner approved the spec (Q12–Q16: elytra slot visible, one glove slot, glasses/belt/glove items as
   proposed, loot as proposed). A1 started.
+- 2026-12-06: A1 – mod skeleton (`minecraft/mods/accessories`), Trinkets slots head/hat, head/face, chest/necklace,
+  chest/cape (vanilla elytra, glides from the slot, rendered on the back), hand/ring, offhand/ring, hand/glove,
+  legs/belt; one accessory per kind (diamond ring, golden heart necklace, golden circlet, diving goggles, leather belt,
+  leather gloves) with bonuses via the Trinkets attribute modifier component (entry marked unique = per-slot id, so
+  identical rings stack); unbreakable, not enchantable; own textures (`tools/accessories/gen_textures.py`); server and
+  client game tests (popups checked via log screenshots). Popups: head group at the helmet, chest group (elytra,
+  necklace, back) at the chestplate, belt at the leggings, off-hand ring at the offhand; the hand group (glove, main-hand
+  ring) is its own slot beside the player preview (Trinkets default for groups without a vanilla slot). Added to the
+  combined True ModMenu run and to the CI client game tests (`.github/workflows/build.yml`, own lines only).

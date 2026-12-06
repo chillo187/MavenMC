@@ -33,19 +33,11 @@ jobs:
           ALL="$JAR:$CLIENT:$FAPI"
           echo "JAR=$JAR CLIENT=$CLIENT"
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
-          p net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry "public"
-          p net.fabricmc.fabric.api.client.rendering.v1.BlockTintsFactory "public"
-          p net.minecraft.client.color.block.BlockTintSource "public"
-          javap -cp "$ALL" -p net.minecraft.client.color.block.BlockColors | grep -iE "constant|interface|static" | head
-          unzip -l "$CLIENT" | grep "client/color/block/" | head -30
-          p 'net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder$Factory' "."
-          p net.minecraft.world.level.block.state.BlockBehaviour "getCloneItemStack|onExplosionHit|getPistonPushReaction"
-          p 'net.minecraft.world.level.block.state.BlockBehaviour$Properties' "static|ofFullCopy"
-          p net.minecraft.world.item.ItemStack "CODEC|OPTIONAL_CODEC"
-          p net.minecraft.world.level.block.SoundType "WOOL|BAMBOO|NETHERITE|TURTLE"
-          p net.minecraft.world.level.block.entity.BlockEntity "codec|abstract"
-          p net.minecraft.world.level.block.Block "codec|abstract|MapCodec"
-          p net.minecraft.world.level.block.BaseEntityBlock "codec|MapCodec"
-          p net.minecraft.world.level.block.HorizontalDirectionalBlock "codec|MapCodec"
+          echo "===== fabric render layer classes"; for f in $(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources); do unzip -l "$f" | grep -iE "RenderLayer|ChunkSection|RenderType" | grep "api.*class" | awk '{print $4}'; done | sort -u
+          p net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap "public"
+          p net.fabricmc.fabric.api.client.rendering.v1.ChunkSectionLayerMap "public"
+          p net.minecraft.client.renderer.chunk.ChunkSectionLayer "public static final"
+          p net.minecraft.client.renderer.ItemBlockRenderTypes "public static"
+          echo "--- glass model"; unzip -p "$CLIENT" assets/minecraft/models/block/glass.json; echo
           echo "--- shulker blockstate"; unzip -p "$CLIENT" assets/minecraft/blockstates/shulker_box.json | head -c 600; echo
           echo "--- shulker loot"; unzip -p "$JAR" data/minecraft/loot_table/blocks/shulker_box.json | head -c 1500; echo

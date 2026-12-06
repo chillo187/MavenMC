@@ -1,6 +1,7 @@
 {
   "textures": {
-    "arrow": "minecraft:entity/projectiles/arrow"
+    "arrow": "minecraft:entity/projectiles/arrow",
+    "particle": "minecraft:entity/projectiles/arrow"
   },
   "elements": [
     {

@@ -260,7 +260,7 @@ public final class AttackServer {
                     break;
                 }
                 running.tried.get(i).add(target);
-                hit(player, target, running.attack, phase.hand());
+                hit(player, target, running.attack.damage() * phase.damage(), phase.hand());
                 net.mavenmc.combat.guard.GuardServer.dealtDamage(player);
                 running.hits[i]++;
             }
@@ -272,15 +272,15 @@ public final class AttackServer {
      * cooldown; the attack speed sets the animation speed instead), targets keep no hurt cooldown from it (so the
      * next hit window and other attackers can hit again), and off-hand hits use the off-hand item.
      */
-    private static void hit(ServerPlayer player, LivingEntity target, WeaponAttack attack, AttackPhase.Hand hand) {
+    private static void hit(ServerPlayer player, LivingEntity target, float damageFactor, AttackPhase.Hand hand) {
         boolean offHand = hand == AttackPhase.Hand.OFF && !player.getOffhandItem().isEmpty();
         if (offHand) {
             swapHands(player);
         }
         AttributeInstance damage = player.getAttribute(Attributes.ATTACK_DAMAGE);
-        boolean modified = damage != null && attack.damage() != 1.0F;
+        boolean modified = damage != null && damageFactor != 1.0F;
         if (modified) {
-            damage.addTransientModifier(new AttributeModifier(DAMAGE_MODIFIER, attack.damage() - 1.0,
+            damage.addTransientModifier(new AttributeModifier(DAMAGE_MODIFIER, damageFactor - 1.0,
                     AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
         EntityAccessor cooldown = (EntityAccessor) target;

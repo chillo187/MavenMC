@@ -25,7 +25,9 @@ import net.minecraft.resources.Identifier;
  * <p>Coordinates are the player's frame: x to the left, y up, z forward, in blocks, feet at the origin.
  */
 public final class Swings {
-    private static final String RESOURCE = "/" + CombatConfig.MOD_ID + "/swings/epicfight.json";
+    /** Epic Fight's and Epic Fight Extra's swings (ef_* and efx_* animations). */
+    private static final java.util.List<String> RESOURCES = java.util.List.of(
+            "/" + CombatConfig.MOD_ID + "/swings/epicfight.json", "/" + CombatConfig.MOD_ID + "/swings/epicfightx.json");
     private static Map<Identifier, Swing> swings;
 
     private Swings() {
@@ -41,17 +43,19 @@ public final class Swings {
 
     private static Map<Identifier, Swing> load() {
         Map<Identifier, Swing> result = new HashMap<>();
-        try (InputStream in = Swings.class.getResourceAsStream(RESOURCE)) {
-            if (in == null) {
-                TrueCombat.LOGGER.warn("[{}] Swing data {} missing: attacks use the simple hit area.", CombatConfig.MOD_ID, RESOURCE);
-                return result;
+        for (String resource : RESOURCES) {
+            try (InputStream in = Swings.class.getResourceAsStream(resource)) {
+                if (in == null) {
+                    TrueCombat.LOGGER.warn("[{}] Swing data {} missing: its attacks use the simple hit area.", CombatConfig.MOD_ID, resource);
+                    continue;
+                }
+                JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+                for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
+                    result.put(Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, entry.getKey()), parse(entry.getValue().getAsJsonObject()));
+                }
+            } catch (IOException | RuntimeException exception) {
+                TrueCombat.LOGGER.error("[{}] Could not read swing data {}", CombatConfig.MOD_ID, resource, exception);
             }
-            JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-            for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
-                result.put(Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, entry.getKey()), parse(entry.getValue().getAsJsonObject()));
-            }
-        } catch (IOException | RuntimeException exception) {
-            TrueCombat.LOGGER.error("[{}] Could not read swing data {}", CombatConfig.MOD_ID, RESOURCE, exception);
         }
         return result;
     }

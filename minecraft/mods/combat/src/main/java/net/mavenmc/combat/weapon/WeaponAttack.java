@@ -46,7 +46,7 @@ public record WeaponAttack(Identifier animation, float transition, float recover
             return phases;
         }
         return List.of(new AttackPhase(recovery * 0.4F, recovery * 0.5F, List.of(AttackPhase.Joint.TOOL_R),
-                AttackPhase.Hand.MAIN, Optional.empty()));
+                AttackPhase.Hand.MAIN, Optional.empty(), 1.0F));
     }
 
     /**

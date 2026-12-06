@@ -26,6 +26,9 @@ Combat system phases C1–C6 (docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md).
   only / arms and weapon / vanilla), weapon trails.
 
 ### Changed
+- Weapon attacks use Epic Fight Extra's animations (smoother, 5-hit combos, new dash and air attacks) with its
+  timings, hit windows and speeds; multi-hit attacks deal per-hit damage (phase `damage`). Epic Fight's attacks stay
+  available (`true_combat:ef_*`).
 - Roll key is now left Alt (was R); rolls cost stamina by default (setting: stamina or hunger with charges).
 - The roll uses Epic Fight's roll animations with bending arms and legs: a forward roll turned into the roll
   direction (also sideways), a backward roll when rolling back; 0.63 s like Epic Fight.

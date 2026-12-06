@@ -19,15 +19,15 @@
   },
   "combo": [
     {
-      "animation": "true_combat:ef_greatsword_auto1",
-      "transition": 0.25,
-      "recovery": 0.65,
+      "animation": "true_combat:efx_greatsword_auto1",
+      "transition": 0.2,
+      "recovery": 1.2,
       "attack_speed": 1.0,
       "damage": 1.0,
       "phases": [
         {
-          "from": 0.15,
-          "to": 0.25,
+          "from": 0.35,
+          "to": 0.5,
           "joints": [
             "tool_r"
           ]
@@ -37,15 +37,69 @@
       "angle": 80
     },
     {
-      "animation": "true_combat:ef_greatsword_auto2",
-      "transition": 0.1,
-      "recovery": 1.5,
+      "animation": "true_combat:efx_greatsword_auto2",
+      "transition": 0.15,
+      "recovery": 1.2,
       "attack_speed": 1.0,
       "damage": 1.0,
       "phases": [
         {
-          "from": 0.5,
-          "to": 0.65,
+          "from": 0.45,
+          "to": 0.7,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
+      "shape": "horizontal",
+      "angle": 80
+    },
+    {
+      "animation": "true_combat:efx_greatsword_auto3",
+      "transition": 0.3,
+      "recovery": 1.0,
+      "attack_speed": 1.0,
+      "damage": 1.0,
+      "phases": [
+        {
+          "from": 0.35,
+          "to": 0.5,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
+      "shape": "horizontal",
+      "angle": 80
+    },
+    {
+      "animation": "true_combat:efx_greatsword_auto4",
+      "transition": 0.15,
+      "recovery": 1.2,
+      "attack_speed": 1.0,
+      "damage": 1.1,
+      "phases": [
+        {
+          "from": 0.4,
+          "to": 0.8,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
+      "shape": "horizontal",
+      "angle": 80
+    },
+    {
+      "animation": "true_combat:efx_greatsword_auto5",
+      "transition": 0.2,
+      "recovery": 1.4,
+      "attack_speed": 1.0,
+      "damage": 1.2,
+      "phases": [
+        {
+          "from": 0.6,
+          "to": 0.7,
           "joints": [
             "tool_r"
           ]
@@ -56,16 +110,15 @@
     }
   ],
   "dash": {
-    "animation": "true_combat:ef_greatsword_dash",
+    "animation": "true_combat:efx_greatsword_dash",
     "transition": 0.2,
-    "recovery": 1.2,
+    "recovery": 0.65,
     "attack_speed": 1.0,
-    "speed_factor": 0.5,
     "damage": 1.1,
     "phases": [
       {
-        "from": 0.35,
-        "to": 0.6,
+        "from": 0.4,
+        "to": 0.45,
         "joints": [
           "tool_r"
         ]
@@ -75,16 +128,15 @@
     "angle": 80
   },
   "air": {
-    "animation": "true_combat:ef_greatsword_airslash",
-    "transition": 0.1,
-    "recovery": 0.75,
+    "animation": "true_combat:efx_greatsword_airslash",
+    "transition": 0.2,
+    "recovery": 0.6,
     "attack_speed": 1.0,
-    "speed_factor": 0.5,
     "damage": 1.5,
     "phases": [
       {
-        "from": 0.55,
-        "to": 0.71,
+        "from": 0.4,
+        "to": 0.5,
         "joints": [
           "tool_r"
         ]

@@ -19,15 +19,15 @@
   },
   "combo": [
     {
-      "animation": "true_combat:ef_tachi_auto1",
-      "transition": 0.1,
-      "recovery": 0.55,
+      "animation": "true_combat:efx_tachi_auto1",
+      "transition": 0.2,
+      "recovery": 0.6,
       "attack_speed": 1.2,
       "damage": 1.0,
       "phases": [
         {
-          "from": 0.35,
-          "to": 0.4,
+          "from": 0.3,
+          "to": 0.35,
           "joints": [
             "tool_r"
           ]
@@ -37,15 +37,15 @@
       "angle": 65
     },
     {
-      "animation": "true_combat:ef_tachi_auto2",
-      "transition": 0.15,
+      "animation": "true_combat:efx_tachi_auto2",
+      "transition": 0.2,
       "recovery": 0.5,
       "attack_speed": 1.2,
       "damage": 1.0,
       "phases": [
         {
-          "from": 0.2,
-          "to": 0.3,
+          "from": 0.275,
+          "to": 0.35,
           "joints": [
             "tool_r"
           ]
@@ -55,15 +55,58 @@
       "angle": 65
     },
     {
-      "animation": "true_combat:ef_tachi_auto3",
-      "transition": 0.15,
+      "animation": "true_combat:efx_tachi_auto3",
+      "transition": 0.2,
       "recovery": 0.85,
       "attack_speed": 1.2,
-      "damage": 1.25,
+      "damage": 1.0,
       "phases": [
         {
-          "from": 0.2,
-          "to": 0.3,
+          "from": 0.3,
+          "to": 0.35,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
+      "shape": "horizontal",
+      "angle": 65
+    },
+    {
+      "animation": "true_combat:efx_tachi_auto4",
+      "transition": 0.2,
+      "recovery": 0.8,
+      "attack_speed": 1.2,
+      "damage": 0.85,
+      "phases": [
+        {
+          "from": 0.3,
+          "to": 0.4,
+          "joints": [
+            "tool_r"
+          ]
+        },
+        {
+          "from": 0.45,
+          "to": 0.6,
+          "joints": [
+            "tool_r"
+          ]
+        }
+      ],
+      "shape": "horizontal",
+      "angle": 65
+    },
+    {
+      "animation": "true_combat:efx_tachi_auto5",
+      "transition": 0.2,
+      "recovery": 1.0,
+      "attack_speed": 1.2,
+      "damage": 1.2,
+      "phases": [
+        {
+          "from": 0.45,
+          "to": 0.55,
           "joints": [
             "tool_r"
           ]
@@ -74,15 +117,14 @@
     }
   ],
   "dash": {
-    "animation": "true_combat:ef_tachi_dash",
-    "transition": 0.1,
-    "recovery": 1.0,
+    "animation": "true_combat:efx_tachi_dash",
+    "transition": 0.2,
+    "recovery": 0.475,
     "attack_speed": 1.2,
-    "speed_factor": 0.5,
     "damage": 1.1,
     "phases": [
       {
-        "from": 0.3,
+        "from": 0.1,
         "to": 0.4,
         "joints": [
           "tool_r"
@@ -93,16 +135,15 @@
     "angle": 65
   },
   "air": {
-    "animation": "true_combat:ef_longsword_airslash",
+    "animation": "true_combat:efx_tachi_airslash",
     "transition": 0.1,
-    "recovery": 0.5,
-    "attack_speed": 1.4286,
-    "speed_factor": 0.5,
+    "recovery": 1.0,
+    "attack_speed": 1.2,
     "damage": 1.5,
     "phases": [
       {
-        "from": 0.3,
-        "to": 0.41,
+        "from": 0.425,
+        "to": 0.5,
         "joints": [
           "tool_r"
         ]

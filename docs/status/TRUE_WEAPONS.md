@@ -58,3 +58,9 @@ check. Next: W4 recipes. Balancing at the end (W5).
   textures (same layout as Extra Bows 3D's frame/stock), 3D ammo incl. multishot; inventory keeps the flat
   composite. Longbow: 2D arrow removed in the hands, 3D arrow added (moved like the Longbow mod's arrow); 1.3×
   only in third person.
+- 2026-12-06: owner check: longbow still flat (its display came from Extra Bows 3D's string model, z scale 0) →
+  hand view now frame with depth + flat string + 3D arrow. Owner wants the crossbow string flat like vanilla → tier
+  crossbows use Extra Bows 3D's tree as designed (flat string layer, 3D ammo in the hands). Vanilla crossbow (stick
+  tier) gets the same 3D ammo via an `assets/minecraft/items/crossbow.json` override (inventory unchanged).
+  Temporary branch `ci/weapons-diag` (javap dump of vanilla classes, found the hardcoded bow/crossbow checks) – delete
+  after owner approval. Next: W4 recipes.

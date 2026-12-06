@@ -16,7 +16,7 @@ Run from the repository root with both sources checked out:
     BW_ASSETS=<basic-weapons checkout>/common/src/main/resources/assets/basicweapons \\
     SBA_ASSETS=<SimpleBattleaxes-1.0.jar extracted>/assets/simplebattleaxes \\
     EB_ASSETS=<extra-bows-fabric jar extracted>/assets/bows E3D_ASSETS=<Extra_Bows_3D.zip extracted>/assets \\
-    LB_ASSETS=<Longbow jar extracted>/assets/lb \\
+    LB_ASSETS=<Longbow jar extracted>/assets/lb BBP_ASSETS=<Better_Bows.zip extracted>/assets/minecraft \\
     python3 tools/weapons/generate_assets.py
 """
 import colorsys
@@ -329,11 +329,11 @@ def model_ref(path):
 #   arrow in the hand by Ewan Howell, loaded-ammo overlays incl. multishot); the frames are recoloured per tier:
 #   bamboo from iron, blaze from golden, breeze from diamond; blaze and breeze use the "restrung" (red) string;
 # - longbows: the Longbow mod's design, wood recoloured per tier, red string for blaze and breeze.
-# The 3D crossbow of Extra Bows 3D needs Ewan Howell's "Better Bows" files, which we do not have: crossbows show
-# the 2D ammo overlays in every view.
+# The 3D arrows on crossbows (single and multishot, every ammo type) come from Ewan Howell's "Better Bows".
 EB = os.environ.get("EB_ASSETS")      # extra-bows jar: assets/bows
 E3D = os.environ.get("E3D_ASSETS")    # Extra_Bows_3D.zip: assets
 LB = os.environ.get("LB_ASSETS")      # Longbow jar: assets/lb
+BBP = os.environ.get("BBP_ASSETS")    # Better_Bows.zip (Ewan Howell): assets/minecraft
 RANGED_TIERS = [  # id prefix, English, German, source material, restrung
     ("", "", "", None, False),
     ("bamboo_", "Bamboo ", "Bambus-", "iron", False),
@@ -374,21 +374,45 @@ def rewrite(value):
         return f"{NS}:{RANGED}/" + value[len("bows:item/"):]
     if value.startswith("better_bows:item/"):
         return f"{NS}:{RANGED}/bb_" + value[len("better_bows:item/"):]
+    for prefix in ("minecraft:item/better_bows/", "item/better_bows/"):
+        if value.startswith(prefix):
+            return f"{NS}:{RANGED}/bbp_" + value[len(prefix):]
     if value == "entity/projectiles/arrow":
         return "minecraft:entity/projectiles/arrow"
+    if value in ("entity/projectiles/spectral_arrow", "entity/projectiles/arrow_spectral"):
+        return "minecraft:entity/projectiles/arrow_spectral"  # 26.x name
     return value
+
+
+def copy_better_bows(path, seen=set()):
+    """Copies a Better Bows model (and its parents and textures) into our namespace."""
+    if path in seen:
+        return
+    seen.add(path)
+    model = json.load(open(f"{BBP}/models/item/better_bows/{path}.json"))
+    model.pop("credit", None)
+    model.pop("format_version", None)
+    if "parent" in model:
+        if "better_bows/" in model["parent"]:
+            copy_better_bows(model["parent"].split("better_bows/")[1])
+        model["parent"] = rewrite(model["parent"])
+    textures = {}
+    for key, value in model.get("textures", {}).items():
+        if not value.startswith("#") and "better_bows/" in value:
+            copy_texture(f"{BBP}/textures/item/better_bows/{value.split('better_bows/')[1]}.png",
+                         "bbp_" + value.split("better_bows/")[1])
+        textures[key] = rewrite(value)
+    model["textures"] = textures
+    write(f"assets/{NS}/models/{RANGED}/bbp_{path}.json", model)
 
 
 def rewrite_tree(node, names):
     if isinstance(node, dict):
-        if node.get("type") in ("select", "minecraft:select") and node.get("property") in ("display_context",
-                                                                                           "minecraft:display_context") \
-                and names.get("__flat_ammo") and any("crossbow" in json.dumps(c) for c in node.get("cases", [])):
-            # Crossbow ammo: the 3D variants need Ewan Howell's Better Bows files -> the 2D (gui) overlay everywhere.
-            return rewrite_tree(node["cases"][0]["model"], names)
         out = {}
         for k, v in node.items():
             if k == "model" and isinstance(v, str):
+                if "better_bows/" in v and not v.startswith("better_bows:"):
+                    copy_better_bows(v.split("better_bows/")[1])
                 out[k] = names.get(v, rewrite(v))
             else:
                 out[k] = rewrite_tree(v, names)
@@ -413,6 +437,43 @@ def copy_texture(src, name, image=None):
     save_png(image if image is not None else Image.open(src).convert("RGBA"), f"assets/{NS}/textures/{RANGED}/{name}.png")
 
 
+def better_bows_crossbow(tier, restrung):
+    """Better Bows' 3D crossbow (hand view) with our tier textures: its texture layout equals Extra Bows 3D's
+    frame/stock split, so the recoloured tier textures fit; blaze and breeze get red strings."""
+    tree = json.load(open(f"{BBP}/items/crossbow.json"))["model"]["fallback"]
+    strings = f"{NS}:{RANGED}/bbp_crossbow_strings_alt" if restrung else f"{NS}:{RANGED}/bbp_crossbow_strings"
+    tier_textures = {"crossbow": f"{NS}:{RANGED}/{tier}_crossbow", "base": f"{NS}:{RANGED}/{tier}_crossbow_base",
+                     "particle": f"{NS}:{RANGED}/{tier}_crossbow_base", "string": strings}
+
+    def textures_of(path):
+        model = json.load(open(f"{BBP}/models/item/better_bows/{path}.json"))
+        own = model.get("textures", {})
+        parent = model.get("parent", "")
+        return {**(textures_of(parent.split("better_bows/")[1]) if "better_bows/" in parent else {}), **own}
+
+    def walk(node):
+        if isinstance(node, dict):
+            out = {}
+            for k, v in node.items():
+                if k == "model" and isinstance(v, str) and "better_bows/" in v:
+                    path = v.split("better_bows/")[1]
+                    copy_better_bows(path)
+                    if "crossbow" in textures_of(path):
+                        write(f"assets/{NS}/models/{RANGED}/{tier}_bbp_{path}.json",
+                              {"parent": f"{NS}:{RANGED}/bbp_{path}", "textures": tier_textures})
+                        out[k] = f"{NS}:{RANGED}/{tier}_bbp_{path}"
+                    else:
+                        out[k] = f"{NS}:{RANGED}/bbp_{path}"
+                else:
+                    out[k] = walk(v)
+            return out
+        if isinstance(node, list):
+            return [walk(v) for v in node]
+        return node
+
+    return walk(tree)
+
+
 def ranged(en, de):
     """Writes the ranged weapons; returns (bows incl. longbows, crossbows) item ids."""
     eb_tex, e3d_models = f"{EB}/textures/item", f"{E3D}/bows/models/item"
@@ -427,10 +488,26 @@ def ranged(en, de):
             copy_model(f"{e3d_models}/arrow_{state}.json", f"arrow_{state}")
             copy_model(f"{E3D}/better_bows/models/item/arrow_{state}.json", f"bb_arrow_{state}",
                        {"arrow": "entity/projectiles/arrow", "particle": "entity/projectiles/arrow"})
+    # Better Bows' 3D crossbow strings, and a red ("restrung") copy for blaze and breeze.
+    strings = Image.open(f"{BBP}/textures/item/better_bows/crossbow_strings.png").convert("RGBA")
+    copy_texture(None, "bbp_crossbow_strings", strings)
+    alt = Image.open(f"{eb_tex}/crossbow_alt_standby.png").convert("RGBA")
+    base_string = Image.open(f"{eb_tex}/crossbow_standby.png").convert("RGBA")
+    red = sorted({alt.getpixel((x, y))[:3] for y in range(16) for x in range(16)
+                  if alt.getpixel((x, y))[3] and alt.getpixel((x, y)) != base_string.getpixel((x, y))}, key=lum)
+    copy_texture(None, "bbp_crossbow_strings_alt", rank_recolor(strings, red or [(120, 20, 20), (200, 50, 40)]))
     # The 3D arrow uses the vanilla arrow entity texture; item models can only use the items atlas, so the texture
     # is added to it by reference (no file is copied).
     write("assets/minecraft/atlases/items.json",
-          {"sources": [{"type": "minecraft:single", "resource": "minecraft:entity/projectiles/arrow"}]})
+          {"sources": [{"type": "minecraft:single", "resource": "minecraft:entity/projectiles/arrow"},
+                       {"type": "minecraft:single", "resource": "minecraft:entity/projectiles/arrow_spectral"}]})
+    # Extra Bows 3D's 3D crossbow ammo (better_bows namespace), and its 2D tipped-arrow tip layer.
+    for name in ("crossbow_arrow", "crossbow_firework", "crossbow_spectral_arrow", "crossbow_tipped_arrow"):
+        model = copy_model(f"{E3D}/better_bows/models/item/{name}.json", f"bb_{name}")
+        for value in model["textures"].values():
+            if "bbp_" in value:
+                src = value.split("bbp_")[1]
+                copy_texture(f"{BBP}/textures/item/better_bows/{src}.png", f"bbp_{src}")
     for ammo in ("arrow", "firework"):
         copy_texture(f"{eb_tex}/crossbow_{ammo}.png", f"crossbow_{ammo}")
     for name in ("crossbow_arrow_multishot", "crossbow_firework_multishot", "crossbow_spectral_arrow",
@@ -440,8 +517,11 @@ def ranged(en, de):
                  "crossbow_spectral_arrow", "crossbow_spectral_arrow_multishot", "crossbow_tipped_arrow",
                  "crossbow_tipped_arrow_multishot"):
         model = json.load(open(f"{e3d_models}/{name}.json"))
-        textures = {"layer0": model["textures"]["layer0"]}  # the tipped-arrow tip layer is a Better Bows file
-        copy_model(f"{e3d_models}/{name}.json", name, textures)
+        for value in model["textures"].values():
+            if "better_bows/" in value and not value.startswith("better_bows:"):
+                src = value.split("better_bows/")[1]
+                copy_texture(f"{BBP}/textures/item/better_bows/{src}.png", f"bbp_{src}")
+        copy_model(f"{e3d_models}/{name}.json", name)
 
     bows, crossbows = [], []
     for prefix, t_en, t_de, src, restrung in RANGED_TIERS:
@@ -474,20 +554,62 @@ def ranged(en, de):
             copy_texture(None, f"{tier}_{part}", rank_recolor(image, palette))
             copy_model(f"{e3d_models}/{src}_{part}.json", f"{tier}_{part}", {"layer0": f"bows:item/{tier}_{part}"})
         names = {f"bows:item/{src}_crossbow_base": f"{NS}:{RANGED}/{tier}_crossbow_base",
-                 f"bows:item/{src}_crossbow": f"{NS}:{RANGED}/{tier}_crossbow", "__flat_ammo": True}
+                 f"bows:item/{src}_crossbow": f"{NS}:{RANGED}/{tier}_crossbow"}
         if restrung:
             for state in ("standby", "pulling_0", "pulling_1", "pulling_2"):
                 names[f"bows:item/crossbow_string_{state}"] = f"{NS}:{RANGED}/crossbow_string_alt_{state}"
         crossbow = f"{prefix}crossbow"
-        write(f"assets/{NS}/items/{crossbow}.json",
-              rewrite_tree(json.load(open(f"{E3D}/bows/items/{src}_crossbow.json")), names))
+        inventory = rewrite_tree(json.load(open(f"{E3D}/bows/items/{src}_crossbow.json")), names)["model"]
+        hand = better_bows_crossbow(tier, restrung)
+        # Inventory: Extra Bows 3D's flat composite with ammo overlays; hands: Better Bows' 3D crossbow in our colours.
+        write(f"assets/{NS}/items/{crossbow}.json", {"model": {
+            "type": "minecraft:select", "property": "minecraft:display_context",
+            "cases": [{"when": "gui", "model": inventory}], "fallback": hand}})
         crossbows.append(crossbow)
         en[f"item.{NS}.{crossbow}"] = f"{t_en}Crossbow"
         de[f"item.{NS}.{crossbow}"] = f"{t_de}Armbrust"
 
-    # Longbows: the Longbow mod's four textures; wood recoloured per tier, red string for blaze and breeze.
+    # Longbows: the Longbow mod's four textures; wood recoloured per tier, red string for blaze and breeze. In the
+    # hands the drawn 2D arrow is removed and the 3D arrow (as on the bows) is shown instead (owner 2026-12-06);
+    # larger than a bow in third person, vanilla bow size in first person (it filled the screen at 1.3×).
     bow_display = json.load(open(f"{e3d_models}/bow_string_standby.json"))["display"]
-    longbow_display = scaled({k: v for k, v in bow_display.items() if "person" in k}, LONGBOW_SCALE)
+    arrow_model = json.load(open(f"{E3D}/better_bows/models/item/arrow_pulling_0.json"))
+
+    def longbow_scale(display):
+        return {k: {**v, "scale": [round(c * (LONGBOW_SCALE if "thirdperson" in k else 1.0), 3) for c in v["scale"]]}
+                for k, v in display.items() if "person" in k}
+
+    longbow_display = longbow_scale(bow_display)
+    vanilla_arrow = Image.open(f"{eb_tex}/arrow_pulling_0.png").convert("RGBA")
+    arrow_pixels = [(x, y) for y in range(16) for x in range(16) if vanilla_arrow.getpixel((x, y))[3]]
+
+    def find_arrow(image):
+        """The Longbow mod draws the vanilla arrow sprite, shifted: returns (dx, dy) and the arrow's pixels."""
+        best = max(((sum(1 for x, y in arrow_pixels if 0 <= x + dx < 16 and 0 <= y + dy < 16
+                         and image.getpixel((x + dx, y + dy)) == vanilla_arrow.getpixel((x, y))), dx, dy)
+                    for dx in range(-4, 5) for dy in range(-4, 5)))
+        _, dx, dy = best
+        return dx, dy, [(x + dx, y + dy) for x, y in arrow_pixels if 0 <= x + dx < 16 and 0 <= y + dy < 16
+                        and image.getpixel((x + dx, y + dy)) == vanilla_arrow.getpixel((x, y))]
+
+    # One 3D arrow per pull state: Extra Bows 3D's arrow for the vanilla arrow sprite, moved like the Longbow mod's.
+    arrow_shift = {}
+    for state in ("pulling_0", "pulling_1", "pulling_2"):
+        dx, dy, _ = find_arrow(Image.open(f"{LB}/textures/item/longbow_{state}.png").convert("RGBA"))
+        arrow_shift[state] = (dx, dy)
+        model = json.loads(json.dumps(arrow_model))
+        model.pop("credit", None)
+        model.pop("format_version", None)
+        model["textures"] = {"arrow": "minecraft:entity/projectiles/arrow", "particle": "minecraft:entity/projectiles/arrow"}
+        for element in model["elements"]:
+            for key in ("from", "to"):
+                element[key] = [element[key][0] + dx, element[key][1] - dy, element[key][2]]
+            if "rotation" in element:
+                o = element["rotation"]["origin"]
+                element["rotation"]["origin"] = [o[0] + dx, o[1] - dy, o[2]]
+        model["display"] = {**model.get("display", {}), **longbow_scale(model.get("display", {}))}
+        write(f"assets/{NS}/models/{RANGED}/longbow_arrow_{state}.json", model)
+
     alt = Image.open(f"{eb_tex}/bow_alt_standby.png").convert("RGBA")
     base = Image.open(f"{eb_tex}/bow_standby.png").convert("RGBA")
     red = sorted({alt.getpixel((x, y))[:3] for y in range(16) for x in range(16)
@@ -498,28 +620,41 @@ def ranged(en, de):
         for state, file in (("standby", "longbow"), ("pulling_0", "longbow_pulling_0"),
                             ("pulling_1", "longbow_pulling_1"), ("pulling_2", "longbow_pulling_2")):
             image = Image.open(f"{LB}/textures/item/{file}.png").convert("RGBA")
+            arrow = set(find_arrow(image)[2]) if state != "standby" else set()
             if prefix:
                 wood, string = [], []
                 for y in range(16):
                     for x in range(16):
                         r, g, b, a = image.getpixel((x, y))
-                        if not a:
-                            continue
+                        if not a or (x, y) in arrow:
+                            continue  # the drawn arrow keeps its colours
                         h, sat, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
                         if sat < 0.1:
                             string.append((x, y))  # grey string
-                        elif state != "standby" and abs(x - y) <= 1:
-                            continue  # the drawn arrow lies on the diagonal: keep its colours
                         elif 0.08 < h < 0.14 and sat > 0.25:  # wood (the red-brown grip wrap stays)
                             wood.append((x, y))
                 image = rank_recolor(image, TIER_PALETTES[prefix], wood)
                 if restrung and string:
                     image = rank_recolor(image, list(red), string)
             name = f"{tier}_longbow_{state}"
-            copy_texture(None, name, image)
+            copy_texture(None, name, image)  # inventory: with the 2D arrow
             write(f"assets/{NS}/models/{RANGED}/{name}.json", {"parent": "minecraft:item/generated",
                   "textures": {"layer0": f"{NS}:{RANGED}/{name}"}, "display": longbow_display})
-            states[state] = {"type": "minecraft:model", "model": f"{NS}:{RANGED}/{name}"}
+            gui = {"type": "minecraft:model", "model": f"{NS}:{RANGED}/{name}"}
+            if not arrow:
+                states[state] = gui
+                continue
+            hand_image = image.copy()
+            for p in arrow:
+                hand_image.putpixel(p, (0, 0, 0, 0))
+            copy_texture(None, f"{name}_hand", hand_image)
+            write(f"assets/{NS}/models/{RANGED}/{name}_hand.json", {"parent": "minecraft:item/generated",
+                  "textures": {"layer0": f"{NS}:{RANGED}/{name}_hand"}, "display": longbow_display})
+            states[state] = {"type": "minecraft:select", "property": "minecraft:display_context",
+                             "cases": [{"when": "gui", "model": gui}],
+                             "fallback": {"type": "minecraft:composite", "models": [
+                                 {"type": "minecraft:model", "model": f"{NS}:{RANGED}/{name}_hand"},
+                                 {"type": "minecraft:model", "model": f"{NS}:{RANGED}/longbow_arrow_{state}"}]}}
         longbow = f"{prefix}longbow"
         # use_duration in seconds × scale: the longbow needs 2.25× as long (Longbow mod thresholds 0.45 / 0.9).
         write(f"assets/{NS}/items/{longbow}.json", {"model": {
@@ -536,8 +671,8 @@ def ranged(en, de):
 
 
 def main():
-    if not all((EF, BW, SBA, EB, E3D, LB)):
-        raise SystemExit("set EF_ASSETS, BW_ASSETS, SBA_ASSETS, EB_ASSETS, E3D_ASSETS and LB_ASSETS (see the docstring)")
+    if not all((EF, BW, SBA, EB, E3D, LB, BBP)):
+        raise SystemExit("set EF_ASSETS, BW_ASSETS, SBA_ASSETS, EB_ASSETS, E3D_ASSETS, LB_ASSETS and BBP_ASSETS")
     for folder in ("models/item", "textures/item", "items"):
         shutil.rmtree(os.path.join(ROOT, f"assets/{NS}/{folder}"), ignore_errors=True)
     ramps = reference_ramps()

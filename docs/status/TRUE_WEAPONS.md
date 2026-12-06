@@ -52,3 +52,9 @@ check. Next: W4 recipes. Balancing at the end (W5).
   time, +50 % arrow speed, 0.25 spread, +25 % damage; zoom for our bows (longbow over its longer draw), charged-
   crossbow arm pose and first-person hands via client mixins (vanilla checks `Items.BOW`/`Items.CROSSBOW` there –
   found with a temporary diagnostics branch `ci/weapons-diag`, not merged). Mobs with tiered bows: not planned.
+- 2026-12-06: owner check of W3: bows and crossbows fine; longbow flat in the hand and too large in first person;
+  charged crossbow arrow misplaced in F5 (our 2D ammo overlay had no crossbow transforms). With Ewan Howell's
+  Better Bows (owner provided, permission covered): crossbows in the hands are Better Bows' 3D crossbow with our tier
+  textures (same layout as Extra Bows 3D's frame/stock), 3D ammo incl. multishot; inventory keeps the flat
+  composite. Longbow: 2D arrow removed in the hands, 3D arrow added (moved like the Longbow mod's arrow); 1.3×
+  only in third person.

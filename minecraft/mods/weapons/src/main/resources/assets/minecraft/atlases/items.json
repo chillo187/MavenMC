@@ -3,6 +3,10 @@
     {
       "type": "minecraft:single",
       "resource": "minecraft:entity/projectiles/arrow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/projectiles/arrow_spectral"
     }
   ]
 }

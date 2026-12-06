@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
+import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.BackpackBlocks;
 import net.mavenmc.backpacks.BackpackTier;
 import net.mavenmc.backpacks.OpenBackpackPayload;
@@ -15,6 +16,7 @@ import net.mavenmc.backpacks.TrueBackpacks;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.core.component.DataComponents;
 
 /** Client side of True Backpacks: key B opens the worn backpack (owner decision 2026-12-05). */
 public final class TrueBackpacksClient implements ClientModInitializer {
@@ -42,7 +44,18 @@ public final class TrueBackpacksClient implements ClientModInitializer {
         });
     }
 
+    /** Contents of the worn backpack at the last tick, to notice changes (identity of the immutable component). */
+    private static Object lastWornContents;
+
     private static void tick(Minecraft minecraft) {
+        if (minecraft.player != null) {
+            // The recipe book recounts only when the inventory reports a change; backpack contents count too (B6).
+            Object contents = BackSlot.worn(minecraft.player).get(DataComponents.CONTAINER);
+            if (contents != lastWornContents) {
+                lastWornContents = contents;
+                minecraft.player.getInventory().setChanged();
+            }
+        }
         while (OPEN_KEY.consumeClick()) {
             if (minecraft.player != null && !minecraft.isPaused()) {
                 ClientPlayNetworking.send(OpenBackpackPayload.INSTANCE);

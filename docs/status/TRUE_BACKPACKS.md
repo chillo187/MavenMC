@@ -2,7 +2,7 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** True Backpacks 0.1.0 complete 2026-12-06 (B1–B5, CI green, all owner-checked). Not released (owner decision: everything goes public together). Credits: EnderPack model by Lupin (with permission), Trinkets Updated (MIT, bundled).
+**Current:** True Backpacks 0.2.0 – B1–B5 owner-checked (0.1.0); B6 (worn backpack as inventory extension) done 2026-12-06, owner check pending. Not released (owner decision: everything goes public together). Credits: EnderPack model by Lupin (with permission), Trinkets Updated (MIT, bundled).
 
 ## Requests to other chats
 - (none) – owner decision 2026-12-05: sheathed weapons and the backpack simply overlap, no True Combat change.
@@ -22,3 +22,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - 2026-12-06: B4 – side panel left of the survival inventory with the worn backpack's slots (6 columns), fold button, recipe book and panel close each other, shift-click from the panel into the inventory; picked-up items go into a matching backpack stack first and into free backpack slots when the inventory is full. Mixins: InventoryMenu (panel slots), ItemEntity (pickup), slot-id fix after Trinkets rebuilds its slots, recipe-book screen (no item drop on panel clicks).
 - 2026-12-06: B5 – True HUD module `true_backpacks:backpack` (icon + used/total slots, right of the hotbar, optional), icon in the True ModMenu frame (`tools/backpacks/make_icon.py`), benchmark `docs/benchmarks/2026-12-06-true-backpacks.md`, CHANGELOG 0.1.0.
 - 2026-12-06: owner check of B5 OK (icon, credits, HUD module, editor). True Backpacks 0.1.0 finished.
+- 2026-12-06: owner request B6 – the worn backpack counts as inventory extension: bow/crossbow ammunition, pick block into the hotbar, recipe book counts and uses its items (spec section 10). Version 0.2.0.

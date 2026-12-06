@@ -1,5 +1,10 @@
 # Changelog – True Backpacks
 
+## 0.2.0 – 2026-12-06 (not published)
+- B6: the worn backpack works as an inventory extension – bows and crossbows take ammunition from it, pick block
+  (middle mouse button) moves a block from it into the hotbar, the recipe book counts and uses its items.
+  The inventory is always used first.
+
 ## 0.1.0 – 2026-12-06 (ready, not published – owner decision: no public releases before all mods and the launcher are done)
 - B1: five backpack tiers (Leather 18, Bamboo 27, Turtle Shell 36, Diamond 45, Netherite 54 slots), crafting and
   smithing upgrades that keep the contents, open with right-click in the hand, no backpack inside a backpack,

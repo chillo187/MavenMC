@@ -2,7 +2,9 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** A1 done 2026-12-06 (CI green), waiting for the owner's check. Next: A2 (all items, textures).
+**Current:** A1 checked by the owner 2026-12-06; A2 done (CI green), waiting for the owner's check. Owner asked
+2026-12-06 to analyse Artifacts and Jewelry (RPG Series) as inspiration for more items (proposal in chat, open).
+Next: A3 (chest loot).
 
 ## Requests to other chats
 - (none)
@@ -25,3 +27,8 @@ _Owned by the True Accessories chat. Only that chat edits this file (see `docs/s
   necklace, back) at the chestplate, belt at the leggings, off-hand ring at the offhand; the hand group (glove, main-hand
   ring) is its own slot beside the player preview (Trinkets default for groups without a vanilla slot). Added to the
   combined True ModMenu run and to the CI client game tests (`.github/workflows/build.yml`, own lines only).
+- 2026-12-06: owner checked A1 ("passt erstmal"). A2 – all 23 approved accessories (5 rings, 5 necklaces, 3 head
+  pieces, 3 glasses, 4 belts, 3 gloves) with textures (shared templates + material palettes in
+  `tools/accessories/gen_textures.py`) and bonuses (several per item possible; percentages as ADD_MULTIPLIED_BASE).
+  Trinkets shows slot and bonuses in the tooltip ("When equipped: …", checked via log screenshot). Game test checks
+  every bonus while worn and after taking it off.

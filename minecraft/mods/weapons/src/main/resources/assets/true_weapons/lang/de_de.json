@@ -74,5 +74,8 @@
   "item.true_weapons.longbow": "Langbogen",
   "item.true_weapons.bamboo_longbow": "Bambus-Langbogen",
   "item.true_weapons.blaze_longbow": "Lohen-Langbogen",
-  "item.true_weapons.breeze_longbow": "Böen-Langbogen"
+  "item.true_weapons.breeze_longbow": "Böen-Langbogen",
+  "item.true_weapons.training_dummy": "Trainingspuppe",
+  "entity.true_weapons.training_dummy": "Trainingspuppe",
+  "entity.true_weapons.training_dummy.dps": "DPS %s"
 }

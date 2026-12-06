@@ -29,6 +29,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dummy  # noqa: E402
 from sprites import MATERIALS as MATERIAL_COLORS  # noqa: E402
 
 ROOT = "minecraft/mods/weapons/src/main/resources"
@@ -708,6 +709,20 @@ def ranged(en, de):
     return bows, crossbows
 
 
+def training_dummy(en, de):
+    """Training dummy (owner 2026-12-06): own look from tools/weapons/dummy.py, creative tab only, no recipe."""
+    save_png(dummy.entity_texture(), f"assets/{NS}/textures/entity/training_dummy.png")
+    save_png(dummy.item_texture(), f"assets/{NS}/textures/item/training_dummy.png")
+    write(f"assets/{NS}/models/item/training_dummy.json", model(f"{NS}:item/training_dummy"))
+    write(f"assets/{NS}/items/training_dummy.json", {"model": model_ref(f"{NS}:item/training_dummy")})
+    en[f"item.{NS}.training_dummy"] = "Training Dummy"
+    de[f"item.{NS}.training_dummy"] = "Trainingspuppe"
+    en[f"entity.{NS}.training_dummy"] = "Training Dummy"
+    de[f"entity.{NS}.training_dummy"] = "Trainingspuppe"
+    en[f"entity.{NS}.training_dummy.dps"] = "DPS %s"
+    de[f"entity.{NS}.training_dummy.dps"] = "DPS %s"
+
+
 def main():
     if not all((EF, BW, SBA, EB, E3D, LB, BBP)):
         raise SystemExit("set EF_ASSETS, BW_ASSETS, SBA_ASSETS, EB_ASSETS, E3D_ASSETS, LB_ASSETS and BBP_ASSETS")
@@ -764,6 +779,7 @@ def main():
             else:
                 write(f"assets/{NS}/items/{item}.json", {"model": model_ref(f"{NS}:item/{item}")})
     bows, crossbows = ranged(en, de)
+    training_dummy(en, de)
     write(f"assets/{NS}/lang/en_us.json", en)
     write(f"assets/{NS}/lang/de_de.json", de)
     tags = {tag: list(ids) for tag in ENCHANTABLE_TAGS}

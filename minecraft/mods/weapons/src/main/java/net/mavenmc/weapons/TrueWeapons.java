@@ -2,6 +2,7 @@ package net.mavenmc.weapons;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.mavenmc.weapons.dummy.TrainingDummies;
 import net.mavenmc.weapons.hitmarker.HitMarkers;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,6 +27,7 @@ public final class TrueWeapons implements ModInitializer {
     public void onInitialize() {
         WeaponItems.register();
         RangedItems.register();
+        TrainingDummies.register();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + MOD_ID))
                 .icon(() -> new ItemStack(WeaponItems.all().stream()
@@ -34,6 +36,7 @@ public final class TrueWeapons implements ModInitializer {
                 .displayItems((parameters, output) -> {
                     WeaponItems.all().forEach(w -> output.accept(w.item()));
                     RangedItems.all().forEach(output::accept);
+                    output.accept(TrainingDummies.ITEM);
                 })
                 .build());
         CombatIntegration.register();

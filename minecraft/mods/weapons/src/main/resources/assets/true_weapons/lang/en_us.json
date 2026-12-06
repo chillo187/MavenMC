@@ -74,5 +74,8 @@
   "item.true_weapons.longbow": "Longbow",
   "item.true_weapons.bamboo_longbow": "Bamboo Longbow",
   "item.true_weapons.blaze_longbow": "Blaze Longbow",
-  "item.true_weapons.breeze_longbow": "Breeze Longbow"
+  "item.true_weapons.breeze_longbow": "Breeze Longbow",
+  "item.true_weapons.training_dummy": "Training Dummy",
+  "entity.true_weapons.training_dummy": "Training Dummy",
+  "entity.true_weapons.training_dummy.dps": "DPS %s"
 }

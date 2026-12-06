@@ -54,7 +54,8 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
         if (!sheathed.main().isEmpty() && net.mavenmc.combat.attack.SheathServer.isRanged(sheathed.main())) {
             // Bows and crossbows lie flat on the back like in an item frame (their hand display points them away).
             items.updateForLiving(mainState, sheathed.main(), ItemDisplayContext.FIXED, living);
-            drawRanged(poseStack, collector, light, state, mainState);
+            float scale = sheathed.main().is(LARGE_ON_BACK) ? SHEATH.largeScale : 1.0F;
+            drawRanged(poseStack, collector, light, state, mainState, scale);
         } else if (!sheathed.main().isEmpty()) {
             items.updateForLiving(mainState, sheathed.main(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, living);
             draw(poseStack, collector, light, state, mainState, sheath(minecraft, sheathed.main()), false);
@@ -105,12 +106,13 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
 
     /** A bow or crossbow flat against the back, string side out, a little tilted (item frame display). */
     private void drawRanged(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state,
-                            ItemStackRenderState item) {
+                            ItemStackRenderState item, float size) {
         poseStack.pushPose();
         getParentModel().body.translateAndRotate(poseStack);
         poseStack.translate(0.0F, SHEATH.rangedY, SHEATH.rangedZ);
         poseStack.rotateDegrees(Axis.ZP, 180.0F + SHEATH.rangedTilt); // body space is upside down
-        poseStack.scale(SHEATH.rangedScale, SHEATH.rangedScale, SHEATH.rangedScale);
+        float scale = SHEATH.rangedScale * size;
+        poseStack.scale(scale, scale, scale);
         item.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();
     }
@@ -118,7 +120,7 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
     /** Placement values (tuned on the animation bench). */
     static final class Placement {
         float backX = -0.2F;
-        float backY = -0.35F; // owner 2026-12-06: the greatsword tip reached into the ground
+        float backY = -0.1F; // owner 2026-12-06: a little higher than at first (-0.05), the tip reached the ground
         float backZ = 0.2F;
         float backTilt = -40.0F;
         float hipX = 0.32F;
@@ -129,7 +131,14 @@ public final class SheathLayer extends RenderLayer<AvatarRenderState, PlayerMode
         float rangedZ = 0.2F;
         float rangedTilt = 90.0F; // same diagonal as the greatsword: right shoulder to left hip
         float rangedScale = 0.8F;
+        /** Items in the tag {@code true_combat:large_on_back} (longbows, owner 2026-12-06): 20 % larger. */
+        float largeScale = 1.2F;
     }
 
     static final Placement SHEATH = new Placement();
+
+    /** Ranged weapons drawn larger on the back (optional entries, e.g. True Weapons' longbows). */
+    static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> LARGE_ON_BACK = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                    net.mavenmc.combat.config.CombatConfig.MOD_ID, "large_on_back"));
 }

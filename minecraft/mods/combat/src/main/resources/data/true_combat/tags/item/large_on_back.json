@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "true_weapons:longbow",
+      "required": false
+    },
+    {
+      "id": "true_weapons:bamboo_longbow",
+      "required": false
+    },
+    {
+      "id": "true_weapons:blaze_longbow",
+      "required": false
+    },
+    {
+      "id": "true_weapons:breeze_longbow",
+      "required": false
+    }
+  ]
+}

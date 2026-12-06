@@ -175,7 +175,7 @@ Spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05; status in `docs/status/
 | # | Content | State |
 |---|---------|-------|
 | B1 | Skeleton, 5 tier items, recipes/smithing upgrades, open in hand, contents in the item, no nesting, model (EnderPack, with permission) | done 2026-12-05, owner-checked |
-| B2 | Place as block, open, sneak-pickup, mining returns the item | done 2026-12-05, owner check pending |
-| B3 | Trinkets back slot, sneak-equip, key B, 3D model on the back (done before B2, owner order) | done 2026-12-05, owner check pending |
-| B4 | Side panel left of the inventory, pickup into the backpack | open |
+| B2 | Place as block, open, sneak-pickup, mining returns the item | done 2026-12-05, owner-checked |
+| B3 | Trinkets back slot, sneak-equip, key B, 3D model on the back (done before B2, owner order) | done 2026-12-05, owner-checked |
+| B4 | Side panel left of the inventory, pickup into the backpack | done 2026-12-06, owner check pending |
 | B5 | True HUD module, icon, benchmark, CHANGELOG, 0.1.0 | open |

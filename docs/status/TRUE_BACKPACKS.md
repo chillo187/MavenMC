@@ -2,7 +2,7 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** B1, B3, B2 done 2026-12-05 (CI green; owner check of B2 pending). Next: B4 (side panel left of the inventory, pickup into the worn backpack), then B5 (HUD module, icon, benchmark, 0.1.0).
+**Current:** B1–B4 done 2026-12-06 (CI green; owner check of B4 pending). Next: B5 (True HUD module, icon, benchmark, CHANGELOG, 0.1.0 – no public release, owner decision).
 
 ## Requests to other chats
 - (none) – owner decision 2026-12-05: sheathed weapons and the backpack simply overlap, no True Combat change.
@@ -19,3 +19,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - 2026-12-05: B2 – right-click on a block places the backpack like a chest (front towards the player), right-click opens it, sneak + right-click with an empty hand takes it back into the hand, mining with anything puts it into the inventory, other removal drops it with contents; hoppers work but never move a backpack; placed diamond backpack uses the same darkening tint.
 - 2026-12-05: owner – pockets lighter and dark edges like EnderPack: recolour tiers get brighter pocket areas; bamboo, turtle shell and diamond get 1-px dark edge strips and a body/pocket tint pair (item + block).
 - 2026-12-06: owner – leather and netherite approved; the edge strips on bamboo/turtle/diamond were in the wrong places, replaced by a cut-out outline overlay taken from the EnderPack texture's two darkest tones (same outline layout as leather/netherite).
+- 2026-12-06: B4 – side panel left of the survival inventory with the worn backpack's slots (6 columns), fold button, recipe book and panel close each other, shift-click from the panel into the inventory; picked-up items go into a matching backpack stack first and into free backpack slots when the inventory is full. Mixins: InventoryMenu (panel slots), ItemEntity (pickup), slot-id fix after Trinkets rebuilds its slots, recipe-book screen (no item drop on panel clicks).

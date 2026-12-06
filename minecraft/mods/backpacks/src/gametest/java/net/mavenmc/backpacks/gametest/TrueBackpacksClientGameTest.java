@@ -160,7 +160,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 }
                 return count;
             });
-            dump(context, "inventory-panel", 640, 300);
+            dump(context, "inventory-panel", 900, 500);
             if (activePanelSlots != BackpackTier.DIAMOND.slots()) {
                 throw new AssertionError("side panel shows " + activePanelSlots + " slots");
             }

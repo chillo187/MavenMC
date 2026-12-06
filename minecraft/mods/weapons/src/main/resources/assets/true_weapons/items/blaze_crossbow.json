@@ -1,90 +1,4095 @@
 {
   "model": {
     "type": "minecraft:select",
-    "property": "minecraft:charge_type",
     "cases": [
       {
-        "when": "arrow",
         "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/crossbow_arrow",
-          "tints": [
+          "type": "minecraft:composite",
+          "models": [
             {
-              "type": "minecraft:constant",
-              "value": 16757820
+              "type": "minecraft:model",
+              "model": "true_weapons:item/ranged/blaze_crossbow_base"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "true_weapons:item/ranged/blaze_crossbow"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "true_weapons:item/ranged/crossbow_string_alt_pulling_2"
+            },
+            {
+              "type": "select",
+              "property": "component",
+              "component": "charged_projectiles",
+              "cases": [
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {}
+                        },
+                        "id": "spectral_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {}
+                        },
+                        "id": "spectral_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {}
+                        },
+                        "id": "spectral_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {}
+                        },
+                        "id": "spectral_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_spectral_arrow_multishot"
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_spectral_arrow"
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "night_vision"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "night_vision"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "night_vision"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "night_vision"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 12779366
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 12779366
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_night_vision"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_night_vision"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_night_vision"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_night_vision"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 12779366
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 12779366
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "invisibility"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "invisibility"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "invisibility"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "invisibility"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16185078
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16185078
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_invisibility"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_invisibility"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_invisibility"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_invisibility"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16185078
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16185078
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16646020
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16646020
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16646020
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16646020
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_leaping"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16646020
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16646020
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "fire_resistance"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "fire_resistance"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "fire_resistance"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "fire_resistance"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16750848
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16750848
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_fire_resistance"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_fire_resistance"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_fire_resistance"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_fire_resistance"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16750848
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16750848
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 3402751
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 3402751
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 3402751
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 3402751
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_swiftness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 3402751
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 3402751
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 9154528
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 9154528
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 9154528
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 9154528
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_slowness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 9154528
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 9154528
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 9337576
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 9337576
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 9337576
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 9337576
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_turtle_master"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 9337576
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 9337576
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "water_breathing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "water_breathing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "water_breathing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "water_breathing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 10017472
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 10017472
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_water_breathing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_water_breathing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_water_breathing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_water_breathing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 10017472
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 10017472
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "healing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "healing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "healing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "healing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16262179
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16262179
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_healing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_healing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_healing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_healing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16262179
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16262179
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "harming"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "harming"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "harming"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "harming"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 11101546
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 11101546
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_harming"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_harming"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_harming"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_harming"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 11101546
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 11101546
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 8889187
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 8889187
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 8889187
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 8889187
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_poison"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 8889187
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 8889187
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 13458603
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 13458603
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 13458603
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 13458603
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_regeneration"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 13458603
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 13458603
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16762624
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16762624
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16762624
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16762624
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "strong_strength"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 16762624
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 16762624
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "weakness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "weakness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "weakness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "weakness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 4738376
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 4738376
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_weakness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_weakness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_weakness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_weakness"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 4738376
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 4738376
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "luck"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "luck"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "luck"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "luck"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 5882118
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 5882118
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "slow_falling"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "slow_falling"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "slow_falling"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "slow_falling"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 15978425
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 15978425
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_slow_falling"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_slow_falling"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_slow_falling"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "long_slow_falling"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 15978425
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 15978425
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "wind_charged"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "wind_charged"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "wind_charged"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "wind_charged"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 12438015
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 12438015
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "weaving"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "weaving"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "weaving"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "weaving"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 7891290
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 7891290
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "oozing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "oozing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "oozing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "oozing"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 10092451
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 10092451
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "infested"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "infested"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "infested"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "infested"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 9214860
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 9214860
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "water"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "water"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "water"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "water"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 3694022
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 3694022
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "mundane"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "mundane"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "mundane"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "mundane"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 3694022
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 3694022
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "thick"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "thick"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "thick"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "thick"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 3694022
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 3694022
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "when": [
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "awkward"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ],
+                    [
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "awkward"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "awkward"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      },
+                      {
+                        "components": {
+                          "intangible_projectile": {},
+                          "potion_contents": {
+                            "potion": "awkward"
+                          }
+                        },
+                        "id": "tipped_arrow"
+                      }
+                    ]
+                  ],
+                  "model": {
+                    "type": "select",
+                    "property": "component",
+                    "component": "enchantments",
+                    "cases": [
+                      {
+                        "when": {
+                          "multishot": 1
+                        },
+                        "model": {
+                          "type": "model",
+                          "model": "true_weapons:item/ranged/crossbow_tipped_arrow_multishot",
+                          "tints": [
+                            {
+                              "type": "constant",
+                              "value": -1
+                            },
+                            {
+                              "type": "constant",
+                              "value": 3694022
+                            }
+                          ]
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_tipped_arrow",
+                      "tints": [
+                        {
+                          "type": "constant",
+                          "value": -1
+                        },
+                        {
+                          "type": "constant",
+                          "value": 3694022
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "select",
+                "property": "component",
+                "component": "enchantments",
+                "cases": [
+                  {
+                    "when": {
+                      "multishot": 1
+                    },
+                    "model": {
+                      "type": "model",
+                      "model": "true_weapons:item/ranged/crossbow_arrow_multishot"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "model",
+                  "model": "true_weapons:item/ranged/crossbow_arrow"
+                }
+              }
             }
           ]
-        }
+        },
+        "when": "arrow"
       },
       {
-        "when": "rocket",
         "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/crossbow_firework",
-          "tints": [
+          "type": "minecraft:composite",
+          "models": [
             {
-              "type": "minecraft:constant",
-              "value": 16757820
+              "type": "minecraft:model",
+              "model": "true_weapons:item/ranged/blaze_crossbow_base"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "true_weapons:item/ranged/blaze_crossbow"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "true_weapons:item/ranged/crossbow_string_alt_pulling_2"
+            },
+            {
+              "type": "select",
+              "property": "component",
+              "component": "enchantments",
+              "cases": [
+                {
+                  "when": {
+                    "multishot": 1
+                  },
+                  "model": {
+                    "type": "model",
+                    "model": "true_weapons:item/ranged/crossbow_firework_multishot"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "model",
+                "model": "true_weapons:item/ranged/crossbow_firework"
+              }
             }
           ]
-        }
+        },
+        "when": "rocket"
       }
     ],
     "fallback": {
       "type": "minecraft:condition",
-      "property": "minecraft:using_item",
       "on_false": {
-        "type": "minecraft:model",
-        "model": "minecraft:item/crossbow",
-        "tints": [
+        "type": "minecraft:composite",
+        "models": [
           {
-            "type": "minecraft:constant",
-            "value": 16757820
+            "type": "minecraft:model",
+            "model": "true_weapons:item/ranged/blaze_crossbow_base"
+          },
+          {
+            "type": "minecraft:model",
+            "model": "true_weapons:item/ranged/blaze_crossbow"
+          },
+          {
+            "type": "minecraft:model",
+            "model": "true_weapons:item/ranged/crossbow_string_alt_standby"
           }
         ]
       },
       "on_true": {
         "type": "minecraft:range_dispatch",
-        "property": "minecraft:crossbow/pull",
         "entries": [
           {
-            "threshold": 0.58,
             "model": {
-              "type": "minecraft:model",
-              "model": "minecraft:item/crossbow_pulling_1",
-              "tints": [
+              "type": "minecraft:composite",
+              "models": [
                 {
-                  "type": "minecraft:constant",
-                  "value": 16757820
+                  "type": "minecraft:model",
+                  "model": "true_weapons:item/ranged/blaze_crossbow_base"
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "true_weapons:item/ranged/blaze_crossbow"
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "true_weapons:item/ranged/crossbow_string_alt_pulling_1"
                 }
               ]
-            }
+            },
+            "threshold": 0.58
           },
           {
-            "threshold": 1.0,
             "model": {
-              "type": "minecraft:model",
-              "model": "minecraft:item/crossbow_pulling_2",
-              "tints": [
+              "type": "minecraft:composite",
+              "models": [
                 {
-                  "type": "minecraft:constant",
-                  "value": 16757820
+                  "type": "minecraft:model",
+                  "model": "true_weapons:item/ranged/blaze_crossbow_base"
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "true_weapons:item/ranged/blaze_crossbow"
+                },
+                {
+                  "type": "minecraft:model",
+                  "model": "true_weapons:item/ranged/crossbow_string_alt_pulling_2"
                 }
               ]
-            }
+            },
+            "threshold": 1
           }
         ],
         "fallback": {
-          "type": "minecraft:model",
-          "model": "minecraft:item/crossbow_pulling_0",
-          "tints": [
+          "type": "minecraft:composite",
+          "models": [
             {
-              "type": "minecraft:constant",
-              "value": 16757820
+              "type": "minecraft:model",
+              "model": "true_weapons:item/ranged/blaze_crossbow_base"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "true_weapons:item/ranged/blaze_crossbow"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "true_weapons:item/ranged/crossbow_string_alt_pulling_0"
             }
           ]
-        }
-      }
-    }
+        },
+        "property": "minecraft:crossbow/pull"
+      },
+      "property": "minecraft:using_item"
+    },
+    "property": "minecraft:charge_type"
   }
 }

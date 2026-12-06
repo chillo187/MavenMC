@@ -65,13 +65,13 @@
   "item.true_weapons.diamond_club": "Diamond Club",
   "item.true_weapons.netherite_club": "Netherite Club",
   "item.true_weapons.bamboo_bow": "Bamboo Bow",
+  "item.true_weapons.bamboo_crossbow": "Bamboo Crossbow",
   "item.true_weapons.blaze_bow": "Blaze Bow",
+  "item.true_weapons.blaze_crossbow": "Blaze Crossbow",
   "item.true_weapons.breeze_bow": "Breeze Bow",
+  "item.true_weapons.breeze_crossbow": "Breeze Crossbow",
   "item.true_weapons.longbow": "Longbow",
   "item.true_weapons.bamboo_longbow": "Bamboo Longbow",
   "item.true_weapons.blaze_longbow": "Blaze Longbow",
-  "item.true_weapons.breeze_longbow": "Breeze Longbow",
-  "item.true_weapons.bamboo_crossbow": "Bamboo Crossbow",
-  "item.true_weapons.blaze_crossbow": "Blaze Crossbow",
-  "item.true_weapons.breeze_crossbow": "Breeze Crossbow"
+  "item.true_weapons.breeze_longbow": "Breeze Longbow"
 }

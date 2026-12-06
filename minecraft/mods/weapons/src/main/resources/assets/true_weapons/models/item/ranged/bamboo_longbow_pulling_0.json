@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/bow"
+    "layer0": "true_weapons:item/ranged/bamboo_longbow_pulling_0"
   },
   "display": {
     "thirdperson_righthand": {
@@ -18,7 +18,7 @@
       "scale": [
         1.17,
         1.17,
-        1.17
+        0.0
       ]
     },
     "thirdperson_lefthand": {
@@ -35,7 +35,7 @@
       "scale": [
         1.17,
         1.17,
-        1.17
+        0.0
       ]
     },
     "firstperson_righthand": {
@@ -52,7 +52,7 @@
       "scale": [
         0.884,
         0.884,
-        0.884
+        0.0
       ]
     },
     "firstperson_lefthand": {
@@ -69,7 +69,7 @@
       "scale": [
         0.884,
         0.884,
-        0.884
+        0.0
       ]
     }
   }

@@ -429,6 +429,8 @@ def copy_model(src, name, textures=None):
     if "parent" in model:
         model["parent"] = rewrite(model["parent"])
     model["textures"] = {k: rewrite(v) for k, v in (textures or model.get("textures", {})).items()}
+    if "elements" in model and "particle" not in model["textures"] and model["textures"]:
+        model["textures"]["particle"] = next(iter(model["textures"].values()))  # avoids a missing-texture warning
     write(f"assets/{NS}/models/{RANGED}/{name}.json", model)
     return model
 

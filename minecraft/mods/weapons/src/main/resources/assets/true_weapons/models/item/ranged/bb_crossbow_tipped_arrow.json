@@ -1,7 +1,8 @@
 {
   "textures": {
     "3": "true_weapons:item/ranged/bbp_tipped_arrow",
-    "4": "true_weapons:item/ranged/bbp_tipped_arrow_tip"
+    "4": "true_weapons:item/ranged/bbp_tipped_arrow_tip",
+    "particle": "true_weapons:item/ranged/bbp_tipped_arrow"
   },
   "elements": [
     {

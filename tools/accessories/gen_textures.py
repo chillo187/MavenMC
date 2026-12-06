@@ -276,6 +276,256 @@ FLIPPER = [
 ]
 
 
+# --- Shaded designs (owner feedback 2026-12-06: Artifacts + vanilla style) -------------------------------------
+# Each upper-case letter is a material region; the shading is derived from the shape like vanilla item art:
+# edge to transparency = outline, lit from the top left, shadow towards the bottom right.
+# Fixed accents: '*' sparkle (white), 'r' red stripe, 'k' near-black.
+ACCENTS = {"*": (255, 255, 255), "r": (196, 36, 36), "k": (38, 32, 34)}
+
+SHADED = {
+    "golden_circlet": ({"G": "gold", "D": "diamond"}, [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....GGGGGG.....",
+        "...GGGGGGGGGG...",
+        "..GG........GG..",
+        ".GG..........GG.",
+        ".GGG........GGG.",
+        ".GGGGG.DD.GGGGG.",
+        "..GGGGD*DDGGGG..",
+        "...GGGGDDGGGG...",
+        ".....GGGGGG.....",
+        "................",
+        "................",
+        "................",
+    ]),
+    "diamond_crown": ({"D": "diamond", "G": "gold"}, [
+        "................",
+        "................",
+        "................",
+        "..D....DD....D..",
+        "..DD..DDDD..DD..",
+        "..DDD.D*DD.DDD..",
+        "..D*DDDDDDDDDD..",
+        "..DDDDDDDDDDDD..",
+        "..DDDDDDDDDDDD..",
+        "..GGGGGGGGGGGG..",
+        "..GG*GGGGGGGGG..",
+        "..GGGGGGGGGGGG..",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]),
+    "feather_circlet": ({"L": "leather", "F": "feather"}, [
+        "...........FF...",
+        "..........FFFF..",
+        ".........FFFFF..",
+        "........FFFFF...",
+        ".......FFFFF....",
+        "......FFFF......",
+        ".....LFFLLL.....",
+        "...LLFLLLLLLL...",
+        "..LL........LL..",
+        ".LL..........LL.",
+        ".LLL........LLL.",
+        ".LLLLLLLLLLLLLL.",
+        "..LLLLLLLLLLLL..",
+        "...LLLLLLLLLL...",
+        ".....LLLLLL.....",
+        "................",
+    ]),
+    "diving_goggles": ({"I": "iron", "W": "glass", "P": "prismarine"}, [
+        "................",
+        "................",
+        "................",
+        "................",
+        "...IIII..IIII...",
+        "..IWWWWIIWWWWI..",
+        "PPI*WWWIIW*WWIPP",
+        "PPIWWWWI.IWWWIPP",
+        "..IWWWWI.IWWWWI.",
+        "...IIII...IIII..",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]),
+    "miners_goggles": ({"C": "copper", "A": "amber", "L": "leather", "I": "iron"}, [
+        "................",
+        "................",
+        "......IIII......",
+        ".....IA*AAI.....",
+        "......IIII......",
+        "...CCCC..CCCC...",
+        "..CAAAACCAAAAC..",
+        "LLC*AAACCA*AACLL",
+        "LLCAAAAC.CAAACLL",
+        "..CAAAAC.CAAAAC.",
+        "...CCCC...CCCC..",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]),
+    "copper_monocle": ({"C": "copper", "W": "glass"}, [
+        "................",
+        "................",
+        "......CCCC......",
+        ".....CWWWWC.....",
+        "....CW*WWWWC....",
+        "....CWWWWWWC....",
+        "....CWWWWWWC....",
+        "....CWWWWWWC....",
+        ".....CWWWWC.....",
+        "....C.CCCC......",
+        "...C............",
+        "..C.............",
+        "...C............",
+        "....C...........",
+        "................",
+        "................",
+    ]),
+}
+
+BELT_LOOP = [
+    "................",
+    "................",
+    "................",
+    "....BBBBBBBB....",
+    "..BBBBBBBBBBBB..",
+    ".BBBBBBBBBBBBBB.",
+    "BBBB........BBBB",
+    "BBB..........BBB",
+    "BBBB..KKKK..BBBB",
+    ".BBBBBK..KBBBBB.",
+    "..BBBBK..KBBBB..",
+    "....BBKKKKBB....",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+GLOVE = [
+    "................",
+    "....BB.BB.BB....",
+    "....BB.BB.BB.BB.",
+    "....BB.BB.BB.BB.",
+    "....BBBBBBBBBBB.",
+    ".BB.BBBBBBBBBBB.",
+    ".BBBBBBBBBBBBBB.",
+    "..BBBBBBBBBBBBB.",
+    "...BBBBBBBBBBB..",
+    "....BBBBBBBBBB..",
+    ".....BBBBBBBB...",
+    ".....KKKKKKKK...",
+    ".....KKKKKKKK...",
+    "......KKKKKK....",
+    "................",
+    "................",
+]
+SHOE_SIDE = [
+    "................",
+    "................",
+    "................",
+    "...BBBB.........",
+    "...BBBBB........",
+    "...BBBBB........",
+    "...BBBBBB.......",
+    "...BBBBBBB......",
+    "...BBBBBBBBB....",
+    "..BBBBBBBBBBBB..",
+    "..BBBBBBBBBBBBB.",
+    "..BBBBBBBBBBBBB.",
+    "..KKKKKKKKKKKKKK",
+    "...KKKKKKKKKKKK.",
+    "................",
+    "................",
+]
+
+
+def variant(grid, replacements):
+    """Copy of a grid with single pixels replaced: {(x, y): char}."""
+    rows = [list(r) for r in grid]
+    for (x, y), char in replacements.items():
+        rows[y][x] = char
+    return ["".join(r) for r in rows]
+
+
+SHADED.update({
+    "leather_belt": ({"B": "leather", "K": "iron"}, BELT_LOOP),
+    "rabbit_hide_belt": ({"B": "rabbit", "K": "iron"}, BELT_LOOP),
+    "golden_belt": ({"B": "gold", "K": "iron"}, BELT_LOOP),
+    "iron_belt": ({"B": "iron", "K": "gold"}, BELT_LOOP),
+    "leather_gloves": ({"B": "leather", "K": "rabbit"}, GLOVE),
+    "iron_gauntlets": ({"B": "iron", "K": "leather"}, variant(GLOVE, {(6, 6): "*", (9, 6): "*"})),
+    "climbers_gloves": ({"B": "rabbit", "K": "copper"}, GLOVE),
+    "rabbit_foot_shoes": ({"B": "rabbit", "K": "leather", "F": "feather"},
+                          variant(SHOE_SIDE, {(3, 3): "F", (4, 3): "F", (5, 3): "F", (6, 3): "F", (3, 4): "F",
+                                              (4, 4): "F"})),
+    "running_shoes": ({"B": "feather", "K": "redstone"},
+                      variant(SHOE_SIDE, {(6, 9): "r", (7, 9): "r", (8, 10): "r", (9, 10): "r", (10, 10): "r",
+                                          (11, 11): "r", (12, 11): "r"})),
+    "steadfast_spikes": ({"B": "netherite", "K": "iron"},
+                         SHOE_SIDE[:14] + ["...K.K.K.K.K.K..", "................"]),
+    "flippers": ({"B": "prismarine", "K": "lapis"}, [
+        "................",
+        "................",
+        "......BBBB......",
+        ".....BBBBBB.....",
+        ".....BB..BB.....",
+        ".....BBBBBB.....",
+        "....KKKKKKKK....",
+        "...KKKKKKKKKK...",
+        "...KKKKKKKKKK...",
+        "..KKKKKKKKKKKK..",
+        "..KKKKKKKKKKKK..",
+        ".KKKKKKKKKKKKKK.",
+        ".KKKKKKKKKKKKKK.",
+        ".KK.KKK..KKK.KK.",
+        "................",
+        "................",
+    ]),
+})
+
+
+def shade(materials, rows):
+    """Vanilla-style pillow shading of a shape grid; returns a 16x16 RGBA image."""
+    assert len(rows) == 16 and all(len(r) == 16 for r in rows), [len(r) for r in rows]
+
+    def at(x, y):
+        return rows[y][x] if 0 <= x < 16 and 0 <= y < 16 else "."
+
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            char = rows[y][x]
+            if char == ".":
+                continue
+            if char in ACCENTS:
+                image.putpixel((x, y), ACCENTS[char] + (255,))
+                continue
+            ramp = RAMPS[materials[char]]
+            neighbours = [at(x - 1, y), at(x + 1, y), at(x, y - 1), at(x, y + 1)]
+            if "." in neighbours:
+                tone = 3                                   # outline against transparency
+            elif at(x - 1, y) != char and at(x - 1, y) not in ACCENTS or at(x, y - 1) != char and at(x, y - 1) not in ACCENTS:
+                tone = 0                                   # lit edge (top / left)
+            elif at(x + 1, y) != char and at(x + 1, y) not in ACCENTS or at(x, y + 1) != char and at(x, y + 1) not in ACCENTS:
+                tone = 2                                   # shadow edge (bottom / right)
+            elif at(x - 1, y - 1) == "." or at(x + 1, y + 1) == ".":
+                tone = 1 if at(x - 1, y - 1) != "." else 0
+            else:
+                tone = 1 if (x + y) % 7 else 2             # a little texture in large areas
+            image.putpixel((x, y), ramp[tone] + (255,))
+    return image
+
+
 def chain_with(pendant):
     return CHAIN + pendant
 
@@ -331,7 +581,9 @@ def main() -> None:
                 if char != ".":
                     image.putpixel((x, y), colour(char, main_ramp, second_ramp) + (255,))
         image.save(OUT / f"{name}.png")
-    print("wrote", len(ITEMS), "textures")
+    for name, (materials, rows) in SHADED.items():
+        shade(materials, rows).save(OUT / f"{name}.png")
+    print("wrote", len(set(ITEMS) | set(SHADED)), "textures")
 
 
 if __name__ == "__main__":

@@ -23,7 +23,10 @@ import net.mavenmc.weapons.hitmarker.HitMarkers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.registries.Registries;
@@ -167,16 +170,15 @@ public final class TrueWeaponsGameTest {
     public void hitMarkersOnlyForTheShootersProjectiles(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        LivingEntity target = helper.spawnWithNoFreeWill(EntityType.HUSK, 1.5F, 1, 1.5F);
-        var arrow = EntityType.ARROW.create(level, EntitySpawnReason.COMMAND);
-        arrow.setOwner(player);
-        helper.assertTrue(HitMarkers.shooter(target, level.damageSources().arrow(arrow, player)) == player,
+        LivingEntity target = husk(helper);
+        Entity arrow = arrow(level);
+        helper.assertTrue(HitMarkers.shooter(target, arrowHit(level, arrow, player)) == player,
                 "own arrow gives a hit marker");
         helper.assertTrue(HitMarkers.shooter(target, level.damageSources().playerAttack(player)) == null,
                 "melee gives no hit marker");
-        helper.assertTrue(HitMarkers.shooter(target, level.damageSources().arrow(arrow, null)) == null,
+        helper.assertTrue(HitMarkers.shooter(target, arrowHit(level, arrow, null)) == null,
                 "arrow without a shooter gives no hit marker");
-        helper.assertTrue(HitMarkers.shooter(player, level.damageSources().arrow(arrow, player)) == null,
+        helper.assertTrue(HitMarkers.shooter(player, arrowHit(level, arrow, player)) == null,
                 "shooting yourself gives no hit marker");
         helper.succeed();
     }
@@ -186,10 +188,8 @@ public final class TrueWeaponsGameTest {
     public void hitMarkerBenchmark(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        LivingEntity target = helper.spawnWithNoFreeWill(EntityType.HUSK, 1.5F, 1, 1.5F);
-        var arrow = EntityType.ARROW.create(level, EntitySpawnReason.COMMAND);
-        arrow.setOwner(player);
-        DamageSource arrowHit = level.damageSources().arrow(arrow, player);
+        LivingEntity target = husk(helper);
+        DamageSource arrowHit = arrowHit(level, arrow(level), player);
         DamageSource generic = level.damageSources().generic();
         double withArrow = medianDamageMillis(level, target, arrowHit);
         double withGeneric = medianDamageMillis(level, target, generic);
@@ -209,13 +209,30 @@ public final class TrueWeaponsGameTest {
         helper.succeed();
     }
 
+    // 26.3 has no EntityType constants: types are looked up by id.
+    @SuppressWarnings("unchecked")
+    private static LivingEntity husk(GameTestHelper helper) {
+        var type = (EntityType<Mob>) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        return helper.spawnWithNoFreeWill(type, 1.5F, 1, 1.5F);
+    }
+
+    private static Entity arrow(ServerLevel level) {
+        return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("arrow"))
+                .create(level, EntitySpawnReason.COMMAND);
+    }
+
+    private static DamageSource arrowHit(ServerLevel level, Entity arrow, Entity shooter) {
+        return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
+                .getOrThrow(DamageTypes.ARROW), arrow, shooter);
+    }
+
     private static double medianDamageMillis(ServerLevel level, LivingEntity target, DamageSource source) {
         double[] samples = new double[501];
         for (int i = 0; i < samples.length; i++) {
             target.setHealth(target.getMaxHealth());
-            target.invulnerableTime = 0;
             long start = System.nanoTime();
-            target.hurtServer(level, source, 0.5F);
+            // Rising damage: during the invulnerability time only damage above the last hit counts.
+            target.hurtServer(level, source, 0.5F + i * 0.01F);
             samples[i] = (System.nanoTime() - start) / 1.0E6;
         }
         java.util.Arrays.sort(samples);

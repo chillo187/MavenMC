@@ -2,6 +2,9 @@ package net.mavenmc.backpacks.client;
 
 import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.BackpackItem;
+import java.util.List;
+import java.util.function.Consumer;
+import net.mavenmc.hud.api.AmmoSource;
 import net.mavenmc.hud.api.HudModule;
 import net.mavenmc.hud.api.HudModuleRegistrar;
 import net.mavenmc.hud.api.TrueHudPlugin;
@@ -25,15 +28,27 @@ public final class BackpackHudPlugin implements TrueHudPlugin {
     public void registerModules(HudModuleRegistrar registrar) {
         registrar.register(new BackpackModule());
         // B6: bows and crossbows shoot from the worn backpack, so the Ammo HUD counts its contents too (True HUD 0.2.0).
-        registrar.registerAmmoSource((minecraft, sink) -> {
+        registrar.registerAmmoSource(new BackpackAmmo());
+    }
+
+    /** Hands the worn backpack's stacks to the Ammo HUD; copies are made only when the contents change. */
+    static final class BackpackAmmo implements AmmoSource {
+        private ItemContainerContents cachedContents;
+        private List<ItemStack> cachedStacks = List.of();
+
+        @Override
+        public void collect(Minecraft minecraft, Consumer<ItemStack> sink) {
             ItemStack worn = BackSlot.worn(minecraft.player);
-            if (worn.getItem() instanceof BackpackItem) {
-                ItemContainerContents contents = worn.get(DataComponents.CONTAINER);
-                if (contents != null) {
-                    contents.nonEmptyItems().forEach(sink);
-                }
+            ItemContainerContents contents = worn.getItem() instanceof BackpackItem ? worn.get(DataComponents.CONTAINER) : null;
+            if (contents == null) {
+                return;
             }
-        });
+            if (contents != cachedContents) {
+                cachedContents = contents;
+                cachedStacks = contents.nonEmptyItemCopyStream().toList();
+            }
+            cachedStacks.forEach(sink);
+        }
     }
 
     static final class BackpackModule implements HudModule {

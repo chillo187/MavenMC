@@ -48,6 +48,11 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
             if (context.computeOnClient(client -> net.mavenmc.hud.client.HudModules.find("someone_else:example").isPresent())) {
                 throw new AssertionError("a module with a foreign id must be rejected");
             }
+            int arrows = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.AmmoModule)
+                    net.mavenmc.hud.client.HudModules.find(HudConfig.AMMO).orElseThrow()).lastCount(net.minecraft.world.item.Items.ARROW));
+            if (arrows != 40 + ExampleHudPlugin.EXTRA_ARROW_COUNT) {
+                throw new AssertionError("ammo should count 40 arrows from the inventory plus 7 from the ammo source, got " + arrows);
+            }
             int totems = context.computeOnClient(client -> TrueHudClient.totemCounter().shownTotems());
             if (totems != 3) {
                 throw new AssertionError("expected 3 totems on the off-hand slot, got " + totems);

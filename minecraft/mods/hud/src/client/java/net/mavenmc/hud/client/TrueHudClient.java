@@ -3,6 +3,8 @@ package net.mavenmc.hud.client;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
+import net.mavenmc.hud.api.AmmoSource;
+import net.mavenmc.hud.api.HudModuleRegistrar;
 import net.mavenmc.hud.api.TrueHudPlugin;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -56,18 +58,27 @@ public final class TrueHudClient implements ClientModInitializer {
                 : FabricLoader.getInstance().getEntrypointContainers(TrueHudPlugin.ENTRYPOINT, TrueHudPlugin.class)) {
             String provider = container.getProvider().getMetadata().getId();
             try {
-                container.getEntrypoint().registerModules(module -> {
-                    String id = module.id();
-                    if (!id.startsWith(provider + ":") || id.length() == provider.length() + 1) {
-                        LOGGER.error("[{}] Module '{}' from mod '{}' rejected: the id must look like '{}:<name>'.",
-                                MOD_ID, id, provider, provider);
-                        return;
+                container.getEntrypoint().registerModules(new HudModuleRegistrar() {
+                    @Override
+                    public void register(HudModule module) {
+                        String id = module.id();
+                        if (!id.startsWith(provider + ":") || id.length() == provider.length() + 1) {
+                            LOGGER.error("[{}] Module '{}' from mod '{}' rejected: the id must look like '{}:<name>'.",
+                                    MOD_ID, id, provider, provider);
+                            return;
+                        }
+                        if (HudModules.find(id).isPresent()) {
+                            LOGGER.error("[{}] Module '{}' from mod '{}' rejected: the id is already used.", MOD_ID, id, provider);
+                            return;
+                        }
+                        HudModules.register(module);
                     }
-                    if (HudModules.find(id).isPresent()) {
-                        LOGGER.error("[{}] Module '{}' from mod '{}' rejected: the id is already used.", MOD_ID, id, provider);
-                        return;
+
+                    @Override
+                    public void registerAmmoSource(AmmoSource source) {
+                        AmmoModule.addSource(provider, source);
+                        LOGGER.info("[{}] Ammo source registered by mod '{}'.", MOD_ID, provider);
                     }
-                    HudModules.register(module);
                 });
             } catch (RuntimeException | LinkageError e) {
                 LOGGER.error("[{}] HUD plugin of mod '{}' failed and was skipped.", MOD_ID, provider, e);

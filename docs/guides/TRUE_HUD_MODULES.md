@@ -74,5 +74,29 @@ final class DodgeModule implements HudModule {
 - **Data from the server:** True HUD is client-only. If the module needs server data (e.g. a cooldown), the
   other mod syncs it with its own networking and the module reads the client-side copy in `tick`.
 
+## Extra ammo for the Ammo HUD (since True HUD 0.2.0)
+
+If your mod lets bows and crossbows shoot from somewhere other than the inventory (e.g. a worn backpack),
+register an `AmmoSource` in the same plugin. True HUD calls it once per tick and counts the arrows and rockets
+in the stacks you pass on, together with the inventory and the off hand:
+
+```java
+@Override
+public void registerModules(HudModuleRegistrar registrar) {
+    registrar.register(new BackpackModule());
+    registrar.registerAmmoSource((minecraft, sink) -> {
+        ItemStack backpack = /* worn backpack */ ItemStack.EMPTY;
+        ItemContainerContents contents = backpack.get(DataComponents.CONTAINER);
+        if (contents != null) {
+            contents.nonEmptyItems().forEach(sink);   // or a loop without allocations
+        }
+    });
+}
+```
+
+`registerAmmoSource` exists from True HUD 0.2.0 on. Add `"breaks": { "true_hud": "<0.2.0" }` to your
+`fabric.mod.json` (or check the version first); with an older True HUD the call fails and the whole plugin is
+skipped. A source that throws is logged and switched off; the game keeps running.
+
 Working example: `minecraft/mods/hud/src/gametest/java/net/mavenmc/hud/gametest/ExampleHudPlugin.java`
 (checked by the client game test).

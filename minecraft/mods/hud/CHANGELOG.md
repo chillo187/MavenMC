@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
+## [0.2.0+mc26.3] – 2026-12-06 (internal)
+### Added
+- Module API: `AmmoSource` via `HudModuleRegistrar.registerAmmoSource` – other mods add stacks that the Ammo
+  HUD counts (request of True Backpacks: arrows and rockets in the worn backpack).
+
 ## [0.1.0+mc26.3] – 2026-12-04 (internal)
 ### Added
 - Client-only, freely arrangeable HUD made of modules; works on vanilla servers.

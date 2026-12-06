@@ -1,5 +1,10 @@
 package net.mavenmc.hud.client.modules;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+import net.mavenmc.hud.api.AmmoSource;
+import net.mavenmc.hud.client.TrueHudClient;
 import net.mavenmc.hud.config.HudConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -22,6 +27,19 @@ public final class AmmoModule extends ItemListModule {
     private final ItemStack[] firstStacks = new ItemStack[KINDS.length];
     private final String[] countTexts = new String[KINDS.length];
     private final int[] lastCounts = {-1, -1, -1, -1};
+    /** Reused for the ammo sources of other mods (no new object per tick). */
+    private final Consumer<ItemStack> counter = this::count;
+
+    /** Extra stacks from other mods (API, since 0.2.0), e.g. a worn backpack. */
+    private record Source(String provider, AmmoSource source) {
+    }
+
+    private static final List<Source> SOURCES = new CopyOnWriteArrayList<>();
+
+    /** Adds an ammo source of another mod (called by the plugin loader). */
+    public static void addSource(String provider, AmmoSource source) {
+        SOURCES.add(new Source(provider, source));
+    }
 
     public AmmoModule() {
         super(HudConfig.AMMO, "true_hud.module.ammo", KINDS.length);
@@ -48,6 +66,15 @@ public final class AmmoModule extends ItemListModule {
             count(items.get(i));
         }
         count(minecraft.player.getOffhandItem());
+        for (Source source : SOURCES) {
+            try {
+                source.source().collect(minecraft, counter);
+            } catch (RuntimeException e) {
+                SOURCES.remove(source);
+                TrueHudClient.LOGGER.error("[{}] Ammo source of mod '{}' failed and was switched off.",
+                        HudConfig.MOD_ID, source.provider(), e);
+            }
+        }
 
         int rows = 0;
         for (int k = 0; k < KINDS.length; k++) {
@@ -63,8 +90,18 @@ public final class AmmoModule extends ItemListModule {
         return rows;
     }
 
+    /** Total of one ammo kind from the last tick, 0 if none or hidden (for the client game test). */
+    public int lastCount(Item kind) {
+        for (int k = 0; k < KINDS.length; k++) {
+            if (KINDS[k] == kind) {
+                return counts[k];
+            }
+        }
+        return 0;
+    }
+
     private void count(ItemStack stack) {
-        if (stack.isEmpty()) {
+        if (stack == null || stack.isEmpty()) {
             return;
         }
         Item item = stack.getItem();

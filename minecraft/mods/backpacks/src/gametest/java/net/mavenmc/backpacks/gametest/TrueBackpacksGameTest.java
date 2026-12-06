@@ -251,7 +251,9 @@ public final class TrueBackpacksGameTest {
         check(panelSlots == BackpackTier.NETHERITE.slots(), "inventory menu has " + panelSlots + " panel slots");
         Slot feathers = player.inventoryMenu.slots.get(first.index + 3);
         check(feathers.isActive() && feathers.getItem().is(Items.FEATHER) && feathers.getItem().getCount() == 7,
-                "panel does not show the backpack contents");
+                "panel does not show the backpack contents: active=" + feathers.isActive() + " item=" + feathers.getItem()
+                        + " slot=" + feathers.getContainerSlot() + " size=" + feathers.container.getContainerSize()
+                        + " worn=" + BackSlot.worn(player) + " class=" + feathers.getClass().getSimpleName());
         check(!player.inventoryMenu.slots.get(first.index + BackpackTier.LEATHER.slots()).isActive(),
                 "panel slot beyond the leather backpack is active");
         feathers.setByPlayer(ItemStack.EMPTY);

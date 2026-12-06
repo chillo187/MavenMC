@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.mavenmc.backpacks.BackpackBlocks;
 import net.mavenmc.backpacks.BackpackItems;
+import net.mavenmc.backpacks.WornBackpackSlot;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.mavenmc.backpacks.BackpackTier;
 import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.client.TrueBackpacksClient;
@@ -145,6 +147,25 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("sneak + right-click did not take the placed backpack back into the hand");
             }
             context.runOnClient(client -> client.player.setXRot(0.0F));
+
+            // The survival inventory shows the worn backpack in the side panel.
+            context.runOnClient(client -> client.gui.setScreen(new InventoryScreen(client.player)));
+            context.waitTicks(10);
+            int activePanelSlots = context.computeOnClient(client -> {
+                int count = 0;
+                for (var slot : client.player.inventoryMenu.slots) {
+                    if (slot instanceof WornBackpackSlot && slot.isActive()) {
+                        count++;
+                    }
+                }
+                return count;
+            });
+            dump(context, "inventory-panel", 640, 300);
+            if (activePanelSlots != BackpackTier.DIAMOND.slots()) {
+                throw new AssertionError("side panel shows " + activePanelSlots + " slots");
+            }
+            context.runOnClient(client -> client.gui.screen().onClose());
+            context.waitTicks(5);
 
             // Key B opens the worn backpack.
             context.getInput().pressKey(TrueBackpacksClient.OPEN_KEY);

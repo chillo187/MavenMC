@@ -26,5 +26,12 @@
   },
   "contributors": [
     "Lupin (backpack model, EnderPack)"
+  ],
+  "mixins": [
+    "true_backpacks.mixins.json",
+    {
+      "config": "true_backpacks.client.mixins.json",
+      "environment": "client"
+    }
   ]
 }

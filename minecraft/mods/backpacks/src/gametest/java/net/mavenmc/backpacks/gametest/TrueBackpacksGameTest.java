@@ -10,6 +10,8 @@ import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.BackpackBlock;
 import net.mavenmc.backpacks.BackpackBlocks;
 import net.mavenmc.backpacks.BackpackBlockEntity;
+import net.mavenmc.backpacks.WornBackpackSlot;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -196,6 +198,65 @@ public final class TrueBackpacksGameTest {
                 "expected exactly one dropped backpack, got " + drops.size());
         check(new BackpackContainer(drops.getFirst().getItem(), BackpackTier.LEATHER.slots()).getItem(3).getCount() == 7,
                 "dropped backpack lost its contents");
+        helper.succeed();
+    }
+
+    private static ServerPlayer wearing(GameTestHelper helper, ItemStack backpack) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        BackSlot.inventory(player).setItem(0, backpack);
+        return player;
+    }
+
+    @GameTest
+    public void pickedUpItemsGoIntoTheWornBackpackFirst(GameTestHelper helper) {
+        ServerPlayer player = wearing(helper, filledBackpack(BackpackTier.LEATHER));
+        ItemEntity feathers = new ItemEntity(helper.getLevel(), player.getX(), player.getY(), player.getZ(), new ItemStack(Items.FEATHER, 3));
+        helper.getLevel().addFreshEntity(feathers);
+        feathers.playerTouch(player);
+        ItemStack worn = BackSlot.worn(player);
+        check(new BackpackContainer(worn, BackpackTier.LEATHER.slots()).getItem(3).getCount() == 10,
+                "feathers did not go into the backpack stack");
+        check(feathers.isRemoved(), "item entity still there");
+        check(player.getInventory().findSlotMatchingItem(new ItemStack(Items.FEATHER)) == -1, "feathers went into the inventory");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fullInventoryUsesFreeBackpackSlots(GameTestHelper helper) {
+        ServerPlayer player = wearing(helper, new ItemStack(BackpackItems.get(BackpackTier.BAMBOO)));
+        for (int i = 0; i < player.getInventory().getNonEquipmentItems().size(); i++) {
+            player.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
+        }
+        ItemEntity diamonds = new ItemEntity(helper.getLevel(), player.getX(), player.getY(), player.getZ(), new ItemStack(Items.DIAMOND, 2));
+        helper.getLevel().addFreshEntity(diamonds);
+        diamonds.playerTouch(player);
+        ItemStack slot0 = new BackpackContainer(BackSlot.worn(player), BackpackTier.BAMBOO.slots()).getItem(0);
+        check(slot0.is(Items.DIAMOND) && slot0.getCount() == 2, "diamonds did not go into a free backpack slot");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void inventoryMenuShowsTheWornBackpack(GameTestHelper helper) {
+        ServerPlayer player = wearing(helper, filledBackpack(BackpackTier.LEATHER));
+        int panelSlots = 0;
+        Slot first = null;
+        for (Slot slot : player.inventoryMenu.slots) {
+            if (slot instanceof WornBackpackSlot) {
+                if (first == null) {
+                    first = slot;
+                }
+                panelSlots++;
+            }
+        }
+        check(panelSlots == BackpackTier.NETHERITE.slots(), "inventory menu has " + panelSlots + " panel slots");
+        Slot feathers = player.inventoryMenu.slots.get(first.index + 3);
+        check(feathers.isActive() && feathers.getItem().is(Items.FEATHER) && feathers.getItem().getCount() == 7,
+                "panel does not show the backpack contents");
+        check(!player.inventoryMenu.slots.get(first.index + BackpackTier.LEATHER.slots()).isActive(),
+                "panel slot beyond the leather backpack is active");
+        feathers.setByPlayer(ItemStack.EMPTY);
+        check(new BackpackContainer(BackSlot.worn(player), BackpackTier.LEATHER.slots()).getItem(3).isEmpty(),
+                "taking from the panel did not change the backpack");
         helper.succeed();
     }
 }

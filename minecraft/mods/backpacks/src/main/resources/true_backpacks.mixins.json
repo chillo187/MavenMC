@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "net.mavenmc.backpacks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AbstractContainerMenuInvoker",
+    "InventoryMenuMixin",
+    "ItemEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

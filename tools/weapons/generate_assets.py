@@ -425,7 +425,12 @@ def ranged(en, de):
         if state != "standby":
             copy_texture(f"{eb_tex}/arrow_{state}.png", f"arrow_{state}")
             copy_model(f"{e3d_models}/arrow_{state}.json", f"arrow_{state}")
-            copy_model(f"{E3D}/better_bows/models/item/arrow_{state}.json", f"bb_arrow_{state}")
+            copy_model(f"{E3D}/better_bows/models/item/arrow_{state}.json", f"bb_arrow_{state}",
+                       {"arrow": "entity/projectiles/arrow", "particle": "entity/projectiles/arrow"})
+    # The 3D arrow uses the vanilla arrow entity texture; item models can only use the items atlas, so the texture
+    # is added to it by reference (no file is copied).
+    write("assets/minecraft/atlases/items.json",
+          {"sources": [{"type": "minecraft:single", "resource": "minecraft:entity/projectiles/arrow"}]})
     for ammo in ("arrow", "firework"):
         copy_texture(f"{eb_tex}/crossbow_{ammo}.png", f"crossbow_{ammo}")
     for name in ("crossbow_arrow_multishot", "crossbow_firework_multishot", "crossbow_spectral_arrow",

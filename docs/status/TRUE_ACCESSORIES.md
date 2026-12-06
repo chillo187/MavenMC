@@ -2,8 +2,7 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** owner answered spec Q1–Q11 (2026-12-06); follow-up questions Q12–Q16 (elytra slot, gloves, items for
-glasses/belt/gloves, loot, ring stacking) open. No code yet.
+**Current:** spec approved 2026-12-06; A1 (skeleton, all slots, elytra slot) in development.
 
 ## Requests to other chats
 - (none)
@@ -15,3 +14,5 @@ glasses/belt/gloves, loot, ring stacking) open. No code yet.
 - 2026-12-06: owner decisions Q1–Q11: slots head/glasses/necklace/elytra/2 rings/belt/gloves, chest loot only,
   identical rings stack, unbreakable, not enchantable, visibility settings, All-Rights-Reserved; follow-up
   questions Q12–Q16 added to the spec.
+- 2026-12-06: owner approved the spec (Q12–Q16: elytra slot visible, one glove slot, glasses/belt/glove items as
+  proposed, loot as proposed). A1 started.

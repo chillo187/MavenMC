@@ -1,6 +1,6 @@
 # True Accessories – specification (draft)
 
-_Status: owner answered Q1–Q11 on 2026-12-06 (section 9); follow-up questions Q12–Q16 for the new slots open._
+_Status: **approved by the owner 2026-12-06** (decisions in sections 9 and 10). Values are fine-tuned at the end._
 _Owned by the True Accessories chat (see `docs/status/README.md`)._
 
 ## 1. Goal
@@ -156,17 +156,13 @@ inventory, hovers the armour slots with real simulated input and dumps a screens
 10. All-Rights-Reserved.
 11. Later ideas decided after 0.1.0.
 
-## 10. Follow-up questions (open)
-12. **Elytra slot:** only the vanilla elytra in an extra slot, so chestplate and elytra can be worn together? Its
-    normal durability and repairing stay vanilla. Recommendation: yes, and the elytra is visible on the back
-    (overlaps with the backpack like the sheathed weapons).
-13. **Gloves:** one slot for a pair of gloves? Recommendation: yes, one slot.
-14. **Items for glasses, belt, gloves:** are the proposals in section 4 okay? And visible on the player?
-    Recommendation: list as proposed; glasses visible, gloves/belt/rings not (too small), each with an on/off
-    setting like the necklace.
-15. **Loot:** where and how often? Recommendation: simple pieces (leather, iron, copper, gold) in mineshafts,
-    dungeons, villages, desert/jungle temples, shipwrecks; valuable pieces (diamond, emerald, netherite, blaze,
-    prismarine) in strongholds, ancient cities, bastions, end cities, underwater ruins (prismarine); at most one piece per chest,
-    5–15 % chance. Only chests, no archaeology for now.
-16. **Same ring twice:** confirmed as "counts twice" – note that two diamond rings then give +2 attack damage.
-    Okay?
+## 10. Owner decisions 2026-12-06 (follow-up)
+12. Elytra slot: vanilla elytra in an extra slot (chestplate + elytra together), vanilla durability and repair,
+    visible on the back (overlaps with the backpack).
+13. Gloves: one slot for a pair (`hand/glove`).
+14. Items for glasses, belt and gloves as proposed in section 4; glasses visible, gloves/belt/rings not rendered;
+    glasses get an on/off setting like the necklace.
+15. Loot as proposed: simple pieces (leather, iron, copper, gold) in mineshafts, dungeons, villages, desert/jungle
+    temples, shipwrecks; valuable pieces (diamond, emerald, netherite, blaze, prismarine) in strongholds, ancient
+    cities, bastions, end cities, underwater ruins; at most one piece per chest, 5–15 % chance; chests only.
+16. Identical rings stack (two diamond rings = +2 attack damage), as decided in Q6.

@@ -126,6 +126,17 @@ Only vanilla attributes, so tooltips, other mods and commands understand them. B
   workflow before coding.
 - Items unbreakable (no `max_damage`), enchantability 0, not accepted by the anvil/enchanting table.
 - Loot via Fabric's loot table events (inject pools into vanilla chest loot tables), no replaced vanilla tables.
+- **Popup layout (owner request 2026-12-06):** the vanilla tooltip of a hovered armour slot opens to the right and
+  covered Trinkets' extra slots, which Trinkets places alternately right and left. Two client mixins on Trinkets'
+  legacy screen code (`LegacyTrinketSlotStateImplMixin`, `LegacyTrinketScreenManagerMixin`) line all extra slots up
+  to the **left** and move the popup frame and hover area with them. Trinkets has no option for this; the mixins are
+  pinned to the bundled jar version and fail loudly if it changes. Also affects True Backpacks' back slot (same chest
+  popup) – noted in the status file.
+- **Ruby** (Q21–Q23): ruby, block of ruby, ruby ore, deepslate ruby ore with emerald's block properties, loot
+  (Fortune, Silk Touch), iron pickaxe, biomes (the ten vanilla emerald biomes), heights and vein size
+  (`worldgen/feature` + `placed_feature` copied from vanilla `ore_emerald`). Ore models draw vanilla stone/deepslate
+  by id plus a ruby overlay. Textures from the RUBY! pack by MoonPlay Team (owner decision, credited in
+  `docs/THIRD_PARTY_NOTICES.md`). No recipes yet. Common `c:` tags (gems, ores, storage blocks).
 - Worn rendering via Trinkets' data-driven render definitions (`assets/true_accessories/trinkets/*.json`);
   visibility settings read on the client.
 - Datagen for tags, models, loot and language files; client/server split as usual.
@@ -185,4 +196,10 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
 18. New attribute-only items now (package A2b): rabbit-foot shoes, flippers, running shoes, steadfast spikes, shrinking
     charm.
 19. Artifacts-style special abilities (night vision goggles, flame pendant, double jump, magnet, …): maybe later.
-20. Owner idea: ruby gem with ruby ore; stamina bonus jewellery for True Combat – proposal in chat, open.
+20. Owner idea: ruby gem with ruby ore; stamina bonus jewellery for True Combat.
+21. Ruby: yes – textures from the RUBY! pack by MoonPlay Team (owner: reused by many mods for years).
+22. Ruby works like emerald (rarity, position, mining).
+23. No crafting recipes yet (also none for ruby ↔ block of ruby).
+24. Stamina: request to True Combat for stamina attributes (see the status file).
+25. Popup slots open in one direction only (left) so the slot tooltip does not cover them.
+26. Icons other than rings and necklaces redrawn in Artifacts + vanilla style.

@@ -2,8 +2,8 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** A1 checked by the owner 2026-12-06; A2 done (CI green), waiting for the owner's check. A2b (feet slot +
-5 items from the Artifacts analysis) done. Open: ruby + ruby ore, stamina jewellery (proposal in chat). Next: A3.
+**Current:** 2026-12-06 – popups open to the left, icons redrawn, ruby + ores added (CI green); waiting for the
+owner's check. Waiting for True Combat (stamina attributes). Next: A3 (chest loot).
 
 ## Requests to other chats
 - **To True Combat (2026-12-06, owner decision Q24): stamina as attributes.** True Accessories wants jewellery with a
@@ -18,6 +18,10 @@ _Owned by the True Accessories chat. Only that chat edits this file (see `docs/s
   3. Attribute names translated (en/de), so the item tooltips read "+2 Max Stamina".
   True Accessories references the attributes only by id and only when `true_combat` is loaded (optional
   integration, no code dependency). Please reply in this file or in `docs/status/TRUE_COMBAT.md` with the final ids.
+- **Notice to True Backpacks (2026-12-06, no action needed):** True Accessories changes Trinkets' popup layout on
+  the client – all extra slots of a group open to the **left** of the armour slot (owner request: the vanilla
+  tooltip opened to the right covered them). The back slot is in the same chest popup and now sits left of the
+  chestplate slot, next to the necklace and elytra slots. Please check it in your next combined run.
 
 ## History
 - 2026-12-06: chat started (owner); reference licences checked (Trinkets Updated MIT, Trinkets MIT, Accessories by
@@ -46,3 +50,7 @@ _Owned by the True Accessories chat. Only that chat edits this file (see `docs/s
   feet slot `feet/shoes` and rabbit-foot shoes, flippers, running shoes, steadfast spikes, shrinking charm (28 items).
 - 2026-12-06: owner feedback: hover popups covered by the slot tooltip, non-ring/necklace icons need a rework;
   decisions Q21–Q24 (ruby like emerald, no recipes yet, stamina request to True Combat).
+- 2026-12-06: popups open to the left (two client mixins on Trinkets' legacy screen code); icons of head pieces,
+  glasses, belts, gloves and shoes redrawn with automatic vanilla-style shading; ruby, block of ruby, ruby ore and
+  deepslate ruby ore like emerald (textures from RUBY! by MoonPlay Team, ore = vanilla stone by id + overlay); 26.3
+  ore features live in `worldgen/feature` with a flat format and string block states (learned from the vanilla jar).

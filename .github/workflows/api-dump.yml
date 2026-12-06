@@ -34,13 +34,7 @@ jobs:
           echo "JAR=$JAR CLIENT=$CLIENT"
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
-          p net.minecraft.world.entity.player.Player "getProjectile|getInventory"
-          m net.minecraft.world.entity.player.Player "getProjectile"
-          p net.minecraft.world.item.ProjectileWeaponItem "."
-          m net.minecraft.world.item.ProjectileWeaponItem "draw|useAmmo|getHeldProjectile"
-          p net.minecraft.world.item.BowItem "."
-          m net.minecraft.world.item.BowItem "releaseUsing|use\\("
-          p net.minecraft.world.item.CrossbowItem "tryLoad|use\\(|releaseUsing"
+                    p net.minecraft.world.item.CrossbowItem "tryLoad|releaseUsing"
           m net.minecraft.world.item.CrossbowItem "tryLoadProjectiles"
           p net.minecraft.server.network.ServerGamePacketListenerImpl "Pick|pick"
           m net.minecraft.server.network.ServerGamePacketListenerImpl "tryPickItem|handlePickItemFromBlock"

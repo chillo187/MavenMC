@@ -19,7 +19,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import java.util.List;
+import net.mavenmc.weapons.dummy.TrainingDummies;
+import net.mavenmc.weapons.dummy.TrainingDummy;
 import net.mavenmc.weapons.hitmarker.HitMarkers;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -180,6 +183,18 @@ public final class TrueWeaponsGameTest {
                 "arrow without a shooter gives no hit marker");
         helper.assertTrue(HitMarkers.shooter(player, arrowHit(level, arrow, player)) == null,
                 "shooting yourself gives no hit marker");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void trainingDummyNeverDies(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        TrainingDummy dummy = helper.spawn(TrainingDummies.TYPE, new BlockPos(1, 1, 1));
+        dummy.hurtServer(level, level.damageSources().generic(), 5000.0F);
+        helper.assertTrue(dummy.isAlive() && dummy.getHealth() == dummy.getMaxHealth(),
+                "a huge hit is shown but the dummy is refilled and stays");
+        dummy.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+        helper.assertTrue(dummy.isRemoved(), "/kill removes the dummy");
         helper.succeed();
     }
 

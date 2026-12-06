@@ -83,3 +83,9 @@ check. Next: W4 recipes. Balancing at the end (W5).
 - 2026-12-06: W5 started (owner: W4 OK). Game tests for the hit-marker decision (only the shooter's projectiles,
   not melee/self) and a hit-marker benchmark (`docs/benchmarks/2026-12-06-true-weapons.md`: 0.064 µs per damage
   event); changelog and mod description for 0.1.0. Open: balancing values (owner), credits (owner, at the end).
+- 2026-12-06: owner: balancing OK as is. Hit marker 0.5 s instead of 1 s. New (owner request): training dummy –
+  own look (MmmMmmMmmMmm's licence forbids reusing its code in a competing mod and its assets without permission;
+  owner chose an own look): creative tab only, no recipe, no armour; red hurt flash and wobble on hits, rising damage
+  numbers and DPS above it (server sends `true_weapons:dummy_hit` to tracking players), never dies (health refilled),
+  removed by a sneaking creative punch or /kill; hit markers only for projectiles as before. Texture drawn in
+  `tools/weapons/dummy.py`.

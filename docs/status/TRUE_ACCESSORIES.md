@@ -6,7 +6,18 @@ _Owned by the True Accessories chat. Only that chat edits this file (see `docs/s
 5 items from the Artifacts analysis) done. Open: ruby + ruby ore, stamina jewellery (proposal in chat). Next: A3.
 
 ## Requests to other chats
-- (none)
+- **To True Combat (2026-12-06, owner decision Q24): stamina as attributes.** True Accessories wants jewellery with a
+  stamina bonus (later: ruby ring/necklace). Today the stamina maximum and regeneration only come from the config
+  (`CombatConfig.maxStamina`, `staminaRegen`), so other mods cannot raise them. Request – same pattern as
+  `DodgeAttributes`:
+  1. Register two syncable player attributes, holding only the bonus on top of the config value:
+     `true_combat:max_stamina` (extra stamina points, 0–100) and `true_combat:stamina_regen` (extra regeneration as a
+     fraction, +0.1 = +10 %, 0–5).
+  2. `StaminaServer` uses `config.maxStamina() + attribute` and `config.staminaRegen() / 100 × (1 + attribute)`; the
+     stamina bar / HUD shows the new maximum; the current stamina is clamped when the maximum drops (item taken off).
+  3. Attribute names translated (en/de), so the item tooltips read "+2 Max Stamina".
+  True Accessories references the attributes only by id and only when `true_combat` is loaded (optional
+  integration, no code dependency). Please reply in this file or in `docs/status/TRUE_COMBAT.md` with the final ids.
 
 ## History
 - 2026-12-06: chat started (owner); reference licences checked (Trinkets Updated MIT, Trinkets MIT, Accessories by
@@ -33,3 +44,5 @@ _Owned by the True Accessories chat. Only that chat edits this file (see `docs/s
   every bonus while worn and after taking it off.
 - 2026-12-06: Artifacts (MIT) and Jewelry (RPG Series, ARR – ideas only) analysed; owner decisions Q17–Q19. A2b –
   feet slot `feet/shoes` and rabbit-foot shoes, flippers, running shoes, steadfast spikes, shrinking charm (28 items).
+- 2026-12-06: owner feedback: hover popups covered by the slot tooltip, non-ring/necklace icons need a rework;
+  decisions Q21–Q24 (ruby like emerald, no recipes yet, stamina request to True Combat).

@@ -11,6 +11,8 @@ import net.mavenmc.backpacks.BackpackBlock;
 import net.mavenmc.backpacks.BackpackBlocks;
 import net.mavenmc.backpacks.BackpackBlockEntity;
 import net.mavenmc.backpacks.WornBackpackSlot;
+import net.mavenmc.backpacks.BackpackPickup;
+import net.mavenmc.backpacks.WornBackpackContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -261,6 +263,47 @@ public final class TrueBackpacksGameTest {
         feathers.setByPlayer(ItemStack.EMPTY);
         check(new BackpackContainer(BackSlot.worn(player), BackpackTier.LEATHER.slots()).getItem(3).isEmpty(),
                 "taking from the panel did not change the backpack");
+        helper.succeed();
+    }
+
+    /**
+     * Benchmark (B5, docs/benchmarks): the per-pickup cost of the backpack check and the cost of reading all panel
+     * slots once (what the inventory menu sync does every tick), with a full netherite backpack as the worst case.
+     */
+    @GameTest
+    public void benchmarkPickupAndPanel(GameTestHelper helper) {
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackTier.NETHERITE));
+        BackpackContainer fill = new BackpackContainer(backpack, BackpackTier.NETHERITE.slots());
+        for (int i = 0; i < BackpackTier.NETHERITE.slots(); i++) {
+            fill.setItem(i, new ItemStack(i % 2 == 0 ? Items.COBBLESTONE : Items.DIRT, 32));
+        }
+        ServerPlayer player = wearing(helper, backpack);
+        int rounds = 20_000;
+        for (int i = 0; i < 2_000; i++) {
+            BackpackPickup.insert(player, new ItemStack(Items.FEATHER));
+        }
+        long start = System.nanoTime();
+        for (int i = 0; i < rounds; i++) {
+            BackpackPickup.insert(player, new ItemStack(Items.FEATHER));
+        }
+        double pickupMicros = (System.nanoTime() - start) / 1000.0 / rounds;
+
+        WornBackpackContainer panel = new WornBackpackContainer(player);
+        long sum = 0;
+        start = System.nanoTime();
+        for (int r = 0; r < rounds; r++) {
+            for (int i = 0; i < WornBackpackContainer.MAX_SLOTS; i++) {
+                sum += panel.getItem(i).getCount();
+            }
+        }
+        double panelMicros = (System.nanoTime() - start) / 1000.0 / rounds;
+        org.slf4j.LoggerFactory.getLogger("true_backpacks/benchmark").info(
+                "[benchmark] True Backpacks: pickup check {} us per item (full netherite backpack, no matching stack), "
+                        + "panel read {} us per tick (54 slots), checksum {}",
+                String.format(java.util.Locale.ROOT, "%.3f", pickupMicros),
+                String.format(java.util.Locale.ROOT, "%.3f", panelMicros), sum);
+        // Generous guard for shared CI machines: 1 ms per pickup, 0.5 ms per panel read.
+        check(pickupMicros < 1000 && panelMicros < 500, "backpack hot paths too slow");
         helper.succeed();
     }
 }

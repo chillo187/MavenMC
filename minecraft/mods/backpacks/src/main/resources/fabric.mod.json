@@ -15,6 +15,9 @@
     ],
     "client": [
       "net.mavenmc.backpacks.client.TrueBackpacksClient"
+    ],
+    "true_hud": [
+      "net.mavenmc.backpacks.client.BackpackHudPlugin"
     ]
   },
   "depends": {
@@ -33,5 +36,9 @@
       "config": "true_backpacks.client.mixins.json",
       "environment": "client"
     }
-  ]
+  ],
+  "suggests": {
+    "true_hud": "*"
+  },
+  "icon": "assets/true_backpacks/icon.png"
 }

@@ -12,5 +12,6 @@
   "block.true_backpacks.turtle_shell_backpack": "Schildkrötenpanzer-Rucksack",
   "block.true_backpacks.diamond_backpack": "Diamantrucksack",
   "block.true_backpacks.netherite_backpack": "Netheritrucksack",
-  "gui.true_backpacks.panel.toggle": "Rucksack ein-/ausklappen"
+  "gui.true_backpacks.panel.toggle": "Rucksack ein-/ausklappen",
+  "true_backpacks.hud.backpack": "Rucksack"
 }

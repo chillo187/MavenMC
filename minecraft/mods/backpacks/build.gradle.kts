@@ -5,6 +5,9 @@ plugins {
     id("mavenmc.fabric-mod")
 }
 
+// The True HUD module API lives in True HUD's client source set, which a plain project dependency does not expose.
+evaluationDependsOn(":mods:hud")
+
 loom {
     mods {
         // Load true_core as its own mod in the development environment.
@@ -36,6 +39,9 @@ dependencies {
     val trinketsVersion = providers.gradleProperty("trinkets_version").get()
     implementation("maven.modrinth:trinkets-updated:$trinketsVersion")
     include("maven.modrinth:trinkets-updated:$trinketsVersion")
+
+    // Optional True HUD integration (spec section 3): compile the client code against True HUD's jar, never bundle it.
+    "clientCompileOnly"(files(rootProject.project(":mods:hud").tasks.named("jar")))
 }
 
 // Known GitHub Actions issue (Fabric docs): the test framework's network synchronizer can fail on CI runners.

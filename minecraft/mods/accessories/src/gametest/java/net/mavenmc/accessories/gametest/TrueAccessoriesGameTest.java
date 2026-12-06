@@ -104,6 +104,52 @@ public final class TrueAccessoriesGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void everyBonusWorksWhileWornAndGoesAwayAfter(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        for (Accessory accessory : Accessory.values()) {
+            TrinketInventory slot = slot(player, accessory.kind().slots().getFirst());
+            java.util.List<Double> before = new java.util.ArrayList<>();
+            for (Accessory.Bonus bonus : accessory.bonuses()) {
+                before.add(value(player, bonus));
+            }
+            slot.setItem(0, stack(accessory));
+            tick(player);
+            for (int i = 0; i < accessory.bonuses().size(); i++) {
+                Accessory.Bonus bonus = accessory.bonuses().get(i);
+                double expected = expected(before.get(i), player, bonus);
+                check(Math.abs(value(player, bonus) - expected) < 1e-6, accessory + ": " + bonus.attribute()
+                        + " should be " + expected + " while worn, is " + value(player, bonus));
+            }
+            slot.setItem(0, ItemStack.EMPTY);
+            tick(player);
+            for (int i = 0; i < accessory.bonuses().size(); i++) {
+                Accessory.Bonus bonus = accessory.bonuses().get(i);
+                check(Math.abs(value(player, bonus) - before.get(i)) < 1e-6,
+                        accessory + ": " + bonus.attribute() + " bonus stays after taking it off");
+            }
+        }
+        helper.succeed();
+    }
+
+    private static double value(ServerPlayer player, Accessory.Bonus bonus) {
+        return player.getAttributeValue(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
+                .wrapAsHolder(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(bonus.attribute()))));
+    }
+
+    /** The value a single bonus should give, starting from {@code before} (no other modifiers on that attribute). */
+    private static double expected(double before, ServerPlayer player, Accessory.Bonus bonus) {
+        double base = player.getAttributeBaseValue(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
+                .wrapAsHolder(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(bonus.attribute()))));
+        return switch (bonus.operation()) {
+            case ADD_VALUE -> before + bonus.amount();
+            case ADD_MULTIPLIED_BASE -> before + base * bonus.amount();
+            case ADD_MULTIPLIED_TOTAL -> before * (1.0 + bonus.amount());
+        };
+    }
+
     private static void tick(ServerPlayer player) {
         for (int i = 0; i < 3; i++) {
             player.doTick();

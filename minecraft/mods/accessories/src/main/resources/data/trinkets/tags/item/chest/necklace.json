@@ -1,5 +1,9 @@
 {
   "values": [
-    "true_accessories:golden_heart_necklace"
+    "true_accessories:golden_heart_necklace",
+    "true_accessories:iron_shield_necklace",
+    "true_accessories:prismarine_necklace",
+    "true_accessories:blaze_necklace",
+    "true_accessories:netherite_necklace"
   ]
 }

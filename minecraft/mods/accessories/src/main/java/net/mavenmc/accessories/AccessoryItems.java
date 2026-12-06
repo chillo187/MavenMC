@@ -42,15 +42,24 @@ public final class AccessoryItems {
     }
 
     static TrinketsAttributeModifiersComponent modifiers(Accessory accessory) {
-        Identifier attributeId = Identifier.withDefaultNamespace(accessory.attribute());
+        TrinketsAttributeModifiersComponent.Builder builder = TrinketsAttributeModifiersComponent.builder();
+        for (Accessory.Bonus bonus : accessory.bonuses()) {
+            // One id per item is enough: modifier ids only have to be unique per attribute, and Trinkets adds the slot.
+            AttributeModifier modifier = new AttributeModifier(TrueAccessories.id(accessory.itemId()), bonus.amount(),
+                    operation(bonus.operation()));
+            builder.add(attribute(bonus.attribute(), accessory), modifier, true);
+        }
+        return builder.build();
+    }
+
+    /** The vanilla attribute of a bonus; fails at start-up if the table names an attribute 26.3 does not have. */
+    static Holder<Attribute> attribute(String path, Accessory accessory) {
+        Identifier attributeId = Identifier.withDefaultNamespace(path);
         Attribute attribute = BuiltInRegistries.ATTRIBUTE.getValue(attributeId);
         if (attribute == null) {
             throw new IllegalStateException("Unknown attribute " + attributeId + " for " + accessory);
         }
-        Holder<Attribute> holder = BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute);
-        AttributeModifier modifier = new AttributeModifier(TrueAccessories.id(accessory.itemId()), accessory.amount(),
-                operation(accessory.operation()));
-        return TrinketsAttributeModifiersComponent.builder().add(holder, modifier, true).build();
+        return BuiltInRegistries.ATTRIBUTE.wrapAsHolder(attribute);
     }
 
     private static AttributeModifier.Operation operation(Accessory.Operation operation) {

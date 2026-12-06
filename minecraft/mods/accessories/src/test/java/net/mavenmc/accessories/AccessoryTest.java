@@ -31,9 +31,38 @@ class AccessoryTest {
         for (Accessory accessory : Accessory.values()) {
             assertTrue(ids.add(accessory.itemId()), "duplicate id " + accessory.itemId());
             assertTrue(accessory.itemId().matches("[a-z_]+"), accessory.itemId());
-            assertTrue(accessory.amount() != 0.0, accessory + " has no bonus");
+            assertFalse(accessory.bonuses().isEmpty(), accessory + " has no bonus");
+            Set<String> attributes = new HashSet<>();
+            for (Accessory.Bonus bonus : accessory.bonuses()) {
+                assertTrue(bonus.amount() != 0.0, accessory + " has a zero bonus");
+                assertTrue(attributes.add(bonus.attribute()), accessory + " names an attribute twice");
+            }
             kinds.add(accessory.kind());
         }
         assertEquals(EnumSet.allOf(AccessoryKind.class), kinds);
+    }
+
+    @Test
+    void approvedListIsComplete() {
+        // Spec section 4: 5 rings, 5 necklaces, 3 head pieces, 3 glasses, 4 belts, 3 gloves.
+        int[] expected = {3, 3, 5, 5, 4, 3};
+        AccessoryKind[] order = {AccessoryKind.HEAD_PIECE, AccessoryKind.GLASSES, AccessoryKind.NECKLACE,
+                AccessoryKind.RING, AccessoryKind.BELT, AccessoryKind.GLOVES};
+        for (int i = 0; i < order.length; i++) {
+            AccessoryKind kind = order[i];
+            long count = java.util.Arrays.stream(Accessory.values()).filter(a -> a.kind() == kind).count();
+            assertEquals(expected[i], count, kind.name());
+        }
+    }
+
+    @Test
+    void bonusesStaySmall() {
+        // "Vanilla++": no single bonus is larger than one heart (2 health) or 1 point / +100 %.
+        for (Accessory accessory : Accessory.values()) {
+            for (Accessory.Bonus bonus : accessory.bonuses()) {
+                double limit = bonus.attribute().equals("max_health") ? 2.0 : 1.0;
+                assertTrue(Math.abs(bonus.amount()) <= limit, accessory + " " + bonus);
+            }
+        }
     }
 }

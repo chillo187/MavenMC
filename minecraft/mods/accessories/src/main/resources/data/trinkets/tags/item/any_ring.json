@@ -1,5 +1,9 @@
 {
   "values": [
-    "true_accessories:diamond_ring"
+    "true_accessories:diamond_ring",
+    "true_accessories:emerald_ring",
+    "true_accessories:amethyst_ring",
+    "true_accessories:redstone_ring",
+    "true_accessories:lapis_ring"
   ]
 }

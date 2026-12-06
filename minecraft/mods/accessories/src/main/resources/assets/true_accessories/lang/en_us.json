@@ -1,9 +1,26 @@
 {
   "itemGroup.true_accessories": "True Accessories",
   "item.true_accessories.diamond_ring": "Diamond Ring",
+  "item.true_accessories.emerald_ring": "Emerald Ring",
+  "item.true_accessories.amethyst_ring": "Amethyst Ring",
+  "item.true_accessories.redstone_ring": "Redstone Ring",
+  "item.true_accessories.lapis_ring": "Lapis Ring",
   "item.true_accessories.golden_heart_necklace": "Golden Heart Necklace",
+  "item.true_accessories.iron_shield_necklace": "Iron Shield Necklace",
+  "item.true_accessories.prismarine_necklace": "Prismarine Necklace",
+  "item.true_accessories.blaze_necklace": "Blaze Necklace",
+  "item.true_accessories.netherite_necklace": "Netherite Necklace",
   "item.true_accessories.golden_circlet": "Golden Circlet",
+  "item.true_accessories.diamond_crown": "Diamond Crown",
+  "item.true_accessories.feather_circlet": "Feather Circlet",
   "item.true_accessories.diving_goggles": "Diving Goggles",
+  "item.true_accessories.miners_goggles": "Miner's Goggles",
+  "item.true_accessories.copper_monocle": "Copper Monocle",
   "item.true_accessories.leather_belt": "Leather Belt",
-  "item.true_accessories.leather_gloves": "Leather Gloves"
+  "item.true_accessories.rabbit_hide_belt": "Rabbit-Hide Belt",
+  "item.true_accessories.golden_belt": "Golden Belt",
+  "item.true_accessories.iron_belt": "Iron Belt",
+  "item.true_accessories.leather_gloves": "Leather Gloves",
+  "item.true_accessories.iron_gauntlets": "Iron Gauntlets",
+  "item.true_accessories.climbers_gloves": "Climber's Gloves"
 }

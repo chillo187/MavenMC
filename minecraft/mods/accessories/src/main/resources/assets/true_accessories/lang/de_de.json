@@ -1,9 +1,26 @@
 {
   "itemGroup.true_accessories": "True Accessories",
   "item.true_accessories.diamond_ring": "Diamantring",
+  "item.true_accessories.emerald_ring": "Smaragdring",
+  "item.true_accessories.amethyst_ring": "Amethystring",
+  "item.true_accessories.redstone_ring": "Redstone-Ring",
+  "item.true_accessories.lapis_ring": "Lapisring",
   "item.true_accessories.golden_heart_necklace": "Halskette mit Goldherz",
+  "item.true_accessories.iron_shield_necklace": "Halskette mit Eisenschild",
+  "item.true_accessories.prismarine_necklace": "Prismarin-Halskette",
+  "item.true_accessories.blaze_necklace": "Lohen-Halskette",
+  "item.true_accessories.netherite_necklace": "Netherit-Halskette",
   "item.true_accessories.golden_circlet": "Goldreif",
+  "item.true_accessories.diamond_crown": "Diamantkrone",
+  "item.true_accessories.feather_circlet": "Federreif",
   "item.true_accessories.diving_goggles": "Taucherbrille",
+  "item.true_accessories.miners_goggles": "Bergbaubrille",
+  "item.true_accessories.copper_monocle": "Kupfer-Monokel",
   "item.true_accessories.leather_belt": "Ledergürtel",
-  "item.true_accessories.leather_gloves": "Lederhandschuhe"
+  "item.true_accessories.rabbit_hide_belt": "Hasenfellgürtel",
+  "item.true_accessories.golden_belt": "Goldgürtel",
+  "item.true_accessories.iron_belt": "Eisengürtel",
+  "item.true_accessories.leather_gloves": "Lederhandschuhe",
+  "item.true_accessories.iron_gauntlets": "Eisenhandschuhe",
+  "item.true_accessories.climbers_gloves": "Kletterhandschuhe"
 }

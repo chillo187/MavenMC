@@ -1,35 +1,76 @@
 package net.mavenmc.accessories;
 
+import java.util.List;
+
 /**
- * The accessories and their bonus while worn (spec section 4). Bonuses are vanilla attributes, so tooltips, commands
- * and other mods understand them. A1 registers one accessory per kind; A2 adds the rest of the list.
+ * The accessories and their bonuses while worn (spec section 4, approved by the owner 2026-12-06). Bonuses are
+ * vanilla attributes, so tooltips, commands and other mods understand them. Percentages are
+ * {@link Operation#ADD_MULTIPLIED_BASE} (shown as "+10 %" in the tooltip). Order = creative tab order.
  */
 public enum Accessory {
-    DIAMOND_RING("diamond_ring", AccessoryKind.RING, "attack_damage", 1.0, Operation.ADD_VALUE),
-    GOLDEN_HEART_NECKLACE("golden_heart_necklace", AccessoryKind.NECKLACE, "max_health", 2.0, Operation.ADD_VALUE),
-    GOLDEN_CIRCLET("golden_circlet", AccessoryKind.HEAD_PIECE, "luck", 1.0, Operation.ADD_VALUE),
-    DIVING_GOGGLES("diving_goggles", AccessoryKind.GLASSES, "submerged_mining_speed", 1.0,
-            Operation.ADD_MULTIPLIED_BASE),
-    LEATHER_BELT("leather_belt", AccessoryKind.BELT, "step_height", 0.4, Operation.ADD_VALUE),
-    LEATHER_GLOVES("leather_gloves", AccessoryKind.GLOVES, "attack_speed", 0.05, Operation.ADD_MULTIPLIED_TOTAL);
+    // Rings (gold band + gem)
+    DIAMOND_RING("diamond_ring", AccessoryKind.RING, add("attack_damage", 1.0)),
+    EMERALD_RING("emerald_ring", AccessoryKind.RING, add("luck", 1.0)),
+    AMETHYST_RING("amethyst_ring", AccessoryKind.RING, percent("block_break_speed", 0.10)),
+    REDSTONE_RING("redstone_ring", AccessoryKind.RING, percent("attack_speed", 0.10)),
+    LAPIS_RING("lapis_ring", AccessoryKind.RING, add("block_interaction_range", 0.5)),
+
+    // Necklaces (chain + pendant)
+    GOLDEN_HEART_NECKLACE("golden_heart_necklace", AccessoryKind.NECKLACE, add("max_health", 2.0)),
+    IRON_SHIELD_NECKLACE("iron_shield_necklace", AccessoryKind.NECKLACE, add("armor", 1.0)),
+    /** +50 % air time: oxygen bonus 0.5 (Respiration I is 1.0 = twice the air) plus a third of Depth Strider I. */
+    PRISMARINE_NECKLACE("prismarine_necklace", AccessoryKind.NECKLACE, add("oxygen_bonus", 0.5),
+            add("water_movement_efficiency", 0.33)),
+    BLAZE_NECKLACE("blaze_necklace", AccessoryKind.NECKLACE, percent("burning_time", -0.30)),
+    NETHERITE_NECKLACE("netherite_necklace", AccessoryKind.NECKLACE, add("knockback_resistance", 0.10)),
+
+    // Head pieces
+    GOLDEN_CIRCLET("golden_circlet", AccessoryKind.HEAD_PIECE, add("luck", 1.0)),
+    DIAMOND_CROWN("diamond_crown", AccessoryKind.HEAD_PIECE, add("armor_toughness", 1.0)),
+    FEATHER_CIRCLET("feather_circlet", AccessoryKind.HEAD_PIECE, percent("fall_damage_multiplier", -0.30)),
+
+    // Glasses
+    DIVING_GOGGLES("diving_goggles", AccessoryKind.GLASSES, percent("submerged_mining_speed", 1.0)),
+    MINERS_GOGGLES("miners_goggles", AccessoryKind.GLASSES, percent("block_break_speed", 0.10)),
+    COPPER_MONOCLE("copper_monocle", AccessoryKind.GLASSES, add("entity_interaction_range", 0.5)),
+
+    // Belts
+    /** Step height 0.6 + 0.4 = walk up full blocks without jumping. */
+    LEATHER_BELT("leather_belt", AccessoryKind.BELT, add("step_height", 0.4)),
+    RABBIT_HIDE_BELT("rabbit_hide_belt", AccessoryKind.BELT, percent("jump_strength", 0.10)),
+    GOLDEN_BELT("golden_belt", AccessoryKind.BELT, percent("movement_speed", 0.05)),
+    IRON_BELT("iron_belt", AccessoryKind.BELT, add("armor", 1.0)),
+
+    // Gloves (one slot for the pair)
+    LEATHER_GLOVES("leather_gloves", AccessoryKind.GLOVES, percent("attack_speed", 0.05)),
+    IRON_GAUNTLETS("iron_gauntlets", AccessoryKind.GLOVES, add("attack_knockback", 0.5)),
+    CLIMBERS_GLOVES("climbers_gloves", AccessoryKind.GLOVES, percent("block_break_speed", 0.10));
 
     /** Mirrors the vanilla attribute modifier operations, so this table stays testable without Minecraft. */
     public enum Operation {
         ADD_VALUE, ADD_MULTIPLIED_BASE, ADD_MULTIPLIED_TOTAL
     }
 
+    /** One bonus: a vanilla attribute id path (namespace {@code minecraft}), amount and operation. */
+    public record Bonus(String attribute, double amount, Operation operation) {
+    }
+
     private final String itemId;
     private final AccessoryKind kind;
-    private final String attribute;
-    private final double amount;
-    private final Operation operation;
+    private final List<Bonus> bonuses;
 
-    Accessory(String itemId, AccessoryKind kind, String attribute, double amount, Operation operation) {
+    Accessory(String itemId, AccessoryKind kind, Bonus... bonuses) {
         this.itemId = itemId;
         this.kind = kind;
-        this.attribute = attribute;
-        this.amount = amount;
-        this.operation = operation;
+        this.bonuses = List.of(bonuses);
+    }
+
+    private static Bonus add(String attribute, double amount) {
+        return new Bonus(attribute, amount, Operation.ADD_VALUE);
+    }
+
+    private static Bonus percent(String attribute, double amount) {
+        return new Bonus(attribute, amount, Operation.ADD_MULTIPLIED_BASE);
     }
 
     /** Item id path in the {@code true_accessories} namespace. */
@@ -41,16 +82,7 @@ public enum Accessory {
         return kind;
     }
 
-    /** Vanilla attribute id path (namespace {@code minecraft}). */
-    public String attribute() {
-        return attribute;
-    }
-
-    public double amount() {
-        return amount;
-    }
-
-    public Operation operation() {
-        return operation;
+    public List<Bonus> bonuses() {
+        return bonuses;
     }
 }

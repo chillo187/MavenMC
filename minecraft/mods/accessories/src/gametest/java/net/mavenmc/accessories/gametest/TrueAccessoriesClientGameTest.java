@@ -70,6 +70,20 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
 
+            // Ruby blocks in front of the player (ore overlay on vanilla stone/deepslate).
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                net.minecraft.core.BlockPos base = player.blockPosition().relative(player.getDirection(), 3).above();
+                player.level().setBlockAndUpdate(base.relative(player.getDirection().getCounterClockWise()),
+                        net.mavenmc.accessories.RubyBlocks.rubyOre.defaultBlockState());
+                player.level().setBlockAndUpdate(base, net.mavenmc.accessories.RubyBlocks.rubyBlock.defaultBlockState());
+                player.level().setBlockAndUpdate(base.relative(player.getDirection().getClockWise()),
+                        net.mavenmc.accessories.RubyBlocks.deepslateRubyOre.defaultBlockState());
+            });
+            context.waitTicks(20);
+            world.getConnection().waitForChunksRender();
+            dump(context, "ruby-blocks", 500, 300);
+
             // The elytra in its slot from behind (worn render check).
             context.runOnClient(client -> {
                 client.player.setXRot(10.0F);

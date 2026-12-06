@@ -27,5 +27,9 @@
   "item.true_accessories.rabbit_foot_shoes": "Rabbit-Foot Shoes",
   "item.true_accessories.flippers": "Flippers",
   "item.true_accessories.running_shoes": "Running Shoes",
-  "item.true_accessories.steadfast_spikes": "Steadfast Spikes"
+  "item.true_accessories.steadfast_spikes": "Steadfast Spikes",
+  "item.true_accessories.ruby": "Ruby",
+  "block.true_accessories.ruby_block": "Block of Ruby",
+  "block.true_accessories.ruby_ore": "Ruby Ore",
+  "block.true_accessories.deepslate_ruby_ore": "Deepslate Ruby Ore"
 }

@@ -28,10 +28,14 @@ public final class TrueAccessories implements ModInitializer {
     @Override
     public void onInitialize() {
         AccessoryItems.register();
+        RubyBlocks.register();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + MOD_ID))
                 .icon(() -> new ItemStack(AccessoryItems.get(Accessory.DIAMOND_RING)))
-                .displayItems((parameters, output) -> AccessoryItems.creativeTabItems().forEach(output::accept))
+                .displayItems((parameters, output) -> {
+                    AccessoryItems.creativeTabItems().forEach(output::accept);
+                    RubyBlocks.creativeTabItems().forEach(output::accept);
+                })
                 .build());
     }
 }

@@ -30,8 +30,14 @@ DEALINGS IN THE SOFTWARE.
   modified and distributed with the author's written permission (2026-12-05), including in this public repository.
   Not free for others to reuse. Details: `tools/backpacks/enderpack/NOTICE.md`.
 
+## RUBY! textures
+- Used by: True Accessories (ruby gem texture, ruby pixels of the ore overlays).
+- Author: MoonPlay Team – resource pack "RUBY!". Used on the owner's decision (2026-12-06); details:
+  `tools/accessories/ruby/NOTICE.md`.
+
 ## Trinkets Updated
-- Used by: True Backpacks (back slot, bundled via jar-in-jar), ADR-0018.
+- Used by: True Backpacks (back slot, bundled via jar-in-jar), ADR-0018; True Accessories (all accessory slots,
+  bundled the same way; two client mixins change the popup layout, see `docs/specs/TRUE_ACCESSORIES.md`).
 - Authors: Emi, C4, Patbox (fork of Trinkets by Emi). Licence: MIT.
 - Source: https://github.com/Patbox/trinkets
 

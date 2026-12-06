@@ -132,6 +132,27 @@ public final class TrueAccessoriesGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void rubyWorksLikeEmerald(GameTestHelper helper) {
+        var level = helper.getLevel();
+        check(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE)
+                .get(net.mavenmc.accessories.RubyBlocks.ORE_RUBY).isPresent(), "placed feature ore_ruby missing");
+        for (var ore : java.util.List.of(net.mavenmc.accessories.RubyBlocks.rubyOre,
+                net.mavenmc.accessories.RubyBlocks.deepslateRubyOre)) {
+            var state = ore.defaultBlockState();
+            check(state.requiresCorrectToolForDrops(), ore + " must need the right tool");
+            var pos = helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
+            level.setBlockAndUpdate(pos, state);
+            var drops = net.minecraft.world.level.block.Block.getDrops(state, level, pos, null, null,
+                    new ItemStack(Items.IRON_PICKAXE));
+            check(drops.size() == 1 && drops.getFirst().is(net.mavenmc.accessories.RubyBlocks.ruby)
+                    && drops.getFirst().getCount() == 1, ore + " should drop one ruby, drops " + drops);
+            check(!new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(state), ore + " minable with stone");
+            check(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(state), ore + " not minable with iron");
+        }
+        helper.succeed();
+    }
+
     private static double value(ServerPlayer player, Accessory.Bonus bonus) {
         return player.getAttributeValue(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
                 .wrapAsHolder(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE

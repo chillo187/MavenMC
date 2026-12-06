@@ -27,5 +27,9 @@
   "item.true_accessories.rabbit_foot_shoes": "Hasenpfoten-Schuhe",
   "item.true_accessories.flippers": "Flossen",
   "item.true_accessories.running_shoes": "Laufschuhe",
-  "item.true_accessories.steadfast_spikes": "Standfeste Spikes"
+  "item.true_accessories.steadfast_spikes": "Standfeste Spikes",
+  "item.true_accessories.ruby": "Rubin",
+  "block.true_accessories.ruby_block": "Rubinblock",
+  "block.true_accessories.ruby_ore": "Rubinerz",
+  "block.true_accessories.deepslate_ruby_ore": "Tiefenschiefer-Rubinerz"
 }

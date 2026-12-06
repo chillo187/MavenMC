@@ -1,12 +1,12 @@
 # True Accessories – specification (draft)
 
-_Status: draft 2026-12-06, waiting for the owner's answers to the open questions (section 9)._
+_Status: owner answered Q1–Q11 on 2026-12-06 (section 9); follow-up questions Q12–Q16 for the new slots open._
 _Owned by the True Accessories chat (see `docs/status/README.md`)._
 
 ## 1. Goal
-Jewellery and accessories in extra equipment slots – rings, a necklace and a head piece – that fit the vanilla
-look and give small, readable bonuses. Mod id `true_accessories`, Java package `net.mavenmc.accessories`,
-folder `minecraft/mods/accessories`.
+Jewellery and accessories in extra equipment slots – head piece, glasses, necklace, an elytra slot, two rings,
+belt and gloves – that fit the vanilla look and give small, readable bonuses. Mod id `true_accessories`, Java
+package `net.mavenmc.accessories`, folder `minecraft/mods/accessories`.
 
 ## 2. References and licences (checked 2026-12-06)
 | Mod | Licence | How we may use it |
@@ -15,35 +15,43 @@ folder `minecraft/mods/accessories`.
 | Trinkets (original, emilyploszaj) | MIT | may read the source; basis of Trinkets Updated |
 | Accessories (Wisp Forest) | MIT (LICENSE file checked 2026-12-06; ADR-0018 still says "custom licence" – outdated) | may read the source; not used as library (needs owo-lib, second slot system next to Trinkets) |
 | Curios API (TheIllusiveC4) | LGPL-3.0-or-later, NeoForge only | public information only, no code copied; idea: slot popups at the armour slots |
-| Artifacts (ochotonida/florensie, Fabric + NeoForge) | MIT (code; asset licence not stated separately) | may read the code; ideas for effects; **no textures/models** (asset licence unclear) |
+| Artifacts (ochotonida/florensie, Fabric + NeoForge) | MIT (code; asset licence not stated separately) | may read the code; ideas for effects and loot; **no textures/models** (asset licence unclear) |
 
 All textures and models are our own, in vanilla pixel style. Vanilla textures are only referenced by id, never
 copied.
 
-## 3. Proposed scope of 0.1.0 (pending section 9)
-- **Slots** (Q1, Q2): head piece, necklace, two rings – Trinkets slots, shown as hover popups at the armour slots
-  like True Backpacks' back slot:
+## 3. Scope of 0.1.0 (owner decisions 2026-12-06)
+- **Slots** – Trinkets slots, shown as hover popups at the armour slots like True Backpacks' back slot:
 
   | Accessory | Trinkets slot | Popup at | Note |
   |-----------|---------------|----------|------|
   | Head piece (circlet/crown) | `head/hat` | helmet slot | separate from the helmet |
+  | Glasses | `head/face` | helmet slot | |
   | Necklace | `chest/necklace` | chestplate slot | same popup as the backpack (`chest/back`, owned by True Backpacks) |
-  | Ring 1 | `hand/ring` | Trinkets "hand" group slot | position checked with a CI screenshot in A1 |
-  | Ring 2 | `offhand/ring` | offhand slot | |
+  | Elytra | `chest/cape` | chestplate slot | vanilla elytra (Q12) |
+  | Ring (main hand) | `hand/ring` | Trinkets "hand" group slot | one ring per hand (Q2) |
+  | Ring (off hand) | `offhand/ring` | offhand slot | |
+  | Gloves | `hand/glove` (Q13) | Trinkets "hand" group slot | |
+  | Belt | `legs/belt` | leggings slot | |
 
-- **Items** (Q3, Q4): jewellery from vanilla materials – a few rings, necklaces and head pieces, each with one small
-  bonus based on vanilla attributes (proposal in section 4).
-- **Getting them** (Q5): crafted at the crafting table from vanilla materials.
-- **Visible on the player** (Q7): necklace and head piece rendered with Trinkets' data-driven render definition
-  (like the worn backpack); rings not rendered (too small).
-- **Rules:** server-authoritative; an item gives its bonus only while it sits in its slot; death like normal items
-  (Trinkets `drop_rule` default = follows keepInventory) (Q9).
-- **Settings** in the True settings screen (e.g. show necklace / head piece on the player).
+  Exact popup positions of the hand groups are checked with a CI screenshot in A1.
+- **Items:** jewellery from vanilla materials, each with one small bonus from vanilla attributes (section 4;
+  values approved as a start, fine-tuned at the end). Artifacts with special abilities come later (Q3).
+- **Getting them:** **found in chests** (loot tables of vanilla structures, Q15). Craftable pieces will be named by
+  the owner later.
+- **Stacking:** every equipped ring counts, also the same ring twice (Q6) – each slot uses its own modifier id.
+- **No durability loss, no enchanting** (Q8).
+- **Visible on the player:** necklace and head piece rendered with Trinkets' data-driven render definition; rings,
+  glasses, gloves and belt per Q14. Settings (True settings screen): necklace visible on/off, head piece visible
+  on/off, head piece visible while a helmet is worn on/off (Q7).
+- **Death:** drops like normal items, stays with keepInventory – like the backpack (Trinkets `drop_rule` default)
+  (Q9).
+- **Licence:** All-Rights-Reserved, like True Backpacks/HUD/Timber (Q10).
 
-Not in 0.1.0 (later, Q11): special items with active abilities, loot-only artifacts, belt/glove/face slots,
-enchantments for accessories.
+Not in 0.1.0 (decided after 0.1.0, Q11): artifacts with active abilities, more slots, crafting recipes (owner
+names them).
 
-## 4. Proposed items and bonuses (Q3, Q4 – values tunable)
+## 4. Items and bonuses (values tunable; Q14 for the new slots)
 Only vanilla attributes, so tooltips, other mods and commands understand them. Bonuses are small ("Vanilla++").
 
 **Rings** (gold band + gem):
@@ -71,21 +79,51 @@ Only vanilla attributes, so tooltips, other mods and commands understand them. B
 | Diamond crown | +1 armour toughness |
 | Feather circlet | −30 % fall damage (`fall_damage_multiplier`) |
 
+**Glasses (proposal, Q14):**
+| Item | Bonus |
+|------|-------|
+| Diving goggles | +100 % mining speed under water (`submerged_mining_speed`) |
+| Miner's goggles | +10 % mining speed (`block_break_speed`) |
+| Copper monocle | +0.5 entity reach (`entity_interaction_range`) |
+
+**Belts (proposal, Q14):**
+| Item | Bonus |
+|------|-------|
+| Leather belt | step up full blocks (`step_height` +0.4) |
+| Rabbit-hide belt | +10 % jump strength |
+| Golden belt | +5 % movement speed |
+| Iron belt | +1 armour |
+
+**Gloves (proposal, Q14):**
+| Item | Bonus |
+|------|-------|
+| Leather gloves | +5 % attack speed |
+| Iron gauntlets | +0.5 attack knockback |
+| Climber's gloves | +10 % mining speed |
+
+**Elytra slot:** the vanilla elytra (no bonus of its own; flying as vanilla, Q12).
+
 ## 5. Technical outline (development decision, ADR when implemented)
 - **Trinkets Updated** (MIT) as in ADR-0018, bundled jar-in-jar (`trinkets_version` in `minecraft/gradle.properties`;
   Fabric Loader keeps one copy when several mods bundle it). Own entity file
-  `data/trinkets/entities/true_accessories.json` enabling `head/hat`, `chest/necklace`, `hand/ring`,
-  `offhand/ring` for players; item tags `trinkets:<group>/<slot>` for our items. **Never touch `chest/back`**
+  `data/trinkets/entities/true_accessories.json` enabling our slots for players; item tags
+  `trinkets:<group>/<slot>` for our items (and `minecraft:elytra` for `chest/cape`). **Never touch `chest/back`**
   (True Backpacks).
-- Bonuses as **attribute modifiers applied while equipped** – exact Trinkets Updated hook (item component vs.
-  equip/unequip events) is checked against the real 26.3 jar with the `api-dump.yml` workflow before coding.
-- Worn rendering via Trinkets' data-driven render definitions (`assets/true_accessories/trinkets/*.json`).
-- Datagen for recipes, tags, models and language files; client/server split as usual.
+- Bonuses as **attribute modifiers applied while equipped**, one modifier id per slot (so two identical rings
+  stack). The exact Trinkets Updated hook (item component vs. equip/unequip events) and its glider support (elytra
+  flight from a trinket slot, worn elytra rendering) are checked against the real 26.3 jar with the `api-dump.yml`
+  workflow before coding.
+- Items unbreakable (no `max_damage`), enchantability 0, not accepted by the anvil/enchanting table.
+- Loot via Fabric's loot table events (inject pools into vanilla chest loot tables), no replaced vanilla tables.
+- Worn rendering via Trinkets' data-driven render definitions (`assets/true_accessories/trinkets/*.json`);
+  visibility settings read on the client.
+- Datagen for tags, models, loot and language files; client/server split as usual.
 
 ## 6. Interaction with other mods
-- **True Backpacks:** shares the `chest` popup (back slot + necklace). True Backpacks keeps slot ids equal to list
-  positions after Trinkets rebuilds the inventory menu (`SlotIndices`) – more Trinkets slots must not break its side
-  panel. Checked in the combined run; any needed change is a **request** to the True Backpacks chat.
+- **True Backpacks:** shares the `chest` popup (back slot + necklace + elytra). Backpack and elytra both sit on the
+  back and will overlap (like sheathed weapons). True Backpacks keeps slot ids equal to list positions after
+  Trinkets rebuilds the inventory menu (`SlotIndices`) – more Trinkets slots must not break its side panel. Checked
+  in the combined run; any needed change is a **request** to the True Backpacks chat.
 - **True Combat:** no change; accessory bonuses (attack damage/speed) also apply to its combos via vanilla attributes.
 - **True ModMenu:** added as `localRuntime` for the combined test run.
 - **True HUD:** no module planned.
@@ -94,32 +132,41 @@ Only vanilla attributes, so tooltips, other mods and commands understand them. B
 ## 7. Packages (draft)
 | # | Content | Owner check |
 |---|---------|-------------|
-| A1 | Mod skeleton, Trinkets slots (head/necklace/2 rings), first test item per slot, popups at the armour slots, tests | slots appear at the right places, backpack slot still works |
-| A2 | All items with textures, bonuses while worn, tooltips, crafting recipes | craft, wear, check bonuses |
-| A3 | Worn rendering (necklace, head piece), settings | look in third person (with backpack and sheathed weapon) |
-| A4 | Icon, benchmark, CHANGELOG, internal release 0.1.0 (owner's go) | final check |
+| A1 | Mod skeleton, all Trinkets slots, popups at the armour slots, elytra in its slot (flying), first test item per slot, tests | slots appear at the right places, backpack slot and side panel still work, fly with chestplate + elytra |
+| A2 | All items with textures, bonuses while worn (rings stack), tooltips, unbreakable/not enchantable | wear, check bonuses |
+| A3 | Chest loot in vanilla structures | find items in chests |
+| A4 | Worn rendering (necklace, head piece, elytra), settings (visibility, head piece with helmet) | look in third person (with backpack and sheathed weapon) |
+| A5 | Icon, benchmark, CHANGELOG, internal release 0.1.0 (owner's go) | final check |
 
 ## 8. Tests
-Unit tests (bonus table, no duplicate bonus), server game tests (equip/unequip adds/removes the modifier, death drop,
-bonus gone after removing), client game test that enters a world, opens the inventory, hovers the armour slots with
-real simulated input and dumps a screenshot (as True Backpacks does).
+Unit tests (bonus table, modifier ids per slot), server game tests (equip/unequip adds/removes the modifier, two
+identical rings stack, death drop, loot tables contain our pools), client game test that enters a world, opens the
+inventory, hovers the armour slots with real simulated input and dumps a screenshot (as True Backpacks does).
 
-## 9. Open questions for the owner (with recommendation)
-1. **Which slots?** Recommendation: head piece (`head/hat`), necklace, two rings. Alternatives: also a face slot
-   (glasses/masks), belt, gloves – later if wanted.
-2. **How many rings?** Recommendation: **2** (one per hand). Alternative: 1 or 4.
-3. **What kind of items?** Recommendation: **jewellery from vanilla materials with one small bonus each** (section 4).
-   Alternative: few unique "artifacts" with special effects (like the Artifacts mod) – could come later.
-4. **Bonuses:** is the list in section 4 okay (items, kind and size of the bonuses)? Recommendation: start with it,
-   fine-tune values at the end.
-5. **How do you get them?** Recommendation: **crafting table** (fits the other True mods). Alternatives: only
-   found in chests (loot), or both.
-6. **Same ring twice:** do two identical rings stack? Recommendation: **no** – only one counts; two different rings
-   both count.
-7. **Visible on the player:** Recommendation: necklace and head piece visible, rings not; head piece hidden while a
-   helmet is worn (setting to change it). Alternative: always visible / never visible.
-8. **Durability and enchanting:** Recommendation: no durability, not enchantable in 0.1.0.
-9. **Death:** Recommendation: drops like normal items (follows keepInventory), like the backpack.
-10. **Licence:** Recommendation: **All-Rights-Reserved like True Backpacks/HUD/Timber** (no GPL code is used).
-11. **Later ideas** (not in 0.1.0): special abilities (e.g. night vision crown), loot-only items, more slots –
-    collect now or decide later? Recommendation: decide after 0.1.0.
+## 9. Owner decisions 2026-12-06
+1. Slots: head, glasses, necklace, elytra slot, 2 rings, belt, gloves.
+2. One ring per hand.
+3. Artifacts with special abilities later; the proposed jewellery and values are fine for now.
+4. Bonus list okay for now.
+5. Found in chests; the owner names craftable pieces separately later.
+6. Every equipped ring counts – the same ring twice counts twice.
+7. Necklace and head piece visible; settings: necklace on/off, head piece on/off, head piece with helmet on/off.
+8. Unbreakable, not enchantable.
+9. Drops like normal items, stays with keepInventory (like the backpack).
+10. All-Rights-Reserved.
+11. Later ideas decided after 0.1.0.
+
+## 10. Follow-up questions (open)
+12. **Elytra slot:** only the vanilla elytra in an extra slot, so chestplate and elytra can be worn together? Its
+    normal durability and repairing stay vanilla. Recommendation: yes, and the elytra is visible on the back
+    (overlaps with the backpack like the sheathed weapons).
+13. **Gloves:** one slot for a pair of gloves? Recommendation: yes, one slot.
+14. **Items for glasses, belt, gloves:** are the proposals in section 4 okay? And visible on the player?
+    Recommendation: list as proposed; glasses visible, gloves/belt/rings not (too small), each with an on/off
+    setting like the necklace.
+15. **Loot:** where and how often? Recommendation: simple pieces (leather, iron, copper, gold) in mineshafts,
+    dungeons, villages, desert/jungle temples, shipwrecks; valuable pieces (diamond, emerald, netherite, blaze,
+    prismarine) in strongholds, ancient cities, bastions, end cities, underwater ruins (prismarine); at most one piece per chest,
+    5–15 % chance. Only chests, no archaeology for now.
+16. **Same ring twice:** confirmed as "counts twice" – note that two diamond rings then give +2 attack damage.
+    Okay?

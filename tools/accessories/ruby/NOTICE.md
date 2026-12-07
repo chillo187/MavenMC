@@ -7,6 +7,6 @@ The ruby gem texture and the ruby pixels of the two ore overlays come from the r
 
 - Only the ruby pixels are kept: the ores are drawn in game as vanilla stone/deepslate (referenced by id, never
   copied) plus our overlay.
-- The block of ruby is an own design in the gem's colours (`extract_ruby.py`), not the pack's recoloured emerald block.
+- The block of ruby is the pack's block texture (the emerald block in red), owner decision 2026-12-07.
 
 Regenerate: `python3 -I tools/accessories/ruby/extract_ruby.py <unpacked pack folder>`.

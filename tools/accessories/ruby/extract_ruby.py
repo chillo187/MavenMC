@@ -4,7 +4,7 @@
 - item/ruby.png: the pack's ruby gem, unchanged.
 - block/*_ruby_ore_overlay.png: only the ruby pixels of the pack's ore textures. The stone and deepslate underneath
   are vanilla textures that the block models reference by id; they are never copied into the repository.
-- block/ruby_block.png: own design in the gem's colours (not the pack's recoloured emerald block).
+- block/ruby_block.png: the pack's block (emerald block in red), owner decision 2026-12-07.
 
 Usage: python3 -I tools/accessories/ruby/extract_ruby.py <unpacked RUBY! pack folder>
 """
@@ -66,7 +66,9 @@ def main() -> None:
     overlay(pack / "assets/minecraft/textures/block/emerald_ore.png", OUT / "block/ruby_ore_overlay.png")
     overlay(pack / "assets/minecraft/textures/block/deepslate_emerald_ore.png",
             OUT / "block/deepslate_ruby_ore_overlay.png")
-    ruby_block(gem, OUT / "block/ruby_block.png")
+    # Owner decision 2026-12-07: the block of ruby looks like the emerald block in red – the pack's block, unchanged.
+    Image.open(pack / "assets/minecraft/textures/block/emerald_block.png").convert("RGBA").save(
+        OUT / "block/ruby_block.png")
     print("ruby textures written")
 
 

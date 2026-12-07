@@ -571,9 +571,18 @@ def colour(char, main, second):
     return FIXED[char]
 
 
+# Icons imported from other mods (tools/accessories/third_party) – never overwritten here (owner decision 2026-12-07).
+THIRD_PARTY = {"diving_goggles", "miners_goggles", "copper_monocle", "leather_gloves", "iron_gauntlets",
+               "climbers_gloves", "rabbit_foot_shoes", "flippers", "running_shoes", "steadfast_spikes",
+               "shrinking_charm", "feather_circlet", "leather_belt", "rabbit_hide_belt", "golden_belt", "iron_belt",
+               "golden_circlet", "diamond_crown"}
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, (rows, main_ramp, second_ramp) in ITEMS.items():
+        if name in THIRD_PARTY:
+            continue
         assert len(rows) == 16 and all(len(r) == 16 for r in rows), (name, [len(r) for r in rows])
         image = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
         for y, row in enumerate(rows):
@@ -582,7 +591,8 @@ def main() -> None:
                     image.putpixel((x, y), colour(char, main_ramp, second_ramp) + (255,))
         image.save(OUT / f"{name}.png")
     for name, (materials, rows) in SHADED.items():
-        shade(materials, rows).save(OUT / f"{name}.png")
+        if name not in THIRD_PARTY:
+            shade(materials, rows).save(OUT / f"{name}.png")
     print("wrote", len(set(ITEMS) | set(SHADED)), "textures")
 
 

@@ -54,3 +54,7 @@ owner's check. Waiting for True Combat (stamina attributes). Next: A3 (chest loo
   glasses, belts, gloves and shoes redrawn with automatic vanilla-style shading; ruby, block of ruby, ruby ore and
   deepslate ruby ore like emerald (textures from RUBY! by MoonPlay Team, ore = vanilla stone by id + overlay); 26.3
   ore features live in `worldgen/feature` with a flat format and string block states (learned from the vanilla jar).
+- 2026-12-07: icons of glasses, gloves, shoes, belts, head pieces and shrinking charm replaced by icons from Artifacts
+  (MIT), ToolBelt (BSD-3) and Mythic Metals Decorations (MIT) (owner decision: copying allowed; Botania/Spectrum/ARR
+  sources rejected for their licences); feather circlet shown as "Feather Hat", copper monocle as "Copper Goggles";
+  block of ruby = the RUBY! pack's red emerald-block texture.

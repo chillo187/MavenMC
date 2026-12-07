@@ -203,3 +203,7 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
 24. Stamina: request to True Combat for stamina attributes (see the status file).
 25. Popup slots open in one direction only (left) so the slot tooltip does not cover them.
 26. Icons other than rings and necklaces redrawn in Artifacts + vanilla style.
+27. (2026-12-07) Redrawn icons still not good enough: icons may be copied from other mods – now taken from Artifacts
+    (MIT), ToolBelt (BSD-3-Clause) and Mythic Metals Decorations (MIT), see `tools/accessories/third_party/NOTICE.md`.
+    Display names follow the icons: feather circlet → "Feather Hat", copper monocle → "Copper Goggles" (ids unchanged).
+28. (2026-12-07) Block of ruby looks like the emerald block in red (the RUBY! pack's block texture).

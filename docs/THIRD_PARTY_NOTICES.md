@@ -30,8 +30,15 @@ DEALINGS IN THE SOFTWARE.
   modified and distributed with the author's written permission (2026-12-05), including in this public repository.
   Not free for others to reuse. Details: `tools/backpacks/enderpack/NOTICE.md`.
 
+## Accessory icons (Artifacts, ToolBelt, Mythic Metals Decorations)
+- Used by: True Accessories (icons of glasses, gloves, shoes, belts, head pieces and the shrinking charm; owner
+  decision 2026-12-07). Mapping and recolouring: `tools/accessories/third_party/NOTICE.md`.
+- Artifacts – MIT, Copyright (c) 2019 Wouter Pauwels – https://github.com/ochotonida/artifacts
+- ToolBelt – BSD-3-Clause, Copyright (c) 2024 David Quintana – https://github.com/gigaherz/ToolBelt
+- Mythic Metals Decorations – MIT, Copyright (c) 2021 Noaaan – https://github.com/Noaaan/MythicMetalsDecorations
+
 ## RUBY! textures
-- Used by: True Accessories (ruby gem texture, ruby pixels of the ore overlays).
+- Used by: True Accessories (ruby gem texture, block of ruby, ruby pixels of the ore overlays).
 - Author: MoonPlay Team – resource pack "RUBY!". Used on the owner's decision (2026-12-06); details:
   `tools/accessories/ruby/NOTICE.md`.
 

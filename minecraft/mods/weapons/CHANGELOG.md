@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - Hit markers: a marker over the crosshair for half a second and a sound when your projectile hits a living entity (red on a kill);
   decided by the server.
 - Recipes for all weapons (one shape per type, netherite via smithing table), all in the recipe book.
+- 3D hammer heads and a 3D vanilla mace in the hands (inventory icons stay flat).
 - Training dummy (creative inventory only): shows each hit's damage and the DPS above it, flashes red and wobbles
   when hit, never dies; a sneaking punch in creative mode removes it.
 - English and German translations.

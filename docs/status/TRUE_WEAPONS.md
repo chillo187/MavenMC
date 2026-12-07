@@ -101,3 +101,9 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
   `true_weapons:club`), its 8 items with models, textures, recipes, recipe unlocks, names and tags, and the club-only
   generator code (longer handle, grip shift); now 56 melee weapons (7 types × 8 materials). Hammer (also Basic
   Weapons) unchanged.
+- 2026-12-07: owner: thicker 3D hammer head and a 3D mace like Awesome 3D Mace (Lupin/luavixen, owner has the
+  permission; mod uploaded). Vanilla mace: the mod's in-hand model via an `assets/minecraft/items/mace.json` override
+  (no mixin; inventory, frame and ground stay flat). Hammer (all 8 materials): same build in the hands – the mace's
+  handle elements with the hammer sprite (Basic Weapons' hammer has the vanilla mace's handle pixels), no top spike,
+  a 12×7×7 head with the heavy-core texture recoloured to the material's head colours; inventory stays flat.
+  Credits for Awesome 3D Mace: owner adds them at the end.

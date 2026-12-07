@@ -5,6 +5,7 @@ Models and textures (owner decision 2026-12-05):
 - dagger, katana, tachi, longsword, greatsword: Epic Fight's item models and textures (used and modified with the
   Epic Fight team's written permission; katana = Epic Fight's uchigatana, recoloured per material);
 - hammer: Basic Weapons by Khazoda (GPL-3.0);
+- 3D hammer and vanilla mace in the hands: Awesome 3D Mace by Lupin and luavixen (used with permission);
 - battle axe: Simple Battleaxes by CodenameAwesome (used with permission); gold, copper, amethyst and netherite
   recoloured from its iron texture with fixed palettes (netherite = the vanilla netherite axe's colours);
 - materials a source does not have (copper, amethyst, ...) are recoloured from its iron texture.
@@ -273,6 +274,7 @@ def model_ref(path):
 # The 3D arrows on crossbows (single and multishot, every ammo type) come from Ewan Howell's "Better Bows".
 EB = os.environ.get("EB_ASSETS")      # extra-bows jar: assets/bows
 E3D = os.environ.get("E3D_ASSETS")    # Extra_Bows_3D.zip: assets
+MACE3D = os.environ.get("MACE3D_ASSETS")  # mace3d-fabric jar: assets/mace3d
 LB = os.environ.get("LB_ASSETS")      # Longbow jar: assets/lb
 BBP = os.environ.get("BBP_ASSETS")    # Better_Bows.zip (Ewan Howell): assets/minecraft
 RANGED_TIERS = [  # id prefix, English, German, source material, restrung
@@ -649,6 +651,60 @@ def ranged(en, de):
     return bows, crossbows
 
 
+# Awesome 3D Mace by Lupin and luavixen (used with permission, owner 2026-12-07): the vanilla mace gets its 3D model
+# in the hands; the hammer gets the same build – the mace's handle with the hammer sprite's colours (Basic Weapons'
+# hammer has the vanilla mace's handle pixels) and a thick 3D head, the heavy-core texture in the material's colours.
+IN_HAND = ["firstperson_lefthand", "firstperson_righthand", "thirdperson_lefthand", "thirdperson_righthand"]
+HAMMER_HEAD = {"from": [2, 10, 4.5], "to": [14, 17, 11.5]}  # 12 long across the handle, 7 high, 7 deep
+
+
+def mace3d_model():
+    return json.load(open(f"{MACE3D}/models/item/mace_in_hand.json"))
+
+
+def mace_3d():
+    for name in ("mace_model_mesh", "mace_model_heavy_core"):
+        save_png(Image.open(f"{MACE3D}/textures/item/{name}.png").convert("RGBA"), f"assets/{NS}/textures/item/{name}.png")
+    data = mace3d_model()
+    data["textures"] = {"0": f"{NS}:item/mace_model_mesh", "1": f"{NS}:item/mace_model_heavy_core",
+                        "particle": f"{NS}:item/mace_model_mesh"}
+    write(f"assets/{NS}/models/item/mace_in_hand.json", data)
+    write("assets/minecraft/items/mace.json", {"model": {
+        "type": "minecraft:select", "property": "minecraft:display_context",
+        "cases": [{"when": IN_HAND, "model": model_ref(f"{NS}:item/mace_in_hand")}],
+        "fallback": model_ref("minecraft:item/mace")}})
+
+
+def hammer_3d(mat, sprite):
+    """3D hammer for the hands from the hammer sprite (handle) and a recoloured heavy-core head texture."""
+    core = Image.open(f"{MACE3D}/textures/item/mace_model_heavy_core.png").convert("RGBA")
+    handle = {sprite.getpixel((x, y))[:3] for y in range(11, 16) for x in range(16) if sprite.getpixel((x, y))[3]}
+    head = {sprite.getpixel((x, y))[:3] for y in range(9) for x in range(16) if sprite.getpixel((x, y))[3]}
+    head = sorted(head - handle or head, key=lum)  # the handle runs into the head: keep only the head's colours
+    shades = sorted({core.getpixel((x, y))[:3] for y in range(16) for x in range(16) if core.getpixel((x, y))[3]},
+                    key=lum)
+    recoloured = Image.new("RGBA", core.size, (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = core.getpixel((x, y))
+            if a:
+                rank = shades.index((r, g, b)) / max(1, len(shades) - 1)
+                recoloured.putpixel((x, y), head[round(rank * (len(head) - 1))] + (a,))
+    save_png(recoloured, f"assets/{NS}/textures/item/{mat}_hammer_head.png")
+    data = mace3d_model()
+    data.pop("groups", None)
+    data["textures"] = {"0": f"{NS}:item/{mat}_hammer", "1": f"{NS}:item/{mat}_hammer_head",
+                        "particle": f"{NS}:item/{mat}_hammer"}
+    handle = [e for e in data["elements"] if all(f["texture"] == "#0" for f in e["faces"].values())
+              and e["from"][1] < 17]  # without the mace's top spike
+    side, face = [0, 8, 8, 16], [8, 0, 16, 8]
+    data["elements"] = [{**HAMMER_HEAD, "faces": {
+        "north": {"uv": side, "texture": "#1"}, "south": {"uv": side, "texture": "#1"},
+        "up": {"uv": side, "texture": "#1"}, "down": {"uv": side, "texture": "#1"},
+        "east": {"uv": face, "texture": "#1"}, "west": {"uv": face, "texture": "#1"}}}] + handle
+    write(f"assets/{NS}/models/item/{mat}_hammer_in_hand.json", data)
+
+
 def training_dummy(en, de):
     """Training dummy (owner 2026-12-06): own look from tools/weapons/dummy.py, creative tab only, no recipe."""
     save_png(dummy.entity_texture(), f"assets/{NS}/textures/entity/training_dummy.png")
@@ -664,8 +720,9 @@ def training_dummy(en, de):
 
 
 def main():
-    if not all((EF, BW, SBA, EB, E3D, LB, BBP)):
-        raise SystemExit("set EF_ASSETS, BW_ASSETS, SBA_ASSETS, EB_ASSETS, E3D_ASSETS, LB_ASSETS and BBP_ASSETS")
+    if not all((EF, BW, SBA, EB, E3D, LB, BBP, MACE3D)):
+        raise SystemExit("set EF_ASSETS, BW_ASSETS, SBA_ASSETS, EB_ASSETS, E3D_ASSETS, LB_ASSETS, BBP_ASSETS and "
+                         "MACE3D_ASSETS")
     for folder in ("models/item", "textures/item", "items"):
         shutil.rmtree(os.path.join(ROOT, f"assets/{NS}/{folder}"), ignore_errors=True)
     ramps = reference_ramps()
@@ -712,8 +769,17 @@ def main():
                     "type": "minecraft:select", "property": "minecraft:display_context",
                     "cases": [{"when": ["gui", "fixed", "ground"], "model": model_ref(f"{NS}:item/{item}_gui")}],
                     "fallback": model_ref(f"{NS}:item/{item}")}})
+            elif type_id == "hammer":
+                # In the hands: 3D hammer built like Awesome 3D Mace (owner 2026-12-07); inventory, frame and ground
+                # keep the flat sprite.
+                hammer_3d(mat_id, hand)
+                write(f"assets/{NS}/items/{item}.json", {"model": {
+                    "type": "minecraft:select", "property": "minecraft:display_context",
+                    "cases": [{"when": IN_HAND, "model": model_ref(f"{NS}:item/{item}_in_hand")}],
+                    "fallback": model_ref(f"{NS}:item/{item}")}})
             else:
                 write(f"assets/{NS}/items/{item}.json", {"model": model_ref(f"{NS}:item/{item}")})
+    mace_3d()
     bows, crossbows = ranged(en, de)
     training_dummy(en, de)
     write(f"assets/{NS}/lang/en_us.json", en)

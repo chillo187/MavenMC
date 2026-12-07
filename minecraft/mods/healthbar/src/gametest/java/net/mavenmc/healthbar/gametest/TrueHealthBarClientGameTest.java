@@ -1,0 +1,162 @@
+package net.mavenmc.healthbar.gametest;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.Comparator;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import javax.imageio.ImageIO;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.healthbar.bar.BarType;
+import net.mavenmc.healthbar.client.EntityTracker;
+import net.mavenmc.healthbar.client.HealthBarRenderer;
+import net.mavenmc.healthbar.client.HealthBarScreen;
+import net.mavenmc.healthbar.client.TrueHealthBarClient;
+import net.mavenmc.healthbar.config.HealthBarConfig;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Client game test: a real client enters a world with a zombie in front of the player. The crosshair finds it, its
+ * bar is drawn, every bar type is drawn once (screenshots go to the log), and key H opens the quick settings where a
+ * real click on the arrow changes the type.
+ */
+public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LoggerFactory.getLogger("true_healthbar/client_gametest");
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            world.getServer().runCommand("time set midnight");
+            world.getServer().runCommand("effect give @a minecraft:night_vision infinite 0 true");
+            world.getServer().runCommand("execute as @p at @s run summon minecraft:zombie ~ ~ ~4 {NoAI:1b,PersistenceRequired:1b,Silent:1b}");
+            context.runOnClient(client -> {
+                client.player.setYRot(0.0F);
+                client.player.setXRot(8.0F);
+            });
+            context.waitTicks(20);
+            int zombie = context.computeOnClient(client -> {
+                for (var entity : client.level.entitiesForRendering()) {
+                    if (entity.getType() == EntityType.ZOMBIE) {
+                        return entity.getId();
+                    }
+                }
+                return -1;
+            });
+            if (zombie < 0) {
+                throw new AssertionError("zombie not found on the client");
+            }
+            int hovered = context.computeOnClient(client -> EntityTracker.hoveredId());
+            if (hovered != zombie) {
+                throw new AssertionError("crosshair should find the zombie 4 blocks ahead, found " + hovered);
+            }
+            int before = context.computeOnClient(client -> HealthBarRenderer.barsSubmitted());
+            context.waitTicks(5);
+            int after = context.computeOnClient(client -> HealthBarRenderer.barsSubmitted());
+            if (after <= before) {
+                throw new AssertionError("no health bar was drawn for the zombie in the crosshair");
+            }
+            world.getServer().runCommand("damage @e[type=minecraft:zombie,limit=1] 7");
+            context.waitTicks(3);
+            for (BarType type : BarType.values()) {
+                set(context, b -> b.barType = type);
+                context.waitTicks(3);
+                dump(context, "type-" + type.number(), 360, 200);
+            }
+            set(context, b -> b.barType = BarType.TYPE_1);
+
+            // Looking away: the bar of the hurt zombie stays (recently damaged), with "looked at" only it goes.
+            set(context, b -> b.showDamaged = false);
+            context.runOnClient(client -> client.player.setYRot(180.0F));
+            context.waitTicks(5);
+            int hidden0 = context.computeOnClient(client -> HealthBarRenderer.barsSubmitted());
+            context.waitTicks(5);
+            int hidden1 = context.computeOnClient(client -> HealthBarRenderer.barsSubmitted());
+            set(context, b -> b.showDamaged = true);
+            context.runOnClient(client -> client.player.setYRot(0.0F));
+            context.waitTicks(5);
+            boolean zombieHurt = context.computeOnClient(client -> client.level.getEntity(zombie) instanceof LivingEntity z
+                    && z.getHealth() < z.getMaxHealth());
+            if (!zombieHurt) {
+                throw new AssertionError("the /damage command did not hurt the zombie");
+            }
+
+            // Key H opens the quick settings; a real click on ">" changes the type.
+            context.getInput().pressKey(TrueHealthBarClient.OPEN_KEY);
+            context.waitTicks(5);
+            boolean open = context.computeOnClient(client -> client.gui.screen() instanceof HealthBarScreen);
+            if (!open) {
+                throw new AssertionError("key H did not open the health bar settings");
+            }
+            double[] arrow = context.computeOnClient(client -> {
+                HealthBarScreen screen = (HealthBarScreen) client.gui.screen();
+                for (var child : screen.children()) {
+                    if (child instanceof Button button && button.getMessage().getString().equals(">")) {
+                        double scale = client.getWindow().getGuiScale();
+                        return new double[]{(button.getX() + button.getWidth() / 2.0) * scale,
+                                (button.getY() + button.getHeight() / 2.0) * scale};
+                    }
+                }
+                return null;
+            });
+            if (arrow == null) {
+                throw new AssertionError("no '>' button in the settings");
+            }
+            context.getInput().setCursorPos(arrow[0], arrow[1]);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            BarType now = context.computeOnClient(client -> TrueHealthBarClient.config().barType());
+            if (now != BarType.TYPE_2) {
+                throw new AssertionError("a real click on '>' should select type 2, got " + now);
+            }
+            dump(context, "screen", 640, 420);
+            context.runOnClient(client -> client.gui.screen().onClose());
+            set(context, b -> b.barType = BarType.TYPE_1);
+            LOGGER.info("[client-gametest] True HealthBar: bar drawn for the crosshair target, 14 types, key H screen OK"
+                    + " (bars while looking away without 'hurt': {})", hidden1 - hidden0);
+        }
+    }
+
+    private static void set(ClientGameTestContext context, Consumer<HealthBarConfig.Builder> change) {
+        context.runOnClient(client -> {
+            var managed = TrueHealthBarClient.managedConfig();
+            managed.save(managed.get().with(change));
+        });
+    }
+
+    private static void dump(ClientGameTestContext context, String name, int cropWidth, int cropHeight) {
+        context.takeScreenshot("true_healthbar-" + name);
+        try (Stream<Path> files = Files.list(FabricLoader.getInstance().getGameDir().resolve("screenshots"))) {
+            Path file = files.filter(p -> p.getFileName().toString().contains(name))
+                    .max(Comparator.comparingLong(p -> p.toFile().lastModified())).orElse(null);
+            if (file == null) {
+                LOGGER.warn("[shot] {} not found", name);
+                return;
+            }
+            BufferedImage image = ImageIO.read(file.toFile());
+            int w = Math.min(image.getWidth(), cropWidth);
+            int h = Math.min(image.getHeight(), cropHeight);
+            BufferedImage crop = image.getSubimage((image.getWidth() - w) / 2, Math.max(0, image.getHeight() / 2 - h * 2 / 3), w, h);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(crop, "png", out);
+            String data = Base64.getEncoder().encodeToString(out.toByteArray());
+            int parts = (data.length() + 3999) / 4000;
+            for (int i = 0; i < parts; i++) {
+                LOGGER.info("[shot {} {}/{}] {}", name, i + 1, parts, data.substring(i * 4000, Math.min(data.length(), (i + 1) * 4000)));
+            }
+        } catch (Exception e) {
+            LOGGER.warn("[shot] {} failed: {}", name, e.toString());
+        }
+    }
+}

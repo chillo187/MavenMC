@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "true_healthbar",
+  "version": "${version}",
+  "name": "True HealthBar",
+  "description": "Health bars above mobs and players: 14 bar looks, shown when you look at a mob, when it is hurt or angry, or always. Quick settings on key H.",
+  "authors": [
+    "MavenMC"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.mavenmc.healthbar.client.TrueHealthBarClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "true_healthbar.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "true_core": ">=0.3.0"
+  }
+}

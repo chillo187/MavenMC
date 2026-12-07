@@ -1,0 +1,194 @@
+package net.mavenmc.healthbar.config;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
+import net.mavenmc.core.config.ConfigField;
+import net.mavenmc.core.config.ConfigSpec;
+import net.mavenmc.core.settings.SettingsSchema;
+import net.mavenmc.healthbar.bar.BarType;
+import net.mavenmc.healthbar.bar.HealthText;
+
+/**
+ * Client settings of True HealthBar, stored in {@code config/true_healthbar.json}. Defaults follow the owner's
+ * decisions 2026-12-07 (spec section 11): crosshair target plus recently damaged mobs within 24 blocks; hostile,
+ * passive and own pets on, players off; health as {@code 14 / 20}; type 1 like the reference.
+ *
+ * @param enabled        health bars are drawn
+ * @param barType        look of the bar
+ * @param scale          size in percent
+ * @param offsetX        shift to the side in bar pixels
+ * @param offsetY        shift up (positive) or down in bar pixels
+ * @param range          how far bars are drawn and how far the crosshair looks for its target (blocks)
+ * @param showHovered    show the bar of the entity in the crosshair
+ * @param showDamaged    show bars of entities damaged in the last {@link #DAMAGED_SECONDS} seconds
+ * @param showAggressive show bars of mobs that are attacking someone
+ * @param showAlways     show all bars within range (ignores the three conditions above)
+ * @param hostile        hostile mobs get a bar
+ * @param passive        passive mobs get a bar
+ * @param pets           own tamed animals get a bar
+ * @param players        other players get a bar
+ * @param self           the own player gets a bar (third person)
+ * @param healthText     health as text
+ * @param showName       name above the bar
+ * @param showBar        the bar itself (off = only text and name)
+ * @param drain          the lost part fades out behind the bar
+ * @param blacklist      entity ids that never get a bar, separated by commas
+ */
+public record HealthBarConfig(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, int range,
+                              boolean showHovered, boolean showDamaged, boolean showAggressive, boolean showAlways,
+                              boolean hostile, boolean passive, boolean pets, boolean players, boolean self,
+                              HealthText.Mode healthText, boolean showName, boolean showBar, boolean drain,
+                              String blacklist) {
+    public static final String MOD_ID = "true_healthbar";
+    public static final int DAMAGED_SECONDS = 10;
+    public static final int MIN_SCALE = 25;
+    public static final int MAX_SCALE = 300;
+    public static final int MIN_RANGE = 4;
+    public static final int MAX_RANGE = 128;
+    public static final int MAX_OFFSET = 64;
+
+    /**
+     * Bosses use their boss bar (owner decision B1); the True Weapons training dummy keeps its own numbers (Q11).
+     */
+    public static final String DEFAULT_BLACKLIST = "minecraft:ender_dragon, minecraft:wither, true_weapons:training_dummy";
+
+    public static final HealthBarConfig DEFAULTS = new HealthBarConfig(true, BarType.TYPE_1, 100, 0, 0, 24,
+            true, true, false, false, true, true, true, false, false, HealthText.Mode.VALUE, true, true, true,
+            DEFAULT_BLACKLIST);
+
+    public static final Codec<HealthBarConfig> CODEC = RecordCodecBuilder.<HealthBarConfig>create(instance -> instance.group(
+            ConfigField.of(Codec.BOOL, "enabled", DEFAULTS.enabled()).forGetter(HealthBarConfig::enabled),
+            ConfigField.of(ConfigField.enumCodec(BarType.class), "barType", DEFAULTS.barType()).forGetter(HealthBarConfig::barType),
+            ConfigField.of(Codec.intRange(MIN_SCALE, MAX_SCALE), "scale", DEFAULTS.scale()).forGetter(HealthBarConfig::scale),
+            ConfigField.of(Codec.intRange(-MAX_OFFSET, MAX_OFFSET), "offsetX", DEFAULTS.offsetX()).forGetter(HealthBarConfig::offsetX),
+            ConfigField.of(Codec.intRange(-MAX_OFFSET, MAX_OFFSET), "offsetY", DEFAULTS.offsetY()).forGetter(HealthBarConfig::offsetY),
+            ConfigField.of(Codec.intRange(MIN_RANGE, MAX_RANGE), "range", DEFAULTS.range()).forGetter(HealthBarConfig::range),
+            ConfigField.of(Codec.BOOL, "showHovered", DEFAULTS.showHovered()).forGetter(HealthBarConfig::showHovered),
+            ConfigField.of(Codec.BOOL, "showDamaged", DEFAULTS.showDamaged()).forGetter(HealthBarConfig::showDamaged),
+            ConfigField.of(Codec.BOOL, "showAggressive", DEFAULTS.showAggressive()).forGetter(HealthBarConfig::showAggressive),
+            ConfigField.of(Codec.BOOL, "showAlways", DEFAULTS.showAlways()).forGetter(HealthBarConfig::showAlways),
+            ConfigField.of(Codec.BOOL, "hostile", DEFAULTS.hostile()).forGetter(HealthBarConfig::hostile),
+            ConfigField.of(Codec.BOOL, "passive", DEFAULTS.passive()).forGetter(HealthBarConfig::passive),
+            ConfigField.of(Codec.BOOL, "pets", DEFAULTS.pets()).forGetter(HealthBarConfig::pets),
+            ConfigField.of(Codec.BOOL, "players", DEFAULTS.players()).forGetter(HealthBarConfig::players),
+            ConfigField.of(Codec.BOOL, "self", DEFAULTS.self()).forGetter(HealthBarConfig::self),
+            ConfigField.of(ConfigField.enumCodec(HealthText.Mode.class), "healthText", DEFAULTS.healthText()).forGetter(HealthBarConfig::healthText),
+            ConfigField.of(Codec.BOOL, "showName", DEFAULTS.showName()).forGetter(HealthBarConfig::showName),
+            ConfigField.of(Codec.BOOL, "showBar", DEFAULTS.showBar()).forGetter(HealthBarConfig::showBar),
+            ConfigField.of(Codec.BOOL, "drain", DEFAULTS.drain()).forGetter(HealthBarConfig::drain),
+            ConfigField.of(Codec.string(0, 1024), "blacklist", DEFAULTS.blacklist()).forGetter(HealthBarConfig::blacklist)
+    ).apply(instance, HealthBarConfig::new));
+
+    public static final ConfigSpec<HealthBarConfig> SPEC = new ConfigSpec<>(MOD_ID, 1, CODEC, DEFAULTS, List.of());
+
+    /** Opens the quick settings screen (key H); set by the client entrypoint (this class has no client access). */
+    private static volatile Runnable screenOpener = () -> {
+    };
+
+    public static void setScreenOpener(Runnable opener) {
+        screenOpener = opener;
+    }
+
+    public static final SettingsSchema<HealthBarConfig> SETTINGS = SettingsSchema.builder(HealthBarConfig.class)
+            .category("general")
+            .action("openScreen", () -> screenOpener.run())
+            .toggle("enabled", HealthBarConfig::enabled, (c, v) -> c.with(b -> b.enabled = v))
+            .choice("barType", BarType.class, HealthBarConfig::barType, (c, v) -> c.with(b -> b.barType = v))
+            .intRange("scale", MIN_SCALE, MAX_SCALE, HealthBarConfig::scale, (c, v) -> c.with(b -> b.scale = v))
+            .intRange("offsetX", -MAX_OFFSET, MAX_OFFSET, HealthBarConfig::offsetX, (c, v) -> c.with(b -> b.offsetX = v))
+            .intRange("offsetY", -MAX_OFFSET, MAX_OFFSET, HealthBarConfig::offsetY, (c, v) -> c.with(b -> b.offsetY = v))
+            .category("show")
+            .intRange("range", MIN_RANGE, MAX_RANGE, HealthBarConfig::range, (c, v) -> c.with(b -> b.range = v))
+            .toggle("showHovered", HealthBarConfig::showHovered, (c, v) -> c.with(b -> b.showHovered = v))
+            .toggle("showDamaged", HealthBarConfig::showDamaged, (c, v) -> c.with(b -> b.showDamaged = v))
+            .toggle("showAggressive", HealthBarConfig::showAggressive, (c, v) -> c.with(b -> b.showAggressive = v))
+            .toggle("showAlways", HealthBarConfig::showAlways, (c, v) -> c.with(b -> b.showAlways = v))
+            .category("who")
+            .toggle("hostile", HealthBarConfig::hostile, (c, v) -> c.with(b -> b.hostile = v))
+            .toggle("passive", HealthBarConfig::passive, (c, v) -> c.with(b -> b.passive = v))
+            .toggle("pets", HealthBarConfig::pets, (c, v) -> c.with(b -> b.pets = v))
+            .toggle("players", HealthBarConfig::players, (c, v) -> c.with(b -> b.players = v))
+            .toggle("self", HealthBarConfig::self, (c, v) -> c.with(b -> b.self = v))
+            .text("blacklist", 1024, HealthBarConfig::blacklist, (c, v) -> c.with(b -> b.blacklist = v))
+            .category("content")
+            .choice("healthText", HealthText.Mode.class, HealthBarConfig::healthText, (c, v) -> c.with(b -> b.healthText = v))
+            .toggle("showName", HealthBarConfig::showName, (c, v) -> c.with(b -> b.showName = v))
+            .toggle("showBar", HealthBarConfig::showBar, (c, v) -> c.with(b -> b.showBar = v))
+            .toggle("drain", HealthBarConfig::drain, (c, v) -> c.with(b -> b.drain = v))
+            .build();
+
+    /** Entity ids of the block list, trimmed and in lower case. */
+    public Set<String> blacklistIds() {
+        return Arrays.stream(blacklist.split(","))
+                .map(s -> s.trim().toLowerCase(Locale.ROOT))
+                .filter(s -> !s.isEmpty())
+                .map(s -> s.contains(":") ? s : "minecraft:" + s)
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** Mutable copy for changing single fields. */
+    public static final class Builder {
+        public boolean enabled;
+        public BarType barType;
+        public int scale;
+        public int offsetX;
+        public int offsetY;
+        public int range;
+        public boolean showHovered;
+        public boolean showDamaged;
+        public boolean showAggressive;
+        public boolean showAlways;
+        public boolean hostile;
+        public boolean passive;
+        public boolean pets;
+        public boolean players;
+        public boolean self;
+        public HealthText.Mode healthText;
+        public boolean showName;
+        public boolean showBar;
+        public boolean drain;
+        public String blacklist;
+
+        Builder(HealthBarConfig c) {
+            enabled = c.enabled;
+            barType = c.barType;
+            scale = c.scale;
+            offsetX = c.offsetX;
+            offsetY = c.offsetY;
+            range = c.range;
+            showHovered = c.showHovered;
+            showDamaged = c.showDamaged;
+            showAggressive = c.showAggressive;
+            showAlways = c.showAlways;
+            hostile = c.hostile;
+            passive = c.passive;
+            pets = c.pets;
+            players = c.players;
+            self = c.self;
+            healthText = c.healthText;
+            showName = c.showName;
+            showBar = c.showBar;
+            drain = c.drain;
+            blacklist = c.blacklist;
+        }
+
+        HealthBarConfig build() {
+            return new HealthBarConfig(enabled, barType, Math.clamp(scale, MIN_SCALE, MAX_SCALE),
+                    Math.clamp(offsetX, -MAX_OFFSET, MAX_OFFSET), Math.clamp(offsetY, -MAX_OFFSET, MAX_OFFSET),
+                    Math.clamp(range, MIN_RANGE, MAX_RANGE), showHovered, showDamaged, showAggressive, showAlways,
+                    hostile, passive, pets, players, self, healthText, showName, showBar, drain, blacklist);
+        }
+    }
+
+    /** Copy with some fields changed. */
+    public HealthBarConfig with(java.util.function.Consumer<Builder> change) {
+        Builder builder = new Builder(this);
+        change.accept(builder);
+        return builder.build();
+    }
+}

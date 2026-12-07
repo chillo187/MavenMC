@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "true_healthbar_gametest",
+  "version": "1.0.0",
+  "name": "True HealthBar - Game Tests",
+  "description": "Automated in-world tests for True HealthBar. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "net.mavenmc.healthbar.gametest.TrueHealthBarClientGameTest"
+    ]
+  },
+  "depends": {
+    "true_healthbar": "*"
+  }
+}

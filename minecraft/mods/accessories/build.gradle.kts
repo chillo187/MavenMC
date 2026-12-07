@@ -37,6 +37,10 @@ dependencies {
     val trinketsVersion = providers.gradleProperty("trinkets_version").get()
     implementation("maven.modrinth:trinkets-updated:$trinketsVersion")
     include("maven.modrinth:trinkets-updated:$trinketsVersion")
+
+    // True Combat only at development/test run time: the stamina bonuses (emerald ring, running shoes) use its
+    // attributes and the game tests check them. In the mod itself True Combat stays optional (no code dependency).
+    localRuntime(project(":mods:combat"))
 }
 
 // Known GitHub Actions issue (Fabric docs): the test framework's network synchronizer can fail on CI runners.

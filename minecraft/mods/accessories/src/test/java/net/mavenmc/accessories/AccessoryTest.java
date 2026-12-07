@@ -57,10 +57,15 @@ class AccessoryTest {
 
     @Test
     void bonusesStaySmall() {
-        // "Vanilla++": no single bonus is larger than one heart (2 health) or 1 point / +100 %.
+        // "Vanilla++": no single bonus is larger than one heart (2 health) or 1 point / +100 %; stamina is counted in
+        // points of a 100-point wheel (start 25), so up to +15 points.
         for (Accessory accessory : Accessory.values()) {
             for (Accessory.Bonus bonus : accessory.bonuses()) {
-                double limit = bonus.attribute().equals("max_health") ? 2.0 : 1.0;
+                double limit = switch (bonus.attribute()) {
+                    case "max_health" -> 2.0;
+                    case "true_combat:max_stamina" -> 15.0;
+                    default -> 1.0;
+                };
                 assertTrue(Math.abs(bonus.amount()) <= limit, accessory + " " + bonus);
             }
         }

@@ -119,21 +119,21 @@ public final class TrueAccessoriesGameTest {
         for (Accessory accessory : Accessory.values()) {
             TrinketInventory slot = slot(player, accessory.kind().slots().getFirst());
             java.util.List<Double> before = new java.util.ArrayList<>();
-            for (Accessory.Bonus bonus : accessory.bonuses()) {
+            for (Accessory.Bonus bonus : available(accessory)) {
                 before.add(value(player, bonus));
             }
             slot.setItem(0, stack(accessory));
             tick(player);
-            for (int i = 0; i < accessory.bonuses().size(); i++) {
-                Accessory.Bonus bonus = accessory.bonuses().get(i);
+            for (int i = 0; i < available(accessory).size(); i++) {
+                Accessory.Bonus bonus = available(accessory).get(i);
                 double expected = expected(before.get(i), player, bonus);
                 check(Math.abs(value(player, bonus) - expected) < 1e-6, accessory + ": " + bonus.attribute()
                         + " should be " + expected + " while worn, is " + value(player, bonus));
             }
             slot.setItem(0, ItemStack.EMPTY);
             tick(player);
-            for (int i = 0; i < accessory.bonuses().size(); i++) {
-                Accessory.Bonus bonus = accessory.bonuses().get(i);
+            for (int i = 0; i < available(accessory).size(); i++) {
+                Accessory.Bonus bonus = available(accessory).get(i);
                 check(Math.abs(value(player, bonus) - before.get(i)) < 1e-6,
                         accessory + ": " + bonus.attribute() + " bonus stays after taking it off");
             }
@@ -202,17 +202,24 @@ public final class TrueAccessoriesGameTest {
         helper.succeed();
     }
 
+    /** Bonuses whose attribute exists here (True Combat stamina only when True Combat is installed). */
+    private static java.util.List<Accessory.Bonus> available(Accessory accessory) {
+        return accessory.bonuses().stream()
+                .filter(b -> net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.containsKey(b.attributeId()))
+                .toList();
+    }
+
     private static double value(ServerPlayer player, Accessory.Bonus bonus) {
         return player.getAttributeValue(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
                 .wrapAsHolder(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
-                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(bonus.attribute()))));
+                        .getValue(bonus.attributeId())));
     }
 
     /** The value a single bonus should give, starting from {@code before} (no other modifiers on that attribute). */
     private static double expected(double before, ServerPlayer player, Accessory.Bonus bonus) {
         double base = player.getAttributeBaseValue(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
                 .wrapAsHolder(net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
-                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(bonus.attribute()))));
+                        .getValue(bonus.attributeId())));
         return switch (bonus.operation()) {
             case ADD_VALUE -> before + bonus.amount();
             case ADD_MULTIPLIED_BASE -> before + base * bonus.amount();

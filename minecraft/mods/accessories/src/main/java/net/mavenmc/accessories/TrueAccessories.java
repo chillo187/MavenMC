@@ -28,6 +28,7 @@ public final class TrueAccessories implements ModInitializer {
     @Override
     public void onInitialize() {
         AccessoryItems.register();
+        AccessoryItems.registerOptionalBonuses();
         RubyBlocks.register();
         AccessoryLoot.register();
         // "Toggle Visibility" buttons in the sidebar (owner request 2026-12-07; the hiding itself is Trinkets').

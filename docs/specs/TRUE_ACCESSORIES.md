@@ -234,5 +234,9 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
     hat), goggles, gloves (wide/slim arms) and shoes; rings and belts are not drawn (Q14). Client settings in the True
     settings screen: necklaces, head pieces, head pieces over a helmet (Q7), goggles, gloves, shoes – all on by
     default. Hiding a single slot for everyone stays the visibility button in the sidebar.
+39. (2026-12-07) Stamina (owner: existing pieces, suggested values): emerald ring +10 max stamina
+    (`true_combat:max_stamina`, points of the 100-point wheel, start 25), running shoes +15 % stamina regeneration
+    (`true_combat:stamina_regen`). Optional: the bonuses are added after all mods have registered their attributes
+    (`DefaultItemComponentEvents`) and only when True Combat is installed; the tooltip shows them only then.
 38. (2026-12-07) Own slot `chest/elytra` named "Elytra" / "Elytren" with an elytra outline icon instead of Trinkets'
     `chest/cape` ("Cape" did not fit; owner feedback). Trinkets' cape slot is left to other mods.

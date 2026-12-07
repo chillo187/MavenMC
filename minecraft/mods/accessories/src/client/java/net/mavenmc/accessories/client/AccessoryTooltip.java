@@ -34,7 +34,10 @@ final class AccessoryTooltip {
                 .append(Component.translatable("tooltip.true_accessories.slot."
                         + accessory.kind().name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.YELLOW)));
         for (Accessory.Bonus bonus : accessory.bonuses()) {
-            added.add(bonusLine(bonus));
+            // Bonuses of a mod that is not installed (True Combat stamina) do not apply and are not shown.
+            if (!bonus.optional() || BuiltInRegistries.ATTRIBUTE.containsKey(bonus.attributeId())) {
+                added.add(bonusLine(bonus));
+            }
         }
         added.add(Component.literal("True Accessories").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
         lines.addAll(Math.min(1, lines.size()), added);
@@ -55,7 +58,7 @@ final class AccessoryTooltip {
      * (blue for a good bonus, red for a bad one).
      */
     static Component bonusLine(Accessory.Bonus bonus) {
-        Attribute attribute = BuiltInRegistries.ATTRIBUTE.getValue(Identifier.withDefaultNamespace(bonus.attribute()));
+        Attribute attribute = BuiltInRegistries.ATTRIBUTE.getValue(bonus.attributeId());
         Component name = attribute == null ? Component.literal(bonus.attribute())
                 : Component.translatable(attribute.getDescriptionId());
         int op = switch (bonus.operation()) {

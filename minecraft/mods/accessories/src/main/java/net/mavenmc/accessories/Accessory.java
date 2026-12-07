@@ -1,5 +1,7 @@
 package net.mavenmc.accessories;
 
+import net.minecraft.resources.Identifier;
+
 import java.util.List;
 
 /**
@@ -10,7 +12,7 @@ import java.util.List;
 public enum Accessory {
     // Rings (gold band + gem)
     DIAMOND_RING("diamond_ring", AccessoryKind.RING, add("attack_damage", 1.0)),
-    EMERALD_RING("emerald_ring", AccessoryKind.RING, add("luck", 1.0)),
+    EMERALD_RING("emerald_ring", AccessoryKind.RING, add("luck", 1.0), add(MAX_STAMINA, 10.0)),
     AMETHYST_RING("amethyst_ring", AccessoryKind.RING, percent("block_break_speed", 0.10)),
     REDSTONE_RING("redstone_ring", AccessoryKind.RING, percent("attack_speed", 0.10)),
     LAPIS_RING("lapis_ring", AccessoryKind.RING, add("block_interaction_range", 0.5)),
@@ -52,7 +54,8 @@ public enum Accessory {
     RABBIT_FOOT_SHOES("rabbit_foot_shoes", AccessoryKind.SHOES, percent("jump_strength", 0.10),
             percent("fall_damage_multiplier", -0.20)),
     FLIPPERS("flippers", AccessoryKind.SHOES, add("water_movement_efficiency", 0.5)),
-    RUNNING_SHOES("running_shoes", AccessoryKind.SHOES, percent("movement_speed", 0.05), add("step_height", 0.4)),
+    RUNNING_SHOES("running_shoes", AccessoryKind.SHOES, percent("movement_speed", 0.05), add("step_height", 0.4),
+            add(STAMINA_REGEN, 0.15)),
     STEADFAST_SPIKES("steadfast_spikes", AccessoryKind.SHOES, add("knockback_resistance", 0.20),
             add("explosion_knockback_resistance", 0.20));
 
@@ -62,8 +65,25 @@ public enum Accessory {
     }
 
     /** One bonus: a vanilla attribute id path (namespace {@code minecraft}), amount and operation. */
+    /**
+     * @param attribute vanilla attribute path ({@code "luck"}) or a full id of another mod's attribute
+     *                  ({@code "true_combat:max_stamina"}); the latter is optional and only applies when that mod is
+     *                  installed
+     */
     public record Bonus(String attribute, double amount, Operation operation) {
+        public Identifier attributeId() {
+            return attribute.contains(":") ? Identifier.parse(attribute) : Identifier.withDefaultNamespace(attribute);
+        }
+
+        /** Whether the attribute belongs to another mod (True Combat) and may be missing. */
+        public boolean optional() {
+            return !attributeId().getNamespace().equals(Identifier.DEFAULT_NAMESPACE);
+        }
     }
+
+    /** True Combat stamina attributes (owner decision 2026-12-07: existing pieces get stamina bonuses). */
+    static final String MAX_STAMINA = "true_combat:max_stamina";
+    static final String STAMINA_REGEN = "true_combat:stamina_regen";
 
     private final String itemId;
     private final AccessoryKind kind;

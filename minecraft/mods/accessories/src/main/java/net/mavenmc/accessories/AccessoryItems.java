@@ -1,5 +1,6 @@
 package net.mavenmc.accessories;
 
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import eu.pb4.trinkets.api.component.TrinketDataComponents;
 import eu.pb4.trinkets.api.component.TrinketsAttributeModifiersComponent;
 import java.util.ArrayList;
@@ -42,21 +43,39 @@ public final class AccessoryItems {
         }
     }
 
+    /**
+     * Bonuses on attributes of other mods (True Combat stamina) are added once all mods have registered their
+     * attributes; without that mod they are simply left out. No code dependency on True Combat.
+     */
+    static void registerOptionalBonuses() {
+        DefaultItemComponentEvents.MODIFY.register(context -> {
+            for (Accessory accessory : Accessory.values()) {
+                if (accessory.bonuses().stream().anyMatch(Accessory.Bonus::optional)) {
+                    context.modify(ITEMS.get(accessory), builder ->
+                            builder.set(TrinketDataComponents.ATTRIBUTE_MODIFIERS, modifiers(accessory)));
+                }
+            }
+        });
+    }
+
     static TrinketsAttributeModifiersComponent modifiers(Accessory accessory) {
         TrinketsAttributeModifiersComponent.Builder builder = TrinketsAttributeModifiersComponent.builder();
         for (Accessory.Bonus bonus : accessory.bonuses()) {
+            if (bonus.optional() && !BuiltInRegistries.ATTRIBUTE.containsKey(bonus.attributeId())) {
+                continue;
+            }
             // One id per item is enough: modifier ids only have to be unique per attribute, and Trinkets adds the slot.
             AttributeModifier modifier = new AttributeModifier(TrueAccessories.id(accessory.itemId()), bonus.amount(),
                     operation(bonus.operation()));
             // Hidden: the tooltip shows our own sentence per bonus instead (owner request 2026-12-07).
-            builder.add(attribute(bonus.attribute(), accessory), modifier, ItemAttributeModifiers.Display.hidden(), true);
+            builder.add(attribute(bonus, accessory), modifier, ItemAttributeModifiers.Display.hidden(), true);
         }
         return builder.build();
     }
 
-    /** The vanilla attribute of a bonus; fails at start-up if the table names an attribute 26.3 does not have. */
-    static Holder<Attribute> attribute(String path, Accessory accessory) {
-        Identifier attributeId = Identifier.withDefaultNamespace(path);
+    /** The attribute of a bonus; fails at start-up if the table names an attribute that does not exist. */
+    static Holder<Attribute> attribute(Accessory.Bonus bonus, Accessory accessory) {
+        Identifier attributeId = bonus.attributeId();
         Attribute attribute = BuiltInRegistries.ATTRIBUTE.getValue(attributeId);
         if (attribute == null) {
             throw new IllegalStateException("Unknown attribute " + attributeId + " for " + accessory);

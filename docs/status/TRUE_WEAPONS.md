@@ -105,5 +105,7 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
   permission; mod uploaded). Vanilla mace: the mod's in-hand model via an `assets/minecraft/items/mace.json` override
   (no mixin; inventory, frame and ground stay flat). Hammer (all 8 materials): same build in the hands – the mace's
   handle elements with the hammer sprite (Basic Weapons' hammer has the vanilla mace's handle pixels), no top spike,
-  a 12×7×7 head with the heavy-core texture recoloured to the material's head colours; inventory stays flat.
+  a head with the heavy-core texture recoloured to the material's head colours; inventory stays flat. Owner check:
+  far too large – hammer head now 9×6×6 (the flat hammer head's size, only thicker) and both in-hand models at 75 %
+  of the mod's display scale.
   Credits for Awesome 3D Mace: owner adds them at the end.

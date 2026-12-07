@@ -655,7 +655,15 @@ def ranged(en, de):
 # in the hands; the hammer gets the same build – the mace's handle with the hammer sprite's colours (Basic Weapons'
 # hammer has the vanilla mace's handle pixels) and a thick 3D head, the heavy-core texture in the material's colours.
 IN_HAND = ["firstperson_lefthand", "firstperson_righthand", "thirdperson_lefthand", "thirdperson_righthand"]
-HAMMER_HEAD = {"from": [2, 10, 4.5], "to": [14, 17, 11.5]}  # 12 long across the handle, 7 high, 7 deep
+HAMMER_HEAD = {"from": [3.5, 10, 5], "to": [12.5, 16, 11]}  # 9 long across the handle, 6 high, 6 deep
+# Owner 2026-12-07: the 3D mace and hammer were far too large next to the player – in-hand size 75 % of the mod's,
+# so the head is about as large as the flat vanilla mace's head.
+IN_HAND_SCALE = 0.75
+
+
+def in_hand_display(display):
+    return {k: ({**v, "scale": [round(c * IN_HAND_SCALE, 3) for c in v.get("scale", [1, 1, 1])]} if k in IN_HAND else v)
+            for k, v in display.items()}
 
 
 def mace3d_model():
@@ -666,6 +674,7 @@ def mace_3d():
     for name in ("mace_model_mesh", "mace_model_heavy_core"):
         save_png(Image.open(f"{MACE3D}/textures/item/{name}.png").convert("RGBA"), f"assets/{NS}/textures/item/{name}.png")
     data = mace3d_model()
+    data["display"] = in_hand_display(data["display"])
     data["textures"] = {"0": f"{NS}:item/mace_model_mesh", "1": f"{NS}:item/mace_model_heavy_core",
                         "particle": f"{NS}:item/mace_model_mesh"}
     write(f"assets/{NS}/models/item/mace_in_hand.json", data)
@@ -692,6 +701,7 @@ def hammer_3d(mat, sprite):
                 recoloured.putpixel((x, y), head[round(rank * (len(head) - 1))] + (a,))
     save_png(recoloured, f"assets/{NS}/textures/item/{mat}_hammer_head.png")
     data = mace3d_model()
+    data["display"] = in_hand_display(data["display"])
     data.pop("groups", None)
     data["textures"] = {"0": f"{NS}:item/{mat}_hammer", "1": f"{NS}:item/{mat}_hammer_head",
                         "particle": f"{NS}:item/{mat}_hammer"}

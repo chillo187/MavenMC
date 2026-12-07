@@ -2,8 +2,8 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** 2026-12-07 – fold-out slot sidebar, Artifacts-style tooltip, icons from Artifacts/ToolBelt/Mythic
-Metals Decorations, ruby (CI green); waiting for the owner's check. Waiting for True Combat (stamina attributes).
+**Current:** 2026-12-07 – sidebar like the Accessories mod (panel, figure button, visibility buttons on every slot),
+belts from Utility Belt, armour-style bonus lines (CI green); waiting for the owner's check. Waiting for True Combat (stamina attributes).
 Next: A3 (chest loot).
 
 ## Requests to other chats
@@ -58,7 +58,7 @@ Next: A3 (chest loot).
   deepslate ruby ore like emerald (textures from RUBY! by MoonPlay Team, ore = vanilla stone by id + overlay); 26.3
   ore features live in `worldgen/feature` with a flat format and string block states (learned from the vanilla jar).
 - 2026-12-07: icons of glasses, gloves, shoes, belts, head pieces and shrinking charm replaced by icons from Artifacts
-  (MIT), ToolBelt (BSD-3) and Mythic Metals Decorations (MIT) (owner decision: copying allowed; Botania/Spectrum/ARR
+  (MIT), Utility Belt (MIT) and Mythic Metals Decorations (MIT) (owner decision: copying allowed; Botania/Spectrum/ARR
   sources rejected for their licences); feather circlet shown as "Feather Hat", copper monocle as "Copper Goggles";
   block of ruby = the RUBY! pack's red emerald-block texture.
 - 2026-12-07: hover popups (and their two mixins) replaced by Trinkets' flat sidebar with a fold-out button on the

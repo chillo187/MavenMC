@@ -19,7 +19,7 @@ public enum AccessoryKind {
     SHOES("feet/shoes");
 
     /** The elytra slot (owner decisions Q1, Q12): holds the vanilla elytra, no own items. */
-    public static final String ELYTRA_SLOT = "chest/cape";
+    public static final String ELYTRA_SLOT = "chest/elytra";
 
     private final List<String> slots;
 

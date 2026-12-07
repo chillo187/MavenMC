@@ -53,5 +53,6 @@
   "true_accessories.config.showGloves": "Handschuhe anzeigen",
   "true_accessories.config.showGloves.tooltip": "Handschuhe und Klauen an den Händen der Spieler.",
   "true_accessories.config.showShoes": "Schuhe anzeigen",
-  "true_accessories.config.showShoes.tooltip": "Schuhe und Flossen an den Füßen der Spieler."
+  "true_accessories.config.showShoes.tooltip": "Schuhe und Flossen an den Füßen der Spieler.",
+  "trinkets.slot.chest.elytra": "Elytren"
 }

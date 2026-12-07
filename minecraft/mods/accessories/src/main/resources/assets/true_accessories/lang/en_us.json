@@ -53,5 +53,6 @@
   "true_accessories.config.showGloves": "Show gloves",
   "true_accessories.config.showGloves.tooltip": "Gloves and claws on the hands of players.",
   "true_accessories.config.showShoes": "Show shoes",
-  "true_accessories.config.showShoes.tooltip": "Shoes and flippers on the feet of players."
+  "true_accessories.config.showShoes.tooltip": "Shoes and flippers on the feet of players.",
+  "trinkets.slot.chest.elytra": "Elytra"
 }

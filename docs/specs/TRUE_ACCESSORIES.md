@@ -28,7 +28,7 @@ copied.
   | Head piece (circlet/crown) | `head/hat` | helmet slot | separate from the helmet |
   | Glasses | `head/face` | helmet slot | |
   | Necklace | `chest/necklace` | chestplate slot | same popup as the backpack (`chest/back`, owned by True Backpacks) |
-  | Elytra | `chest/cape` | chestplate slot | vanilla elytra (Q12) |
+  | Elytra | `chest/elytra` (own slot) | chestplate slot | vanilla elytra (Q12) |
   | Ring (main hand) | `hand/ring` | Trinkets "hand" group slot | one ring per hand (Q2) |
   | Ring (off hand) | `offhand/ring` | offhand slot | |
   | Gloves | `hand/glove` (Q13) | Trinkets "hand" group slot | |
@@ -118,7 +118,7 @@ Only vanilla attributes, so tooltips, other mods and commands understand them. B
 - **Trinkets Updated** (MIT) as in ADR-0018, bundled jar-in-jar (`trinkets_version` in `minecraft/gradle.properties`;
   Fabric Loader keeps one copy when several mods bundle it). Own entity file
   `data/trinkets/entities/true_accessories.json` enabling our slots for players; item tags
-  `trinkets:<group>/<slot>` for our items (and `minecraft:elytra` for `chest/cape`). **Never touch `chest/back`**
+  `trinkets:<group>/<slot>` for our items (and `minecraft:elytra` for `chest/elytra`). **Never touch `chest/back`**
   (True Backpacks).
 - Bonuses as **attribute modifiers applied while equipped**, one modifier id per slot (so two identical rings
   stack). The exact Trinkets Updated hook (item component vs. equip/unequip events) and its glider support (elytra
@@ -234,3 +234,5 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
     hat), goggles, gloves (wide/slim arms) and shoes; rings and belts are not drawn (Q14). Client settings in the True
     settings screen: necklaces, head pieces, head pieces over a helmet (Q7), goggles, gloves, shoes – all on by
     default. Hiding a single slot for everyone stays the visibility button in the sidebar.
+38. (2026-12-07) Own slot `chest/elytra` named "Elytra" / "Elytren" with an elytra outline icon instead of Trinkets'
+    `chest/cape` ("Cape" did not fit; owner feedback). Trinkets' cape slot is left to other mods.

@@ -14,7 +14,7 @@ class AccessoryTest {
     @Test
     void slotsFollowTheOwnerDecisions() {
         assertEquals(List.of("head/hat", "head/face", "chest/necklace", "hand/ring", "offhand/ring", "hand/glove",
-                "legs/belt", "feet/shoes", "chest/cape"), AccessoryKind.allSlots());
+                "legs/belt", "feet/shoes", "chest/elytra"), AccessoryKind.allSlots());
         assertEquals(2, AccessoryKind.RING.slots().size(), "one ring per hand");
         assertEquals(1, AccessoryKind.GLOVES.slots().size(), "one slot for a pair of gloves");
     }

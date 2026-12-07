@@ -44,7 +44,7 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
                 TrueAccessoriesGameTest.slot(player, "head/hat").setItem(0, stack(Accessory.GOLDEN_CIRCLET));
                 TrueAccessoriesGameTest.slot(player, "head/face").setItem(0, stack(Accessory.DIVING_GOGGLES));
                 TrueAccessoriesGameTest.slot(player, "chest/necklace").setItem(0, stack(Accessory.GOLDEN_HEART_NECKLACE));
-                TrueAccessoriesGameTest.slot(player, "chest/cape").setItem(0, new ItemStack(Items.ELYTRA));
+                TrueAccessoriesGameTest.slot(player, "chest/elytra").setItem(0, new ItemStack(Items.ELYTRA));
                 TrueAccessoriesGameTest.slot(player, "hand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
                 TrueAccessoriesGameTest.slot(player, "offhand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
                 TrueAccessoriesGameTest.slot(player, "legs/belt").setItem(0, stack(Accessory.LEATHER_BELT));

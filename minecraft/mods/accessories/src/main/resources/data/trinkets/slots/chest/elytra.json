@@ -1,0 +1,5 @@
+{
+  "icon": "true_accessories:container/slots/elytra",
+  "order": -256,
+  "validator_predicates": ["trinkets:default"]
+}

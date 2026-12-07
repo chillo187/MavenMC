@@ -36,27 +36,27 @@ public final class DodgeHudPlugin implements TrueHudPlugin {
         @Override
         public ModuleLayout defaultLayout() {
             // Centred on the same spot as without True HUD (upper right of the crosshair).
-            return ModuleLayout.at(true, Anchor.CENTER, StaminaWheel.OFFSET_X, StaminaWheel.OFFSET_Y);
+            return ModuleLayout.at(true, Anchor.CENTER, StaminaHud.OFFSET_X, StaminaHud.OFFSET_Y);
         }
 
         @Override
         public boolean hasContent(Minecraft minecraft) {
-            return StaminaWheel.hasContent(minecraft);
+            return StaminaHud.hasContent(minecraft);
         }
 
         @Override
         public int width(Minecraft minecraft) {
-            return StaminaWheel.SIZE;
+            return StaminaHud.width();
         }
 
         @Override
         public int height(Minecraft minecraft) {
-            return StaminaWheel.SIZE;
+            return StaminaHud.height();
         }
 
         @Override
         public void render(GuiGraphicsExtractor graphics, Minecraft minecraft, int textColor) {
-            StaminaWheel.draw(graphics, 0, 0);
+            StaminaHud.draw(graphics, 0, 0);
         }
     }
 

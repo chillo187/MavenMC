@@ -24,6 +24,8 @@ public final class DodgeClient {
     private static DodgeStatePayload rules;
     private static final DodgeCharges CHARGES = new DodgeCharges(0);
     private static int rollsStarted;
+    /** Game time of the last own roll: a new roll only when it has finished. */
+    private static long lastRoll = Long.MIN_VALUE / 2;
 
     private DodgeClient() {
     }
@@ -38,6 +40,7 @@ public final class DodgeClient {
     public static void reset() {
         rules = null;
         CHARGES.set(0, 0);
+        lastRoll = Long.MIN_VALUE / 2;
     }
 
     /** Simulates the recharge between server updates (for the display; the server stays authoritative). */
@@ -83,13 +86,17 @@ public final class DodgeClient {
         if (GuardClient.isStunned(minecraft)) {
             return false;
         }
+        long now = player.level().getGameTime();
+        if (now - lastRoll < DodgeMath.MIN_TICKS_BETWEEN_ROLLS) {
+            return false; // the previous roll is still running
+        }
         if (rules.staminaCost() > 0.0F) {
             // rolls cost stamina; the server checks again and takes it.
             if (!StaminaClient.affords(rules.staminaCost())) {
                 notReady(minecraft);
                 return false;
             }
-        } else if (!CHARGES.tryUse(player.level().getGameTime())) {
+        } else if (!CHARGES.tryUse(now)) {
             if (CHARGES.charges() == 0) {
                 notReady(minecraft);
             }
@@ -106,6 +113,7 @@ public final class DodgeClient {
         DodgeAnimations.start(player, (float) direction[0], (float) direction[1]);
         ClientPlayNetworking.send(new RollRequestPayload((float) direction[0], (float) direction[1]));
         rollsStarted++;
+        lastRoll = now;
         return true;
     }
 }

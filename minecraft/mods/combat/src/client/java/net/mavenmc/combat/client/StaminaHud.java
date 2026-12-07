@@ -3,20 +3,24 @@ package net.mavenmc.combat.client;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.combat.TrueCombat;
+import net.mavenmc.combat.config.CombatConfig;
+import net.mavenmc.combat.network.DodgeStatePayload;
 import net.mavenmc.combat.stamina.StaminaState;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * The stamina wheel next to the crosshair: a ring that fills clockwise from the top. A full ring is a full wheel
+ * The stamina display in one of three styles (setting "Stamina display"): the wheel, a bar or one tile per roll.
+ *
+ * <p>The stamina wheel next to the crosshair: a ring that fills clockwise from the top. A full ring is a full wheel
  * ({@link StaminaState#WHEEL} points); only the part the player has (base plus bonuses) is drawn, so the wheel
  * visibly grows with bonuses. Green while there is stamina, red while exhausted. Shown while it is not full
  * (setting "Cooldown display"). Drawn from merged pixel runs that are only recomputed when the wheel changes.
  *
  * <p>With True HUD installed the same drawing runs as the module {@code true_combat:stamina} instead.
  */
-public final class StaminaWheel implements HudElement {
+public final class StaminaHud implements HudElement {
     /** Outer radius in GUI pixels; the element is {@code 2 * RADIUS} wide and high. */
     static final int RADIUS = 8;
     private static final float INNER_RADIUS = 4.5F;
@@ -50,8 +54,102 @@ public final class StaminaWheel implements HudElement {
     private static float cachedFilled = -1.0F;
     private static int cachedFill;
 
-    /** Draws the wheel with its top-left corner at ({@code x}, {@code y}). */
+    /** Bar: GUI pixels per stamina point (a full wheel of 100 points is 80 pixels long). */
+    private static final float BAR_PIXELS_PER_POINT = 0.8F;
+    static final int BAR_HEIGHT = 2;
+    /** Distance from the screen centre (crosshair) to the top of the bar or the tiles. */
+    static final int BELOW_CROSSHAIR = 9;
+    /** Tiles: a chevron ">" per roll, 5 pixels wide and 7 high, 2 pixels apart. */
+    private static final int TILE_WIDTH = 5;
+    private static final int TILE_HEIGHT = 7;
+    private static final int TILE_GAP = 2;
+    private static final int MAX_TILES = 20;
+
+    static CombatConfig.StaminaDisplay style() {
+        return TrueCombat.config().staminaDisplay();
+    }
+
+    /** Width of the display in the current style. */
+    public static int width() {
+        return switch (style()) {
+            case WHEEL -> SIZE;
+            case BAR -> barWidth(StaminaClient.max());
+            case TILES -> tiles() * (TILE_WIDTH + TILE_GAP) - TILE_GAP;
+        };
+    }
+
+    /** Height of the display in the current style. */
+    public static int height() {
+        return switch (style()) {
+            case WHEEL -> SIZE;
+            case BAR -> BAR_HEIGHT;
+            case TILES -> TILE_HEIGHT;
+        };
+    }
+
+    private static int barWidth(float points) {
+        return Math.max(1, Math.round(points * BAR_PIXELS_PER_POINT));
+    }
+
+    /** Stamina one roll costs with the current armor (one tile). */
+    private static float tileCost() {
+        DodgeStatePayload rules = DodgeClient.rules();
+        float cost = rules == null || rules.staminaCost() <= 0.0F ? 10.0F : rules.staminaCost();
+        return Math.max(1.0F, cost * StaminaClient.costFactor());
+    }
+
+    private static int tiles() {
+        return Math.clamp((int) Math.ceil(StaminaClient.max() / tileCost() - 0.01F), 1, MAX_TILES);
+    }
+
+    /** Draws the display in the current style with its top-left corner at ({@code x}, {@code y}). */
     public static void draw(GuiGraphicsExtractor graphics, int x, int y) {
+        switch (style()) {
+            case WHEEL -> drawWheel(graphics, x, y);
+            case BAR -> drawBar(graphics, x, y);
+            case TILES -> drawTiles(graphics, x, y);
+        }
+    }
+
+    private static void drawBar(GuiGraphicsExtractor graphics, int x, int y) {
+        int width = barWidth(StaminaClient.max());
+        int filled = Math.min(width, Math.round(Math.max(0.0F, StaminaClient.stamina()) * BAR_PIXELS_PER_POINT));
+        graphics.fill(x, y, x + width, y + BAR_HEIGHT, TRACK_COLOR);
+        if (filled > 0) {
+            graphics.fill(x, y, x + filled, y + BAR_HEIGHT, StaminaClient.exhausted() ? EXHAUSTED_COLOR : FILL_COLOR);
+        }
+    }
+
+    private static void drawTiles(GuiGraphicsExtractor graphics, int x, int y) {
+        float cost = tileCost();
+        int fill = StaminaClient.exhausted() ? EXHAUSTED_COLOR : FILL_COLOR;
+        float stamina = Math.max(0.0F, StaminaClient.stamina());
+        int count = tiles();
+        for (int tile = 0; tile < count; tile++) {
+            // The last tile can be shorter (a wheel that is not a whole number of rolls): only its part is drawn.
+            float tileStart = tile * cost;
+            float owned = Math.clamp((StaminaClient.max() - tileStart) / cost, 0.0F, 1.0F);
+            float filled = Math.clamp((stamina - tileStart) / cost, 0.0F, 1.0F);
+            int left = x + tile * (TILE_WIDTH + TILE_GAP);
+            for (int row = 0; row < TILE_HEIGHT; row++) {
+                // Chevron ">": two pixels per row, moving right to the middle row and back.
+                int column = Math.min(row, TILE_HEIGHT - 1 - row);
+                int ownedColumns = Math.round(owned * TILE_WIDTH);
+                int filledColumns = filled >= 1.0F ? TILE_WIDTH : (int) (filled * TILE_WIDTH);
+                for (int dx = 0; dx < 2; dx++) {
+                    int px = column + dx;
+                    if (px >= TILE_WIDTH || px >= ownedColumns) {
+                        continue;
+                    }
+                    int color = px < filledColumns ? fill : TRACK_COLOR;
+                    graphics.fill(left + px, y + row, left + px + 1, y + row + 1, color);
+                }
+            }
+        }
+    }
+
+    /** Draws the wheel with its top-left corner at ({@code x}, {@code y}). */
+    private static void drawWheel(GuiGraphicsExtractor graphics, int x, int y) {
         float owned = Math.clamp(StaminaClient.max() / StaminaState.WHEEL, 0.0F, 1.0F);
         float filled = Math.clamp(StaminaClient.stamina() / StaminaState.WHEEL, 0.0F, owned);
         int fill = StaminaClient.exhausted() ? EXHAUSTED_COLOR : FILL_COLOR;
@@ -118,7 +216,11 @@ public final class StaminaWheel implements HudElement {
         if (TRUE_HUD || minecraft.gui.hud.isHidden() || !hasContent(minecraft)) {
             return;
         }
-        draw(graphics, graphics.guiWidth() / 2 + OFFSET_X - RADIUS, graphics.guiHeight() / 2 + OFFSET_Y - RADIUS);
+        if (style() == CombatConfig.StaminaDisplay.WHEEL) {
+            draw(graphics, graphics.guiWidth() / 2 + OFFSET_X - RADIUS, graphics.guiHeight() / 2 + OFFSET_Y - RADIUS);
+        } else {
+            draw(graphics, (graphics.guiWidth() - width()) / 2, graphics.guiHeight() / 2 + BELOW_CROSSHAIR);
+        }
         if (recording != null && recorded < recording.length) {
             recording[recorded++] = System.nanoTime() - start;
         }

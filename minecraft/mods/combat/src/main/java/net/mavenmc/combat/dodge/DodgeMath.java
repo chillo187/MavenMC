@@ -3,7 +3,10 @@ package net.mavenmc.combat.dodge;
 /** Pure maths of the dodge roll (no Minecraft state), unit-tested. */
 public final class DodgeMath {
     /** Minimum time between two rolls in ticks, even with several charges (one roll takes about this long). */
-    public static final int MIN_TICKS_BETWEEN_ROLLS = 10;
+    /** A new roll only when the previous one has finished (owner decision 2026-12-07; stops roll chaining). */
+    public static final int MIN_TICKS_BETWEEN_ROLLS = 13;
+    /** The server accepts a roll this much earlier (client and server ticks are not exactly in step). */
+    public static final int SERVER_ROLL_TOLERANCE = 2;
     /** Length of the roll animation in ticks (one somersault). */
     public static final int ANIMATION_TICKS = 13; // roll: 0.63 s (owner decision 2026-12-05)
     /** Horizontal drag of a player standing in water (vanilla fluid movement). */

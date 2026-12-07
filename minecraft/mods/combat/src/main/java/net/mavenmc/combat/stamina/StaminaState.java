@@ -41,13 +41,12 @@ public final class StaminaState {
     }
 
     /**
-     * Takes stamina for an action unless the player is exhausted. Like in the stamina-wheel games, an action still
-     * works with less stamina than it costs: it takes the rest and the player is exhausted. The refill waits after
-     * every attempt.
+     * Takes stamina for an action if enough is there and the player is not exhausted (owner decision 2026-12-07: an
+     * action needs its full cost). Taking the last of it exhausts the player. The refill waits after every attempt.
      */
     public boolean tryConsume(float amount) {
         delayTicks = REGEN_DELAY_TICKS;
-        if (exhausted) {
+        if (exhausted || stamina < amount - EMPTY) {
             return false;
         }
         stamina -= amount;

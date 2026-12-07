@@ -35,8 +35,13 @@ public final class StaminaClient {
         return state != null && state.exhausted();
     }
 
-    /** Whether an action that costs stamina can start now (it may take the rest and exhaust the player). */
+    /** Whether an action with this cost (before the armor penalty) is affordable now (it needs its full cost). */
     public static boolean affords(float cost) {
-        return state != null && !state.exhausted() && state.stamina() > 0.0F;
+        return state != null && !state.exhausted() && state.stamina() >= cost * state.costFactor() - 0.05F;
+    }
+
+    /** Armor factor on stamina costs (for the roll tiles). */
+    public static float costFactor() {
+        return state == null ? 1.0F : state.costFactor();
     }
 }

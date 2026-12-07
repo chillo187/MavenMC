@@ -11,7 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Cooldown display of the dodge roll (spec D11) when rolls use charges: one small bar per charge just below the
- * crosshair (rolls that cost stamina show the {@link StaminaWheel} instead). Full bars
+ * crosshair (rolls that cost stamina show the {@link StaminaHud} instead). Full bars
  * are ready, the recharging bar fills up, empty bars wait. No dark box behind it (owner's preference).
  *
  * <p>Always available without True HUD. With True HUD installed, this element steps back and the same drawing

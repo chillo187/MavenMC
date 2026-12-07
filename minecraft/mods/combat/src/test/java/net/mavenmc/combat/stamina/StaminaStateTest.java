@@ -10,14 +10,14 @@ class StaminaStateTest {
     @Test
     void refillWaitsOneSecondAfterSpending() {
         StaminaState state = new StaminaState(25.0F);
-        assertTrue(state.tryConsume(7.0F));
-        assertEquals(18.0F, state.stamina(), 1.0E-6);
+        assertTrue(state.tryConsume(10.0F));
+        assertEquals(15.0F, state.stamina(), 1.0E-6);
         for (int tick = 0; tick < StaminaState.REGEN_DELAY_TICKS; tick++) {
             state.tick(25.0F, 1.0F);
         }
-        assertEquals(18.0F, state.stamina(), 1.0E-6, "no refill during the second after spending");
+        assertEquals(15.0F, state.stamina(), 1.0E-6, "no refill during the second after spending");
         state.tick(25.0F, 1.0F);
-        assertEquals(18.25F, state.stamina(), 1.0E-6, "then 5 points per second");
+        assertEquals(15.25F, state.stamina(), 1.0E-6, "then 5 points per second");
     }
 
     @Test
@@ -42,8 +42,8 @@ class StaminaStateTest {
 
     @Test
     void emptyWheelExhaustsUntilAQuarterIsBack() {
-        StaminaState state = new StaminaState(7.0F);
-        assertTrue(state.tryConsume(7.0F), "the last points can be spent");
+        StaminaState state = new StaminaState(10.0F);
+        assertTrue(state.tryConsume(10.0F), "the last points can be spent");
         assertTrue(state.exhausted());
         for (int tick = 0; tick < StaminaState.REGEN_DELAY_TICKS + 20; tick++) {
             state.tick(40.0F, 1.0F);
@@ -58,12 +58,22 @@ class StaminaStateTest {
     }
 
     @Test
-    void lastActionTakesTheRestAndExhausts() {
-        StaminaState state = new StaminaState(3.0F);
-        assertTrue(state.tryConsume(7.0F), "works with less stamina than it costs");
-        assertTrue(state.exhausted());
-        assertEquals(0.0F, state.stamina(), 1.0E-6);
-        assertFalse(state.tryConsume(7.0F), "then nothing until the wheel is a quarter full");
+    void actionNeedsItsFullCost() {
+        StaminaState state = new StaminaState(5.0F);
+        assertFalse(state.tryConsume(10.0F), "5 points are not enough for a roll of 10");
+        assertEquals(5.0F, state.stamina(), 1.0E-6, "nothing taken");
+        assertFalse(state.exhausted());
+    }
+
+    @Test
+    void fullWheelGivesTenRolls() {
+        StaminaState state = new StaminaState(100.0F);
+        int rolls = 0;
+        while (state.tryConsume(10.0F)) {
+            rolls++;
+        }
+        assertEquals(10, rolls);
+        assertTrue(state.exhausted(), "the tenth roll emptied the wheel");
     }
 
     @Test

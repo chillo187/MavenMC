@@ -64,8 +64,8 @@ public final class TrueCombatGameTest {
         DodgeServer.reset(player, config);
         helper.assertTrue(roll(player, config), "first roll");
         helper.assertFalse(roll(player, config), "a second roll in the same tick is too fast");
-        helper.runAfterDelay(12, () -> {
-            helper.assertTrue(roll(player, config), "second roll after the short gap");
+        helper.runAfterDelay(net.mavenmc.combat.dodge.DodgeMath.MIN_TICKS_BETWEEN_ROLLS, () -> {
+            helper.assertTrue(roll(player, config), "second roll when the first has finished");
             helper.assertFalse(roll(player, config), "no third charge");
             helper.succeed();
         });
@@ -360,14 +360,17 @@ public final class TrueCombatGameTest {
         ServerPlayer player = roller(helper);
         DodgeServer.reset(player, STAMINA);
         net.mavenmc.combat.stamina.StaminaServer.reset(player, STAMINA);
-        // 25 stamina, 7 per roll: three rolls in a row, the fourth takes the last 4 points and exhausts – no cooldown.
+        // 25 stamina, 10 per roll: two rolls; a roll needs its full cost and waits for the previous one to finish.
         helper.assertTrue(roll(player, STAMINA), "first roll");
-        helper.assertTrue(roll(player, STAMINA), "second roll right away");
-        helper.assertTrue(roll(player, STAMINA), "third roll");
-        helper.assertTrue(roll(player, STAMINA), "fourth roll with the rest");
-        helper.assertTrue(net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).exhausted(), "exhausted");
-        helper.assertFalse(roll(player, STAMINA), "fifth roll: exhausted");
-        helper.succeed();
+        helper.assertFalse(roll(player, STAMINA), "no second roll while the first runs");
+        helper.runAfterDelay(net.mavenmc.combat.dodge.DodgeMath.MIN_TICKS_BETWEEN_ROLLS, () -> {
+            helper.assertTrue(roll(player, STAMINA), "second roll when the first has finished");
+            helper.runAfterDelay(net.mavenmc.combat.dodge.DodgeMath.MIN_TICKS_BETWEEN_ROLLS, () -> {
+                helper.assertFalse(roll(player, STAMINA), "third roll: 5 points are not enough");
+                helper.assertFalse(net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).exhausted(), "not exhausted");
+                helper.succeed();
+            });
+        });
     }
 
     @GameTest

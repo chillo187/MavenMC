@@ -70,7 +70,7 @@ public final class TrueCombatClient implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,
                 Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "dodge_cooldown"), new DodgeIndicator());
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,
-                Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "stamina_wheel"), new StaminaWheel());
+                Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "stamina_wheel"), new StaminaHud());
         TrueCombat.LOGGER.info("[{}] Client initialization complete.", TrueCombat.MOD_ID);
     }
 

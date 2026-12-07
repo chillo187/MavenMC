@@ -28,6 +28,8 @@ public final class DodgeServer {
     /** Players with a missing charge – only these are ticked (no per-tick work for everyone else). */
     private static final Set<UUID> RECHARGING = new HashSet<>();
     private static final Map<UUID, Long> INVULNERABLE_UNTIL = new HashMap<>();
+    /** Game time of each player's last roll: a new roll only when it has finished (no roll chaining). */
+    private static final Map<UUID, Long> LAST_ROLL = new HashMap<>();
     /** Players whose armor changed – their state is sent at the end of the tick (attributes are updated by then). */
     private static final Set<UUID> EQUIPMENT_CHANGED = new HashSet<>();
 
@@ -79,6 +81,11 @@ public final class DodgeServer {
             return false;
         }
         long now = player.level().getGameTime();
+        Long last = LAST_ROLL.get(player.getUUID());
+        if (last != null && now - last < DodgeMath.MIN_TICKS_BETWEEN_ROLLS - DodgeMath.SERVER_ROLL_TOLERANCE) {
+            TrueCombat.LOGGER.debug("[{}] Refused roll of {}: the previous roll is still running.", TrueCombat.MOD_ID, player.getName().getString());
+            return false;
+        }
         if (stamina) {
             // a roll costs stamina (more with heavy armor); no charges, no cooldown.
             if (!net.mavenmc.combat.stamina.StaminaServer.tryConsume(player, config, config.rollStamina())) {
@@ -91,6 +98,7 @@ public final class DodgeServer {
             player.causeFoodExhaustion(config.rollHungerCost() / 100.0F);
             RECHARGING.add(player.getUUID());
         }
+        LAST_ROLL.put(player.getUUID(), now);
         net.mavenmc.combat.guard.GuardServer.lower(player);
         if (config.invulnerabilityTicks() > 0) {
             INVULNERABLE_UNTIL.put(player.getUUID(), now + config.invulnerabilityTicks());
@@ -159,6 +167,7 @@ public final class DodgeServer {
         state(player, config).refill(maxCharges(player, config));
         RECHARGING.remove(player.getUUID());
         INVULNERABLE_UNTIL.remove(player.getUUID());
+        LAST_ROLL.remove(player.getUUID());
         sendState(player, config);
     }
 
@@ -167,6 +176,7 @@ public final class DodgeServer {
         STATES.remove(player.getUUID());
         RECHARGING.remove(player.getUUID());
         INVULNERABLE_UNTIL.remove(player.getUUID());
+        LAST_ROLL.remove(player.getUUID());
         EQUIPMENT_CHANGED.remove(player.getUUID());
     }
 

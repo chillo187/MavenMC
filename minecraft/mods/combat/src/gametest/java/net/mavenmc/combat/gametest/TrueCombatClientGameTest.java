@@ -8,7 +8,7 @@ import net.mavenmc.combat.client.AttackClient;
 import net.mavenmc.combat.client.CombatAnimations;
 import net.mavenmc.combat.client.DodgeAnimations;
 import net.mavenmc.combat.client.DodgeClient;
-import net.mavenmc.combat.client.StaminaWheel;
+import net.mavenmc.combat.client.StaminaHud;
 import net.mavenmc.combat.client.StaminaClient;
 import net.mavenmc.combat.client.TrueCombatClient;
 import net.mavenmc.combat.config.CombatConfig;
@@ -51,7 +51,7 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             double distance = Math.hypot(end.x - start.x, end.z - start.z);
             LOGGER.info("[benchmark] Dodge roll distance {} blocks (configured 3)", String.format(java.util.Locale.ROOT, "%.2f", distance));
             context.takeScreenshot("true_combat-after-roll-cooldown-display");
-            if (!context.computeOnClient(client -> StaminaWheel.drawsItself() && StaminaWheel.hasContent(client))) {
+            if (!context.computeOnClient(client -> StaminaHud.drawsItself() && StaminaHud.hasContent(client))) {
                 throw new AssertionError("the stamina wheel must show while the stamina refills (without True HUD)");
             }
 
@@ -61,9 +61,9 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             if (distance < 2.0 || distance > 4.5) {
                 throw new AssertionError("roll distance " + distance + " is not about 3 blocks");
             }
-            // Rolls cost stamina by default: 25 → 18 (refilled a little since).
+            // Rolls cost stamina by default: 25 → 15 (refilled a little since).
             float stamina = context.computeOnClient(client -> StaminaClient.stamina());
-            if (stamina > 22.0F) {
+            if (stamina > 20.0F) {
                 throw new AssertionError("expected the roll to cost stamina, client shows " + stamina);
             }
 
@@ -78,7 +78,7 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             }
             Vec3 before = context.computeOnClient(client -> client.player.position());
             context.getInput().pressKey(TrueCombatClient.ROLL_KEY);
-            context.waitTicks(12);
+            context.waitTicks(15); // a new roll only when the previous one has finished
             context.getInput().pressKey(TrueCombatClient.ROLL_KEY);
             context.waitTicks(20);
             Vec3 after = context.computeOnClient(client -> client.player.position());
@@ -89,7 +89,7 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("Multi-Dodge: expected two more rolls, rolls started: " + rolls);
             }
             context.waitTicks(200);
-            if (context.computeOnClient(client -> StaminaWheel.hasContent(client))) {
+            if (context.computeOnClient(client -> StaminaHud.hasContent(client))) {
                 throw new AssertionError("the stamina wheel must hide when it is full again");
             }
             benchmark(context);
@@ -105,9 +105,9 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
         context.computeOnClient(client -> TrueCombat.managedConfig().save(TrueCombat.config()
                 .withCooldownDisplay(CombatConfig.CooldownDisplay.ALWAYS)));
         context.waitTicks(5);
-        context.runOnClient(client -> StaminaWheel.startRecording(600));
+        context.runOnClient(client -> StaminaHud.startRecording(600));
         context.waitTicks(100);
-        long[] nanos = context.computeOnClient(client -> StaminaWheel.stopRecording());
+        long[] nanos = context.computeOnClient(client -> StaminaHud.stopRecording());
         context.computeOnClient(client -> TrueCombat.managedConfig().save(TrueCombat.config()
                 .withCooldownDisplay(CombatConfig.CooldownDisplay.WHILE_RECHARGING)));
         if (nanos.length < 20) {

@@ -6,6 +6,10 @@ _Owned by the True Accessories chat. Only that chat edits this file (see `docs/s
 belts from Utility Belt, armour-style bonus lines (CI green); waiting for the owner's check. Waiting for True Combat (stamina attributes).
 Next: A3 (chest loot).
 
+## Answers to other chats
+- **To True Backpacks (2026-12-07):** `AccessorySidebar.close()` (public static, no arguments) is in place, so the
+  backpack panel button can fold the accessory sidebar in.
+
 ## Requests to other chats
 - **To True Combat (2026-12-06, owner decision Q24): stamina as attributes.** True Accessories wants jewellery with a
   stamina bonus (later: ruby ring/necklace). Today the stamina maximum and regeneration only come from the config

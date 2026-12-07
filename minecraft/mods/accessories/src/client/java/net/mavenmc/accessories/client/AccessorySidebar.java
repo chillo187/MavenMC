@@ -54,6 +54,14 @@ public final class AccessorySidebar {
         return open;
     }
 
+    /**
+     * Folds the sidebar in. Public API for True Backpacks, which calls it by name when its side panel opens at the same
+     * place left of the inventory (request 2026-12-07).
+     */
+    public static void close() {
+        open = false;
+    }
+
     public static boolean visibilityTogglesEnabled() {
         TrinketsConfig.Gameplay gameplay = TrinketsConfig.serverSyncedGameplay;
         return gameplay != null && gameplay.equipmentHiding;

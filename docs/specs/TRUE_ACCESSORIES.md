@@ -217,7 +217,8 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
 31. (2026-12-07) Sidebar exactly like the Accessories mod: separate one-column panel with a gap left of the inventory,
     open button with the Accessories figure icon on the player preview, visibility button (5x5, top-right corner) on
     every slot at all times; GUI sprites copied from Accessories (MIT).
-32. (2026-12-07) Belts replaced by the Utility Belt icon (MIT) and recoloured variants (ToolBelt icons no longer used).
+32. (2026-12-07) Belts drawn after the owner's examples: a belt rolled into a ring seen from above, buckle in front
+    (`tools/accessories/gen_belts.py`); Utility Belt and ToolBelt icons no longer used.
 33. (2026-12-07) Tooltip bonuses as vanilla attribute lines like armour ("+1 Armor Toughness", blue).
 34. (2026-12-07) Open button: only the Accessories figure icon (8x8, no button frame), lit only while hovered.
 35. (2026-12-07) A3 chest loot (`AccessoryLoot`): one extra pool per chest, at most one accessory per chest.

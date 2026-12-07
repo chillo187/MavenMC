@@ -17,14 +17,12 @@ Owner decision 2026-12-07: icons may be taken from other mods. Only permissively
 | steadfast_spikes | steadfast_spikes | Artifacts | MIT |
 | shrinking_charm | charm_of_shrinking | Artifacts | MIT |
 | feather_circlet (shown as feather hat) | anglers_hat | Artifacts | MIT |
-| leather_belt | utility_belt | Utility Belt (Jamalam) | MIT |
-| rabbit_hide_belt, golden_belt, iron_belt | utility_belt, leather recoloured | Utility Belt | MIT |
 | golden_circlet | hallowed_crown | Mythic Metals Decorations (Noaaan) | MIT |
 | diamond_crown | hydrargym_crown | Mythic Metals Decorations | MIT |
 
 Licence texts: MIT – Copyright (c) 2019 Wouter Pauwels (Artifacts); Copyright (c) 2021 Noaaan (Mythic Metals
-Decorations). Copyright 2026 Jamalam (Utility Belt). Full texts in the source repositories
-(github.com/ochotonida/artifacts, github.com/JamCoreModding/utility-belt, github.com/Noaaan/MythicMetalsDecorations) and in
+Decorations). Full texts in the source repositories
+(github.com/ochotonida/artifacts, github.com/Noaaan/MythicMetalsDecorations) and in
 `docs/THIRD_PARTY_NOTICES.md`.
 
 Checked and **not** used: Botania (copyleft clause), Spectrum (LGPL + Commons Clause), Relics, Iron's Spells,
@@ -55,3 +53,5 @@ with `accessories_open_icon(_hovered).png` on top. Copyright (c) 2024 Wisp Fores
 | iron_gauntlets | power_glove, gold parts recoloured iron | Artifacts | MIT |
 | climbers_gloves | digging_claws | Artifacts | MIT |
 | rabbit_foot_shoes, flippers, running_shoes, steadfast_spikes | bunny_hoppers, flippers, running_shoes, steadfast_spikes | Artifacts | MIT |
+
+Belts are our own drawings (`tools/accessories/gen_belts.py`), not copied.

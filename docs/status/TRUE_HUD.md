@@ -14,6 +14,15 @@ mods add stacks to the Ammo HUD count. Internal release together with the next T
   True HUD 0.2.0 (in `main`). Register the worn backpack contents in `BackpackHudPlugin` and add
   `"breaks": {"true_hud": "<0.2.0"}` to `fabric.mod.json` (guide `docs/guides/TRUE_HUD_MODULES.md`).
 
+- **To True Combat (2026-12-07, owner report – check only, no change in True HUD):** the HUD editor shows two
+  boxes for the dodge roll at the crosshair: "Stamina wheel" (`true_combat:stamina`) and "Dodge roll"
+  (`true_combat:dodge`). The dodge module only draws charge bars when rolls cost hunger (`rollCost = HUNGER`,
+  `DodgeIndicator.showsCharges()`); with the default `rollCost = STAMINA` it never has content, yet
+  `DodgeHudPlugin` always registers it, so the editor lists a module that never shows anything. Suggestion:
+  register the dodge module only in hunger mode, or merge it with the stamina module (owner decides).
+
 ## History
 - 2026-12-04: True HUD 0.1.0 released internally.
 - 2026-12-06: request of True Backpacks taken over: `AmmoSource` API (0.2.0).
+- 2026-12-07: owner check of the duplicate dodge/stamina boxes: cause in True Combat (request above); an
+  unrequested editor change was reverted.

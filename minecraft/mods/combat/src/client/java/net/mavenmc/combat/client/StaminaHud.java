@@ -40,6 +40,12 @@ public final class StaminaHud implements HudElement {
         if (minecraft.player == null || minecraft.player.isSpectator() || !StaminaClient.used()) {
             return false;
         }
+        if (style() == CombatConfig.StaminaDisplay.TILES) {
+            // The arrows sit in the status bar row above the hunger bar: shown like the other status bars (whenever
+            // the survival bars are), unless the display is switched off.
+            return TrueCombat.config().cooldownDisplay() != CombatConfig.CooldownDisplay.OFF
+                    && minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer();
+        }
         return switch (TrueCombat.config().cooldownDisplay()) {
             case OFF -> false;
             case ALWAYS -> true;
@@ -78,6 +84,12 @@ public final class StaminaHud implements HudElement {
     /** Horizontal step from one arrow to the next (they nest like ">>>"). */
     private static final int TILE_STEP = 6;
     private static final int MAX_TILES = 10;
+    /** Arrows: centred over the hunger bar (its middle is 50 pixels right of the screen centre)... */
+    static final int ARROWS_CENTRE_X = 50;
+    /** ...in the row of the armor bar (its bottom is 40 pixels above the screen bottom). */
+    static final int ARROWS_ABOVE_BOTTOM = 40;
+    /** Height of one status row (the air bubbles move the arrows up by this). */
+    private static final int AIR_ROW = 10;
     /** Arrow colours: outline, light, tip, dark – full, empty and exhausted. */
     private static final int[] FULL = {0xF0142238, 0xFFF2F8FF, 0xFFB4D6FF, 0xFF3F86E0};
     private static final int[] EMPTY = {0xA0142238, 0x55C8D8F0, 0x55A0B8D8, 0x55607898};
@@ -261,6 +273,13 @@ public final class StaminaHud implements HudElement {
         }
         if (style() == CombatConfig.StaminaDisplay.WHEEL) {
             draw(graphics, graphics.guiWidth() / 2 + OFFSET_X - RADIUS, graphics.guiHeight() / 2 + OFFSET_Y - RADIUS);
+        } else if (style() == CombatConfig.StaminaDisplay.TILES) {
+            int y = graphics.guiHeight() - ARROWS_ABOVE_BOTTOM - TILE_HEIGHT;
+            if (minecraft.player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)
+                    || minecraft.player.getAirSupply() < minecraft.player.getMaxAirSupply()) {
+                y -= AIR_ROW; // the air bubbles take this row above the hunger bar
+            }
+            draw(graphics, graphics.guiWidth() / 2 + ARROWS_CENTRE_X - width() / 2, y);
         } else {
             draw(graphics, (graphics.guiWidth() - width()) / 2, graphics.guiHeight() / 2 + BELOW_CROSSHAIR);
         }

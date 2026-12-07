@@ -35,8 +35,13 @@ public final class DodgeHudPlugin implements TrueHudPlugin {
 
         @Override
         public ModuleLayout defaultLayout() {
-            // Centred on the same spot as without True HUD (upper right of the crosshair).
-            return ModuleLayout.at(true, Anchor.CENTER, StaminaHud.OFFSET_X, StaminaHud.OFFSET_Y);
+            // The same spot as without True HUD for the chosen style: wheel upper right of the crosshair, bar below
+            // it, arrows in the armor-bar row centred over the hunger bar.
+            return switch (StaminaHud.style()) {
+                case WHEEL -> ModuleLayout.at(true, Anchor.CENTER, StaminaHud.OFFSET_X, StaminaHud.OFFSET_Y);
+                case BAR -> ModuleLayout.at(true, Anchor.CENTER, 0, StaminaHud.BELOW_CROSSHAIR + StaminaHud.BAR_HEIGHT / 2);
+                case TILES -> ModuleLayout.at(true, Anchor.BOTTOM_CENTER, StaminaHud.ARROWS_CENTRE_X, StaminaHud.ARROWS_ABOVE_BOTTOM);
+            };
         }
 
         @Override

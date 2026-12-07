@@ -41,5 +41,6 @@
   "tooltip.true_accessories.slot.ring": "Ring",
   "tooltip.true_accessories.slot.gloves": "Hände",
   "tooltip.true_accessories.slot.belt": "Gürtel",
-  "tooltip.true_accessories.slot.shoes": "Füße"
+  "tooltip.true_accessories.slot.shoes": "Füße",
+  "gui.true_accessories.sidebar.toggle": "Accessoires"
 }

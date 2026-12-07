@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "net.mavenmc.accessories.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AbstractContainerScreenAccessor",
+    "SidebarTrinketScreenManagerMixin",
+    "SurvivalTrinketSlotMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

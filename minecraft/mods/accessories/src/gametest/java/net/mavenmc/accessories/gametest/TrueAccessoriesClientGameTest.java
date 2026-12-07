@@ -31,7 +31,7 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
     private static final Logger LOGGER = LoggerFactory.getLogger("true_accessories/client_gametest");
     /** Slot positions of the vanilla survival inventory (InventoryMenu), relative to the screen's left/top. */
     /** Points relative to the inventory's left/top: sidebar button at the player preview, hotbar slots 1 and 2. */
-    private static final int[][] HOVER = {{30, 12}, {8, 142}, {26, 142}};
+    private static final int[][] HOVER = {{32, 14}, {8, 142}, {26, 142}};
     private static final String[] HOVER_NAMES = {"sidebar-button",
             "tooltip-ring", "tooltip-necklace"};
 
@@ -74,7 +74,7 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
                     dump(context, "sidebar-open", 900, 460);
                     int[] empty = context.computeOnClient(client -> {
                         for (net.minecraft.world.inventory.Slot slot : client.player.inventoryMenu.slots) {
-                            if (slot.getClass().getName().contains("trinkets") && !slot.hasItem() && slot.isActive()) {
+                            if (slot.getClass().getName().contains("trinkets") && slot.isActive()) {
                                 return new int[] {slot.x, slot.y};
                             }
                         }

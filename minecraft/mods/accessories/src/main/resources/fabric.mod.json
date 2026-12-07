@@ -23,5 +23,11 @@
     "java": ">=25",
     "fabric-api": "*",
     "trinkets_updated": ">=4.2.1"
-  }
+  },
+  "mixins": [
+    {
+      "config": "true_accessories.client.mixins.json",
+      "environment": "client"
+    }
+  ]
 }

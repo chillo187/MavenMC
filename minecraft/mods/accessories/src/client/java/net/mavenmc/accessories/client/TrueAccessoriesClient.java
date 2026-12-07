@@ -16,6 +16,7 @@ public final class TrueAccessoriesClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> useSidebarLayout());
         ItemTooltipCallback.EVENT.register(AccessoryTooltip::append);
+        AccessorySidebar.register();
     }
 
     /**

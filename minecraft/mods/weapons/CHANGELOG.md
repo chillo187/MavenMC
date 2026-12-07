@@ -4,9 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 
 ## [0.1.0+mc26.3] – unreleased (prepared; published together with all True mods)
 ### Added
-- 64 melee weapons: dagger, katana, tachi, longsword, greatsword, battle axe, hammer and club in wood, stone,
+- 56 melee weapons: dagger, katana, tachi, longsword, greatsword, battle axe and hammer in wood, stone,
   copper, iron, gold, amethyst, diamond and netherite (amethyst: diamond damage, 75 % durability).
-- With True Combat each weapon uses its weapon type's combos; battle axe, hammer and club use the axe combos.
+- With True Combat each weapon uses its weapon type's combos; battle axe and hammer use the axe combos.
 - Bows and crossbows with bamboo, blaze rod and breeze rod handles, and the longbow in all four handle tiers
   (stick, bamboo, blaze, breeze): higher tier = more arrow damage and durability; the longbow draws slower, shoots
   further and more precisely and hits harder, with zoom while drawing.

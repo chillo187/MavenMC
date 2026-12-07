@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "true_weapons:item/diamond_club_gui"
-  }
-}

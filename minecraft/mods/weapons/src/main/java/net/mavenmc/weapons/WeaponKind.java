@@ -18,8 +18,7 @@ public enum WeaponKind {
     GREATSWORD("greatsword", "true_combat", 4, 1.0F),
     // New types of this mod (data/true_weapons/true_combat/weapon_type): Epic Fight's axe combos, one-handed.
     BATTLE_AXE("battle_axe", TrueWeapons.MOD_ID, 2, 1.0F),
-    HAMMER("hammer", TrueWeapons.MOD_ID, 3, 0.9F),
-    CLUB("club", TrueWeapons.MOD_ID, 1, 1.1F);
+    HAMMER("hammer", TrueWeapons.MOD_ID, 3, 0.9F);
 
     /** Vanilla sword: 3 damage on top of the player's 1 and the material's bonus. */
     private static final float SWORD_DAMAGE = 3.0F;

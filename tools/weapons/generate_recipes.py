@@ -48,9 +48,6 @@ MELEE_SHAPES = {
     "hammer": ["MMM",
                "MMM",
                " S "],
-    "club": [" MM",
-             " MM",
-             "S  "],
 }
 
 # Ranged tier prefix -> handle item (the stick bow and crossbow are vanilla items with vanilla recipes).

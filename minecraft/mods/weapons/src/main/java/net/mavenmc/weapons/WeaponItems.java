@@ -11,7 +11,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 
-/** Registers the 64 melee weapons ({@link WeaponKind} × {@link WeaponMaterial}), ids {@code <material>_<type>}. */
+/** Registers the 56 melee weapons ({@link WeaponKind} × {@link WeaponMaterial}), ids {@code <material>_<type>}. */
 public final class WeaponItems {
     private static final Map<Item, Weapon> WEAPONS = new LinkedHashMap<>();
 

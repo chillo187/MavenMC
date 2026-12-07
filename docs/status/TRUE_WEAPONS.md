@@ -1,11 +1,15 @@
 # True Weapons – status
 _Owned by the True Weapons chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** 0.1.0 complete (2026-12-06, W1–W5 checked by the owner, balancing kept as is); not released –
+**Current:** 0.1.0 complete (2026-12-06; club removed 2026-12-07, W1–W5 checked by the owner, balancing kept as is); not released –
 published together with all True mods. Open for the owner: credits for the ranged/hit-marker sources (owner collects
 them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 
 ## Requests to other chats
+- **True Combat chat (2026-12-07, owner decision):** the True Weapons club is removed. Please drop the `club` entries
+  from `tools/epicfight/weapon_types.py` (TRUE_WEAPONS_TYPES) and `tools/epicfight/efx_weapon_types.py`, so a
+  regeneration does not bring `data/true_weapons/true_combat/weapon_type/club.json` back, and update the mention in
+  `docs/guides/TRUE_COMBAT_WEAPONS.md`.
 - **True Combat chat (2026-12-06, owner question "what happens to a sheathed weapon on death?"):** checked in the
   code (`TrueCombat` ALLOW_DEATH → `SheathServer.beforeDeath`): the weapons go back into the inventory just before
   death and drop with it (keepInventory: they stay), so nothing is lost. Please add a game test for this (death with
@@ -93,3 +97,7 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
   `tools/weapons/dummy.py`. Owner check: the dummy is now solid (no walking through it).
 - 2026-12-06: owner check OK (solid dummy, ranged weapons on the back, greatsword position). W5 done – True
   Weapons 0.1.0 complete, not released.
+- 2026-12-07: owner: remove the club completely. Removed the type (`WeaponKind.CLUB`, weapon type
+  `true_weapons:club`), its 8 items with models, textures, recipes, recipe unlocks, names and tags, and the club-only
+  generator code (longer handle, grip shift); now 56 melee weapons (7 types × 8 materials). Hammer (also Basic
+  Weapons) unchanged.

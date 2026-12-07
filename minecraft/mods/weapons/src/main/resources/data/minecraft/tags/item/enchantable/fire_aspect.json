@@ -55,14 +55,6 @@
     "true_weapons:golden_hammer",
     "true_weapons:amethyst_hammer",
     "true_weapons:diamond_hammer",
-    "true_weapons:netherite_hammer",
-    "true_weapons:wooden_club",
-    "true_weapons:stone_club",
-    "true_weapons:copper_club",
-    "true_weapons:iron_club",
-    "true_weapons:golden_club",
-    "true_weapons:amethyst_club",
-    "true_weapons:diamond_club",
-    "true_weapons:netherite_club"
+    "true_weapons:netherite_hammer"
   ]
 }

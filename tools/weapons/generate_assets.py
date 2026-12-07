@@ -4,7 +4,7 @@
 Models and textures (owner decision 2026-12-05):
 - dagger, katana, tachi, longsword, greatsword: Epic Fight's item models and textures (used and modified with the
   Epic Fight team's written permission; katana = Epic Fight's uchigatana, recoloured per material);
-- hammer, club: Basic Weapons by Khazoda (GPL-3.0);
+- hammer: Basic Weapons by Khazoda (GPL-3.0);
 - battle axe: Simple Battleaxes by CodenameAwesome (used with permission); gold, copper, amethyst and netherite
   recoloured from its iron texture with fixed palettes (netherite = the vanilla netherite axe's colours);
 - materials a source does not have (copper, amethyst, ...) are recoloured from its iron texture.
@@ -21,7 +21,6 @@ Run from the repository root with both sources checked out:
 """
 import colorsys
 import json
-import math
 import os
 import shutil
 import sys
@@ -58,7 +57,6 @@ TYPES = [
     ("greatsword", "Greatsword", "Großschwert", "ef"),
     ("battle_axe", "Battle Axe", "Streitaxt", "sba"),
     ("hammer", "Hammer", "Hammer", "bw"),
-    ("club", "Club", "Keule", "bw"),
 ]
 EF_MATERIALS = {"wooden", "stone", "iron", "golden", "diamond", "netherite"}
 ENCHANTABLE_TAGS = ["sword", "sharp_weapon", "weapon", "fire_aspect", "durability", "vanishing"]
@@ -73,39 +71,8 @@ HANDHELD = {
 
 
 def scaled(display, factor):
-    """Hand transforms with a larger scale (owner: club about 30 %, battle axe 10-20 % larger than handheld)."""
+    """Hand transforms with a larger scale (owner: battle axe 10-20 % larger than handheld)."""
     return {k: {**v, "scale": [round(c * factor, 3) for c in v["scale"]]} for k, v in display.items()}
-
-
-def doubled(display):
-    """Hand transforms for the 32×32 canvas of extend_handle: x and y twice as large, depth unchanged."""
-    return {k: {**v, "scale": [round(v["scale"][0] * 2, 3), round(v["scale"][1] * 2, 3), v["scale"][2]]}
-            for k, v in display.items()}
-
-
-def shifted(display, units):
-    """Moves the item along its handle (towards the head) so the hand holds it further back (owner 2026-12-06: club).
-
-    The model point p ends up at T + R·S·p, so moving the content by v gives T' = T + R·S·v; v runs along the
-    sprite's diagonal (1, 1) in model units. Rotation as Minecraft's ItemTransform: rotationXYZ (z first); for the
-    left hand ItemTransform mirrors the stored values (x translation, y and z rotation negated).
-    """
-    out = {}
-    for name, t in display.items():
-        left = "lefthand" in name
-        rx, ry, rz = (math.radians(a) for a in t["rotation"])
-        if left:
-            ry, rz = -ry, -rz
-        x, y, z = units * t["scale"][0], units * t["scale"][1], 0.0
-        # rotate around z, then y, then x (v' = Rx·Ry·Rz·v)
-        x, y = x * math.cos(rz) - y * math.sin(rz), x * math.sin(rz) + y * math.cos(rz)
-        x, z = x * math.cos(ry) + z * math.sin(ry), -x * math.sin(ry) + z * math.cos(ry)
-        y, z = y * math.cos(rx) - z * math.sin(rx), y * math.sin(rx) + z * math.cos(rx)
-        tr = t["translation"]
-        if left:
-            x = -x
-        out[name] = {**t, "translation": [round(tr[0] + x, 3), round(tr[1] + y, 3), round(tr[2] + z, 3)]}
-    return out
 
 
 # Vanilla item/handheld_mace hand transforms (owner: the hammer is as large as the mace).
@@ -115,12 +82,8 @@ HANDHELD_MACE = {
     "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [0, 3, 0.8], "scale": [0.9, 0.9, 0.9]},
     "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [0, 3, 0.8], "scale": [0.9, 0.9, 0.9]},
 }
-LONG_HANDLE = {"club": 2}  # extra handle pixels (about 15 % of the shaft)
-CLUB_GRIP_SHIFT = 3.5  # model units the club moves forward, so the hand sits near the handle end
 HAND_DISPLAY = {
     "hammer": HANDHELD_MACE,
-    # mace size (+18 % / +32 %) and a bit more: about 30 % larger; 32×32 canvas with a longer handle (doubled)
-    "club": doubled(shifted(scaled(HANDHELD_MACE, 1.1), CLUB_GRIP_SHIFT)),
     "battle_axe": scaled(HANDHELD, 1.15),
 }
 
@@ -287,29 +250,6 @@ def sba_texture(mat):
             elif mat == "netherite" and c in SBA_NETHERITE_HANDLE:
                 out.putpixel((x, y), SBA_NETHERITE_HANDLE[c] + (a,))
     return out
-
-
-def extend_handle(sprite, pixels):
-    """Hand texture with a longer handle (owner 2026-12-05: club and battle axe handles about 15 % longer).
-
-    The 16×16 sprite is put in the middle of a 32×32 canvas (the model then shows it at half size, so the hand
-    transforms double x and y), and the handle end at the bottom left is moved `pixels` further out; the gap is
-    filled with copies of the shaft. The sprite's other pixels stay exactly where they were.
-    """
-    canvas = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    filled = {(x, y): sprite.getpixel((x, y)) for y in range(16) for x in range(16) if sprite.getpixel((x, y))[3] > 0}
-    t_min = min(x - y for x, y in filled)  # position along the shaft (bottom left = smallest)
-    end = {p: c for p, c in filled.items() if p[0] - p[1] <= t_min + 2}
-    shaft = {p: c for p, c in filled.items() if t_min + 3 <= p[0] - p[1] <= t_min + 4}
-    for (x, y), c in filled.items():
-        if (x, y) not in end:
-            canvas.putpixel((x + 8, y + 8), c)
-    for k in range(1, pixels + 1):
-        for (x, y), c in shaft.items():
-            canvas.putpixel((x + 8 - k, y + 8 + k), c)
-    for (x, y), c in end.items():
-        canvas.putpixel((x + 8 - pixels, y + 8 + pixels), c)
-    return canvas
 
 
 # --- output ---------------------------------------------------------------------------------------------------
@@ -753,10 +693,6 @@ def main():
                 hand, gui = bw_texture(type_id, mat_id, ramps), None
             else:
                 hand, gui = sba_texture(mat_id), None
-            if type_id in LONG_HANDLE:
-                # The inventory keeps the 16×16 sprite; the hand gets the longer handle.
-                gui = hand
-                hand = extend_handle(hand, LONG_HANDLE[type_id])
             save_png(hand, f"assets/{NS}/textures/item/{item}.png")
             if gui is not None:
                 save_png(gui, f"assets/{NS}/textures/item/{item}_gui.png")

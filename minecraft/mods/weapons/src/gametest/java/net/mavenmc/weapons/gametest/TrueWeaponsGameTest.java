@@ -56,8 +56,8 @@ public final class TrueWeaponsGameTest {
     @GameTest
     public void allWeaponsAreRegistered(GameTestHelper helper) {
         int count = WeaponItems.all().size();
-        if (count != 64) {
-            throw new AssertionError("expected 64 weapons, got " + count);
+        if (count != 56) {
+            throw new AssertionError("expected 56 weapons, got " + count);
         }
         for (WeaponItems.Weapon weapon : WeaponItems.all()) {
             Identifier id = BuiltInRegistries.ITEM.getKey(weapon.item());
@@ -90,7 +90,7 @@ public final class TrueWeaponsGameTest {
         if (amethyst.getMaxDamage() != 1171) {
             throw new AssertionError("amethyst durability " + amethyst.getMaxDamage());
         }
-        if (!stack("netherite_club").has(DataComponents.DAMAGE_RESISTANT)) {
+        if (!stack("netherite_hammer").has(DataComponents.DAMAGE_RESISTANT)) {
             throw new AssertionError("netherite weapons must resist fire");
         }
         helper.succeed();

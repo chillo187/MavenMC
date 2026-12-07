@@ -190,9 +190,9 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
 
             // Hovering a backpack shows its contents as a slot grid and "Slot: Back" (owner request 2026-12-07).
             world.getServer().runOnServer(server -> {
-                ItemStack shown = new ItemStack(BackpackItems.get(BackpackTier.TURTLE));
+                ItemStack shown = new ItemStack(BackpackItems.get(BackpackTier.TURTLE_SHELL));
                 net.mavenmc.backpacks.BackpackContainer contents =
-                        new net.mavenmc.backpacks.BackpackContainer(shown, BackpackTier.TURTLE.slots());
+                        new net.mavenmc.backpacks.BackpackContainer(shown, BackpackTier.TURTLE_SHELL.slots());
                 contents.setItem(0, new ItemStack(net.minecraft.world.item.Items.ARROW, 48));
                 contents.setItem(4, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
                 contents.setItem(13, new ItemStack(net.minecraft.world.item.Items.OAK_LOG, 64));

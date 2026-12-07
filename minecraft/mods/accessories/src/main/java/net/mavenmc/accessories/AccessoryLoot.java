@@ -64,6 +64,10 @@ public final class AccessoryLoot {
     static void register() {
         LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
             Boolean valuable = VALUABLE_BY_CHEST.get(key);
+            if (key.toString().contains("mineshaft")) {
+                org.slf4j.LoggerFactory.getLogger("true_accessories").warn("[loot-debug] {} source={} match={} known={}",
+                        key, source, valuable, SIMPLE_CHESTS.get(0));
+            }
             if (valuable != null && source.isBuiltin()) {
                 tableBuilder.withPool(pool(valuable));
             }

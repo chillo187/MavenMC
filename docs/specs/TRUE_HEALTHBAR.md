@@ -1,0 +1,173 @@
+# True HealthBar – specification (draft)
+
+_Status: draft 2026-12-07, waiting for the owner's answers to the open questions (section 10)._
+_Owned by the True HealthBar chat (see `docs/status/README.md`)._
+
+## 1. Goal
+See at a glance how much health a mob or player has, how hard each hit was, and give boss fights a boss bar that
+looks good. Everything adjustable in the True settings screen, with a live preview. Mod id `true_healthbar`,
+Java package `net.mavenmc.healthbar`, folder `minecraft/mods/healthbar`.
+
+Three parts:
+1. **Health bars above entities** (mobs, pets, players).
+2. **Damage numbers** that rise from an entity when it is hit (and optionally green numbers when it heals).
+3. **Boss bars** – vanilla boss bars restyled (vanilla look or own designs), resizable and movable.
+
+## 2. References and licences (checked 2026-12-07)
+| Mod | Licence | How we may use it |
+|-----|---------|-------------------|
+| YDM's MobHealthBar (owner's main reference) | All Rights Reserved | public information only (mod page, screenshots, owner's observations); no code, jar or textures. Ideas: 13 bar types, render distance, scale, name display, health numbers, show only when aggressive / damaged / looked at, blacklist |
+| Bossbar (boyonk) | All Rights Reserved, server-side | public information only. Idea: any entity can get a boss bar (range, colour, style) |
+| Cataclysm Boss Bar (_nArUTo_) | no licence stated; its frames come from L_Ender's Cataclysm | public information only. Idea: a unique decorated frame per boss |
+| Damage Numbers (luavixen) | All Rights Reserved | public information only. Idea: simple rising number particles on every damaged entity |
+| ToroHealth Damage Indicators (+ forks) | GPL-3.0 | public information only (GPL would spread to our code). Ideas: health bar animates the lost part, damage numbers |
+| Health Indicators (AdyTech99) | LGPL-3.0 | public information only. Idea: no "see through walls" (fair play) |
+| Jade | CC BY-NC-SA 4.0 | public information only |
+| Neat (Vazkii) | code MIT, assets CC BY-NC-SA 3.0 | may read the code; no textures. Ideas: hide when not in line of sight, colour from green to red, team colours, groups stacked mobs (jockeys) |
+| Mikasa Mob Health Bar (26.3, Fabric) | MIT | may read the code (target detection range, F1 hiding) |
+| Simple MobHealthBars | MIT | may read the code (world rendering, smooth interpolation, line-of-sight raycast) |
+| DamageNumbers (mel1x idea, Fabric up to 26.2) | MIT, fonts under their own licences | may read the code; no fonts. Ideas: styles per damage range, presets, live preview in the settings |
+| Floating Damage Indicators | MIT | may read the code (colours per damage type – needs the mod on the server) |
+| Boss Bar Tools | MIT | may read the code (hide boss bars by name) |
+
+All textures (bar types, boss frames, number font if any) are our own, in vanilla pixel style. Vanilla sprites
+(e.g. the boss bar and heart sprites) are referenced by id, never copied.
+**YDM's MobHealthBar:** the owner does not need to send the jar – its licence forbids reading it. Screenshots of the
+bar types he likes are welcome (question 3).
+
+## 3. What already exists in MavenMC (no double work)
+- **True HUD** (`docs/specs/TRUE_HUD.md`): HUD modules at the screen edge (inventory, armor, potions, ammo,
+  durability, totems) with editor and module API. It has **no** health, target or boss module. True HealthBar's
+  in-world bars and damage numbers are drawn **in the world above the entity**, not at the screen edge, so they are
+  not HUD modules. Only the **boss bar** is a screen element → delivered as a True HUD module (section 5.3).
+- **True Weapons training dummy** (`minecraft/mods/weapons/.../DummyDamageNumbers.java`): shows its own damage
+  numbers and DPS above the dummy (server packet, health is refilled after every hit). True HealthBar must not
+  draw a second set there → it skips `true_weapons:training_dummy` by default (question 11).
+- **True Combat**: no health display. Its hits are normal vanilla damage, so damage numbers work automatically.
+- **True Core / True ModMenu**: settings types Toggle, IntRange, Choice, Text, Action. No colour picker and no
+  preview widget → preview through an Action button that opens our own screen (section 5.4). No Core change needed.
+
+## 4. Scope proposal for 0.1.0 (pending section 10)
+
+### 4.1 Health bars above entities
+| # | Feature | Settings |
+|---|---------|----------|
+| H1 | Bar above the head, follows the entity, faces the camera | on/off |
+| H2 | **When visible:** only the entity in the crosshair / all within range / only damaged / only aggressive (a mob that targets someone) / always (within the render distance) | choice; aggressive and damaged can be combined with range |
+| H3 | **Range:** how far bars are drawn (blocks) and how far the crosshair "looks" for the target mode | sliders, e.g. 8–64 / 4–32 |
+| H4 | **Who:** hostile mobs, passive mobs, own pets, other players, own player (third person) – each its own switch | toggles |
+| H5 | **Numbers:** none / `14 / 20` / percent / hearts count | choice |
+| H6 | **Name:** off / above the bar / only for named mobs | choice |
+| H7 | **Bar type** (look) – a set of own designs, see question 3 | choice |
+| H8 | **Size** in fixed steps (pixel-perfect, see 4.4) and height offset above the head | sliders |
+| H9 | Colour: by health (green → yellow → red) or fixed per group (hostile red, passive green, pet blue, player white) | choice |
+| H10 | Lost health "drains" behind the bar (short light-coloured part that shrinks), like ToroHealth | toggle |
+| H11 | Hidden with F1, in spectator mode and **never through walls** (only drawn when the entity is in line of sight) | fixed |
+| H12 | Block list: entity types that never get a bar (bosses with a boss bar are always skipped, 5.3) | text list |
+
+### 4.2 Damage numbers
+| # | Feature | Settings |
+|---|---------|----------|
+| D1 | A number rises from the entity when it loses health and fades out | on/off |
+| D2 | Healing as green number | toggle |
+| D3 | Whose hits: only mine / all (only mine = the entity was hit within a short time after my own attack or arrow) | choice |
+| D4 | Look: colour (presets), size, rise speed, duration, outline/shadow, decimal places (2.5 or 3) | choices/sliders |
+| D5 | Big hits (above a threshold) bigger and in another colour; quick hits in a row add up into one number (option) | slider/toggle |
+| D6 | Numbers on players: separate switch (off by default, some servers forbid it) | toggle |
+
+Damage numbers are computed **on the client from the health change** (works in singleplayer and on every server,
+the server does not need the mod). Limits: no critical-hit or damage-type info, and damage absorbed by golden
+hearts shows only when the health itself drops. A server part for exact values can come later if wanted.
+
+### 4.3 Boss bars
+| # | Feature | Settings |
+|---|---------|----------|
+| B1 | Bosses (entities that already have a vanilla boss bar: Wither, Ender Dragon, modded bosses) get **no** head bar – their boss bar is used | fixed |
+| B2 | Boss bar style: vanilla / own variants (e.g. slim, framed, ornate) | choice |
+| B3 | Own frames per boss (Wither, Ender Dragon; raid bar stays simple) like Cataclysm Boss Bar | toggle |
+| B4 | Health numbers on the boss bar (none / value / percent), boss name on/off | choices |
+| B5 | Size and position: as True HUD module "Boss bars" – moved and scaled in the True HUD editor; without True HUD the vanilla boss bar stays as it is | HUD editor |
+| B6 | Optional: "mini-boss bars" – strong mobs without a vanilla boss bar (Warden, Elder Guardian, Ravager, …) show a boss bar while fighting them, like boyonk's Bossbar (client-side, question 8) | toggle + list |
+
+### 4.4 "Pixel-perfect"
+A bar texture pixel must always be a whole number of screen pixels, otherwise edges become blurry or uneven.
+Two ways (question 2):
+- **Screen mode (recommended):** the position above the head is computed in the world, the bar itself is drawn in
+  the GUI layer in GUI pixels – always razor sharp, the same size at every distance (optionally smaller in steps
+  further away). Still hidden behind walls (line-of-sight check).
+- **World mode (like YDM):** the bar is a flat picture in the world; it gets smaller with distance and is covered by
+  blocks naturally, but is only pixel-perfect at certain distances.
+
+### 4.5 Settings and preview
+- All options in the True settings screen (True ModMenu), grouped: Health bars / Damage numbers / Boss bars.
+- Button **"Vorschau öffnen"** (Action setting): own screen with a mob (zombie; switch to pig/wolf/player) on the
+  right and the most important options on the left; every change is shown immediately on the mob, including a
+  test hit button for damage numbers and a boss bar sample. Same idea as the True HUD editor button.
+- Client command `/truehealthbar` (preview, on/off) – no key binding unless wanted (question 10).
+
+## 5. Technical outline (development decision, ADR if needed)
+1. **Client-only mod** (`environment: client`), like True HUD. Health (`LivingEntity` health data) and max health
+   are already synced to every client that sees the entity; nothing is needed on the server.
+2. **Health bars:** Fabric world/HUD render events; positions and "who/when" filters computed once per tick for
+   entities within range, drawing per frame without allocations. Line of sight with one raycast per entity per few
+   ticks. Exact 26.3 API from the api-dump workflow; a Mixin only if no Fabric event fits (justified per Mixin).
+3. **Boss bars:** the vanilla boss bar HUD element is replaced through Fabric's HUD element registry while our
+   boss module is visible; the module reads the client boss events (name, progress, colour, style). Boss ↔ entity
+   match for B1: entity types in an own tag `true_healthbar:has_boss_bar` (Wither, Ender Dragon; modded bosses can be
+   added) plus matching the boss bar name with entities nearby.
+4. **True HUD module** through the existing API (entrypoint `true_hud`, `suggests: true_hud`) – optional.
+5. **Config** via `ManagedConfig` (True Core 0.3.0), no Core change. Colour choices as presets (Core has no colour
+   picker).
+6. **True ModMenu:** added as `localRuntime` for the combined test run.
+
+## 6. Interaction with other mods
+- **True Weapons:** skip the training dummy (question 11). No change in True Weapons needed.
+- **True HUD:** boss bar module through the public API; no change in True HUD needed.
+- **True Combat / True Accessories / True Backpacks:** none (in-game check of overlaps with True Combat's stamina
+  display in the combined run).
+- Other health-bar mods (Neat, YDM, …) installed at the same time would draw twice – known, not handled.
+
+## 7. Packages (draft, after approval)
+| # | Content | Owner check |
+|---|---------|-------------|
+| HB1 | Mod skeleton, config, health bars H1–H12 with 2–3 bar types | look at mobs, pets, players; modes, range, numbers, name |
+| HB2 | Damage numbers D1–D6 | hit mobs, look and settings |
+| HB3 | Boss bars B1–B5 (+ B6 if wanted), own boss frames, True HUD module | Wither / Ender Dragon, editor |
+| HB4 | Preview screen, remaining bar types, icon, benchmark, CHANGELOG, 0.1.0 | final check |
+
+## 8. Tests
+Unit tests (visibility rules, range/filters, number formatting, damage from health changes incl. healing and
+merging, boss name matching, config migration). Client game test: enters a world, spawns a zombie, a wolf and a
+Wither (or uses a test boss bar), hits the zombie with simulated input, checks bar state and numbers, opens the
+preview screen with real simulated clicks, writes a screenshot to the log. Dedicated-server check confirms the
+server never loads the mod.
+
+## 9. Performance
+Target like True HUD: below 0.2 ms per frame with 50 mobs in range (measured on the CI machine,
+`docs/benchmarks/`). Filters and raycasts per tick, not per frame; nothing drawn for entities out of range.
+
+## 10. Open questions for the owner (each with a recommendation)
+1. **Default "when visible":** Recommendation: *crosshair target + every mob that was damaged in the last 10 s*
+   within 24 blocks; "always" only as an option.
+2. **Pixel-perfect:** screen mode (always sharp, same size) or world mode (like YDM, smaller with distance)?
+   Recommendation: screen mode as default, world mode as an option.
+3. **Bar types:** which looks do you want? Recommendation: start with 4 own designs – (a) slim vanilla-style bar,
+   (b) bar with dark frame (YDM-like), (c) hearts row like the player's hearts, (d) segmented bar (one segment per
+   10 HP). Please send screenshots of your favourite YDM types; I will draw our own versions, no copies.
+4. **Who by default:** Recommendation: hostile + passive mobs on, own pets on, other players **off**, own player off.
+5. **Numbers default:** Recommendation: `14 / 20` (rounded to half hearts) on the bar types that have room.
+6. **Damage numbers:** client-side from the health change (works on every server, no crit/damage type) – OK?
+   Recommendation: yes; default "only my hits", red, small, 1 s, healing off.
+7. **Boss bar variants:** global style for all boss bars plus own frames for Wither and Ender Dragon – OK? Should I
+   draw them, or do you want to ask a creator for permission (e.g. Enhanced Boss Bars / Cataclysm frames)?
+   Recommendation: our own designs first; if you dislike them, permission route.
+8. **Mini-boss bars (B6):** Warden, Elder Guardian, Ravager (others?) show a boss bar during the fight instead of the
+   head bar? Recommendation: yes, as an option, off by default.
+9. **Boss bar position/size through the True HUD editor** (moves the boss bar into a True HUD module; without
+   True HUD vanilla stays) – OK? Recommendation: yes.
+10. **Key binding** to switch all bars on/off? Recommendation: none (command + settings only), per lessons learned.
+11. **True Weapons training dummy:** skip it (the dummy keeps its own numbers + DPS)? Recommendation: yes.
+12. **Through walls:** never (fair play, like Health Indicators' fair version) – OK? Recommendation: yes, no option.
+13. **Extra info on the bar** (armor value, absorption/golden hearts, effects)? Recommendation: not in 0.1.0.
+14. **Target panel at the screen edge** (Jade/ToroHealth style: name + bar of the mob in the crosshair as a True HUD
+    module)? Not in your list. Recommendation: not now; easy to add later as a HUD module.

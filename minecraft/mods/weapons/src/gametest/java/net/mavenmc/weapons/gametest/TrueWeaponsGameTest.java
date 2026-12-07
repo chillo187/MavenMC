@@ -119,8 +119,8 @@ public final class TrueWeaponsGameTest {
                 throw new AssertionError("weapon type " + expected + " is not loaded");
             }
         }
-        if (WeaponKind.values().length != 8) {
-            throw new AssertionError("expected 8 weapon kinds");
+        if (WeaponKind.values().length != 7) {
+            throw new AssertionError("expected 7 weapon kinds");
         }
         helper.succeed();
     }

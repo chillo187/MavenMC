@@ -219,3 +219,11 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
     every slot at all times; GUI sprites copied from Accessories (MIT).
 32. (2026-12-07) Belts replaced by the Utility Belt icon (MIT) and recoloured variants (ToolBelt icons no longer used).
 33. (2026-12-07) Tooltip bonuses as vanilla attribute lines like armour ("+1 Armor Toughness", blue).
+34. (2026-12-07) Open button: only the Accessories figure icon (8x8, no button frame), lit only while hovered.
+35. (2026-12-07) A3 chest loot (`AccessoryLoot`): one extra pool per chest, at most one accessory per chest.
+    Simple tier (10 %): amethyst/redstone/lapis rings, golden heart and iron shield necklaces, golden circlet,
+    feather hat, miner's goggles, copper goggles, all belts, all gloves, rabbit-foot and running shoes – in
+    mineshafts, dungeons, desert/jungle temples, shipwrecks and village weaponsmith/armorer/toolsmith/temple/tannery.
+    Valuable tier (12 %): diamond and emerald rings, prismarine/blaze/netherite necklaces, shrinking charm, diamond
+    crown, diving goggles, flippers, steadfast spikes – in strongholds, ancient cities, bastions, end cities and
+    underwater ruins. Values to be fine-tuned with the owner.

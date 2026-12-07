@@ -126,12 +126,16 @@ Only vanilla attributes, so tooltips, other mods and commands understand them. B
   workflow before coding.
 - Items unbreakable (no `max_damage`), enchantability 0, not accepted by the anvil/enchanting table.
 - Loot via Fabric's loot table events (inject pools into vanilla chest loot tables), no replaced vanilla tables.
-- **Popup layout (owner request 2026-12-06):** the vanilla tooltip of a hovered armour slot opens to the right and
-  covered Trinkets' extra slots, which Trinkets places alternately right and left. Two client mixins on Trinkets'
-  legacy screen code (`LegacyTrinketSlotStateImplMixin`, `LegacyTrinketScreenManagerMixin`) line all extra slots up
-  to the **left** and move the popup frame and hover area with them. Trinkets has no option for this; the mixins are
-  pinned to the bundled jar version and fail loudly if it changes. Also affects True Backpacks' back slot (same chest
-  popup) – noted in the status file.
+- **Slot sidebar (owner request 2026-12-07, replaces the hover popups and their mixins):** Trinkets Updated's
+  `flat_sidebar` layout, selected on client start (`TrinketsConfig.uiStyle`, then
+  `TrinketsClient.updateSlotVisualHandlers()` – no API, checked against the bundled jar). A small button on the
+  player preview (`AccessorySidebar`) folds the sidebar out and in; two client mixins hide the sidebar frame and
+  deactivate the Trinkets slots while it is folded in. Empty slots show their name on hover (`showSlotTooltip`);
+  "Toggle Visibility" buttons via Trinkets' server option `equipmentHiding` (set on server start). The sidebar sits
+  left of the inventory like True Backpacks' side panel – see the status file.
+- **Tooltip (owner request 2026-12-07, Artifacts style):** name, "Slot: Ring" (gold/yellow), one grey sentence per
+  bonus ("Increases Attack Damage by 1"), "True Accessories" in blue italics. Trinkets' item lines are off
+  (`showItemTooltip`) and the attribute modifiers are hidden in the item component (`Display.hidden()`).
 - **Ruby** (Q21–Q23): ruby, block of ruby, ruby ore, deepslate ruby ore with emerald's block properties, loot
   (Fortune, Silk Touch), iron pickaxe, biomes (the ten vanilla emerald biomes), heights and vein size
   (`worldgen/feature` + `placed_feature` copied from vanilla `ore_emerald`). Ore models draw vanilla stone/deepslate
@@ -207,3 +211,6 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
     (MIT), ToolBelt (BSD-3-Clause) and Mythic Metals Decorations (MIT), see `tools/accessories/third_party/NOTICE.md`.
     Display names follow the icons: feather circlet → "Feather Hat", copper monocle → "Copper Goggles" (ids unchanged).
 28. (2026-12-07) Block of ruby looks like the emerald block in red (the RUBY! pack's block texture).
+29. (2026-12-07) Slots in a fold-out sidebar (button on the player preview) instead of hover popups; slot names on
+    hover; "Toggle Visibility" buttons (function comes from Trinkets, details later).
+30. (2026-12-07) Tooltip in the style of Artifacts.

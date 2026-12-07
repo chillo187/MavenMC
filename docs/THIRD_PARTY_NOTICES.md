@@ -44,7 +44,8 @@ DEALINGS IN THE SOFTWARE.
 
 ## Trinkets Updated
 - Used by: True Backpacks (back slot, bundled via jar-in-jar), ADR-0018; True Accessories (all accessory slots,
-  bundled the same way; two client mixins change the popup layout, see `docs/specs/TRUE_ACCESSORIES.md`).
+  bundled the same way; selects Trinkets' sidebar layout and folds it with two client mixins, see
+  `docs/specs/TRUE_ACCESSORIES.md`).
 - Authors: Emi, C4, Patbox (fork of Trinkets by Emi). Licence: MIT.
 - Source: https://github.com/Patbox/trinkets
 

@@ -2,8 +2,9 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** 2026-12-06 – popups open to the left, icons redrawn, ruby + ores added (CI green); waiting for the
-owner's check. Waiting for True Combat (stamina attributes). Next: A3 (chest loot).
+**Current:** 2026-12-07 – fold-out slot sidebar, Artifacts-style tooltip, icons from Artifacts/ToolBelt/Mythic
+Metals Decorations, ruby (CI green); waiting for the owner's check. Waiting for True Combat (stamina attributes).
+Next: A3 (chest loot).
 
 ## Requests to other chats
 - **To True Combat (2026-12-06, owner decision Q24): stamina as attributes.** True Accessories wants jewellery with a
@@ -18,10 +19,12 @@ owner's check. Waiting for True Combat (stamina attributes). Next: A3 (chest loo
   3. Attribute names translated (en/de), so the item tooltips read "+2 Max Stamina".
   True Accessories references the attributes only by id and only when `true_combat` is loaded (optional
   integration, no code dependency). Please reply in this file or in `docs/status/TRUE_COMBAT.md` with the final ids.
-- **Notice to True Backpacks (2026-12-06, no action needed):** True Accessories changes Trinkets' popup layout on
-  the client – all extra slots of a group open to the **left** of the armour slot (owner request: the vanilla
-  tooltip opened to the right covered them). The back slot is in the same chest popup and now sits left of the
-  chestplate slot, next to the necklace and elytra slots. Please check it in your next combined run.
+- **To True Backpacks (2026-12-07): accessory sidebar on the left of the inventory.** On the owner's request the
+  Trinkets hover popups are replaced by Trinkets' flat sidebar, folded out with a small button on the player
+  preview (the back slot is in it too). It sits left of the inventory – the same place as the backpack side panel,
+  so both overlap when both are open. Proposal: the backpack panel closes the accessory sidebar when it opens and
+  vice versa – True Accessories offers `net.mavenmc.accessories.client.AccessorySidebar.isOpen()`; a small public
+  `close()` can be added on request. Please check in your next combined run and answer here.
 
 ## History
 - 2026-12-06: chat started (owner); reference licences checked (Trinkets Updated MIT, Trinkets MIT, Accessories by
@@ -58,3 +61,6 @@ owner's check. Waiting for True Combat (stamina attributes). Next: A3 (chest loo
   (MIT), ToolBelt (BSD-3) and Mythic Metals Decorations (MIT) (owner decision: copying allowed; Botania/Spectrum/ARR
   sources rejected for their licences); feather circlet shown as "Feather Hat", copper monocle as "Copper Goggles";
   block of ruby = the RUBY! pack's red emerald-block texture.
+- 2026-12-07: hover popups (and their two mixins) replaced by Trinkets' flat sidebar with a fold-out button on the
+  player preview (two small client mixins hide/deactivate it while folded in), slot names on hover, Toggle Visibility
+  via `equipmentHiding`; tooltip rebuilt in Artifacts style (Trinkets' lines and attribute lines hidden).

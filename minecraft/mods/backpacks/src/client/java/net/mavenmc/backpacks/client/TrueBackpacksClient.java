@@ -37,6 +37,7 @@ public final class TrueBackpacksClient implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(TrueBackpacksClient::tick);
         BackpackPanelClient.register();
+        BackpackTooltips.register();
         TINTS.forEach((tier, tints) -> {
             BlockTintSource body = state -> tints[0];
             BlockTintSource pockets = state -> tints[1];

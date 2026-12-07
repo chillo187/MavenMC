@@ -13,5 +13,7 @@
   "block.true_backpacks.diamond_backpack": "Diamond Backpack",
   "block.true_backpacks.netherite_backpack": "Netherite Backpack",
   "gui.true_backpacks.panel.toggle": "Show / hide the backpack",
-  "true_backpacks.hud.backpack": "Backpack"
+  "true_backpacks.hud.backpack": "Backpack",
+  "tooltip.true_backpacks.slot": "Slot: ",
+  "tooltip.true_backpacks.slot.back": "Back"
 }

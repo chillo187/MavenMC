@@ -1,6 +1,10 @@
 package net.mavenmc.backpacks;
 
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -110,6 +114,13 @@ public class BackpackItem extends Item {
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BackpackMenu(id, inventory,
                 new BackpackContainer(stack, tier.slots()), tier.rows(), lockedSlot, stillThere),
                 Component.translatable(stack.getItem().getDescriptionId())));
+    }
+
+    /** Hovering shows the contents as a slot grid, like the Shulker Box Tooltip mod (owner request 2026-12-07). */
+    @Override
+    public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+        return Optional.of(new BackpackTooltip(
+                stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY), tier.slots()));
     }
 
     /** Backpacks never go into shulker boxes, bundles or other container items (no nesting). */

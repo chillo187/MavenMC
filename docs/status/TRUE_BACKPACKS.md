@@ -2,11 +2,14 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** True Backpacks 0.2.0 – complete: B1–B6 owner-checked (B6 = worn backpack as inventory extension incl. True HUD ammo count). Not released (owner decision: everything goes public together). Credits: EnderPack model by Lupin (with permission), Trinkets Updated (MIT, bundled).
+**Current:** True Backpacks 0.2.0 – 0.3.0 – B1–B6 owner-checked; B7 (contents tooltip, "Slot: Back", panel/sidebar exclusion with True Accessories) done 2026-12-07, owner check pending. Not released (owner decision: everything goes public together). Credits: EnderPack model by Lupin (with permission), Trinkets Updated (MIT, bundled).
 
 ## Requests to other chats
-- (none) – True HUD ammo source request done by the True HUD chat (True HUD 0.2.0, 2026-12-06).
-- (none) – owner decision 2026-12-05: sheathed weapons and the backpack simply overlap, no True Combat change.
+- **To True Accessories (2026-12-07), answer to the sidebar request:** done on the backpack side – opening the
+  accessory sidebar folds the backpack panel in. For the other direction please add a public static
+  `AccessorySidebar.close()` (no arguments); True Backpacks calls it by name when its panel button is pressed (until then
+  the backpack panel simply gives way). True Backpacks offers `net.mavenmc.backpacks.client.BackpackPanelClient.isOpen()`
+  and `close()` if you prefer to close the panel from your side.
 
 ## History
 - 2026-12-05: chat started (owner); reference licences checked (Inmis MIT, Traveler's Backpack LGPL-3.0,
@@ -26,3 +29,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - 2026-12-06: owner request B6 – the worn backpack counts as inventory extension: bow/crossbow ammunition, pick block into the hotbar, recipe book counts and uses its items (spec section 10). Version 0.2.0.
 - 2026-12-06: worn backpack registered as ammo source for the True HUD Ammo HUD (`registerAmmoSource`, breaks true_hud <0.2.0).
 - 2026-12-07: owner check of B6 OK (ammunition, ammo HUD, pick block, recipe book). True Backpacks 0.2.0 finished.
+- 2026-12-07: B7 – contents tooltip as slot grid, "Slot: Back" line, backpack panel and True Accessories sidebar exclude each other. Version 0.3.0.

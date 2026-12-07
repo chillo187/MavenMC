@@ -12,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 /** Registers the five backpacks ({@code <tier>_backpack}). */
 public final class BackpackItems {
@@ -26,6 +27,8 @@ public final class BackpackItems {
             Item.Properties properties = new Item.Properties()
                     .stacksTo(1)
                     .component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+                    // The contents are shown as a slot grid (BackpackTooltip), not as vanilla's text lines.
+                    .component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.CONTAINER, true))
                     .setId(key);
             if (tier.fireResistant()) {
                 properties = properties.fireResistant();

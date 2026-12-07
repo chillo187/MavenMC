@@ -1,5 +1,9 @@
 # Changelog – True Backpacks
 
+## 0.3.0 – 2026-12-07 (not published)
+- B7: hovering a backpack shows its contents as a slot grid (like Shulker Box Tooltip), plus "Slot: Back".
+- The backpack side panel and the True Accessories sidebar no longer overlap: only one is open at a time.
+
 ## 0.2.0 – 2026-12-06 (not published)
 - B6: the worn backpack works as an inventory extension – bows and crossbows take ammunition from it, pick block
   (middle mouse button) moves a block from it into the hotbar, the recipe book counts and uses its items.

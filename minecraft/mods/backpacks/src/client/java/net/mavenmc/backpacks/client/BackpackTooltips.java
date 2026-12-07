@@ -1,0 +1,37 @@
+package net.mavenmc.backpacks.client;
+
+import java.util.List;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
+import net.mavenmc.backpacks.BackpackItem;
+import net.mavenmc.backpacks.BackpackTooltip;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+
+/**
+ * Backpack tooltips (owner request 2026-12-07): the contents as a slot grid and, like True Accessories,
+ * "Slot: Back" in gold and the mod name in blue italics.
+ */
+final class BackpackTooltips {
+    private BackpackTooltips() {
+    }
+
+    static void register() {
+        ClientTooltipComponentCallback.EVENT.register(data ->
+                data instanceof BackpackTooltip tooltip ? new ClientBackpackTooltip(tooltip) : null);
+        ItemTooltipCallback.EVENT.register(BackpackTooltips::append);
+    }
+
+    static void append(ItemStack stack, Item.TooltipContext context, TooltipFlag flag, List<Component> lines) {
+        if (!(stack.getItem() instanceof BackpackItem)) {
+            return;
+        }
+        lines.add(Math.min(1, lines.size()), Component.translatable("tooltip.true_backpacks.slot")
+                .withStyle(ChatFormatting.GOLD)
+                .append(Component.translatable("tooltip.true_backpacks.slot.back").withStyle(ChatFormatting.YELLOW)));
+        lines.add(Component.literal("True Backpacks").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
+    }
+}

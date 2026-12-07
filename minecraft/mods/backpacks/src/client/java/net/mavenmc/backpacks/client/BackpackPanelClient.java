@@ -23,6 +23,17 @@ import net.minecraft.world.item.ItemStack;
  * folded in and out with a small button, and shares its place with the recipe book – opening one closes the other.
  */
 public final class BackpackPanelClient {
+    /** Whether the backpack panel is shown (for True Accessories, which shares the place left of the inventory). */
+    public static boolean isOpen() {
+        return BackpackPanel.visible;
+    }
+
+    /** Folds the backpack panel in (for True Accessories when its sidebar opens). */
+    public static void close() {
+        wanted = false;
+        BackpackPanel.visible = false;
+    }
+
     /** The player's choice (button); the panel is shown when this is true, a backpack is worn and no recipe book is open. */
     private static boolean wanted = true;
     private static Button button;
@@ -69,6 +80,9 @@ public final class BackpackPanelClient {
         if (wanted && recipeBookOpen(screen)) {
             ((AbstractRecipeBookScreenAccessor) screen).trueBackpacks$toggleRecipeBook();
         }
+        if (wanted && !AccessorySidebarBridge.close()) {
+            wanted = false;
+        }
         update(screen);
     }
 
@@ -76,6 +90,10 @@ public final class BackpackPanelClient {
         SlotIndices.fix(screen.getMenu());
         boolean worn = wornSlots() > 0;
         if (recipeBookOpen(screen)) {
+            wanted = false;
+        }
+        // Same place as the True Accessories sidebar: opening it folds the backpack panel in.
+        if (AccessorySidebarBridge.isOpen()) {
             wanted = false;
         }
         BackpackPanel.visible = worn && wanted;

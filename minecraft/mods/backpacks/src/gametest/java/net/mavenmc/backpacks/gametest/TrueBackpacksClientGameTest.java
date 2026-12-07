@@ -187,6 +187,30 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             }
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
+
+            // Hovering a backpack shows its contents as a slot grid and "Slot: Back" (owner request 2026-12-07).
+            world.getServer().runOnServer(server -> {
+                ItemStack shown = new ItemStack(BackpackItems.get(BackpackTier.TURTLE));
+                net.mavenmc.backpacks.BackpackContainer contents =
+                        new net.mavenmc.backpacks.BackpackContainer(shown, BackpackTier.TURTLE.slots());
+                contents.setItem(0, new ItemStack(net.minecraft.world.item.Items.ARROW, 48));
+                contents.setItem(4, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+                contents.setItem(13, new ItemStack(net.minecraft.world.item.Items.OAK_LOG, 64));
+                server.getPlayerList().getPlayers().getFirst().getInventory().setItem(9, shown);
+            });
+            context.waitTicks(5);
+            int[] slotCenter = context.computeOnClient(client -> {
+                var screen = (net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor) client.gui.screen();
+                for (var slot : client.player.inventoryMenu.slots) {
+                    if (slot.container == client.player.getInventory() && slot.getContainerSlot() == 9) {
+                        return new int[] {screen.trueBackpacks$leftPos() + slot.x + 8, screen.trueBackpacks$topPos() + slot.y + 8};
+                    }
+                }
+                return null;
+            });
+            context.getInput().setCursorPos(slotCenter[0] * scale, slotCenter[1] * scale);
+            context.waitTicks(5);
+            dump(context, "tooltip", 900, 500);
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
 

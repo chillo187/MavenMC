@@ -94,3 +94,11 @@ Measure the render layer and opening time in the benchmark before release.
    hotbar and is selected; the hotbar item it replaces goes into the freed backpack slot (a backpack goes to a free
    inventory slot instead). Creative mode is unchanged.
 4. Recipe book: counts the backpack items as available and moves missing ingredients out of the backpack.
+
+## 11. Owner decisions 2026-12-07 (B7)
+1. Hovering a backpack item shows its contents as a grid of slots (9 per row, one row per 9 slots of the tier), like
+   the Shulker Box Tooltip mod; vanilla's text list of the contents is hidden.
+2. The tooltip shows "Slot: Back" in gold/yellow and "True Backpacks" in blue italics, like True Accessories.
+3. The backpack side panel and the True Accessories sidebar share the place left of the inventory: only one is open
+   at a time. Opening the accessory sidebar folds the backpack panel in; the backpack button closes the sidebar via
+   `AccessorySidebar.close()` (looked up by name, optional – without it the panel gives way).

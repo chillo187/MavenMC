@@ -18,13 +18,14 @@ turns and no longer wraps angles by 360° (a frame could land in the jump = flic
 rotation convention; E2 stances part 1: Epic Fight Extra hold/walk/run poses (`epicfightx_stances.json`) – the EFX
 attacks end in them (greatsword end vs EF hold 67°/172°, vs EFX hold 1°/4°); trident held 0.37 blocks further
 along the shaft (EF trident item skin, mixin `ItemInHandLayerMixin`); test spear grip in the middle. Known: 4 EFX
-clips have a 2 ms elbow flip (tachi auto3, greatsword auto3/dash, spear auto2 left arm). E1 visual check still open
-(owner does it later together with the stamina wheel – remind him).
+clips have a 2 ms elbow flip (tachi auto3, greatsword auto3/dash, spear auto2 left arm). E1 owner check OK 2026-12-07.
 Stamina wheel (owner decision 2026-12-07): one wheel = 100 points, every player starts with 25 (config
-`baseStamina`), bonuses extend it to 100; roll 7 points (`rollStamina`), blocked hits 0.5/1/1.5 … points; refills
+`baseStamina`), bonuses extend it to 100; roll 10 points (`staminaPerRoll`; owner 2026-12-07: 2 rolls from the start, 10 from a full wheel), blocked hits 0.5/1/1.5 … points; refills
 5 points/s (`staminaRegen` 100 %), paused only 1 s after spending (attacks and holding the guard no longer stop it);
-an action with too little stamina takes the rest and exhausts the player (wheel red, no stamina actions) until a
-quarter of the own wheel is back. HUD `StaminaWheel` upper right of the crosshair (True HUD module
+an action needs its full cost (owner 2026-12-07); emptying the wheel exhausts the player (red, no stamina actions)
+until a quarter of the own wheel is back. A new roll only when the previous one has finished (13 ticks; fixed roll
+chaining that looked like flying), ground only. Display setting `staminaDisplay`: wheel (default), bar, tiles (one
+chevron per roll); hunger-only roll settings marked in their tooltips. HUD `StaminaWheel` upper right of the crosshair (True HUD module
 `true_combat:stamina`). No other mods' names in settings texts, log lines, mod description and code comments (owner
 decision; CREDITS.md and the license notice stay, the owner maintains the credits at the end). Still to rename with
 True Weapons: animation ids/files (`ef_*`, `efx_*`, `epicfight*.json`) and `tools/epicfight/`. Later (owner OK):

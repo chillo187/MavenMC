@@ -1,6 +1,7 @@
 package net.mavenmc.healthbar.config;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.List;
@@ -61,28 +62,50 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             true, true, false, false, true, true, true, false, false, HealthText.Mode.VALUE, true, true, true,
             DEFAULT_BLACKLIST);
 
-    public static final Codec<HealthBarConfig> CODEC = RecordCodecBuilder.<HealthBarConfig>create(instance -> instance.group(
-            ConfigField.of(Codec.BOOL, "enabled", DEFAULTS.enabled()).forGetter(HealthBarConfig::enabled),
-            ConfigField.of(ConfigField.enumCodec(BarType.class), "barType", DEFAULTS.barType()).forGetter(HealthBarConfig::barType),
-            ConfigField.of(Codec.intRange(MIN_SCALE, MAX_SCALE), "scale", DEFAULTS.scale()).forGetter(HealthBarConfig::scale),
-            ConfigField.of(Codec.intRange(-MAX_OFFSET, MAX_OFFSET), "offsetX", DEFAULTS.offsetX()).forGetter(HealthBarConfig::offsetX),
-            ConfigField.of(Codec.intRange(-MAX_OFFSET, MAX_OFFSET), "offsetY", DEFAULTS.offsetY()).forGetter(HealthBarConfig::offsetY),
-            ConfigField.of(Codec.intRange(MIN_RANGE, MAX_RANGE), "range", DEFAULTS.range()).forGetter(HealthBarConfig::range),
-            ConfigField.of(Codec.BOOL, "showHovered", DEFAULTS.showHovered()).forGetter(HealthBarConfig::showHovered),
-            ConfigField.of(Codec.BOOL, "showDamaged", DEFAULTS.showDamaged()).forGetter(HealthBarConfig::showDamaged),
-            ConfigField.of(Codec.BOOL, "showAggressive", DEFAULTS.showAggressive()).forGetter(HealthBarConfig::showAggressive),
-            ConfigField.of(Codec.BOOL, "showAlways", DEFAULTS.showAlways()).forGetter(HealthBarConfig::showAlways),
-            ConfigField.of(Codec.BOOL, "hostile", DEFAULTS.hostile()).forGetter(HealthBarConfig::hostile),
-            ConfigField.of(Codec.BOOL, "passive", DEFAULTS.passive()).forGetter(HealthBarConfig::passive),
-            ConfigField.of(Codec.BOOL, "pets", DEFAULTS.pets()).forGetter(HealthBarConfig::pets),
-            ConfigField.of(Codec.BOOL, "players", DEFAULTS.players()).forGetter(HealthBarConfig::players),
-            ConfigField.of(Codec.BOOL, "self", DEFAULTS.self()).forGetter(HealthBarConfig::self),
-            ConfigField.of(ConfigField.enumCodec(HealthText.Mode.class), "healthText", DEFAULTS.healthText()).forGetter(HealthBarConfig::healthText),
-            ConfigField.of(Codec.BOOL, "showName", DEFAULTS.showName()).forGetter(HealthBarConfig::showName),
-            ConfigField.of(Codec.BOOL, "showBar", DEFAULTS.showBar()).forGetter(HealthBarConfig::showBar),
-            ConfigField.of(Codec.BOOL, "drain", DEFAULTS.drain()).forGetter(HealthBarConfig::drain),
-            ConfigField.of(Codec.string(0, 1024), "blacklist", DEFAULTS.blacklist()).forGetter(HealthBarConfig::blacklist)
-    ).apply(instance, HealthBarConfig::new));
+    /** First half of the fields (a codec group takes at most 16 fields; the JSON stays flat). */
+    private record Look(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, HealthText.Mode healthText,
+                        boolean showName, boolean showBar, boolean drain, int range) {
+    }
+
+    /** Second half of the fields. */
+    private record Rules(boolean showHovered, boolean showDamaged, boolean showAggressive, boolean showAlways,
+                         boolean hostile, boolean passive, boolean pets, boolean players, boolean self, String blacklist) {
+    }
+
+    private static final MapCodec<Look> LOOK = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            ConfigField.of(Codec.BOOL, "enabled", DEFAULTS.enabled()).forGetter(Look::enabled),
+            ConfigField.of(ConfigField.enumCodec(BarType.class), "barType", DEFAULTS.barType()).forGetter(Look::barType),
+            ConfigField.of(Codec.intRange(MIN_SCALE, MAX_SCALE), "scale", DEFAULTS.scale()).forGetter(Look::scale),
+            ConfigField.of(Codec.intRange(-MAX_OFFSET, MAX_OFFSET), "offsetX", DEFAULTS.offsetX()).forGetter(Look::offsetX),
+            ConfigField.of(Codec.intRange(-MAX_OFFSET, MAX_OFFSET), "offsetY", DEFAULTS.offsetY()).forGetter(Look::offsetY),
+            ConfigField.of(ConfigField.enumCodec(HealthText.Mode.class), "healthText", DEFAULTS.healthText()).forGetter(Look::healthText),
+            ConfigField.of(Codec.BOOL, "showName", DEFAULTS.showName()).forGetter(Look::showName),
+            ConfigField.of(Codec.BOOL, "showBar", DEFAULTS.showBar()).forGetter(Look::showBar),
+            ConfigField.of(Codec.BOOL, "drain", DEFAULTS.drain()).forGetter(Look::drain),
+            ConfigField.of(Codec.intRange(MIN_RANGE, MAX_RANGE), "range", DEFAULTS.range()).forGetter(Look::range)
+    ).apply(instance, Look::new));
+
+    private static final MapCodec<Rules> RULES = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            ConfigField.of(Codec.BOOL, "showHovered", DEFAULTS.showHovered()).forGetter(Rules::showHovered),
+            ConfigField.of(Codec.BOOL, "showDamaged", DEFAULTS.showDamaged()).forGetter(Rules::showDamaged),
+            ConfigField.of(Codec.BOOL, "showAggressive", DEFAULTS.showAggressive()).forGetter(Rules::showAggressive),
+            ConfigField.of(Codec.BOOL, "showAlways", DEFAULTS.showAlways()).forGetter(Rules::showAlways),
+            ConfigField.of(Codec.BOOL, "hostile", DEFAULTS.hostile()).forGetter(Rules::hostile),
+            ConfigField.of(Codec.BOOL, "passive", DEFAULTS.passive()).forGetter(Rules::passive),
+            ConfigField.of(Codec.BOOL, "pets", DEFAULTS.pets()).forGetter(Rules::pets),
+            ConfigField.of(Codec.BOOL, "players", DEFAULTS.players()).forGetter(Rules::players),
+            ConfigField.of(Codec.BOOL, "self", DEFAULTS.self()).forGetter(Rules::self),
+            ConfigField.of(Codec.string(0, 1024), "blacklist", DEFAULTS.blacklist()).forGetter(Rules::blacklist)
+    ).apply(instance, Rules::new));
+
+    public static final Codec<HealthBarConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            LOOK.forGetter(c -> new Look(c.enabled, c.barType, c.scale, c.offsetX, c.offsetY, c.healthText, c.showName,
+                    c.showBar, c.drain, c.range)),
+            RULES.forGetter(c -> new Rules(c.showHovered, c.showDamaged, c.showAggressive, c.showAlways, c.hostile,
+                    c.passive, c.pets, c.players, c.self, c.blacklist))
+    ).apply(instance, (l, r) -> new HealthBarConfig(l.enabled(), l.barType(), l.scale(), l.offsetX(), l.offsetY(),
+            l.range(), r.showHovered(), r.showDamaged(), r.showAggressive(), r.showAlways(), r.hostile(), r.passive(),
+            r.pets(), r.players(), r.self(), l.healthText(), l.showName(), l.showBar(), l.drain(), r.blacklist())));
 
     public static final ConfigSpec<HealthBarConfig> SPEC = new ConfigSpec<>(MOD_ID, 1, CODEC, DEFAULTS, List.of());
 

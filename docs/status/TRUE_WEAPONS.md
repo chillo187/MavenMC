@@ -107,5 +107,6 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
   handle elements with the hammer sprite (Basic Weapons' hammer has the vanilla mace's handle pixels), no top spike,
   a head with the heavy-core texture recoloured to the material's head colours; inventory stays flat. Owner check:
   far too large – hammer head now 9×6×6 (the flat hammer head's size, only thicker) and both in-hand models at 75 %
-  of the mod's display scale.
+  of the mod's display scale. Owner: head size perfect, handle about 20 % too short – model now at 90 %, head
+  elements shrunk back to 75 %, display translation scaled so the hand holds the same point of the handle.
   Credits for Awesome 3D Mace: owner adds them at the end.

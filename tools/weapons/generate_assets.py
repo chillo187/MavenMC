@@ -656,14 +656,37 @@ def ranged(en, de):
 # hammer has the vanilla mace's handle pixels) and a thick 3D head, the heavy-core texture in the material's colours.
 IN_HAND = ["firstperson_lefthand", "firstperson_righthand", "thirdperson_lefthand", "thirdperson_righthand"]
 HAMMER_HEAD = {"from": [3.5, 10, 5], "to": [12.5, 16, 11]}  # 9 long across the handle, 6 high, 6 deep
-# Owner 2026-12-07: the 3D mace and hammer were far too large next to the player – in-hand size 75 % of the mod's,
-# so the head is about as large as the flat vanilla mace's head.
-IN_HAND_SCALE = 0.75
+# Owner 2026-12-07: the 3D mace and hammer were far too large next to the player – the head at 75 % of the mod's
+# size (owner: "perfect"), the handle 20 % longer than that (90 % of the mod's). The whole model is drawn at 90 %;
+# the head elements are shrunk back to 75 % around the point where they sit on the handle, and the display
+# translation grows with the scale, so the hand keeps holding the same point of the (longer) handle.
+HEAD_SCALE = 0.75
+HANDLE_SCALE = 0.75 * 1.2
+HEAD_BASE = (8.0, 10.0, 8.0)  # where the head sits on the handle (model units)
 
 
 def in_hand_display(display):
-    return {k: ({**v, "scale": [round(c * IN_HAND_SCALE, 3) for c in v.get("scale", [1, 1, 1])]} if k in IN_HAND else v)
-            for k, v in display.items()}
+    out = {}
+    for k, v in display.items():
+        if k in IN_HAND:
+            v = {**v, "scale": [round(c * HANDLE_SCALE, 3) for c in v.get("scale", [1, 1, 1])],
+                 "translation": [round(c * HANDLE_SCALE / HEAD_SCALE, 3) for c in v.get("translation", [0, 0, 0])]}
+        out[k] = v
+    return out
+
+
+def head_element(element):
+    """Shrinks a head element (head block or the mace's spike) so it keeps the head size at the larger model scale."""
+    f = HEAD_SCALE / HANDLE_SCALE
+    at = lambda p: [round(HEAD_BASE[i] + (p[i] - HEAD_BASE[i]) * f, 4) for i in range(3)]  # noqa: E731
+    out = {**element, "from": at(element["from"]), "to": at(element["to"])}
+    if "rotation" in element:
+        out["rotation"] = {**element["rotation"], "origin": at(element["rotation"]["origin"])}
+    return out
+
+
+def is_head(element):
+    return element["from"][1] >= 10 and not (element["to"][1] <= 11.01)
 
 
 def mace3d_model():
@@ -675,6 +698,7 @@ def mace_3d():
         save_png(Image.open(f"{MACE3D}/textures/item/{name}.png").convert("RGBA"), f"assets/{NS}/textures/item/{name}.png")
     data = mace3d_model()
     data["display"] = in_hand_display(data["display"])
+    data["elements"] = [head_element(e) if is_head(e) else e for e in data["elements"]]
     data["textures"] = {"0": f"{NS}:item/mace_model_mesh", "1": f"{NS}:item/mace_model_heavy_core",
                         "particle": f"{NS}:item/mace_model_mesh"}
     write(f"assets/{NS}/models/item/mace_in_hand.json", data)
@@ -708,10 +732,10 @@ def hammer_3d(mat, sprite):
     handle = [e for e in data["elements"] if all(f["texture"] == "#0" for f in e["faces"].values())
               and e["from"][1] < 17]  # without the mace's top spike
     side, face = [0, 8, 8, 16], [8, 0, 16, 8]
-    data["elements"] = [{**HAMMER_HEAD, "faces": {
+    data["elements"] = [head_element({**HAMMER_HEAD, "faces": {
         "north": {"uv": side, "texture": "#1"}, "south": {"uv": side, "texture": "#1"},
         "up": {"uv": side, "texture": "#1"}, "down": {"uv": side, "texture": "#1"},
-        "east": {"uv": face, "texture": "#1"}, "west": {"uv": face, "texture": "#1"}}}] + handle
+        "east": {"uv": face, "texture": "#1"}, "west": {"uv": face, "texture": "#1"}}})] + handle
     write(f"assets/{NS}/models/item/{mat}_hammer_in_hand.json", data)
 
 

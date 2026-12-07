@@ -94,7 +94,7 @@ public final class HealthBarRenderer {
         data.visible = false;
         Minecraft minecraft = Minecraft.getInstance();
         HealthBarConfig config = TrueHealthBarClient.config();
-        if (!config.enabled() || minecraft.options.hideGui || minecraft.player == null) {
+        if (!config.enabled() || minecraft.gui.hud.isHidden() || minecraft.player == null) {
             return;
         }
         long now = System.currentTimeMillis();
@@ -155,7 +155,7 @@ public final class HealthBarRenderer {
         float pixel = PIXEL * config.scale() / 100.0F;
         poseStack.pushPose();
         poseStack.translate(data.x, data.y + LIFT, data.z);
-        poseStack.mulPose(camera.orientation);
+        poseStack.rotate(camera.orientation);
         poseStack.scale(pixel, -pixel, pixel);
         poseStack.translate(config.offsetX(), -config.offsetY(), 0.0F);
         WorldSink sink = new WorldSink(poseStack, collector);

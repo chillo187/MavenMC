@@ -6,10 +6,9 @@ published together with all True mods. Open for the owner: credits for the range
 them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 
 ## Requests to other chats
-- **True Combat chat (2026-12-07, owner decision):** the True Weapons club is removed. Please drop the `club` entries
-  from `tools/epicfight/weapon_types.py` (TRUE_WEAPONS_TYPES) and `tools/epicfight/efx_weapon_types.py`, so a
-  regeneration does not bring `data/true_weapons/true_combat/weapon_type/club.json` back, and update the mention in
-  `docs/guides/TRUE_COMBAT_WEAPONS.md`.
+- **True Combat chat (2026-12-07):** `efx_weapon_types.py` writes no stances for True Weapons' types (WEAPONS has no
+  STANCES entry), so battle axe and hammer keep the plain `ef_idle`/`ef_walk`/`ef_run` poses. If Epic Fight Extra has
+  matching living motions (axe / one-handed hammer), please add them to the tool; True Weapons then regenerates.
 - **True Combat chat (2026-12-06, owner question "what happens to a sheathed weapon on death?"):** checked in the
   code (`TrueCombat` ALLOW_DEATH → `SheathServer.beforeDeath`): the weapons go back into the inventory just before
   death and drop with it (keepInventory: they stay), so nothing is lost. Please add a game test for this (death with
@@ -27,6 +26,7 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
   bows were held in the wrong direction in EFX; keep the arrow visible in the hand while drawing).
 - Done: ranged weapons on the back with R and greatsword back position (requested 2026-12-06): True Combat chat,
   in `main` with commit c0ed3ad; owner check OK.
+- Done: club removed from the weapon-type tools and the guide (True Combat chat, commit 0116357).
 - Done: axe combos request: True Combat chat merged them 2026-12-05 (commit 1214c40); True Weapons' battle
   axe, hammer and club types regenerated with `tools/epicfight/weapon_types.py` (unchanged, already matching).
 
@@ -109,4 +109,9 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
   far too large – hammer head now 9×6×6 (the flat hammer head's size, only thicker) and both in-hand models at 75 %
   of the mod's display scale. Owner: head size perfect, handle about 20 % too short – model now at 90 %, head
   elements shrunk back to 75 %, display translation scaled so the hand holds the same point of the handle.
+- 2026-12-07: owner check of the 3D sizes OK. Battle axe and hammer regenerated with
+  `tools/epicfight/efx_weapon_types.py` (True Combat's request): Epic Fight Extra's axe moveset for the battle axe and
+  the one-handed hammer moveset for the hammer (5-hit combos, dash, air); True Combat's own types unchanged by the
+  run. Item attack speeds stay the owner's balancing (battle axe 1.0, hammer 0.9); the new animations are made for
+  0.9 and 0.8, so they play about 11 % faster.
   Credits for Awesome 3D Mace: owner adds them at the end.

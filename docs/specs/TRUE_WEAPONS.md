@@ -23,8 +23,8 @@ crossbows in four tiers. "Vanilla++": real 3D models, but close to the vanilla l
 | Tachi | `_tachi` | `true_combat:tachi` (built-in) | two |
 | Longsword | `_longsword` | `true_combat:longsword` (built-in) | two |
 | Greatsword | `_greatsword` | `true_combat:greatsword` (built-in) | two |
-| Battle axe | `_battle_axe` | new type `true_weapons:battle_axe` – Epic Fight axe combos | one |
-| Hammer | `_hammer` | new type `true_weapons:hammer` – Epic Fight axe combos | one |
+| Battle axe | `_battle_axe` | new type `true_weapons:battle_axe` – Epic Fight Extra axe moveset (since 2026-12-07) | one |
+| Hammer | `_hammer` | new type `true_weapons:hammer` – Epic Fight Extra one-handed hammer moveset (since 2026-12-07) | one |
 
 - Owner decision 2026-12-05: battle axe and hammer are **one-handed for now** and all use the **Epic Fight
   axe combos**. They get separate type ids so they can get their own movesets later without renaming.

@@ -114,11 +114,11 @@ public final class AccessorySidebar {
                 return;
             }
             ImageButton button = new ImageButton(0, 0, BUTTON_SIZE, BUTTON_SIZE, OPEN, b -> open = !open) {
-                // Lit only while the mouse is over it: a clicked button keeps the screen focus, which would otherwise
-                // keep the highlighted sprite until the inventory is reopened (owner feedback 2026-12-07).
+                // Lit while the sidebar is open (or hovered), grey only when folded in (owner feedback 2026-12-07).
+                // Replaces the screen focus, which kept the button lit after closing the sidebar with a click.
                 @Override
                 public boolean isFocused() {
-                    return false;
+                    return open;
                 }
             };
             button.setTooltip(Tooltip.create(Component.translatable("gui.true_accessories.sidebar.toggle")));

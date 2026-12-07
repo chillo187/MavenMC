@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableSource;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 /**
  * A3 – accessories are found in chests of vanilla structures (owner decision Q15). One extra pool per chest with a
  * single roll behind a chance condition, so a chest holds at most one accessory. Vanilla tables stay untouched apart
- * from the added pool; tables replaced by a data pack are left alone.
+ * from the added pool; tables another mod replaced completely are left alone.
  */
 public final class AccessoryLoot {
     /** Simple pieces: leather, iron, copper, gold and other common materials. */
@@ -64,11 +65,9 @@ public final class AccessoryLoot {
     static void register() {
         LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
             Boolean valuable = VALUABLE_BY_CHEST.get(key);
-            if (key.toString().contains("mineshaft")) {
-                org.slf4j.LoggerFactory.getLogger("true_accessories").warn("[loot-debug] {} source={} match={} known={}",
-                        key, source, valuable, SIMPLE_CHESTS.get(0));
-            }
-            if (valuable != null && source.isBuiltin()) {
+            // Not only isBuiltin(): in 26.3 the vanilla chest tables arrive with source DATA_PACK (seen in CI). Tables a
+            // mod replaced completely (REPLACED) are left alone.
+            if (valuable != null && source != LootTableSource.REPLACED) {
                 tableBuilder.withPool(pool(valuable));
             }
         });

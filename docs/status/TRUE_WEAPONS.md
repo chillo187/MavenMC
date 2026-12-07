@@ -112,6 +112,5 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 - 2026-12-07: owner check of the 3D sizes OK. Battle axe and hammer regenerated with
   `tools/epicfight/efx_weapon_types.py` (True Combat's request): Epic Fight Extra's axe moveset for the battle axe and
   the one-handed hammer moveset for the hammer (5-hit combos, dash, air); True Combat's own types unchanged by the
-  run. Item attack speeds stay the owner's balancing (battle axe 1.0, hammer 0.9); the new animations are made for
-  0.9 and 0.8, so they play about 11 % faster.
+  run. Owner decision: item attack speeds follow the animations – battle axe 0.9 (was 1.0), hammer 0.8 (was 0.9).
   Credits for Awesome 3D Mace: owner adds them at the end.

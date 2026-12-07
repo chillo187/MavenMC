@@ -66,8 +66,8 @@ Damage = vanilla sword damage of the material + type offset. Attack speed per ty
 | Tachi | +1 | 1.2 | 7 |
 | Longsword | +1 | 1.2 | 7 |
 | Greatsword | +4 | 1.0 | 10 |
-| Battle axe | +2 | 1.0 | 8 |
-| Hammer | +3 | 0.9 | 9 |
+| Battle axe | +2 | 0.9 | 8 |
+| Hammer | +3 | 0.8 | 9 |
 
 Total: **56 melee weapons** (7 types × 8 materials). The club was removed on 2026-12-07 (owner decision).
 

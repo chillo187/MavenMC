@@ -2,8 +2,8 @@
 
 _Owned by the True HealthBar chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** owner answered the spec questions 2026-12-07 (spec section 11); waiting for screenshots of all
-reference bar types and the YDM behaviour (spec section 12). No code yet.
+**Current:** owner answered the spec questions 2026-12-07 (spec section 11); references analysed (spec section 13);
+waiting for the owner's go for HB1. No code yet.
 
 ## Requests to other chats
 - (none)
@@ -15,3 +15,5 @@ reference bar types and the YDM behaviour (spec section 12). No code yet.
   with True HUD (no health/boss module) and the True Weapons training dummy (own damage numbers). Spec draft written.
 - 2026-12-07: owner decisions: world mode like YDM, all reference bar types + fonts, damage numbers like YDM, boss
   bars a pure True HealthBar feature (no True HUD), key H opens the settings, never through walls.
+- 2026-12-07: owner allowed analysing the supplied jars (YDM, luavixen Damage Numbers, boyonk Bossbar); behaviour,
+  14 YDM bar types and damage-number behaviour recorded in spec section 13 (nothing copied).

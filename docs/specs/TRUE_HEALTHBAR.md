@@ -1,6 +1,6 @@
 # True HealthBar – specification (draft)
 
-_Status: draft 2026-12-07; owner answers 2026-12-07 in section 11, still open: section 12._
+_Status: draft 2026-12-07; owner answers in section 11, reference analysis in section 13; waiting for the owner's go._
 _Owned by the True HealthBar chat (see `docs/status/README.md`)._
 
 ## 1. Goal
@@ -195,7 +195,7 @@ Target like True HUD: below 0.2 ms per frame with 50 mobs in range (measured on 
 14. No target panel at the screen edge.
 
 ## 12. Still open (2026-12-07)
-- **Q-A Copying look-alikes:** YDM (All Rights Reserved), Damage Numbers by luavixen (ARR) and Neat's textures
+- **Q-A Copying look-alikes:** (resolved by section 13) YDM (All Rights Reserved), Damage Numbers by luavixen (ARR) and Neat's textures
   (CC BY-NC-SA 3.0) may not be copied pixel for pixel. Plan: for every bar type of the references an own drawing
   of the same kind (same shape, layout, colours, size), drawn from the owner's screenshots. A 1:1 copy only with the
   author's written permission (like EnderPack). Fonts: only fonts with a licence that allows bundling (e.g. SIL OFL);
@@ -205,3 +205,58 @@ Target like True HUD: below 0.2 ms per frame with 50 mobs in range (measured on 
   its jar is not read).
 - **Q-C Screenshots:** the owner sends screenshots of all 13 YDM bar types (its H selector) and of the other
   references he wants; Claude cannot download images from mod pages in this environment.
+
+## 13. Reference analysis (2026-12-07)
+**Owner decision 2026-12-07:** the jars of YDM's MobHealthBar (fabric 26.4, 2.3.4), Damage Numbers by luavixen
+(1.4.1) and boyonk's Bossbar (1.2) supplied by the owner may be read and analysed for behaviour, sizes and layout.
+Nothing is copied: no code, no texture pixels. Our textures are own drawings with the same kind of shape, layout,
+colours and size. The jars and screenshots stay out of the repository. (YDM's jar metadata says `CC0-1.0`, its
+mod pages say All Rights Reserved – likely a template leftover; we keep treating it as ARR.)
+
+### 13.1 YDM's MobHealthBar – behaviour
+- Drawn in the world above the name-tag point, facing the camera, scale 0.025 per pixel × setting; vanilla font
+  (name scaled up, health text inside the bar), full bright, depth-tested. Replaces the vanilla name tag of the mob.
+- Settings: type 1–14, X/Y offset, scale (default 1.0), render distance (default 2000), on/off; show HP text,
+  name, bar; filters "on aggro" (`Mob.isAggressive`), "damaged" (health < max), "hovered" (crosshair target, picked
+  up to the render distance); blacklist of entity ids (default `minecraft:ender_dragon`; `minecraft:player`
+  in the list controls players). Own player only in third person. Riders/invisible mobs get no bar.
+- **No damage numbers, no boss bar handling, no mini-boss bars, no armor/absorption.** Wither gets a head bar
+  in addition to its boss bar; the Ender Dragon is blacklisted.
+- Settings screen on key H: small panel with live preview (name + bar), arrows per value, on/off button.
+
+### 13.2 YDM bar types (to be redrawn by us, same kind)
+| Type | Look | Text |
+|------|------|------|
+| 1 | red fill, grey rounded frame with pointed ends, dark-red empty part | HP |
+| 2 | light-green fill, same grey pointed frame | HP |
+| 3 | dark-red "tube" fill with highlight, olive/gold frame | HP |
+| 4 | row of hearts (1 heart = 2 HP, half hearts), dark empty hearts, outline hearts | – |
+| 5 | blue glossy fill, gold frame, dark-brown empty part | HP |
+| 6 | ornate gold rod with three blue gem nodes (ends + middle), thin blue fill line | – |
+| 7 | flat red fill, dark-brown thick frame, dark-teal empty part | HP |
+| 8 | one small heart that empties from top to bottom | – |
+| 9 | one big heart, same | – |
+| 10 | green segmented fill with tick marks (short scale), dark grey frame | – |
+| 11 | green segmented fill, longer scale with more segments | – |
+| 12 | grey segmented "ruler" fill, short scale | – |
+| 13 | grey segmented "ruler" fill, long scale | – |
+| 14 | row of hearts like type 4 with percent text | % |
+
+### 13.3 Damage Numbers (luavixen) – behaviour
+- Client-side: a mixin remembers each entity's health per tick; a drop spawns a text particle (no server part).
+- Only within 48 blocks; own damage hidden by default; at most 256 / 64 / 16 numbers depending on the vanilla
+  particle setting.
+- Starts 0.25 above the head, jumps up and sideways (towards the camera side), falls back with gravity, lives
+  32 ticks (1.6 s); vanilla font, full bright, no shadow. Text one decimal, ".0" dropped (`3`, `2.5`).
+- Colour by damage: below 2 gold `#FFAA00`, 2–8 blends to red `#FF0000`, 8–16 blends to dark red `#AA0000`,
+  16+ dark red. Settings: on/off, own damage on/off, the three colours.
+
+### 13.4 Bossbar (boyonk) – behaviour
+Server-side command extension `/bossbar ... <entity>`: gives any living entity a vanilla boss bar (visible, range,
+colour, style, darken sky, thicken fog). The look is the vanilla boss bar; no own textures.
+
+### 13.5 Consequences for the answers in section 11
+- 6: YDM has no damage numbers → True HealthBar's numbers follow luavixen's behaviour (13.3), plus the
+  settings already listed in 4.2.
+- 8: YDM has no mini-boss bars → none by default (like YDM).
+- 13: YDM shows no extra info → none.

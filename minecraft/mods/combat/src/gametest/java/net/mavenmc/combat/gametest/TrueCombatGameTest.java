@@ -355,7 +355,7 @@ public final class TrueCombatGameTest {
         });
     }
 
-    @GameTest
+    @GameTest(maxTicks = 60)
     public void rollsCostStaminaByDefault(GameTestHelper helper) {
         ServerPlayer player = roller(helper);
         DodgeServer.reset(player, STAMINA);

@@ -14,7 +14,6 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 /**
  * A3 – accessories are found in chests of vanilla structures (owner decision Q15). One extra pool per chest with a
@@ -72,8 +71,8 @@ public final class AccessoryLoot {
     }
 
     private static LootPool.Builder pool(boolean valuable) {
+        // One roll (the pool default) behind a chance condition: at most one accessory per chest.
         LootPool.Builder pool = LootPool.lootPool()
-                .setRolls(ConstantValue.exactly(1))
                 .when(LootItemRandomChanceCondition.randomChance(valuable ? VALUABLE_CHANCE : SIMPLE_CHANCE));
         for (Accessory accessory : valuable ? VALUABLE : SIMPLE) {
             pool.add(LootItem.lootTableItem(AccessoryItems.get(accessory)));

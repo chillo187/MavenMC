@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Mixin justification (owner request 2026-12-07, like the Accessories mod): the "Toggle Visibility" button is shown on
- * every accessory slot at all times (Trinkets shows it only on filled slots with a rendered item), as an 8x8 button on
+ * every accessory slot at all times (Trinkets shows it only on filled slots with a rendered item), as a 5x5 button on
  * the slot's top-right corner with the Accessories sprites. Drawing, hover and click area move together. Checked
  * against the bundled jar; {@code defaultRequire = 1}.
  */

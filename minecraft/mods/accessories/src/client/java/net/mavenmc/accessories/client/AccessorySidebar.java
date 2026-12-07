@@ -24,10 +24,10 @@ import net.minecraft.world.inventory.Slot;
 public final class AccessorySidebar {
     /** Distance between the inventory and the panel's slot column (pixels, added to Trinkets' layout). */
     public static final int GAP = 12;
-    /** Visibility button: 8x8 on the slot's top-right corner. */
-    public static final int TOGGLE_X = 12;
-    public static final int TOGGLE_Y = -3;
-    public static final int TOGGLE_SIZE = 8;
+    /** Visibility button exactly like Accessories (ComponentUtils.createSlotWithToggle): 5x5 at (14, -1) of the 18x18 cell. */
+    public static final int TOGGLE_X = 13;
+    public static final int TOGGLE_Y = -2;
+    public static final int TOGGLE_SIZE = 5;
     /** Panel border around the slot column (the panel sprite has a 5 px nine-slice border). */
     static final int PADDING = 7;
     /** Open button: 12x12 in the top-left corner of the player preview. */

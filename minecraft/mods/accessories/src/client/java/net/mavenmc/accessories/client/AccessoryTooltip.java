@@ -8,6 +8,7 @@ import net.mavenmc.accessories.AccessoryItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.Item;
@@ -49,7 +50,7 @@ final class AccessoryTooltip {
     }
 
     /** "Increases Attack Damage by 1" / "Reduces Fall Damage Multiplier by 30%". */
-    static Component bonusLine(Accessory.Bonus bonus) {
+    static MutableComponent bonusLine(Accessory.Bonus bonus) {
         Attribute attribute = BuiltInRegistries.ATTRIBUTE.getValue(Identifier.withDefaultNamespace(bonus.attribute()));
         Component name = attribute == null ? Component.literal(bonus.attribute())
                 : Component.translatable(attribute.getDescriptionId());

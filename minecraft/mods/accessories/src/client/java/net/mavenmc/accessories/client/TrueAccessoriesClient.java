@@ -1,7 +1,6 @@
 package net.mavenmc.accessories.client;
 
 import eu.pb4.trinkets.impl.TrinketsConfig;
-import eu.pb4.trinkets.impl.client.TrinketsClient;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
@@ -30,6 +29,13 @@ public final class TrueAccessoriesClient implements ClientModInitializer {
         config.uiStyle = UI_STYLE;
         config.showSlotTooltip = true;
         config.showItemTooltip = false;
-        TrinketsClient.updateSlotVisualHandlers();
+        // TrinketsClient implements an entrypoint interface of a library that is not on our compile classpath,
+        // so its static method is called reflectively.
+        try {
+            Class.forName("eu.pb4.trinkets.impl.client.TrinketsClient").getMethod("updateSlotVisualHandlers")
+                    .invoke(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Trinkets Updated changed: cannot select the slot layout", e);
+        }
     }
 }

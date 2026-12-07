@@ -73,11 +73,15 @@ final class AccessoryMeshes {
         return brimmedHat(head);
     }
 
-    /** Crown: a helmet head box (64x32 armour texture), a little larger than a helmet so it shows over one. */
+    /**
+     * Crown: the head box of a helmet (64x32 armour texture) whose crown band (the top six texture rows of the sides)
+     * sits on top of the head: lifted by three pixels and not stretched in height, a little wider than a helmet so it
+     * shows over one.
+     */
     static MeshDefinition crown() {
         CubeListBuilder head = CubeListBuilder.create();
         head.texOffs(0, 0);
-        head.addBox(-4, -8, -4, 8, 8, 8, new CubeDeformation(1.1F));
+        head.addBox(-4, -11, -4, 8, 8, 8, new CubeDeformation(1.1F, 0, 1.1F));
         return emptyHat(head);
     }
 

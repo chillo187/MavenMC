@@ -40,5 +40,18 @@
   "tooltip.true_accessories.slot.gloves": "Hände",
   "tooltip.true_accessories.slot.belt": "Gürtel",
   "tooltip.true_accessories.slot.shoes": "Füße",
-  "gui.true_accessories.sidebar.toggle": "Accessoires"
+  "gui.true_accessories.sidebar.toggle": "Accessoires",
+  "true_accessories.config.category.visibility": "Getragene Accessoires",
+  "true_accessories.config.showNecklaces": "Ketten anzeigen",
+  "true_accessories.config.showNecklaces.tooltip": "Ketten und Amulette auf der Brust der Spieler.",
+  "true_accessories.config.showHeadPieces": "Kopfschmuck anzeigen",
+  "true_accessories.config.showHeadPieces.tooltip": "Kronen, Reifen und Hüte.",
+  "true_accessories.config.headPiecesOverHelmet": "Kopfschmuck über dem Helm",
+  "true_accessories.config.headPiecesOverHelmet.tooltip": "An: Kopfschmuck bleibt über einem Helm sichtbar. Aus: ausgeblendet, solange ein Helm getragen wird.",
+  "true_accessories.config.showGlasses": "Brillen anzeigen",
+  "true_accessories.config.showGlasses.tooltip": "Brillen im Gesicht der Spieler.",
+  "true_accessories.config.showGloves": "Handschuhe anzeigen",
+  "true_accessories.config.showGloves.tooltip": "Handschuhe und Klauen an den Händen der Spieler.",
+  "true_accessories.config.showShoes": "Schuhe anzeigen",
+  "true_accessories.config.showShoes.tooltip": "Schuhe und Flossen an den Füßen der Spieler."
 }

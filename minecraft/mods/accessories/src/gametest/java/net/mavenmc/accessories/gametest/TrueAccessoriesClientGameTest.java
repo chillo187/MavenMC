@@ -114,9 +114,41 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
             });
             context.waitTicks(10);
             dump(context, "worn-back", 300, 300);
+            // Worn models from the front (owner decision 2026-12-07: Artifacts models), three sets.
+            context.runOnClient(client -> {
+                client.player.setXRot(0.0F);
+                client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            });
+            context.waitTicks(10);
+            dump(context, "worn-front-1", 400, 400);
+            wear(world, Accessory.DIAMOND_CROWN, Accessory.MINERS_GOGGLES, Accessory.NETHERITE_NECKLACE,
+                    Accessory.LEATHER_GLOVES, Accessory.RABBIT_FOOT_SHOES);
+            context.waitTicks(10);
+            dump(context, "worn-front-2", 400, 400);
+            wear(world, Accessory.FEATHER_CIRCLET, Accessory.COPPER_MONOCLE, Accessory.SHRINKING_CHARM,
+                    Accessory.CLIMBERS_GLOVES, Accessory.STEADFAST_SPIKES);
+            context.waitTicks(10);
+            dump(context, "worn-front-3", 400, 400);
+            wear(world, Accessory.GOLDEN_CIRCLET, Accessory.DIVING_GOGGLES, Accessory.PRISMARINE_NECKLACE,
+                    Accessory.IRON_GAUNTLETS, Accessory.FLIPPERS);
+            context.waitTicks(10);
+            dump(context, "worn-front-4", 400, 400);
             context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
-            LOGGER.info("[client-gametest] True Accessories: inventory popups and worn elytra captured");
+            LOGGER.info("[client-gametest] True Accessories: inventory popups, worn elytra and worn models captured");
         }
+    }
+
+    /** Head piece, glasses, necklace, gloves and shoes at once. */
+    private static void wear(TestSingleplayerContext world, Accessory head, Accessory face, Accessory necklace,
+            Accessory gloves, Accessory shoes) {
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            TrueAccessoriesGameTest.slot(player, "head/hat").setItem(0, stack(head));
+            TrueAccessoriesGameTest.slot(player, "head/face").setItem(0, stack(face));
+            TrueAccessoriesGameTest.slot(player, "chest/necklace").setItem(0, stack(necklace));
+            TrueAccessoriesGameTest.slot(player, "hand/glove").setItem(0, stack(gloves));
+            TrueAccessoriesGameTest.slot(player, "feet/shoes").setItem(0, stack(shoes));
+        });
     }
 
     private static ItemStack stack(Accessory accessory) {

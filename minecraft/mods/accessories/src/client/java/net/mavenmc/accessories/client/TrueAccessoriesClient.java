@@ -1,5 +1,7 @@
 package net.mavenmc.accessories.client;
 
+import net.mavenmc.core.settings.ManagedConfig;
+import net.mavenmc.accessories.client.render.WornAccessoryModels;
 import eu.pb4.trinkets.impl.TrinketsConfig;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -14,8 +16,17 @@ public final class TrueAccessoriesClient implements ClientModInitializer {
     /** Slots per column before Trinkets starts a second one: all accessory slots fit in one column. */
     static final int SIDEBAR_HEIGHT = 16;
 
+    private static ManagedConfig<AccessoriesClientConfig> config;
+
+    /** Current client settings (True settings screen). */
+    public static AccessoriesClientConfig config() {
+        return config == null ? AccessoriesClientConfig.DEFAULTS : config.get();
+    }
+
     @Override
     public void onInitializeClient() {
+        config = ManagedConfig.register(AccessoriesClientConfig.MOD_ID, AccessoriesClientConfig.SPEC, AccessoriesClientConfig.SETTINGS);
+        WornAccessoryModels.register();
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> useSidebarLayout());
         ItemTooltipCallback.EVENT.register(AccessoryTooltip::append);
         AccessorySidebar.register();

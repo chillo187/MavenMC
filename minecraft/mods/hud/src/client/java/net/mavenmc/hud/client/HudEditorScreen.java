@@ -75,25 +75,19 @@ public final class HudEditorScreen extends Screen {
         return layout.visible() && this.minecraft.player != null && module.hasContent(this.minecraft);
     }
 
-    /** Smallest editor box: room for the eye. */
-    private static final int MIN_BOX_WIDTH = EYE_WIDTH + 8;
-    private static final int MIN_BOX_HEIGHT = 12;
-
-    /** Whether the module name fits into its box next to the eye; otherwise it is shown on hover only. */
-    private boolean nameFits(HudModule module, LayoutMath.Rect rect) {
-        return this.font.width(module.name()) + EYE_WIDTH + 10 <= rect.width() && rect.height() >= 12;
+    private int minWidth(HudModule module) {
+        return this.font.width(module.name()) + EYE_WIDTH + 12;
     }
 
     private LayoutMath.Rect bounds(HudModule module) {
         ModuleLayout layout = HudModules.layout(this.draft, module);
-        // The box has the module's real size (also while it has nothing to show, e.g. a full stamina wheel), so
-        // modules placed side by side in the game do not overlap in the editor. Same box whether shown or hidden,
-        // so the eye stays under the mouse when it is clicked.
-        int boxWidth = this.minecraft.player != null ? module.width(this.minecraft) : 0;
-        int boxHeight = this.minecraft.player != null ? module.height(this.minecraft) : 0;
+        // Same box whether shown or hidden, so the eye stays under the mouse when it is clicked.
+        boolean content = this.minecraft.player != null && module.hasContent(this.minecraft);
+        int boxWidth = content ? module.width(this.minecraft) : minWidth(module);
+        int boxHeight = content ? module.height(this.minecraft) : 12;
         float factor = LayoutMath.scaleFactor(this.draft.hudScale(), layout.scale());
-        int width = Math.max(LayoutMath.scaled(boxWidth + 2 * HudRenderer.PADDING, factor), MIN_BOX_WIDTH);
-        int height = Math.max(LayoutMath.scaled(boxHeight + 2 * HudRenderer.PADDING, factor), MIN_BOX_HEIGHT);
+        int width = Math.max(LayoutMath.scaled(boxWidth + 2 * HudRenderer.PADDING, factor), minWidth(module));
+        int height = Math.max(LayoutMath.scaled(boxHeight + 2 * HudRenderer.PADDING, factor), 16);
         return LayoutMath.place(layout.anchor(), layout.offsetX(), layout.offsetY(), width, height, this.width, this.height);
     }
 
@@ -285,20 +279,12 @@ public final class HudEditorScreen extends Screen {
             graphics.fill(rect.x(), rect.y(), rect.right(), rect.bottom(), fillAlpha << 24 | color & 0xFFFFFF);
             graphics.outline(rect.x(), rect.y(), rect.width(), rect.height(), color);
             int textColor = layout.visible() ? 0xFFFFFFFF : 0xFFB0B0B0;
-            boolean nameInside = nameFits(module, rect);
-            if (nameInside) {
-                graphics.centeredText(this.font, module.name(), rect.x() + (rect.width() - EYE_WIDTH - 4) / 2,
-                        rect.y() + (rect.height() - 8) / 2, textColor);
-            }
+            graphics.centeredText(this.font, module.name(), rect.x() + rect.width() / 2, rect.y() + (rect.height() - 8) / 2, textColor);
             drawEye(graphics, eye(rect), layout.visible());
             if (module == hovered) {
-                // Small boxes show their name only here, above (or below) the box, together with the size.
-                String label = (nameInside ? "" : module.name().getString() + " · ") + layout.scale() + " %";
-                int labelY = rect.y() >= 12 ? rect.y() - 11 : rect.bottom() + 2;
-                int labelWidth = this.font.width(label);
-                int labelX = Math.clamp(rect.x(), 0, Math.max(0, this.width - labelWidth - 2));
-                graphics.fill(labelX - 1, labelY - 1, labelX + labelWidth + 1, labelY + 9, 0xC0000000);
-                graphics.text(this.font, label, labelX, labelY, 0xFFFFFFFF, true);
+                String size = layout.scale() + " %";
+                int labelY = rect.y() >= 10 ? rect.y() - 10 : rect.bottom() + 2;
+                graphics.text(this.font, size, rect.x(), labelY, 0xFFFFFFFF, true);
             }
         }
         graphics.centeredText(this.font, this.title, this.width / 2, 8, HINT_COLOR);

@@ -227,3 +227,9 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
     Valuable tier (12 %): diamond and emerald rings, prismarine/blaze/netherite necklaces, shrinking charm, diamond
     crown, diving goggles, flippers, steadfast spikes – in strongholds, ancient cities, bastions, end cities and
     underwater ruins. Values to be fine-tuned with the owner.
+36. (2026-12-07) Open button stays lit while the sidebar is open, grey only when folded in.
+37. (2026-12-07) Worn models from Artifacts (owner: "take the Artifacts models"): necklaces (heart necklace in the gem
+    colour of the icon, charm of shrinking), head pieces (Mythic Metals Decorations crowns on top of the head, angler's
+    hat), goggles, gloves (wide/slim arms) and shoes; rings and belts are not drawn (Q14). Client settings in the True
+    settings screen: necklaces, head pieces, head pieces over a helmet (Q7), goggles, gloves, shoes – all on by
+    default. Hiding a single slot for everyone stays the visibility button in the sidebar.

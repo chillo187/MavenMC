@@ -35,3 +35,23 @@ Mythic Metals main assets (All Rights Reserved).
 `slot.png` = `theme/light/slot.png`, `visibility_shown/hidden/highlighted.png` = `sprites/widget/8x8/button`,
 `button_disabled`, `button_highlighted`; `open.png` / `open_highlighted.png` = `sprites/widget/12x12/button(_highlighted)`
 with `accessories_open_icon(_hovered).png` on top. Copyright (c) 2024 Wisp Forest – github.com/wisp-forest/accessories.
+
+## Worn models (owner decision 2026-12-07: "take the Artifacts models")
+
+`import_models.py` copies the model textures to `textures/entity/accessory/`; the geometry is ported from Artifacts
+(`artifacts.client.item.mesh.*`, MIT) in `client/render/AccessoryMeshes.java`.
+
+| Our item | Model and texture | Mod | Licence |
+|----------|-------------------|-----|---------|
+| golden_heart, iron_shield, prismarine, blaze, netherite necklaces | panic_necklace, heart recoloured to the icon gem | Artifacts | MIT |
+| shrinking_charm | charm_of_shrinking | Artifacts | MIT |
+| feather_circlet | anglers_hat | Artifacts | MIT |
+| golden_circlet | hallowed_crown (armour texture, head box lifted) | Mythic Metals Decorations | MIT |
+| diamond_crown | runite_crown, recoloured to the icon | Mythic Metals Decorations | MIT |
+| diving_goggles | snorkel | Artifacts | MIT |
+| miners_goggles | night_vision_goggles (+ glowing overlay) | Artifacts | MIT |
+| copper_monocle | night_vision_goggles, lenses recoloured copper | Artifacts | MIT |
+| leather_gloves | vampiric_glove (wide/slim) | Artifacts | MIT |
+| iron_gauntlets | power_glove, gold parts recoloured iron | Artifacts | MIT |
+| climbers_gloves | digging_claws | Artifacts | MIT |
+| rabbit_foot_shoes, flippers, running_shoes, steadfast_spikes | bunny_hoppers, flippers, running_shoes, steadfast_spikes | Artifacts | MIT |

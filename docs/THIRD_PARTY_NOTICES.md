@@ -30,9 +30,10 @@ DEALINGS IN THE SOFTWARE.
   modified and distributed with the author's written permission (2026-12-05), including in this public repository.
   Not free for others to reuse. Details: `tools/backpacks/enderpack/NOTICE.md`.
 
-## Accessory icons and sidebar GUI (Artifacts, Utility Belt, Mythic Metals Decorations, Accessories)
-- Used by: True Accessories (icons of glasses, gloves, shoes, belts, head pieces and the shrinking charm; owner
-  decision 2026-12-07). Mapping and recolouring: `tools/accessories/third_party/NOTICE.md`.
+## Accessory icons, worn models and sidebar GUI (Artifacts, Utility Belt, Mythic Metals Decorations, Accessories)
+- Used by: True Accessories (icons of glasses, gloves, shoes, belts, head pieces and the shrinking charm; worn models
+  and their textures from Artifacts and Mythic Metals Decorations, geometry ported from Artifacts; owner decisions
+  2026-12-07). Mapping and recolouring: `tools/accessories/third_party/NOTICE.md`.
 - Artifacts – MIT, Copyright (c) 2019 Wouter Pauwels – https://github.com/ochotonida/artifacts
 - Utility Belt – MIT, Copyright (c) 2026 Jamalam – https://github.com/JamCoreModding/utility-belt (belt icons)
 - Mythic Metals Decorations – MIT, Copyright (c) 2021 Noaaan – https://github.com/Noaaan/MythicMetalsDecorations

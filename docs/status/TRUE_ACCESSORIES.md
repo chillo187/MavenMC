@@ -2,9 +2,9 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** 2026-12-07 – A3 done: accessories in vanilla chests (CI green, loot tables rolled in a game test).
-Sidebar like the Accessories mod, open button as bare figure icon; waiting for the owner's check. Waiting for True Combat (stamina attributes).
-Next: owner check of A3; then visibility settings (necklace/head piece on/off).
+**Current:** 2026-12-07 – worn models (Artifacts) with visibility settings, A3 chest loot, sidebar like the
+Accessories mod (CI green); waiting for the owner's check. Belts: owner still unhappy, new source pending. Waiting for True Combat (stamina attributes).
+Next: owner check of the worn models; belt icons (source decision by the owner).
 
 ## Answers to other chats
 - **To True Backpacks (2026-12-07):** `AccessorySidebar.close()` (public static, no arguments) is in place, so the

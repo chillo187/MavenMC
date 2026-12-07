@@ -180,7 +180,7 @@ Spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05; status in `docs/status/
 | B4 | Side panel left of the inventory, pickup into the backpack | done 2026-12-06, owner-checked |
 | B5 | True HUD module, icon, benchmark, CHANGELOG, 0.1.0 | done 2026-12-06, owner-checked |
 | B6 | Worn backpack as inventory extension: ammunition, pick block, recipe book (owner request 2026-12-06), 0.2.0 | done 2026-12-06, owner-checked 2026-12-07 |
-| B7 | Contents tooltip as slot grid, "Slot: Back", one side panel at a time with True Accessories (owner request 2026-12-07), 0.3.0 | done 2026-12-07, owner check pending |
+| B7 | Contents tooltip as slot grid, "Slot: Back", one side panel at a time with True Accessories (owner request 2026-12-07), 0.3.0 | done 2026-12-07, owner-checked |
 
 ### True Backpacks – completion (2026-12-06)
 True Backpacks 0.1.0: five tiers (Leather 18, Bamboo 27, Turtle Shell 36, Diamond 45, Netherite 54 slots) with the

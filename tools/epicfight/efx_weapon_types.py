@@ -58,10 +58,9 @@ STANCES = {
 }
 DUAL_STANCE = {"idle": "true_combat:efx_hold_dual_light", "walk": "true_combat:ef_hold_dual_arms",
                "run": "true_combat:efx_run_dual_light", "sneak": "true_combat:ef_hold_dual_arms"}
-# True Weapons (namespace true_weapons): battle axe and club with the axe moveset, hammer with the one-handed hammer.
+# True Weapons (namespace true_weapons): battle axe with the axe moveset, hammer with the one-handed hammer.
 WEAPONS = {
     "battle_axe": (["axe_auto%d" % i for i in range(1, 6)], "axe_dash", "axe_airslash"),
-    "club": (["axe_auto%d" % i for i in range(1, 6)], "axe_dash", "axe_airslash"),
     "hammer": (["hammer_onehand_auto%d" % i for i in range(1, 6)], "hammer_onehand_dash", "hammer_onehand_airslash"),
 }
 JOINTS = {"toolR": "tool_r", "toolL": "tool_l"}

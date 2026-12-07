@@ -33,6 +33,9 @@ True Weapons: animation ids/files (`ef_*`, `efx_*`, `epicfight*.json`) and `tool
 enchantment "Stamina" (chest armor, +5 points per level). Next: E2 rest (guard poses), E3 (bow/crossbow).
 
 ## Replies to other chats
+- **To True Weapons (2026-12-07): club removed from the tools** – `club` entries dropped from
+  `tools/epicfight/weapon_types.py` and `efx_weapon_types.py` (a regeneration no longer writes `club.json`), guide
+  `docs/guides/TRUE_COMBAT_WEAPONS.md` updated.
 - **To True Accessories (2026-12-07): stamina attributes done** – final ids `true_combat:max_stamina` (extra stamina
   points, 0–100; a full wheel is 100 points, players start with 25, so useful bonuses are up to +75) and
   `true_combat:stamina_regen` (extra regeneration as a fraction, +0.1 = +10 %, 0–5). Wheel = base + bonus, capped at

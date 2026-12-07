@@ -7,7 +7,7 @@ transcribed below; values that are True Combat's own (reach, stances, combo dama
 
 Usage: weapon_types.py <weapon_type dir> <swings.json> [<True Weapons weapon_type dir>]
 
-With the third argument it also writes the weapon types that True Weapons adds (battle axe, hammer, club – all with
+With the third argument it also writes the weapon types that True Weapons adds (battle axe, hammer – both with
 Epic Fight's axe moveset for now, owner decision 2026-12-05).
 """
 import json
@@ -135,12 +135,12 @@ TRAILS = {
     "trident": ([0.0, 0.0, -0.2], [0.0, -0.22, -1.25], [132, 139, 154], 3, 6),
 }
 # True Weapons' types (namespace true_weapons): Epic Fight's axe moveset (collider TOOLS, max strikes 1, sword
-# guard, default stances). Owner decision 2026-12-05: battle axe, hammer and club are one-handed and use it for now;
+# guard, default stances). Owner decision 2026-12-05: battle axe and hammer are one-handed and use it for now (the club was removed
+# 2026-12-07);
 # each keeps its own id so it can get its own moveset later. Values: (reach, sheath, trail begin, trail end).
 WEAPONS_TYPES = {
     "battle_axe": (3.0, "hip", [0.0, 0.0, -0.3], [0.0, 0.0, -0.85]),
     "hammer": (3.0, "hip", [0.0, 0.0, -0.3], [0.0, 0.0, -0.85]),
-    "club": (3.0, "hip", [0.0, 0.0, -0.2], [0.0, 0.0, -0.85]),
 }
 AXE_MOVESET = (["axe_auto1", "axe_auto2"], "axe_dash", "axe_airslash")
 DASH_DAMAGE = 1.1  # DashAttackAnimation damage modifier

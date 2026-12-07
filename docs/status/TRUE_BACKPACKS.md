@@ -2,7 +2,7 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** True Backpacks 0.2.0 – B1–B5 owner-checked (0.1.0); B6 (worn backpack as inventory extension) done 2026-12-06, owner check pending. Not released (owner decision: everything goes public together). Credits: EnderPack model by Lupin (with permission), Trinkets Updated (MIT, bundled).
+**Current:** True Backpacks 0.2.0 – complete: B1–B6 owner-checked (B6 = worn backpack as inventory extension incl. True HUD ammo count). Not released (owner decision: everything goes public together). Credits: EnderPack model by Lupin (with permission), Trinkets Updated (MIT, bundled).
 
 ## Requests to other chats
 - (none) – True HUD ammo source request done by the True HUD chat (True HUD 0.2.0, 2026-12-06).
@@ -25,3 +25,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - 2026-12-06: owner check of B5 OK (icon, credits, HUD module, editor). True Backpacks 0.1.0 finished.
 - 2026-12-06: owner request B6 – the worn backpack counts as inventory extension: bow/crossbow ammunition, pick block into the hotbar, recipe book counts and uses its items (spec section 10). Version 0.2.0.
 - 2026-12-06: worn backpack registered as ammo source for the True HUD Ammo HUD (`registerAmmoSource`, breaks true_hud <0.2.0).
+- 2026-12-07: owner check of B6 OK (ammunition, ammo HUD, pick block, recipe book). True Backpacks 0.2.0 finished.

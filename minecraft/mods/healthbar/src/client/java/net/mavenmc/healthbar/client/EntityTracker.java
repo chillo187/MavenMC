@@ -20,12 +20,14 @@ public final class EntityTracker {
     private static final int LOS_TICKS = 4;
     /** Entries not seen for this long are dropped. */
     private static final long FORGET_MILLIS = 30_000;
+    private static final long NEVER = Long.MIN_VALUE / 4;
 
     static final class Tracked {
         final Drain drain = new Drain();
-        long lastHurt = Long.MIN_VALUE;
+        /** "Never": far in the past, but without overflow in {@code now - lastHurt}. */
+        long lastHurt = NEVER;
         float lastHealth = Float.NaN;
-        long losTick = Long.MIN_VALUE;
+        long losTick = NEVER;
         boolean los;
         long seen;
     }

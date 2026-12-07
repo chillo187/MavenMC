@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 /**
  * Registers the accessory items. Each item carries its bonus as a Trinkets attribute modifier component, which
@@ -47,7 +48,8 @@ public final class AccessoryItems {
             // One id per item is enough: modifier ids only have to be unique per attribute, and Trinkets adds the slot.
             AttributeModifier modifier = new AttributeModifier(TrueAccessories.id(accessory.itemId()), bonus.amount(),
                     operation(bonus.operation()));
-            builder.add(attribute(bonus.attribute(), accessory), modifier, true);
+            // Hidden: the tooltip shows our own sentence per bonus instead (owner request 2026-12-07).
+            builder.add(attribute(bonus.attribute(), accessory), modifier, ItemAttributeModifiers.Display.hidden(), true);
         }
         return builder.build();
     }

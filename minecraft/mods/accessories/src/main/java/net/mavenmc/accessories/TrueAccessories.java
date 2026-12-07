@@ -29,6 +29,10 @@ public final class TrueAccessories implements ModInitializer {
     public void onInitialize() {
         AccessoryItems.register();
         RubyBlocks.register();
+        // "Toggle Visibility" buttons in the sidebar (owner request 2026-12-07; the hiding itself is Trinkets').
+        // Server-controlled Trinkets option without API: set on its config object once the server starts.
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(server ->
+                eu.pb4.trinkets.impl.TrinketsConfig.instance.gameplay.equipmentHiding = true);
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + MOD_ID))
                 .icon(() -> new ItemStack(AccessoryItems.get(Accessory.DIAMOND_RING)))

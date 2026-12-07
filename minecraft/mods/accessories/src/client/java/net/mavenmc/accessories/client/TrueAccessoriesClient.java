@@ -1,0 +1,35 @@
+package net.mavenmc.accessories.client;
+
+import eu.pb4.trinkets.impl.TrinketsConfig;
+import eu.pb4.trinkets.impl.client.TrinketsClient;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+
+/**
+ * Client side of True Accessories: the accessory slots as a fold-out sidebar and the Artifacts-style tooltip.
+ */
+public final class TrueAccessoriesClient implements ClientModInitializer {
+    /** Trinkets Updated layout: a button at the player preview folds out a column with all slots. */
+    static final String UI_STYLE = "flat_sidebar";
+
+    @Override
+    public void onInitializeClient() {
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> useSidebarLayout());
+        ItemTooltipCallback.EVENT.register(AccessoryTooltip::append);
+    }
+
+    /**
+     * Owner decision 2026-12-07: slots in a sidebar (not hover popups), slot names on hover, no Trinkets item
+     * tooltip lines (our own tooltip replaces them). Trinkets Updated has these options only in its client config and
+     * no API, so they are set on its config object after it has loaded (client started) and the slot layout is
+     * re-selected. Checked against the bundled jar ({@code trinkets_version}).
+     */
+    static void useSidebarLayout() {
+        TrinketsConfig config = TrinketsConfig.instance;
+        config.uiStyle = UI_STYLE;
+        config.showSlotTooltip = true;
+        config.showItemTooltip = false;
+        TrinketsClient.updateSlotVisualHandlers();
+    }
+}

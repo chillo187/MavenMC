@@ -30,8 +30,9 @@ import org.slf4j.LoggerFactory;
 public final class TrueAccessoriesClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("true_accessories/client_gametest");
     /** Slot positions of the vanilla survival inventory (InventoryMenu), relative to the screen's left/top. */
-    private static final int[][] HOVER = {{8, 8}, {8, 26}, {8, 44}, {8, 62}, {77, 62}, {8, 142}, {26, 142}};
-    private static final String[] HOVER_NAMES = {"popup-head", "popup-chest", "popup-legs", "popup-feet", "popup-offhand",
+    /** Points relative to the inventory's left/top: sidebar button at the player preview, hotbar slots 1 and 2. */
+    private static final int[][] HOVER = {{30, 12}, {8, 142}, {26, 142}};
+    private static final String[] HOVER_NAMES = {"sidebar-button",
             "tooltip-ring", "tooltip-necklace"};
 
     @Override
@@ -61,11 +62,32 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
             int[] origin = context.computeOnClient(client -> new int[] {
                     (client.gui.screen().width - 176) / 2, (client.gui.screen().height - 166) / 2});
             for (int i = 0; i < HOVER.length; i++) {
-                double x = (origin[0] + HOVER[i][0] + 8) * scale;
-                double y = (origin[1] + HOVER[i][1] + 8) * scale;
+                double x = (origin[0] + HOVER[i][0]) * scale;
+                double y = (origin[1] + HOVER[i][1]) * scale;
                 context.getInput().setCursorPos(x, y);
                 context.waitTicks(5);
                 dump(context, HOVER_NAMES[i], 700, 420);
+                if (i == 0) {
+                    // Fold the sidebar out and show the name of an empty slot.
+                    context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+                    context.waitTicks(5);
+                    dump(context, "sidebar-open", 900, 460);
+                    int[] empty = context.computeOnClient(client -> {
+                        for (net.minecraft.world.inventory.Slot slot : client.player.inventoryMenu.slots) {
+                            if (slot.getClass().getName().contains("trinkets") && !slot.hasItem() && slot.isActive()) {
+                                return new int[] {slot.x, slot.y};
+                            }
+                        }
+                        return null;
+                    });
+                    if (empty != null) {
+                        context.getInput().setCursorPos((origin[0] + empty[0] + 8) * scale, (origin[1] + empty[1] + 8) * scale);
+                        context.waitTicks(5);
+                        dump(context, "sidebar-slot-name", 900, 460);
+                    } else {
+                        LOGGER.warn("[shot] no empty, active Trinkets slot found");
+                    }
+                }
             }
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);

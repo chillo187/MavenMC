@@ -31,5 +31,15 @@
   "item.true_accessories.ruby": "Ruby",
   "block.true_accessories.ruby_block": "Block of Ruby",
   "block.true_accessories.ruby_ore": "Ruby Ore",
-  "block.true_accessories.deepslate_ruby_ore": "Deepslate Ruby Ore"
+  "block.true_accessories.deepslate_ruby_ore": "Deepslate Ruby Ore",
+  "tooltip.true_accessories.slot": "Slot: ",
+  "tooltip.true_accessories.increase": "Increases %s by %s",
+  "tooltip.true_accessories.decrease": "Reduces %s by %s",
+  "tooltip.true_accessories.slot.head_piece": "Head",
+  "tooltip.true_accessories.slot.glasses": "Face",
+  "tooltip.true_accessories.slot.necklace": "Necklace",
+  "tooltip.true_accessories.slot.ring": "Ring",
+  "tooltip.true_accessories.slot.gloves": "Hands",
+  "tooltip.true_accessories.slot.belt": "Belt",
+  "tooltip.true_accessories.slot.shoes": "Feet"
 }

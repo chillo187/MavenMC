@@ -31,5 +31,15 @@
   "item.true_accessories.ruby": "Rubin",
   "block.true_accessories.ruby_block": "Rubinblock",
   "block.true_accessories.ruby_ore": "Rubinerz",
-  "block.true_accessories.deepslate_ruby_ore": "Tiefenschiefer-Rubinerz"
+  "block.true_accessories.deepslate_ruby_ore": "Tiefenschiefer-Rubinerz",
+  "tooltip.true_accessories.slot": "Slot: ",
+  "tooltip.true_accessories.increase": "Erhöht %s um %s",
+  "tooltip.true_accessories.decrease": "Verringert %s um %s",
+  "tooltip.true_accessories.slot.head_piece": "Kopf",
+  "tooltip.true_accessories.slot.glasses": "Gesicht",
+  "tooltip.true_accessories.slot.necklace": "Halskette",
+  "tooltip.true_accessories.slot.ring": "Ring",
+  "tooltip.true_accessories.slot.gloves": "Hände",
+  "tooltip.true_accessories.slot.belt": "Gürtel",
+  "tooltip.true_accessories.slot.shoes": "Füße"
 }

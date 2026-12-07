@@ -16,16 +16,16 @@ import java.util.Optional;
  * @param combo       attacks in order; tapping attack runs through them
  * @param comboWindow ticks after an attack in which the next tap continues the combo
  * @param stance      animations while the weapon is held (optional; without it the vanilla poses stay)
- * @param attackSpeed attack speed the animations are made for (Epic Fight's "basis attack speed"): a weapon with this
+ * @param attackSpeed attack speed the animations are made for ("basis attack speed"): a weapon with this
  *                    attack speed plays them at normal speed, a faster weapon faster (attack speed / this value)
- * @param maxTargets  how many targets one hit window can hit (Epic Fight's max strikes)
- * @param collider    hit box along the weapon (Epic Fight's collider preset)
+ * @param maxTargets  how many targets one hit window can hit (max strikes)
+ * @param collider    hit box along the weapon (collider preset)
  * @param dash        attack while sprinting
  * @param air         attack while jumping up
  * @param dual        attacks while the off hand holds a weapon of the same type
- * @param guard       guard with the use key (Epic Fight: swords, greatswords, longswords, tachis, katanas)
+ * @param guard       guard with the use key (swords, greatswords, longswords, tachis, katanas)
  * @param sheath      where the weapon hangs in travel mode (default: at the belt)
- * @param trail       weapon trail during attacks (optional; Epic Fight's item skin trail)
+ * @param trail       weapon trail during attacks (optional; the item skin trail)
  */
 public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> combo, int comboWindow, Optional<Stance> stance,
                          float attackSpeed, int maxTargets, Collider collider, Optional<WeaponAttack> dash,

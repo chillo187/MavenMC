@@ -1,7 +1,7 @@
 package net.mavenmc.combat.attack;
 
 /**
- * Oriented boxes (Epic Fight's OBB colliders): building them from a joint transform and testing them against entity
+ * Oriented boxes (OBB colliders): building them from a joint transform and testing them against entity
  * bounding boxes with the separating axis theorem. Pure maths, unit-tested.
  */
 public final class ObbMath {

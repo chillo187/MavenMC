@@ -69,7 +69,7 @@ class DodgeMathTest {
     }
 
     @Test
-    void rollStyleFollowsEpicFight() {
+    void rollStyle() {
         // Player looks south (yaw 0). South = (0, 1), north = (0, -1), east = (1, 0) is on the player's left.
         assertEquals(0.0F, DodgeMath.yawOf(0, 1), 1.0E-4);
         assertFalse(DodgeMath.rollsBackward(0, 1, 0), "forward");

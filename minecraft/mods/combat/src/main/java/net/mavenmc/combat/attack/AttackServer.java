@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Server side of weapon attacks (plan section 3.3): validates attack requests, runs the combo state per player and
- * deals the hits. Hit detection follows Epic Fight: during each hit window the weapon's hit box is swept along the
+ * deals the hits. Hit detection: during each hit window the weapon's hit box is swept along the
  * recorded swing; every target it touches is hit once per window, up to the weapon's maximum. Damage goes through
  * vanilla {@code Player.attack} per target, so damage attributes, enchantments, critical hits, durability (one point
  * per target) and other mods keep working. Server thread only.
@@ -162,9 +162,8 @@ public final class AttackServer {
             state.start(index, now, attack.lengthTicks(speed));
         }
         Running running = new Running(attack, moveset, type, state.start(), speed);
-        // An attack lowers the guard and is an action (no stamina regeneration meanwhile, Epic Fight).
+        // An attack lowers the guard (it costs no stamina and does not stop the refill).
         net.mavenmc.combat.guard.GuardServer.lower(player);
-        net.mavenmc.combat.stamina.StaminaServer.action(player, config);
         player.setSprinting(false); // attacks are done from a standstill (the client stops its input)
         if (running.start > now) {
             // Buffered tap: the attack starts when the current one has recovered – so does its animation.
@@ -268,7 +267,7 @@ public final class AttackServer {
     }
 
     /**
-     * Deals one hit through vanilla's player attack. The attack always has full strength (Epic Fight has no attack
+     * Deals one hit through vanilla's player attack. The attack always has full strength (there is no attack
      * cooldown; the attack speed sets the animation speed instead), targets keep no hurt cooldown from it (so the
      * next hit window and other attackers can hit again), and off-hand hits use the off-hand item.
      */

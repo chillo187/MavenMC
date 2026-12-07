@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Raises the arms of the own player's attacks in first person (owner request 2026-12-05): Epic Fight's swings are
+ * Raises the arms of the own player's attacks in first person (owner request 2026-12-05): the swings are
  * made for the third person view and pass below the first person camera, so a slash looked like no attack at all.
  * Third person and other players are unchanged.
  */

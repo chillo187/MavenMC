@@ -5,7 +5,7 @@ public final class DodgeMath {
     /** Minimum time between two rolls in ticks, even with several charges (one roll takes about this long). */
     public static final int MIN_TICKS_BETWEEN_ROLLS = 10;
     /** Length of the roll animation in ticks (one somersault). */
-    public static final int ANIMATION_TICKS = 13; // Epic Fight roll: 0.63 s (owner decision 2026-12-05)
+    public static final int ANIMATION_TICKS = 13; // roll: 0.63 s (owner decision 2026-12-05)
     /** Horizontal drag of a player standing in water (vanilla fluid movement). */
     private static final double WATER_DRAG = 0.8;
     /** Vanilla multiplies the block friction with this factor for walking entities. */
@@ -73,14 +73,14 @@ public final class DodgeMath {
     }
 
     /**
-     * Epic Fight's roll: a roll that goes back (more than 100° away from where the player looks, back-diagonals
+     * the roll: a roll that goes back (more than 100° away from where the player looks, back-diagonals
      * included) is a backward roll, everything else a forward roll.
      */
     public static boolean rollsBackward(float x, float z, float playerYaw) {
         return Math.abs(wrapDegrees(yawOf(x, z) - playerYaw)) > 100.0F;
     }
 
-    /** Where the body faces during the roll (Epic Fight turns the model): the roll direction, backwards for a back roll. */
+    /** Where the body faces during the roll (the model turns): the roll direction, backwards for a back roll. */
     public static float rollBodyYaw(float x, float z, float playerYaw) {
         float yaw = yawOf(x, z);
         return wrapDegrees(rollsBackward(x, z, playerYaw) ? yaw + 180.0F : yaw);

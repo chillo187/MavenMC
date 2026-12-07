@@ -52,7 +52,7 @@ public final class CombatCommands {
     /**
      * Test weapons: weapon type, base item, test model ({@code null}: the base item's own) and, for the new types,
      * attack damage and attack speed. The attack speed equals the weapon type's {@code attack_speed}, so the attacks
-     * play exactly at Epic Fight's speed (greatsword slow, dagger fast).
+     * play exactly at their intended speed (greatsword slow, dagger fast).
      */
     private record TestWeapon(String type, String item, String model, double damage, double speed) {
     }

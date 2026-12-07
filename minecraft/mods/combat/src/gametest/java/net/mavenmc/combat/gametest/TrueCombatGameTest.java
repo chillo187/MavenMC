@@ -261,7 +261,7 @@ public final class TrueCombatGameTest {
         helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
                 net.mavenmc.combat.weapon.Moveset.Kind.COMBO), -1, "too early for the next");
         helper.runAfterDelay(8, () -> {
-            // The slash sweeps through both husks in front (a sword hits up to 2 targets per swing, Epic Fight).
+            // The slash sweeps through both husks in front (a sword hits up to 2 targets per swing).
             // (The global hit counter is not checked: game tests run side by side and attack too.)
             helper.assertTrue(net.mavenmc.combat.attack.AttackServer.hitsDealt() - hitsBefore >= 2, "hits dealt");
             helper.assertTrue(left.getHealth() < left.getMaxHealth() && right.getHealth() < right.getMaxHealth(), "both took damage");
@@ -360,12 +360,13 @@ public final class TrueCombatGameTest {
         ServerPlayer player = roller(helper);
         DodgeServer.reset(player, STAMINA);
         net.mavenmc.combat.stamina.StaminaServer.reset(player, STAMINA);
-        // 15 stamina, 4 per roll (Epic Fight): three rolls in a row, the fourth fails – no cooldown in between.
+        // 25 stamina, 7 per roll: three rolls in a row, the fourth takes the last 4 points and exhausts – no cooldown.
         helper.assertTrue(roll(player, STAMINA), "first roll");
         helper.assertTrue(roll(player, STAMINA), "second roll right away");
         helper.assertTrue(roll(player, STAMINA), "third roll");
-        helper.assertFalse(roll(player, STAMINA), "fourth roll: not enough stamina");
-        helper.assertValueEqual(net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).stamina(), 3.0F, "stamina left");
+        helper.assertTrue(roll(player, STAMINA), "fourth roll with the rest");
+        helper.assertTrue(net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).exhausted(), "exhausted");
+        helper.assertFalse(roll(player, STAMINA), "fifth roll: exhausted");
         helper.succeed();
     }
 
@@ -387,8 +388,8 @@ public final class TrueCombatGameTest {
         // The damage hook is tested directly (mock players have spawn protection against real damage).
         helper.assertTrue(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().mobAttack(front), STAMINA),
                 "hit from the front blocked");
-        helper.assertValueEqual(net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).stamina(), 15.0F - 0.3F,
-                "first block: penalty 0.6 × impact 0.5");
+        helper.assertValueEqual(net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).stamina(), 25.0F - 0.5F,
+                "first block costs 0.5 points");
         helper.assertFalse(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().mobAttack(behind), STAMINA),
                 "hit from behind not blocked");
         helper.assertFalse(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().generic(), STAMINA),
@@ -396,7 +397,7 @@ public final class TrueCombatGameTest {
         // Hits in a row cost more and more until the guard breaks.
         for (int hit = 0; hit < 20 && net.mavenmc.combat.guard.GuardServer.isGuarding(player); hit++) {
             helper.assertTrue(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().mobAttack(front), STAMINA),
-                    "blocked (also the breaking hit does no damage, Epic Fight)");
+                    "blocked (also the breaking hit does no damage)");
         }
         helper.assertFalse(net.mavenmc.combat.guard.GuardServer.isGuarding(player), "the guard broke");
         helper.assertTrue(net.mavenmc.combat.guard.GuardServer.isStunned(player), "stunned after the guard break");
@@ -413,7 +414,7 @@ public final class TrueCombatGameTest {
                 new net.mavenmc.combat.weapon.WeaponComponent(Identifier.fromNamespaceAndPath("true_combat", "dagger")));
         player.setItemSlot(EquipmentSlot.MAINHAND, dagger);
         net.mavenmc.combat.guard.GuardServer.handleGuard(player, STAMINA, true);
-        helper.assertFalse(net.mavenmc.combat.guard.GuardServer.isGuarding(player), "Epic Fight: no guard with a dagger");
+        helper.assertFalse(net.mavenmc.combat.guard.GuardServer.isGuarding(player), "no guard with a dagger");
         helper.succeed();
     }
 

@@ -28,9 +28,9 @@ class CombatConfigTest {
         assertTrue(defaults.notReadySound());
         assertTrue(defaults.combatStances());
         assertTrue(defaults.guardEnabled());
-        assertEquals(CombatConfig.RollCost.STAMINA, defaults.rollCost(), "Epic Fight: rolls cost stamina");
-        assertEquals(4, defaults.rollStaminaCost());
-        assertEquals(15, defaults.maxStamina());
+        assertEquals(CombatConfig.RollCost.STAMINA, defaults.rollCost(), "rolls cost stamina");
+        assertEquals(7, defaults.rollStamina(), "a roll costs 7 of the 25 starting points");
+        assertEquals(25, defaults.baseStamina(), "a quarter of the full wheel");
     }
 
     @Test

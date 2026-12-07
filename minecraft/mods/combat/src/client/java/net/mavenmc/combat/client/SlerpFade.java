@@ -11,7 +11,7 @@ import org.joml.Vector3f;
  * Fade between two poses that turns every limb the short way. PAL's own fade adds the Euler angles linearly, so a
  * blend between, say, -170 and +170 degrees spins the limb almost once around – the "arm spins when pressing W" and
  * "weapon turns in all directions on the way back" effects. This fade converts both poses to quaternions and
- * slerps them (like Epic Fight's own pose blending); positions, scale and bend stay linear.
+ * slerps them (proper pose blending); positions, scale and bend stay linear.
  *
  * <p>Limbs are drawn as {@code rotZ(z) * rotY(y) * rotX(x)}, but PAL draws the held-item bones ({@code right_item},
  * {@code left_item}) as {@code rotZ(-y) * rotY(-z) * rotX(-x)} (ItemInHandLayer mixin). The quaternions must use the

@@ -31,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Weapon trails (phase C6, Epic Fight's swing trail): while an attack animation's trail window runs, a light streak
+ * Weapon trails (phase C6, the swing trail): while an attack animation's trail window runs, a light streak
  * follows the blade – between the weapon type's two trail points in the frame of the weapon joint – and fades after
  * the weapon type's lifetime. The blade path comes from the recorded swing (the same data as the hit boxes), so the
  * trail matches the hits. Client setting {@code weaponTrails}; drawn with the player model (third person).

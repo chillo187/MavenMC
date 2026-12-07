@@ -24,10 +24,10 @@ class WeaponTypeTest {
     @Test
     void shippedWeaponTypesParse() throws Exception {
         WeaponType sword = load("sword");
-        assertEquals(5, sword.combo().size(), "Epic Fight Extra: 5-hit sword combo");
-        assertEquals(1.2F, sword.combo().get(4).damage(), 1.0E-6, "combo finisher (Epic Fight Extra)");
+        assertEquals(5, sword.combo().size(), "5-hit sword combo");
+        assertEquals(1.2F, sword.combo().get(4).damage(), 1.0E-6, "combo finisher");
         assertEquals(3, sword.combo().getFirst().fadeTicks(), "transition 0.15 s");
-        assertEquals(2, sword.maxTargets(), "Epic Fight: a sword hits up to 2 targets");
+        assertEquals(2, sword.maxTargets(), "a sword hits up to 2 targets");
         assertEquals(5, load("greatsword").maxTargets());
         assertTrue(sword.dash().isPresent() && sword.air().isPresent(), "dash and air attack");
         assertEquals(5, sword.moveset(true).combo().size(), "dual swords");
@@ -41,23 +41,23 @@ class WeaponTypeTest {
     }
 
     @Test
-    void attackSpeedsFollowEpicFight() throws Exception {
+    void attackSpeeds() throws Exception {
         assertEquals(1.0F, load("greatsword").attackSpeed(), "greatsword: slow");
         assertEquals(2.4F, load("dagger").attackSpeed(), "dagger: fast");
         WeaponType sword = load("sword");
-        assertEquals(1.0F, sword.playSpeed(sword.combo().getFirst(), 1.6), 1.0E-6, "an iron sword plays at Epic Fight's speed");
+        assertEquals(1.0F, sword.playSpeed(sword.combo().getFirst(), 1.6), 1.0E-6, "an iron sword plays at the speed");
         WeaponType greatsword = load("greatsword");
         assertEquals(1.6F, greatsword.playSpeed(greatsword.combo().getFirst(), 1.6), 1.0E-6,
                 "a light item with the greatsword type plays faster");
         assertEquals(1.5F, sword.playSpeed(sword.dash().orElseThrow(), 2.4), 1.0E-6,
-                "Epic Fight Extra's sword dash scales fully with the attack speed");
-        assertEquals(1.25F, sword.playSpeed(sword.air().orElseThrow(), 2.4), 1.0E-6, "air attacks scale half (Epic Fight)");
+                "the sword dash scales fully with the attack speed");
+        assertEquals(1.25F, sword.playSpeed(sword.air().orElseThrow(), 2.4), 1.0E-6, "air attacks scale half");
         assertEquals(10, sword.combo().getFirst().lengthTicks(1.0F), "recovery 0.5 s");
     }
 
     @Test
-    void stancesFollowEpicFightExtra() throws Exception {
-        // E2: the Epic Fight Extra attacks end in Epic Fight Extra's hold poses, so the stances come from there too.
+    void stancesMatchTheAttacks() throws Exception {
+        // E2: the attacks end in these hold poses, so the stances use them too.
         Stance greatsword = load("greatsword").stance().orElseThrow();
         assertEquals("true_combat:efx_hold_twohand_heavy", greatsword.animation(Stance.Motion.IDLE).orElseThrow().toString());
         assertEquals("true_combat:efx_run_twohand_heavy", greatsword.animation(Stance.Motion.RUN).orElseThrow().toString());

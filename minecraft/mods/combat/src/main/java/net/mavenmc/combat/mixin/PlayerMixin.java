@@ -8,8 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * No vanilla sweep attack on True Combat hits: the swept hit boxes of the attack decide who is hit (Epic Fight does
- * the same). Mixin justification: the sweep is decided inside {@code Player.attack}, which True Combat calls per
+ * No vanilla sweep attack on True Combat hits: the swept hit boxes of the attack decide who is hit. Mixin justification: the sweep is decided inside {@code Player.attack}, which True Combat calls per
  * target to keep vanilla damage, enchantments and durability; Fabric API has no hook for the sweep.
  */
 @Mixin(Player.class)

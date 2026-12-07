@@ -21,15 +21,14 @@ import net.minecraft.world.entity.Entity;
 
 /**
  * True Combat's animation layer on top of the Player Animation Library (PAL, ADR-0014). Animations are Bedrock JSON
- * files in {@code assets/<ns>/player_animations/}; their id is {@code <ns>:<animation name>}. The combat animations
- * ({@code ef_*}) are converted from Epic Fight by the Epic Fight Team, used with permission
- * (written permission, kept privately by the owner; converter tools/epicfight/ef_to_pal.py).
+ * files in {@code assets/<ns>/player_animations/}; their id is {@code <ns>:<animation name>}. Sources of the combat
+ * animations: see CREDITS.md.
  */
 public final class CombatAnimations {
     /** PAL layer of True Combat (priority above vanilla, below emote mods that use higher values). */
     public static final Identifier LAYER = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "combat");
     private static final int PRIORITY = 1000;
-    /** Blend back into the stance at the end of an attack (Epic Fight blends into the living motion like this). */
+    /** Blend back into the stance at the end of an attack (the attack blends into the stance like this). */
     private static final int END_FADE_TICKS = 6;
     private static final Map<Entity, Integer> FADING_OUT = new WeakHashMap<>();
     /** Game time until which a player's attack runs: its own motion (root motion) does not end the animation. */
@@ -43,7 +42,7 @@ public final class CombatAnimations {
     public static void initialize() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY, avatar -> {
             PlayerAnimationController controller = new PlayerAnimationController(avatar, (self, data, setter) -> PlayState.STOP);
-            // Attack animations play at the weapon's attack speed (Epic Fight: attack speed / basis attack speed).
+            // Attack animations play at the weapon's attack speed (attack speed / basis attack speed).
             controller.addModifierLast(new SpeedModifier(1.0F));
             controller.addModifierLast(new FirstPersonLift(avatar));
             firstPerson(controller, true);
@@ -103,7 +102,7 @@ public final class CombatAnimations {
 
     /**
      * What a layer shows in first person (client setting {@code firstPersonView}): only the weapons (default – the
-     * arms and shoulder armor covered too much of the view), arms and weapons like Epic Fight, or vanilla.
+     * arms and shoulder armor covered too much of the view), arms and weapons together, or vanilla.
      *
      * @param allowed {@code false}: vanilla first person for this animation (e.g. the sprint cycle)
      */
@@ -149,7 +148,7 @@ public final class CombatAnimations {
     }
 
     /**
-     * Ends attack animations of players that walk again (Epic Fight: after the recovery, moving cancels the rest of
+     * Ends attack animations of players that walk again (after the recovery, moving cancels the rest of
      * the attack animation), so nobody slides along in an attack pose. While the own attack runs, walking is locked.
      */
     public static void tick(Minecraft minecraft) {

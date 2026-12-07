@@ -25,20 +25,20 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Server side of the guard (Epic Fight's {@code GuardSkill}, without parrying – owner decision 2026-12-05): while the
+ * Server side of the guard ({@code GuardSkill}, without parrying – owner decision 2026-12-05): while the
  * use key is held with a weapon that can guard, melee hits from the front are blocked for stamina. Each block in a
  * row costs more (penalty +0.6, reset 2 seconds after the guard is lowered or when the player hits something); when
  * the stamina is not enough the guard breaks and the player is stunned. Projectiles, explosions, magic, fire and
  * damage that ignores armor are never blocked. Server thread only.
  */
 public final class GuardServer {
-    /** Epic Fight's guard penalizer (skill parameter). */
+    /** the guard penalizer (skill parameter). */
     static final float PENALIZER = 0.6F;
-    /** Epic Fight: impact of a vanilla hit. */
-    static final float VANILLA_IMPACT = 0.5F;
-    /** Epic Fight: knockback of a blocked hit. */
+    /** Stamina points of the first blocked hit; hits in a row cost 0.5, 1, 1.5 … points (the penalty grows). */
+    static final float BLOCK_COST = 0.5F;
+    /** knockback of a blocked hit. */
     static final double KNOCKBACK = 0.25;
-    /** Epic Fight: the penalty is forgotten this long after the guard was lowered. */
+    /** the penalty is forgotten this long after the guard was lowered. */
     static final int PENALTY_RESET_TICKS = 40;
 
     private static final net.minecraft.resources.Identifier NONE =
@@ -100,7 +100,7 @@ public final class GuardServer {
         return true;
     }
 
-    /** The player hit something: Epic Fight forgets the guard penalty. */
+    /** The player hit something: the guard penalty is forgotten. */
     public static void dealtDamage(ServerPlayer player) {
         PENALTY.remove(player.getUUID());
     }
@@ -114,8 +114,7 @@ public final class GuardServer {
             } else if (!canGuard(player, config)) {
                 lower(player);
             } else {
-                // Guarding is an action: no stamina regeneration while the guard is up (Epic Fight).
-                StaminaServer.action(player, config);
+                // Holding the guard costs nothing and does not stop the refill; only blocked hits cost stamina.
                 LAST_GUARD_TICK.put(id, player.level().getGameTime());
             }
         }
@@ -150,7 +149,7 @@ public final class GuardServer {
         float penalty = PENALTY.getOrDefault(player.getUUID(), 0.0F) + PENALIZER;
         PENALTY.put(player.getUUID(), penalty);
         LAST_GUARD_TICK.put(player.getUUID(), player.level().getGameTime());
-        boolean afforded = StaminaServer.tryConsume(player, config, penalty * VANILLA_IMPACT);
+        boolean afforded = StaminaServer.tryConsume(player, config, penalty / PENALIZER * BLOCK_COST);
         // Pushed back a little, away from the attacker (the client moves its player: send the new motion).
         Vec3 away = new Vec3(player.getX() - offender.getX(), 0.0, player.getZ() - offender.getZ());
         if (away.lengthSqr() > 1.0E-6) {
@@ -169,11 +168,11 @@ public final class GuardServer {
             STUNNED_UNTIL.put(player.getUUID(), player.level().getGameTime() + guard.get().breakTicks());
             broadcast(player, GuardStatePayload.Event.BROKEN, guard.get().breakAnimation(), guard.get().breakTicks(), true);
         }
-        // Epic Fight cancels the damage of a guard break too; the stagger is the price.
+        // A guard break cancels the damage too; the stagger is the price.
         return true;
     }
 
-    /** Epic Fight: only direct, physical hits can be blocked. */
+    /** only direct, physical hits can be blocked. */
     static boolean blockable(DamageSource source) {
         return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !source.is(DamageTypeTags.BYPASSES_ARMOR)
                 && !source.is(DamageTypeTags.IS_PROJECTILE) && !source.is(DamageTypeTags.IS_EXPLOSION)

@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * Turns the body into the roll direction during a dodge roll (Epic Fight's dodge turns the model: a sideways roll
- * is a forward roll to the side). The roll itself is Epic Fight's roll animation (Player Animation Library).
+ * Turns the body into the roll direction during a dodge roll (dodge turns the model: a sideways roll
+ * is a forward roll to the side). The roll itself is the roll animation (Player Animation Library).
  *
  * <p>Mixin justification: Fabric API has no hook to change an entity's model rotation. {@code setupRotations} is
  * where vanilla turns the body by its body yaw; only that value is replaced, and only while a roll is playing.

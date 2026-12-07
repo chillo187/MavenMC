@@ -84,7 +84,7 @@ public final class DodgeClient {
             return false;
         }
         if (rules.staminaCost() > 0.0F) {
-            // Epic Fight: rolls cost stamina; the server checks again and takes it.
+            // rolls cost stamina; the server checks again and takes it.
             if (!StaminaClient.affords(rules.staminaCost())) {
                 notReady(minecraft);
                 return false;

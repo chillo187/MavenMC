@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Epic Fight's item skin of the trident: Epic Fight holds it 0.37 blocks further along the shaft than other items
+ * Grip of the trident: it is held 0.37 blocks further along the shaft than other items
  * (its Tool joint correction is translate(0, 0, -0.5) instead of the general translate(0, 0, -0.13)), so the hands
  * grip the shaft and the trident does not lie through the body. Only while a PAL animation drives the pose.
  *
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = ItemInHandLayer.class, priority = 1100)
 public class ItemInHandLayerMixin {
-    /** Epic Fight's trident grip minus its general grip, in the held item's frame (blocks). */
+    /** the trident grip minus its general grip, in the held item's frame (blocks). */
     private static final float TRIDENT_SHIFT = 0.37F;
 
     @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))

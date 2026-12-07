@@ -22,13 +22,13 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Client side of weapon attacks: replaces the vanilla attack click while a weapon (or the empty hand) is held and
- * the server runs the attack engine. The animation starts at once and moves the player like Epic Fight's root motion
+ * the server runs the attack engine. The animation starts at once and moves the player by its root motion
  * (the step into a slash, the lunge of a dash attack); the server decides about the hits.
  */
 public final class AttackClient {
-    /** Epic Fight: sprinting this long turns an attack into a dash attack. */
+    /** sprinting this long turns an attack into a dash attack. */
     static final int MIN_SPRINT_TICKS_FOR_DASH = 8;
-    /** Epic Fight: an air attack needs the player to still rise or float (not to fall). */
+    /** an air attack needs the player to still rise or float (not to fall). */
     static final double MIN_AIR_ATTACK_Y_VELOCITY = -0.05;
 
     private static CombatRulesPayload rules;
@@ -37,7 +37,7 @@ public final class AttackClient {
     private static int sprintTicks;
     private static Started current;
     private static Started pending;
-    /** Direction of the running attack's own motion (Epic Fight locks turning during an attack). */
+    /** Direction of the running attack's own motion (turning is locked during an attack). */
     private static float currentYaw;
 
     /** An attack of the own player: when it starts and how it moves the player. */
@@ -85,7 +85,7 @@ public final class AttackClient {
             return false;
         }
         // Looking at a block: vanilla mining stays – except for blocks without collision (grass, flowers, …), which
-        // weapons swing through (Epic Fight). The empty hand still picks them.
+        // weapons swing through. The empty hand still picks them.
         if (minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK
                 && !swingsThrough(minecraft, player)) {
             return false;
@@ -129,7 +129,7 @@ public final class AttackClient {
     }
 
     /**
-     * Epic Fight's choice of the attack: rising in the air → air attack, sprinting for a moment → dash attack,
+     * the choice of the attack: rising in the air → air attack, sprinting for a moment → dash attack,
      * otherwise the next combo attack.
      */
     private static Moveset.Kind kind(LocalPlayer player, Moveset moveset) {
@@ -181,7 +181,7 @@ public final class AttackClient {
             // Vanilla first person: at least the vanilla arm swing shows the attack there.
             player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false);
         }
-        // Attacks stop the sprint at once instead of sliding on (Epic Fight); the attack's own motion follows.
+        // Attacks stop the sprint at once instead of sliding on; the attack's own motion follows.
         player.setSprinting(false);
         if (started.kind() != Moveset.Kind.AIR) {
             player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
@@ -211,7 +211,7 @@ public final class AttackClient {
     }
 
     /**
-     * Root motion: the player moves as far as the animation's root moves during the next tick (Epic Fight moves the
+     * Root motion: the player moves as far as the animation's root moves during the next tick (this moves the
      * entity along the animation instead of drawing the motion into the model). Movement collisions stay vanilla.
      */
     private static void rootMotion(LocalPlayer player, Started started, long now) {

@@ -28,7 +28,7 @@ public final class DodgeAnimations {
     }
 
     /**
-     * Starts the roll of an entity in the given world direction (unit vector): Epic Fight's forward roll, turned into
+     * Starts the roll of an entity in the given world direction (unit vector): the forward roll, turned into
      * the roll direction, or its backward roll when the roll goes back (owner decision 2026-12-05).
      */
     public static void start(Entity entity, float directionX, float directionZ) {

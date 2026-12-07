@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The attacks a player has with the held weapon(s): one-handed/two-handed or dual wielding (Epic Fight's moveset).
+ * The attacks a player has with the held weapon(s): one-handed/two-handed or dual wielding (moveset).
  *
  * @param combo      attacks in order; tapping attack runs through them
  * @param dash       attack while sprinting (does not advance the combo)

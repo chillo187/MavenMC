@@ -21,7 +21,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
 
 /**
- * Combat stances (Epic Fight "living motions"): while a player holds a weapon whose type has a {@link Stance}, its
+ * Combat stances: while a player holds a weapon whose type has a {@link Stance}, its
  * idle/walk/run/sneak animation plays on a PAL layer below the attack layer. Purely visual and decided by every
  * client for every player it sees, so no network traffic is needed. In first person the vanilla arms stay.
  */
@@ -29,7 +29,7 @@ public final class StanceAnimations {
     public static final Identifier LAYER = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "stance");
     /** Below the attack layer (1000), so attacks cover the stance. */
     private static final int PRIORITY = 900;
-    /** Blend time between stance motions (Epic Fight's living motions blend over about this long). */
+    /** Blend time between stance motions (living motions blend over about this long). */
     private static final int FADE_TICKS = 5;
     /** Squared horizontal speed (blocks per tick) above which a player counts as moving. */
     private static final double MOVING = 0.02 * 0.02;
@@ -46,7 +46,7 @@ public final class StanceAnimations {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY, avatar -> {
             PlayerAnimationController controller = new PlayerAnimationController(avatar, (self, data, setter) -> PlayState.STOP);
             CombatAnimations.firstPerson(controller, true);
-            // Walk and run cycles follow the player's speed like Epic Fight's MovementAnimation.
+            // Walk and run cycles follow the player's speed like a movement animation.
             controller.addModifierLast(new SpeedModifier(1.0F));
             return controller;
         });
@@ -117,7 +117,7 @@ public final class StanceAnimations {
                 || !(animated.playerAnimLib$getAnimation(LAYER) instanceof PlayerAnimationController controller)) {
             return;
         }
-        // In first person the held pose shows (Epic Fight), but the sprint cycle would swing the weapon through the
+        // In first person the held pose shows, but the sprint cycle would swing the weapon through the
         // view: vanilla first person while running.
         CombatAnimations.firstPerson(controller, motion != Stance.Motion.RUN);
         speed(controller).speed = motion == Stance.Motion.WALK || motion == Stance.Motion.RUN

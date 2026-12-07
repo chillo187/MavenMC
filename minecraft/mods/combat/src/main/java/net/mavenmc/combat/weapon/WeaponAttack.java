@@ -7,7 +7,7 @@ import java.util.Optional;
 import net.minecraft.resources.Identifier;
 
 /**
- * One attack (data, part of a {@link WeaponType}): an animation with Epic Fight's timing. Times are seconds of the
+ * One attack (data, part of a {@link WeaponType}): an animation with the timing. Times are seconds of the
  * animation at normal speed; the attack speed of the weapon scales them.
  *
  * @param animation   player animation (PAL, {@code assets/<ns>/player_animations/})
@@ -15,7 +15,7 @@ import net.minecraft.resources.Identifier;
  * @param recovery    when the attack is over: movement is locked and the next attack waits until then
  * @param attackSpeed attack speed the animation is made for (default: the weapon type's); a weapon with a higher
  *                    attack speed plays it faster
- * @param speedFactor how strongly the attack speed changes the playback speed (Epic Fight: 0.5 for dash and air)
+ * @param speedFactor how strongly the attack speed changes the playback speed (0.5 for dash and air)
  * @param damage      damage multiplier on the vanilla attack damage
  * @param phases      hit windows (default: one window in the middle of the attack)
  * @param shape       hit area if the animation has no swing data (fallback, e.g. for data packs)
@@ -50,7 +50,7 @@ public record WeaponAttack(Identifier animation, float transition, float recover
     }
 
     /**
-     * Playback speed for a weapon with this attack speed attribute (Epic Fight's {@code getPlaySpeed}).
+     * Playback speed for a weapon with this attack speed attribute ({@code getPlaySpeed}).
      *
      * @param typeAttackSpeed the weapon type's attack speed, used when the attack has none of its own
      */

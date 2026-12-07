@@ -8,7 +8,7 @@ import net.mavenmc.combat.client.AttackClient;
 import net.mavenmc.combat.client.CombatAnimations;
 import net.mavenmc.combat.client.DodgeAnimations;
 import net.mavenmc.combat.client.DodgeClient;
-import net.mavenmc.combat.client.DodgeIndicator;
+import net.mavenmc.combat.client.StaminaWheel;
 import net.mavenmc.combat.client.StaminaClient;
 import net.mavenmc.combat.client.TrueCombatClient;
 import net.mavenmc.combat.config.CombatConfig;
@@ -51,8 +51,8 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             double distance = Math.hypot(end.x - start.x, end.z - start.z);
             LOGGER.info("[benchmark] Dodge roll distance {} blocks (configured 3)", String.format(java.util.Locale.ROOT, "%.2f", distance));
             context.takeScreenshot("true_combat-after-roll-cooldown-display");
-            if (!context.computeOnClient(client -> DodgeIndicator.drawsItself() && DodgeIndicator.hasContent(client))) {
-                throw new AssertionError("the cooldown display must show while the roll recharges (without True HUD)");
+            if (!context.computeOnClient(client -> StaminaWheel.drawsItself() && StaminaWheel.hasContent(client))) {
+                throw new AssertionError("the stamina wheel must show while the stamina refills (without True HUD)");
             }
 
             if (context.computeOnClient(client -> DodgeClient.rollsStarted()) != 1) {
@@ -61,9 +61,9 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             if (distance < 2.0 || distance > 4.5) {
                 throw new AssertionError("roll distance " + distance + " is not about 3 blocks");
             }
-            // Rolls cost stamina by default (Epic Fight): 15 → 11.
+            // Rolls cost stamina by default: 25 → 18 (refilled a little since).
             float stamina = context.computeOnClient(client -> StaminaClient.stamina());
-            if (stamina > 11.5F) {
+            if (stamina > 22.0F) {
                 throw new AssertionError("expected the roll to cost stamina, client shows " + stamina);
             }
 
@@ -89,8 +89,8 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("Multi-Dodge: expected two more rolls, rolls started: " + rolls);
             }
             context.waitTicks(200);
-            if (context.computeOnClient(client -> DodgeIndicator.hasContent(client))) {
-                throw new AssertionError("the cooldown display must hide when all rolls are ready");
+            if (context.computeOnClient(client -> StaminaWheel.hasContent(client))) {
+                throw new AssertionError("the stamina wheel must hide when it is full again");
             }
             benchmark(context);
             weaponCombo(context, world);
@@ -100,14 +100,14 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** Cost of the cooldown display per frame (spec section 4: below 0.02 ms), shown with "always" and 2 bars. */
+    /** Cost of the stamina wheel per frame (spec section 4: below 0.02 ms), shown with "always". */
     private static void benchmark(ClientGameTestContext context) {
         context.computeOnClient(client -> TrueCombat.managedConfig().save(TrueCombat.config()
                 .withCooldownDisplay(CombatConfig.CooldownDisplay.ALWAYS)));
         context.waitTicks(5);
-        context.runOnClient(client -> DodgeIndicator.startRecording(600));
+        context.runOnClient(client -> StaminaWheel.startRecording(600));
         context.waitTicks(100);
-        long[] nanos = context.computeOnClient(client -> DodgeIndicator.stopRecording());
+        long[] nanos = context.computeOnClient(client -> StaminaWheel.stopRecording());
         context.computeOnClient(client -> TrueCombat.managedConfig().save(TrueCombat.config()
                 .withCooldownDisplay(CombatConfig.CooldownDisplay.WHILE_RECHARGING)));
         if (nanos.length < 20) {
@@ -224,7 +224,7 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
         world.getServer().runCommand("kill @e[tag=tc_target]");
     }
 
-    /** Combat stance: a weapon with the greatsword type shows Epic Fight's greatsword idle stance. */
+    /** Combat stance: a weapon with the greatsword type shows the greatsword idle stance. */
     private static void combatStance(ClientGameTestContext context, TestSingleplayerContext world) {
         world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:iron_sword[true_combat:weapon={type:\"true_combat:greatsword\"}]");
         context.waitTicks(30);

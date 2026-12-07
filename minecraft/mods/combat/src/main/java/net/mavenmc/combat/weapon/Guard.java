@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
 
 /**
- * Guard of a weapon type (Epic Fight's guard): held with the use key, blocks melee hits from the front for stamina.
+ * Guard of a weapon type (guard): held with the use key, blocks melee hits from the front for stamina.
  *
  * @param animation pose while guarding (upper body; the legs keep walking)
  * @param hit       reaction to a blocked hit

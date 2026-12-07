@@ -53,7 +53,7 @@ public final class CombatNetworking {
             DodgeServer.tick(ticked, TrueCombat.config());
             AttackServer.tick(ticked);
             GuardServer.tick(ticked, TrueCombat.config());
-            StaminaServer.tick(ticked, TrueCombat.config(), AttackServer::isAttacking);
+            StaminaServer.tick(ticked, TrueCombat.config());
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, joined) -> {
             DodgeServer.reset(handler.getPlayer(), TrueCombat.config());

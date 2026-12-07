@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Attacks while both hands hold a weapon of the same type (Epic Fight's dual wielding of swords and daggers).
+ * Attacks while both hands hold a weapon of the same type (dual wielding of swords and daggers).
  *
  * @param maxTargets targets per hit window (default: the weapon type's)
  */

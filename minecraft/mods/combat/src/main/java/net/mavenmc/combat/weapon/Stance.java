@@ -6,7 +6,7 @@ import java.util.Optional;
 import net.minecraft.resources.Identifier;
 
 /**
- * Combat stance of a weapon type: the player animations shown while the weapon is held (Epic Fight's "living
+ * Combat stance of a weapon type: the player animations shown while the weapon is held ("living
  * motions"). Only the visuals; the server does not use it.
  *
  * @param idle  standing still

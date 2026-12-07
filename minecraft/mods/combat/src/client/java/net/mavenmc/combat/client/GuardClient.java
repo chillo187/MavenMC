@@ -21,7 +21,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * Client side of the guard (Epic Fight): holding the use key with a weapon that can guard raises the guard – the
+ * Client side of the guard: holding the use key with a weapon that can guard raises the guard – the
  * player walks at half speed and cannot sprint. Looking at a block or at a peaceful entity keeps the vanilla use
  * (doors, chests, trading); an off-hand item with its own use (shield, food, bow) keeps it too. The server decides
  * about blocked hits; this class also shows the guard of other players.
@@ -92,7 +92,7 @@ public final class GuardClient {
             }
         }
         if (guarding) {
-            // Epic Fight: no sprinting while guarding.
+            // no sprinting while guarding.
             player.setSprinting(false);
             minecraft.options.keySprint.setDown(false);
         }

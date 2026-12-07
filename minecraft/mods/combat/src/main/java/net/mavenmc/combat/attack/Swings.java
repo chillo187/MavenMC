@@ -18,14 +18,13 @@ import net.mavenmc.combat.weapon.AttackPhase;
 import net.minecraft.resources.Identifier;
 
 /**
- * Recorded swings of the attack animations (written by {@code tools/epicfight/ef_to_pal.py} from Epic Fight's
- * animations): per frame the root motion and the transforms of the joints that carry hit boxes. Used on both sides
+ * Recorded swings of the attack animations (written by the animation converter in {@code tools/}): per frame the root motion and the transforms of the joints that carry hit boxes. Used on both sides
  * – the server for hit detection, the client for the root motion of its own player.
  *
  * <p>Coordinates are the player's frame: x to the left, y up, z forward, in blocks, feet at the origin.
  */
 public final class Swings {
-    /** Epic Fight's and Epic Fight Extra's swings (ef_* and efx_* animations). */
+    /** Swing files of the two animation sets. */
     private static final java.util.List<String> RESOURCES = java.util.List.of(
             "/" + CombatConfig.MOD_ID + "/swings/epicfight.json", "/" + CombatConfig.MOD_ID + "/swings/epicfightx.json");
     private static Map<Identifier, Swing> swings;
@@ -95,7 +94,7 @@ public final class Swings {
     }
 
     /**
-     * A weapon trail of an animation (Epic Fight's {@code trail_effects}): drawn while the animation time is between
+     * A weapon trail of an animation ({@code trail_effects}): drawn while the animation time is between
      * {@code start} and {@code end} seconds, along the weapon held by {@code joint}.
      *
      * @param lifetime       ticks a trail piece stays visible, overriding the weapon's ({@code -1}: the weapon's)

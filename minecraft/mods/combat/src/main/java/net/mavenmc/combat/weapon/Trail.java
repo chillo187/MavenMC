@@ -6,7 +6,7 @@ import java.util.List;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The weapon trail of a weapon type (Epic Fight's item skin {@code trail}): a light streak between two points along
+ * The weapon trail of a weapon type (item skin {@code trail}): a light streak between two points along
  * the blade, drawn while an attack animation asks for it. Points are in the weapon joint's frame (blocks; the blade
  * points along −z), like the hit box centre.
  *

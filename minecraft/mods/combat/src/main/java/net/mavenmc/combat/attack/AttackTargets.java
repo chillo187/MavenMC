@@ -22,7 +22,7 @@ public final class AttackTargets {
     }
 
     /**
-     * Targets the swing touches between two animation times (Epic Fight: the collider is swept from the previous to
+     * Targets the swing touches between two animation times (the collider is swept from the previous to
      * the current pose with several boxes, more for faster swings). Nearest first.
      *
      * @param origin  where the attacker's feet are at an animation time (the attack moves the player)

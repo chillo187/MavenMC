@@ -80,8 +80,8 @@ public final class DodgeServer {
         }
         long now = player.level().getGameTime();
         if (stamina) {
-            // Epic Fight: a roll costs stamina (more with heavy armor); no charges, no cooldown.
-            if (!net.mavenmc.combat.stamina.StaminaServer.tryConsume(player, config, config.rollStaminaCost())) {
+            // a roll costs stamina (more with heavy armor); no charges, no cooldown.
+            if (!net.mavenmc.combat.stamina.StaminaServer.tryConsume(player, config, config.rollStamina())) {
                 return false;
             }
         } else {
@@ -183,6 +183,6 @@ public final class DodgeServer {
         boolean stamina = config.rollCost() == CombatConfig.RollCost.STAMINA;
         ServerPlayNetworking.send(player, new DodgeStatePayload(config.dodgeEnabled(), !stamina && config.hungerBlocksRoll(),
                 Math.min(state.charges(), max), max, state.progress(), rechargeTicks(player, config), distance(player, config),
-                stamina ? config.rollStaminaCost() : 0.0F));
+                stamina ? config.rollStamina() : 0.0F));
     }
 }

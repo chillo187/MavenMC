@@ -27,7 +27,7 @@ public final class TrueCombat implements ModInitializer {
     }
 
     /**
-     * Whether another combat mod that animates attacks is installed (Better Combat, Epic Fight). Then the True Combat
+     * Whether another combat mod that animates attacks is installed. Then the True Combat
      * attack engine stays off (plan decision 11); roll and other features keep working.
      */
     public static boolean foreignCombatModLoaded() {
@@ -46,6 +46,7 @@ public final class TrueCombat implements ModInitializer {
     public void onInitialize() {
         config = ManagedConfig.register(MOD_ID, CombatConfig.SPEC, CombatConfig.SETTINGS);
         DodgeAttributes.initialize();
+        net.mavenmc.combat.stamina.StaminaAttributes.initialize();
         WeaponTypes.initialize();
         net.mavenmc.combat.weapon.SheathedWeapons.initialize();
         // Sheathed weapons drop (or stay with keepInventory) like the rest of the inventory.
@@ -56,7 +57,7 @@ public final class TrueCombat implements ModInitializer {
             return true;
         });
         if (FOREIGN_COMBAT_MOD) {
-            LOGGER.warn("[{}] Better Combat or Epic Fight is installed: the True Combat weapon combos stay off.", MOD_ID);
+            LOGGER.warn("[{}] Another combat mod is installed: the True Combat weapon combos stay off.", MOD_ID);
         }
         CombatNetworking.initialize();
         CombatCommands.register();
@@ -65,7 +66,7 @@ public final class TrueCombat implements ModInitializer {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
                 !(entity instanceof ServerPlayer player && DodgeServer.isInvulnerable(player)
                         && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)));
-        // Guard (Epic Fight): blocked hits do no damage; the stamina pays for them.
+        // Guard: blocked hits do no damage; the stamina pays for them.
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
                 !(entity instanceof ServerPlayer player && net.mavenmc.combat.guard.GuardServer.tryBlock(player, source, config.get())));
         config.addListener(updated -> CombatNetworking.sendStateToAll());

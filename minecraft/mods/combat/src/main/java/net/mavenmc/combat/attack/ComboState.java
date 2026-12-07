@@ -40,7 +40,7 @@ public final class ComboState {
     }
 
     /**
-     * Starts an attack outside the combo (dash or air attack, Epic Fight): the combo position stays, so the next tap
+     * Starts an attack outside the combo (dash or air attack): the combo position stays, so the next tap
      * continues where the combo was.
      */
     public void startSpecial(long now, int length) {

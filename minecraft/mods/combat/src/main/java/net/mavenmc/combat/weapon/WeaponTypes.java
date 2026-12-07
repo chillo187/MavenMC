@@ -85,7 +85,7 @@ public final class WeaponTypes {
 
     /**
      * What a player attacks with: the main hand's weapon type and whether the off hand holds a weapon of the same
-     * type (dual wielding, Epic Fight: two swords or two daggers).
+     * type (dual wielding, two swords or two daggers).
      */
     public static Optional<Wielding> wielding(RegistryAccess access, LivingEntity entity, boolean byName) {
         return of(access, entity.getMainHandItem(), byName).map(main -> {

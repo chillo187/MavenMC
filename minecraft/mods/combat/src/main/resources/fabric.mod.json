@@ -3,7 +3,7 @@
   "id": "true_combat",
   "version": "${version}",
   "name": "True Combat",
-  "description": "New combat mechanics for Minecraft, each switchable: dodge roll, weapon combos with weapon types. Combat animations from Epic Fight by the Epic Fight Team, used with permission (True Combat is not affiliated with Epic Fight).",
+  "description": "New combat mechanics for Minecraft, each switchable: dodge roll, stamina wheel, weapon combos with weapon types, guard. Credits: see CREDITS.md.",
   "authors": [
     "MavenMC"
   ],

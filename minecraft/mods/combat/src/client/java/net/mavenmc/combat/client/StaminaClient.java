@@ -30,8 +30,13 @@ public final class StaminaClient {
         return state == null ? 0.0F : state.max();
     }
 
-    /** Whether an action with this cost (before the armor penalty) is affordable now. */
+    /** The wheel ran empty and is not yet a quarter full again (shown red; nothing that costs stamina works). */
+    public static boolean exhausted() {
+        return state != null && state.exhausted();
+    }
+
+    /** Whether an action that costs stamina can start now (it may take the rest and exhaust the player). */
     public static boolean affords(float cost) {
-        return state != null && state.stamina() >= cost * state.costFactor();
+        return state != null && !state.exhausted() && state.stamina() > 0.0F;
     }
 }

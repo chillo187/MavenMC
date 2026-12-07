@@ -19,6 +19,45 @@ public final class DodgeHudPlugin implements TrueHudPlugin {
     @Override
     public void registerModules(HudModuleRegistrar registrar) {
         registrar.register(new DodgeModule());
+        registrar.register(new StaminaModule());
+    }
+
+    private static final class StaminaModule implements HudModule {
+        @Override
+        public String id() {
+            return "true_combat:stamina";
+        }
+
+        @Override
+        public Component name() {
+            return Component.translatable("true_combat.hud.stamina");
+        }
+
+        @Override
+        public ModuleLayout defaultLayout() {
+            // Centred on the same spot as without True HUD (upper right of the crosshair).
+            return ModuleLayout.at(true, Anchor.CENTER, StaminaWheel.OFFSET_X, StaminaWheel.OFFSET_Y);
+        }
+
+        @Override
+        public boolean hasContent(Minecraft minecraft) {
+            return StaminaWheel.hasContent(minecraft);
+        }
+
+        @Override
+        public int width(Minecraft minecraft) {
+            return StaminaWheel.SIZE;
+        }
+
+        @Override
+        public int height(Minecraft minecraft) {
+            return StaminaWheel.SIZE;
+        }
+
+        @Override
+        public void render(GuiGraphicsExtractor graphics, Minecraft minecraft, int textColor) {
+            StaminaWheel.draw(graphics, 0, 0);
+        }
     }
 
     private static final class DodgeModule implements HudModule {

@@ -34,7 +34,7 @@ jobs:
           echo "JAR=$JAR CLIENT=$CLIENT"
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
-          for j in $(find ~/.gradle/caches -name '*.jar' | grep -i fabric | grep -v sources); do unzip -l "$j" 2>/dev/null | awk '{print $4}' | grep -i 'tooltip' | sed "s#^#$(basename $j): #"; done | sort -u | head -60
+          p net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback "."
           p net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback "."
           p net.minecraft.client.Minecraft "hasShiftDown|hasAltDown|hasControlDown"
           p net.minecraft.client.gui.Font "lineHeight"

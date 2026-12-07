@@ -16,8 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
 /**
- * Tooltip in the style of Artifacts (owner request 2026-12-07): name, "Slot: Ring" in gold, one grey sentence per
- * bonus, the mod name in blue italics. Trinkets' own lines are switched off ({@code showItemTooltip}) and the
+ * Tooltip (owner requests 2026-12-07): name, "Slot: Ring" in gold, the bonuses as vanilla attribute lines like on
+ * armour ("+1 Armor Toughness"), the mod name in blue italics. Trinkets' own lines are switched off ({@code showItemTooltip}) and the
  * attribute lines are hidden in the item component.
  */
 final class AccessoryTooltip {
@@ -34,7 +34,7 @@ final class AccessoryTooltip {
                 .append(Component.translatable("tooltip.true_accessories.slot."
                         + accessory.kind().name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.YELLOW)));
         for (Accessory.Bonus bonus : accessory.bonuses()) {
-            added.add(bonusLine(bonus).withStyle(ChatFormatting.GRAY));
+            added.add(bonusLine(bonus));
         }
         added.add(Component.literal("True Accessories").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
         lines.addAll(Math.min(1, lines.size()), added);
@@ -49,21 +49,28 @@ final class AccessoryTooltip {
         return null;
     }
 
-    /** "Increases Attack Damage by 1" / "Reduces Fall Damage Multiplier by 30%". */
-    static MutableComponent bonusLine(Accessory.Bonus bonus) {
+    /**
+     * The vanilla attribute line, exactly like armour tooltips (owner request 2026-12-07): "+1 Armor Toughness",
+     * "+10% Attack Speed", "-30% Fall Damage Multiplier" – vanilla translation keys and the attribute's own colour
+     * (blue for a good bonus, red for a bad one).
+     */
+    static Component bonusLine(Accessory.Bonus bonus) {
         Attribute attribute = BuiltInRegistries.ATTRIBUTE.getValue(Identifier.withDefaultNamespace(bonus.attribute()));
         Component name = attribute == null ? Component.literal(bonus.attribute())
                 : Component.translatable(attribute.getDescriptionId());
-        String key = bonus.amount() < 0 ? "tooltip.true_accessories.decrease" : "tooltip.true_accessories.increase";
-        return Component.translatable(key, name, amount(bonus));
+        int op = switch (bonus.operation()) {
+            case ADD_VALUE -> 0;
+            case ADD_MULTIPLIED_BASE -> 1;
+            case ADD_MULTIPLIED_TOTAL -> 2;
+        };
+        String key = "attribute.modifier." + (bonus.amount() < 0 ? "take." : "plus.") + op;
+        MutableComponent line = Component.translatable(key, amount(bonus), name);
+        return attribute == null ? line.withStyle(ChatFormatting.BLUE) : line.withStyle(attribute.getStyle(bonus.amount() > 0));
     }
 
     static String amount(Accessory.Bonus bonus) {
         double value = Math.abs(bonus.amount());
-        if (bonus.operation() != Accessory.Operation.ADD_VALUE) {
-            return format(value * 100) + "%";
-        }
-        return format(value);
+        return format(bonus.operation() == Accessory.Operation.ADD_VALUE ? value : value * 100);
     }
 
     private static String format(double value) {

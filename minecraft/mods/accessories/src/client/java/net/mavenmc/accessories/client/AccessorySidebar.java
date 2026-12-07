@@ -1,29 +1,103 @@
 package net.mavenmc.accessories.client;
 
-import net.mavenmc.accessories.client.mixin.AbstractContainerScreenAccessor;
+import eu.pb4.trinkets.impl.TrinketsConfig;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
-import net.minecraft.client.gui.components.Button;
+import net.mavenmc.accessories.TrueAccessories;
+import net.mavenmc.accessories.client.mixin.AbstractContainerScreenAccessor;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.Slot;
 
 /**
- * The fold-out accessory sidebar (owner request 2026-12-07): a small button on the player preview of the survival
- * inventory opens and closes Trinkets' slot sidebar. Folded in by default; the state lasts for the game session.
+ * The fold-out accessory panel, laid out like the Accessories mod by Wisp Forest (owner request 2026-12-07): a button
+ * with the Accessories figure icon on the player preview, a separate panel left of the inventory with one column of
+ * slots, and a visibility button on every slot's top-right corner. Sprites copied from Accessories (MIT).
  */
 public final class AccessorySidebar {
-    /** Button position relative to the inventory: top-left corner of the player preview. */
+    /** Distance between the inventory and the panel's slot column (pixels, added to Trinkets' layout). */
+    public static final int GAP = 12;
+    /** Visibility button: 8x8 on the slot's top-right corner. */
+    public static final int TOGGLE_X = 12;
+    public static final int TOGGLE_Y = -3;
+    public static final int TOGGLE_SIZE = 8;
+    /** Panel border around the slot column (the panel sprite has a 5 px nine-slice border). */
+    static final int PADDING = 7;
+    /** Open button: 12x12 in the top-left corner of the player preview. */
     static final int BUTTON_X = 27;
     static final int BUTTON_Y = 9;
-    static final int BUTTON_SIZE = 10;
+    static final int BUTTON_SIZE = 12;
+
+    private static final Identifier PANEL = sprite("panel");
+    private static final Identifier SLOT = sprite("slot");
+    private static final Identifier SHOWN = sprite("visibility_shown");
+    private static final Identifier HIDDEN = sprite("visibility_hidden");
+    private static final Identifier HIGHLIGHTED = sprite("visibility_highlighted");
+    private static final WidgetSprites OPEN = new WidgetSprites(sprite("open"), sprite("open_highlighted"));
     private static boolean open;
 
     private AccessorySidebar() {
     }
 
+    private static Identifier sprite(String name) {
+        return TrueAccessories.id("sidebar/" + name);
+    }
+
     public static boolean isOpen() {
         return open;
+    }
+
+    public static boolean visibilityTogglesEnabled() {
+        TrinketsConfig.Gameplay gameplay = TrinketsConfig.serverSyncedGameplay;
+        return gameplay != null && gameplay.equipmentHiding;
+    }
+
+    public static Identifier visibilitySprite(boolean visible, boolean hovered) {
+        return hovered ? HIGHLIGHTED : visible ? SHOWN : HIDDEN;
+    }
+
+    public static boolean isAtVisibilityToggle(int left, int top, Slot slot, double mouseX, double mouseY) {
+        int x = left + slot.x + TOGGLE_X;
+        int y = top + slot.y + TOGGLE_Y;
+        return mouseX >= x && mouseX < x + TOGGLE_SIZE && mouseY >= y && mouseY < y + TOGGLE_SIZE;
+    }
+
+    /** Panel rectangle in screen coordinates (x, y, width, height), or {@code null} without accessory slots. */
+    static int[] panel(AbstractContainerScreen<?> screen) {
+        AbstractContainerScreenAccessor pos = (AbstractContainerScreenAccessor) screen;
+        int minX = Integer.MAX_VALUE;
+        int minY = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE;
+        int maxY = Integer.MIN_VALUE;
+        for (Slot slot : screen.getMenu().slots) {
+            if (isAccessorySlot(slot)) {
+                minX = Math.min(minX, slot.x);
+                minY = Math.min(minY, slot.y);
+                maxX = Math.max(maxX, slot.x + 16);
+                maxY = Math.max(maxY, slot.y + 16);
+            }
+        }
+        if (minX == Integer.MAX_VALUE) {
+            return null;
+        }
+        return new int[] {pos.trueAccessories$leftPos() + minX - PADDING, pos.trueAccessories$topPos() + minY - PADDING,
+                maxX - minX + 2 * PADDING, maxY - minY + 2 * PADDING};
+    }
+
+    public static boolean isInsidePanel(AbstractContainerScreen<?> screen, double x, double y) {
+        int[] panel = open ? panel(screen) : null;
+        return panel != null && x >= panel[0] && x < panel[0] + panel[2] && y >= panel[1] && y < panel[1] + panel[3];
+    }
+
+    private static boolean isAccessorySlot(Slot slot) {
+        return slot.getClass().getName().equals("eu.pb4.trinkets.impl.slots.SurvivalTrinketSlot");
     }
 
     static void register() {
@@ -31,12 +105,8 @@ public final class AccessorySidebar {
             if (!(screen instanceof InventoryScreen inventory)) {
                 return;
             }
-            Button button = Button.builder(label(), b -> {
-                open = !open;
-                b.setMessage(label());
-            }).bounds(0, 0, BUTTON_SIZE, BUTTON_SIZE)
-                    .tooltip(Tooltip.create(Component.translatable("gui.true_accessories.sidebar.toggle")))
-                    .build();
+            ImageButton button = new ImageButton(0, 0, BUTTON_SIZE, BUTTON_SIZE, OPEN, b -> open = !open);
+            button.setTooltip(Tooltip.create(Component.translatable("gui.true_accessories.sidebar.toggle")));
             Screens.getWidgets(screen).add(button);
             // Follows the inventory when the recipe book moves it.
             ScreenEvents.beforeExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> {
@@ -44,10 +114,22 @@ public final class AccessorySidebar {
                 button.setX(pos.trueAccessories$leftPos() + BUTTON_X);
                 button.setY(pos.trueAccessories$topPos() + BUTTON_Y);
             });
+            ScreenEvents.afterBackground(screen).register((s, graphics, mouseX, mouseY, delta) -> draw(inventory, graphics));
         });
     }
 
-    private static Component label() {
-        return Component.literal(open ? "-" : "+");
+    private static void draw(InventoryScreen screen, GuiGraphicsExtractor graphics) {
+        int[] panel = open ? panel(screen) : null;
+        if (panel == null) {
+            return;
+        }
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PANEL, panel[0], panel[1], panel[2], panel[3]);
+        AbstractContainerScreenAccessor pos = (AbstractContainerScreenAccessor) screen;
+        for (Slot slot : screen.getMenu().slots) {
+            if (isAccessorySlot(slot)) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, pos.trueAccessories$leftPos() + slot.x - 1,
+                        pos.trueAccessories$topPos() + slot.y - 1, 18, 18);
+            }
+        }
     }
 }

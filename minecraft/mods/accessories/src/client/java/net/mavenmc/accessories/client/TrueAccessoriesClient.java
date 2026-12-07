@@ -11,6 +11,8 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 public final class TrueAccessoriesClient implements ClientModInitializer {
     /** Trinkets Updated layout: a button at the player preview folds out a column with all slots. */
     static final String UI_STYLE = "flat_sidebar";
+    /** Slots per column before Trinkets starts a second one: all accessory slots fit in one column. */
+    static final int SIDEBAR_HEIGHT = 16;
 
     @Override
     public void onInitializeClient() {
@@ -30,6 +32,8 @@ public final class TrueAccessoriesClient implements ClientModInitializer {
         config.uiStyle = UI_STYLE;
         config.showSlotTooltip = true;
         config.showItemTooltip = false;
+        // One column (Trinkets wraps after sidebarHeight slots), like the Accessories mod.
+        config.sidebarHeight = SIDEBAR_HEIGHT;
         // TrinketsClient implements an entrypoint interface of a library that is not on our compile classpath,
         // so its static method is called reflectively.
         try {

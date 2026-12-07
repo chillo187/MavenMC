@@ -33,8 +33,6 @@
   "block.true_accessories.ruby_ore": "Rubinerz",
   "block.true_accessories.deepslate_ruby_ore": "Tiefenschiefer-Rubinerz",
   "tooltip.true_accessories.slot": "Slot: ",
-  "tooltip.true_accessories.increase": "Erhöht %s um %s",
-  "tooltip.true_accessories.decrease": "Verringert %s um %s",
   "tooltip.true_accessories.slot.head_piece": "Kopf",
   "tooltip.true_accessories.slot.glasses": "Gesicht",
   "tooltip.true_accessories.slot.necklace": "Halskette",

@@ -17,17 +17,21 @@ Owner decision 2026-12-07: icons may be taken from other mods. Only permissively
 | steadfast_spikes | steadfast_spikes | Artifacts | MIT |
 | shrinking_charm | charm_of_shrinking | Artifacts | MIT |
 | feather_circlet (shown as feather hat) | anglers_hat | Artifacts | MIT |
-| leather_belt | belt | ToolBelt (David Quintana / gigaherz) | BSD-3-Clause |
-| rabbit_hide_belt, golden_belt, iron_belt | dyed_belt, recoloured | ToolBelt | BSD-3-Clause |
+| leather_belt | utility_belt | Utility Belt (Jamalam) | MIT |
+| rabbit_hide_belt, golden_belt, iron_belt | utility_belt, leather recoloured | Utility Belt | MIT |
 | golden_circlet | hallowed_crown | Mythic Metals Decorations (Noaaan) | MIT |
 | diamond_crown | hydrargym_crown | Mythic Metals Decorations | MIT |
 
 Licence texts: MIT – Copyright (c) 2019 Wouter Pauwels (Artifacts); Copyright (c) 2021 Noaaan (Mythic Metals
-Decorations). BSD-3-Clause – Copyright (c) 2024, David Quintana (ToolBelt): redistribution with or without
-modification is permitted provided the copyright notice, the conditions and the disclaimer are reproduced; the
-author's name may not be used to endorse derived products. Full texts in the source repositories
-(github.com/ochotonida/artifacts, github.com/gigaherz/ToolBelt, github.com/Noaaan/MythicMetalsDecorations) and in
+Decorations). Copyright 2026 Jamalam (Utility Belt). Full texts in the source repositories
+(github.com/ochotonida/artifacts, github.com/JamCoreModding/utility-belt, github.com/Noaaan/MythicMetalsDecorations) and in
 `docs/THIRD_PARTY_NOTICES.md`.
 
 Checked and **not** used: Botania (copyleft clause), Spectrum (LGPL + Commons Clause), Relics, Iron's Spells,
 Mythic Metals main assets (All Rights Reserved).
+
+## Sidebar GUI sprites (Accessories by Wisp Forest, MIT)
+`assets/true_accessories/textures/gui/sprites/sidebar/`: `panel.png` (+ `.mcmeta`) = `sprites/background_patch.png`,
+`slot.png` = `theme/light/slot.png`, `visibility_shown/hidden/highlighted.png` = `sprites/widget/8x8/button`,
+`button_disabled`, `button_highlighted`; `open.png` / `open_highlighted.png` = `sprites/widget/12x12/button(_highlighted)`
+with `accessories_open_icon(_hovered).png` on top. Copyright (c) 2024 Wisp Forest – github.com/wisp-forest/accessories.

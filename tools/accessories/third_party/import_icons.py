@@ -2,7 +2,7 @@
 copied"; only permissive licences used – see NOTICE.md). Some icons are recoloured with a gradient map.
 
 Usage (repository root), with shallow clones of the source repositories:
-  python3 -I tools/accessories/third_party/import_icons.py <artifacts> <ToolBelt> <MythicMetalsDecorations>
+  python3 -I tools/accessories/third_party/import_icons.py <artifacts> <ToolBelt> <MythicMetalsDecorations> <utility-belt>
 """
 import sys
 from pathlib import Path
@@ -13,6 +13,7 @@ OUT = Path("minecraft/mods/accessories/src/main/resources/assets/true_accessorie
 ART = "common/src/main/resources/assets/artifacts/textures/item"
 BELT = "src/main/resources/assets/toolbelt/textures/item"
 MMD = "src/main/resources/assets/mythicmetals_decorations/textures/item/armor"
+UB = "common/src/main/resources/assets/utility_belt/textures/item"
 
 # Gradient maps (dark -> light) for recoloured icons.
 IRON = [(40, 40, 44), (90, 90, 96), (150, 150, 156), (205, 205, 210), (245, 245, 248)]
@@ -53,7 +54,8 @@ def load(root, folder, name):
 
 
 def main():
-    artifacts, toolbelt, mythic = sys.argv[1:4]
+    artifacts, toolbelt, mythic, utility = sys.argv[1:5]
+    brownish = lambda p: p[0] >= p[1] >= p[2] and p[0] - p[2] > 25     # leather pixels, not the cyan studs
     goldish = lambda p: p[0] > 120 and p[0] > p[2] + 40     # yellow/orange pixels
     icons = {
         # Artifacts (MIT)
@@ -70,11 +72,11 @@ def main():
         "steadfast_spikes": load(artifacts, ART, "steadfast_spikes"),
         "shrinking_charm": load(artifacts, ART, "charm_of_shrinking"),
         "feather_circlet": load(artifacts, ART, "anglers_hat"),
-        # ToolBelt (BSD-3-Clause)
-        "leather_belt": load(toolbelt, BELT, "belt"),
-        "rabbit_hide_belt": gradient(load(toolbelt, BELT, "dyed_belt"), RABBIT),
-        "golden_belt": gradient(load(toolbelt, BELT, "dyed_belt"), GOLD),
-        "iron_belt": gradient(load(toolbelt, BELT, "dyed_belt"), IRON),
+        # Utility Belt (MIT) – owner feedback 2026-12-07: the ToolBelt belts were not good enough
+        "leather_belt": load(utility, UB, "utility_belt"),
+        "rabbit_hide_belt": recolour_where(load(utility, UB, "utility_belt"), RABBIT, brownish),
+        "golden_belt": recolour_where(load(utility, UB, "utility_belt"), GOLD, brownish),
+        "iron_belt": recolour_where(load(utility, UB, "utility_belt"), IRON, brownish),
         # Mythic Metals Decorations (MIT)
         "golden_circlet": load(mythic, MMD, "hallowed_crown"),
         "diamond_crown": load(mythic, MMD, "hydrargym_crown"),

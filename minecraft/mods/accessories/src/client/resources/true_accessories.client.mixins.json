@@ -5,6 +5,8 @@
   "client": [
     "AbstractContainerScreenAccessor",
     "SidebarTrinketScreenManagerMixin",
+    "SidebarTrinketSlotStateImplMixin",
+    "TrinketScreenManagerMixin",
     "SurvivalTrinketSlotMixin"
   ],
   "injectors": {

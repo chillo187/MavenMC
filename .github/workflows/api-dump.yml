@@ -34,19 +34,7 @@ jobs:
           echo "JAR=$JAR CLIENT=$CLIENT"
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
-          p net.minecraft.world.item.Item "getTooltipImage|appendHoverText|TooltipContext"
-          p net.minecraft.world.inventory.tooltip.TooltipComponent "."
-          p net.minecraft.world.inventory.tooltip.BundleTooltip "."
-          p net.minecraft.world.item.BundleItem "getTooltipImage"
-          p net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent "."
-          p net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip "."
-          m net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip "extract|render|drawSlot|getWidth|getHeight|slot"
-          p net.minecraft.world.item.component.TooltipDisplay "."
-          p net.minecraft.world.item.component.ItemContainerContents "."
-          p net.minecraft.world.item.Item\$Properties "component|stacksTo"
-          p net.minecraft.client.gui.GuiGraphicsExtractor "blitSprite|item|itemDecorations|text|fill|Sprite"
+          for j in $(find ~/.gradle/caches -name '*.jar' | grep -i fabric | grep -v sources); do unzip -l "$j" 2>/dev/null | awk '{print $4}' | grep -i 'tooltip' | sed "s#^#$(basename $j): #"; done | sort -u | head -60
           p net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback "."
-          p net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback "."
-          p net.minecraft.client.gui.screens.Screen "hasShiftDown|hasAltDown|hasControlDown"
-          p net.minecraft.client.input.InputWithModifiers "."
-          javap -cp "$ALL" -p -c net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip | grep -o "Field [a-zA-Z_$]*:Lnet/minecraft/resources/Identifier;\|String [a-z_/]*" | sort -u
+          p net.minecraft.client.Minecraft "hasShiftDown|hasAltDown|hasControlDown"
+          p net.minecraft.client.gui.Font "lineHeight"

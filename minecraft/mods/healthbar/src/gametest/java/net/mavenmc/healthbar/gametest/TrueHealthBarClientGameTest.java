@@ -21,7 +21,7 @@ import net.mavenmc.healthbar.client.HealthBarScreen;
 import net.mavenmc.healthbar.client.TrueHealthBarClient;
 import net.mavenmc.healthbar.config.HealthBarConfig;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,7 +48,7 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             context.waitTicks(20);
             int zombie = context.computeOnClient(client -> {
                 for (var entity : client.level.entitiesForRendering()) {
-                    if (entity.getType() == EntityType.ZOMBIE) {
+                    if ("minecraft:zombie".equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString())) {
                         return entity.getId();
                     }
                 }

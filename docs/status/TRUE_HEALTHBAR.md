@@ -2,8 +2,8 @@
 
 _Owned by the True HealthBar chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** owner answered the spec questions 2026-12-07 (spec section 11); references analysed (spec section 13);
-waiting for the owner's go for HB1. No code yet.
+**Current:** owner answered the spec questions 2026-12-07 (spec section 11); HB1 built 2026-12-07 (health bars, 14 types, quick settings on key H);
+waiting for the owner's visual check.
 
 ## Requests to other chats
 - (none)
@@ -17,3 +17,7 @@ waiting for the owner's go for HB1. No code yet.
   bars a pure True HealthBar feature (no True HUD), key H opens the settings, never through walls.
 - 2026-12-07: owner allowed analysing the supplied jars (YDM, luavixen Damage Numbers, boyonk Bossbar); behaviour,
   14 YDM bar types and damage-number behaviour recorded in spec section 13 (nothing copied).
+- 2026-12-07: HB1 – mod skeleton (client-only, true_core config), health bars with all filters (looked at / hurt /
+  aggressive / always, range, who, block list), 14 bar types (own textures + vanilla heart sprites), drain trail,
+  name instead of the vanilla name tag, quick settings on key H with live preview, `/truehealthbar`; client game test.
+  Mixin targets: `LivingEntityRenderer` (extractRenderState, submit), `LivingEntityRenderState`.

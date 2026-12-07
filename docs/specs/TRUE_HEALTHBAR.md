@@ -260,3 +260,13 @@ colour, style, darken sky, thicken fog). The look is the vanilla boss bar; no ow
   settings already listed in 4.2.
 - 8: YDM has no mini-boss bars → none by default (like YDM).
 - 13: YDM shows no extra info → none.
+
+## 14. HB1 implementation notes (2026-12-07)
+- Rendering: two client Mixins on `LivingEntityRenderer` (end of extract and submit) and one on
+  `LivingEntityRenderState` (per-state bar data); justification in the Mixin classes. The bar is a flat,
+  camera-facing quad set above the name-tag point, 1 bar pixel = 0.0125 blocks at 100 %, render type `text`
+  (full bright, depth-tested, nearest filtering). The vanilla name tag is replaced while the bar shows the name.
+- Bar textures: `tools/healthbar/make_bars.py` (own drawings, sizes as in 13.2); heart types reference the
+  vanilla heart sprites by id (`textures/gui/sprites/hud/heart/*.png`), nothing copied.
+- Hearts: 2 health per heart, 10 per row, at most 20 hearts (bigger mobs: max/20 per heart).
+- Not in HB1: colour modes per group (H9) – the bar types have fixed colours like the reference.

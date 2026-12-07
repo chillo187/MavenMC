@@ -1,6 +1,6 @@
 # True HealthBar – specification (draft)
 
-_Status: draft 2026-12-07, waiting for the owner's answers to the open questions (section 10)._
+_Status: draft 2026-12-07; owner answers 2026-12-07 in section 11, still open: section 12._
 _Owned by the True HealthBar chat (see `docs/status/README.md`)._
 
 ## 1. Goal
@@ -171,3 +171,37 @@ Target like True HUD: below 0.2 ms per frame with 50 mobs in range (measured on 
 13. **Extra info on the bar** (armor value, absorption/golden hearts, effects)? Recommendation: not in 0.1.0.
 14. **Target panel at the screen edge** (Jade/ToroHealth style: name + bar of the mob in the crosshair as a True HUD
     module)? Not in your list. Recommendation: not now; easy to add later as a HUD module.
+
+## 11. Owner decisions 2026-12-07 (answers to section 10)
+1. Default visibility as recommended: crosshair target + mobs damaged in the last 10 s, up to 24 blocks.
+2. **World mode** like YDM: the bar gets smaller with distance (no screen mode). "Pixel-perfect" = crisp textures
+   (nearest filtering, whole-pixel texture layout), not constant screen size.
+3. **All bar types** of YDM's MobHealthBar and of every reference mod named in section 2, including the heart
+   variants, and the fonts/sizes used for damage numbers (details and limits: section 12, Q-A).
+4. Who by default as recommended: hostile + passive + own pets on, other players and own player off.
+5. Numbers default `14 / 20`.
+6. Damage numbers **like YDM** (behaviour to be confirmed, section 12, Q-B).
+7. Boss frames: own drawings, but **strictly based on the reference mods** (Cataclysm Boss Bar, boyonk's Bossbar,
+   vanilla) – no invented designs.
+8. Mini-boss bars: like YDM (to be confirmed, section 12, Q-B).
+9. **Boss bars are a pure True HealthBar feature** – no True HUD module. Size, position and style are True HealthBar
+   settings; the vanilla boss bar is restyled by True HealthBar itself. Section 4.3 B5 and section 5.3/5.4 change
+   accordingly; no True HUD dependency.
+10. **Key H** opens the True HealthBar settings screen directly (like YDM's bar selector on H). Free choice in the
+   vanilla controls menu; never key code -1.
+11. The True Weapons training dummy is skipped.
+12. **Never visible through walls** – no option.
+13. Extra info (armor, absorption, effects): like YDM (to be confirmed, section 12, Q-B).
+14. No target panel at the screen edge.
+
+## 12. Still open (2026-12-07)
+- **Q-A Copying look-alikes:** YDM (All Rights Reserved), Damage Numbers by luavixen (ARR) and Neat's textures
+  (CC BY-NC-SA 3.0) may not be copied pixel for pixel. Plan: for every bar type of the references an own drawing
+  of the same kind (same shape, layout, colours, size), drawn from the owner's screenshots. A 1:1 copy only with the
+  author's written permission (like EnderPack). Fonts: only fonts with a licence that allows bundling (e.g. SIL OFL);
+  the fonts bundled by DamageNumbers (mel1x, MIT) are checked one by one before use.
+- **Q-B YDM behaviour:** YDM's public page does not describe its damage numbers, bosses/mini-bosses or extra info
+  (armor, absorption). The owner describes or screenshots what YDM does in-game (his own observation is allowed;
+  its jar is not read).
+- **Q-C Screenshots:** the owner sends screenshots of all 13 YDM bar types (its H selector) and of the other
+  references he wants; Claude cannot download images from mod pages in this environment.

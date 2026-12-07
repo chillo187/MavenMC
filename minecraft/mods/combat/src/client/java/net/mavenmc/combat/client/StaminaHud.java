@@ -4,14 +4,14 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.combat.TrueCombat;
 import net.mavenmc.combat.config.CombatConfig;
-import net.mavenmc.combat.network.DodgeStatePayload;
 import net.mavenmc.combat.stamina.StaminaState;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * The stamina display in one of three styles (setting "Stamina display"): the wheel, a bar or one tile per roll.
+ * The stamina display in one of three styles (setting "Stamina display"): the wheel, a bar or arrows (10 points
+ * each). All three show stamina points only: armor makes actions cost more, it never changes the display.
  *
  * <p>The stamina wheel next to the crosshair: a ring that fills clockwise from the top. A full ring is a full wheel
  * ({@link StaminaState#WHEEL} points); only the part the player has (base plus bonuses) is drawn, so the wheel
@@ -59,11 +59,29 @@ public final class StaminaHud implements HudElement {
     static final int BAR_HEIGHT = 2;
     /** Distance from the screen centre (crosshair) to the top of the bar or the tiles. */
     static final int BELOW_CROSSHAIR = 9;
-    /** Tiles: a chevron ">" per roll, 5 pixels wide and 7 high, 2 pixels apart. */
-    private static final int TILE_WIDTH = 5;
-    private static final int TILE_HEIGHT = 7;
-    private static final int TILE_GAP = 2;
-    private static final int MAX_TILES = 20;
+    /** Tiles: one arrow per {@link #POINTS_PER_TILE} stamina points (armor changes the costs, never the display). */
+    static final float POINTS_PER_TILE = 10.0F;
+    /** Arrow sprite: '.' empty, 'o' outline, 'L' light upper arm, 'M' tip, 'D' darker lower arm. */
+    private static final String[] ARROW = {
+            ".ooo.....",
+            "oLLLo....",
+            ".oLLLo...",
+            "..oLLLo..",
+            "...oMMMo.",
+            "..oDDDo..",
+            ".oDDDo...",
+            "oDDDo....",
+            ".ooo....."
+    };
+    private static final int TILE_WIDTH = 9;
+    private static final int TILE_HEIGHT = ARROW.length;
+    /** Horizontal step from one arrow to the next (they nest like ">>>"). */
+    private static final int TILE_STEP = 6;
+    private static final int MAX_TILES = 10;
+    /** Arrow colours: outline, light, tip, dark – full, empty and exhausted. */
+    private static final int[] FULL = {0xF0142238, 0xFFF2F8FF, 0xFFB4D6FF, 0xFF3F86E0};
+    private static final int[] EMPTY = {0xA0142238, 0x55C8D8F0, 0x55A0B8D8, 0x55607898};
+    private static final int[] TIRED = {0xF0381410, 0xFFFFD8D0, 0xFFFF8C7C, 0xFFD83A2C};
 
     static CombatConfig.StaminaDisplay style() {
         return TrueCombat.config().staminaDisplay();
@@ -74,7 +92,7 @@ public final class StaminaHud implements HudElement {
         return switch (style()) {
             case WHEEL -> SIZE;
             case BAR -> barWidth(StaminaClient.max());
-            case TILES -> tiles() * (TILE_WIDTH + TILE_GAP) - TILE_GAP;
+            case TILES -> (tiles() - 1) * TILE_STEP + TILE_WIDTH;
         };
     }
 
@@ -91,15 +109,8 @@ public final class StaminaHud implements HudElement {
         return Math.max(1, Math.round(points * BAR_PIXELS_PER_POINT));
     }
 
-    /** Stamina one roll costs with the current armor (one tile). */
-    private static float tileCost() {
-        DodgeStatePayload rules = DodgeClient.rules();
-        float cost = rules == null || rules.staminaCost() <= 0.0F ? 10.0F : rules.staminaCost();
-        return Math.max(1.0F, cost * StaminaClient.costFactor());
-    }
-
     private static int tiles() {
-        return Math.clamp((int) Math.ceil(StaminaClient.max() / tileCost() - 0.01F), 1, MAX_TILES);
+        return Math.clamp((int) Math.ceil(StaminaClient.max() / POINTS_PER_TILE - 0.01F), 1, MAX_TILES);
     }
 
     /** Draws the display in the current style with its top-left corner at ({@code x}, {@code y}). */
@@ -121,28 +132,60 @@ public final class StaminaHud implements HudElement {
     }
 
     private static void drawTiles(GuiGraphicsExtractor graphics, int x, int y) {
-        float cost = tileCost();
-        int fill = StaminaClient.exhausted() ? EXHAUSTED_COLOR : FILL_COLOR;
-        float stamina = Math.max(0.0F, StaminaClient.stamina());
+        float max = StaminaClient.max();
+        float stamina = Math.clamp(StaminaClient.stamina(), 0.0F, max);
+        boolean tired = StaminaClient.exhausted();
+        if (max != tilesMax || stamina != tilesStamina || tired != tilesTired) {
+            computeTileRuns(max, stamina, tired);
+        }
+        for (int run = 0; run < tileRunCount; run += 4) {
+            int row = TILE_RUNS[run];
+            graphics.fill(x + TILE_RUNS[run + 1], y + row, x + TILE_RUNS[run + 2], y + row + 1, TILE_RUNS[run + 3]);
+        }
+    }
+
+    /** Pixel runs of the arrows (row, first column, end column, colour), recomputed only when the stamina changes. */
+    private static final int[] TILE_RUNS = new int[4 * MAX_TILES * TILE_HEIGHT * 8];
+    private static int tileRunCount;
+    private static float tilesMax = -1.0F;
+    private static float tilesStamina = -1.0F;
+    private static boolean tilesTired;
+
+    private static void computeTileRuns(float max, float stamina, boolean tired) {
+        tilesMax = max;
+        tilesStamina = stamina;
+        tilesTired = tired;
+        tileRunCount = 0;
         int count = tiles();
         for (int tile = 0; tile < count; tile++) {
-            // The last tile can be shorter (a wheel that is not a whole number of rolls): only its part is drawn.
-            float tileStart = tile * cost;
-            float owned = Math.clamp((StaminaClient.max() - tileStart) / cost, 0.0F, 1.0F);
-            float filled = Math.clamp((stamina - tileStart) / cost, 0.0F, 1.0F);
-            int left = x + tile * (TILE_WIDTH + TILE_GAP);
+            // Each arrow holds 10 points and fills from left to right; the last one can be cut (e.g. 25 = 2.5 arrows).
+            float start = tile * POINTS_PER_TILE;
+            int owned = Math.round(Math.clamp((max - start) / POINTS_PER_TILE, 0.0F, 1.0F) * TILE_WIDTH);
+            float filled = Math.clamp((stamina - start) / POINTS_PER_TILE, 0.0F, 1.0F) * TILE_WIDTH;
+            int left = tile * TILE_STEP;
             for (int row = 0; row < TILE_HEIGHT; row++) {
-                // Chevron ">": two pixels per row, moving right to the middle row and back.
-                int column = Math.min(row, TILE_HEIGHT - 1 - row);
-                int ownedColumns = Math.round(owned * TILE_WIDTH);
-                int filledColumns = filled >= 1.0F ? TILE_WIDTH : (int) (filled * TILE_WIDTH);
-                for (int dx = 0; dx < 2; dx++) {
-                    int px = column + dx;
-                    if (px >= TILE_WIDTH || px >= ownedColumns) {
-                        continue;
+                int runStart = 0;
+                int runColor = 0;
+                for (int column = 0; column <= TILE_WIDTH; column++) {
+                    int color = 0;
+                    if (column < owned) {
+                        int part = ".oLMD".indexOf(ARROW[row].charAt(column)) - 1;
+                        if (part >= 0) {
+                            // The outline of a filled column is the full outline; partly filled arrows split by column.
+                            int[] palette = column + 0.5F <= filled ? (tired ? TIRED : FULL) : EMPTY;
+                            color = palette[part];
+                        }
                     }
-                    int color = px < filledColumns ? fill : TRACK_COLOR;
-                    graphics.fill(left + px, y + row, left + px + 1, y + row + 1, color);
+                    if (color != runColor) {
+                        if (runColor != 0) {
+                            TILE_RUNS[tileRunCount++] = row;
+                            TILE_RUNS[tileRunCount++] = left + runStart;
+                            TILE_RUNS[tileRunCount++] = left + column;
+                            TILE_RUNS[tileRunCount++] = runColor;
+                        }
+                        runStart = column;
+                        runColor = color;
+                    }
                 }
             }
         }

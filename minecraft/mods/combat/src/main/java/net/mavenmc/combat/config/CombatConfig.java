@@ -32,7 +32,7 @@ import net.mavenmc.core.settings.SettingsSchema;
  * @param weightPenalty        how much armor makes stamina costs higher, in percent
  * @param firstPersonView      client: what the combat animations show in first person
  * @param weaponTrails         client: a light streak follows the blade during attacks
- * @param staminaDisplay       client: how the stamina is shown (wheel, bar or one tile per roll)
+ * @param staminaDisplay       client: how the stamina is shown (wheel, bar or arrows of 10 points)
  */
 public record CombatConfig(boolean dodgeEnabled, int rollDistance, int rollCooldown, int rollCharges, int rollHungerCost, boolean hungerBlocksRoll, int invulnerabilityTicks, CooldownDisplay cooldownDisplay, boolean notReadySound, boolean weaponMovesets, boolean weaponTypesByName, boolean combatStances, boolean guardEnabled, RollCost rollCost, int rollStamina, int baseStamina, int staminaRegen, int weightPenalty, FirstPersonView firstPersonView, boolean weaponTrails, StaminaDisplay staminaDisplay) {
     /** When the cooldown display below the crosshair is visible (client setting). */
@@ -61,7 +61,7 @@ public record CombatConfig(boolean dodgeEnabled, int rollDistance, int rollCoold
         WHEEL,
         /** One bar below the crosshair. */
         BAR,
-        /** One tile per roll below the crosshair. */
+        /** Arrows below the crosshair, one per 10 stamina points. */
         TILES
     }
 

@@ -24,7 +24,7 @@ Stamina wheel (owner decision 2026-12-07): one wheel = 100 points, every player 
 5 points/s (`staminaRegen` 100 %), paused only 1 s after spending (attacks and holding the guard no longer stop it);
 an action needs its full cost (owner 2026-12-07); emptying the wheel exhausts the player (red, no stamina actions)
 until a quarter of the own wheel is back. A new roll only when the previous one has finished (13 ticks; fixed roll
-chaining that looked like flying), ground only. Display setting `staminaDisplay`: wheel (default), bar, arrows (one
+chaining that looked like flying), ground only. Display setting `staminaDisplay`: bar (default, owner 2026-12-07), wheel, arrows (one
 shaded arrow per 10 points; armor only raises costs, never changes the display – owner 2026-12-07); arrows sit in the armor-bar row centred over the
 hunger bar, shown like a status bar in survival; wheel and bar stay at the crosshair; True HUD can move all; hunger-only roll settings marked in their tooltips. HUD `StaminaWheel` upper right of the crosshair (True HUD module
 `true_combat:stamina`). No other mods' names in settings texts, log lines, mod description and code comments (owner

@@ -57,9 +57,9 @@ public record CombatConfig(boolean dodgeEnabled, int rollDistance, int rollCoold
 
     /** How the stamina is shown (client setting). */
     public enum StaminaDisplay {
-        /** A ring next to the crosshair that grows with bonuses (default). */
+        /** A ring next to the crosshair that grows with bonuses. */
         WHEEL,
-        /** One bar below the crosshair. */
+        /** One bar below the crosshair (default, owner decision 2026-12-07). */
         BAR,
         /** Arrows below the crosshair, one per 10 stamina points. */
         TILES
@@ -74,7 +74,7 @@ public record CombatConfig(boolean dodgeEnabled, int rollDistance, int rollCoold
     }
 
     public static final String MOD_ID = "true_combat";
-    public static final CombatConfig DEFAULTS = new CombatConfig(true, 3, 4, 1, 50, true, 0, CooldownDisplay.WHILE_RECHARGING, true, true, true, true, true, RollCost.STAMINA, 10, 25, 100, 100, FirstPersonView.WEAPON_ONLY, true, StaminaDisplay.WHEEL);
+    public static final CombatConfig DEFAULTS = new CombatConfig(true, 3, 4, 1, 50, true, 0, CooldownDisplay.WHILE_RECHARGING, true, true, true, true, true, RollCost.STAMINA, 10, 25, 100, 100, FirstPersonView.WEAPON_ONLY, true, StaminaDisplay.BAR);
 
     /** Settings up to the combat stances (a record codec takes at most 16 fields). */
     private record First(boolean dodgeEnabled, int rollDistance, int rollCooldown, int rollCharges, int rollHungerCost, boolean hungerBlocksRoll, int invulnerabilityTicks, CooldownDisplay cooldownDisplay, boolean notReadySound, boolean weaponMovesets, boolean weaponTypesByName, boolean combatStances) {

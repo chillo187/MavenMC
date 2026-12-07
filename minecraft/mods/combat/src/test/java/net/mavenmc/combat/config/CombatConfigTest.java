@@ -30,7 +30,7 @@ class CombatConfigTest {
         assertTrue(defaults.guardEnabled());
         assertEquals(CombatConfig.RollCost.STAMINA, defaults.rollCost(), "rolls cost stamina");
         assertEquals(10, defaults.rollStamina(), "a roll costs 10 points: two from the 25 starting points, ten from a full wheel");
-        assertEquals(CombatConfig.StaminaDisplay.WHEEL, defaults.staminaDisplay());
+        assertEquals(CombatConfig.StaminaDisplay.BAR, defaults.staminaDisplay());
         assertEquals(25, defaults.baseStamina(), "a quarter of the full wheel");
     }
 

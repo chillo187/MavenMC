@@ -18,8 +18,24 @@ turns and no longer wraps angles by 360° (a frame could land in the jump = flic
 rotation convention; E2 stances part 1: Epic Fight Extra hold/walk/run poses (`epicfightx_stances.json`) – the EFX
 attacks end in them (greatsword end vs EF hold 67°/172°, vs EFX hold 1°/4°); trident held 0.37 blocks further
 along the shaft (EF trident item skin, mixin `ItemInHandLayerMixin`); test spear grip in the middle. Known: 4 EFX
-clips have a 2 ms elbow flip (tachi auto3, greatsword auto3/dash, spear auto2 left arm). Waiting for the owner's
-check. Next: E2 rest (guard poses), E3 (bow/crossbow). No releases until all mods and the launcher are done (owner decision 2026-12-05).
+clips have a 2 ms elbow flip (tachi auto3, greatsword auto3/dash, spear auto2 left arm). E1 visual check still open
+(owner does it later together with the stamina wheel – remind him).
+Stamina wheel (owner decision 2026-12-07): one wheel = 100 points, every player starts with 25 (config
+`baseStamina`), bonuses extend it to 100; roll 7 points (`rollStamina`), blocked hits 0.5/1/1.5 … points; refills
+5 points/s (`staminaRegen` 100 %), paused only 1 s after spending (attacks and holding the guard no longer stop it);
+an action with too little stamina takes the rest and exhausts the player (wheel red, no stamina actions) until a
+quarter of the own wheel is back. HUD `StaminaWheel` upper right of the crosshair (True HUD module
+`true_combat:stamina`). No other mods' names in settings texts, log lines, mod description and code comments (owner
+decision; CREDITS.md and the license notice stay, the owner maintains the credits at the end). Still to rename with
+True Weapons: animation ids/files (`ef_*`, `efx_*`, `epicfight*.json`) and `tools/epicfight/`. Later (owner OK):
+enchantment "Stamina" (chest armor, +5 points per level). Next: E2 rest (guard poses), E3 (bow/crossbow).
+
+## Replies to other chats
+- **To True Accessories (2026-12-07): stamina attributes done** – final ids `true_combat:max_stamina` (extra stamina
+  points, 0–100; a full wheel is 100 points, players start with 25, so useful bonuses are up to +75) and
+  `true_combat:stamina_regen` (extra regeneration as a fraction, +0.1 = +10 %, 0–5). Wheel = base + bonus, capped at
+  100; the current stamina is cut when the maximum drops. Names translated: "Max Stamina" / "Max. Ausdauer",
+  "Stamina Regeneration" / "Ausdauer-Erholung". Suggested ruby values: +5 to +15 points. No releases until all mods and the launcher are done (owner decision 2026-12-05).
 
 ## History
 spec `docs/specs/TRUE_COMBAT.md` approved 2026-12-04 – one mod for all combat mechanics, each switchable; "True Dodge" merged into it; 0.1.0 = dodge roll (packages 2.18–2.22). 2.18 done and owner-checked; 2.19 (enchantments) done and owner-checked; 2.20–2.21 done and owner-checked; **True Combat 0.1.0 released internally 2026-12-04** (2.22; benchmark `docs/benchmarks/2026-12-04-true-combat.md`). Next: **combat system plan approved 2026-12-04** (`docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`, phases C1–C6; block and parry folded into C4); C1 in progress. 2026-12-04: owner switched to an Epic Fight port – True Combat is GPL-3.0 (ADR-0015), Epic Fight animation assets used with written permission (kept privately by the owner, not in the repository). Epic Fight combos checked by the owner (OK); combat stances, standstill attacks, `/truecombat testkit` (dev only) and bending arms/legs (Bendable Cuboids, ADR-0016) in main. 2026-12-05: repository is public with a fresh history (old history in the owner's private archive); wrist (item bones), quaternion blends (SlerpFade), Epic Fight attack speeds, animation bench (`AnimationBench`, workflow `bench.yml`) with exact frames matching the Epic Fight reference. Owner decisions 2026-12-05: axe = tool, Epic Fight attack rhythm, no lock-on, no skills/books; next C2 → C3 (incl. dual weapons) → C4 (guard). Smooth animations checked by the owner (spam jitter fixed). 2026-12-05: C2 (Epic Fight hit boxes from recorded swings, ADR-0017; multi-target, durability per target, swing through grass, root motion) and C3 dash/air attacks + dual wielding done; C4 guard + C5 stamina done (no parrying, rolls cost stamina, roll key left Alt), waiting for the owner's check. R = sheathe/draw into a weapon slot on the body (owner 2026-12-05, replaces the combat/travel mode) done, waiting for the owner's check. Fixes 2026-12-05 (bench-verified): left-hand items without the half-turn correction (it made them float; test models now define the left-hand display), off-hand sheath blade down, greatsword diagonal on the back, vanilla spears use the spear moveset (tag). Owner check OK 2026-12-05. Mace = sword combos + vanilla smash after a fall; hold = charged attack postponed (owner 2026-12-05). C2, C4, C5 owner check OK 2026-12-05. C6 done 2026-12-05: weapon trails (setting, owner decision), True Weapons guide, benchmarks (hit detection 0.012 ms median), launcher installs Bendable Cuboids (companion mods); True Combat 0.7.0 prepared (version, changelog), visual checks OK 2026-12-05. **No releases for now** (owner 2026-12-05): nothing is published until all mods and the launcher are done; then everything goes public together. Next: True Weapons in its own chat. Core change: **True Core 0.3.0** adds `ManagedConfig.reload()` (backward compatible; used by `/truecombat reload`).

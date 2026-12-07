@@ -1,0 +1,83 @@
+package net.mavenmc.accessories;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+
+/**
+ * A3 – accessories are found in chests of vanilla structures (owner decision Q15). One extra pool per chest with a
+ * single roll behind a chance condition, so a chest holds at most one accessory. Vanilla tables stay untouched apart
+ * from the added pool; tables replaced by a data pack are left alone.
+ */
+public final class AccessoryLoot {
+    /** Simple pieces: leather, iron, copper, gold and other common materials. */
+    public static final Set<Accessory> SIMPLE = EnumSet.of(
+            Accessory.AMETHYST_RING, Accessory.REDSTONE_RING, Accessory.LAPIS_RING,
+            Accessory.GOLDEN_HEART_NECKLACE, Accessory.IRON_SHIELD_NECKLACE,
+            Accessory.GOLDEN_CIRCLET, Accessory.FEATHER_CIRCLET,
+            Accessory.MINERS_GOGGLES, Accessory.COPPER_MONOCLE,
+            Accessory.LEATHER_BELT, Accessory.RABBIT_HIDE_BELT, Accessory.GOLDEN_BELT, Accessory.IRON_BELT,
+            Accessory.LEATHER_GLOVES, Accessory.IRON_GAUNTLETS, Accessory.CLIMBERS_GLOVES,
+            Accessory.RABBIT_FOOT_SHOES, Accessory.RUNNING_SHOES);
+    /** Valuable pieces: diamond, emerald, netherite, blaze, prismarine and the rarer specials. */
+    public static final Set<Accessory> VALUABLE = EnumSet.complementOf(EnumSet.copyOf(SIMPLE));
+
+    /** Chance that a chest of the tier holds an accessory (spec: 5–15 %). */
+    public static final float SIMPLE_CHANCE = 0.10F;
+    public static final float VALUABLE_CHANCE = 0.12F;
+
+    public static final List<ResourceKey<LootTable>> SIMPLE_CHESTS = chests(
+            "abandoned_mineshaft", "simple_dungeon", "desert_pyramid", "jungle_temple",
+            "shipwreck_supply", "shipwreck_treasure",
+            "village/village_weaponsmith", "village/village_armorer", "village/village_toolsmith",
+            "village/village_temple", "village/village_tannery");
+    public static final List<ResourceKey<LootTable>> VALUABLE_CHESTS = chests(
+            "stronghold_corridor", "stronghold_crossing", "stronghold_library", "ancient_city",
+            "bastion_treasure", "bastion_other", "bastion_bridge", "bastion_hoglin_stable",
+            "end_city_treasure", "underwater_ruin_big", "underwater_ruin_small");
+
+    private static final Map<ResourceKey<LootTable>, Boolean> VALUABLE_BY_CHEST = Stream.concat(
+                    SIMPLE_CHESTS.stream().map(key -> Map.entry(key, false)),
+                    VALUABLE_CHESTS.stream().map(key -> Map.entry(key, true)))
+            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+
+    private AccessoryLoot() {
+    }
+
+    private static List<ResourceKey<LootTable>> chests(String... names) {
+        return Stream.of(names)
+                .map(name -> ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/" + name)))
+                .toList();
+    }
+
+    static void register() {
+        LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
+            Boolean valuable = VALUABLE_BY_CHEST.get(key);
+            if (valuable != null && source.isBuiltin()) {
+                tableBuilder.withPool(pool(valuable));
+            }
+        });
+    }
+
+    private static LootPool.Builder pool(boolean valuable) {
+        LootPool.Builder pool = LootPool.lootPool()
+                .setRolls(ConstantValue.exactly(1))
+                .when(LootItemRandomChanceCondition.randomChance(valuable ? VALUABLE_CHANCE : SIMPLE_CHANCE));
+        for (Accessory accessory : valuable ? VALUABLE : SIMPLE) {
+            pool.add(LootItem.lootTableItem(AccessoryItems.get(accessory)));
+        }
+        return pool;
+    }
+}

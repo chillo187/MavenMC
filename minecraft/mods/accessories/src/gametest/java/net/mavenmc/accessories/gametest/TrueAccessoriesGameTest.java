@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.mavenmc.accessories.Accessory;
 import net.mavenmc.accessories.AccessoryItems;
 import net.mavenmc.accessories.AccessoryKind;
+import net.mavenmc.accessories.AccessoryLoot;
 import net.mavenmc.accessories.TrueAccessories;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -17,6 +18,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+import java.util.List;
+import java.util.Set;
 
 /** Server game tests for True Accessories A1: slots, bonuses while worn, stacking rings, elytra slot. */
 public final class TrueAccessoriesGameTest {
@@ -130,6 +139,46 @@ public final class TrueAccessoriesGameTest {
             }
         }
         helper.succeed();
+    }
+
+    /** A3: chests of the listed structures give at most one accessory, only from their tier, and sometimes one. */
+    @GameTest
+    public void chestLootContainsAccessories(GameTestHelper helper) {
+        checkLoot(helper, AccessoryLoot.SIMPLE_CHESTS, AccessoryLoot.SIMPLE);
+        checkLoot(helper, AccessoryLoot.VALUABLE_CHESTS, AccessoryLoot.VALUABLE);
+        helper.succeed();
+    }
+
+    private static void checkLoot(GameTestHelper helper, List<ResourceKey<LootTable>> chests, Set<Accessory> tier) {
+        LootParams params = new LootParams.Builder(helper.getLevel())
+                .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
+                .create(LootContextParamSets.CHEST);
+        for (ResourceKey<LootTable> key : chests) {
+            LootTable table = helper.getLevel().getServer().reloadableRegistries().getLootTable(key);
+            int found = 0;
+            for (int roll = 0; roll < 300; roll++) {
+                int inChest = 0;
+                for (ItemStack stack : table.getRandomItems(params)) {
+                    Accessory accessory = accessoryOf(stack);
+                    if (accessory != null) {
+                        helper.assertTrue(tier.contains(accessory), accessory + " in " + key + " is from the wrong tier");
+                        inChest += stack.getCount();
+                    }
+                }
+                helper.assertTrue(inChest <= 1, key + " gave " + inChest + " accessories in one chest");
+                found += inChest;
+            }
+            helper.assertTrue(found > 0, "no accessory in 300 rolls of " + key);
+        }
+    }
+
+    private static Accessory accessoryOf(ItemStack stack) {
+        for (Accessory accessory : Accessory.values()) {
+            if (stack.is(AccessoryItems.get(accessory))) {
+                return accessory;
+            }
+        }
+        return null;
     }
 
     @GameTest

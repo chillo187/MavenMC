@@ -30,10 +30,10 @@ public final class AccessorySidebar {
     public static final int TOGGLE_SIZE = 5;
     /** Panel border around the slot column (the panel sprite has a 5 px nine-slice border). */
     static final int PADDING = 7;
-    /** Open button: 12x12 in the top-left corner of the player preview. */
-    static final int BUTTON_X = 27;
-    static final int BUTTON_Y = 9;
-    static final int BUTTON_SIZE = 12;
+    /** Open button: the bare 8x8 Accessories figure icon (no button frame) in the top-left of the player preview. */
+    static final int BUTTON_X = 29;
+    static final int BUTTON_Y = 11;
+    static final int BUTTON_SIZE = 8;
 
     private static final Identifier PANEL = sprite("panel");
     private static final Identifier SLOT = sprite("slot");
@@ -113,7 +113,14 @@ public final class AccessorySidebar {
             if (!(screen instanceof InventoryScreen inventory)) {
                 return;
             }
-            ImageButton button = new ImageButton(0, 0, BUTTON_SIZE, BUTTON_SIZE, OPEN, b -> open = !open);
+            ImageButton button = new ImageButton(0, 0, BUTTON_SIZE, BUTTON_SIZE, OPEN, b -> open = !open) {
+                // Lit only while the mouse is over it: a clicked button keeps the screen focus, which would otherwise
+                // keep the highlighted sprite until the inventory is reopened (owner feedback 2026-12-07).
+                @Override
+                public boolean isFocused() {
+                    return false;
+                }
+            };
             button.setTooltip(Tooltip.create(Component.translatable("gui.true_accessories.sidebar.toggle")));
             Screens.getWidgets(screen).add(button);
             // Follows the inventory when the recipe book moves it.

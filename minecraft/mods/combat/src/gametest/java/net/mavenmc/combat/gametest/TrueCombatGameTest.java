@@ -176,8 +176,8 @@ public final class TrueCombatGameTest {
 
     @GameTest
     public void enchantmentsAreLoadedAndAvailableAtTheTable(GameTestHelper helper) {
-        String[] names = {"multi_dodge", "acrobat", "longfooted"};
-        int[] maxLevels = {2, 3, 3};
+        String[] names = {"multi_dodge", "acrobat", "longfooted", "stamina"};
+        int[] maxLevels = {2, 3, 3, 3};
         for (int i = 0; i < names.length; i++) {
             Holder<Enchantment> holder = enchantment(helper, names[i]);
             helper.assertValueEqual(holder.value().getMaxLevel(), maxLevels[i], names[i] + " max level");
@@ -190,6 +190,8 @@ public final class TrueCombatGameTest {
         helper.assertTrue(enchantment(helper, "acrobat").value().canEnchant(new ItemStack(Items.IRON_LEGGINGS)), "Acrobat on leggings");
         helper.assertFalse(enchantment(helper, "acrobat").value().canEnchant(new ItemStack(Items.IRON_HELMET)), "Acrobat not on helmets");
         helper.assertTrue(enchantment(helper, "longfooted").value().canEnchant(new ItemStack(Items.IRON_BOOTS)), "Longfooted on boots");
+        helper.assertTrue(enchantment(helper, "stamina").value().canEnchant(new ItemStack(Items.IRON_CHESTPLATE)), "Stamina on chestplates");
+        helper.assertFalse(enchantment(helper, "stamina").value().canEnchant(new ItemStack(Items.IRON_LEGGINGS)), "Stamina only on chestplates");
         helper.succeed();
     }
 
@@ -207,6 +209,18 @@ public final class TrueCombatGameTest {
             helper.assertValueEqual(DodgeServer.maxCharges(player, DEFAULTS), 3, "Multi-Dodge II: 1 + 2 rolls");
             helper.assertValueEqual(DodgeServer.rechargeTicks(player, DEFAULTS), 50, "Acrobat III twice: 80 / 1.6 ticks");
             helper.assertValueEqual(DodgeServer.distance(player, DEFAULTS), 5.0F, "Longfooted II: 3 + 2 blocks");
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void staminaEnchantmentExtendsTheWheel(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.IRON_CHESTPLATE, "stamina", 3));
+        player.doTick();
+        helper.runAfterDelay(1, () -> {
+            helper.assertValueEqual(net.mavenmc.combat.stamina.StaminaAttributes.max(player, STAMINA), 40.0F,
+                    "Stamina III: 25 + 15 points");
             helper.succeed();
         });
     }

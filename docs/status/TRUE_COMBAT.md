@@ -29,8 +29,9 @@ shaded arrow per 10 points; armor only raises costs, never changes the display �
 hunger bar, shown like a status bar in survival; wheel and bar stay at the crosshair; True HUD can move all; hunger-only roll settings marked in their tooltips. HUD `StaminaWheel` upper right of the crosshair (True HUD module
 `true_combat:stamina`). No other mods' names in settings texts, log lines, mod description and code comments (owner
 decision; CREDITS.md and the license notice stay, the owner maintains the credits at the end). Still to rename with
-True Weapons: animation ids/files (`ef_*`, `efx_*`, `epicfight*.json`) and `tools/epicfight/`. Later (owner OK):
-enchantment "Stamina" (chest armor, +5 points per level). Next: E2 rest (guard poses), E3 (bow/crossbow).
+True Weapons: animation ids/files (`ef_*`, `efx_*`, `epicfight*.json`) and `tools/epicfight/`. Enchantment "Stamina" (chest armor, levels I–III,
++5 points per level, enchanting table and trades) done 2026-12-07. True Accessories and True Weapons confirmed their
+parts (stamina bonuses; battle axe/hammer regenerated with EFX movesets, club gone) – checked 2026-12-07. Next: E2 rest (guard poses), E3 (bow/crossbow).
 
 ## Replies to other chats
 - **To True Weapons (2026-12-07): club removed from the tools** – `club` entries dropped from

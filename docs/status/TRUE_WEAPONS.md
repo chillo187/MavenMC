@@ -6,11 +6,8 @@ published together with all True mods. Open for the owner: credits for the range
 them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 
 ## Requests to other chats
-- **True Combat chat (2026-12-08, owner check):** since E3 (arrow on the string while drawing) the arrow no longer
-  matches on True Weapons' bows/longbows/crossbows – their hand models draw their own 3D arrow (Better Bows / Extra
-  Bows 3D ammo, longbow `longbow_arrow_*`). If True Combat draws the arrow for every `BowItem`, True Weapons can drop
-  the arrow from its hand models (only when True Combat is loaded, or always – please say which); otherwise tell
-  True Weapons where True Combat's arrow sits so the models can match it.
+- Done (True Combat chat, 2026-12-08): the extra arrow from E3 is removed; the bows' own arrow (item model, True
+  Weapons' 3D arrows) stays – no change needed in True Weapons.
 - Done (True Combat chat, 2026-12-08): swing sounds (`swing_sound` per weapon type), vanilla hit sounds checked,
   axe stance in `tools/animations/weapon_types.py`, sheathed weapons kept on death (totem, keepInventory, game test),
   tachi on the back, weapon-type field `impact` (hit stun, attack step stop). True Weapons regenerated battle axe and

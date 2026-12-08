@@ -97,7 +97,8 @@ public final class DamageNumbers {
             return;
         }
         nextHealth.clear();
-        Vec3 camera = minecraft.gameRenderer.getMainCamera().position();
+        Camera mainCamera = minecraft.getEntityRenderDispatcher().camera;
+        Vec3 camera = mainCamera == null ? minecraft.player.getEyePosition() : mainCamera.position();
         int limit = limit(minecraft);
         for (Entity entity : level.entitiesForRendering()) {
             if (!(entity instanceof LivingEntity living) || living.distanceToSqr(minecraft.player) > RANGE_SQR) {
@@ -137,7 +138,10 @@ public final class DamageNumbers {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        Camera camera = minecraft.gameRenderer.getMainCamera();
+        Camera camera = minecraft.getEntityRenderDispatcher().camera;
+        if (camera == null) {
+            return;
+        }
         Vec3 cam = camera.position();
         float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Font font = minecraft.font;

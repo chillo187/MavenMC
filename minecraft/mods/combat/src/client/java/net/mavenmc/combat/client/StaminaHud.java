@@ -299,7 +299,7 @@ public final class StaminaHud implements HudElement {
             }
             if (TrueCombat.config().readySound() && !minecraft.player.isSpectator()) {
                 minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                        net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME, 1.8F, 0.35F));
+                        net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(), 1.8F, 0.35F));
             }
         }
         lastFull = full;

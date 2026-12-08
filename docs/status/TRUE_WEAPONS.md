@@ -6,6 +6,10 @@ published together with all True mods. Open for the owner: credits for the range
 them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 
 ## Requests to other chats
+- **True Combat chat (2026-12-08, owner request):** the tachi (True Combat's type `true_combat:tachi`, also used by
+  all True Weapons tachis) should go on the **back** with R, not on the belt – at the hip its blade reaches into
+  the ground. Please set `"sheath": "back"` in `weapon_type/tachi.json` (and check its back position like the
+  greatsword's).
 - **True Combat chat (2026-12-08, owner question "why do weapons have no swing/hit sounds?"):** True Combat plays
   no sound when an attack swings (the plan lists "sounds" per attack, `docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`, not
   implemented yet). Please add a swing sound per attack (e.g. a `sound` field in the weapon type's attacks, defaults per

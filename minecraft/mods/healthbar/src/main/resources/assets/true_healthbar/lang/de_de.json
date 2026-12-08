@@ -74,5 +74,15 @@
   "true_healthbar.config.barType.type_12": "Typ 12",
   "true_healthbar.config.barType.type_13": "Typ 13",
   "true_healthbar.config.barType.type_14": "Typ 14",
-  "true_healthbar.screen.reset": "Reset"
+  "true_healthbar.screen.reset": "Reset",
+  "true_healthbar.config.category.numbers": "Schadenszahlen",
+  "true_healthbar.config.damageNumbers": "Schadenszahlen",
+  "true_healthbar.config.damageNumbers.tooltip": "Eine Zahl springt aus einem Wesen, wenn es Leben verliert.",
+  "true_healthbar.config.playerDamage": "Auch für Schaden an dir",
+  "true_healthbar.config.colorSmall": "Farbe kleine Treffer",
+  "true_healthbar.config.colorSmall.tooltip": "Treffer unter 2, als #RRGGBB.",
+  "true_healthbar.config.colorMedium": "Farbe mittlere Treffer",
+  "true_healthbar.config.colorMedium.tooltip": "Treffer um 8, als #RRGGBB.",
+  "true_healthbar.config.colorLarge": "Farbe große Treffer",
+  "true_healthbar.config.colorLarge.tooltip": "Treffer ab 16, als #RRGGBB."
 }

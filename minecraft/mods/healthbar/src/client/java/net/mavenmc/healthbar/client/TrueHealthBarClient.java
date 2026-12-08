@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.healthbar.config.HealthBarConfig;
 import net.minecraft.client.KeyMapping;
@@ -65,8 +66,13 @@ public final class TrueHealthBarClient implements ClientModInitializer {
                 openScreen();
             }
             EntityTracker.tick(minecraft, config());
+            DamageNumbers.tick(minecraft, config());
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> EntityTracker.clear());
+        LevelRenderEvents.COLLECT_SUBMITS.register(context -> DamageNumbers.submit(context.submitNodeCollector()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            EntityTracker.clear();
+            DamageNumbers.clear();
+        });
         LOGGER.info("[{}] Initialized.", MOD_ID);
     }
 }

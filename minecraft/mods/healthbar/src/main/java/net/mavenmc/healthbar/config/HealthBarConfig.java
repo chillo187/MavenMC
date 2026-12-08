@@ -39,12 +39,18 @@ import net.mavenmc.healthbar.bar.HealthText;
  * @param showBar        the bar itself (off = only text and name)
  * @param drain          the lost part fades out behind the bar
  * @param blacklist      entity ids that never get a bar, separated by commas
+ * @param damageNumbers  numbers rise from entities that lose health (spec 13.3)
+ * @param playerDamage   numbers also for damage the own player takes
+ * @param colorSmall     colour of small hits (below 2), {@code #RRGGBB}
+ * @param colorMedium    colour of hits around 8
+ * @param colorLarge     colour of big hits (16 and more)
  */
 public record HealthBarConfig(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, int range,
                               boolean showHovered, boolean showDamaged, boolean showAggressive, boolean showAlways,
                               boolean hostile, boolean passive, boolean pets, boolean players, boolean self,
                               HealthText.Mode healthText, boolean showName, boolean showBar, boolean drain,
-                              String blacklist) {
+                              String blacklist, boolean damageNumbers, boolean playerDamage, String colorSmall,
+                              String colorMedium, String colorLarge) {
     public static final String MOD_ID = "true_healthbar";
     public static final int DAMAGED_SECONDS = 10;
     public static final int MIN_SCALE = 25;
@@ -60,7 +66,7 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
 
     public static final HealthBarConfig DEFAULTS = new HealthBarConfig(true, BarType.TYPE_1, 100, 0, 0, 24,
             true, true, false, false, true, true, true, false, false, HealthText.Mode.VALUE, true, true, true,
-            DEFAULT_BLACKLIST);
+            DEFAULT_BLACKLIST, true, false, "#FFAA00", "#FF0000", "#AA0000");
 
     /** First half of the fields (a codec group takes at most 16 fields; the JSON stays flat). */
     private record Look(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, HealthText.Mode healthText,
@@ -71,6 +77,23 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
     private record Rules(boolean showHovered, boolean showDamaged, boolean showAggressive, boolean showAlways,
                          boolean hostile, boolean passive, boolean pets, boolean players, boolean self, String blacklist) {
     }
+
+    /** Damage number fields (third group). */
+    private record Numbers(boolean damageNumbers, boolean playerDamage, String colorSmall, String colorMedium,
+                           String colorLarge) {
+    }
+
+    private static final Codec<String> COLOR = Codec.STRING.validate(s -> DamageColors.parse(s) >= 0
+            ? com.mojang.serialization.DataResult.success(s)
+            : com.mojang.serialization.DataResult.error(() -> "not a colour #RRGGBB: " + s));
+
+    private static final MapCodec<Numbers> NUMBERS = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            ConfigField.of(Codec.BOOL, "damageNumbers", DEFAULTS.damageNumbers()).forGetter(Numbers::damageNumbers),
+            ConfigField.of(Codec.BOOL, "playerDamage", DEFAULTS.playerDamage()).forGetter(Numbers::playerDamage),
+            ConfigField.of(COLOR, "colorSmall", DEFAULTS.colorSmall()).forGetter(Numbers::colorSmall),
+            ConfigField.of(COLOR, "colorMedium", DEFAULTS.colorMedium()).forGetter(Numbers::colorMedium),
+            ConfigField.of(COLOR, "colorLarge", DEFAULTS.colorLarge()).forGetter(Numbers::colorLarge)
+    ).apply(instance, Numbers::new));
 
     private static final MapCodec<Look> LOOK = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "enabled", DEFAULTS.enabled()).forGetter(Look::enabled),
@@ -102,10 +125,12 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             LOOK.forGetter(c -> new Look(c.enabled, c.barType, c.scale, c.offsetX, c.offsetY, c.healthText, c.showName,
                     c.showBar, c.drain, c.range)),
             RULES.forGetter(c -> new Rules(c.showHovered, c.showDamaged, c.showAggressive, c.showAlways, c.hostile,
-                    c.passive, c.pets, c.players, c.self, c.blacklist))
-    ).apply(instance, (l, r) -> new HealthBarConfig(l.enabled(), l.barType(), l.scale(), l.offsetX(), l.offsetY(),
+                    c.passive, c.pets, c.players, c.self, c.blacklist)),
+            NUMBERS.forGetter(c -> new Numbers(c.damageNumbers, c.playerDamage, c.colorSmall, c.colorMedium, c.colorLarge))
+    ).apply(instance, (l, r, n) -> new HealthBarConfig(l.enabled(), l.barType(), l.scale(), l.offsetX(), l.offsetY(),
             l.range(), r.showHovered(), r.showDamaged(), r.showAggressive(), r.showAlways(), r.hostile(), r.passive(),
-            r.pets(), r.players(), r.self(), l.healthText(), l.showName(), l.showBar(), l.drain(), r.blacklist())));
+            r.pets(), r.players(), r.self(), l.healthText(), l.showName(), l.showBar(), l.drain(), r.blacklist(),
+            n.damageNumbers(), n.playerDamage(), n.colorSmall(), n.colorMedium(), n.colorLarge())));
 
     public static final ConfigSpec<HealthBarConfig> SPEC = new ConfigSpec<>(MOD_ID, 1, CODEC, DEFAULTS, List.of());
 
@@ -143,6 +168,12 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             .toggle("showName", HealthBarConfig::showName, (c, v) -> c.with(b -> b.showName = v))
             .toggle("showBar", HealthBarConfig::showBar, (c, v) -> c.with(b -> b.showBar = v))
             .toggle("drain", HealthBarConfig::drain, (c, v) -> c.with(b -> b.drain = v))
+            .category("numbers")
+            .toggle("damageNumbers", HealthBarConfig::damageNumbers, (c, v) -> c.with(b -> b.damageNumbers = v))
+            .toggle("playerDamage", HealthBarConfig::playerDamage, (c, v) -> c.with(b -> b.playerDamage = v))
+            .text("colorSmall", 7, HealthBarConfig::colorSmall, (c, v) -> c.with(b -> b.colorSmall = v))
+            .text("colorMedium", 7, HealthBarConfig::colorMedium, (c, v) -> c.with(b -> b.colorMedium = v))
+            .text("colorLarge", 7, HealthBarConfig::colorLarge, (c, v) -> c.with(b -> b.colorLarge = v))
             .build();
 
     /** Entity ids of the block list, trimmed and in lower case. */
@@ -176,6 +207,11 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
         public boolean showBar;
         public boolean drain;
         public String blacklist;
+        public boolean damageNumbers;
+        public boolean playerDamage;
+        public String colorSmall;
+        public String colorMedium;
+        public String colorLarge;
 
         Builder(HealthBarConfig c) {
             enabled = c.enabled;
@@ -198,13 +234,25 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             showBar = c.showBar;
             drain = c.drain;
             blacklist = c.blacklist;
+            damageNumbers = c.damageNumbers;
+            playerDamage = c.playerDamage;
+            colorSmall = c.colorSmall;
+            colorMedium = c.colorMedium;
+            colorLarge = c.colorLarge;
         }
 
         HealthBarConfig build() {
             return new HealthBarConfig(enabled, barType, Math.clamp(scale, MIN_SCALE, MAX_SCALE),
                     Math.clamp(offsetX, -MAX_OFFSET, MAX_OFFSET), Math.clamp(offsetY, -MAX_OFFSET, MAX_OFFSET),
                     Math.clamp(range, MIN_RANGE, MAX_RANGE), showHovered, showDamaged, showAggressive, showAlways,
-                    hostile, passive, pets, players, self, healthText, showName, showBar, drain, blacklist);
+                    hostile, passive, pets, players, self, healthText, showName, showBar, drain, blacklist,
+                    damageNumbers, playerDamage, color(colorSmall, DEFAULTS.colorSmall),
+                    color(colorMedium, DEFAULTS.colorMedium), color(colorLarge, DEFAULTS.colorLarge));
+        }
+
+        /** A typed colour that is not {@code #RRGGBB} keeps the default. */
+        private static String color(String value, String fallback) {
+            return value != null && DamageColors.parse(value) >= 0 ? value.trim().toUpperCase(Locale.ROOT) : fallback;
         }
     }
 

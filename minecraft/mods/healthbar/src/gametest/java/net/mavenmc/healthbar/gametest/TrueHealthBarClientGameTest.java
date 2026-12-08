@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.healthbar.bar.BarType;
+import net.mavenmc.healthbar.client.DamageNumbers;
 import net.mavenmc.healthbar.client.EntityTracker;
 import net.mavenmc.healthbar.client.HealthBarRenderer;
 import net.mavenmc.healthbar.client.HealthBarScreen;
@@ -67,8 +68,14 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             if (after <= before) {
                 throw new AssertionError("no health bar was drawn for the zombie in the crosshair");
             }
+            int numbersBefore = context.computeOnClient(client -> DamageNumbers.spawned());
             world.getServer().runCommand("damage @e[type=minecraft:zombie,limit=1] 7");
-            context.waitTicks(3);
+            context.waitTicks(4);
+            int numbers = context.computeOnClient(client -> DamageNumbers.spawned()) - numbersBefore;
+            if (numbers != 1) {
+                throw new AssertionError("one damage number expected for one hit, got " + numbers);
+            }
+            dump(context, "numbers", 360, 200);
             for (BarType type : BarType.values()) {
                 set(context, b -> b.barType = type);
                 context.waitTicks(3);
@@ -136,7 +143,7 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             }
             context.runOnClient(client -> client.gui.screen().onClose());
             set(context, b -> b.barType = BarType.TYPE_1);
-            LOGGER.info("[client-gametest] True HealthBar: bar drawn for the crosshair target, 14 types, key H screen OK"
+            LOGGER.info("[client-gametest] True HealthBar: bar drawn for the crosshair target, damage number, 14 types, key H screen OK"
                     + " (bars while looking away without 'hurt': {})", hidden1 - hidden0);
         }
     }

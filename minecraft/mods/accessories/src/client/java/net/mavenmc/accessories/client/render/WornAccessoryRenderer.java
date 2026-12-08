@@ -21,15 +21,27 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Draws one worn accessory with its Artifacts-style model (Trinkets calls it for every filled, visible slot).
  *
- * @param shown   whether this kind of accessory is drawn for this player (client settings, helmet)
- * @param model   the model for the player (wide/slim arms, boots over armour)
- * @param texture the texture for the player
- * @param glow    full-bright overlay texture (lenses), or {@code null}
+ * Per renderer: whether this kind of accessory is drawn for this player (client settings, helmet), the model for the
+ * player (wide/slim arms, boots over armour), its texture and an optional full-bright overlay texture (lenses).
  */
-record WornAccessoryRenderer(Predicate<HumanoidRenderState> shown,
-                             Function<HumanoidRenderState, HumanoidModel<HumanoidRenderState>> model,
-                             Function<HumanoidRenderState, Identifier> texture,
-                             @Nullable Identifier glow) implements TrinketRenderer {
+final class WornAccessoryRenderer implements TrinketRenderer {
+    private final Predicate<HumanoidRenderState> shown;
+    private final Function<HumanoidRenderState, HumanoidModel<HumanoidRenderState>> model;
+    private final Function<HumanoidRenderState, Identifier> texture;
+    private final @Nullable Identifier glow;
+    /** Reused pose-copying wrapper (no allocation per frame): rebuilt only when the player or accessory model changes. */
+    private @Nullable CopyPoseModel worn;
+    private @Nullable Object wornSource;
+    private @Nullable Object wornModel;
+
+    WornAccessoryRenderer(Predicate<HumanoidRenderState> shown,
+            Function<HumanoidRenderState, HumanoidModel<HumanoidRenderState>> model,
+            Function<HumanoidRenderState, Identifier> texture, @Nullable Identifier glow) {
+        this.shown = shown;
+        this.model = model;
+        this.texture = texture;
+        this.glow = glow;
+    }
 
     static boolean slim(HumanoidRenderState state) {
         return state instanceof AvatarRenderState avatar && avatar.skin.model() == PlayerModelType.SLIM;
@@ -44,7 +56,13 @@ record WornAccessoryRenderer(Predicate<HumanoidRenderState> shown,
                 || humanoid.isInvisibleToPlayer || !shown.test(humanoid)) {
             return;
         }
-        CopyPoseModel worn = new CopyPoseModel((HumanoidModel<HumanoidRenderState>) source, model.apply(humanoid));
+        HumanoidModel<HumanoidRenderState> accessoryModel = model.apply(humanoid);
+        if (worn == null || wornSource != source || wornModel != accessoryModel) {
+            worn = new CopyPoseModel((HumanoidModel<HumanoidRenderState>) source, accessoryModel);
+            wornSource = source;
+            wornModel = accessoryModel;
+        }
+        CopyPoseModel worn = this.worn;
         poseStack.pushPose();
         collector.order(0).submitModel(worn, humanoid, poseStack, worn.renderType(texture.apply(humanoid)), light,
                 OverlayTexture.NO_OVERLAY, 0);

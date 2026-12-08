@@ -227,6 +227,62 @@ public final class TrueAccessoriesGameTest {
         };
     }
 
+    /**
+     * Benchmark (A5, docs/benchmarks): extra cost of a player tick with all nine accessory slots filled (stamina
+     * bonuses included when True Combat is present) and the cost of putting a piece on and taking it off again.
+     */
+    @GameTest
+    public void benchmarkWornAccessories(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        int rounds = 2_000;
+        double emptyMicros = tickMicros(player, rounds);
+        Accessory[] set = {Accessory.DIAMOND_CROWN, Accessory.MINERS_GOGGLES, Accessory.NETHERITE_NECKLACE,
+                Accessory.EMERALD_RING, Accessory.LEATHER_GLOVES, Accessory.GOLDEN_BELT, Accessory.RUNNING_SHOES};
+        for (Accessory accessory : set) {
+            slot(player, accessory.kind().slots().getFirst()).setItem(0, stack(accessory));
+        }
+        slot(player, "offhand/ring").setItem(0, stack(Accessory.EMERALD_RING));
+        slot(player, AccessoryKind.ELYTRA_SLOT).setItem(0, new ItemStack(Items.ELYTRA));
+        tick(player);
+        double fullMicros = tickMicros(player, rounds);
+
+        TrinketInventory belt = slot(player, "legs/belt");
+        ItemStack piece = belt.getItem(0);
+        long start = System.nanoTime();
+        for (int i = 0; i < rounds; i++) {
+            belt.setItem(0, ItemStack.EMPTY);
+            player.doTick();
+            belt.setItem(0, piece);
+            player.doTick();
+        }
+        double swapMicros = (System.nanoTime() - start) / 1000.0 / rounds / 2 - fullMicros;
+        org.slf4j.LoggerFactory.getLogger("true_accessories/benchmark").info(
+                "[benchmark] True Accessories: player tick {} us empty, {} us with 9 slots filled (+{} us), "
+                        + "putting on or taking off a piece +{} us",
+                String.format(java.util.Locale.ROOT, "%.2f", emptyMicros),
+                String.format(java.util.Locale.ROOT, "%.2f", fullMicros),
+                String.format(java.util.Locale.ROOT, "%.2f", fullMicros - emptyMicros),
+                String.format(java.util.Locale.ROOT, "%.2f", swapMicros));
+        // Generous guard for shared CI machines (budget: +0.5 ms per tick for the whole mod).
+        check(fullMicros - emptyMicros < 500, "worn accessories cost too much per tick");
+        helper.succeed();
+    }
+
+    /** Median microseconds of one player tick, after a warm-up. */
+    private static double tickMicros(ServerPlayer player, int rounds) {
+        for (int i = 0; i < rounds; i++) {
+            player.doTick();
+        }
+        long[] times = new long[rounds];
+        for (int i = 0; i < rounds; i++) {
+            long start = System.nanoTime();
+            player.doTick();
+            times[i] = System.nanoTime() - start;
+        }
+        java.util.Arrays.sort(times);
+        return times[rounds / 2] / 1000.0;
+    }
+
     private static void tick(ServerPlayer player) {
         for (int i = 0; i < 3; i++) {
             player.doTick();

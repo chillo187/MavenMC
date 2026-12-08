@@ -8,6 +8,7 @@
     "MavenMC"
   ],
   "license": "All-Rights-Reserved",
+  "icon": "assets/true_accessories/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

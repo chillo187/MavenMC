@@ -1,0 +1,15 @@
+# Changelog – True Accessories
+
+## 0.1.0 – 2026-12-08 (ready, not published – owner decision: no public releases before all mods and the launcher are done)
+- A1: nine accessory slots through Trinkets Updated (bundled): head piece, goggles, necklace, elytra, two rings (one
+  per hand), gloves, belt, shoes. Identical rings count twice; accessories never break and cannot be enchanted.
+- A2: 28 accessories with small vanilla attribute bonuses; tooltip with "Slot: …" and armour-style bonus lines.
+  Icons from Artifacts, Mythic Metals Decorations (MIT) and own drawings (rings, necklaces, belts).
+- Ruby: ruby, ruby block, ruby ore and deepslate ruby ore, working like emerald (textures from RUBY! by MoonPlay Team,
+  with permission).
+- A3: accessories in vanilla chests (simple and valuable tier, at most one per chest).
+- A4: fold-out sidebar like the Accessories mod (figure button, visibility button on every slot), own Elytra slot;
+  worn models from Artifacts and Mythic Metals Decorations with client settings (necklaces, head pieces – also over
+  a helmet –, goggles, gloves, shoes).
+- Stamina with True Combat (optional): emerald ring +10 max stamina, running shoes +15 % stamina regeneration.
+- A5: mod icon, performance check (`docs/benchmarks/2026-12-08-true-accessories.md`).

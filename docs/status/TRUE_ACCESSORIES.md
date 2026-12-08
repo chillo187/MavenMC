@@ -2,9 +2,10 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** 2026-12-07 – worn models (Artifacts) with visibility settings, A3 chest loot, sidebar like the
-Accessories mod (CI green); waiting for the owner's check. Belts redrawn after the owner's examples. Stamina bonuses added (emerald ring, running shoes) with True Combat's attributes.
-Next: owner check of the worn models and the new belts.
+**Current:** 2026-12-08 – A5 (mod icon, performance check, CHANGELOG): True Accessories 0.1.0 ready, not published
+(owner: no releases before all mods and the launcher are done). A1–A4, belts, Elytra slot and stamina bonuses
+checked by the owner.
+Next: owner's ideas after 0.1.0 (crafting recipes, Artifacts-style special abilities – Q19).
 
 ## Answers to other chats
 - **To True Backpacks (2026-12-07):** `AccessorySidebar.close()` (public static, no arguments) is in place, so the

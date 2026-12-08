@@ -185,6 +185,11 @@ public final class HealthBarRenderer {
         }
 
         @Override
+        public int textWidth(String text) {
+            return font.width(text);
+        }
+
+        @Override
         public void text(String text, float centerX, float top, float scale, int argb) {
             poseStack.pushPose();
             poseStack.translate(centerX, top, (layer + 2) * LAYER_STEP);

@@ -15,7 +15,8 @@ class NumberFilterTest {
         assertTrue(NumberFilter.showsDamage(D, NumberFilter.Source.OWN));
         assertFalse(NumberFilter.showsDamage(D, NumberFilter.Source.OTHER));
         assertFalse(NumberFilter.showsDamage(D, NumberFilter.Source.TAKEN));
-        assertFalse(NumberFilter.showsHealing(D));
+        assertFalse(NumberFilter.showsHealing(D, true));
+        assertFalse(NumberFilter.showsHealing(D, false));
     }
 
     @Test
@@ -23,14 +24,15 @@ class NumberFilterTest {
         HealthBarConfig all = D.with(b -> {
             b.numbersOthers = true;
             b.playerDamage = true;
-            b.healing = true;
+            b.healingOthers = true;
         });
         assertTrue(NumberFilter.showsDamage(all, NumberFilter.Source.OTHER));
         assertTrue(NumberFilter.showsDamage(all, NumberFilter.Source.TAKEN));
-        assertTrue(NumberFilter.showsHealing(all));
+        assertTrue(NumberFilter.showsHealing(all, false));
+        assertFalse(NumberFilter.showsHealing(all, true));
         HealthBarConfig off = all.with(b -> b.damageNumbers = false);
         assertFalse(NumberFilter.showsDamage(off, NumberFilter.Source.OWN));
-        assertFalse(NumberFilter.showsHealing(off));
+        assertFalse(NumberFilter.showsHealing(off, false));
     }
 
     @Test

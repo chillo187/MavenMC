@@ -29,6 +29,11 @@ public final class BarLayout {
 
         /** Text centred on {@code centerX} with its top at {@code top}, drawn {@code scale} times the font size. */
         void text(String text, float centerX, float top, float scale, int argb);
+
+        /** Width of a text at font size (bar pixels); the default is the vanilla font's 6 px per digit. */
+        default int textWidth(String text) {
+            return text.length() * 6;
+        }
     }
 
     public static final int WHITE = 0xFFFFFFFF;
@@ -63,9 +68,11 @@ public final class BarLayout {
                 case BAR -> top = bar(type, fraction, fraction(drainHealth, max), text, sink);
                 case HEART_ROW -> top = heartRow(health, max, sink);
                 case SINGLE_HEART -> top = singleHeart(type.fillX(), type.horizontal(), fraction, sink);
+                case COUNTER -> top = counter(health, sink);
             }
         }
-        boolean inside = bar && type.kind() == BarType.Kind.BAR && type.textInside();
+        // The counter is the health text itself.
+        boolean inside = bar && (type.kind() == BarType.Kind.BAR && type.textInside() || type.kind() == BarType.Kind.COUNTER);
         if (!text.isEmpty() && !inside) {
             if (bar) {
                 sink.text(text, 0.0F, 2.0F, 0.75F, WHITE);
@@ -149,6 +156,21 @@ public final class BarLayout {
             }
         }
         return top;
+    }
+
+    /** "8x" and one heart, centred together; the number is the current health like the reference screenshot. */
+    public static String counterText(float health) {
+        return HealthText.number(health) + "x";
+    }
+
+    private static int counter(float health, Sink sink) {
+        String text = counterText(health);
+        int width = sink.textWidth(text);
+        int total = width + 1 + HEART;
+        int left = -total / 2;
+        sink.text(text, left + width / 2.0F, -FONT_HEIGHT, 1.0F, WHITE);
+        sink.sprite(Texture.HEART_FULL, left + width + 1, -HEART, HEART, HEART, 0, 0, HEART, HEART, WHITE);
+        return -HEART;
     }
 
     private static int singleHeart(int factor, boolean horizontal, float fraction, Sink sink) {

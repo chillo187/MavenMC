@@ -1,7 +1,9 @@
 package net.mavenmc.healthbar.client;
 
 import java.lang.reflect.Method;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.healthbar.bar.BarLayout;
@@ -16,35 +18,59 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.BossEvent;
 
 /**
- * Quick settings on key H (spec 4.5), laid out like the reference's panel: a live preview of name and bar at the
- * top, the bar type with arrows, size, range and position, what is shown, when and for whom. Every click is saved
- * at once. "All settings" opens the full True settings screen when True ModMenu is installed.
+ * Settings on key H (spec 4.5): a light panel in vanilla container style with three tabs – health bars, damage
+ * numbers, boss bars. Every tab has a live preview, rows "label … ◀ value ▶" and switch groups. Every click is saved
+ * at once; "On" and "Reset" act on the open tab. "All settings" opens the True settings screen if True ModMenu is
+ * installed. Pauses the game.
  */
 public final class HealthBarScreen extends Screen {
+    /** Open tab, kept while the game runs. */
+    public enum Tab {
+        BARS,
+        NUMBERS,
+        BOSS
+    }
+
     private static final int PANEL_WIDTH = 300;
-    private static final int PREVIEW_HEIGHT = 56;
+    private static final int PANEL_HEIGHT = 268;
+    private static final int TAB_HEIGHT = 20;
+    private static final int PAD = 7;
+    private static final int PREVIEW_HEIGHT = 52;
     private static final int ROW = 22;
+    private static final int SECTION = 13;
+    // Vanilla container colours.
+    private static final int PANEL = 0xFFC6C6C6;
+    private static final int LIGHT = 0xFFFFFFFF;
+    private static final int SHADE = 0xFF555555;
+    private static final int OUTLINE = 0xFF000000;
+    private static final int INSET = 0xFF8B8B8B;
+    private static final int TEXT = 0xFF404040;
     private static final int ON = 0xFF55FF55;
-    private static final int OFF = 0xFFAAAAAA;
-    /** Preview values: a zombie at 70 % that just lost a bit more. */
+    private static final int OFF = 0xFFB0B0B0;
+    /** Preview values: a mob at 70 % that just lost a bit more. */
     private static final float PREVIEW_HEALTH = 14.0F;
     private static final float PREVIEW_MAX = 20.0F;
     private static final float PREVIEW_DRAIN = 17.0F;
 
-    private static final int PANEL_HEIGHT = PREVIEW_HEIGHT + 8 * ROW + 46;
-    /** Open tab, kept while the game runs: false = health bars, true = damage numbers. */
-    private static boolean numbersTab;
+    private static Tab tab = Tab.BARS;
 
     private final Screen parent;
     private int left;
     private int top;
     private int previewTop;
+    private int inner;
 
     public HealthBarScreen(Screen parent) {
         super(Component.translatable("true_healthbar.screen.title"));
         this.parent = parent;
+    }
+
+    /** Open tab (client game test). */
+    public static Tab openTab() {
+        return tab;
     }
 
     private static HealthBarConfig config() {
@@ -58,127 +84,161 @@ public final class HealthBarScreen extends Screen {
         }
     }
 
+    // ---------------------------------------------------------------- layout
+
     @Override
     protected void init() {
+        this.rows.clear();
         this.left = (this.width - PANEL_WIDTH) / 2;
-        this.top = Math.max(4, (this.height - PANEL_HEIGHT) / 2);
-        this.previewTop = this.top + 24;
+        this.top = Math.max(TAB_HEIGHT + 2, (this.height - PANEL_HEIGHT + TAB_HEIGHT) / 2);
+        this.inner = PANEL_WIDTH - 2 * PAD;
+        this.previewTop = this.top + PAD;
         HealthBarConfig c = config();
+
+        // Tabs above the panel, all three side by side.
+        int tabWidth = (PANEL_WIDTH - 4) / 3;
+        String[] tabKeys = {"tab_bars", "tab_numbers", "tab_boss"};
+        for (Tab t : Tab.values()) {
+            Component label = Component.translatable("true_healthbar.screen." + tabKeys[t.ordinal()]).copy()
+                    .withColor(t == tab ? 0xFFFFFF55 : 0xFFE0E0E0);
+            this.addRenderableWidget(Button.builder(label, button -> switchTab(t))
+                    .bounds(this.left + t.ordinal() * (tabWidth + 2), this.top - TAB_HEIGHT, tabWidth, TAB_HEIGHT).build());
+        }
+
+        // On and Reset in the top right corner of the preview.
+        boolean on = switch (tab) {
+            case BARS -> c.enabled();
+            case NUMBERS -> c.damageNumbers();
+            case BOSS -> true;
+        };
+        int x = this.left + PAD + this.inner;
+        Button reset = Button.builder(Component.translatable("true_healthbar.screen.reset"), button -> reset())
+                .bounds(x - 44, this.previewTop + 2, 42, 16).build();
+        this.addRenderableWidget(reset);
+        if (tab != Tab.BOSS) {
+            this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.enabled"), on,
+                    tab == Tab.BARS ? b -> b.enabled = !b.enabled : b -> b.damageNumbers = !b.damageNumbers,
+                    x - 44 - 32, this.previewTop + 2, 30, 16));
+        }
+
         int y = this.previewTop + PREVIEW_HEIGHT + 6;
-
-        // Tabs, master switch and reset (of the open tab) in the title row.
-        int tabWidth = 92;
-        Button barsTab = Button.builder(tabLabel("true_healthbar.screen.tab_bars", !numbersTab), button -> switchTab(false))
-                .bounds(this.left, this.top, tabWidth, 20).build();
-        Button numbersTabButton = Button.builder(tabLabel("true_healthbar.screen.tab_numbers", numbersTab), button -> switchTab(true))
-                .bounds(this.left + tabWidth + 2, this.top, tabWidth, 20).build();
-        this.addRenderableWidget(barsTab);
-        this.addRenderableWidget(numbersTabButton);
-        if (numbersTab) {
-            this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.enabled"), c.damageNumbers(),
-                    b -> b.damageNumbers = !b.damageNumbers, this.left + PANEL_WIDTH - 74, this.top, 30));
-        } else {
-            this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.enabled"), c.enabled(),
-                    b -> b.enabled = !b.enabled, this.left + PANEL_WIDTH - 74, this.top, 30));
-        }
-        this.addRenderableWidget(Button.builder(Component.translatable("true_healthbar.screen.reset"), button -> reset())
-                .bounds(this.left + PANEL_WIDTH - 42, this.top, 42, 20).build());
-        if (numbersTab) {
-            initNumbers(c, y);
-            bottomButtons(this.top + PANEL_HEIGHT - 26);
-            return;
+        switch (tab) {
+            case BARS -> initBars(c, y);
+            case NUMBERS -> initNumbers(c, y);
+            case BOSS -> initBoss(c, y);
         }
 
-        // Type with arrows.
-        this.addRenderableWidget(Button.builder(Component.literal("<"), button -> update(b -> b.barType = b.barType.next(-1)))
-                .bounds(this.left, y, 20, 20).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("true_healthbar.screen.type", c.barType().number()),
-                button -> update(b -> b.barType = b.barType.next(1))).bounds(this.left + 22, y, 106, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal(">"), button -> update(b -> b.barType = b.barType.next(1)))
-                .bounds(this.left + 130, y, 20, 20).build());
-        stepper(this.left + 152, y, "scale", c.scale() + " %", b -> b.scale -= 10, b -> b.scale += 10);
-        y += ROW;
-        stepper(this.left, y, "range", c.range() + "", b -> b.range -= 4, b -> b.range += 4);
-        stepper(this.left + 152, y, "offset_y", c.offsetY() + "", b -> b.offsetY -= 2, b -> b.offsetY += 2);
-        y += ROW;
-        stepper(this.left, y, "offset_x", c.offsetX() + "", b -> b.offsetX -= 2, b -> b.offsetX += 2);
-        y += ROW + 4;
-
-        // What is shown.
-        int third = (PANEL_WIDTH - 4) / 3;
-        this.addRenderableWidget(Button.builder(Component.translatable("true_healthbar.screen.health",
-                        Component.translatable("true_healthbar.config.healthText." + c.healthText().name().toLowerCase(java.util.Locale.ROOT))),
-                button -> update(b -> b.healthText = HealthText.Mode.values()[(b.healthText.ordinal() + 1) % HealthText.Mode.values().length]))
-                .bounds(this.left, y, third, 20).build());
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.name"), c.showName(),
-                b -> b.showName = !b.showName, this.left + third + 2, y, third));
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.bar"), c.showBar(),
-                b -> b.showBar = !b.showBar, this.left + 2 * (third + 2), y, third));
-        y += ROW + 12;
-
-        // When.
-        int quarter = (PANEL_WIDTH - 6) / 4;
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.hovered"), c.showHovered(),
-                b -> b.showHovered = !b.showHovered, this.left, y, quarter));
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.damaged"), c.showDamaged(),
-                b -> b.showDamaged = !b.showDamaged, this.left + quarter + 2, y, quarter));
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.aggressive"), c.showAggressive(),
-                b -> b.showAggressive = !b.showAggressive, this.left + 2 * (quarter + 2), y, quarter));
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.always"), c.showAlways(),
-                b -> b.showAlways = !b.showAlways, this.left + 3 * (quarter + 2), y, quarter));
-        y += ROW + 12;
-
-        // Who.
-        int fifth = (PANEL_WIDTH - 8) / 5;
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.hostile"), c.hostile(),
-                b -> b.hostile = !b.hostile, this.left, y, fifth));
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.passive"), c.passive(),
-                b -> b.passive = !b.passive, this.left + fifth + 2, y, fifth));
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.pets"), c.pets(),
-                b -> b.pets = !b.pets, this.left + 2 * (fifth + 2), y, fifth));
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.players"), c.players(),
-                b -> b.players = !b.players, this.left + 3 * (fifth + 2), y, fifth));
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.self"), c.self(),
-                b -> b.self = !b.self, this.left + 4 * (fifth + 2), y, fifth));
-        y += ROW + 6;
-
-        bottomButtons(this.top + PANEL_HEIGHT - 26);
-    }
-
-    private void bottomButtons(int y) {
-        int half = (PANEL_WIDTH - 2) / 2;
+        // Bottom row.
+        int bottom = this.top + PANEL_HEIGHT - PAD - 20;
+        int half = (this.inner - 2) / 2;
         Optional<Method> allSettings = trueSettingsScreen();
         Button all = Button.builder(Component.translatable("true_healthbar.screen.all_settings"), button -> openAllSettings())
-                .bounds(this.left, y, half, 20).build();
+                .bounds(this.left + PAD, bottom, half, 20).build();
         all.active = allSettings.isPresent();
         this.addRenderableWidget(all);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
-                .bounds(this.left + half + 2, y, half, 20).build());
+                .bounds(this.left + PAD + half + 2, bottom, half, 20).build());
     }
 
-    /** Damage numbers tab: size, which numbers, colours. */
+    private int column(int index) {
+        return this.left + PAD + index * (this.inner / 2 + 1);
+    }
+
+    private void initBars(HealthBarConfig c, int y) {
+        valueRow(column(0), y, "type", String.valueOf(c.barType().number()),
+                b -> b.barType = b.barType.next(-1), b -> b.barType = b.barType.next(1));
+        valueRow(column(1), y, "scale", c.scale() + "%", b -> b.scale -= 10, b -> b.scale += 10);
+        y += ROW;
+        valueRow(column(0), y, "range", String.valueOf(c.range()), b -> b.range -= 4, b -> b.range += 4);
+        valueRow(column(1), y, "offset_y", String.valueOf(c.offsetY()), b -> b.offsetY -= 2, b -> b.offsetY += 2);
+        y += ROW;
+        valueRow(column(0), y, "offset_x", String.valueOf(c.offsetX()), b -> b.offsetX -= 2, b -> b.offsetX += 2);
+        valueRow(column(1), y, "health", healthLabel(c.healthText()),
+                b -> b.healthText = cycle(b.healthText, -1), b -> b.healthText = cycle(b.healthText, 1));
+        y += ROW + SECTION;
+        y = toggles(y, new Toggle("name", c.showName(), b -> b.showName = !b.showName),
+                new Toggle("bar", c.showBar(), b -> b.showBar = !b.showBar),
+                new Toggle("drain", c.drain(), b -> b.drain = !b.drain));
+        y += SECTION;
+        y = toggles(y, new Toggle("hovered", c.showHovered(), b -> b.showHovered = !b.showHovered),
+                new Toggle("damaged", c.showDamaged(), b -> b.showDamaged = !b.showDamaged),
+                new Toggle("aggressive", c.showAggressive(), b -> b.showAggressive = !b.showAggressive),
+                new Toggle("always", c.showAlways(), b -> b.showAlways = !b.showAlways));
+        y += SECTION;
+        toggles(y, new Toggle("hostile", c.hostile(), b -> b.hostile = !b.hostile),
+                new Toggle("passive", c.passive(), b -> b.passive = !b.passive),
+                new Toggle("pets", c.pets(), b -> b.pets = !b.pets),
+                new Toggle("players", c.players(), b -> b.players = !b.players),
+                new Toggle("self", c.self(), b -> b.self = !b.self));
+    }
+
     private void initNumbers(HealthBarConfig c, int y) {
-        stepper(this.left, y, "number_scale", c.numberScale() + " %", b -> b.numberScale -= 10, b -> b.numberScale += 10);
-        y += ROW + 12;
-        int quarter = (PANEL_WIDTH - 6) / 4;
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.own_hits"), c.numbersOwn(),
-                b -> b.numbersOwn = !b.numbersOwn, this.left, y, quarter));
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.other_hits"), c.numbersOthers(),
-                b -> b.numbersOthers = !b.numbersOthers, this.left + quarter + 2, y, quarter));
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.damage_taken"), c.playerDamage(),
-                b -> b.playerDamage = !b.playerDamage, this.left + 2 * (quarter + 2), y, quarter));
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.healing"), c.healing(),
-                b -> b.healing = !b.healing, this.left + 3 * (quarter + 2), y, quarter));
-        y += ROW + 12;
-        colorBox(this.left, y, quarter, c.colorSmall(), (b, v) -> b.colorSmall = v);
-        colorBox(this.left + quarter + 2, y, quarter, c.colorMedium(), (b, v) -> b.colorMedium = v);
-        colorBox(this.left + 2 * (quarter + 2), y, quarter, c.colorLarge(), (b, v) -> b.colorLarge = v);
-        colorBox(this.left + 3 * (quarter + 2), y, quarter, c.colorHeal(), (b, v) -> b.colorHeal = v);
+        valueRow(column(0), y, "number_scale", c.numberScale() + "%", b -> b.numberScale -= 10, b -> b.numberScale += 10);
+        y += ROW + SECTION;
+        y = toggles(y, new Toggle("own_hits", c.numbersOwn(), b -> b.numbersOwn = !b.numbersOwn),
+                new Toggle("other_hits", c.numbersOthers(), b -> b.numbersOthers = !b.numbersOthers),
+                new Toggle("damage_taken", c.playerDamage(), b -> b.playerDamage = !b.playerDamage));
+        y += SECTION;
+        y = toggles(y, new Toggle("heal_self", c.healingSelf(), b -> b.healingSelf = !b.healingSelf),
+                new Toggle("heal_others", c.healingOthers(), b -> b.healingOthers = !b.healingOthers));
+        y += SECTION;
+        int quarter = (this.inner - 6) / 4;
+        colorBox(this.left + PAD, y, quarter, c.colorSmall(), (b, v) -> b.colorSmall = v);
+        colorBox(this.left + PAD + quarter + 2, y, quarter, c.colorMedium(), (b, v) -> b.colorMedium = v);
+        colorBox(this.left + PAD + 2 * (quarter + 2), y, quarter, c.colorLarge(), (b, v) -> b.colorLarge = v);
+        colorBox(this.left + PAD + 3 * (quarter + 2), y, quarter, c.colorHeal(), (b, v) -> b.colorHeal = v);
+    }
+
+    private void initBoss(HealthBarConfig c, int y) {
+        valueRow(column(0), y, "boss_scale", c.bossScale() + "%", b -> b.bossScale -= 10, b -> b.bossScale += 10);
+        valueRow(column(1), y, "boss_offset", String.valueOf(c.bossOffsetY()), b -> b.bossOffsetY -= 2, b -> b.bossOffsetY += 2);
+        y += ROW;
+        valueRow(column(0), y, "boss_text", healthLabel(c.bossText()),
+                b -> b.bossText = cycle(b.bossText, -1), b -> b.bossText = cycle(b.bossText, 1));
+        y += ROW + SECTION;
+        toggles(y, new Toggle("boss_name", c.bossName(), b -> b.bossName = !b.bossName));
+    }
+
+    // ---------------------------------------------------------------- widgets
+
+    private record Toggle(String key, boolean on, Consumer<HealthBarConfig.Builder> flip) {
+    }
+
+    /** A row of switches over the full width; returns the y below it. */
+    private int toggles(int y, Toggle... toggles) {
+        int width = (this.inner - 2 * (toggles.length - 1)) / toggles.length;
+        for (int i = 0; i < toggles.length; i++) {
+            Toggle t = toggles[i];
+            this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen." + t.key()), t.on(), t.flip(),
+                    this.left + PAD + i * (width + 2), y, width, 20));
+        }
+        return y + ROW;
+    }
+
+    /** "Label … ◀ value ▶" in one half of the panel; the value is drawn in {@link #extractRenderState}. */
+    private void valueRow(int x, int y, String key, String value, Consumer<HealthBarConfig.Builder> minus,
+                          Consumer<HealthBarConfig.Builder> plus) {
+        int half = this.inner / 2 - 1;
+        this.addRenderableWidget(Button.builder(Component.literal("<"), button -> update(minus))
+                .bounds(x + half - 70, y, 16, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal(">"), button -> update(plus))
+                .bounds(x + half - 16, y, 16, 20).build());
+        rows.add(new ValueRow(x, y, key, value, x + half - 54, 38));
+    }
+
+    private record ValueRow(int x, int y, String key, String value, int valueX, int valueWidth) {
+    }
+
+    private final java.util.List<ValueRow> rows = new java.util.ArrayList<>();
+
+    private Button toggle(Component label, boolean on, Consumer<HealthBarConfig.Builder> flip, int x, int y, int width, int height) {
+        Component text = label.copy().withColor(on ? ON : OFF);
+        return Button.builder(text, button -> update(flip)).bounds(x, y, width, height).build();
     }
 
     /** Text field for a #RRGGBB colour; a valid colour is saved at once (the field keeps its focus). */
-    private void colorBox(int x, int y, int width, String value, java.util.function.BiConsumer<HealthBarConfig.Builder, String> set) {
-        EditBox box = new EditBox(this.font, x + 1, y, width - 2, 20, Component.translatable("true_healthbar.screen.colors"));
+    private void colorBox(int x, int y, int width, String value, BiConsumer<HealthBarConfig.Builder, String> set) {
+        EditBox box = new EditBox(this.font, x + 1, y, width - 2, 18, Component.translatable("true_healthbar.screen.colors"));
         box.setMaxLength(7);
         box.setValue(value);
         box.setResponder(text -> {
@@ -189,38 +249,35 @@ public final class HealthBarScreen extends Screen {
         this.addRenderableWidget(box);
     }
 
-    private static Component tabLabel(String key, boolean active) {
-        return Component.translatable(key).copy().withColor(active ? 0xFFFFFF55 : 0xFFAAAAAA);
+    private static HealthText.Mode cycle(HealthText.Mode mode, int step) {
+        HealthText.Mode[] all = HealthText.Mode.values();
+        return all[Math.floorMod(mode.ordinal() + step, all.length)];
     }
 
-    private void switchTab(boolean numbers) {
-        numbersTab = numbers;
+    private static String healthLabel(HealthText.Mode mode) {
+        return Component.translatable("true_healthbar.config.healthText." + mode.name().toLowerCase(Locale.ROOT)).getString();
+    }
+
+    private void switchTab(Tab next) {
+        tab = next;
         this.rebuildWidgets();
-    }
-
-    private void stepper(int x, int y, String key, String value, Consumer<HealthBarConfig.Builder> minus,
-                         Consumer<HealthBarConfig.Builder> plus) {
-        this.addRenderableWidget(Button.builder(Component.literal("-"), button -> update(minus)).bounds(x, y, 20, 20).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("true_healthbar.screen." + key, value), button -> {
-        }).bounds(x + 22, y, 104, 20).build()).active = false;
-        this.addRenderableWidget(Button.builder(Component.literal("+"), button -> update(plus)).bounds(x + 128, y, 20, 20).build());
-    }
-
-    private Button toggle(Component label, boolean on, Consumer<HealthBarConfig.Builder> flip, int x, int y, int width) {
-        Component text = label.copy().withColor(on ? ON : OFF);
-        return Button.builder(text, button -> update(flip)).bounds(x, y, width, 20).build();
     }
 
     /** The settings of the open tab back to the defaults. */
     private void reset() {
         ManagedConfig<HealthBarConfig> managed = TrueHealthBarClient.managedConfig();
         if (managed != null) {
-            managed.save(numbersTab ? managed.get().resetNumbers() : managed.get().resetBars());
+            HealthBarConfig c = managed.get();
+            managed.save(switch (tab) {
+                case BARS -> c.resetBars();
+                case NUMBERS -> c.resetNumbers();
+                case BOSS -> c.resetBoss();
+            });
         }
         this.rebuildWidgets();
     }
 
-    /** Saves a change and rebuilds the buttons with the new values. */
+    /** Saves a change and rebuilds the widgets with the new values. */
     private void update(Consumer<HealthBarConfig.Builder> change) {
         change(change);
         this.rebuildWidgets();
@@ -260,92 +317,155 @@ public final class HealthBarScreen extends Screen {
         return config().barType();
     }
 
-    /** Whether the damage numbers tab is open (client game test). */
-    public static boolean numbersTabOpen() {
-        return numbersTab;
+    // ---------------------------------------------------------------- drawing
+
+    /** Raised vanilla-style box: black outline, white top/left edge, dark bottom/right edge. */
+    private static void raised(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1) {
+        g.fill(x0 + 1, y0, x1 - 1, y1, OUTLINE);
+        g.fill(x0, y0 + 1, x1, y1 - 1, OUTLINE);
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, PANEL);
+        g.fill(x0 + 1, y0 + 1, x1 - 3, y0 + 3, LIGHT);
+        g.fill(x0 + 1, y0 + 1, x0 + 3, y1 - 3, LIGHT);
+        g.fill(x0 + 3, y1 - 3, x1 - 1, y1 - 1, SHADE);
+        g.fill(x1 - 3, y0 + 3, x1 - 1, y1 - 1, SHADE);
+    }
+
+    /** Sunken vanilla-style box (like a slot). */
+    private static void sunken(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int fill) {
+        g.fill(x0, y0, x1, y1, SHADE);
+        g.fill(x0 + 1, y0 + 1, x1, y1, LIGHT);
+        g.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, fill);
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        graphics.fill(this.left - 6, this.top - 6, this.left + PANEL_WIDTH + 6, this.top + PANEL_HEIGHT, 0xC0101010);
-        graphics.fill(this.left, this.previewTop, this.left + PANEL_WIDTH, this.previewTop + PREVIEW_HEIGHT, 0xFF5A7A5A);
+        raised(graphics, this.left, this.top, this.left + PANEL_WIDTH, this.top + PANEL_HEIGHT);
+        int px = this.left + PAD;
+        sunken(graphics, px, this.previewTop, px + this.inner, this.previewTop + PREVIEW_HEIGHT, 0xFF6F8F6F);
         HealthBarConfig c = config();
-        int labels = this.previewTop + PREVIEW_HEIGHT + 6 + ROW + 2;
-        if (numbersTab) {
-            extractNumbersPreview(graphics, c);
-            graphics.text(this.font, Component.translatable("true_healthbar.screen.numbers_for"), this.left, labels, 0xFFE0E0E0, true);
-            int quarter = (PANEL_WIDTH - 6) / 4;
-            int y = labels + ROW + 12;
-            String[] keys = {"color_small", "color_medium", "color_large", "color_heal"};
-            for (int i = 0; i < keys.length; i++) {
-                graphics.text(this.font, Component.translatable("true_healthbar.screen." + keys[i]), this.left + i * (quarter + 2) + 1,
-                        y, 0xFFE0E0E0, true);
-            }
-            super.extractRenderState(graphics, mouseX, mouseY, delta);
-            return;
+        graphics.enableScissor(px + 1, this.previewTop + 1, px + this.inner - 1, this.previewTop + PREVIEW_HEIGHT - 1);
+        switch (tab) {
+            case BARS -> previewBars(graphics, c);
+            case NUMBERS -> previewNumbers(graphics, c);
+            case BOSS -> previewBoss(graphics, c);
         }
+        graphics.disableScissor();
+
+        for (ValueRow row : this.rows) {
+            graphics.text(this.font, Component.translatable("true_healthbar.screen.row." + row.key()), row.x(), row.y() + 6, TEXT, false);
+            sunken(graphics, row.valueX(), row.y() + 1, row.valueX() + row.valueWidth(), row.y() + 19, INSET);
+            String value = this.font.plainSubstrByWidth(row.value(), row.valueWidth() - 4);
+            graphics.text(this.font, value, row.valueX() + (row.valueWidth() - this.font.width(value)) / 2, row.y() + 6,
+                    0xFFFFFFFF, true);
+        }
+        int y = this.previewTop + PREVIEW_HEIGHT + 6;
+        switch (tab) {
+            case BARS -> {
+                y += 3 * ROW;
+                y = section(graphics, y, "show");
+                y = section(graphics, y + ROW, "when");
+                section(graphics, y + ROW, "who");
+            }
+            case NUMBERS -> {
+                y += ROW;
+                y = section(graphics, y, "damage");
+                y = section(graphics, y + ROW, "healing");
+                // Colour labels above their fields.
+                int quarter = (this.inner - 6) / 4;
+                String[] keys = {"color_small", "color_medium", "color_large", "color_heal"};
+                for (int i = 0; i < keys.length; i++) {
+                    graphics.text(this.font, Component.translatable("true_healthbar.screen." + keys[i]),
+                            px + i * (quarter + 2) + 1, y + ROW + 2, TEXT, false);
+                }
+            }
+            case BOSS -> {
+                y += 2 * ROW;
+                section(graphics, y, "boss_show");
+            }
+        }
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    }
+
+    /** Section title with a thin line; returns the y of the widgets below it. */
+    private int section(GuiGraphicsExtractor graphics, int y, String key) {
+        Component title = Component.translatable("true_healthbar.screen.section." + key);
+        int px = this.left + PAD;
+        graphics.text(this.font, title, px, y + 2, TEXT, false);
+        int lineX = px + this.font.width(title) + 4;
+        graphics.fill(lineX, y + 6, px + this.inner, y + 7, 0xFF8B8B8B);
+        return y + SECTION;
+    }
+
+    private void previewBars(GuiGraphicsExtractor graphics, HealthBarConfig c) {
         int centerX = this.left + PANEL_WIDTH / 2;
-        int baseY = this.previewTop + PREVIEW_HEIGHT - 14;
+        int baseY = this.previewTop + PREVIEW_HEIGHT - 12;
         String text = HealthText.format(PREVIEW_HEALTH, PREVIEW_MAX, c.healthText());
         String name = c.showName() ? Component.translatable("true_healthbar.screen.preview_name").getString() : null;
-        // Size, height and sideways like in the world (relative to 100 %), clipped to the preview box.
         float scale = c.scale() / 100.0F;
-        graphics.enableScissor(this.left, this.previewTop, this.left + PANEL_WIDTH, this.previewTop + PREVIEW_HEIGHT);
         graphics.pose().pushMatrix();
         graphics.pose().translate(centerX, baseY);
         graphics.pose().scale(scale, scale);
         graphics.pose().translate(c.offsetX(), -c.offsetY());
         BarLayout.layout(c.barType(), PREVIEW_HEALTH, PREVIEW_MAX, c.drain() ? PREVIEW_DRAIN : PREVIEW_HEALTH, c.showBar(),
-                text, name, new GuiSink(graphics, 0, 0));
+                text, name, new GuiSink(graphics));
         graphics.pose().popMatrix();
-        graphics.disableScissor();
-        int y = this.previewTop + PREVIEW_HEIGHT + 6 + 3 * ROW + 4 + ROW;
-        graphics.text(this.font, Component.translatable("true_healthbar.screen.when"), this.left, y + 2, 0xFFE0E0E0, true);
-        graphics.text(this.font, Component.translatable("true_healthbar.screen.who"), this.left, y + ROW + 14, 0xFFE0E0E0, true);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
-    /** Sample numbers: small, medium and big hit, and healing when it is on – in the chosen size and colours. */
-    private void extractNumbersPreview(GuiGraphicsExtractor graphics, HealthBarConfig c) {
-        String[] texts = c.healing() ? new String[]{"1.5", "7", "18", "+2"} : new String[]{"1.5", "7", "18"};
+    /** Sample numbers: small, medium, big hit and healing (when on) – in the chosen size and colours. */
+    private void previewNumbers(GuiGraphicsExtractor graphics, HealthBarConfig c) {
+        boolean healing = c.healingSelf() || c.healingOthers();
+        String[] texts = healing ? new String[]{"1.5", "7", "18", "+2"} : new String[]{"1.5", "7", "18"};
         int[] colors = {DamageColors.forDamage(1.5F, c), DamageColors.forDamage(7.0F, c), DamageColors.forDamage(18.0F, c),
                 0xFF000000 | Math.max(0, DamageColors.parse(c.colorHeal()))};
-        // Twice the in-world size relative to a name tag, so the preview is readable; the setting scales it.
         float scale = 2.0F * c.numberScale() / 100.0F;
-        int slot = PANEL_WIDTH / texts.length;
-        graphics.enableScissor(this.left, this.previewTop, this.left + PANEL_WIDTH, this.previewTop + PREVIEW_HEIGHT);
+        int slot = (this.inner - 80) / texts.length;
         for (int i = 0; i < texts.length; i++) {
             graphics.pose().pushMatrix();
-            graphics.pose().translate(this.left + slot * i + slot / 2.0F, this.previewTop + PREVIEW_HEIGHT / 2.0F);
+            graphics.pose().translate(this.left + PAD + 4 + slot * i + slot / 2.0F, this.previewTop + PREVIEW_HEIGHT / 2.0F + 4);
             graphics.pose().scale(scale, scale);
             graphics.text(this.font, texts[i], -this.font.width(texts[i]) / 2, -4, colors[i], false);
             graphics.pose().popMatrix();
         }
-        graphics.disableScissor();
     }
 
-    /** Draws a layout in the GUI, one bar pixel = one GUI pixel. */
+    private void previewBoss(GuiGraphicsExtractor graphics, HealthBarConfig c) {
+        float scale = c.bossScale() / 100.0F;
+        String text = switch (c.bossText()) {
+            case NONE -> "";
+            case PERCENT -> "70%";
+            case VALUE -> HealthText.format(210.0F, 300.0F, HealthText.Mode.VALUE);
+        };
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(this.left + PANEL_WIDTH / 2.0F - 30.0F, this.previewTop + 24.0F);
+        graphics.pose().scale(scale, scale);
+        BossBarRenderer.drawBar(graphics, this.font, Component.translatable("true_healthbar.screen.preview_boss"),
+                BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS, 0.7F, text, c.bossName());
+        graphics.pose().popMatrix();
+    }
+
+    /** Draws a bar layout in the GUI, one bar pixel = one GUI pixel. */
     private final class GuiSink implements BarLayout.Sink {
         private final GuiGraphicsExtractor graphics;
-        private final int originX;
-        private final int originY;
 
-        GuiSink(GuiGraphicsExtractor graphics, int originX, int originY) {
+        GuiSink(GuiGraphicsExtractor graphics) {
             this.graphics = graphics;
-            this.originX = originX;
-            this.originY = originY;
         }
 
         @Override
         public void sprite(BarLayout.Texture texture, int x, int y, int width, int height, int u0, int v0, int u1, int v1, int argb) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, HealthBarRenderer.texture(texture), originX + x, originY + y,
+            graphics.blit(RenderPipelines.GUI_TEXTURED, HealthBarRenderer.texture(texture), x, y,
                     u0, v0, width, height, u1 - u0, v1 - v0, texture.width, texture.height, argb);
+        }
+
+        @Override
+        public int textWidth(String text) {
+            return HealthBarScreen.this.font.width(text);
         }
 
         @Override
         public void text(String text, float centerX, float top, float scale, int argb) {
             graphics.pose().pushMatrix();
-            graphics.pose().translate(originX + centerX, originY + top);
+            graphics.pose().translate(centerX, top);
             graphics.pose().scale(scale, scale);
             graphics.text(HealthBarScreen.this.font, text, -HealthBarScreen.this.font.width(text) / 2, 0, argb, true);
             graphics.pose().popMatrix();

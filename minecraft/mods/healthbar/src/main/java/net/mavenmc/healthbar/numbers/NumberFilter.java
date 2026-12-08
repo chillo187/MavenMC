@@ -35,8 +35,9 @@ public final class NumberFilter {
         };
     }
 
-    public static boolean showsHealing(HealthBarConfig config) {
-        return config.damageNumbers() && config.healing();
+    /** Healing numbers: own player and other entities have separate switches. */
+    public static boolean showsHealing(HealthBarConfig config, boolean self) {
+        return config.damageNumbers() && (self ? config.healingSelf() : config.healingOthers());
     }
 
     /** Own melee hit: attack key pressed recently and the entity close enough. */

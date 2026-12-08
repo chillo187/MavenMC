@@ -92,6 +92,16 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             }
             set(context, b -> b.barType = BarType.TYPE_1);
 
+            // Boss bar drawn by True HealthBar with the health text.
+            world.getServer().runCommand("bossbar add true_healthbar:test \"Test Boss\"");
+            world.getServer().runCommand("bossbar set true_healthbar:test players @a");
+            world.getServer().runCommand("bossbar set true_healthbar:test value 70");
+            set(context, b -> b.bossText = net.mavenmc.healthbar.bar.HealthText.Mode.PERCENT);
+            context.waitTicks(5);
+            dumpTop(context, "boss", 400, 60);
+            world.getServer().runCommand("bossbar remove true_healthbar:test");
+            set(context, b -> b.bossText = net.mavenmc.healthbar.bar.HealthText.Mode.NONE);
+
             // Looking away: the bar of the hurt zombie stays (recently damaged), with "looked at" only it goes.
             set(context, b -> b.showDamaged = false);
             context.runOnClient(client -> client.player.setYRot(180.0F));
@@ -141,10 +151,19 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             context.getInput().setCursorPos(numbersTab[0], numbersTab[1]);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(3);
-            if (!context.computeOnClient(client -> HealthBarScreen.numbersTabOpen())) {
+            if (context.computeOnClient(client -> HealthBarScreen.openTab()) != HealthBarScreen.Tab.NUMBERS) {
                 throw new AssertionError("the damage numbers tab did not open");
             }
             dump(context, "screen-numbers", 640, 420);
+            double[] bossTab = button(context, "Boss bars");
+            context.getInput().setCursorPos(bossTab[0], bossTab[1]);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            dump(context, "screen-boss", 640, 420);
+            double[] numbersAgain = button(context, "Damage numbers");
+            context.getInput().setCursorPos(numbersAgain[0], numbersAgain[1]);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
             boolean paused = context.computeOnClient(client -> client.isPaused());
             if (!paused) {
                 throw new AssertionError("the health bar settings should pause the game");
@@ -197,7 +216,15 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
         });
     }
 
+    private static void dumpTop(ClientGameTestContext context, String name, int cropWidth, int cropHeight) {
+        dump(context, name, cropWidth, cropHeight, true);
+    }
+
     private static void dump(ClientGameTestContext context, String name, int cropWidth, int cropHeight) {
+        dump(context, name, cropWidth, cropHeight, false);
+    }
+
+    private static void dump(ClientGameTestContext context, String name, int cropWidth, int cropHeight, boolean top) {
         context.takeScreenshot("true_healthbar-" + name);
         try (Stream<Path> files = Files.list(FabricLoader.getInstance().getGameDir().resolve("screenshots"))) {
             Path file = files.filter(p -> p.getFileName().toString().contains(name))
@@ -209,7 +236,8 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             BufferedImage image = ImageIO.read(file.toFile());
             int w = Math.min(image.getWidth(), cropWidth);
             int h = Math.min(image.getHeight(), cropHeight);
-            BufferedImage crop = image.getSubimage((image.getWidth() - w) / 2, Math.max(0, image.getHeight() / 2 - h * 2 / 3), w, h);
+            int y = top ? 0 : Math.max(0, image.getHeight() / 2 - h * 2 / 3);
+            BufferedImage crop = image.getSubimage((image.getWidth() - w) / 2, y, w, h);
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             ImageIO.write(crop, "png", out);
             String data = Base64.getEncoder().encodeToString(out.toByteArray());

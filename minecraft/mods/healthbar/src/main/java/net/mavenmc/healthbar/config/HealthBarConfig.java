@@ -46,9 +46,14 @@ import net.mavenmc.healthbar.bar.HealthText;
  * @param colorLarge     colour of big hits (16 and more)
  * @param numbersOwn     numbers for damage the own player deals (melee while attacking, own projectiles)
  * @param numbersOthers  numbers for all other damage (other players, mobs, fire, falling …)
- * @param healing        green numbers when an entity heals
+ * @param healingSelf    green numbers when the own player heals
+ * @param healingOthers  green numbers when other entities heal
  * @param colorHeal      colour of healing numbers
  * @param numberScale    size of the numbers in percent
+ * @param bossScale      size of the boss bars in percent
+ * @param bossOffsetY    boss bars moved down (positive) in GUI pixels
+ * @param bossText       health text on the boss bar
+ * @param bossName       boss name above the bar
  */
 public record HealthBarConfig(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, int range,
                               boolean showHovered, boolean showDamaged, boolean showAggressive, boolean showAlways,
@@ -56,7 +61,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
                               HealthText.Mode healthText, boolean showName, boolean showBar, boolean drain,
                               String blacklist, boolean damageNumbers, boolean playerDamage, String colorSmall,
                               String colorMedium, String colorLarge, boolean numbersOwn, boolean numbersOthers,
-                              boolean healing, String colorHeal, int numberScale) {
+                              boolean healingSelf, boolean healingOthers, String colorHeal, int numberScale,
+                              int bossScale, int bossOffsetY, HealthText.Mode bossText, boolean bossName) {
     public static final String MOD_ID = "true_healthbar";
     public static final int DAMAGED_SECONDS = 10;
     public static final int MIN_SCALE = 25;
@@ -66,6 +72,10 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
     public static final int MAX_OFFSET = 64;
     public static final int MIN_NUMBER_SCALE = 50;
     public static final int MAX_NUMBER_SCALE = 300;
+    public static final int MIN_BOSS_SCALE = 50;
+    public static final int MAX_BOSS_SCALE = 200;
+    public static final int MIN_BOSS_OFFSET = -10;
+    public static final int MAX_BOSS_OFFSET = 200;
 
     /**
      * Bosses use their boss bar (owner decision B1); the True Weapons training dummy keeps its own numbers (Q11).
@@ -74,7 +84,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
 
     public static final HealthBarConfig DEFAULTS = new HealthBarConfig(true, BarType.TYPE_1, 100, 0, 0, 24,
             true, true, false, false, true, true, true, false, false, HealthText.Mode.VALUE, true, true, true,
-            DEFAULT_BLACKLIST, true, false, "#FFAA00", "#FF0000", "#AA0000", true, false, false, "#55FF55", 100);
+            DEFAULT_BLACKLIST, true, false, "#FFAA00", "#FF0000", "#AA0000", true, false, false, false, "#55FF55", 100,
+            100, 0, HealthText.Mode.NONE, true);
 
     /** First half of the fields (a codec group takes at most 16 fields; the JSON stays flat). */
     private record Look(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, HealthText.Mode healthText,
@@ -88,8 +99,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
 
     /** Damage number fields (third group). */
     private record Numbers(boolean damageNumbers, boolean playerDamage, String colorSmall, String colorMedium,
-                           String colorLarge, boolean numbersOwn, boolean numbersOthers, boolean healing,
-                           String colorHeal, int numberScale) {
+                           String colorLarge, boolean numbersOwn, boolean numbersOthers, boolean healingSelf,
+                           boolean healingOthers, String colorHeal, int numberScale) {
     }
 
     private static final Codec<String> COLOR = Codec.STRING.validate(s -> DamageColors.parse(s) >= 0
@@ -104,10 +115,22 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             ConfigField.of(COLOR, "colorLarge", DEFAULTS.colorLarge()).forGetter(Numbers::colorLarge),
             ConfigField.of(Codec.BOOL, "numbersOwn", DEFAULTS.numbersOwn()).forGetter(Numbers::numbersOwn),
             ConfigField.of(Codec.BOOL, "numbersOthers", DEFAULTS.numbersOthers()).forGetter(Numbers::numbersOthers),
-            ConfigField.of(Codec.BOOL, "healing", DEFAULTS.healing()).forGetter(Numbers::healing),
+            ConfigField.of(Codec.BOOL, "healingSelf", DEFAULTS.healingSelf()).forGetter(Numbers::healingSelf),
+            ConfigField.of(Codec.BOOL, "healingOthers", DEFAULTS.healingOthers()).forGetter(Numbers::healingOthers),
             ConfigField.of(COLOR, "colorHeal", DEFAULTS.colorHeal()).forGetter(Numbers::colorHeal),
             ConfigField.of(Codec.intRange(MIN_NUMBER_SCALE, MAX_NUMBER_SCALE), "numberScale", DEFAULTS.numberScale()).forGetter(Numbers::numberScale)
     ).apply(instance, Numbers::new));
+
+    /** Boss bar fields (fourth group). */
+    private record Boss(int bossScale, int bossOffsetY, HealthText.Mode bossText, boolean bossName) {
+    }
+
+    private static final MapCodec<Boss> BOSS = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            ConfigField.of(Codec.intRange(MIN_BOSS_SCALE, MAX_BOSS_SCALE), "bossScale", DEFAULTS.bossScale()).forGetter(Boss::bossScale),
+            ConfigField.of(Codec.intRange(MIN_BOSS_OFFSET, MAX_BOSS_OFFSET), "bossOffsetY", DEFAULTS.bossOffsetY()).forGetter(Boss::bossOffsetY),
+            ConfigField.of(ConfigField.enumCodec(HealthText.Mode.class), "bossText", DEFAULTS.bossText()).forGetter(Boss::bossText),
+            ConfigField.of(Codec.BOOL, "bossName", DEFAULTS.bossName()).forGetter(Boss::bossName)
+    ).apply(instance, Boss::new));
 
     private static final MapCodec<Look> LOOK = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "enabled", DEFAULTS.enabled()).forGetter(Look::enabled),
@@ -141,12 +164,14 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             RULES.forGetter(c -> new Rules(c.showHovered, c.showDamaged, c.showAggressive, c.showAlways, c.hostile,
                     c.passive, c.pets, c.players, c.self, c.blacklist)),
             NUMBERS.forGetter(c -> new Numbers(c.damageNumbers, c.playerDamage, c.colorSmall, c.colorMedium, c.colorLarge,
-                    c.numbersOwn, c.numbersOthers, c.healing, c.colorHeal, c.numberScale))
-    ).apply(instance, (l, r, n) -> new HealthBarConfig(l.enabled(), l.barType(), l.scale(), l.offsetX(), l.offsetY(),
+                    c.numbersOwn, c.numbersOthers, c.healingSelf, c.healingOthers, c.colorHeal, c.numberScale)),
+            BOSS.forGetter(c -> new Boss(c.bossScale, c.bossOffsetY, c.bossText, c.bossName))
+    ).apply(instance, (l, r, n, x) -> new HealthBarConfig(l.enabled(), l.barType(), l.scale(), l.offsetX(), l.offsetY(),
             l.range(), r.showHovered(), r.showDamaged(), r.showAggressive(), r.showAlways(), r.hostile(), r.passive(),
             r.pets(), r.players(), r.self(), l.healthText(), l.showName(), l.showBar(), l.drain(), r.blacklist(),
             n.damageNumbers(), n.playerDamage(), n.colorSmall(), n.colorMedium(), n.colorLarge(), n.numbersOwn(),
-            n.numbersOthers(), n.healing(), n.colorHeal(), n.numberScale())));
+            n.numbersOthers(), n.healingSelf(), n.healingOthers(), n.colorHeal(), n.numberScale(), x.bossScale(),
+            x.bossOffsetY(), x.bossText(), x.bossName())));
 
     public static final ConfigSpec<HealthBarConfig> SPEC = new ConfigSpec<>(MOD_ID, 1, CODEC, DEFAULTS, List.of());
 
@@ -189,12 +214,18 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             .toggle("numbersOwn", HealthBarConfig::numbersOwn, (c, v) -> c.with(b -> b.numbersOwn = v))
             .toggle("numbersOthers", HealthBarConfig::numbersOthers, (c, v) -> c.with(b -> b.numbersOthers = v))
             .toggle("playerDamage", HealthBarConfig::playerDamage, (c, v) -> c.with(b -> b.playerDamage = v))
-            .toggle("healing", HealthBarConfig::healing, (c, v) -> c.with(b -> b.healing = v))
+            .toggle("healingSelf", HealthBarConfig::healingSelf, (c, v) -> c.with(b -> b.healingSelf = v))
+            .toggle("healingOthers", HealthBarConfig::healingOthers, (c, v) -> c.with(b -> b.healingOthers = v))
             .intRange("numberScale", MIN_NUMBER_SCALE, MAX_NUMBER_SCALE, HealthBarConfig::numberScale, (c, v) -> c.with(b -> b.numberScale = v))
             .text("colorSmall", 7, HealthBarConfig::colorSmall, (c, v) -> c.with(b -> b.colorSmall = v))
             .text("colorMedium", 7, HealthBarConfig::colorMedium, (c, v) -> c.with(b -> b.colorMedium = v))
             .text("colorLarge", 7, HealthBarConfig::colorLarge, (c, v) -> c.with(b -> b.colorLarge = v))
             .text("colorHeal", 7, HealthBarConfig::colorHeal, (c, v) -> c.with(b -> b.colorHeal = v))
+            .category("boss")
+            .intRange("bossScale", MIN_BOSS_SCALE, MAX_BOSS_SCALE, HealthBarConfig::bossScale, (c, v) -> c.with(b -> b.bossScale = v))
+            .intRange("bossOffsetY", MIN_BOSS_OFFSET, MAX_BOSS_OFFSET, HealthBarConfig::bossOffsetY, (c, v) -> c.with(b -> b.bossOffsetY = v))
+            .choice("bossText", HealthText.Mode.class, HealthBarConfig::bossText, (c, v) -> c.with(b -> b.bossText = v))
+            .toggle("bossName", HealthBarConfig::bossName, (c, v) -> c.with(b -> b.bossName = v))
             .build();
 
     /** Entity ids of the block list, trimmed and in lower case. */
@@ -235,9 +266,14 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
         public String colorLarge;
         public boolean numbersOwn;
         public boolean numbersOthers;
-        public boolean healing;
+        public boolean healingSelf;
+        public boolean healingOthers;
         public String colorHeal;
         public int numberScale;
+        public int bossScale;
+        public int bossOffsetY;
+        public HealthText.Mode bossText;
+        public boolean bossName;
 
         Builder(HealthBarConfig c) {
             enabled = c.enabled;
@@ -267,9 +303,14 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             colorLarge = c.colorLarge;
             numbersOwn = c.numbersOwn;
             numbersOthers = c.numbersOthers;
-            healing = c.healing;
+            healingSelf = c.healingSelf;
+            healingOthers = c.healingOthers;
             colorHeal = c.colorHeal;
             numberScale = c.numberScale;
+            bossScale = c.bossScale;
+            bossOffsetY = c.bossOffsetY;
+            bossText = c.bossText;
+            bossName = c.bossName;
         }
 
         HealthBarConfig build() {
@@ -279,8 +320,10 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
                     hostile, passive, pets, players, self, healthText, showName, showBar, drain, blacklist,
                     damageNumbers, playerDamage, color(colorSmall, DEFAULTS.colorSmall),
                     color(colorMedium, DEFAULTS.colorMedium), color(colorLarge, DEFAULTS.colorLarge), numbersOwn,
-                    numbersOthers, healing, color(colorHeal, DEFAULTS.colorHeal),
-                    Math.clamp(numberScale, MIN_NUMBER_SCALE, MAX_NUMBER_SCALE));
+                    numbersOthers, healingSelf, healingOthers, color(colorHeal, DEFAULTS.colorHeal),
+                    Math.clamp(numberScale, MIN_NUMBER_SCALE, MAX_NUMBER_SCALE),
+                    Math.clamp(bossScale, MIN_BOSS_SCALE, MAX_BOSS_SCALE),
+                    Math.clamp(bossOffsetY, MIN_BOSS_OFFSET, MAX_BOSS_OFFSET), bossText, bossName);
         }
 
         /** A typed colour that is not {@code #RRGGBB} keeps the default. */
@@ -289,10 +332,25 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
         }
     }
 
-    /** Copy with the health bar settings back to the defaults, damage numbers unchanged. */
+    /** Copy with the boss bar settings back to the defaults, the rest unchanged. */
+    public HealthBarConfig resetBoss() {
+        HealthBarConfig d = DEFAULTS;
+        return with(b -> {
+            b.bossScale = d.bossScale;
+            b.bossOffsetY = d.bossOffsetY;
+            b.bossText = d.bossText;
+            b.bossName = d.bossName;
+        });
+    }
+
+    /** Copy with the health bar settings back to the defaults, damage numbers and boss bars unchanged. */
     public HealthBarConfig resetBars() {
         HealthBarConfig d = DEFAULTS;
         return d.with(b -> {
+            b.bossScale = bossScale;
+            b.bossOffsetY = bossOffsetY;
+            b.bossText = bossText;
+            b.bossName = bossName;
             b.damageNumbers = damageNumbers;
             b.playerDamage = playerDamage;
             b.colorSmall = colorSmall;
@@ -300,7 +358,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             b.colorLarge = colorLarge;
             b.numbersOwn = numbersOwn;
             b.numbersOthers = numbersOthers;
-            b.healing = healing;
+            b.healingSelf = healingSelf;
+            b.healingOthers = healingOthers;
             b.colorHeal = colorHeal;
             b.numberScale = numberScale;
         });
@@ -317,7 +376,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             b.colorLarge = d.colorLarge;
             b.numbersOwn = d.numbersOwn;
             b.numbersOthers = d.numbersOthers;
-            b.healing = d.healing;
+            b.healingSelf = d.healingSelf;
+            b.healingOthers = d.healingOthers;
             b.colorHeal = d.colorHeal;
             b.numberScale = d.numberScale;
         });

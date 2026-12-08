@@ -67,6 +67,7 @@ public final class DamageNumbers {
     }
 
     static void clear() {
+        ServerHits.listen(false);
         NUMBERS.clear();
         lastHealth.clear();
         nextHealth.clear();
@@ -100,6 +101,7 @@ public final class DamageNumbers {
             }
         }
         if (!config.damageNumbers()) {
+            ServerHits.listen(false);
             lastHealth.clear();
             return;
         }
@@ -108,10 +110,14 @@ public final class DamageNumbers {
             lastAttack = ticks;
         }
         double[] projectiles = ownProjectiles(minecraft, level);
-        nextHealth.clear();
-        Camera mainCamera = minecraft.getEntityRenderDispatcher().camera;
-        Vec3 camera = mainCamera == null ? minecraft.player.getEyePosition() : mainCamera.position();
+        boolean exact = minecraft.getSingleplayerServer() != null;
+        ServerHits.listen(exact);
         int limit = limit(minecraft);
+        if (exact) {
+            spawnServerHits(minecraft, level, config, limit);
+        }
+        nextHealth.clear();
+
         for (Entity entity : level.entitiesForRendering()) {
             if (!(entity instanceof LivingEntity living) || living.distanceToSqr(minecraft.player) > RANGE_SQR) {
                 continue;
@@ -126,26 +132,61 @@ public final class DamageNumbers {
                 continue;
             }
             boolean heal = health > before;
-            if (heal ? !NumberFilter.showsHealing(config) : !NumberFilter.showsDamage(config, source(minecraft, living, projectiles))) {
+            if (exact && !heal) {
+                continue; // singleplayer: damage comes exact from the server hits
+            }
+            if (heal ? !NumberFilter.showsHealing(config, living == minecraft.player) : !NumberFilter.showsDamage(config, source(minecraft, living, projectiles))) {
                 continue;
             }
             float damage = Math.abs(before - health);
             String text = heal ? "+" + HealthText.number(damage) : HealthText.number(damage);
             int color = heal ? 0xFF000000 | Math.max(0, DamageColors.parse(config.colorHeal())) : DamageColors.forDamage(damage, config);
-            Vec3 toEntity = living.position().subtract(camera).normalize();
-            Vec3 motion = living.getDeltaMovement();
-            while (NUMBERS.size() >= limit) {
-                NUMBERS.pollFirst();
-            }
-            NUMBERS.addLast(FloatingNumber.spawn(text, color,
-                    living.getX(), living.getY() + living.getBbHeight(), living.getZ(),
-                    new double[]{motion.x, motion.y, motion.z}, toEntity.x, toEntity.z, living.getBbWidth(), RANDOM));
-            spawned++;
+            spawn(minecraft, living, text, color, limit);
         }
         lastProjectiles = projectiles;
         Int2FloatOpenHashMap swap = lastHealth;
         lastHealth = nextHealth;
         nextHealth = swap;
+    }
+
+    /** Singleplayer: one number per real hit, with the exact damage and the exact attacker. */
+    private static void spawnServerHits(Minecraft minecraft, ClientLevel level, HealthBarConfig config, int limit) {
+        ServerHits.Hit hit;
+        while ((hit = ServerHits.poll()) != null) {
+            if (!(level.getEntity(hit.entityId()) instanceof LivingEntity living)
+                    || living.distanceToSqr(minecraft.player) > RANGE_SQR
+                    || TRAINING_DUMMY.equals(BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).toString())) {
+                continue;
+            }
+            NumberFilter.Source source = living == minecraft.player ? NumberFilter.Source.TAKEN
+                    : hit.attackerId() == minecraft.player.getId() || ownedByPlayer(level, hit.attackerId(), minecraft)
+                    ? NumberFilter.Source.OWN : NumberFilter.Source.OTHER;
+            if (!NumberFilter.showsDamage(config, source)) {
+                continue;
+            }
+            // /kill and the void deal "infinite" damage: show what was left instead of a huge number.
+            float damage = hit.damage() > 1_000_000.0F ? living.getHealth() : hit.damage();
+            spawn(minecraft, living, HealthText.number(damage), DamageColors.forDamage(damage, config), limit);
+        }
+    }
+
+    /** A hit by an entity the player owns that is not a pet: own arrows, tridents … (pets count as others). */
+    private static boolean ownedByPlayer(ClientLevel level, int attackerId, Minecraft minecraft) {
+        return attackerId >= 0 && level.getEntity(attackerId) instanceof Projectile projectile
+                && projectile.getOwner() == minecraft.player;
+    }
+
+    private static void spawn(Minecraft minecraft, LivingEntity living, String text, int color, int limit) {
+        Camera mainCamera = minecraft.getEntityRenderDispatcher().camera;
+        Vec3 camera = mainCamera == null ? minecraft.player.getEyePosition() : mainCamera.position();
+        Vec3 toEntity = living.position().subtract(camera).normalize();
+        Vec3 motion = living.getDeltaMovement();
+        while (NUMBERS.size() >= limit) {
+            NUMBERS.pollFirst();
+        }
+        NUMBERS.addLast(FloatingNumber.spawn(text, color, living.getX(), living.getY() + living.getBbHeight(),
+                living.getZ(), new double[]{motion.x, motion.y, motion.z}, toEntity.x, toEntity.z, living.getBbWidth(), RANDOM));
+        spawned++;
     }
 
     /** Who caused a health loss, as far as the client can tell (own attack key + distance, own projectiles). */

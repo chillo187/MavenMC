@@ -110,6 +110,15 @@ class BarLayoutTest {
     }
 
     @Test
+    void counterShowsHealthWithOneHeart() {
+        Recorder r = new Recorder();
+        BarLayout.layout(BarType.TYPE_15, 8.0F, 8.0F, 8.0F, true, "8 / 8", "Sheep", r);
+        assertEquals(List.of("8x", "Sheep"), r.texts);
+        assertEquals(1, r.sprites.size());
+        assertEquals(BarLayout.Texture.HEART_FULL, r.sprites.get(0).texture());
+    }
+
+    @Test
     void textBelowTheBarForTypesWithoutRoom() {
         Recorder r = new Recorder();
         BarLayout.layout(BarType.TYPE_10, 5.0F, 20.0F, 5.0F, true, "5 / 20", null, r);

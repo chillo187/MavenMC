@@ -32,13 +32,17 @@ public enum BarType {
     TYPE_12(Kind.BAR, new Part(128, 54, 106, 12), new Part(128, 67, 100, 6), new Part(128, 74, 100, 6), 3, 3, false),
     /** Grey "ruler" bar, long scale. */
     TYPE_13(Kind.BAR, new Part(128, 81, 111, 12), new Part(128, 94, 105, 6), new Part(128, 101, 105, 6), 3, 3, false),
-    /** Row of hearts like type 4, with the health in percent. */
-    TYPE_14(Kind.HEART_ROW, null, null, null, 0, 0, false);
+    /** Row of hearts like type 4, with the health text below. */
+    TYPE_14(Kind.HEART_ROW, null, null, null, 0, 0, false),
+    /** Health as a count with one heart: "8x ❤" (owner screenshot 2026-12-08). */
+    TYPE_15(Kind.COUNTER, null, null, null, 0, 0, false);
 
     public enum Kind {
         BAR,
         HEART_ROW,
-        SINGLE_HEART
+        SINGLE_HEART,
+        /** Health number with an "x" and one heart. */
+        COUNTER
     }
 
     /** A rectangle in the bar atlas. */
@@ -101,7 +105,7 @@ public enum BarType {
         return textInside;
     }
 
-    /** Type number as shown to the player (1–14). */
+    /** Type number as shown to the player (1–15). */
     public int number() {
         return ordinal() + 1;
     }

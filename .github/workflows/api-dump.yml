@@ -36,9 +36,9 @@ jobs:
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
           pp() { echo "===== FULL $1"; javap -cp "$ALL" -p "$1" || echo "MISSING $1"; }
           pc() { echo "===== CODE $1 $2"; javap -cp "$ALL" -p -c "$1" | awk -v m="$2" 'index($0, m"(")>0 {f=1} f {print} f && /^$/ {exit}'; }
-          pp net.minecraft.client.gui.screens.inventory.InventoryScreen
-          pc net.minecraft.client.gui.screens.inventory.InventoryScreen extractEntityInInventoryFollowsMouse
+          pp net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+          pp net.minecraft.client.renderer.entity.state.EntityRenderState
+          pc net.minecraft.client.gui.screens.inventory.InventoryScreen extractRenderState
           pc net.minecraft.client.gui.screens.inventory.InventoryScreen extractEntityInInventory
-          pc net.minecraft.client.gui.GuiGraphicsExtractor entity
-          pp net.minecraft.client.renderer.entity.EntityRenderDispatcher | grep -iE "extract|renderer|state"
+          pp net.minecraft.world.BossEvent | grep -iE "color|overlay|ordinal"
           exit 0

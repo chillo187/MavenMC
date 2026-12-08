@@ -247,9 +247,12 @@ public final class RangedAnimations {
     /** Item render states of the arrows on the string, per player (submitted nodes are drawn at the end of the frame). */
     private static final Map<Integer, ItemStackRenderState> ARROWS = new java.util.HashMap<>();
 
+    /** Animation bench only: shows the arrow on the string without drawing the bow (static aim frames). */
+    public static boolean benchArrow;
+
     /** Whether this player draws a bow (in the right hand) right now. */
     public static boolean drawsBow(ArmedEntityRenderState state) {
-        return state instanceof HumanoidRenderState humanoid && humanoid.isUsingItem && humanoid.useItemHand == InteractionHand.MAIN_HAND
+        return (benchArrow && state.rightHandItemStack.getItem() instanceof BowItem) || state instanceof HumanoidRenderState humanoid && humanoid.isUsingItem && humanoid.useItemHand == InteractionHand.MAIN_HAND
                 && state.rightHandItemStack.getItem() instanceof BowItem;
     }
 

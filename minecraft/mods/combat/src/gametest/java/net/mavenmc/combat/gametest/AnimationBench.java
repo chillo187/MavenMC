@@ -89,6 +89,10 @@ public final class AnimationBench implements FabricClientGameTest {
                     world.getServer().runCommand("execute as @a run truecombat sheathe"); // draw again
                     continue;
                 }
+                if (entry.trim().equals("arrow")) {
+                    context.runOnClient(client -> net.mavenmc.combat.client.RangedAnimations.benchArrow = true);
+                    continue;
+                }
                 if (entry.trim().startsWith("ranged:")) {
                     String[] ranged = entry.trim().substring(7).split("@");
                     ranged(context, Integer.parseInt(ranged[0]), ranged.length > 1 ? Float.parseFloat(ranged[1]) : -10.0F,

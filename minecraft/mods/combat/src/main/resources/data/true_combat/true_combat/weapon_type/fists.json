@@ -166,5 +166,8 @@
     "shape": "thrust",
     "angle": 30
   },
-  "sheath": "hip"
+  "sheath": "hip",
+  "impact": {
+    "value": 0.5
+  }
 }

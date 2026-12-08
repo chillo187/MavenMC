@@ -402,5 +402,8 @@
       "sneak": "true_combat:classic_hold_dual_arms"
     }
   },
-  "swing_sound": "true_combat:weapon.swing_light"
+  "swing_sound": "true_combat:weapon.swing_light",
+  "impact": {
+    "value": 0.7
+  }
 }

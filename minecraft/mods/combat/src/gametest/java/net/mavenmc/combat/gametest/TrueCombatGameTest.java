@@ -288,6 +288,45 @@ public final class TrueCombatGameTest {
     }
 
     /**
+     * A target right in front of the player is hit although the attack's step (the expected position) would lead past
+     * it: the blade is also checked where the player really stands.
+     */
+    @GameTest
+    public void swordHitsATargetAtPointBlank(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        player.doTick();
+        net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5));
+        player.snapTo(at.x, at.y, at.z, 0, 0);
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
+                .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        var husk = helper.spawnWithNoFreeWill(type, 1.5F, 1, 2.2F); // 0.7 blocks ahead: the boxes touch
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
+                net.mavenmc.combat.weapon.Moveset.Kind.COMBO), 0, "attack");
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "the husk at point blank took damage");
+            helper.succeed();
+        });
+    }
+
+    /** Hit stun: a hit stops a mob for a moment, longer with more impact (greatsword ~0.5 s). */
+    @GameTest
+    public void hitStunsTheMob(GameTestHelper helper) {
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
+                .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        var husk = helper.spawnWithNoFreeWill(type, 1.5F, 1, 1.5F);
+        float seconds = net.mavenmc.combat.attack.StunServer.hit(husk, 3.6F);
+        helper.assertTrue(seconds > 0.5F && seconds < 0.52F, "greatsword stun 0.51 s, was " + seconds);
+        helper.assertTrue(net.mavenmc.combat.attack.StunServer.isStunned(husk), "stunned right after the hit");
+        helper.runAfterDelay(12, () -> {
+            helper.assertFalse(net.mavenmc.combat.attack.StunServer.isStunned(husk), "the stun is over");
+            helper.succeed();
+        });
+    }
+
+    /**
      * Cost of the hit detection (PERFORMANCE_STANDARDS, combat plan section 5: below 0.05 ms per attacking player per
      * server tick): one tick of a sword swing swept against four husks nearby, measured many times.
      */

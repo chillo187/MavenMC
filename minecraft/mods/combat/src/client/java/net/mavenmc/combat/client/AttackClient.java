@@ -4,6 +4,7 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.combat.attack.ComboState;
 import net.mavenmc.combat.attack.ObbMath;
+import net.mavenmc.combat.attack.RootTrace;
 import net.mavenmc.combat.attack.Swings;
 import net.mavenmc.combat.network.AttackPayload;
 import net.mavenmc.combat.network.CombatRulesPayload;
@@ -42,8 +43,11 @@ public final class AttackClient {
 
     /** An attack of the own player: when it starts and how it moves the player. */
     private record Started(long begin, WeaponAttack attack, float speed, int length, Optional<Swings.Swing> swing,
-                           boolean rootMotion, Moveset.Kind kind) {
+                           boolean rootMotion, Moveset.Kind kind, net.minecraft.world.entity.LivingEntity target, float reach) {
     }
+
+    /** Where the running attack began (its root motion is shortened towards the aimed target from here). */
+    private static Vec3 currentOrigin = Vec3.ZERO;
 
     private AttackClient() {
     }
@@ -112,10 +116,11 @@ public final class AttackClient {
             speed = type.playSpeed(attack, player.getAttributeValue(Attributes.ATTACK_SPEED));
             COMBO.start(index, now, attack.lengthTicks(speed));
         }
+        net.minecraft.world.entity.LivingEntity target = aimedTarget(minecraft, player);
         Started started = new Started(COMBO.start(), attack, speed, attack.lengthTicks(speed), Swings.get(attack.animation()),
-                kind != Moveset.Kind.AIR, kind);
+                kind != Moveset.Kind.AIR, kind, target, type.impact().reach());
         // Sent before the sprint stops: the server checks a dash attack against the sprint it still sees.
-        ClientPlayNetworking.send(new AttackPayload(kind));
+        ClientPlayNetworking.send(new AttackPayload(kind, target == null ? -1 : target.getId()));
         attacksStarted++;
         if (started.begin() > now) {
             // Buffered tap: play the animation when the current attack has recovered, not in the middle of it
@@ -176,6 +181,7 @@ public final class AttackClient {
         GuardClient.lowerForAttack(player);
         current = started;
         currentYaw = player.getYRot();
+        currentOrigin = player.position();
         CombatAnimations.play(player, started.attack().animation(), started.attack().fadeTicks(), started.speed(), started.length());
         if (net.mavenmc.combat.TrueCombat.config().firstPersonView() == net.mavenmc.combat.config.CombatConfig.FirstPersonView.VANILLA) {
             // Vanilla first person: at least the vanilla arm swing shows the attack there.
@@ -221,11 +227,47 @@ public final class AttackClient {
         Swings.Swing swing = started.swing().get();
         float t0 = (now - started.begin()) * started.speed() / 20.0F;
         float t1 = (now + 1 - started.begin()) * started.speed() / 20.0F;
-        double[] a = swing.rootAt(t0);
-        double[] b = swing.rootAt(t1);
+        float scale = traceScale(player, started, swing);
+        double[] a = RootTrace.apply(swing.rootAt(t0), scale);
+        double[] b = RootTrace.apply(swing.rootAt(t1), scale);
         double[] step = ObbMath.toWorldOffset(b[0] - a[0], 0.0, b[2] - a[2], currentYaw);
         Vec3 motion = player.getDeltaMovement();
         player.setDeltaMovement(step[0], motion.y, step[2]);
+    }
+
+    /** Root motion scale towards the aimed target: the step stops in reach in front of it (the same on the server). */
+    private static float traceScale(LocalPlayer player, Started started, Swings.Swing swing) {
+        net.minecraft.world.entity.LivingEntity target = started.target();
+        if (target == null || !target.isAlive()) {
+            return 1.0F;
+        }
+        double[] end = swing.rootAt(swing.length());
+        return RootTrace.scale(currentOrigin.x, currentOrigin.z, currentYaw, target.getX(), target.getZ(),
+                target.getBbWidth() + player.getBbWidth(), started.reach(), Math.hypot(end[0], end[2]));
+    }
+
+    /**
+     * The living entity under the crosshair (up to {@link net.mavenmc.combat.attack.AttackServer#MAX_AIM_DISTANCE}
+     * blocks, not behind blocks): the attack steps up to it instead of into it.
+     */
+    private static net.minecraft.world.entity.LivingEntity aimedTarget(Minecraft minecraft, LocalPlayer player) {
+        if (minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof net.minecraft.world.entity.LivingEntity living && living.isAlive()) {
+            return living;
+        }
+        double range = net.mavenmc.combat.attack.AttackServer.MAX_AIM_DISTANCE;
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getViewVector(1.0F).scale(range));
+        HitResult block = player.level().clip(new net.minecraft.world.level.ClipContext(eye, end,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+        if (block.getType() != HitResult.Type.MISS) {
+            end = block.getLocation();
+        }
+        net.minecraft.world.phys.EntityHitResult entity = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(
+                player, eye, end, player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0),
+                candidate -> candidate instanceof net.minecraft.world.entity.LivingEntity living && living.isAlive()
+                        && !candidate.isSpectator() && candidate.isPickable(), eye.distanceToSqr(end));
+        return entity != null && entity.getEntity() instanceof net.minecraft.world.entity.LivingEntity living ? living : null;
     }
 
     /** Whether the own attack is running: the walking input is ignored (KeyboardInputMixin). */

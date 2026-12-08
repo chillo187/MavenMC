@@ -183,5 +183,8 @@
     ],
     "lifetime": 3,
     "interpolations": 6
+  },
+  "impact": {
+    "value": 0.6
   }
 }

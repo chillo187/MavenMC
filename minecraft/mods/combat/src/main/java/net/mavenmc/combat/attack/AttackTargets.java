@@ -17,6 +17,8 @@ import net.minecraft.world.phys.Vec3;
 public final class AttackTargets {
     /** Search radius around the player: the longest collider (greatsword) reaches about 3.5 blocks. */
     private static final double SEARCH = 5.0;
+    /** From this distance between expected and real position on, the blade is checked at both. */
+    private static final double ACTUAL_POSITION_GAP = 0.25;
 
     private AttackTargets() {
     }
@@ -35,6 +37,7 @@ public final class AttackTargets {
         double[] center = {collider.center().x, collider.center().y, collider.center().z};
         List<ObbMath.Obb> boxes = new ArrayList<>();
         float yaw = player.getYRot();
+        Vec3 actual = player.position();
         for (int i = 0; i < samples; i++) {
             float t = samples == 1 ? to : from + (to - from) * i / (samples - 1);
             for (AttackPhase.Joint joint : phase.joints()) {
@@ -42,11 +45,18 @@ public final class AttackTargets {
                 if (transform != null) {
                     Vec3 position = origin.apply(t);
                     boxes.add(ObbMath.toWorld(ObbMath.fromJoint(transform, size, center), position.x, position.y, position.z, yaw));
+                    // The expected position (animation) can lead the real one when the attack's step was stopped, e.g.
+                    // by the target itself: the blade is then also checked where the player really stands, so close
+                    // targets are not swept over.
+                    if (position.distanceToSqr(actual) > ACTUAL_POSITION_GAP * ACTUAL_POSITION_GAP) {
+                        boxes.add(ObbMath.toWorld(ObbMath.fromJoint(transform, size, center), actual.x, actual.y, actual.z, yaw));
+                    }
                 }
             }
         }
         List<LivingEntity> found = new ArrayList<>();
-        AABB search = player.getBoundingBox().move(origin.apply(to).subtract(player.position())).inflate(SEARCH);
+        AABB search = player.getBoundingBox().move(origin.apply(to).subtract(player.position())).inflate(SEARCH)
+                .minmax(player.getBoundingBox().inflate(SEARCH));
         for (Entity entity : player.level().getEntities(player, search, AttackTargets::attackable)) {
             if (!(entity instanceof LivingEntity target) || exclude.contains(target)) {
                 continue;

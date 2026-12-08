@@ -177,5 +177,9 @@
     "lifetime": 6,
     "interpolations": 4
   },
-  "swing_sound": "true_combat:weapon.swing_heavy"
+  "swing_sound": "true_combat:weapon.swing_heavy",
+  "impact": {
+    "value": 3.6,
+    "reach": 1.0
+  }
 }

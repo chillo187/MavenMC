@@ -44,6 +44,8 @@ public final class AttackServer {
     private static final Map<UUID, Attacker> ATTACKERS = new HashMap<>();
     /** How far the expected position (root motion) may lead the server's position before the server's wins. */
     private static final double MAX_ROOT_LEAD = 1.5;
+    /** Farthest aimed target the attack's step is shortened for (the reference uses a 20-block crosshair scan). */
+    public static final double MAX_AIM_DISTANCE = 20.0;
     private static int hitsDealt;
     /** Set while True Combat deals a hit: vanilla's sweep attack stays off (the hit boxes replace it). */
     private static boolean dealingHit;
@@ -61,6 +63,8 @@ public final class AttackServer {
         /** Feet position and yaw when the attack began (the attack's own motion is added to them). */
         Vec3 origin;
         float originYaw;
+        /** Entity the player aimed at: the attack's step stops in front of it (null: the full step). */
+        LivingEntity target;
 
         Running(WeaponAttack attack, Moveset moveset, WeaponType type, long start, float playSpeed) {
             this.attack = attack;
@@ -91,12 +95,22 @@ public final class AttackServer {
             if (swing.isEmpty() || origin == null) {
                 return player.position();
             }
-            double[] root = swing.get().rootAt(t);
+            double[] root = RootTrace.apply(swing.get().rootAt(t), traceScale(player));
             double[] offset = ObbMath.toWorldOffset(root[0], 0.0, root[2], originYaw);
             Vec3 expected = new Vec3(origin.x + offset[0], player.getY(), origin.z + offset[2]);
             double dx = expected.x - player.getX();
             double dz = expected.z - player.getZ();
             return dx * dx + dz * dz > MAX_ROOT_LEAD * MAX_ROOT_LEAD ? player.position() : expected;
+        }
+
+        /** Root motion scale towards the aimed target (the same as on the client). */
+        float traceScale(ServerPlayer player) {
+            if (target == null || !target.isAlive() || swing.isEmpty() || origin == null) {
+                return 1.0F;
+            }
+            double[] end = swing.get().rootAt(swing.get().length());
+            return RootTrace.scale(origin.x, origin.z, originYaw, target.getX(), target.getZ(),
+                    target.getBbWidth() + player.getBbWidth(), type.impact().reach(), Math.hypot(end[0], end[2]));
         }
 
         /** Animation time (seconds at normal speed) at a game tick. */
@@ -127,6 +141,15 @@ public final class AttackServer {
      * @return the combo index that started (dash and air attacks: the unchanged combo index), or -1 if refused
      */
     public static int handleAttack(ServerPlayer player, CombatConfig config, Moveset.Kind requested) {
+        return handleAttack(player, config, requested, -1);
+    }
+
+    /**
+     * Handles an attack tap of a player that aims at an entity.
+     *
+     * @param targetId entity the client aims at (-1: none); the attack's forward step stops in front of it
+     */
+    public static int handleAttack(ServerPlayer player, CombatConfig config, Moveset.Kind requested, int targetId) {
         if (!enabled(config) || !player.isAlive() || player.isSpectator() || player.isUsingItem()
                 || net.mavenmc.combat.guard.GuardServer.isStunned(player)) {
             return -1;
@@ -162,6 +185,7 @@ public final class AttackServer {
             state.start(index, now, attack.lengthTicks(speed));
         }
         Running running = new Running(attack, moveset, type, state.start(), speed);
+        running.target = aimedTarget(player, targetId);
         // An attack lowers the guard (it costs no stamina and does not stop the refill).
         net.mavenmc.combat.guard.GuardServer.lower(player);
         player.setSprinting(false); // attacks are done from a standstill (the client stops its input)
@@ -262,11 +286,21 @@ public final class AttackServer {
                     break;
                 }
                 running.tried.get(i).add(target);
-                hit(player, target, running.attack.damage() * phase.damage(), phase.hand());
+                hit(player, target, running.attack.damage() * phase.damage(), phase.hand(), running.type);
                 net.mavenmc.combat.guard.GuardServer.dealtDamage(player);
                 running.hits[i]++;
             }
         }
+    }
+
+    /** The aimed entity of an attack if it is plausible (alive, near, visible); otherwise none. */
+    private static LivingEntity aimedTarget(ServerPlayer player, int targetId) {
+        if (targetId < 0 || !(player.level().getEntity(targetId) instanceof LivingEntity target) || !target.isAlive()
+                || target == player || target.distanceToSqr(player) > MAX_AIM_DISTANCE * MAX_AIM_DISTANCE
+                || !player.hasLineOfSight(target)) {
+            return null;
+        }
+        return target;
     }
 
     /**
@@ -274,8 +308,10 @@ public final class AttackServer {
      * cooldown; the attack speed sets the animation speed instead), targets keep no hurt cooldown from it (so the
      * next hit window and other attackers can hit again), and off-hand hits use the off-hand item.
      */
-    private static void hit(ServerPlayer player, LivingEntity target, float damageFactor, AttackPhase.Hand hand) {
+    private static void hit(ServerPlayer player, LivingEntity target, float damageFactor, AttackPhase.Hand hand, WeaponType type) {
         boolean offHand = hand == AttackPhase.Hand.OFF && !player.getOffhandItem().isEmpty();
+        float impact = Impacts.of(offHand ? player.getOffhandItem() : player.getMainHandItem(), type, player.registryAccess());
+        float healthBefore = target.getHealth();
         if (offHand) {
             swapHands(player);
         }
@@ -302,6 +338,10 @@ public final class AttackServer {
             if (offHand) {
                 swapHands(player);
             }
+        }
+        // Hit stun: a mob that took damage stops for a moment and cannot attack.
+        if (target instanceof net.minecraft.world.entity.Mob mob && target.isAlive() && target.getHealth() < healthBefore) {
+            StunServer.hit(mob, impact);
         }
     }
 

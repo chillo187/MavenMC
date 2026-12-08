@@ -391,5 +391,8 @@
       "break": "true_combat:combat_guard_break1",
       "break_time": 2.0
     }
+  },
+  "impact": {
+    "value": 0.9
   }
 }

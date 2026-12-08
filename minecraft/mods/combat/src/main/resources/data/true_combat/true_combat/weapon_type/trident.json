@@ -171,5 +171,8 @@
     "walk": "true_combat:combat_walk_onehand_polearm",
     "run": "true_combat:combat_run_onehand_polearm",
     "sneak": "true_combat:combat_hold_onehand_polearm_arms"
+  },
+  "impact": {
+    "value": 1.3
   }
 }

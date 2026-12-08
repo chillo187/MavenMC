@@ -29,11 +29,12 @@ import net.minecraft.resources.Identifier;
  * @param trail       weapon trail during attacks (optional; the item skin trail)
  * @param swingSound  sound of every hit window of an attack (default {@code true_combat:weapon.swing}; attacks can
  *                    override it with {@code sound})
+ * @param impact      how long hits stun and where the attack's step stops in front of the target
  */
 public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> combo, int comboWindow, Optional<Stance> stance,
                          float attackSpeed, int maxTargets, Collider collider, Optional<WeaponAttack> dash,
                          Optional<WeaponAttack> air, Optional<DualWield> dual, Optional<Guard> guard, Sheath sheath,
-                         Optional<Trail> trail, Identifier swingSound) {
+                         Optional<Trail> trail, Identifier swingSound, Impact impact) {
     /** Default swing sound: a medium whoosh. */
     public static final Identifier DEFAULT_SWING = Identifier.fromNamespaceAndPath("true_combat", "weapon.swing");
 
@@ -62,7 +63,8 @@ public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> comb
             Guard.CODEC.optionalFieldOf("guard").forGetter(WeaponType::guard),
             Sheath.CODEC.optionalFieldOf("sheath", Sheath.HIP).forGetter(WeaponType::sheath),
             Trail.CODEC.optionalFieldOf("trail").forGetter(WeaponType::trail),
-            Identifier.CODEC.optionalFieldOf("swing_sound", DEFAULT_SWING).forGetter(WeaponType::swingSound)
+            Identifier.CODEC.optionalFieldOf("swing_sound", DEFAULT_SWING).forGetter(WeaponType::swingSound),
+            Impact.CODEC.optionalFieldOf("impact", Impact.DEFAULT).forGetter(WeaponType::impact)
     ).apply(instance, WeaponType::new));
 
     /** The attacks with one weapon, or with two weapons of this type if {@code dual} and the type supports it. */

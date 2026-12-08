@@ -42,7 +42,7 @@ public final class CombatNetworking {
         ServerPlayNetworking.registerGlobalReceiver(GuardPayload.TYPE, (payload, context) ->
                 GuardServer.handleGuard(context.player(), TrueCombat.config(), payload.guarding()));
         ServerPlayNetworking.registerGlobalReceiver(AttackPayload.TYPE, (payload, context) ->
-                AttackServer.handleAttack(context.player(), TrueCombat.config(), payload.kind()));
+                AttackServer.handleAttack(context.player(), TrueCombat.config(), payload.kind(), payload.target()));
 
         ServerPlayNetworking.registerGlobalReceiver(RollRequestPayload.TYPE, (payload, context) ->
                 DodgeServer.handleRoll(context.player(), payload.directionX(), payload.directionZ(), TrueCombat.config()));
@@ -54,6 +54,7 @@ public final class CombatNetworking {
             AttackServer.tick(ticked);
             GuardServer.tick(ticked, TrueCombat.config());
             StaminaServer.tick(ticked, TrueCombat.config());
+            net.mavenmc.combat.attack.StunServer.tick(ticked);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, joined) -> {
             DodgeServer.reset(handler.getPlayer(), TrueCombat.config());

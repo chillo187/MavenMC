@@ -5,7 +5,8 @@
   "mixins": [
     "EntityAccessor",
     "LivingEntityAccessor",
-    "PlayerMixin"
+    "PlayerMixin",
+    "MobMixin"
   ],
   "injectors": {
     "defaultRequire": 1

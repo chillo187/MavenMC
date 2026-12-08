@@ -1,5 +1,6 @@
 package net.mavenmc.healthbar.client;
 
+import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -53,8 +54,9 @@ public final class BossBarRenderer {
         graphics.nextStratum();
         float scale = config.bossScale() / 100.0F;
         int center = graphics.guiWidth() / 2;
-        float y = TOP + config.bossOffsetY();
         BossStyle style = config.bossStyle();
+        // Tall frames start lower so their name stays on screen (vanilla and EEEAB keep y = 12).
+        float y = Math.max(TOP, 1 - style.nameY() * scale) + config.bossOffsetY();
         for (LerpingBossEvent event : events.values()) {
             graphics.pose().pushMatrix();
             graphics.pose().translate(center, y);
@@ -112,10 +114,11 @@ public final class BossBarRenderer {
                         BossEvent.BossBarColor color, BossEvent.BossBarOverlay overlay, float progress, String text,
                         boolean showName, boolean head) {
         float clamped = Math.clamp(progress, 0.0F, 1.0F);
-        switch (style) {
+        switch (style.kind()) {
             case VANILLA -> vanilla(graphics, color, overlay, clamped);
             case BAREBONES -> barebones(graphics, color, clamped);
-            case IMMORTAL, NAMELESS_GUARDIAN -> framed(graphics, style, clamped);
+            case EEEAB -> framed(graphics, style, clamped);
+            case SHEET -> sheet(graphics, style, clamped);
         }
         if (showName) {
             int x = -font.width(name) / 2;
@@ -180,6 +183,20 @@ public final class BossBarRenderer {
         }
     }
 
+    /** Own frames: background and fill rows of the sheet like a vanilla bar, the frame (200x32) on top. */
+    private static void sheet(GuiGraphicsExtractor graphics, BossStyle style, float progress) {
+        Identifier texture = SHEETS.get(style);
+        int left = -BAR_WIDTH / 2;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, 0, 0.0F, 0.0F, BAR_WIDTH, BAR_HEIGHT, 256, 64);
+        int width = (int) (progress * BAR_WIDTH);
+        if (width > 0) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, 0, 0.0F, 5.0F, width, BAR_HEIGHT, 256, 64);
+        }
+        int frameWidth = style.textureWidth();
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, -frameWidth / 2, style.textureY(), 0.0F, 16.0F, frameWidth,
+                style.height(), 256, 64);
+    }
+
     /**
      * Head of the boss in the middle of the bar: the live boss entity, cut to a square around its eyes, facing the
      * viewer. {@code centerX/centerY} and {@code scale} are absolute GUI values (picture-in-picture ignores the pose).
@@ -227,6 +244,18 @@ public final class BossBarRenderer {
     private static final Identifier IMMORTAL_FILL = texture("immortal_fill");
     private static final Identifier NAMELESS_GUARDIAN = texture("nameless_guardian");
     private static final Identifier NAMELESS_GUARDIAN_FILL = texture("nameless_guardian_fill");
+
+    private static final Map<BossStyle, Identifier> SHEETS = sheets();
+
+    private static Map<BossStyle, Identifier> sheets() {
+        Map<BossStyle, Identifier> map = new EnumMap<>(BossStyle.class);
+        for (BossStyle style : BossStyle.values()) {
+            if (style.kind() == BossStyle.Kind.SHEET) {
+                map.put(style, texture(style.name().toLowerCase(Locale.ROOT)));
+            }
+        }
+        return map;
+    }
 
     private static Identifier texture(String name) {
         return Identifier.fromNamespaceAndPath(HealthBarConfig.MOD_ID, "textures/gui/boss/" + name + ".png");

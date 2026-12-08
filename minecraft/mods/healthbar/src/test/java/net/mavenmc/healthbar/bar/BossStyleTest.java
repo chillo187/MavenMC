@@ -23,7 +23,7 @@ class BossStyleTest {
 
     @Test
     void nextWrapsAround() {
-        assertEquals(BossStyle.NAMELESS_GUARDIAN, BossStyle.VANILLA.next(-1));
+        assertEquals(BossStyle.ARCANE, BossStyle.VANILLA.next(-1));
         assertEquals(BossStyle.BAREBONES, BossStyle.VANILLA.next(1));
     }
 }

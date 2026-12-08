@@ -109,7 +109,7 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             for (net.mavenmc.healthbar.bar.BossStyle style : net.mavenmc.healthbar.bar.BossStyle.values()) {
                 set(context, b -> b.bossStyle = style);
                 context.waitTicks(3);
-                dumpTop(context, "boss-" + style.name().toLowerCase(java.util.Locale.ROOT), 420, 110);
+                dumpTop(context, "boss-" + style.name().toLowerCase(java.util.Locale.ROOT), 420, 130);
             }
             set(context, b -> b.bossStyle = net.mavenmc.healthbar.bar.BossStyle.IMMORTAL);
             world.getServer().runCommand("bossbar remove true_healthbar:test2");

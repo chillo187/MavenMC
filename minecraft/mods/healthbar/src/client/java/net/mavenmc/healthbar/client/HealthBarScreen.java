@@ -464,7 +464,7 @@ public final class HealthBarScreen extends Screen {
             case VALUE -> HealthText.format(210.0F, 300.0F, HealthText.Mode.VALUE);
         };
         float centerX = this.left + PANEL_WIDTH / 2.0F - 30.0F;
-        float top = this.previewTop + (style.framed() ? 18.0F : 24.0F);
+        float top = this.previewTop + (style.framed() ? 2.0F - Math.min(style.nameY(), style.textureY()) * scale : 24.0F);
         graphics.pose().pushMatrix();
         graphics.pose().translate(centerX, top);
         graphics.pose().scale(scale, scale);

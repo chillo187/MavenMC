@@ -64,7 +64,7 @@ public final class BackpackAugmentEffects {
                 continue;
             }
             item.setDeltaMovement(towards.scale(Math.min(MAGNET_SPEED, distance) / distance));
-            item.hurtMarked = true;
+            item.needsSync = true;
             pulled++;
         }
         return pulled;

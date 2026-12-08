@@ -234,13 +234,13 @@ mod pages say All Rights Reserved – likely a template leftover; we keep treati
 | 5 | blue glossy fill, gold frame, dark-brown empty part | HP |
 | 6 | ornate gold rod with three blue gem nodes (ends + middle), thin blue fill line | – |
 | 7 | flat red fill, dark-brown thick frame, dark-teal empty part | HP |
-| 8 | one small heart that empties from top to bottom | – |
-| 9 | one big heart, same | – |
+| 8 | one big heart that empties from right to left (owner 2026-12-08) | – |
+| 9 | one big heart that empties from top to bottom | – |
 | 10 | green segmented fill with tick marks (short scale), dark grey frame | – |
 | 11 | green segmented fill, longer scale with more segments | – |
 | 12 | grey segmented "ruler" fill, short scale | – |
 | 13 | grey segmented "ruler" fill, long scale | – |
-| 14 | row of hearts like type 4 with percent text | % |
+| 14 | row of hearts like type 4 with the health text below (follows the setting, owner 2026-12-08) | text |
 
 ### 13.3 Damage Numbers (luavixen) – behaviour
 - Client-side: a mixin remembers each entity's health per tick; a drop spawns a text particle (no server part).

@@ -73,5 +73,6 @@
   "true_healthbar.config.barType.type_11": "Typ 11",
   "true_healthbar.config.barType.type_12": "Typ 12",
   "true_healthbar.config.barType.type_13": "Typ 13",
-  "true_healthbar.config.barType.type_14": "Typ 14"
+  "true_healthbar.config.barType.type_14": "Typ 14",
+  "true_healthbar.screen.reset": "Reset"
 }

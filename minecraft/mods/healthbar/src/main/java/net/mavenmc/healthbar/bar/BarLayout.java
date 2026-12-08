@@ -62,7 +62,7 @@ public final class BarLayout {
             switch (type.kind()) {
                 case BAR -> top = bar(type, fraction, fraction(drainHealth, max), text, sink);
                 case HEART_ROW -> top = heartRow(health, max, sink);
-                case SINGLE_HEART -> top = singleHeart(type.fillX(), fraction, sink);
+                case SINGLE_HEART -> top = singleHeart(type.fillX(), type.horizontal(), fraction, sink);
             }
         }
         boolean inside = bar && type.kind() == BarType.Kind.BAR && type.textInside();
@@ -151,14 +151,17 @@ public final class BarLayout {
         return top;
     }
 
-    private static int singleHeart(int factor, float fraction, Sink sink) {
+    private static int singleHeart(int factor, boolean horizontal, float fraction, Sink sink) {
         int size = HEART * factor;
         int left = -size / 2;
         int top = -size;
         sink.sprite(Texture.HEART_CONTAINER, left, top, size, size, 0, 0, HEART, HEART, WHITE);
-        // Empties from the top: the lower `rows` texture rows of the full heart stay visible.
         int rows = fraction <= 0.0F ? 0 : Math.clamp(Math.round(HEART * fraction), 1, HEART);
-        if (rows > 0) {
+        if (rows > 0 && horizontal) {
+            // Empties from the right: the left `rows` texture columns stay visible.
+            sink.sprite(Texture.HEART_FULL, left, top, rows * factor, size, 0, 0, rows, HEART, WHITE);
+        } else if (rows > 0) {
+            // Empties from the top: the lower `rows` texture rows stay visible.
             sink.sprite(Texture.HEART_FULL, left, top + (HEART - rows) * factor, size, rows * factor, 0, HEART - rows,
                     HEART, HEART, WHITE);
         }

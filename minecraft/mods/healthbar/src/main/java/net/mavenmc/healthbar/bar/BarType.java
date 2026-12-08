@@ -20,9 +20,9 @@ public enum BarType {
     TYPE_6(Kind.BAR, new Part(0, 110, 126, 9), new Part(0, 120, 126, 9), new Part(0, 130, 126, 9), 0, 0, false),
     /** Flat red bar in a thick dark-brown frame, dark-teal empty part. */
     TYPE_7(Kind.BAR, new Part(0, 140, 126, 12), new Part(0, 153, 122, 8), new Part(0, 162, 122, 8), 2, 2, true),
-    /** One small heart that empties from the top. */
-    TYPE_8(Kind.SINGLE_HEART, null, null, null, 1, 0, false),
-    /** One big heart that empties from the top. */
+    /** One big heart that empties from the right (horizontally). */
+    TYPE_8(Kind.SINGLE_HEART, null, null, null, 2, 1, false),
+    /** One big heart that empties from the top (vertically). */
     TYPE_9(Kind.SINGLE_HEART, null, null, null, 2, 0, false),
     /** Green segmented bar, short scale. */
     TYPE_10(Kind.BAR, new Part(128, 0, 106, 12), new Part(128, 13, 100, 6), new Part(128, 20, 100, 6), 3, 3, false),
@@ -49,7 +49,10 @@ public enum BarType {
     private final Part frame;
     private final Part fill;
     private final Part empty;
-    /** Bars: position of fill/empty inside the frame. Single hearts: size factor in {@code fillX}. */
+    /**
+     * Bars: position of fill/empty inside the frame. Single hearts: size factor in {@code fillX}, {@code fillY} = 1
+     * empties horizontally, 0 vertically.
+     */
     private final int fillX;
     private final int fillY;
     private final boolean textInside;
@@ -86,6 +89,11 @@ public enum BarType {
 
     public int fillY() {
         return fillY;
+    }
+
+    /** Single heart that empties from the right instead of from the top. */
+    public boolean horizontal() {
+        return kind == Kind.SINGLE_HEART && fillY == 1;
     }
 
     /** The health text is drawn inside the bar (otherwise below it). */

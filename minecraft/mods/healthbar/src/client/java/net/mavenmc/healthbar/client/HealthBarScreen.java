@@ -61,9 +61,11 @@ public final class HealthBarScreen extends Screen {
         HealthBarConfig c = config();
         int y = this.previewTop + PREVIEW_HEIGHT + 6;
 
-        // Master switch in the title row.
+        // Master switch and reset in the title row.
         this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.enabled"), c.enabled(),
-                b -> b.enabled = !b.enabled, this.left + PANEL_WIDTH - 60, this.top, 60));
+                b -> b.enabled = !b.enabled, this.left + PANEL_WIDTH - 74, this.top, 30));
+        this.addRenderableWidget(Button.builder(Component.translatable("true_healthbar.screen.reset"), button -> reset())
+                .bounds(this.left + PANEL_WIDTH - 42, this.top, 42, 20).build());
 
         // Type with arrows.
         this.addRenderableWidget(Button.builder(Component.literal("<"), button -> update(b -> b.barType = b.barType.next(-1)))
@@ -141,6 +143,15 @@ public final class HealthBarScreen extends Screen {
         return Button.builder(text, button -> update(flip)).bounds(x, y, width, 20).build();
     }
 
+    /** All settings back to the defaults. */
+    private void reset() {
+        ManagedConfig<HealthBarConfig> managed = TrueHealthBarClient.managedConfig();
+        if (managed != null) {
+            managed.save(HealthBarConfig.DEFAULTS);
+        }
+        this.rebuildWidgets();
+    }
+
     /** Saves a change and rebuilds the buttons with the new values. */
     private void update(Consumer<HealthBarConfig.Builder> change) {
         change(change);
@@ -173,7 +184,7 @@ public final class HealthBarScreen extends Screen {
 
     @Override
     public boolean isPauseScreen() {
-        return false;
+        return true;
     }
 
     /** Type shown in the preview (client game test). */
@@ -190,11 +201,19 @@ public final class HealthBarScreen extends Screen {
         HealthBarConfig c = config();
         int centerX = this.left + PANEL_WIDTH / 2;
         int baseY = this.previewTop + PREVIEW_HEIGHT - 14;
-        String text = HealthText.format(PREVIEW_HEALTH, PREVIEW_MAX,
-                c.barType() == BarType.TYPE_14 && c.healthText() != HealthText.Mode.NONE ? HealthText.Mode.PERCENT : c.healthText());
+        String text = HealthText.format(PREVIEW_HEALTH, PREVIEW_MAX, c.healthText());
         String name = c.showName() ? Component.translatable("true_healthbar.screen.preview_name").getString() : null;
+        // Size, height and sideways like in the world (relative to 100 %), clipped to the preview box.
+        float scale = c.scale() / 100.0F;
+        graphics.enableScissor(this.left, this.previewTop, this.left + PANEL_WIDTH, this.previewTop + PREVIEW_HEIGHT);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(centerX, baseY);
+        graphics.pose().scale(scale, scale);
+        graphics.pose().translate(c.offsetX(), -c.offsetY());
         BarLayout.layout(c.barType(), PREVIEW_HEALTH, PREVIEW_MAX, c.drain() ? PREVIEW_DRAIN : PREVIEW_HEALTH, c.showBar(),
-                text, name, new GuiSink(graphics, centerX, baseY));
+                text, name, new GuiSink(graphics, 0, 0));
+        graphics.pose().popMatrix();
+        graphics.disableScissor();
         int y = this.previewTop + PREVIEW_HEIGHT + 6 + 3 * ROW + 4 + ROW;
         graphics.text(this.font, Component.translatable("true_healthbar.screen.when"), this.left, y + 2, 0xFFE0E0E0, true);
         graphics.text(this.font, Component.translatable("true_healthbar.screen.who"), this.left, y + ROW + 14, 0xFFE0E0E0, true);

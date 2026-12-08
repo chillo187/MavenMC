@@ -6,7 +6,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 import net.mavenmc.healthbar.bar.BarLayout;
-import net.mavenmc.healthbar.bar.BarType;
 import net.mavenmc.healthbar.bar.HealthText;
 import net.mavenmc.healthbar.bar.Visibility;
 import net.mavenmc.healthbar.config.HealthBarConfig;
@@ -123,11 +122,7 @@ public final class HealthBarRenderer {
         data.max = entity.getMaxHealth();
         float drain = tracked.drain.update(data.health, now);
         data.drainHealth = config.drain() ? drain : data.health;
-        HealthText.Mode mode = config.healthText();
-        if (data.type == BarType.TYPE_14 && mode != HealthText.Mode.NONE) {
-            mode = HealthText.Mode.PERCENT; // type 14 is the heart row "in %"
-        }
-        data.text = HealthText.format(data.health, data.max, mode);
+        data.text = HealthText.format(data.health, data.max, config.healthText());
         data.name = config.showName() ? entity.getDisplayName().getString() : null;
         Vec3 attachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getViewYRot(partialTick));
         if (attachment == null) {

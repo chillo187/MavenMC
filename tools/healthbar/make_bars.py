@@ -117,12 +117,14 @@ def node(cx, oy, colors, fill_only=False):
 
 NODES = (9, 62, 116)
 # frame: gold rod
+# rod: 4 rows (outline, gold, gold, outline) so the blue line can be 2 px thick
 for i in range(126):
     put(i, 110 + 3, "#5a3a06")
     put(i, 110 + 4, "#f2c24c")
-    put(i, 110 + 5, "#5a3a06")
+    put(i, 110 + 5, "#d99a24")
+    put(i, 110 + 6, "#5a3a06")
 for i in (0, 125):
-    for j in (3, 4, 5):
+    for j in (3, 4, 5, 6):
         put(i, 110 + j, "#5a3a06")
 for cx in NODES:
     node(cx, 110, ("#5a3a06", "#ffd86a", "#d99a24"))
@@ -131,17 +133,19 @@ for cx in NODES:
         for i in range(cx - half + 1, cx + half):
             if half:
                 px[i, 110 + j] = (0, 0, 0, 0)
-# fill: blue line on the rod + gems
+# fill: blue line (2 px) on the rod + gems
 for i in range(1, 125):
-    put(i, 120 + 4, "#3aa0ec")
+    put(i, 120 + 4, "#6cc0f4")
+    put(i, 120 + 5, "#2f86d6")
 for cx in NODES:
     for j, half in enumerate([0, 2, 3, 4, 4, 4, 3, 2, 0]):
         for i in range(cx - half + 1, cx + half):
             if half:
                 put(i, 120 + j, "#8fd6ff" if j < 4 else "#2f86d6")
-# empty: dark line + dark gems
+# empty: dark line (2 px) + dark gems
 for i in range(1, 125):
     put(i, 130 + 4, "#3a2412")
+    put(i, 130 + 5, "#2e1c0e")
 for cx in NODES:
     for j, half in enumerate([0, 2, 3, 4, 4, 4, 3, 2, 0]):
         for i in range(cx - half + 1, cx + half):

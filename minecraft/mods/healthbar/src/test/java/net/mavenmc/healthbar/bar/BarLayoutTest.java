@@ -99,6 +99,17 @@ class BarLayoutTest {
     }
 
     @Test
+    void typeEightIsABigHeartThatEmptiesFromTheRight() {
+        Recorder r = new Recorder();
+        BarLayout.layout(BarType.TYPE_8, 10.0F, 20.0F, 10.0F, true, "", null, r);
+        assertEquals(18, r.sprites.get(0).w());
+        Sprite full = r.sprites.get(1);
+        assertEquals(5, full.u1());
+        assertEquals(10, full.w());
+        assertEquals(18, full.h());
+    }
+
+    @Test
     void textBelowTheBarForTypesWithoutRoom() {
         Recorder r = new Recorder();
         BarLayout.layout(BarType.TYPE_10, 5.0F, 20.0F, 5.0F, true, "5 / 20", null, r);

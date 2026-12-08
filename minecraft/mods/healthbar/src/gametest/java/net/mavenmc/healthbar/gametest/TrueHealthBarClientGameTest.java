@@ -121,11 +121,42 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("a real click on '>' should select type 2, got " + now);
             }
             dump(context, "screen", 640, 420);
+            boolean paused = context.computeOnClient(client -> client.isPaused());
+            if (!paused) {
+                throw new AssertionError("the health bar settings should pause the game");
+            }
+            double[] reset = button(context, "Reset");
+            set(context, b -> b.scale = 200);
+            context.getInput().setCursorPos(reset[0], reset[1]);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            HealthBarConfig afterReset = context.computeOnClient(client -> TrueHealthBarClient.config());
+            if (!afterReset.equals(HealthBarConfig.DEFAULTS)) {
+                throw new AssertionError("Reset should restore the defaults, got " + afterReset);
+            }
             context.runOnClient(client -> client.gui.screen().onClose());
             set(context, b -> b.barType = BarType.TYPE_1);
             LOGGER.info("[client-gametest] True HealthBar: bar drawn for the crosshair target, 14 types, key H screen OK"
                     + " (bars while looking away without 'hurt': {})", hidden1 - hidden0);
         }
+    }
+
+    /** Window-pixel centre of the button with this text in the open screen. */
+    private static double[] button(ClientGameTestContext context, String text) {
+        double[] pos = context.computeOnClient(client -> {
+            for (var child : client.gui.screen().children()) {
+                if (child instanceof Button button && button.getMessage().getString().equals(text)) {
+                    double scale = client.getWindow().getGuiScale();
+                    return new double[]{(button.getX() + button.getWidth() / 2.0) * scale,
+                            (button.getY() + button.getHeight() / 2.0) * scale};
+                }
+            }
+            return null;
+        });
+        if (pos == null) {
+            throw new AssertionError("no '" + text + "' button in the settings");
+        }
+        return pos;
     }
 
     private static void set(ClientGameTestContext context, Consumer<HealthBarConfig.Builder> change) {

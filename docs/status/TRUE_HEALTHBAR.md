@@ -21,3 +21,6 @@ waiting for the owner's visual check.
   aggressive / always, range, who, block list), 14 bar types (own textures + vanilla heart sprites), drain trail,
   name instead of the vanilla name tag, quick settings on key H with live preview, `/truehealthbar`; client game test.
   Mixin targets: `LivingEntityRenderer` (extractRenderState, submit), `LivingEntityRenderState`.
+- 2026-12-08: owner feedback on HB1: types 8/9 are both big hearts (8 empties horizontally, 9 vertically), type 14
+  follows the health-text setting, type 6 blue line 2 px, size/height/sideways visible in the H preview, H screen
+  pauses the game, smaller On button plus Reset button.

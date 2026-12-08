@@ -46,9 +46,8 @@ vanilla hit sounds stay (strong/weak/crit/knockback; the sweep sound is gone wit
 replace); axe/hammer stance in the tool (`WEAPONS_STANCE`: run `combat_run_onehand_light_alt`, True Weapons
 regenerates); sheathed weapons on death: drop with the inventory, stay sheathed when a totem saves the player or with
 keepInventory (attachment copied on death), game test. Tachi sheathes onto the back (request 2026-12-08,
-bench-verified like longsword/greatsword). Open question to the owner: the enchantments (Multi-Dodge, Acrobat,
-Longfooted, Stamina) live in True Combat; owner rule 2026-12-08 puts enchantments into True Enchantments – move them
-later? Hit stun, step stop and close-hit fix 2026-12-08 (owner OK): mobs hit by True Combat stop and cannot
+bench-verified like longsword/greatsword). Enchantments (Acrobat, Longfooted, Stamina) live in True Combat;
+owner 2026-12-08: move them to True Enchantments once that mod is done. Hit stun, step stop and close-hit fix 2026-12-08 (owner OK): mobs hit by True Combat stop and cannot
 attack for (0.25 + impact*0.1) - 0.1 s (long 0.83 s; less with knockback resistance and hits in quick succession);
 `impact` per weapon type (`{"value", "reach"}`, iron reference values; vanilla swords per material, mace, trident in
 `Impacts`); `MobMixin` skips the AI step while stunned; players not stunned yet (PvP later). The attack's step stops
@@ -62,11 +61,21 @@ crossbow reloads, a loaded crossbow aims, firing shoots; aim and shot straight/u
 (|pitch|/90, `PitchBlend`), upper body only (`RangedAnimations`, layers 950–952). Bow and crossbow are drawn in the
 left hand while animated (the reference's ranged renderer; grip corrections for both); while drawing, the right hand
 is on the string (the drawn bow's sprite shows the arrow). Bench: `ranged:<slot>@<pitch>@<yaw>` plays real use.
+**Stamina/roll rework 2026-12-08 (owner, waiting for the owner's check):** roll always 20 (one arrow, five on a
+full wheel), block always 10, start 40, exhaustion until one arrow is back; hunger mode, armor penalty, stamina-per-roll
+setting, Multi-Dodge and the charge bars removed; Acrobat = +15 % stamina refill per level; arrows default display
+(dark tiles, roll key as a key cap; settings: key on/off and side, arrow colour, ready sound and flash, show always
+by default). New config keys `startStamina`, `staminaStyle`, `showStamina` (new defaults apply to old files).
 Owner check 2026-12-08 found a second arrow (own arrow removed – the bow sprite already carries one), the bow not
 pointing at the target (first person showed the stance model: bows/crossbows keep vanilla first person; third person:
 the body turns with the view while aiming).
 
 ## Replies to other chats
+- **To True HUD (2026-12-08): dodge module removed** – the roll charge bars (`true_combat:dodge`, `DodgeIndicator`) are
+  gone with the hunger mode (owner decision). The only True Combat module is `true_combat:stamina` (arrows with the
+  roll key by default, bar or wheel); its width now includes the key cap. Please drop the `true_combat:dodge` note.
+- **To True Accessories (2026-12-08):** `true_combat:max_stamina` and `stamina_regen` stay unchanged. Rolls now cost
+  20 (one arrow), blocks 10, players start with 40; armor no longer changes costs.
 - **To True Weapons (2026-12-08): drawn arrow** – True Combat no longer draws its own arrow (removed after the
   owner's check): the bow models keep their arrows, nothing to drop. Note for your models: while a True Combat
   animation plays, bows and crossbows are drawn in the **left** hand with the right hand's item display

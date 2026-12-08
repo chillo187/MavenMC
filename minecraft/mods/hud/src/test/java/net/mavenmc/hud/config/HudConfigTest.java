@@ -66,7 +66,7 @@ class HudConfigTest {
     @Test
     void colourIsWrittenAsHexAndPartialEntriesUseDefaults() throws IOException {
         Path file = dir.resolve("true_hud.json");
-        Files.writeString(file, "{\"schemaVersion\": 4, \"modules\": {\"true_hud:ammo\": {\"visible\": true, \"textColor\": \"#ff8800\"}}}",
+        Files.writeString(file, "{\"schemaVersion\": 5, \"modules\": {\"true_hud:ammo\": {\"visible\": true, \"textColor\": \"#ff8800\"}}}",
                 StandardCharsets.UTF_8);
 
         ModuleLayout layout = ConfigLoader.load(file, HudConfig.SPEC).value().layout(HudConfig.AMMO);
@@ -125,5 +125,20 @@ class HudConfigTest {
         var durabilityRect = net.mavenmc.hud.layout.LayoutMath.place(durability.anchor(), durability.offsetX(), durability.offsetY(),
                 HudConfig.DURABILITY_WIDTH + 4, 20, screen, 270);
         assertTrue(durabilityRect.right() <= centre - 120, "durability ends left of the off-hand slot: " + durabilityRect);
+    }
+
+    @Test
+    void version4ArmorAtTheOldDefaultPlaceMovesToTheReferenceLayout() throws IOException {
+        Path file = dir.resolve("true_hud.json");
+        Files.writeString(file, """
+                {"schemaVersion": 4, "modules": {
+                  "true_hud:armor": {"visible": true, "anchor": "BOTTOM_CENTER", "offsetX": 0, "offsetY": 23},
+                  "true_hud:ammo": {"visible": true, "anchor": "TOP_LEFT", "offsetX": 0, "offsetY": 23}
+                }}""", StandardCharsets.UTF_8);
+
+        HudConfig config = ConfigLoader.load(file, HudConfig.SPEC).value();
+
+        assertEquals(3, config.layout(HudConfig.ARMOR).offsetY());
+        assertEquals(23, config.layout(HudConfig.AMMO).offsetY(), "other modules are untouched");
     }
 }

@@ -4,44 +4,77 @@ import net.mavenmc.hud.client.TrueHudClient;
 import net.mavenmc.hud.config.HudConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Armor HUD (spec H2): worn armor with durability, warning blink when low. Default "beside the hotbar" like
- * the owner's reference: helmet and chestplate left of the hotbar, leggings and boots right of it, text
- * towards the hotbar. Alternative: one column.
+ * Armor HUD (spec H2). Default "beside the hotbar" in the layout of the owner's reference (2026-12-08):
+ * left of the hotbar from top to bottom main hand, helmet, chestplate and the quiver (all arrows, also from
+ * other mods' ammo sources); right of the hotbar off hand, leggings, boots. Icons at the outer edge, text
+ * towards the hotbar. Empty slots are drawn as a black outline. Alternative: one column with the worn armor.
  */
 public final class ArmorModule extends ItemListModule {
-    private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+    /** Row indices of the split layout. */
+    private static final int MAIN = 0;
+    private static final int HEAD = 1;
+    private static final int CHEST = 2;
+    private static final int QUIVER = 3;
+    private static final int OFF = 4;
+    private static final int LEGS = 5;
+    private static final int FEET = 6;
+    private static final int ROWS_LEFT = 4;
+
+    private static final Identifier[] OUTLINES = {
+            sprite("empty_sword"), sprite("empty_helmet"), sprite("empty_chestplate"), null,
+            sprite("empty_shield"), sprite("empty_leggings"), sprite("empty_boots")};
+    private static final Identifier QUIVER_SPRITE = sprite("quiver");
+
     /** Vanilla hotbar width in GUI pixels; the split layout leaves this space free in the middle. */
     static final int HOTBAR_WIDTH = 182;
     static final int GAP = 4;
 
     private boolean split;
-    private int leftWidth;
-    private int rightWidth;
+    private int sideWidth;
+    private int lastArrows = -1;
+    private String arrowText = "0";
 
     public ArmorModule() {
-        super(HudConfig.ARMOR, "true_hud.module.armor", SLOTS.length);
+        super(HudConfig.ARMOR, "true_hud.module.armor", 7);
+    }
+
+    private static Identifier sprite(String name) {
+        return Identifier.fromNamespaceAndPath(HudConfig.MOD_ID, "hud/" + name);
     }
 
     @Override
     int collect(Minecraft minecraft, HudConfig config) {
         split = config.armorBesideHotbar();
         if (split) {
-            boolean any = false;
-            for (int i = 0; i < SLOTS.length; i++) {
-                ItemStack stack = minecraft.player.getItemBySlot(SLOTS[i]);
-                setDurabilityRow(i, stack, config);
-                any |= !stack.isEmpty();
+            setDurabilityRow(MAIN, minecraft.player.getMainHandItem(), config);
+            setDurabilityRow(HEAD, minecraft.player.getItemBySlot(EquipmentSlot.HEAD), config);
+            setDurabilityRow(CHEST, minecraft.player.getItemBySlot(EquipmentSlot.CHEST), config);
+            setDurabilityRow(OFF, minecraft.player.getOffhandItem(), config);
+            setDurabilityRow(LEGS, minecraft.player.getItemBySlot(EquipmentSlot.LEGS), config);
+            setDurabilityRow(FEET, minecraft.player.getItemBySlot(EquipmentSlot.FEET), config);
+            int arrows = AmmoModule.countArrows(minecraft);
+            if (arrows != lastArrows) {
+                lastArrows = arrows;
+                arrowText = Integer.toString(arrows);
             }
-            leftWidth = sideWidth(minecraft, 0, 1);
-            rightWidth = sideWidth(minecraft, 2, 3);
-            return any ? SLOTS.length : 0;
+            setTextRow(QUIVER, ItemStack.EMPTY, arrowText);
+            int text = 0;
+            for (int i = 0; i < texts.length; i++) {
+                text = Math.max(text, minecraft.font.width(texts[i]));
+            }
+            sideWidth = text == 0 ? 16 : 18 + text;
+            return texts.length;
         }
         int rows = 0;
-        for (EquipmentSlot slot : SLOTS) {
+        for (EquipmentSlot slot : ARMOR) {
             ItemStack stack = minecraft.player.getItemBySlot(slot);
             if (!stack.isEmpty()) {
                 setDurabilityRow(rows++, stack, config);
@@ -50,28 +83,18 @@ public final class ArmorModule extends ItemListModule {
         return rows;
     }
 
-    private int sideWidth(Minecraft minecraft, int first, int second) {
-        int text = Math.max(minecraft.font.width(texts[first]), minecraft.font.width(texts[second]));
-        return text == 0 ? 16 : 18 + text;
-    }
-
     private boolean splitNow() {
         return split && TrueHudClient.config().armorBesideHotbar();
     }
 
-    /** Width of one side column in the split layout (both sides use the wider one, so the hotbar stays centred). */
-    private int side() {
-        return Math.max(leftWidth, rightWidth);
-    }
-
     @Override
     public int width(Minecraft minecraft) {
-        return splitNow() ? HOTBAR_WIDTH + 2 * (GAP + side()) : super.width(minecraft);
+        return splitNow() ? HOTBAR_WIDTH + 2 * (GAP + sideWidth) : super.width(minecraft);
     }
 
     @Override
     public int height(Minecraft minecraft) {
-        return splitNow() ? 2 * ROW - 1 : super.height(minecraft);
+        return splitNow() ? ROWS_LEFT * ROW - 1 : super.height(minecraft);
     }
 
     @Override
@@ -82,11 +105,30 @@ public final class ArmorModule extends ItemListModule {
         }
         int width = width(minecraft);
         // Left: icon at the outer edge, text towards the hotbar.
-        drawRow(graphics, minecraft, 0, 0, 0, 18, textColor);
-        drawRow(graphics, minecraft, 1, 0, ROW, 18, textColor);
+        for (int row = MAIN; row <= CHEST; row++) {
+            slot(graphics, minecraft, row, 0, row * ROW, 18, textColor);
+        }
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, QUIVER_SPRITE, 0, QUIVER * ROW, 16, 16);
+        graphics.text(minecraft.font, arrowText, 18, QUIVER * ROW + 4, textColor, true);
         // Right: icon at the outer edge, text right-aligned towards the hotbar.
         int iconX = width - 16;
-        drawRow(graphics, minecraft, 2, iconX, 0, iconX - 2 - minecraft.font.width(texts[2]), textColor);
-        drawRow(graphics, minecraft, 3, iconX, ROW, iconX - 2 - minecraft.font.width(texts[3]), textColor);
+        for (int row = OFF; row <= FEET; row++) {
+            int y = (row - OFF) * ROW;
+            slot(graphics, minecraft, row, iconX, y, iconX - 2 - minecraft.font.width(texts[row]), textColor);
+        }
+    }
+
+    /** An equipped item with its durability, or the black outline of the empty slot. */
+    private void slot(GuiGraphicsExtractor graphics, Minecraft minecraft, int row, int iconX, int y, int textX, int textColor) {
+        if (stacks[row] == null || stacks[row].isEmpty()) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, OUTLINES[row], iconX, y, 16, 16);
+            return;
+        }
+        drawRow(graphics, minecraft, row, iconX, y, textX, textColor);
+    }
+
+    @Override
+    public boolean hasContent(Minecraft minecraft) {
+        return splitNow() || super.hasContent(minecraft);
     }
 }

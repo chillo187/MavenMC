@@ -135,4 +135,34 @@ public final class AmmoModule extends ItemListModule {
             drawRow(graphics, minecraft, i, i * CELL, 0, i * CELL + 18, textColor);
         }
     }
+
+    // ---- Arrow total for the quiver of the Armor HUD (reference layout, owner 2026-12-08) ----
+
+    private static int arrowTotal;
+    private static final Consumer<ItemStack> ARROW_COUNTER = stack -> {
+        if (stack != null && !stack.isEmpty()
+                && (stack.getItem() == Items.ARROW || stack.getItem() == Items.SPECTRAL_ARROW || stack.getItem() == Items.TIPPED_ARROW)) {
+            arrowTotal += stack.getCount();
+        }
+    };
+
+    /** All arrows the bow can use: inventory, off hand and the ammo sources of other mods (e.g. a backpack). */
+    public static int countArrows(Minecraft minecraft) {
+        arrowTotal = 0;
+        NonNullList<ItemStack> items = minecraft.player.getInventory().getNonEquipmentItems();
+        for (int i = 0; i < items.size(); i++) {
+            ARROW_COUNTER.accept(items.get(i));
+        }
+        ARROW_COUNTER.accept(minecraft.player.getOffhandItem());
+        for (Source source : SOURCES) {
+            try {
+                source.source().collect(minecraft, ARROW_COUNTER);
+            } catch (RuntimeException e) {
+                SOURCES.remove(source);
+                TrueHudClient.LOGGER.error("[{}] Ammo source of mod '{}' failed and was switched off.",
+                        HudConfig.MOD_ID, source.provider(), e);
+            }
+        }
+        return arrowTotal;
+    }
 }

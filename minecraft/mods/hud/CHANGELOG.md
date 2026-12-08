@@ -2,7 +2,12 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
-## [0.2.0+mc26.3] – 2026-12-06 (internal)
+## [0.2.0+mc26.3] – unreleased
+### Changed
+- Armor HUD in the reference layout: main hand, helmet, chestplate and a quiver with all arrows left of the
+  hotbar; off hand, leggings and boots right of it; empty slots as black outlines (config v5 moves an Armor
+  HUD still at the old default place).
+
 ### Added
 - Module API: `AmmoSource` via `HudModuleRegistrar.registerAmmoSource` – other mods add stacks that the Ammo
   HUD counts (request of True Backpacks: arrows and rockets in the worn backpack).

@@ -83,7 +83,7 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
      */
     public static final Map<String, ModuleLayout> BUILT_IN_DEFAULTS = Map.of(
             INVENTORY, ModuleLayout.at(false, Anchor.BOTTOM_RIGHT, 4, 4).withBackgroundOpacity(50),
-            ARMOR, ModuleLayout.at(true, Anchor.BOTTOM_CENTER, 0, 23),
+            ARMOR, ModuleLayout.at(true, Anchor.BOTTOM_CENTER, 0, 3),
             POTION, ModuleLayout.at(true, Anchor.TOP_RIGHT, 4, 4),
             AMMO, ModuleLayout.at(false, Anchor.BOTTOM_CENTER, AMMO_OFFSET_X, 3),
             DURABILITY, ModuleLayout.at(false, Anchor.BOTTOM_CENTER, DURABILITY_OFFSET_X, 3));
@@ -118,7 +118,7 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
      * the HUD size to 100 %, drops entries of removed modules and of modules with new default places, and removes
      * the saved background so the new default (none) applies.
      */
-    public static final ConfigSpec<HudConfig> SPEC = new ConfigSpec<>(MOD_ID, 4, CODEC, DEFAULTS, List.of(
+    public static final ConfigSpec<HudConfig> SPEC = new ConfigSpec<>(MOD_ID, 5, CODEC, DEFAULTS, List.of(
             new ConfigMigration(1, json -> {
                 json.addProperty("hudScale", 100);
                 if (json.has("modules") && json.get("modules").isJsonObject()) {
@@ -153,6 +153,24 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             new ConfigMigration(3, json -> {
                 if (json.has("modules") && json.get("modules").isJsonObject()) {
                     json.getAsJsonObject("modules").remove("true_hud:ping");
+                }
+                return json;
+            }),
+            // Version 5 (2026-12-08): Armor HUD in the reference layout (hands, armor and quiver beside the
+            // hotbar, 4 rows from the hotbar row up). A saved Armor HUD still at the old default place moves to
+            // the new one; a place the player chose is kept.
+            new ConfigMigration(4, json -> {
+                if (json.has("modules") && json.get("modules").isJsonObject()) {
+                    JsonObject modules = json.getAsJsonObject("modules");
+                    if (modules.has(ARMOR) && modules.get(ARMOR).isJsonObject()) {
+                        JsonObject armor = modules.getAsJsonObject(ARMOR);
+                        boolean oldPlace = "BOTTOM_CENTER".equals(armor.has("anchor") ? armor.get("anchor").getAsString() : "")
+                                && armor.has("offsetX") && armor.get("offsetX").getAsInt() == 0
+                                && armor.has("offsetY") && armor.get("offsetY").getAsInt() == 23;
+                        if (oldPlace) {
+                            armor.addProperty("offsetY", 3);
+                        }
+                    }
                 }
                 return json;
             })));

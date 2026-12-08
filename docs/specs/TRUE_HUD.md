@@ -108,7 +108,8 @@ HUD modules through a small API, so no mechanic needs its own hard-wired overlay
     (owner decision 2026-12-08, taken from the owner's screenshot).
 11. Reference layout (owner 2026-12-08, screenshots of the reference mod): beside the hotbar left main hand,
     helmet, chestplate, quiver (total arrows incl. ammo sources); right off hand, leggings, boots; empty slots
-    as black outlines (own sprites in `assets/true_hud/textures/gui/sprites/hud/`). Next: own True HUD
+    as black outlines (vanilla empty-slot sprites `minecraft:container/slot/*`, tinted black – owner decision
+    2026-12-08). Next: own True HUD
     settings screen with icon tabs (owner choice: HUD first, then the settings screen).
 10. After the 2.15 check (2026-12-03): Ping HUD removed (config v4); editor like the owner's mock-up: darkened
     game, dotted grid, coloured module boxes with name and an eye to show/hide, snapping to grid/edges/modules.

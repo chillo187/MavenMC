@@ -28,9 +28,11 @@ public final class ArmorModule extends ItemListModule {
     private static final int FEET = 6;
     private static final int ROWS_LEFT = 4;
 
+    /** Vanilla empty-slot outlines (owner decision 2026-12-08: originals, no own drawings), tinted black. */
     private static final Identifier[] OUTLINES = {
-            sprite("empty_sword"), sprite("empty_helmet"), sprite("empty_chestplate"), null,
-            sprite("empty_shield"), sprite("empty_leggings"), sprite("empty_boots")};
+            vanilla("sword"), vanilla("helmet"), vanilla("chestplate"), null,
+            vanilla("shield"), vanilla("leggings"), vanilla("boots")};
+    private static final int OUTLINE_TINT = 0xE0000000;
     private static final Identifier QUIVER_SPRITE = sprite("quiver");
 
     /** Vanilla hotbar width in GUI pixels; the split layout leaves this space free in the middle. */
@@ -44,6 +46,10 @@ public final class ArmorModule extends ItemListModule {
 
     public ArmorModule() {
         super(HudConfig.ARMOR, "true_hud.module.armor", 7);
+    }
+
+    private static Identifier vanilla(String slot) {
+        return Identifier.fromNamespaceAndPath("minecraft", "container/slot/" + slot);
     }
 
     private static Identifier sprite(String name) {
@@ -118,7 +124,7 @@ public final class ArmorModule extends ItemListModule {
     /** An equipped item with its durability, or the black outline of the empty slot. */
     private void slot(GuiGraphicsExtractor graphics, Minecraft minecraft, int row, int iconX, int y, int textX, int textColor) {
         if (stacks[row] == null || stacks[row].isEmpty()) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, OUTLINES[row], iconX, y, 16, 16);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, OUTLINES[row], iconX, y, 16, 16, OUTLINE_TINT);
             return;
         }
         drawRow(graphics, minecraft, row, iconX, y, textX, textColor);

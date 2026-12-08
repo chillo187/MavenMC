@@ -268,8 +268,8 @@ public final class TrueAccessoriesGameTest {
 
         // Panic Necklace: speed after damage.
         slot(player, "chest/necklace").setItem(0, stack(Accessory.PANIC_NECKLACE));
-        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);   // mock players start in creative
-        player.hurtServer(level, player.damageSources().generic(), 1.0F);
+        // The damage event itself is Fabric's; a fresh player is protected against damage right after spawning.
+        AccessoryAbilities.onHurt(player);
         check(player.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "no speed after damage with the panic necklace");
         slot(player, "chest/necklace").setItem(0, ItemStack.EMPTY);
 

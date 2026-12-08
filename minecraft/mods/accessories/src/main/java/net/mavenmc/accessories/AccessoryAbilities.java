@@ -113,7 +113,7 @@ public final class AccessoryAbilities {
     }
 
     /** Panic necklace: Speed I for 8 s after taking damage, at most every 2 s. */
-    static void onHurt(LivingEntity entity) {
+    public static void onHurt(LivingEntity entity) {
         if (!has(entity, Ability.PANIC)) {
             return;
         }

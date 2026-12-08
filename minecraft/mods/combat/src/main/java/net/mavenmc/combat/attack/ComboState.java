@@ -7,12 +7,29 @@ package net.mavenmc.combat.attack;
 public final class ComboState {
     /** A tap this many ticks before the current attack ends is accepted (feels responsive, needs no exact timing). */
     public static final int BUFFER_TICKS = 3;
+    /**
+     * Extra buffer on the server: the client accepted the tap with {@link #BUFFER_TICKS}, but its attack started a
+     * tick or two earlier than the server's (the click packet arrives later), so the same tap is "too early" for the
+     * server now and then. Only taps the client accepted reach the server, so this cannot start extra attacks.
+     */
+    public static final int SERVER_EXTRA_TICKS = 5;
     /** Longer than any attack: a stored start further in the future belongs to another world's clock. */
     private static final int MAX_AHEAD_TICKS = 200;
 
+    private final int buffer;
     private int index = -1;
     private long start = Long.MIN_VALUE / 2;
     private int length;
+
+    /** Combo state with the client's buffer. */
+    public ComboState() {
+        this(BUFFER_TICKS);
+    }
+
+    /** @param buffer ticks before the end of an attack from which a tap is accepted */
+    public ComboState(int buffer) {
+        this.buffer = buffer;
+    }
 
     /**
      * Which combo attack a tap at {@code now} starts, or -1 if the current attack is not far enough.
@@ -23,7 +40,7 @@ public final class ComboState {
     public int next(long now, int comboSize, int comboWindow) {
         clampToClock(now);
         long end = start + length;
-        if (now < end - BUFFER_TICKS) {
+        if (now < end - buffer) {
             return -1;
         }
         if (index >= 0 && now <= end + comboWindow) {
@@ -57,7 +74,7 @@ public final class ComboState {
     /** Whether a new attack may be started at {@code now} (the current one is over or nearly over). */
     public boolean ready(long now) {
         clampToClock(now);
-        return now >= start + length - BUFFER_TICKS;
+        return now >= start + length - buffer;
     }
 
     public boolean isAttacking(long now) {

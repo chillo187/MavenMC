@@ -68,4 +68,15 @@ class ComboStateTest {
         assertEquals(1, state.index(), "the buffered attack is not forgotten (spamming restarted the combo)");
         assertEquals(-1, state.next(109, 3, 10), "spam during the buffered attack is ignored");
     }
+
+    @Test
+    void theServerAcceptsATapTheClientAcceptedALittleEarlier() {
+        ComboState client = new ComboState();
+        ComboState server = new ComboState(ComboState.BUFFER_TICKS + ComboState.SERVER_EXTRA_TICKS);
+        client.start(0, 100, 10);
+        server.start(0, 101, 10); // the click packet arrived a tick later
+        long tap = 107; // the client accepts it (3 ticks before its end at 110)
+        org.junit.jupiter.api.Assertions.assertEquals(1, client.next(tap, 5, 10));
+        org.junit.jupiter.api.Assertions.assertEquals(1, server.next(tap, 5, 10), "the server follows the client");
+    }
 }

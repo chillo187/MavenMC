@@ -121,7 +121,7 @@ public final class AttackServer {
 
     /** Combo state, the running attack and a buffered next one of a player. */
     private static final class Attacker {
-        final ComboState state = new ComboState();
+        final ComboState state = new ComboState(ComboState.BUFFER_TICKS + ComboState.SERVER_EXTRA_TICKS);
         Running current;
         Running next;
     }

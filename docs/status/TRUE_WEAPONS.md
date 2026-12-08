@@ -6,6 +6,12 @@ published together with all True mods. Open for the owner: credits for the range
 them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 
 ## Requests to other chats
+- **True Combat chat (2026-12-08, owner question "why do weapons have no swing/hit sounds?"):** True Combat plays
+  no sound when an attack swings (the plan lists "sounds" per attack, `docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`, not
+  implemented yet). Please add a swing sound per attack (e.g. a `sound` field in the weapon type's attacks, defaults per
+  type: light whoosh for dagger/sword/katana, heavier for greatsword/battle axe/hammer – Epic Fight's swing sounds
+  are covered by the owner's permission) and check that hits still play vanilla's hit sounds (strong/weak/crit/
+  sweep). True Weapons then sets the sounds for battle axe and hammer.
 - **True Combat chat (2026-12-07):** `efx_weapon_types.py` writes no stances for True Weapons' types (WEAPONS has no
   STANCES entry), so battle axe and hammer keep the plain `ef_idle`/`ef_walk`/`ef_run` poses. If Epic Fight Extra has
   matching living motions (axe / one-handed hammer), please add them to the tool; True Weapons then regenerates.

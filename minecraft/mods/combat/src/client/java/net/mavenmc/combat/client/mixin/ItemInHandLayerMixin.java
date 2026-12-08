@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *
  * <p>Bows and crossbows are held in the left hand, as in the reference (its ranged renderer always draws them at the left
  * tool joint, with the right hand's item display): while a ranged animation drives the pose, the two hands' items swap.
- * While a bow is drawn and that hand is free, the right hand holds the arrow on the string.
+ * While a bow is drawn the right hand is on the string and shows no item.
  *
  * <p>Mixin justification: Fabric API has no hook between the held-item pose and the item submit; the shift must come
  * after PAL's item-bone rotation (same injection point as PAL, lower priority = applied after it).
@@ -36,9 +36,6 @@ public class ItemInHandLayerMixin {
 
     @Unique
     private static boolean trueCombat$swapping;
-    /** While the arrow on the string is drawn in the right hand. */
-    @Unique
-    private static boolean trueCombat$arrow;
 
     @Shadow
     protected void submitArmWithItem(ArmedEntityRenderState renderState, ItemStackRenderState itemStackRenderState, ItemStack itemStack,
@@ -58,17 +55,12 @@ public class ItemInHandLayerMixin {
             trueCombat$swapping = true;
             try {
                 submitArmWithItem(renderState, renderState.rightHandItemState, renderState.rightHandItemStack, HumanoidArm.LEFT, poseStack, collector, light);
-                if ((renderState.leftHandItemStack.isEmpty() || RangedAnimations.isArrow(renderState.leftHandItemStack))
-                        && RangedAnimations.drawsBow(renderState)) {
-                    ItemStack arrow = RangedAnimations.arrowInHand(renderState);
-                    trueCombat$arrow = true;
-                    submitArmWithItem(renderState, RangedAnimations.arrowState(renderState, arrow), arrow, HumanoidArm.RIGHT, poseStack, collector, light);
-                } else {
+                // The drawing hand is on the string (the drawn bow's own sprite carries the arrow).
+                if (!RangedAnimations.drawsBow(renderState)) {
                     submitArmWithItem(renderState, renderState.leftHandItemState, renderState.leftHandItemStack, HumanoidArm.RIGHT, poseStack, collector, light);
                 }
             } finally {
                 trueCombat$swapping = false;
-                trueCombat$arrow = false;
             }
         }
         ci.cancel();
@@ -80,9 +72,6 @@ public class ItemInHandLayerMixin {
         if (itemStack.is(Items.TRIDENT) && renderState instanceof IAvatarAnimationState state
                 && state.playerAnimLib$getAnimManager() != null && state.playerAnimLib$getAnimManager().isActive()) {
             poseStack.translate(0.0F, TRIDENT_SHIFT, 0.0F);
-        }
-        if (trueCombat$arrow && arm == HumanoidArm.RIGHT) {
-            RangedAnimations.arrowGrip(poseStack);
         }
         if (trueCombat$swapping && arm == HumanoidArm.LEFT) {
             // The reference's left tool joint corrections for its ranged weapons, relative to the general one

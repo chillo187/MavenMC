@@ -12,16 +12,10 @@ import net.mavenmc.combat.TrueCombat;
 import net.mavenmc.combat.config.CombatConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.Items;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -44,17 +38,20 @@ public final class RangedAnimations {
     private static final int FADE_TICKS = 3;
 
     enum State {
-        NONE(null, 0), BOW_AIM("bow_aim", 0), BOW_SHOT("bow_shot", 3), CROSSBOW_RELOAD(null, 0),
-        CROSSBOW_AIM("crossbow_aim", 0), CROSSBOW_SHOT("crossbow_shot", 8);
+        NONE(null, 0, false), BOW_AIM("bow_aim", 0, true), BOW_SHOT("bow_shot", 3, true), CROSSBOW_RELOAD(null, 0, false),
+        CROSSBOW_AIM("crossbow_aim", 0, true), CROSSBOW_SHOT("crossbow_shot", 8, true);
 
         /** Base name of the straight/up/down animations, or null. */
         final String pitched;
         /** Ticks a shot plays (0: as long as the condition holds). */
         final int ticks;
+        /** Aim or shot: the body faces the view. */
+        final boolean aims;
 
-        State(String pitched, int ticks) {
+        State(String pitched, int ticks, boolean aims) {
             this.pitched = pitched;
             this.ticks = ticks;
+            this.aims = aims;
         }
     }
 
@@ -97,7 +94,6 @@ public final class RangedAnimations {
 
     public static void clear() {
         SHOWN.clear();
-        ARROWS.clear();
         FADING.clear();
     }
 
@@ -109,6 +105,11 @@ public final class RangedAnimations {
         for (AbstractClientPlayer player : minecraft.level.players()) {
             Shown shown = SHOWN.getOrDefault(player, new Shown(State.NONE, 0));
             State wanted = active ? wanted(player, shown) : State.NONE;
+            if (wanted.aims) {
+                // The aim pose points where the body faces; vanilla lets the head turn up to 50 degrees away from
+                // the body, so the bow would point beside the target: the body turns with the view while aiming.
+                player.setYBodyRot(player.getYHeadRot());
+            }
             Integer fading = FADING.get(player);
             if (fading != null) {
                 if (fading <= 1) {
@@ -244,65 +245,11 @@ public final class RangedAnimations {
         return TrueCombat.config().combatStances();
     }
 
-    /** Item render states of the arrows on the string, per player (submitted nodes are drawn at the end of the frame). */
-    private static final Map<Integer, ItemStackRenderState> ARROWS = new java.util.HashMap<>();
-
-    /** Animation bench only: shows the arrow on the string without drawing the bow (static aim frames). */
-    public static boolean benchArrow;
-
     /** Whether this player draws a bow (in the right hand) right now. */
     public static boolean drawsBow(ArmedEntityRenderState state) {
-        return (benchArrow && state.rightHandItemStack.getItem() instanceof BowItem) || state instanceof HumanoidRenderState humanoid && humanoid.isUsingItem && humanoid.useItemHand == InteractionHand.MAIN_HAND
+        return state instanceof HumanoidRenderState humanoid && humanoid.isUsingItem && humanoid.useItemHand == InteractionHand.MAIN_HAND
                 && state.rightHandItemStack.getItem() instanceof BowItem;
     }
-
-    /** The arrow on the string: what the own player will shoot, an arrow for others (their inventory is not known). */
-    public static ItemStack arrowInHand(ArmedEntityRenderState state) {
-        if (isArrow(state.leftHandItemStack)) {
-            return state.leftHandItemStack;
-        }
-        Minecraft minecraft = Minecraft.getInstance();
-        if (state instanceof AvatarRenderState avatar && minecraft.player != null && avatar.id == minecraft.player.getId()) {
-            ItemStack projectile = minecraft.player.getProjectile(state.rightHandItemStack);
-            if (!projectile.isEmpty()) {
-                return projectile;
-            }
-        }
-        return new ItemStack(Items.ARROW);
-    }
-
-    /** Arrows in the off hand are the ones on the string (the other hand stays free then). */
-    public static boolean isArrow(ItemStack stack) {
-        return net.minecraft.world.item.ProjectileWeaponItem.ARROW_ONLY.test(stack);
-    }
-
-    /** Render state of the arrow on the string for this player, updated for this frame. */
-    public static ItemStackRenderState arrowState(ArmedEntityRenderState state, ItemStack arrow) {
-        int id = state instanceof AvatarRenderState avatar ? avatar.id : 0;
-        ItemStackRenderState arrowState = ARROWS.computeIfAbsent(id, key -> new ItemStackRenderState());
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level != null && minecraft.level.getEntity(id) instanceof net.minecraft.world.entity.LivingEntity owner) {
-            minecraft.getItemModelResolver().updateForLiving(arrowState, arrow, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, owner);
-        } else {
-            arrowState.clear();
-        }
-        return arrowState;
-    }
-
-    /** Turns the arrow in the right hand so it lies on the string, pointing at the bow. */
-    public static void arrowGrip(PoseStack poseStack) {
-        poseStack.translate(0.0F, arrowShift, 0.0F);
-        poseStack.rotateDegrees(Axis.XP, arrowRot[0]);
-        poseStack.rotateDegrees(Axis.YP, arrowRot[1]);
-        poseStack.rotateDegrees(Axis.ZP, arrowRot[2]);
-    }
-
-    /**
-     * Arrow turn in the hand (degrees about x, y, z) and shift along its shaft (blocks): the nock at the right hand,
-     * the head past the bow (checked on the animation bench, which can change them).
-     */
-    public static final float[] arrowRot = {0.0F, 0.0F, -135.0F};
-    public static float arrowShift = -0.3F;
 
     /** What the ranged layers show for this player (client game test, bench). */
     public static String current(AbstractClientPlayer player) {

@@ -60,9 +60,11 @@ hit windows is checked when a buffered attack takes over (owner check of the res
 sneaking; `combat_ranged.json`, regen in `tools/animations/regen.sh`); drawing a bow aims, letting go shoots; loading a
 crossbow reloads, a loaded crossbow aims, firing shoots; aim and shot straight/up/down blended by the view pitch
 (|pitch|/90, `PitchBlend`), upper body only (`RangedAnimations`, layers 950–952). Bow and crossbow are drawn in the
-left hand while animated (the reference's ranged renderer; grip corrections for both), the right hand holds the
-arrow on the string while drawing (own implementation; off-hand arrows go on the string). First person stays vanilla.
-Bench: `ranged:<slot>@<pitch>@<yaw>` plays real use; `arrow` / `arrowrot:` for static aim frames.
+left hand while animated (the reference's ranged renderer; grip corrections for both); while drawing, the right hand
+is on the string (the drawn bow's sprite shows the arrow). Bench: `ranged:<slot>@<pitch>@<yaw>` plays real use.
+Owner check 2026-12-08 found a second arrow (own arrow removed – the bow sprite already carries one), the bow not
+pointing at the target (first person showed the stance model: bows/crossbows keep vanilla first person; third person:
+the body turns with the view while aiming).
 
 ## Replies to other chats
 - **To True Weapons (2026-12-08): new weapon type field `impact`** – `{"value": <impact>, "reach": <stop distance>}`;

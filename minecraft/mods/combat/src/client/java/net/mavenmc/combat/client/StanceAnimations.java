@@ -153,8 +153,9 @@ public final class StanceAnimations {
             return;
         }
         // In first person the held pose shows, but the sprint cycle would swing the weapon through the
-        // view: vanilla first person while running.
-        CombatAnimations.firstPerson(controller, motion != Stance.Motion.RUN);
+        // view: vanilla first person while running. Bows and crossbows keep vanilla first person (vanilla aims them
+        // at the crosshair; the stance would hold them beside the view).
+        CombatAnimations.firstPerson(controller, motion != Stance.Motion.RUN && ranged(player) == null);
         speed(controller).speed = motion == Stance.Motion.WALK || motion == Stance.Motion.RUN
                 ? Math.clamp(player.walkAnimation.speed() * 1.16F, 0.3F, 2.0F) : 1.0F;
         Identifier current = CURRENT.get(player);

@@ -2,6 +2,10 @@
   "values": [
     "true_accessories:leather_gloves",
     "true_accessories:iron_gauntlets",
-    "true_accessories:digging_claws"
+    "true_accessories:digging_claws",
+    "true_accessories:fire_gauntlet",
+    "true_accessories:golden_hook",
+    "true_accessories:pickaxe_heater",
+    "true_accessories:withered_bracelet"
   ]
 }

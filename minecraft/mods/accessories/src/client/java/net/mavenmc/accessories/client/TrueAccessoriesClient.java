@@ -31,6 +31,7 @@ public final class TrueAccessoriesClient implements ClientModInitializer {
         ItemTooltipCallback.EVENT.register(AccessoryTooltip::append);
         AccessorySidebar.register();
         DoubleJumpClient.register();
+        SinkingClient.register();
     }
 
     /**

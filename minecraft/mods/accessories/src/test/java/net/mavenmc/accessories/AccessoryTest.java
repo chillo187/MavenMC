@@ -65,6 +65,7 @@ class AccessoryTest {
                 double limit = switch (bonus.attribute()) {
                     case "max_health" -> 2.0;
                     case "true_combat:max_stamina" -> 15.0;
+                    case "oxygen_bonus" -> 1.5;   // Charm of Sinking, Artifacts value
                     default -> 1.0;
                 };
                 assertTrue(Math.abs(bonus.amount()) <= limit, accessory + " " + bonus);

@@ -4,7 +4,13 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EnchantmentHelperMixin",
-    "PlayerMixin"
+    "HurtByTargetGoalMixin",
+    "LivingEntityMixin",
+    "LootTableMixin",
+    "NearestAttackableTargetGoalMixin",
+    "PhantomSweepAttackGoalMixin",
+    "PlayerMixin",
+    "PlayerSwimmingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

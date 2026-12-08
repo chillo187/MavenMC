@@ -283,6 +283,75 @@ public final class TrueAccessoriesGameTest {
         helper.succeed();
     }
 
+    /** S2 abilities that work without chance (owner decision 2026-12-08). */
+    @GameTest
+    public void s2AbilitiesWork(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+
+        // Antidote Vessel: a 30 s poison is cut to 5 s.
+        slot(player, "legs/belt").setItem(0, stack(Accessory.ANTIDOTE_VESSEL));
+        player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 600));
+        net.mavenmc.accessories.AccessoryWornAbilities.cureEffects(player);
+        check(player.getEffect(net.minecraft.world.effect.MobEffects.POISON).getDuration() <= 100, "antidote vessel does not shorten poison");
+
+        // Universal Attractor: a nearby item moves towards the wearer.
+        slot(player, "legs/belt").setItem(0, stack(Accessory.UNIVERSAL_ATTRACTOR));
+        net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level,
+                player.getX() + 3, player.getY() + 0.75, player.getZ(), new ItemStack(Items.STONE));
+        item.setNoPickUpDelay();
+        level.addFreshEntity(item);
+        net.mavenmc.accessories.AccessoryWornAbilities.pullItems(player);
+        check(item.getDeltaMovement().x < -0.5, "universal attractor does not pull the item: " + item.getDeltaMovement());
+        item.discard();
+        slot(player, "legs/belt").setItem(0, ItemStack.EMPTY);
+
+        // Obsidian Skull: fire resistance after fire damage.
+        slot(player, "legs/belt").setItem(0, stack(Accessory.OBSIDIAN_SKULL));
+        net.mavenmc.accessories.AccessoryCombatAbilities.afterDamage(player, player.damageSources().inFire());
+        check(player.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE), "obsidian skull gives no fire resistance");
+        slot(player, "legs/belt").setItem(0, ItemStack.EMPTY);
+
+        // Strider Shoes: stand on lava only while sneaking; no hot floor damage.
+        net.minecraft.world.level.material.FluidState lava = net.minecraft.world.level.material.Fluids.LAVA.defaultFluidState();
+        player.setShiftKeyDown(true);
+        check(!player.canStandOnFluid(lava), "stands on lava without strider shoes");
+        check(net.mavenmc.accessories.AccessoryCombatAbilities.allowDamage(player, player.damageSources().hotFloor(), 1),
+                "hot floor blocked without strider shoes");
+        slot(player, "feet/shoes").setItem(0, stack(Accessory.STRIDER_SHOES));
+        check(player.canStandOnFluid(lava), "strider shoes do not stand on lava while sneaking");
+        check(!net.mavenmc.accessories.AccessoryCombatAbilities.allowDamage(player, player.damageSources().hotFloor(), 1),
+                "strider shoes do not block hot floor damage");
+        player.setShiftKeyDown(false);
+        check(!player.canStandOnFluid(lava), "strider shoes stand on lava without sneaking");
+        slot(player, "feet/shoes").setItem(0, ItemStack.EMPTY);
+
+        // Fire Gauntlet: a melee hit sets the target on fire.
+        slot(player, "hand/glove").setItem(0, stack(Accessory.FIRE_GAUNTLET));
+        net.minecraft.world.entity.monster.zombie.Zombie zombie = helper.spawn(net.minecraft.world.entity.EntityType.ZOMBIE,
+                new net.minecraft.core.BlockPos(1, 2, 1));
+        net.mavenmc.accessories.AccessoryCombatAbilities.afterDamage(zombie, player.damageSources().playerAttack(player));
+        check(zombie.getRemainingFireTicks() > 0, "fire gauntlet does not set the target on fire");
+        zombie.discard();
+
+        // Pickaxe Heater: iron ore mined with a stone pickaxe drops an iron ingot.
+        slot(player, "hand/glove").setItem(0, stack(Accessory.PICKAXE_HEATER));
+        java.util.List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(
+                net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState(), level, helper.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1)),
+                null, player, new ItemStack(Items.STONE_PICKAXE));
+        check(drops.stream().anyMatch(d -> d.is(Items.IRON_INGOT)), "pickaxe heater does not smelt iron ore: " + drops);
+        slot(player, "hand/glove").setItem(0, ItemStack.EMPTY);
+
+        // Drinking hat: eating bread takes 21 instead of 32 ticks.
+        slot(player, "head/hat").setItem(0, stack(Accessory.NOVELTY_DRINKING_HAT));
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD));
+        player.getFoodData().setFoodLevel(10);
+        player.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+        check(player.getUseItemRemainingTicks() == 21, "drinking hat eating time: " + player.getUseItemRemainingTicks());
+        player.stopUsingItem();
+        helper.succeed();
+    }
+
     /**
      * Benchmark (A5, docs/benchmarks): extra cost of a player tick with all nine accessory slots filled (stamina
      * bonuses included when True Combat is present) and the cost of putting a piece on and taking it off again.

@@ -59,7 +59,24 @@ public enum Accessory {
     RUNNING_SHOES("running_shoes", AccessoryKind.SHOES, percent("movement_speed", 0.05), add("step_height", 0.4),
             add("true_combat:stamina_regen", 0.15)),
     STEADFAST_SPIKES("steadfast_spikes", AccessoryKind.SHOES, add("knockback_resistance", 0.20),
-            add("explosion_knockback_resistance", 0.20));
+            add("explosion_knockback_resistance", 0.20)),
+    // ---- S2 (owner decision 2026-12-08): Artifacts pieces with special abilities ----
+    NOVELTY_DRINKING_HAT("novelty_drinking_hat", AccessoryKind.HEAD_PIECE, List.of(Ability.EATING_SPEED, Ability.DRINKING_SPEED)),
+    PLASTIC_DRINKING_HAT("plastic_drinking_hat", AccessoryKind.HEAD_PIECE, List.of(Ability.EATING_SPEED, Ability.DRINKING_SPEED)),
+    COWBOY_HAT("cowboy_hat", AccessoryKind.HEAD_PIECE, List.of(Ability.MOUNT_SPEED)),
+    THORN_PENDANT("thorn_pendant", AccessoryKind.NECKLACE, List.of(Ability.THORNS)),
+    CHARM_OF_SINKING("charm_of_sinking", AccessoryKind.NECKLACE, List.of(Ability.SINKING),
+            add("water_movement_efficiency", 1.0), add("submerged_mining_speed", 0.8), add("oxygen_bonus", 1.5)),
+    OBSIDIAN_SKULL("obsidian_skull", AccessoryKind.BELT, List.of(Ability.FIRE_RESISTANCE_AFTER_BURN)),
+    ANTIDOTE_VESSEL("antidote_vessel", AccessoryKind.BELT, List.of(Ability.CURE_EFFECTS)),
+    UNIVERSAL_ATTRACTOR("universal_attractor", AccessoryKind.BELT, List.of(Ability.MAGNETISM)),
+    FIRE_GAUNTLET("fire_gauntlet", AccessoryKind.GLOVES, List.of(Ability.FIRE_ATTACK)),
+    GOLDEN_HOOK("golden_hook", AccessoryKind.GLOVES, List.of(Ability.EXPERIENCE)),
+    PICKAXE_HEATER("pickaxe_heater", AccessoryKind.GLOVES, List.of(Ability.AUTO_SMELT)),
+    WITHERED_BRACELET("withered_bracelet", AccessoryKind.GLOVES, List.of(Ability.WITHER_ATTACK)),
+    KITTY_SLIPPERS("kitty_slippers", AccessoryKind.SHOES, List.of(Ability.CREEPER_REPELLENT, Ability.PHANTOM_REPELLENT)),
+    ROOTED_BOOTS("rooted_boots", AccessoryKind.SHOES, List.of(Ability.HUNGER_ON_GRASS)),
+    STRIDER_SHOES("strider_shoes", AccessoryKind.SHOES, List.of(Ability.LAVA_WALKING, Ability.HOT_FLOOR_IMMUNITY));
 
     /** Mirrors the vanilla attribute modifier operations, so this table stays testable without Minecraft. */
     public enum Operation {

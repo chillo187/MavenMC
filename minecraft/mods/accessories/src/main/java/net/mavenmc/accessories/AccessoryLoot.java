@@ -30,7 +30,10 @@ public final class AccessoryLoot {
             Accessory.MINERS_GOGGLES, Accessory.COPPER_MONOCLE,
             Accessory.LEATHER_BELT, Accessory.RABBIT_HIDE_BELT, Accessory.GOLDEN_BELT, Accessory.IRON_BELT,
             Accessory.LEATHER_GLOVES, Accessory.IRON_GAUNTLETS, Accessory.DIGGING_CLAWS,
-            Accessory.RABBIT_FOOT_SHOES, Accessory.RUNNING_SHOES);
+            Accessory.RABBIT_FOOT_SHOES, Accessory.RUNNING_SHOES,
+            // S2: the milder Artifacts pieces; the stronger ones are valuable (owner decision 2026-12-08)
+            Accessory.NOVELTY_DRINKING_HAT, Accessory.PLASTIC_DRINKING_HAT, Accessory.COWBOY_HAT, Accessory.GOLDEN_HOOK,
+            Accessory.KITTY_SLIPPERS, Accessory.ROOTED_BOOTS);
     /** Valuable pieces: diamond, emerald, netherite, blaze, prismarine and the rarer specials. */
     public static final Set<Accessory> VALUABLE = EnumSet.complementOf(EnumSet.copyOf(SIMPLE));
 

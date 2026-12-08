@@ -82,6 +82,14 @@ def main():
         "iron_gauntlets_wide": recolour_where(load(artifacts, WEAR + "/power_glove", "power_glove_wide"), IRON, goldish),
         "iron_gauntlets_slim": recolour_where(load(artifacts, WEAR + "/power_glove", "power_glove_slim"), IRON, goldish),
         "digging_claws": load(artifacts, WEAR, "digging_claws"),
+        # S2 (2026-12-08): Artifacts pieces, unchanged
+        **{name: load(artifacts, WEAR, name) for name in (
+            "novelty_drinking_hat", "plastic_drinking_hat", "cowboy_hat", "thorn_pendant", "charm_of_sinking",
+            "obsidian_skull", "antidote_vessel", "universal_attractor", "kitty_slippers", "rooted_boots", "strider_shoes")},
+        **{f"{name}_{arms}{overlay}": load(artifacts, f"{WEAR}/{name}", f"{name}_{arms}{overlay}")
+           for name, overlays in (("fire_gauntlet", ("", "_overlay")), ("golden_hook", ("",)),
+                                  ("pickaxe_heater", ("", "_overlay")), ("withered_bracelet", ("",)))
+           for arms in ("wide", "slim") for overlay in overlays},
         # shoes
         "rabbit_foot_shoes": load(artifacts, WEAR, "bunny_hoppers"),
         "flippers": load(artifacts, WEAR, "flippers"),

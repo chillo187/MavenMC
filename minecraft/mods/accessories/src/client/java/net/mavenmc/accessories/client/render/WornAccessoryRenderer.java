@@ -28,7 +28,7 @@ final class WornAccessoryRenderer implements TrinketRenderer {
     private final Predicate<HumanoidRenderState> shown;
     private final Function<HumanoidRenderState, HumanoidModel<HumanoidRenderState>> model;
     private final Function<HumanoidRenderState, Identifier> texture;
-    private final @Nullable Identifier glow;
+    private final @Nullable Function<HumanoidRenderState, Identifier> glow;
     /** Reused pose-copying wrapper (no allocation per frame): rebuilt only when the player or accessory model changes. */
     private @Nullable CopyPoseModel worn;
     private @Nullable Object wornSource;
@@ -36,7 +36,7 @@ final class WornAccessoryRenderer implements TrinketRenderer {
 
     WornAccessoryRenderer(Predicate<HumanoidRenderState> shown,
             Function<HumanoidRenderState, HumanoidModel<HumanoidRenderState>> model,
-            Function<HumanoidRenderState, Identifier> texture, @Nullable Identifier glow) {
+            Function<HumanoidRenderState, Identifier> texture, @Nullable Function<HumanoidRenderState, Identifier> glow) {
         this.shown = shown;
         this.model = model;
         this.texture = texture;
@@ -67,7 +67,7 @@ final class WornAccessoryRenderer implements TrinketRenderer {
         collector.order(0).submitModel(worn, humanoid, poseStack, worn.renderType(texture.apply(humanoid)), light,
                 OverlayTexture.NO_OVERLAY, 0);
         if (glow != null) {
-            collector.order(1).submitModel(worn, humanoid, poseStack, worn.renderType(glow), LightCoordsUtil.FULL_BRIGHT,
+            collector.order(1).submitModel(worn, humanoid, poseStack, worn.renderType(glow.apply(humanoid)), LightCoordsUtil.FULL_BRIGHT,
                     OverlayTexture.NO_OVERLAY, 0);
         }
         poseStack.popPose();

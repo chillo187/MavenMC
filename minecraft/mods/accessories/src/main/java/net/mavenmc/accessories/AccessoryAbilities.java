@@ -52,12 +52,24 @@ public final class AccessoryAbilities {
     }
 
     static boolean hasAbility(ItemStack stack, Ability ability) {
-        for (Accessory accessory : Accessory.values()) {
-            if (!accessory.abilities().isEmpty() && stack.is(AccessoryItems.get(accessory))) {
-                return accessory.abilities().contains(ability);
+        java.util.Set<Ability> abilities = abilitiesByItem().get(stack.getItem());
+        return abilities != null && abilities.contains(ability);
+    }
+
+    /** Item -> abilities, built once after the items are registered (a lookup per worn stack, no loop per call). */
+    private static Map<net.minecraft.world.item.Item, java.util.Set<Ability>> abilitiesByItem;
+
+    private static Map<net.minecraft.world.item.Item, java.util.Set<Ability>> abilitiesByItem() {
+        if (abilitiesByItem == null) {
+            Map<net.minecraft.world.item.Item, java.util.Set<Ability>> map = new java.util.IdentityHashMap<>();
+            for (Accessory accessory : Accessory.values()) {
+                if (!accessory.abilities().isEmpty()) {
+                    map.put(AccessoryItems.get(accessory), java.util.EnumSet.copyOf(accessory.abilities()));
+                }
             }
+            abilitiesByItem = map;
         }
-        return false;
+        return abilitiesByItem;
     }
 
     static void register() {
@@ -73,15 +85,20 @@ public final class AccessoryAbilities {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
             if (!blocked && damageTaken > 0) {
                 onHurt(entity);
+                AccessoryCombatAbilities.afterDamage(entity, source);
             }
         });
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(AccessoryCombatAbilities::allowDamage);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register(
+                (entity, level) -> AccessoryCombatAbilities.onEntityLoad(entity));
     }
 
-    /** Per tick: double jump reset on the ground; every 10 ticks the lasting effects. */
+    /** Per tick: double jump reset on the ground, magnetism, antidote; every 10 ticks the lasting effects. */
     public static void tick(ServerPlayer player, boolean effects) {
         if (player.onGround() || player.onClimbable() || player.isInWater()) {
             DOUBLE_JUMP_USED.remove(player);
         }
+        AccessoryWornAbilities.tick(player, effects);
         if (!effects) {
             return;
         }

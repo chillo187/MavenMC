@@ -4,8 +4,8 @@ _Owned by the True HealthBar chat. Only that chat edits this file (see `docs/sta
 
 **Current:** HB1, HB2, HB2b accepted 2026-12-08; HB2c (real damage in singleplayer, healing me/others,
 type 15, redesigned H screen with three tabs) and the HB3 start (boss bars: size, height, health text, name) built;
-HB3b (boss bar styles Barebones / Immortal / Nameless Guardian, boss head in the middle, spec 17) built, waiting for
-the owner's check. Open owner decision: Cataclysm frames (CC BY-NC-ND, not in the supplied jar).
+HB3b (boss bar styles Barebones / Immortal / Nameless Guardian, boss head in the middle, spec 17) and HB3c (12 own
+frames: 7 in Cataclysm style, 5 own designs, spec 18) built, waiting for the owner's check.
 
 ## Requests to other chats
 - (none)
@@ -34,3 +34,4 @@ the owner's check. Open owner decision: Cataclysm frames (CC BY-NC-ND, not in th
   server, read-only), `BossHealthOverlayAccessor`.
 - 2026-12-08: HB3b – boss bar styles copied from Barebones Bossbars and EEEAB's Mobs: Custom Bossbars (textures
   unchanged, owner handles credits), boss head option (spec 17).
+- 2026-12-09: HB3c – 12 own boss bar frames (7 in Cataclysm style without boss parts, 5 own designs), spec 18.

@@ -318,3 +318,26 @@ Bossbars, and the boss head in the middle of the bar. Owner handles credits and 
   "300 / 300" text) is drawn facing the viewer, cut to a square around its eyes, on the middle ornament of the bar.
   No boss nearby → no head. The H preview uses the own player as the stand-in boss.
 - "Preview ◀ ▶" in the boss tab only changes the colour of the preview bar (the server picks real bar colours).
+
+## 18. HB3c – own boss bar frames (2026-12-09)
+Owner decision: the Cataclysm frames belong to specific Cataclysm bosses, so they are not copied; only their style is
+used. Plus five own universal designs ("design contest"). All 12 are own pixel art from
+`tools/healthbar/make_boss_frames.py` (one 256x64 sheet per style: background 182x5, fill 182x5, frame 200x32 with the
+bar at x 9, y 13; frame drawn at x − 100, y − 13). Each frame has a socket in the middle where the boss head sits
+(a gem when the head is off). Name colour per style like Cataclysm (chat colours); the first bar starts lower when the
+name would leave the screen.
+
+| Style | Inspired by | Look |
+|---|---|---|
+| Ender | Cataclysm Ender Guardian | violet capsule rail, end crystals, star dust |
+| Inferno | Cataclysm Ignis | gold-rimmed tech housing, bracket pillars, flames |
+| Soulfire | Cataclysm Ignis (soul) | the same in soul-fire cyan |
+| Abyss | Cataclysm Leviathan | black-violet housing, tendril hooks, thorns |
+| Netherite | Cataclysm Netherite Monstrosity | charcoal steel, glowing seam, clamps, lava fill |
+| Ancient | Cataclysm Remnant/Harbinger | sandstone and gold relic frame, scrolls, teal gem |
+| Tempest | Cataclysm Scylla | pale gold rail, storm-teal crests, lightning |
+| Royal | own | gold filigree on crimson, crown, fleur-de-lis ends |
+| Frost | own | ice crystal housing, snow caps, icicles |
+| Verdant | own | oak housing wrapped in a flowering vine |
+| Blood Moon | own | dark iron with spikes, chains, blood moon |
+| Arcane | own | runestone with glowing runes, floating crystals, star sigil |

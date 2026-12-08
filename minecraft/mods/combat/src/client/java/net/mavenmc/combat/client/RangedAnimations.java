@@ -224,6 +224,16 @@ public final class RangedAnimations {
         }
     }
 
+    /** A bow or crossbow in the right hand: drawn in the left hand while an animation drives the pose (mixin). */
+    public static boolean rangedInRightHand(ItemStack stack) {
+        return stack != null && (stack.getItem() instanceof BowItem || stack.getItem() instanceof CrossbowItem);
+    }
+
+    /** Whether the bow/crossbow swap to the left hand is on (with the combat stances, whose animations hold it there). */
+    public static boolean leftHanded() {
+        return TrueCombat.config().combatStances();
+    }
+
     /** What the ranged layers show for this player (client game test, bench). */
     public static String current(AbstractClientPlayer player) {
         return SHOWN.getOrDefault(player, new Shown(State.NONE, 0)).state().name();

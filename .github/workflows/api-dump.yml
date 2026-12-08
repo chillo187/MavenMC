@@ -35,14 +35,18 @@ jobs:
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
           pp() { echo "===== FULL $1"; javap -cp "$ALL" -p "$1" || echo "MISSING $1"; }
-          JAR=$(find ~/.gradle/caches -name 'fabric-rendering-v1-*.jar' ! -name '*sources*' | head -1)
-          echo "JAR $JAR"
-          for c in $(unzip -l "$JAR" | awk '{print $4}' | grep -E '^net/fabricmc/fabric/api/.*\.class$' | sed 's/\.class$//; s#/#.#g'); do
-            echo "-- $c"
-            case "$c" in *World*|*Level*|*RenderContext*) javap -cp "$JAR:$ALL" -p "$c";; esac
-          done
-          pp net.minecraft.client.Camera
-          pp net.minecraft.client.renderer.state.level.CameraRenderState
-          pp net.minecraft.client.ParticleStatus
-          pp net.minecraft.client.Options
+          pc() { echo "===== CODE $1 $2"; javap -cp "$ALL" -p -c "$1" | awk -v m="$2" 'index($0, m"(")>0 {f=1} f {print} f && /^$/ {exit}'; }
+          pc net.minecraft.world.entity.LivingEntity actuallyHurt
+          pp net.minecraft.world.entity.LivingEntity | grep -iE "hurt|damage|heal|absorption"
+          pp net.minecraft.client.gui.components.BossHealthOverlay
+          pc net.minecraft.client.gui.components.BossHealthOverlay extractRenderState
+          pc net.minecraft.client.gui.components.BossHealthOverlay render
+          pp net.minecraft.client.gui.components.LerpingBossEvent
+          pp net.minecraft.world.BossEvent
+          pp 'net.minecraft.world.BossEvent$BossBarColor'
+          pp 'net.minecraft.world.BossEvent$BossBarOverlay'
+          pp net.minecraft.client.gui.Gui | grep -i "boss\|hud\|class"
+          pp net.minecraft.client.gui.Hud | grep -i "boss\|class"
+          FJ=$(find ~/.gradle/caches -name 'fabric-rendering-v1-*.jar' ! -name '*sources*' | head -1)
+          javap -cp "$FJ:$ALL" -p net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement || true
           exit 0

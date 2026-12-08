@@ -270,3 +270,13 @@ colour, style, darken sky, thicken fog). The look is the vanilla boss bar; no ow
   vanilla heart sprites by id (`textures/gui/sprites/hud/heart/*.png`), nothing copied.
 - Hearts: 2 health per heart, 10 per row, at most 20 hearts (bigger mobs: max/20 per heart).
 - Not in HB1: colour modes per group (H9) – the bar types have fixed colours like the reference.
+
+## 15. HB2 implementation notes (2026-12-08)
+- Damage numbers exactly as the reference behaviour in 13.3 (owner: "like YDM" → YDM has none → luavixen):
+  client tick compares each living entity's health with the previous tick (no Mixin), 48-block limit, 256/64/16
+  numbers by the vanilla particle setting, movement like a vanilla particle, vanilla font at 0.025, full bright,
+  no shadow, drawn in Fabric's `LevelRenderEvents.COLLECT_SUBMITS`.
+- Settings (like the reference): on/off, damage to the own player (off), three colours as `#RRGGBB` text
+  (True Core has no colour picker). The True Weapons training dummy is skipped (it has its own numbers).
+- Not built (were proposals in 4.2, not in the references): healing numbers, "only my hits", size/speed/duration,
+  merging of quick hits, separate switch for other players.

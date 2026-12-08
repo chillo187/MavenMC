@@ -23,7 +23,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True Weapons | 0.1.0 | 0.1.0 complete 2026-12-06 (W1–W5 checked by the owner); not released (own chat) | `docs/status/TRUE_WEAPONS.md` |
 | True Backpacks | 0.3.0 | complete 2026-12-07 (B1–B7 owner-checked), not released (own chat) | `docs/status/TRUE_BACKPACKS.md` |
 | True Accessories | 0.1.0 (ready, not published) | A1–A5 done (slots, 28 items, ruby, chest loot, sidebar, worn models, stamina with True Combat); owner-checked except A5 (own chat) | `docs/status/TRUE_ACCESSORIES.md` |
-| True HealthBar | 0.1.0 (in development) | HB1 built 2026-12-07 (health bars, 14 types, key H), waiting for owner check (own chat) | `docs/status/TRUE_HEALTHBAR.md` |
+| True HealthBar | 0.1.0 (in development) | HB1 accepted, HB2 damage numbers built 2026-12-08, waiting for owner check (own chat) | `docs/status/TRUE_HEALTHBAR.md` |
 
 **Parallel-chat locks** (one owner at a time; set and clear the entry in the same push as the work):
 

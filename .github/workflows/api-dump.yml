@@ -34,7 +34,8 @@ jobs:
           echo "JAR=$JAR CLIENT=$CLIENT"
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
-          for j in $(find ~/.gradle/caches -name 'fabric-transitive-access-wideners*.jar' -o -name 'fabric-menu-api*.jar' | grep -v sources); do echo "== $j"; unzip -l "$j" | awk '{print $4}' | grep -v '^$' | head -40; unzip -p "$j" '*.accesswidener' '*.classtweaker' 2>/dev/null | grep -i 'MenuType\|MenuScreens\|MenuSupplier\|ScreenConstructor'; done
-          p net.fabricmc.fabric.api.menu.v1.ExtendedMenuType "."
-          p 'net.fabricmc.fabric.api.menu.v1.ExtendedMenuType$ExtendedFactory' "."
-          p net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider "."
+          p net.minecraft.client.input.KeyEvent "."
+          p net.minecraft.client.input.InputWithModifiers "."
+          p net.minecraft.client.gui.components.EditBox "<init>|setValue|getValue|setMaxLength|setBordered|setTextColor|setVisible|setFocused|keyPressed|canConsumeInput|isFocused|setCanLoseFocus|moveCursorToEnd"
+          p net.minecraft.util.StringUtil "filterText|isBlank|truncate"
+          p net.minecraft.world.inventory.AnvilMenu "setItemName|validateName|MAX_NAME"

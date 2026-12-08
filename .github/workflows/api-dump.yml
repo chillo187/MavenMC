@@ -35,30 +35,14 @@ jobs:
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
           pp() { echo "===== FULL $1"; javap -cp "$ALL" -p "$1" || echo "MISSING $1"; }
-          pp net.minecraft.client.renderer.entity.LivingEntityRenderer
-          pp net.minecraft.client.renderer.entity.EntityRenderer
-          pp net.minecraft.client.renderer.entity.state.EntityRenderState
-          pp net.minecraft.client.renderer.entity.state.LivingEntityRenderState
-          pp net.minecraft.client.renderer.entity.player.AvatarRenderer
-          pp net.minecraft.client.renderer.SubmitNodeCollector
-          pp net.minecraft.client.renderer.OrderedSubmitNodeCollector
-          pp 'net.minecraft.client.renderer.SubmitNodeCollector$CustomGeometryRenderer'
-          pp net.minecraft.client.renderer.rendertype.RenderTypes
+          JAR=$(find ~/.gradle/caches -name 'fabric-rendering-v1-*.jar' ! -name '*sources*' | head -1)
+          echo "JAR $JAR"
+          for c in $(unzip -l "$JAR" | awk '{print $4}' | grep -E '^net/fabricmc/fabric/api/.*\.class$' | sed 's/\.class$//; s#/#.#g'); do
+            echo "-- $c"
+            case "$c" in *World*|*Level*|*RenderContext*) javap -cp "$JAR:$ALL" -p "$c";; esac
+          done
+          pp net.minecraft.client.Camera
           pp net.minecraft.client.renderer.state.level.CameraRenderState
-          pp net.minecraft.client.gui.Font
-          pp 'net.minecraft.client.gui.Font$DisplayMode'
-          pp net.minecraft.client.gui.GuiGraphicsExtractor
-          pp net.minecraft.client.Minecraft
-          pp net.minecraft.world.entity.Mob
-          pp net.minecraft.world.entity.OwnableEntity
-          pp net.minecraft.world.entity.TamableAnimal
-          pp net.minecraft.world.entity.monster.Enemy
-          pp net.minecraft.world.entity.LivingEntity
-          pp net.minecraft.client.gui.screens.Screen
-          pp net.minecraft.client.gui.components.Button
-          pp 'net.minecraft.client.gui.components.Button$Builder'
-          pp net.minecraft.client.renderer.entity.EntityRenderDispatcher
-          pp net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback
-          for c in $(unzip -l $(echo "$FAPI" | tr ':' '\n' | grep -m1 rendering) 2>/dev/null | awk '{print $4}' | grep -E 'api/.*\.class$' | sed 's/\.class$//; s#/#.#g'); do echo "-- $c"; done
-          find ~/.gradle/caches -name 'fabric-rendering*.jar' | head
+          pp net.minecraft.client.ParticleStatus
+          pp net.minecraft.client.Options
           exit 0

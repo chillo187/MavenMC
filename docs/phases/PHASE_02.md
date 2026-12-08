@@ -182,8 +182,8 @@ Spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05; status in `docs/status/
 | B6 | Worn backpack as inventory extension: ammunition, pick block, recipe book (owner request 2026-12-06), 0.2.0 | done 2026-12-06, owner-checked 2026-12-07 |
 | B7 | Contents tooltip as slot grid, "Slot: Back", one side panel at a time with True Accessories (owner request 2026-12-07), 0.3.0 | done 2026-12-07, owner-checked |
 | R1 | Rework 2.0 (owner decision 2026-12-08, spec section 12): no side panel, one backpack with designs as looks, own screen with 9 starting slots and XP-unlocked slots | done 2026-12-08, owner-checked |
-| R2 | Rename and sort | done 2026-12-08, owner check pending |
-| R3 | Augments: Magnet, Tool belt, Quiver (fixed bays, 30 levels each, switchable) | open |
+| R2 | Rename and sort | done 2026-12-08, owner-checked |
+| R3 | Augments: Magnet, Tool belt, Quiver (fixed bays, 30 levels each, switchable) | done 2026-12-08, owner check pending |
 | R4 | Designs per player and "Customise backpack" screen | open |
 | R5 | Polish, tests, benchmark, version | open |
 

@@ -2,10 +2,10 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** Rework 2.0 started 2026-12-08 (spec section 12, packages R1–R5); R1 in progress. 0.3.0 (B1–B7) owner-checked.
+**Current:** Rework 2.0 (spec section 12): R1 done 2026-12-08 (no side panel, one backpack, own screen, XP-unlocked slots), owner check pending; next R2.
 
 ## Requests to other chats
-- (none) – sidebar exclusion with True Accessories done on both sides (`AccessorySidebar.close()` added by True Accessories).
+- **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
 
 ## History
 - 2026-12-05: chat started (owner); reference licences checked (Inmis MIT, Traveler's Backpack LGPL-3.0,
@@ -28,3 +28,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - 2026-12-07: B7 – contents tooltip as slot grid, "Slot: Back" line, backpack panel and True Accessories sidebar exclude each other. Version 0.3.0.
 - 2026-12-07: owner check of B7 OK (tooltip grid, "Slot: Back", panel and accessory sidebar exclude each other). True Backpacks 0.3.0 finished.
 - 2026-12-08: owner decision – rework 2.0 after Backpacked: no side panel, one backpack with XP-unlocked slots, designs, rename, sort, three fixed augments (Magnet, Tool belt, Quiver). Spec section 12.
+- 2026-12-08: R1 – side panel, panel mixins and Trinkets slot reindexing removed; one backpack (designs = items with the same slots), 54 positions with 9 unlocked, own menu type and screen (vanilla look, lock sprite, hold to unlock for 1–5 levels per slot), all backpacks fireproof, smithing upgrades removed.

@@ -2,7 +2,7 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** True Backpacks 0.3.0 complete 2026-12-07 (B1–B7, all owner-checked), not released.
+**Current:** Rework 2.0 started 2026-12-08 (spec section 12, packages R1–R5); R1 in progress. 0.3.0 (B1–B7) owner-checked.
 
 ## Requests to other chats
 - (none) – sidebar exclusion with True Accessories done on both sides (`AccessorySidebar.close()` added by True Accessories).
@@ -27,3 +27,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - 2026-12-07: owner check of B6 OK (ammunition, ammo HUD, pick block, recipe book). True Backpacks 0.2.0 finished.
 - 2026-12-07: B7 – contents tooltip as slot grid, "Slot: Back" line, backpack panel and True Accessories sidebar exclude each other. Version 0.3.0.
 - 2026-12-07: owner check of B7 OK (tooltip grid, "Slot: Back", panel and accessory sidebar exclude each other). True Backpacks 0.3.0 finished.
+- 2026-12-08: owner decision – rework 2.0 after Backpacked: no side panel, one backpack with XP-unlocked slots, designs, rename, sort, three fixed augments (Magnet, Tool belt, Quiver). Spec section 12.

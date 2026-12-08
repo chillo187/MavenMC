@@ -102,3 +102,36 @@ Measure the render layer and opening time in the benchmark before release.
 3. The backpack side panel and the True Accessories sidebar share the place left of the inventory: only one is open
    at a time. Opening the accessory sidebar folds the backpack panel in; the backpack button closes the sidebar via
    `AccessorySidebar.close()` (looked up by name, optional – without it the panel gives way).
+
+## 12. Rework 2.0 – owner decisions 2026-12-08 (supersedes conflicting points above)
+Orientation: MrCrayfish's **Backpacked** (LGPL-2.1 – ideas only, no code or textures copied; own GUI art).
+1. **No side panel.** The worn backpack opens only with key B; a held backpack with right-click; a placed backpack
+   with right-click like a chest. Placing, picking up, wearing and mining stay as before (sections 9–10).
+2. **One backpack instead of tiers.** Every backpack has 54 slot positions; it starts with **9 unlocked** slots, the
+   rest are locked and unlocked one by one with **experience levels** (hold the mouse button on the next locked slot).
+   Cost per slot by row: row 2 = 1, row 3 = 2, row 4 = 3, row 5 = 4, row 6 = 5 levels (135 levels in total);
+   configurable. Unlocks belong to the backpack (they move with the item).
+3. **Designs instead of tiers:** Leather, Bamboo, Turtle Shell, Diamond and Netherite are looks of the same backpack.
+   Designs are unlocked per player and chosen in a "Customise backpack" screen (player preview, list, progress bar
+   for locked designs). Unlock conditions: Leather – craft a backpack; Bamboo – collect 64 bamboo; Turtle Shell –
+   craft a turtle shell; Diamond – mine 30 diamond ore; Netherite – own a netherite ingot. Only leather is crafted
+   (recipe unchanged); the smithing upgrades are removed.
+4. **Every backpack survives fire and lava** (replaces "netherite is fireproof").
+5. **Backpack screen** – vanilla-friendly, only lightly adapted (vanilla container look): title with the backpack
+   name and a pencil button to **rename** it (free); a **sort** button (merge stacks, order items); a button for
+   "Customise backpack"; locked slots show a lock and, on hover, the cost and "Hold to unlock".
+6. **Augments – fixed, not selectable:** three bays on the left side of the backpack screen, each unlocked once for
+   **30 levels**: bay 1 **Magnet**, bay 2 **Tool belt**, bay 3 **Quiver**. After unlocking, each can be switched on
+   and off separately – nothing more. Augments work while the backpack is worn.
+   - Magnet: items within 6 blocks fly to the player and go into the backpack (inventory when full); no filter.
+   - Tool belt: when the player starts mining a block, the best matching tool from the backpack moves into the
+     hand (swapped with the held item).
+   - Quiver: bows and crossbows use ammunition from the backpack (B6); without it they don't. Pick block and the
+     recipe book (B6) stay always active.
+7. Everything else stays: pickup into the backpack, contents tooltip (B7, shows the unlocked slots), True HUD module
+   (used/unlocked), True HUD ammo source (only with Quiver on), Trinkets back slot, hoppers (unlocked slots only),
+   no backpack in a backpack, drop with contents on death.
+8. Packages: **R1** remove the side panel, one backpack with designs as looks, new screen with locked slots and XP
+   unlock · **R2** rename and sort · **R3** augments · **R4** designs and "Customise backpack" · **R5** polish,
+   tests, benchmark, version.
+

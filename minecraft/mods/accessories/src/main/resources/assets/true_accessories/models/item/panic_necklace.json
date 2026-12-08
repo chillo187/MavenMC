@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "true_accessories:item/climbers_gloves"
+    "layer0": "true_accessories:item/panic_necklace"
   }
 }

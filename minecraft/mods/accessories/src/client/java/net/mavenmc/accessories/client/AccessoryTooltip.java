@@ -39,6 +39,10 @@ final class AccessoryTooltip {
                 added.add(bonusLine(bonus));
             }
         }
+        // Special abilities, one grey line each (like the ability lines of Artifacts).
+        for (net.mavenmc.accessories.Ability ability : accessory.abilities()) {
+            added.add(Component.translatable(ability.tooltipKey()).withStyle(ChatFormatting.GRAY));
+        }
         added.add(Component.literal("True Accessories").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
         lines.addAll(Math.min(1, lines.size()), added);
     }

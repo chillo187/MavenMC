@@ -31,7 +31,8 @@ class AccessoryTest {
         for (Accessory accessory : Accessory.values()) {
             assertTrue(ids.add(accessory.itemId()), "duplicate id " + accessory.itemId());
             assertTrue(accessory.itemId().matches("[a-z_]+"), accessory.itemId());
-            assertFalse(accessory.bonuses().isEmpty(), accessory + " has no bonus");
+            assertFalse(accessory.bonuses().isEmpty() && accessory.abilities().isEmpty(),
+                    accessory + " has neither a bonus nor an ability");
             Set<String> attributes = new HashSet<>();
             for (Accessory.Bonus bonus : accessory.bonuses()) {
                 assertTrue(bonus.amount() != 0.0, accessory + " has a zero bonus");

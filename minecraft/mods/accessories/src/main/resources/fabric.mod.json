@@ -26,6 +26,7 @@
     "trinkets_updated": ">=4.2.1"
   },
   "mixins": [
+    "true_accessories.mixins.json",
     {
       "config": "true_accessories.client.mixins.json",
       "environment": "client"

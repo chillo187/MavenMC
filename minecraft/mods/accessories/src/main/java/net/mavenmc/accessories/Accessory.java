@@ -7,7 +7,8 @@ import java.util.List;
 /**
  * The accessories and their bonuses while worn (spec section 4, approved by the owner 2026-12-06). Bonuses are
  * vanilla attributes, so tooltips, commands and other mods understand them. Percentages are
- * {@link Operation#ADD_MULTIPLIED_BASE} (shown as "+10 %" in the tooltip). Order = creative tab order.
+ * {@link Operation#ADD_MULTIPLIED_BASE} (shown as "+10 %" in the tooltip). Some pieces have special
+ * {@link Ability abilities} instead of or besides bonuses (2026-12-08). Order = creative tab order.
  */
 public enum Accessory {
     // Rings (gold band + gem)
@@ -19,7 +20,7 @@ public enum Accessory {
     LAPIS_RING("lapis_ring", AccessoryKind.RING, add("block_interaction_range", 0.5)),
 
     // Necklaces (chain + pendant)
-    GOLDEN_HEART_NECKLACE("golden_heart_necklace", AccessoryKind.NECKLACE, add("max_health", 2.0)),
+    PANIC_NECKLACE("panic_necklace", AccessoryKind.NECKLACE, List.of(Ability.PANIC)),
     IRON_SHIELD_NECKLACE("iron_shield_necklace", AccessoryKind.NECKLACE, add("armor", 1.0)),
     /** +50 % air time: oxygen bonus 0.5 (Respiration I is 1.0 = twice the air) plus a third of Depth Strider I. */
     PRISMARINE_NECKLACE("prismarine_necklace", AccessoryKind.NECKLACE, add("oxygen_bonus", 0.5),
@@ -32,11 +33,11 @@ public enum Accessory {
     // Head pieces
     GOLDEN_CIRCLET("golden_circlet", AccessoryKind.HEAD_PIECE, add("luck", 1.0)),
     DIAMOND_CROWN("diamond_crown", AccessoryKind.HEAD_PIECE, add("armor_toughness", 1.0)),
-    FEATHER_CIRCLET("feather_circlet", AccessoryKind.HEAD_PIECE, percent("fall_damage_multiplier", -0.30)),
+    ANGLERS_HAT("anglers_hat", AccessoryKind.HEAD_PIECE, List.of(Ability.FISHING)),
 
     // Glasses
-    DIVING_GOGGLES("diving_goggles", AccessoryKind.GLASSES, percent("submerged_mining_speed", 1.0)),
-    MINERS_GOGGLES("miners_goggles", AccessoryKind.GLASSES, percent("block_break_speed", 0.10)),
+    DIVING_GOGGLES("diving_goggles", AccessoryKind.GLASSES, List.of(Ability.WATER_BREATHING), percent("submerged_mining_speed", 1.0)),
+    MINERS_GOGGLES("miners_goggles", AccessoryKind.GLASSES, List.of(Ability.NIGHT_VISION), percent("block_break_speed", 0.10)),
     COPPER_MONOCLE("copper_monocle", AccessoryKind.GLASSES, add("entity_interaction_range", 0.5)),
 
     // Belts
@@ -49,10 +50,10 @@ public enum Accessory {
     // Gloves (one slot for the pair)
     LEATHER_GLOVES("leather_gloves", AccessoryKind.GLOVES, percent("attack_speed", 0.05)),
     IRON_GAUNTLETS("iron_gauntlets", AccessoryKind.GLOVES, add("attack_knockback", 0.5)),
-    CLIMBERS_GLOVES("climbers_gloves", AccessoryKind.GLOVES, percent("block_break_speed", 0.10)),
+    DIGGING_CLAWS("digging_claws", AccessoryKind.GLOVES, List.of(Ability.DIGGING), percent("block_break_speed", 0.30)),
 
     // Shoes (feet slot, ideas from Artifacts, owner decisions Q17/Q18)
-    RABBIT_FOOT_SHOES("rabbit_foot_shoes", AccessoryKind.SHOES, percent("jump_strength", 0.10),
+    RABBIT_FOOT_SHOES("rabbit_foot_shoes", AccessoryKind.SHOES, List.of(Ability.DOUBLE_JUMP), percent("jump_strength", 0.10),
             percent("fall_damage_multiplier", -0.20)),
     FLIPPERS("flippers", AccessoryKind.SHOES, add("water_movement_efficiency", 0.5)),
     RUNNING_SHOES("running_shoes", AccessoryKind.SHOES, percent("movement_speed", 0.05), add("step_height", 0.4),
@@ -86,11 +87,17 @@ public enum Accessory {
     private final String itemId;
     private final AccessoryKind kind;
     private final List<Bonus> bonuses;
+    private final List<Ability> abilities;
 
     Accessory(String itemId, AccessoryKind kind, Bonus... bonuses) {
+        this(itemId, kind, List.of(), bonuses);
+    }
+
+    Accessory(String itemId, AccessoryKind kind, List<Ability> abilities, Bonus... bonuses) {
         this.itemId = itemId;
         this.kind = kind;
         this.bonuses = List.of(bonuses);
+        this.abilities = abilities;
     }
 
     private static Bonus add(String attribute, double amount) {
@@ -112,5 +119,10 @@ public enum Accessory {
 
     public List<Bonus> bonuses() {
         return bonuses;
+    }
+
+    /** Special abilities (owner decision 2026-12-08), empty for pure attribute pieces. */
+    public List<Ability> abilities() {
+        return abilities;
     }
 }

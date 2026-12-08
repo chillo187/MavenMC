@@ -10,13 +10,13 @@ Owner decision 2026-12-07: icons may be taken from other mods. Only permissively
 | copper_monocle (shown as copper goggles) | night_vision_goggles, recoloured | Artifacts | MIT |
 | leather_gloves | vampiric_glove | Artifacts | MIT |
 | iron_gauntlets | power_glove, recoloured | Artifacts | MIT |
-| climbers_gloves | digging_claws | Artifacts | MIT |
+| digging_claws | digging_claws | Artifacts | MIT |
 | rabbit_foot_shoes | bunny_hoppers | Artifacts | MIT |
 | flippers | flippers | Artifacts | MIT |
 | running_shoes | running_shoes | Artifacts | MIT |
 | steadfast_spikes | steadfast_spikes | Artifacts | MIT |
 | shrinking_charm | charm_of_shrinking | Artifacts | MIT |
-| feather_circlet (shown as feather hat) | anglers_hat | Artifacts | MIT |
+| anglers_hat (shown as feather hat) | anglers_hat | Artifacts | MIT |
 | golden_circlet | hallowed_crown | Mythic Metals Decorations (Noaaan) | MIT |
 | diamond_crown | hydrargym_crown | Mythic Metals Decorations | MIT |
 
@@ -43,7 +43,7 @@ with `accessories_open_icon(_hovered).png` on top. Copyright (c) 2024 Wisp Fores
 |----------|-------------------|-----|---------|
 | golden_heart, iron_shield, prismarine, blaze, netherite necklaces | panic_necklace, heart recoloured to the icon gem | Artifacts | MIT |
 | shrinking_charm | charm_of_shrinking | Artifacts | MIT |
-| feather_circlet | anglers_hat | Artifacts | MIT |
+| anglers_hat | anglers_hat | Artifacts | MIT |
 | golden_circlet | hallowed_crown (armour texture, head box lifted) | Mythic Metals Decorations | MIT |
 | diamond_crown | runite_crown, recoloured to the icon | Mythic Metals Decorations | MIT |
 | diving_goggles | snorkel | Artifacts | MIT |
@@ -51,7 +51,7 @@ with `accessories_open_icon(_hovered).png` on top. Copyright (c) 2024 Wisp Fores
 | copper_monocle | night_vision_goggles, lenses recoloured copper | Artifacts | MIT |
 | leather_gloves | vampiric_glove (wide/slim) | Artifacts | MIT |
 | iron_gauntlets | power_glove, gold parts recoloured iron | Artifacts | MIT |
-| climbers_gloves | digging_claws | Artifacts | MIT |
+| digging_claws | digging_claws | Artifacts | MIT |
 | rabbit_foot_shoes, flippers, running_shoes, steadfast_spikes | bunny_hoppers, flippers, running_shoes, steadfast_spikes | Artifacts | MIT |
 
 Belts are our own drawings (`tools/accessories/gen_belts.py`), not copied.

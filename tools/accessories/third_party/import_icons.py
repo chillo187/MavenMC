@@ -64,13 +64,14 @@ def main():
                                          lambda p: p[1] > p[0]),
         "leather_gloves": load(artifacts, ART, "vampiric_glove"),
         "iron_gauntlets": recolour_where(load(artifacts, ART, "power_glove"), IRON, goldish),
-        "climbers_gloves": load(artifacts, ART, "digging_claws"),
+        "digging_claws": load(artifacts, ART, "digging_claws"),
+        "panic_necklace": load(artifacts, ART, "panic_necklace"),
         "rabbit_foot_shoes": load(artifacts, ART, "bunny_hoppers"),
         "flippers": load(artifacts, ART, "flippers"),
         "running_shoes": load(artifacts, ART, "running_shoes"),
         "steadfast_spikes": load(artifacts, ART, "steadfast_spikes"),
         "shrinking_charm": load(artifacts, ART, "charm_of_shrinking"),
-        "feather_circlet": load(artifacts, ART, "anglers_hat"),
+        "anglers_hat": load(artifacts, ART, "anglers_hat"),
         # belts: own drawings, tools/accessories/gen_belts.py (owner examples 2026-12-07)
         # Mythic Metals Decorations (MIT)
         "golden_circlet": load(mythic, MMD, "hallowed_crown"),

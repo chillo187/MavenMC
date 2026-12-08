@@ -25,11 +25,11 @@ public final class AccessoryLoot {
     /** Simple pieces: leather, iron, copper, gold and other common materials. */
     public static final Set<Accessory> SIMPLE = EnumSet.of(
             Accessory.AMETHYST_RING, Accessory.REDSTONE_RING, Accessory.LAPIS_RING,
-            Accessory.GOLDEN_HEART_NECKLACE, Accessory.IRON_SHIELD_NECKLACE,
-            Accessory.GOLDEN_CIRCLET, Accessory.FEATHER_CIRCLET,
+            Accessory.PANIC_NECKLACE, Accessory.IRON_SHIELD_NECKLACE,
+            Accessory.GOLDEN_CIRCLET, Accessory.ANGLERS_HAT,
             Accessory.MINERS_GOGGLES, Accessory.COPPER_MONOCLE,
             Accessory.LEATHER_BELT, Accessory.RABBIT_HIDE_BELT, Accessory.GOLDEN_BELT, Accessory.IRON_BELT,
-            Accessory.LEATHER_GLOVES, Accessory.IRON_GAUNTLETS, Accessory.CLIMBERS_GLOVES,
+            Accessory.LEATHER_GLOVES, Accessory.IRON_GAUNTLETS, Accessory.DIGGING_CLAWS,
             Accessory.RABBIT_FOOT_SHOES, Accessory.RUNNING_SHOES);
     /** Valuable pieces: diamond, emerald, netherite, blaze, prismarine and the rarer specials. */
     public static final Set<Accessory> VALUABLE = EnumSet.complementOf(EnumSet.copyOf(SIMPLE));

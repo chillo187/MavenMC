@@ -104,7 +104,10 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             context.getInput().typeChars("Abenteuer");
             context.waitTicks(3);
             dump(context, "renaming", 900, 520);
-            context.getInput().pressKey(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_RETURN));
+            // Clicking outside the name box confirms the name (Enter does the same).
+            context.getInput().setCursorPos(lockCenter[0] * scale, (lockCenter[1] + 40) * scale);
+            context.waitTicks(2);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
             String renamed = world.getServer().computeOnServer(server ->
                     server.getPlayerList().getPlayers().getFirst().getMainHandItem().getHoverName().getString());

@@ -7,9 +7,11 @@ import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.healthbar.bar.BarLayout;
 import net.mavenmc.healthbar.bar.BarType;
 import net.mavenmc.healthbar.bar.HealthText;
+import net.mavenmc.healthbar.config.DamageColors;
 import net.mavenmc.healthbar.config.HealthBarConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
@@ -30,6 +32,10 @@ public final class HealthBarScreen extends Screen {
     private static final float PREVIEW_HEALTH = 14.0F;
     private static final float PREVIEW_MAX = 20.0F;
     private static final float PREVIEW_DRAIN = 17.0F;
+
+    private static final int PANEL_HEIGHT = PREVIEW_HEIGHT + 8 * ROW + 46;
+    /** Open tab, kept while the game runs: false = health bars, true = damage numbers. */
+    private static boolean numbersTab;
 
     private final Screen parent;
     private int left;
@@ -55,17 +61,33 @@ public final class HealthBarScreen extends Screen {
     @Override
     protected void init() {
         this.left = (this.width - PANEL_WIDTH) / 2;
-        int panelHeight = PREVIEW_HEIGHT + 8 * ROW + 36;
-        this.top = Math.max(4, (this.height - panelHeight) / 2);
-        this.previewTop = this.top + 18;
+        this.top = Math.max(4, (this.height - PANEL_HEIGHT) / 2);
+        this.previewTop = this.top + 24;
         HealthBarConfig c = config();
         int y = this.previewTop + PREVIEW_HEIGHT + 6;
 
-        // Master switch and reset in the title row.
-        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.enabled"), c.enabled(),
-                b -> b.enabled = !b.enabled, this.left + PANEL_WIDTH - 74, this.top, 30));
+        // Tabs, master switch and reset (of the open tab) in the title row.
+        int tabWidth = 92;
+        Button barsTab = Button.builder(tabLabel("true_healthbar.screen.tab_bars", !numbersTab), button -> switchTab(false))
+                .bounds(this.left, this.top, tabWidth, 20).build();
+        Button numbersTabButton = Button.builder(tabLabel("true_healthbar.screen.tab_numbers", numbersTab), button -> switchTab(true))
+                .bounds(this.left + tabWidth + 2, this.top, tabWidth, 20).build();
+        this.addRenderableWidget(barsTab);
+        this.addRenderableWidget(numbersTabButton);
+        if (numbersTab) {
+            this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.enabled"), c.damageNumbers(),
+                    b -> b.damageNumbers = !b.damageNumbers, this.left + PANEL_WIDTH - 74, this.top, 30));
+        } else {
+            this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.enabled"), c.enabled(),
+                    b -> b.enabled = !b.enabled, this.left + PANEL_WIDTH - 74, this.top, 30));
+        }
         this.addRenderableWidget(Button.builder(Component.translatable("true_healthbar.screen.reset"), button -> reset())
                 .bounds(this.left + PANEL_WIDTH - 42, this.top, 42, 20).build());
+        if (numbersTab) {
+            initNumbers(c, y);
+            bottomButtons(this.top + PANEL_HEIGHT - 26);
+            return;
+        }
 
         // Type with arrows.
         this.addRenderableWidget(Button.builder(Component.literal("<"), button -> update(b -> b.barType = b.barType.next(-1)))
@@ -120,6 +142,10 @@ public final class HealthBarScreen extends Screen {
                 b -> b.self = !b.self, this.left + 4 * (fifth + 2), y, fifth));
         y += ROW + 6;
 
+        bottomButtons(this.top + PANEL_HEIGHT - 26);
+    }
+
+    private void bottomButtons(int y) {
         int half = (PANEL_WIDTH - 2) / 2;
         Optional<Method> allSettings = trueSettingsScreen();
         Button all = Button.builder(Component.translatable("true_healthbar.screen.all_settings"), button -> openAllSettings())
@@ -128,6 +154,48 @@ public final class HealthBarScreen extends Screen {
         this.addRenderableWidget(all);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
                 .bounds(this.left + half + 2, y, half, 20).build());
+    }
+
+    /** Damage numbers tab: size, which numbers, colours. */
+    private void initNumbers(HealthBarConfig c, int y) {
+        stepper(this.left, y, "number_scale", c.numberScale() + " %", b -> b.numberScale -= 10, b -> b.numberScale += 10);
+        y += ROW + 12;
+        int quarter = (PANEL_WIDTH - 6) / 4;
+        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.own_hits"), c.numbersOwn(),
+                b -> b.numbersOwn = !b.numbersOwn, this.left, y, quarter));
+        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.other_hits"), c.numbersOthers(),
+                b -> b.numbersOthers = !b.numbersOthers, this.left + quarter + 2, y, quarter));
+        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.damage_taken"), c.playerDamage(),
+                b -> b.playerDamage = !b.playerDamage, this.left + 2 * (quarter + 2), y, quarter));
+        this.addRenderableWidget(toggle(Component.translatable("true_healthbar.screen.healing"), c.healing(),
+                b -> b.healing = !b.healing, this.left + 3 * (quarter + 2), y, quarter));
+        y += ROW + 12;
+        colorBox(this.left, y, quarter, c.colorSmall(), (b, v) -> b.colorSmall = v);
+        colorBox(this.left + quarter + 2, y, quarter, c.colorMedium(), (b, v) -> b.colorMedium = v);
+        colorBox(this.left + 2 * (quarter + 2), y, quarter, c.colorLarge(), (b, v) -> b.colorLarge = v);
+        colorBox(this.left + 3 * (quarter + 2), y, quarter, c.colorHeal(), (b, v) -> b.colorHeal = v);
+    }
+
+    /** Text field for a #RRGGBB colour; a valid colour is saved at once (the field keeps its focus). */
+    private void colorBox(int x, int y, int width, String value, java.util.function.BiConsumer<HealthBarConfig.Builder, String> set) {
+        EditBox box = new EditBox(this.font, x + 1, y, width - 2, 20, Component.translatable("true_healthbar.screen.colors"));
+        box.setMaxLength(7);
+        box.setValue(value);
+        box.setResponder(text -> {
+            if (DamageColors.parse(text) >= 0) {
+                change(b -> set.accept(b, text));
+            }
+        });
+        this.addRenderableWidget(box);
+    }
+
+    private static Component tabLabel(String key, boolean active) {
+        return Component.translatable(key).copy().withColor(active ? 0xFFFFFF55 : 0xFFAAAAAA);
+    }
+
+    private void switchTab(boolean numbers) {
+        numbersTab = numbers;
+        this.rebuildWidgets();
     }
 
     private void stepper(int x, int y, String key, String value, Consumer<HealthBarConfig.Builder> minus,
@@ -143,11 +211,11 @@ public final class HealthBarScreen extends Screen {
         return Button.builder(text, button -> update(flip)).bounds(x, y, width, 20).build();
     }
 
-    /** All settings back to the defaults. */
+    /** The settings of the open tab back to the defaults. */
     private void reset() {
         ManagedConfig<HealthBarConfig> managed = TrueHealthBarClient.managedConfig();
         if (managed != null) {
-            managed.save(HealthBarConfig.DEFAULTS);
+            managed.save(numbersTab ? managed.get().resetNumbers() : managed.get().resetBars());
         }
         this.rebuildWidgets();
     }
@@ -192,13 +260,30 @@ public final class HealthBarScreen extends Screen {
         return config().barType();
     }
 
+    /** Whether the damage numbers tab is open (client game test). */
+    public static boolean numbersTabOpen() {
+        return numbersTab;
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        int panelHeight = PREVIEW_HEIGHT + 8 * ROW + 36;
-        graphics.fill(this.left - 6, this.top - 6, this.left + PANEL_WIDTH + 6, this.top + panelHeight, 0xC0101010);
-        graphics.text(this.font, this.title, this.left, this.top + 6, 0xFFFFFFFF, true);
+        graphics.fill(this.left - 6, this.top - 6, this.left + PANEL_WIDTH + 6, this.top + PANEL_HEIGHT, 0xC0101010);
         graphics.fill(this.left, this.previewTop, this.left + PANEL_WIDTH, this.previewTop + PREVIEW_HEIGHT, 0xFF5A7A5A);
         HealthBarConfig c = config();
+        int labels = this.previewTop + PREVIEW_HEIGHT + 6 + ROW + 2;
+        if (numbersTab) {
+            extractNumbersPreview(graphics, c);
+            graphics.text(this.font, Component.translatable("true_healthbar.screen.numbers_for"), this.left, labels, 0xFFE0E0E0, true);
+            int quarter = (PANEL_WIDTH - 6) / 4;
+            int y = labels + ROW + 12;
+            String[] keys = {"color_small", "color_medium", "color_large", "color_heal"};
+            for (int i = 0; i < keys.length; i++) {
+                graphics.text(this.font, Component.translatable("true_healthbar.screen." + keys[i]), this.left + i * (quarter + 2) + 1,
+                        y, 0xFFE0E0E0, true);
+            }
+            super.extractRenderState(graphics, mouseX, mouseY, delta);
+            return;
+        }
         int centerX = this.left + PANEL_WIDTH / 2;
         int baseY = this.previewTop + PREVIEW_HEIGHT - 14;
         String text = HealthText.format(PREVIEW_HEALTH, PREVIEW_MAX, c.healthText());
@@ -218,6 +303,25 @@ public final class HealthBarScreen extends Screen {
         graphics.text(this.font, Component.translatable("true_healthbar.screen.when"), this.left, y + 2, 0xFFE0E0E0, true);
         graphics.text(this.font, Component.translatable("true_healthbar.screen.who"), this.left, y + ROW + 14, 0xFFE0E0E0, true);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
+    }
+
+    /** Sample numbers: small, medium and big hit, and healing when it is on – in the chosen size and colours. */
+    private void extractNumbersPreview(GuiGraphicsExtractor graphics, HealthBarConfig c) {
+        String[] texts = c.healing() ? new String[]{"1.5", "7", "18", "+2"} : new String[]{"1.5", "7", "18"};
+        int[] colors = {DamageColors.forDamage(1.5F, c), DamageColors.forDamage(7.0F, c), DamageColors.forDamage(18.0F, c),
+                0xFF000000 | Math.max(0, DamageColors.parse(c.colorHeal()))};
+        // Twice the in-world size relative to a name tag, so the preview is readable; the setting scales it.
+        float scale = 2.0F * c.numberScale() / 100.0F;
+        int slot = PANEL_WIDTH / texts.length;
+        graphics.enableScissor(this.left, this.previewTop, this.left + PANEL_WIDTH, this.previewTop + PREVIEW_HEIGHT);
+        for (int i = 0; i < texts.length; i++) {
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(this.left + slot * i + slot / 2.0F, this.previewTop + PREVIEW_HEIGHT / 2.0F);
+            graphics.pose().scale(scale, scale);
+            graphics.text(this.font, texts[i], -this.font.width(texts[i]) / 2, -4, colors[i], false);
+            graphics.pose().popMatrix();
+        }
+        graphics.disableScissor();
     }
 
     /** Draws a layout in the GUI, one bar pixel = one GUI pixel. */

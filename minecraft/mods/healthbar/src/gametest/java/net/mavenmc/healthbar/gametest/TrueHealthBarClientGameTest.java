@@ -68,12 +68,21 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             if (after <= before) {
                 throw new AssertionError("no health bar was drawn for the zombie in the crosshair");
             }
+            // A /damage command is not the player's own hit: no number by default (own hits only).
             int numbersBefore = context.computeOnClient(client -> DamageNumbers.spawned());
-            world.getServer().runCommand("damage @e[type=minecraft:zombie,limit=1] 7");
+            world.getServer().runCommand("damage @e[type=minecraft:zombie,limit=1] 3");
             context.waitTicks(4);
             int numbers = context.computeOnClient(client -> DamageNumbers.spawned()) - numbersBefore;
+            if (numbers != 0) {
+                throw new AssertionError("damage by others should show no number by default, got " + numbers);
+            }
+            set(context, b -> b.numbersOthers = true);
+            numbersBefore = context.computeOnClient(client -> DamageNumbers.spawned());
+            world.getServer().runCommand("damage @e[type=minecraft:zombie,limit=1] 4");
+            context.waitTicks(4);
+            numbers = context.computeOnClient(client -> DamageNumbers.spawned()) - numbersBefore;
             if (numbers != 1) {
-                throw new AssertionError("one damage number expected for one hit, got " + numbers);
+                throw new AssertionError("one damage number expected for one hit with 'others' on, got " + numbers);
             }
             dump(context, "numbers", 360, 200);
             for (BarType type : BarType.values()) {
@@ -128,19 +137,34 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("a real click on '>' should select type 2, got " + now);
             }
             dump(context, "screen", 640, 420);
+            double[] numbersTab = button(context, "Damage numbers");
+            context.getInput().setCursorPos(numbersTab[0], numbersTab[1]);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            if (!context.computeOnClient(client -> HealthBarScreen.numbersTabOpen())) {
+                throw new AssertionError("the damage numbers tab did not open");
+            }
+            dump(context, "screen-numbers", 640, 420);
             boolean paused = context.computeOnClient(client -> client.isPaused());
             if (!paused) {
                 throw new AssertionError("the health bar settings should pause the game");
             }
             double[] reset = button(context, "Reset");
-            set(context, b -> b.scale = 200);
+            set(context, b -> {
+                b.numberScale = 200;
+                b.scale = 200;
+            });
             context.getInput().setCursorPos(reset[0], reset[1]);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(3);
             HealthBarConfig afterReset = context.computeOnClient(client -> TrueHealthBarClient.config());
-            if (!afterReset.equals(HealthBarConfig.DEFAULTS)) {
-                throw new AssertionError("Reset should restore the defaults, got " + afterReset);
+            if (afterReset.numberScale() != 100 || afterReset.numbersOthers() || afterReset.scale() != 200) {
+                throw new AssertionError("Reset on the numbers tab should reset only the numbers, got " + afterReset);
             }
+            context.runOnClient(client -> {
+                var managed = TrueHealthBarClient.managedConfig();
+                managed.save(HealthBarConfig.DEFAULTS);
+            });
             context.runOnClient(client -> client.gui.screen().onClose());
             set(context, b -> b.barType = BarType.TYPE_1);
             LOGGER.info("[client-gametest] True HealthBar: bar drawn for the crosshair target, damage number, 14 types, key H screen OK"

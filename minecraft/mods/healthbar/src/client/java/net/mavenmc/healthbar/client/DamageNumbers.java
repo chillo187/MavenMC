@@ -9,6 +9,7 @@ import net.mavenmc.healthbar.bar.HealthText;
 import net.mavenmc.healthbar.config.DamageColors;
 import net.mavenmc.healthbar.config.HealthBarConfig;
 import net.mavenmc.healthbar.numbers.FloatingNumber;
+import net.mavenmc.healthbar.numbers.NumberFilter;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -20,11 +21,12 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Damage numbers (HB2, spec 13.3): the client compares every living entity's health with the last tick; a drop
- * spawns a rising number. Works on every server – nothing is sent. Drawn in the world with the vanilla font, full
+ * Damage numbers (HB2, spec 13.3 and 15): the client compares every living entity's health with the last tick; a
+ * drop spawns a rising number, a rise a green healing number (optional). By default only the own hits count. Works on every server – nothing is sent. Drawn in the world with the vanilla font, full
  * bright, without shadow.
  */
 public final class DamageNumbers {
@@ -40,6 +42,11 @@ public final class DamageNumbers {
     private static Int2FloatOpenHashMap nextHealth = new Int2FloatOpenHashMap();
     private static final RandomGenerator RANDOM = RandomGenerator.getDefault();
     private static int spawned;
+    /** Client tick counter and the last tick the attack key was down (own melee hits). */
+    private static long ticks;
+    private static long lastAttack = Long.MIN_VALUE / 4;
+    /** Positions of the own projectiles in the last tick (x, y, z, …). */
+    private static double[] lastProjectiles = new double[0];
 
     static {
         lastHealth.defaultReturnValue(Float.NaN);
@@ -96,6 +103,11 @@ public final class DamageNumbers {
             lastHealth.clear();
             return;
         }
+        ticks++;
+        if (minecraft.options.keyAttack.isDown() || minecraft.player.swinging) {
+            lastAttack = ticks;
+        }
+        double[] projectiles = ownProjectiles(minecraft, level);
         nextHealth.clear();
         Camera mainCamera = minecraft.getEntityRenderDispatcher().camera;
         Vec3 camera = mainCamera == null ? minecraft.player.getEyePosition() : mainCamera.position();
@@ -107,29 +119,74 @@ public final class DamageNumbers {
             float health = living.getHealth();
             nextHealth.put(living.getId(), health);
             float before = lastHealth.get(living.getId());
-            if (Float.isNaN(before) || health >= before) {
-                continue;
-            }
-            if (living == minecraft.player && !config.playerDamage()) {
+            if (Float.isNaN(before) || health == before) {
                 continue;
             }
             if (TRAINING_DUMMY.equals(BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).toString())) {
                 continue;
             }
-            float damage = before - health;
+            boolean heal = health > before;
+            if (heal ? !NumberFilter.showsHealing(config) : !NumberFilter.showsDamage(config, source(minecraft, living, projectiles))) {
+                continue;
+            }
+            float damage = Math.abs(before - health);
+            String text = heal ? "+" + HealthText.number(damage) : HealthText.number(damage);
+            int color = heal ? 0xFF000000 | Math.max(0, DamageColors.parse(config.colorHeal())) : DamageColors.forDamage(damage, config);
             Vec3 toEntity = living.position().subtract(camera).normalize();
             Vec3 motion = living.getDeltaMovement();
             while (NUMBERS.size() >= limit) {
                 NUMBERS.pollFirst();
             }
-            NUMBERS.addLast(FloatingNumber.spawn(HealthText.number(damage), DamageColors.forDamage(damage, config),
+            NUMBERS.addLast(FloatingNumber.spawn(text, color,
                     living.getX(), living.getY() + living.getBbHeight(), living.getZ(),
                     new double[]{motion.x, motion.y, motion.z}, toEntity.x, toEntity.z, living.getBbWidth(), RANDOM));
             spawned++;
         }
+        lastProjectiles = projectiles;
         Int2FloatOpenHashMap swap = lastHealth;
         lastHealth = nextHealth;
         nextHealth = swap;
+    }
+
+    /** Who caused a health loss, as far as the client can tell (own attack key + distance, own projectiles). */
+    private static NumberFilter.Source source(Minecraft minecraft, LivingEntity living, double[] projectiles) {
+        if (living == minecraft.player) {
+            return NumberFilter.Source.TAKEN;
+        }
+        if (NumberFilter.ownMelee(ticks - lastAttack, living.distanceTo(minecraft.player))) {
+            return NumberFilter.Source.OWN;
+        }
+        double cx = living.getX();
+        double cy = living.getY() + living.getBbHeight() / 2.0;
+        double cz = living.getZ();
+        double reach = NumberFilter.PROJECTILE_RANGE * NumberFilter.PROJECTILE_RANGE;
+        for (double[] list : new double[][]{projectiles, lastProjectiles}) {
+            for (int i = 0; i + 2 < list.length; i += 3) {
+                double dx = list[i] - cx;
+                double dy = list[i + 1] - cy;
+                double dz = list[i + 2] - cz;
+                if (dx * dx + dy * dy + dz * dz <= reach) {
+                    return NumberFilter.Source.OWN;
+                }
+            }
+        }
+        return NumberFilter.Source.OTHER;
+    }
+
+    private static double[] ownProjectiles(Minecraft minecraft, ClientLevel level) {
+        double[] out = new double[0];
+        int n = 0;
+        for (Entity entity : level.entitiesForRendering()) {
+            if (entity instanceof Projectile projectile && projectile.getOwner() == minecraft.player) {
+                if (n + 3 > out.length) {
+                    out = java.util.Arrays.copyOf(out, Math.max(12, out.length * 2));
+                }
+                out[n++] = entity.getX();
+                out[n++] = entity.getY();
+                out[n++] = entity.getZ();
+            }
+        }
+        return java.util.Arrays.copyOf(out, n);
     }
 
     /** Fabric level render event: submits every number as camera-facing text. */
@@ -153,7 +210,8 @@ public final class DamageNumbers {
             poseStack.pushPose();
             poseStack.translate(x, y, z);
             poseStack.rotate(camera.rotation());
-            poseStack.scale(SCALE, -SCALE, SCALE);
+            float scale = SCALE * TrueHealthBarClient.config().numberScale() / 100.0F;
+            poseStack.scale(scale, -scale, scale);
             FormattedCharSequence text = FormattedCharSequence.forward(number.text, Style.EMPTY);
             collector.order(10).submitText(poseStack, -font.width(number.text) / 2.0F, 0.0F, text, false,
                     Font.DisplayMode.NORMAL, FULL_BRIGHT, number.color, 0, 0);

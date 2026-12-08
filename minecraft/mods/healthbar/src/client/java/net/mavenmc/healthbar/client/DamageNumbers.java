@@ -104,7 +104,7 @@ public final class DamageNumbers {
             return;
         }
         ticks++;
-        if (minecraft.options.keyAttack.isDown() || minecraft.player.swinging) {
+        if (minecraft.options.keyAttack.isDown() || minecraft.player.isSwinging()) {
             lastAttack = ticks;
         }
         double[] projectiles = ownProjectiles(minecraft, level);

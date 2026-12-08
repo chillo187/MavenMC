@@ -102,6 +102,9 @@ HUD modules through a small API, so no mechanic needs its own hard-wired overlay
 9. After the 2.14 check (2026-12-03): Potion HUD styles "icon + time" (default), "icon + name + time",
    "framed with level"; Ammo HUD as one row right of the hotbar, Durability HUD left of the off-hand slot
    (no overlaps, config v3 moves saved places); totem counter on the off-hand slot (H8).
+12. Owner check 2026-12-08: the separate Ammo HUD (H5) and Durability HUD (H6) are removed – the Armor HUD
+    shows the held item and the quiver, so they appeared twice (config v6); fixed column width so values with
+    three digits do not move the icons; quiver icon redrawn.
 11. Reference layout (owner 2026-12-08, screenshots of the reference mod): beside the hotbar left main hand,
     helmet, chestplate, quiver (total arrows incl. ammo sources); right off hand, leggings, boots; empty slots
     as black outlines (own sprites in `assets/true_hud/textures/gui/sprites/hud/`). Next: own True HUD

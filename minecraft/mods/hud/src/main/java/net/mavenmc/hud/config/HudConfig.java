@@ -22,15 +22,14 @@ import net.mavenmc.hud.layout.ModuleLayout;
  * @param inventoryCompact   smaller slots without gaps in the Inventory HUD
  * @param durabilityStyle    how durability is shown (Armor, Equipment, Durability HUD)
  * @param warnPercent        durability in percent below which an item blinks as warning (0 = never)
- * @param ammoOnlyWithWeapon the Ammo HUD is only shown while holding a bow or crossbow
- * @param armorBesideHotbar  the Armor HUD is split beside the hotbar (helmet/chest left, legs/boots right)
+ * @param armorBesideHotbar  the Armor HUD is split beside the hotbar (hands, armor and quiver; reference layout)
  * @param hideVanillaEffects the vanilla effect icons (top right) are hidden while the Potion HUD is shown
  * @param potionStyle        look of the Potion HUD
  * @param totemCountInOffhand the number of totems is shown on the off-hand slot while a totem is held there
  * @param modules            layout per module id (built-in and from other mods); missing entries use the default
  */
 public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventoryLayout, boolean inventoryCompact,
-                        DurabilityStyle durabilityStyle, int warnPercent, boolean ammoOnlyWithWeapon,
+                        DurabilityStyle durabilityStyle, int warnPercent,
                         boolean armorBesideHotbar, boolean hideVanillaEffects, PotionStyle potionStyle,
                         boolean totemCountInOffhand, Map<String, ModuleLayout> modules) {
     public enum InventoryLayout {
@@ -64,19 +63,6 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
     public static final String INVENTORY = "true_hud:inventory";
     public static final String ARMOR = "true_hud:armor";
     public static final String POTION = "true_hud:potion";
-    public static final String AMMO = "true_hud:ammo";
-    public static final String DURABILITY = "true_hud:durability";
-
-    /**
-     * Ammo row right of the hotbar: the module has a fixed width of {@code AMMO_WIDTH} (4 cells) and starts
-     * just right of the hotbar (hotbar half width 91); it still fits a 480 px wide GUI (1440 px window at GUI scale 3).
-     */
-    public static final int AMMO_WIDTH = 4 * 36;
-    public static final int AMMO_OFFSET_X = 93 + AMMO_WIDTH / 2;
-    /** Durability left of the off-hand slot (off-hand slot starts 120 px left of the centre), fixed width. */
-    public static final int DURABILITY_WIDTH = 42;
-    public static final int DURABILITY_OFFSET_X = -(123 + DURABILITY_WIDTH / 2);
-
     /**
      * Default layouts. Owner decisions: Armor and Potion HUD on at first, Inventory HUD off (2026-12-03); no
      * background except for the Inventory HUD; Armor HUD beside the hotbar like the reference.
@@ -84,12 +70,10 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
     public static final Map<String, ModuleLayout> BUILT_IN_DEFAULTS = Map.of(
             INVENTORY, ModuleLayout.at(false, Anchor.BOTTOM_RIGHT, 4, 4).withBackgroundOpacity(50),
             ARMOR, ModuleLayout.at(true, Anchor.BOTTOM_CENTER, 0, 3),
-            POTION, ModuleLayout.at(true, Anchor.TOP_RIGHT, 4, 4),
-            AMMO, ModuleLayout.at(false, Anchor.BOTTOM_CENTER, AMMO_OFFSET_X, 3),
-            DURABILITY, ModuleLayout.at(false, Anchor.BOTTOM_CENTER, DURABILITY_OFFSET_X, 3));
+            POTION, ModuleLayout.at(true, Anchor.TOP_RIGHT, 4, 4));
 
     public static final HudConfig DEFAULTS = new HudConfig(true, 100, InventoryLayout.HORIZONTAL, false,
-            DurabilityStyle.PERCENT, 10, true, true, true, PotionStyle.ICON_TIME, true, Map.of());
+            DurabilityStyle.PERCENT, 10, true, true, PotionStyle.ICON_TIME, true, Map.of());
 
     public static final Codec<HudConfig> CODEC = RecordCodecBuilder.<HudConfig>create(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "enabled", DEFAULTS.enabled()).forGetter(HudConfig::enabled),
@@ -101,7 +85,6 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             ConfigField.of(ConfigField.enumCodec(DurabilityStyle.class), "durabilityStyle", DEFAULTS.durabilityStyle())
                     .forGetter(HudConfig::durabilityStyle),
             ConfigField.of(Codec.intRange(0, 50), "warnPercent", DEFAULTS.warnPercent()).forGetter(HudConfig::warnPercent),
-            ConfigField.of(Codec.BOOL, "ammoOnlyWithWeapon", DEFAULTS.ammoOnlyWithWeapon()).forGetter(HudConfig::ammoOnlyWithWeapon),
             ConfigField.of(Codec.BOOL, "armorBesideHotbar", DEFAULTS.armorBesideHotbar()).forGetter(HudConfig::armorBesideHotbar),
             ConfigField.of(Codec.BOOL, "hideVanillaEffects", DEFAULTS.hideVanillaEffects()).forGetter(HudConfig::hideVanillaEffects),
             ConfigField.of(ConfigField.enumCodec(PotionStyle.class), "potionStyle", DEFAULTS.potionStyle()).forGetter(HudConfig::potionStyle),
@@ -118,7 +101,7 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
      * the HUD size to 100 %, drops entries of removed modules and of modules with new default places, and removes
      * the saved background so the new default (none) applies.
      */
-    public static final ConfigSpec<HudConfig> SPEC = new ConfigSpec<>(MOD_ID, 5, CODEC, DEFAULTS, List.of(
+    public static final ConfigSpec<HudConfig> SPEC = new ConfigSpec<>(MOD_ID, 6, CODEC, DEFAULTS, List.of(
             new ConfigMigration(1, json -> {
                 json.addProperty("hudScale", 100);
                 if (json.has("modules") && json.get("modules").isJsonObject()) {
@@ -137,13 +120,13 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             new ConfigMigration(2, json -> {
                 if (json.has("modules") && json.get("modules").isJsonObject()) {
                     JsonObject modules = json.getAsJsonObject("modules");
-                    for (String id : List.of(AMMO, DURABILITY)) {
+                    for (String id : List.of("true_hud:ammo", "true_hud:durability")) {
                         if (modules.has(id) && modules.get(id).isJsonObject()) {
-                            ModuleLayout place = BUILT_IN_DEFAULTS.get(id);
+                            // Places of version 3 (both modules were removed in version 6).
                             JsonObject entry = modules.getAsJsonObject(id);
-                            entry.addProperty("anchor", place.anchor().name());
-                            entry.addProperty("offsetX", place.offsetX());
-                            entry.addProperty("offsetY", place.offsetY());
+                            entry.addProperty("anchor", "BOTTOM_CENTER");
+                            entry.addProperty("offsetX", id.endsWith("ammo") ? 165 : -144);
+                            entry.addProperty("offsetY", 3);
                         }
                     }
                 }
@@ -173,6 +156,17 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
                     }
                 }
                 return json;
+            }),
+            // Version 6 (2026-12-08, owner check): the separate Ammo HUD and Durability HUD are removed – the Armor
+            // HUD shows the held item and the quiver, so they appeared twice.
+            new ConfigMigration(5, json -> {
+                if (json.has("modules") && json.get("modules").isJsonObject()) {
+                    JsonObject modules = json.getAsJsonObject("modules");
+                    modules.remove("true_hud:ammo");
+                    modules.remove("true_hud:durability");
+                }
+                json.remove("ammoOnlyWithWeapon");
+                return json;
             })));
 
     /** Opens the HUD editor; set by the client entrypoint (this class has no access to client code). */
@@ -192,8 +186,6 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             .toggle("module.inventory", c -> c.visible(INVENTORY), (c, v) -> c.withVisible(INVENTORY, v))
             .toggle("module.armor", c -> c.visible(ARMOR), (c, v) -> c.withVisible(ARMOR, v))
             .toggle("module.potion", c -> c.visible(POTION), (c, v) -> c.withVisible(POTION, v))
-            .toggle("module.ammo", c -> c.visible(AMMO), (c, v) -> c.withVisible(AMMO, v))
-            .toggle("module.durability", c -> c.visible(DURABILITY), (c, v) -> c.withVisible(DURABILITY, v))
             .category("effects")
             .choice("potionStyle", PotionStyle.class, HudConfig::potionStyle, HudConfig::withPotionStyle)
             .toggle("hideVanillaEffects", HudConfig::hideVanillaEffects, HudConfig::withHideVanillaEffects)
@@ -204,7 +196,6 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             .choice("durabilityStyle", DurabilityStyle.class, HudConfig::durabilityStyle, HudConfig::withDurabilityStyle)
             .intRange("warnPercent", 0, 50, HudConfig::warnPercent, HudConfig::withWarnPercent)
             .toggle("armorBesideHotbar", HudConfig::armorBesideHotbar, HudConfig::withArmorBesideHotbar)
-            .toggle("ammoOnlyWithWeapon", HudConfig::ammoOnlyWithWeapon, HudConfig::withAmmoOnlyWithWeapon)
             .toggle("totemCountInOffhand", HudConfig::totemCountInOffhand, HudConfig::withTotemCountInOffhand)
             .build();
 
@@ -231,53 +222,50 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
     }
 
     public HudConfig withEnabled(boolean v) {
-        return new HudConfig(v, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, ammoOnlyWithWeapon, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(v, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
     }
 
     public HudConfig withHudScale(int v) {
-        return new HudConfig(enabled, v, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, ammoOnlyWithWeapon, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, v, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
     }
 
     public HudConfig withInventoryLayout(InventoryLayout v) {
-        return new HudConfig(enabled, hudScale, v, inventoryCompact, durabilityStyle, warnPercent, ammoOnlyWithWeapon, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, v, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
     }
 
     public HudConfig withInventoryCompact(boolean v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, v, durabilityStyle, warnPercent, ammoOnlyWithWeapon, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, v, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
     }
 
     public HudConfig withDurabilityStyle(DurabilityStyle v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, v, warnPercent, ammoOnlyWithWeapon, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, v, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
     }
 
     public HudConfig withWarnPercent(int v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, v, ammoOnlyWithWeapon, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, v, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
     }
 
-    public HudConfig withAmmoOnlyWithWeapon(boolean v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, v, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
-    }
 
     public HudConfig withArmorBesideHotbar(boolean v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, ammoOnlyWithWeapon, v, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, v, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
     }
 
     public HudConfig withHideVanillaEffects(boolean v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, ammoOnlyWithWeapon, armorBesideHotbar, v, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, v, potionStyle, totemCountInOffhand, modules);
     }
 
     public HudConfig withPotionStyle(PotionStyle v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, ammoOnlyWithWeapon, armorBesideHotbar, hideVanillaEffects, v, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, v, totemCountInOffhand, modules);
     }
 
     public HudConfig withTotemCountInOffhand(boolean v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, ammoOnlyWithWeapon, armorBesideHotbar, hideVanillaEffects, potionStyle, v, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, v, modules);
     }
 
     public HudConfig withLayout(String moduleId, ModuleLayout layout) {
         Map<String, ModuleLayout> changed = new HashMap<>(modules);
         changed.put(moduleId, layout);
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, ammoOnlyWithWeapon, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, changed);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, changed);
     }
 
     public HudConfig withVisible(String builtInModuleId, boolean value) {

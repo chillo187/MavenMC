@@ -13,9 +13,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.hud.api.HudModule;
-import net.mavenmc.hud.client.modules.AmmoModule;
+import net.mavenmc.hud.client.modules.AmmoCounter;
 import net.mavenmc.hud.client.modules.ArmorModule;
-import net.mavenmc.hud.client.modules.DurabilityModule;
 import net.mavenmc.hud.client.modules.InventoryModule;
 import net.mavenmc.hud.client.modules.PotionModule;
 import net.mavenmc.hud.config.HudConfig;
@@ -76,7 +75,7 @@ public final class TrueHudClient implements ClientModInitializer {
 
                     @Override
                     public void registerAmmoSource(AmmoSource source) {
-                        AmmoModule.addSource(provider, source);
+                        AmmoCounter.addSource(provider, source);
                         LOGGER.info("[{}] Ammo source registered by mod '{}'.", MOD_ID, provider);
                     }
                 });
@@ -106,8 +105,6 @@ public final class TrueHudClient implements ClientModInitializer {
         HudModules.register(new InventoryModule());
         HudModules.register(new ArmorModule());
         HudModules.register(new PotionModule());
-        HudModules.register(new AmmoModule());
-        HudModules.register(new DurabilityModule());
 
         loadPlugins();
         HudConfig.setEditorOpener(TrueHudClient::openEditor);

@@ -60,17 +60,14 @@ public final class ArmorModule extends ItemListModule {
             setDurabilityRow(OFF, minecraft.player.getOffhandItem(), config);
             setDurabilityRow(LEGS, minecraft.player.getItemBySlot(EquipmentSlot.LEGS), config);
             setDurabilityRow(FEET, minecraft.player.getItemBySlot(EquipmentSlot.FEET), config);
-            int arrows = AmmoModule.countArrows(minecraft);
+            int arrows = AmmoCounter.countArrows(minecraft);
             if (arrows != lastArrows) {
                 lastArrows = arrows;
                 arrowText = Integer.toString(arrows);
             }
             setTextRow(QUIVER, ItemStack.EMPTY, arrowText);
-            int text = 0;
-            for (int i = 0; i < texts.length; i++) {
-                text = Math.max(text, minecraft.font.width(texts[i]));
-            }
-            sideWidth = text == 0 ? 16 : 18 + text;
+            // Fixed width (widest possible value), so nothing moves when a value gets a digit more (owner check).
+            sideWidth = 18 + Math.max(minecraft.font.width("100%"), minecraft.font.width("9999"));
             return texts.length;
         }
         int rows = 0;

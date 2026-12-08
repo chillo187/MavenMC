@@ -7,6 +7,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - Armor HUD in the reference layout: main hand, helmet, chestplate and a quiver with all arrows left of the
   hotbar; off hand, leggings and boots right of it; empty slots as black outlines (config v5 moves an Armor
   HUD still at the old default place).
+- Fixed column width beside the hotbar: icons stay in place when a value gets three digits.
+
+### Removed
+- Separate Ammo HUD and Durability HUD (shown twice next to the new Armor HUD layout); config v6 drops them.
 
 ### Added
 - Module API: `AmmoSource` via `HudModuleRegistrar.registerAmmoSource` – other mods add stacks that the Ammo

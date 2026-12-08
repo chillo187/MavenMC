@@ -21,8 +21,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class TrueHudClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("true_hud/client_gametest");
-    private static final String[] MODULES = {HudConfig.INVENTORY, HudConfig.ARMOR, HudConfig.POTION, HudConfig.AMMO,
-            HudConfig.DURABILITY};
+    private static final String[] MODULES = {HudConfig.INVENTORY, HudConfig.ARMOR, HudConfig.POTION};
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -44,14 +43,13 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
             setVisible(context, true);
             context.waitTicks(10);
             context.takeScreenshot("true_hud-all-modules");
-            expectDrawn(context, 6, "inventory, armor, potion, ammo, durability and the example module from another mod");
+            expectDrawn(context, 4, "inventory, armor, potion and the example module from another mod");
             if (context.computeOnClient(client -> net.mavenmc.hud.client.HudModules.find("someone_else:example").isPresent())) {
                 throw new AssertionError("a module with a foreign id must be rejected");
             }
-            int arrows = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.AmmoModule)
-                    net.mavenmc.hud.client.HudModules.find(HudConfig.AMMO).orElseThrow()).lastCount(net.minecraft.world.item.Items.ARROW));
-            if (arrows != 40 + ExampleHudPlugin.EXTRA_ARROW_COUNT) {
-                throw new AssertionError("ammo should count 40 arrows from the inventory plus 7 from the ammo source, got " + arrows);
+            int arrows = context.computeOnClient(client -> net.mavenmc.hud.client.modules.AmmoCounter.countArrows(client));
+            if (arrows != 40 + 5 + ExampleHudPlugin.EXTRA_ARROW_COUNT) {
+                throw new AssertionError("the quiver should count 40 arrows + 5 spectral arrows from the inventory plus 7 from the ammo source, got " + arrows);
             }
             int totems = context.computeOnClient(client -> TrueHudClient.totemCounter().shownTotems());
             if (totems != 3) {
@@ -174,12 +172,11 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
      * Measures the HUD element (layout + draw calls); the GPU work is done later by the game for the whole frame.
      */
     private static void benchmark(ClientGameTestContext context) {
-        double all = measure(context, "all 6 modules");
+        double all = measure(context, "all modules");
         // Default setup: only Armor and Potion HUD visible.
         HudConfig full = context.computeOnClient(client -> TrueHudClient.config());
         context.computeOnClient(client -> TrueHudClient.managedConfig().save(full
-                .withVisible(HudConfig.INVENTORY, false).withVisible(HudConfig.AMMO, false)
-                .withVisible(HudConfig.DURABILITY, false)
+                .withVisible(HudConfig.INVENTORY, false)
                 .withLayout(ExampleHudPlugin.MODULE_ID, full.layout(ExampleHudPlugin.MODULE_ID,
                         ModuleLayout.at(false, net.mavenmc.hud.layout.Anchor.MIDDLE_RIGHT, 4, 0)).withVisible(false))));
         measure(context, "default modules (armor, potion)");

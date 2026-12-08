@@ -33,8 +33,8 @@ class HudConfigTest {
         assertTrue(HudConfig.DEFAULTS.totemCountInOffhand());
         assertEquals(0, HudConfig.DEFAULTS.layout(HudConfig.ARMOR).backgroundOpacity(), "no background (owner check 2026-12-03)");
         assertEquals(50, HudConfig.DEFAULTS.layout(HudConfig.INVENTORY).backgroundOpacity());
-        assertFalse(HudConfig.DEFAULTS.visible(HudConfig.AMMO));
-        assertFalse(HudConfig.DEFAULTS.visible(HudConfig.DURABILITY));
+        assertFalse(HudConfig.BUILT_IN_DEFAULTS.containsKey("true_hud:ammo"), "Ammo HUD removed (2026-12-08)");
+        assertFalse(HudConfig.BUILT_IN_DEFAULTS.containsKey("true_hud:durability"), "Durability HUD removed (2026-12-08)");
         assertEquals(HudConfig.DurabilityStyle.PERCENT, HudConfig.DEFAULTS.durabilityStyle());
     }
 
@@ -47,29 +47,28 @@ class HudConfigTest {
                 .withInventoryCompact(true)
                 .withDurabilityStyle(HudConfig.DurabilityStyle.VALUE)
                 .withWarnPercent(25)
-                .withAmmoOnlyWithWeapon(false)
                 .withArmorBesideHotbar(false)
                 .withHideVanillaEffects(false)
                 .withPotionStyle(HudConfig.PotionStyle.BOXED)
                 .withTotemCountInOffhand(false)
-                .withVisible(HudConfig.AMMO, true)
+                .withVisible(HudConfig.INVENTORY, true)
                 .withLayout("other_mod:dodge", custom);
 
         assertTrue(ConfigLoader.save(file, HudConfig.SPEC, config));
         ConfigResult<HudConfig> loaded = ConfigLoader.load(file, HudConfig.SPEC);
 
         assertEquals(config, loaded.value());
-        assertTrue(loaded.value().visible(HudConfig.AMMO));
+        assertTrue(loaded.value().visible(HudConfig.INVENTORY));
         assertEquals(custom, loaded.value().layout("other_mod:dodge", ModuleLayout.at(false, Anchor.CENTER, 0, 0)));
     }
 
     @Test
     void colourIsWrittenAsHexAndPartialEntriesUseDefaults() throws IOException {
         Path file = dir.resolve("true_hud.json");
-        Files.writeString(file, "{\"schemaVersion\": 5, \"modules\": {\"true_hud:ammo\": {\"visible\": true, \"textColor\": \"#ff8800\"}}}",
+        Files.writeString(file, "{\"schemaVersion\": 6, \"modules\": {\"other_mod:dodge\": {\"visible\": true, \"textColor\": \"#ff8800\"}}}",
                 StandardCharsets.UTF_8);
 
-        ModuleLayout layout = ConfigLoader.load(file, HudConfig.SPEC).value().layout(HudConfig.AMMO);
+        ModuleLayout layout = ConfigLoader.load(file, HudConfig.SPEC).value().layout("other_mod:dodge", ModuleLayout.at(false, Anchor.CENTER, 0, 0));
 
         assertTrue(layout.visible());
         assertEquals(0xFF8800, layout.textColor());
@@ -77,7 +76,7 @@ class HudConfigTest {
         assertEquals(100, layout.scale());
         assertEquals(0xFFFF8800, layout.textArgb());
 
-        ConfigLoader.save(file, HudConfig.SPEC, HudConfig.DEFAULTS.withLayout(HudConfig.AMMO, layout));
+        ConfigLoader.save(file, HudConfig.SPEC, HudConfig.DEFAULTS.withLayout("other_mod:dodge", layout));
         assertTrue(Files.readString(file).contains("\"#FF8800\""));
     }
 
@@ -107,24 +106,7 @@ class HudConfigTest {
         assertEquals(HudConfig.BUILT_IN_DEFAULTS.get(HudConfig.ARMOR), config.layout(HudConfig.ARMOR));
         assertFalse(config.visible(HudConfig.INVENTORY));
         assertFalse(config.modules().containsKey("true_hud:equipment"));
-        assertTrue(config.visible(HudConfig.AMMO), "the player's choice to show ammo is kept");
-        assertEquals(0, config.layout(HudConfig.AMMO).backgroundOpacity());
-        assertEquals(HudConfig.AMMO_OFFSET_X, config.layout(HudConfig.AMMO).offsetX(), "v3 moves ammo beside the hotbar");
-    }
-
-    @Test
-    void ammoAndDurabilityDoNotOverlapHotbarOrOffhandSlot() {
-        int screen = 480;
-        int centre = screen / 2;
-        ModuleLayout ammo = HudConfig.BUILT_IN_DEFAULTS.get(HudConfig.AMMO);
-        var ammoRect = net.mavenmc.hud.layout.LayoutMath.place(ammo.anchor(), ammo.offsetX(), ammo.offsetY(),
-                HudConfig.AMMO_WIDTH + 4, 20, screen, 270);
-        assertTrue(ammoRect.x() >= centre + 91, "ammo starts right of the hotbar: " + ammoRect);
-        assertTrue(ammoRect.right() <= screen, "ammo is not pushed back by the screen edge: " + ammoRect);
-        ModuleLayout durability = HudConfig.BUILT_IN_DEFAULTS.get(HudConfig.DURABILITY);
-        var durabilityRect = net.mavenmc.hud.layout.LayoutMath.place(durability.anchor(), durability.offsetX(), durability.offsetY(),
-                HudConfig.DURABILITY_WIDTH + 4, 20, screen, 270);
-        assertTrue(durabilityRect.right() <= centre - 120, "durability ends left of the off-hand slot: " + durabilityRect);
+        assertFalse(config.modules().containsKey("true_hud:ammo"), "v6 removes the Ammo HUD");
     }
 
     @Test
@@ -133,12 +115,30 @@ class HudConfigTest {
         Files.writeString(file, """
                 {"schemaVersion": 4, "modules": {
                   "true_hud:armor": {"visible": true, "anchor": "BOTTOM_CENTER", "offsetX": 0, "offsetY": 23},
-                  "true_hud:ammo": {"visible": true, "anchor": "TOP_LEFT", "offsetX": 0, "offsetY": 23}
+                  "other_mod:dodge": {"visible": true, "anchor": "TOP_LEFT", "offsetX": 0, "offsetY": 23}
                 }}""", StandardCharsets.UTF_8);
 
         HudConfig config = ConfigLoader.load(file, HudConfig.SPEC).value();
 
         assertEquals(3, config.layout(HudConfig.ARMOR).offsetY());
-        assertEquals(23, config.layout(HudConfig.AMMO).offsetY(), "other modules are untouched");
+        assertEquals(23, config.layout("other_mod:dodge", ModuleLayout.at(false, Anchor.CENTER, 0, 0)).offsetY(),
+                "other modules are untouched");
+    }
+
+    @Test
+    void version5DropsTheRemovedAmmoAndDurabilityHud() throws IOException {
+        Path file = dir.resolve("true_hud.json");
+        Files.writeString(file, """
+                {"schemaVersion": 5, "ammoOnlyWithWeapon": false, "modules": {
+                  "true_hud:ammo": {"visible": true},
+                  "true_hud:durability": {"visible": true},
+                  "true_hud:armor": {"visible": true}
+                }}""", StandardCharsets.UTF_8);
+
+        HudConfig config = ConfigLoader.load(file, HudConfig.SPEC).value();
+
+        assertFalse(config.modules().containsKey("true_hud:ammo"));
+        assertFalse(config.modules().containsKey("true_hud:durability"));
+        assertTrue(config.visible(HudConfig.ARMOR));
     }
 }

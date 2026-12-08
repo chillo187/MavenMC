@@ -49,15 +49,15 @@ public class ItemInHandLayerMixin {
                 || !state.playerAnimLib$getAnimManager().isActive() || !RangedAnimations.leftHanded()) {
             return;
         }
-        trueCombat$swapping = true;
-        try {
-            if (arm == HumanoidArm.LEFT) {
+        // The right arm's call draws both items swapped (the left arm's call may not come when that hand is empty).
+        if (arm == HumanoidArm.RIGHT) {
+            trueCombat$swapping = true;
+            try {
                 submitArmWithItem(renderState, renderState.rightHandItemState, renderState.rightHandItemStack, HumanoidArm.LEFT, poseStack, collector, light);
-            } else {
                 submitArmWithItem(renderState, renderState.leftHandItemState, renderState.leftHandItemStack, HumanoidArm.RIGHT, poseStack, collector, light);
+            } finally {
+                trueCombat$swapping = false;
             }
-        } finally {
-            trueCombat$swapping = false;
         }
         ci.cancel();
     }

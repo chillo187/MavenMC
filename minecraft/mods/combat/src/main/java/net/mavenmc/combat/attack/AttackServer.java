@@ -243,6 +243,13 @@ public final class AttackServer {
     private static boolean tickPlayer(ServerPlayer player, Attacker attacker) {
         long now = player.level().getGameTime();
         if (attacker.next != null && now >= attacker.next.start) {
+            // The buffered attack takes over in this tick: first the ending attack's last tick of hit windows (a
+            // window at the very end of an attack was skipped when attacks were chained by fast clicking).
+            Running ending = attacker.current;
+            if (ending != null && player.isAlive() && now > ending.start) {
+                // Up to its recovery: the attack's tick length is rounded and can end a moment before it.
+                hitWindows(player, ending, ending.time(now - 1), Math.max(ending.time(now), ending.attack.recovery()));
+            }
             attacker.current = attacker.next;
             attacker.next = null;
             attacker.current.begin(player);

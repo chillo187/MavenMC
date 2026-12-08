@@ -384,8 +384,8 @@ public final class AnimationBench implements FabricClientGameTest {
         Path shot = context.takeScreenshot("bench-hud");
         try {
             BufferedImage full = ImageIO.read(shot.toFile());
-            int width = full.getWidth() / 3;
-            int height = full.getHeight() / 6;
+            int width = full.getWidth() / 2;
+            int height = full.getHeight() / 4;
             BufferedImage part = full.getSubimage((full.getWidth() - width) / 2, full.getHeight() - height, width, height);
             printSheet("hud", part);
         } catch (Exception e) {

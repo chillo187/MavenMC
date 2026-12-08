@@ -126,11 +126,10 @@ public final class CustomiseView {
         if (!unlocked) {
             int barX = x + 21;
             int barY = y + 13;
-            int barW = ROW_W - 21 - 20;
+            int barW = ROW_W - 21 - 4;
             graphics.fill(barX, barY, barX + barW, barY + 3, 0xFF373737);
             int filled = barW * menu.progress(design) / design.target();
             graphics.fill(barX, barY, barX + filled, barY + 3, 0xFF40D040);
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BackpackScreen.lockSprite(), x + ROW_W - 18, y + 2, 16, 16, 0.8F);
         }
     }
 

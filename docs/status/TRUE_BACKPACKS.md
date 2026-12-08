@@ -2,7 +2,7 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** Rework 2.0 (spec section 12): R1, R2 owner-checked; R3 (augments Magnet, Tool belt, Quiver) done 2026-12-08, owner check pending; next R4 designs.
+**Current:** Rework 2.0 (spec section 12): R1, R2 owner-checked; R3 (augments, icons redesigned per owner feedback) and R4 (designs, Customise backpack) done 2026-12-09, owner check pending; next R5.
 
 ## Requests to other chats
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
@@ -31,3 +31,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - 2026-12-08: R1 – side panel, panel mixins and Trinkets slot reindexing removed; one backpack (designs = items with the same slots), 54 positions with 9 unlocked, own menu type and screen (vanilla look, lock sprite, hold to unlock for 1–5 levels per slot), all backpacks fireproof, smithing upgrades removed.
 - 2026-12-08: R1 owner-checked. R2 – pencil after the name renames the backpack (server filters, max 50 characters, blank removes the name; works for placed backpacks), sort button merges stacks and orders the unlocked slots by item id.
 - 2026-12-08: R2 owner-checked. R3 – augment panel left of the backpack screen with three fixed bays (hold to unlock for 30 levels, click to switch on/off; state per backpack in component `true_backpacks:augments`). Magnet pulls items within 6 blocks every 2nd tick and lets pickup fill free backpack slots first; Tool belt swaps the best backpack tool into the hand when mining starts (AttackBlockCallback); Quiver gates the B6 ammunition search and the True HUD ammo source.
+- 2026-12-09: owner feedback on R3 – augment icons now one-colour (vanilla label grey) like interface icons, quiver as a quiver, all icons centred in vanilla slot bays; panel tucked behind the window; round lamps. R4 – "Customise backpack" view (brush button): preview, five designs with progress bars; unlocks from vanilla statistics per player (creative: all); changing the design swaps the item in hand/back slot keeping all components; placed backpacks keep their design.

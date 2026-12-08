@@ -2,8 +2,8 @@
 
 _Owned by the True HealthBar chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** owner answered the spec questions 2026-12-07 (spec section 11); HB1 accepted by the owner 2026-12-08; HB2 (damage numbers) built 2026-12-08,
-waiting for the owner's visual check.
+**Current:** owner answered the spec questions 2026-12-07 (spec section 11); HB1 and HB2 accepted by the owner 2026-12-08; HB2b (numbers tab in the H screen, own/others/
+on-me/healing numbers, size) built, waiting for the owner's visual check.
 
 ## Requests to other chats
 - (none)
@@ -26,3 +26,5 @@ waiting for the owner's visual check.
   pauses the game, smaller On button plus Reset button.
 - 2026-12-08: HB1 accepted. HB2 – damage numbers like luavixen's Damage Numbers (spec 15), settings in category
   "Damage numbers"; client game test checks one number per hit.
+- 2026-12-08: HB2 accepted. HB2b – H screen tabs (health bars / damage numbers), own hits by default, others,
+  damage on me, healing, number size, colour fields, per-tab reset (spec 15).

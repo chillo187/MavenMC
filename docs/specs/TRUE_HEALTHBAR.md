@@ -278,5 +278,9 @@ colour, style, darken sky, thicken fog). The look is the vanilla boss bar; no ow
   no shadow, drawn in Fabric's `LevelRenderEvents.COLLECT_SUBMITS`.
 - Settings (like the reference): on/off, damage to the own player (off), three colours as `#RRGGBB` text
   (True Core has no colour picker). The True Weapons training dummy is skipped (it has its own numbers).
-- Not built (were proposals in 4.2, not in the references): healing numbers, "only my hits", size/speed/duration,
-  merging of quick hits, separate switch for other players.
+- Owner request 2026-12-08 (HB2b): second tab "Damage numbers" in the H screen with preview; numbers for own hits
+  (default on), other damage (off), damage to the own player (off), healing as green "+2" (off); size 50–300 %;
+  four colours as text fields. "Own hit" as far as the client can tell: attack key pressed / arm swinging within
+  the last 20 ticks and the entity within 8 blocks, or an own projectile within 3 blocks in this or the last tick.
+  Reset in the H screen resets only the open tab.
+- Not built: crit colour (question to the owner), merging of quick hits, duration.

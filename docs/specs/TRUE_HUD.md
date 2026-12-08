@@ -104,7 +104,8 @@ HUD modules through a small API, so no mechanic needs its own hard-wired overlay
    (no overlaps, config v3 moves saved places); totem counter on the off-hand slot (H8).
 12. Owner check 2026-12-08: the separate Ammo HUD (H5) and Durability HUD (H6) are removed – the Armor HUD
     shows the held item and the quiver, so they appeared twice (config v6); fixed column width so values with
-    three digits do not move the icons; quiver icon redrawn.
+    three digits do not move the icons; quiver icon = the Minecraft quiver texture shown in the Minecraft Wiki
+    (owner decision 2026-12-08, taken from the owner's screenshot).
 11. Reference layout (owner 2026-12-08, screenshots of the reference mod): beside the hotbar left main hand,
     helmet, chestplate, quiver (total arrows incl. ammo sources); right off hand, leggings, boots; empty slots
     as black outlines (own sprites in `assets/true_hud/textures/gui/sprites/hud/`). Next: own True HUD

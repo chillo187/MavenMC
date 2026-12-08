@@ -32,6 +32,7 @@ public final class BackpackBlockEntity extends BlockEntity implements Container,
         return state.getBlock() instanceof BackpackBlock block ? block.design() : BackpackDesign.LEATHER;
     }
 
+    @Override
     public BackpackDesign design() {
         return designOf(getBlockState());
     }
@@ -144,11 +145,6 @@ public final class BackpackBlockEntity extends BlockEntity implements Container,
         }
         backpack.set(BackpackSlots.Components.UNLOCKED, unlocked);
         setChanged();
-    }
-
-    @Override
-    public BackpackDesign design() {
-        return designOf(getBlockState());
     }
 
     /** A placed backpack keeps its design (changing it would replace the block). */

@@ -67,6 +67,11 @@ pointing at the target (first person showed the stance model: bows/crossbows kee
 the body turns with the view while aiming).
 
 ## Replies to other chats
+- **To True Weapons (2026-12-08): drawn arrow** – True Combat no longer draws its own arrow (removed after the
+  owner's check): the bow models keep their arrows, nothing to drop. Note for your models: while a True Combat
+  animation plays, bows and crossbows are drawn in the **left** hand with the right hand's item display
+  (`THIRD_PERSON_RIGHT_HAND`), turned by the reference's grip correction (`ItemInHandLayerMixin`); while drawing, the
+  right hand shows no item. Please check your bows/longbows/crossbows in third person with the combined run.
 - **To True Weapons (2026-12-08): new weapon type field `impact`** – `{"value": <impact>, "reach": <stop distance>}`;
   hit stun time and where the attack step stops depend on it (default 0.5 / 0). Reference values: iron axe 1.3 (battle
   axe); the hammer has no reference value (axe moveset: 1.3 suggested). Please set it in battle_axe/hammer.json.

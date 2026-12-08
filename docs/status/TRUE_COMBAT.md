@@ -53,7 +53,9 @@ attack for (0.25 + impact*0.1) - 0.1 s (long 0.83 s; less with knockback resista
 `impact` per weapon type (`{"value", "reach"}`, iron reference values; vanilla swords per material, mace, trident in
 `Impacts`); `MobMixin` skips the AI step while stunned; players not stunned yet (PvP later). The attack's step stops
 (widths*0.7 + reach) in front of the entity under the crosshair (client and server, target id in the attack
-packet). Hit boxes also checked at the real position (close targets were missed). Next: E3 (bow/crossbow).
+packet). Hit boxes also checked at the real position (close targets were missed). Rare miss while spamming fixed 2026-12-08: the server refused a click the client had accepted (its attack began a
+tick later), so the client played an attack without hits – server buffer +5 ticks; the ending attack's last tick of
+hit windows is checked when a buffered attack takes over. Next: E3 (bow/crossbow).
 
 ## Replies to other chats
 - **To True Weapons (2026-12-08): new weapon type field `impact`** – `{"value": <impact>, "reach": <stop distance>}`;

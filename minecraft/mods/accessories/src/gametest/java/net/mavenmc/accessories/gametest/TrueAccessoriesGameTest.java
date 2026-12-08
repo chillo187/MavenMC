@@ -91,26 +91,26 @@ public final class TrueAccessoriesGameTest {
     public void bonusesApplyWhileWornAndIdenticalRingsStack(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         double baseDamage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        double baseHealth = player.getAttributeValue(Attributes.MAX_HEALTH);
+        double baseArmor = player.getAttributeValue(Attributes.ARMOR);
         slot(player, "hand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
         slot(player, "offhand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
-        slot(player, "chest/necklace").setItem(0, stack(Accessory.PANIC_NECKLACE));
+        slot(player, "chest/necklace").setItem(0, stack(Accessory.IRON_SHIELD_NECKLACE));
         // Mock players are not ticked by the server; Trinkets updates the modifiers in the entity tick.
         tick(player);
         double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        double health = player.getAttributeValue(Attributes.MAX_HEALTH);
+        double armor = player.getAttributeValue(Attributes.ARMOR);
         check(Math.abs(damage - (baseDamage + 2.0)) < 1e-6,
                 "two diamond rings should give +2 attack damage, got " + (damage - baseDamage));
-        check(Math.abs(health - (baseHealth + 2.0)) < 1e-6,
-                "the golden heart necklace should give +2 max health, got " + (health - baseHealth));
+        check(Math.abs(armor - (baseArmor + 1.0)) < 1e-6,
+                "the iron shield necklace should give +1 armor, got " + (armor - baseArmor));
         slot(player, "hand/ring").setItem(0, ItemStack.EMPTY);
         slot(player, "offhand/ring").setItem(0, ItemStack.EMPTY);
         slot(player, "chest/necklace").setItem(0, ItemStack.EMPTY);
         tick(player);
         check(Math.abs(player.getAttributeValue(Attributes.ATTACK_DAMAGE) - baseDamage) < 1e-6,
                 "attack damage bonus stays after taking the rings off");
-        check(Math.abs(player.getAttributeValue(Attributes.MAX_HEALTH) - baseHealth) < 1e-6,
-                "health bonus stays after taking the necklace off");
+        check(Math.abs(player.getAttributeValue(Attributes.ARMOR) - baseArmor) < 1e-6,
+                "armor bonus stays after taking the necklace off");
         helper.succeed();
     }
 
@@ -268,6 +268,7 @@ public final class TrueAccessoriesGameTest {
 
         // Panic Necklace: speed after damage.
         slot(player, "chest/necklace").setItem(0, stack(Accessory.PANIC_NECKLACE));
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);   // mock players start in creative
         player.hurtServer(level, player.damageSources().generic(), 1.0F);
         check(player.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "no speed after damage with the panic necklace");
         slot(player, "chest/necklace").setItem(0, ItemStack.EMPTY);

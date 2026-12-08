@@ -58,7 +58,8 @@ public class ItemInHandLayerMixin {
             trueCombat$swapping = true;
             try {
                 submitArmWithItem(renderState, renderState.rightHandItemState, renderState.rightHandItemStack, HumanoidArm.LEFT, poseStack, collector, light);
-                if (renderState.leftHandItemStack.isEmpty() && RangedAnimations.drawsBow(renderState)) {
+                if ((renderState.leftHandItemStack.isEmpty() || RangedAnimations.isArrow(renderState.leftHandItemStack))
+                        && RangedAnimations.drawsBow(renderState)) {
                     ItemStack arrow = RangedAnimations.arrowInHand(renderState);
                     trueCombat$arrow = true;
                     submitArmWithItem(renderState, RangedAnimations.arrowState(renderState, arrow), arrow, HumanoidArm.RIGHT, poseStack, collector, light);

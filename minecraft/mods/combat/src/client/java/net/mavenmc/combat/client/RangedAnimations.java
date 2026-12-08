@@ -258,6 +258,9 @@ public final class RangedAnimations {
 
     /** The arrow on the string: what the own player will shoot, an arrow for others (their inventory is not known). */
     public static ItemStack arrowInHand(ArmedEntityRenderState state) {
+        if (isArrow(state.leftHandItemStack)) {
+            return state.leftHandItemStack;
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (state instanceof AvatarRenderState avatar && minecraft.player != null && avatar.id == minecraft.player.getId()) {
             ItemStack projectile = minecraft.player.getProjectile(state.rightHandItemStack);
@@ -266,6 +269,11 @@ public final class RangedAnimations {
             }
         }
         return new ItemStack(Items.ARROW);
+    }
+
+    /** Arrows in the off hand are the ones on the string (the other hand stays free then). */
+    public static boolean isArrow(ItemStack stack) {
+        return net.minecraft.world.item.ProjectileWeaponItem.ARROW_ONLY.test(stack);
     }
 
     /** Render state of the arrow on the string for this player, updated for this frame. */
@@ -289,9 +297,12 @@ public final class RangedAnimations {
         poseStack.rotateDegrees(Axis.ZP, arrowRot[2]);
     }
 
-    /** Arrow turn in the hand (degrees about x, y, z) and shift forward (blocks); settable by the bench. */
-    public static final float[] arrowRot = {0.0F, 0.0F, 45.0F};
-    public static float arrowShift = 0.3F;
+    /**
+     * Arrow turn in the hand (degrees about x, y, z) and shift along its shaft (blocks): the nock at the right hand,
+     * the head past the bow (checked on the animation bench, which can change them).
+     */
+    public static final float[] arrowRot = {0.0F, 0.0F, -135.0F};
+    public static float arrowShift = -0.3F;
 
     /** What the ranged layers show for this player (client game test, bench). */
     public static String current(AbstractClientPlayer player) {

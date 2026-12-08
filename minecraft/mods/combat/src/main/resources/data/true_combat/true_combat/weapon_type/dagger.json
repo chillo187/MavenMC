@@ -401,5 +401,6 @@
       "run": "true_combat:combat_run_dual_light",
       "sneak": "true_combat:classic_hold_dual_arms"
     }
-  }
+  },
+  "swing_sound": "true_combat:weapon.swing_light"
 }

@@ -30,7 +30,7 @@ public record SheathedWeapons(ItemStack main, ItemStack off) {
 
     public static final AttachmentType<SheathedWeapons> ATTACHMENT = AttachmentRegistry.create(
             Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "sheathed_weapons"),
-            builder -> builder.persistent(CODEC).syncWith(STREAM_CODEC, AttachmentSyncPredicate.all()));
+            builder -> builder.persistent(CODEC).copyOnDeath().syncWith(STREAM_CODEC, AttachmentSyncPredicate.all()));
 
     public boolean isEmpty() {
         return main.isEmpty() && off.isEmpty();

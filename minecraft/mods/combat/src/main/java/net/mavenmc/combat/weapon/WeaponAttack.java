@@ -20,9 +20,11 @@ import net.minecraft.resources.Identifier;
  * @param phases      hit windows (default: one window in the middle of the attack)
  * @param shape       hit area if the animation has no swing data (fallback, e.g. for data packs)
  * @param angle       half opening angle of that hit area in degrees
+ * @param sound       swing sound of this attack (default: the weapon type's {@code swing_sound})
  */
 public record WeaponAttack(Identifier animation, float transition, float recovery, Optional<Float> attackSpeed,
-                           float speedFactor, float damage, List<AttackPhase> phases, HitShape shape, float angle) {
+                           float speedFactor, float damage, List<AttackPhase> phases, HitShape shape, float angle,
+                           Optional<Identifier> sound) {
     public static final Codec<WeaponAttack> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Identifier.CODEC.fieldOf("animation").forGetter(WeaponAttack::animation),
             Codec.floatRange(0.0F, 1.0F).optionalFieldOf("transition", 0.1F).forGetter(WeaponAttack::transition),
@@ -32,7 +34,8 @@ public record WeaponAttack(Identifier animation, float transition, float recover
             Codec.floatRange(0.0F, 10.0F).optionalFieldOf("damage", 1.0F).forGetter(WeaponAttack::damage),
             AttackPhase.CODEC.listOf(0, 8).optionalFieldOf("phases", List.of()).forGetter(WeaponAttack::phases),
             HitShape.CODEC.optionalFieldOf("shape", HitShape.HORIZONTAL).forGetter(WeaponAttack::shape),
-            Codec.floatRange(1.0F, 180.0F).optionalFieldOf("angle", 60.0F).forGetter(WeaponAttack::angle)
+            Codec.floatRange(1.0F, 180.0F).optionalFieldOf("angle", 60.0F).forGetter(WeaponAttack::angle),
+            Identifier.CODEC.optionalFieldOf("sound").forGetter(WeaponAttack::sound)
     ).apply(instance, WeaponAttack::new));
 
     /** Blend-in time of the animation in ticks. */

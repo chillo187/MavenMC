@@ -193,5 +193,6 @@
     "hit": "true_combat:combat_guard_spear_hit",
     "break": "true_combat:combat_guard_break1",
     "break_time": 2.0
-  }
+  },
+  "swing_sound": "true_combat:weapon.swing_rod"
 }

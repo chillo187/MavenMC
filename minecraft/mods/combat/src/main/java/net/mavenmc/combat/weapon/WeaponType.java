@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.resources.Identifier;
 
 /**
  * A weapon type (data-driven, combat system plan section 3.1): how all weapons of this type attack. Loaded from
@@ -26,11 +27,16 @@ import java.util.Optional;
  * @param guard       guard with the use key (swords, greatswords, longswords, tachis, katanas)
  * @param sheath      where the weapon hangs in travel mode (default: at the belt)
  * @param trail       weapon trail during attacks (optional; the item skin trail)
+ * @param swingSound  sound of every hit window of an attack (default {@code true_combat:weapon.swing}; attacks can
+ *                    override it with {@code sound})
  */
 public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> combo, int comboWindow, Optional<Stance> stance,
                          float attackSpeed, int maxTargets, Collider collider, Optional<WeaponAttack> dash,
                          Optional<WeaponAttack> air, Optional<DualWield> dual, Optional<Guard> guard, Sheath sheath,
-                         Optional<Trail> trail) {
+                         Optional<Trail> trail, Identifier swingSound) {
+    /** Default swing sound: a medium whoosh. */
+    public static final Identifier DEFAULT_SWING = Identifier.fromNamespaceAndPath("true_combat", "weapon.swing");
+
     /** Where a sheathed weapon is shown (travel mode). */
     public enum Sheath {
         /** At the left hip, blade down (swords, daggers, katanas). */
@@ -55,7 +61,8 @@ public record WeaponType(boolean twoHanded, float reach, List<WeaponAttack> comb
             DualWield.CODEC.optionalFieldOf("dual").forGetter(WeaponType::dual),
             Guard.CODEC.optionalFieldOf("guard").forGetter(WeaponType::guard),
             Sheath.CODEC.optionalFieldOf("sheath", Sheath.HIP).forGetter(WeaponType::sheath),
-            Trail.CODEC.optionalFieldOf("trail").forGetter(WeaponType::trail)
+            Trail.CODEC.optionalFieldOf("trail").forGetter(WeaponType::trail),
+            Identifier.CODEC.optionalFieldOf("swing_sound", DEFAULT_SWING).forGetter(WeaponType::swingSound)
     ).apply(instance, WeaponType::new));
 
     /** The attacks with one weapon, or with two weapons of this type if {@code dual} and the type supports it. */

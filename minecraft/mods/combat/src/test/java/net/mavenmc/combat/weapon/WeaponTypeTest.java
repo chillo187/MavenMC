@@ -114,6 +114,22 @@ class WeaponTypeTest {
     }
 
     @Test
+    void swingSoundsPerType() throws Exception {
+        assertEquals("true_combat:weapon.swing_heavy", load("greatsword").swingSound().toString());
+        assertEquals("true_combat:weapon.swing_light", load("dagger").swingSound().toString());
+        assertEquals("true_combat:weapon.swing_rod", load("spear").swingSound().toString());
+        assertEquals(WeaponType.DEFAULT_SWING, load("sword").swingSound(), "medium whoosh by default");
+        Set<String> sounds = new HashSet<>();
+        try (var in = WeaponTypeTest.class.getResourceAsStream("/assets/true_combat/sounds.json")) {
+            JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().keySet()
+                    .forEach(name -> sounds.add("true_combat:" + name));
+        }
+        for (String type : new String[]{"sword", "fists", "greatsword", "longsword", "dagger", "katana", "tachi", "spear", "trident"}) {
+            assertTrue(sounds.contains(load(type).swingSound().toString()), type + " swing sound defined");
+        }
+    }
+
+    @Test
     void guardsFollowTheCombatSet() throws Exception {
         assertEquals("true_combat:combat_guard_sword_upper", load("sword").guard().orElseThrow().animation().toString());
         assertEquals("true_combat:combat_guard_longsword_upper", load("tachi").guard().orElseThrow().animation().toString());

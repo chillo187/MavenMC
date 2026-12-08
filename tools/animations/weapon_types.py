@@ -78,6 +78,9 @@ GUARDS = {
 }
 DUAL_GUARDS = {"sword": guard("dualsword")}
 WEAPONS_GUARD = guard("sword")
+# The axe preset only changes the run (RUN = run_onehand_light_alt); idle and walk stay the general ones.
+WEAPONS_STANCE = {"idle": "true_combat:classic_idle", "walk": "true_combat:classic_walk",
+                  "run": "true_combat:combat_run_onehand_light_alt"}
 # True Weapons (namespace true_weapons): battle axe with the axe moveset, hammer with the one-handed hammer.
 WEAPONS = {
     "battle_axe": (["axe_auto%d" % i for i in range(1, 6)], "axe_dash", "axe_airslash"),
@@ -175,7 +178,8 @@ def main():
                STANCES.get(type_name), GUARDS.get(type_name), DUAL_GUARDS.get(type_name))
     if len(sys.argv) > 3:
         for type_name, names in WEAPONS.items():
-            update(os.path.join(sys.argv[3], type_name + ".json"), names, swings, guard_spec=WEAPONS_GUARD)
+            update(os.path.join(sys.argv[3], type_name + ".json"), names, swings, stance=WEAPONS_STANCE,
+                   guard_spec=WEAPONS_GUARD)
 
 
 if __name__ == "__main__":

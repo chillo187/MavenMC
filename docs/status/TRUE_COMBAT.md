@@ -39,7 +39,13 @@ changed in the same step): animation ids `ef_*` → `classic_*`, `efx_*` → `co
 names inside the tools and the mod-id checks for incompatible mods keep the original names. E2 done 2026-12-08: guard
 poses, blocked-hit reactions and guard breaks from the combat set (`combat_guard.json`): sword/axe moveset → sword,
 longsword and tachi → longsword, katana → uchigatana, greatsword → greatsword (break 2), spear → spear (new: the spear
-can guard), two swords → dual sword; dagger, fists and trident no guard. Next: E3 (bow/crossbow).
+can guard), two swords → dual sword; dagger, fists and trident no guard. Requests from True Weapons done 2026-12-08: swing sounds (one whoosh per hit window,
+heard nearby; `swing_sound` per weapon type, `sound` per attack; ids `true_combat:weapon.swing` (default),
+`weapon.swing_heavy` (greatsword), `weapon.swing_light` (dagger), `weapon.swing_sharp`, `weapon.swing_rod` (spear));
+vanilla hit sounds stay (strong/weak/crit/knockback; the sweep sound is gone with vanilla's sweep, which the hit boxes
+replace); axe/hammer stance in the tool (`WEAPONS_STANCE`: run `combat_run_onehand_light_alt`, True Weapons
+regenerates); sheathed weapons on death: drop with the inventory, stay sheathed when a totem saves the player or with
+keepInventory (attachment copied on death), game test. Next: E3 (bow/crossbow).
 
 ## Replies to other chats
 - **To True Weapons (2026-12-07): club removed from the tools** – `club` entries dropped from

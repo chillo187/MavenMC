@@ -25,7 +25,7 @@ python3 tools/animations/convert.py "$ARM" "$STANCES" combat_ $L/hold_onehand_li
   $L/run_onehand_light.json $L/hold_dual_light.json $L/run_dual_light.json $L/hold_twohand_heavy.json \
   $L/walk_twohand_heavy.json $L/run_twohand_heavy.json $L/hold_onehand_medium.json:arms $L/walk_onehand_medium.json \
   $L/run_onehand_medium.json $L/hold_uchigatana.json:arms $L/run_uchigatana.json:arms $L/hold_onehand_polearm.json:arms \
-  $L/walk_onehand_polearm.json $L/run_onehand_polearm.json
+  $L/walk_onehand_polearm.json $L/run_onehand_polearm.json $L/run_onehand_light_alt.json
 # Guard (phase E2): the combat set's guard poses (upper body over the legs), blocked-hit reactions and guard breaks.
 K=$SOURCE_ROOT/assets/epicfightx/animmodels/animations/biped/skill
 GUARD=minecraft/mods/combat/src/main/resources/assets/true_combat/player_animations/combat_guard.json

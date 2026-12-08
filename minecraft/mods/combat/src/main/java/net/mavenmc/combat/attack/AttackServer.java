@@ -237,6 +237,9 @@ public final class AttackServer {
         List<AttackPhase> phases = running.attack.hitPhases();
         for (int i = 0; i < phases.size(); i++) {
             AttackPhase phase = phases.get(i);
+            if (previous <= phase.from() && current > phase.from()) {
+                CombatSounds.swing(player, running.type, running.attack);
+            }
             if (current < phase.from() || previous >= phase.to() || running.hits[i] >= running.moveset.maxTargets()) {
                 continue;
             }

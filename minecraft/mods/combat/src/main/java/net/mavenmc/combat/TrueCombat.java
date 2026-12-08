@@ -47,12 +47,14 @@ public final class TrueCombat implements ModInitializer {
         config = ManagedConfig.register(MOD_ID, CombatConfig.SPEC, CombatConfig.SETTINGS);
         DodgeAttributes.initialize();
         net.mavenmc.combat.stamina.StaminaAttributes.initialize();
+        net.mavenmc.combat.attack.CombatSounds.initialize();
         WeaponTypes.initialize();
         net.mavenmc.combat.weapon.SheathedWeapons.initialize();
         // Sheathed weapons drop (or stay with keepInventory) like the rest of the inventory.
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayer player) {
-                net.mavenmc.combat.attack.SheathServer.beforeDeath(player);
+                net.mavenmc.combat.attack.SheathServer.beforeDeath(player, source,
+                        player.level().getGameRules().get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY));
             }
             return true;
         });

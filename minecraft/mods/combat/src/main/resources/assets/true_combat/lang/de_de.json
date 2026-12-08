@@ -80,5 +80,6 @@
   "true_combat.config.firstPersonView.vanilla": "Vanilla",
   "key.true_combat.sheath": "Waffe wegstecken / ziehen",
   "true_combat.config.weaponTrails": "Waffenspuren",
-  "true_combat.config.weaponTrails.tooltip": "Ein Lichtstreifen folgt der Klinge beim Angriff. Nur in der Third-Person-Ansicht sichtbar."
+  "true_combat.config.weaponTrails.tooltip": "Ein Lichtstreifen folgt der Klinge beim Angriff. Nur in der Third-Person-Ansicht sichtbar.",
+  "subtitles.true_combat.weapon.swing": "Waffe schwingt"
 }

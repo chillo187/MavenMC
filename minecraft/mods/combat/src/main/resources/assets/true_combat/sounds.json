@@ -1,0 +1,47 @@
+{
+  "weapon.swing": {
+    "subtitle": "subtitles.true_combat.weapon.swing",
+    "sounds": [
+      {
+        "name": "true_combat:weapon/swing",
+        "stream": false
+      }
+    ]
+  },
+  "weapon.swing_heavy": {
+    "subtitle": "subtitles.true_combat.weapon.swing",
+    "sounds": [
+      {
+        "name": "true_combat:weapon/swing_heavy",
+        "stream": false
+      }
+    ]
+  },
+  "weapon.swing_light": {
+    "subtitle": "subtitles.true_combat.weapon.swing",
+    "sounds": [
+      {
+        "name": "true_combat:weapon/swing_light",
+        "stream": false
+      }
+    ]
+  },
+  "weapon.swing_sharp": {
+    "subtitle": "subtitles.true_combat.weapon.swing",
+    "sounds": [
+      {
+        "name": "true_combat:weapon/swing_sharp",
+        "stream": false
+      }
+    ]
+  },
+  "weapon.swing_rod": {
+    "subtitle": "subtitles.true_combat.weapon.swing",
+    "sounds": [
+      {
+        "name": "true_combat:weapon/swing_rod",
+        "stream": false
+      }
+    ]
+  }
+}

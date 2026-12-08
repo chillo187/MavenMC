@@ -454,6 +454,30 @@ public final class TrueCombatGameTest {
         helper.succeed();
     }
 
+    /** Death with a sheathed weapon (True Weapons request 2026-12-06): drops, totem and keepInventory. */
+    @GameTest
+    public void sheathedWeaponsOnDeath(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        net.minecraft.world.damagesource.DamageSource fall = player.damageSources().fall();
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        player.getInventory().setSelectedSlot(0);
+        player.getInventory().setItem(0, sword);
+        net.mavenmc.combat.attack.SheathServer.toggle(player, STAMINA);
+        // keepInventory: the weapon stays on the body (it is kept through the respawn).
+        net.mavenmc.combat.attack.SheathServer.beforeDeath(player, fall, true);
+        helper.assertTrue(net.mavenmc.combat.attack.SheathServer.sheathed(player).main() == sword, "kept on the body");
+        // A totem in the off hand saves the player: nothing is unsheathed.
+        player.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+        net.mavenmc.combat.attack.SheathServer.beforeDeath(player, fall, false);
+        helper.assertTrue(net.mavenmc.combat.attack.SheathServer.sheathed(player).main() == sword, "the totem saves: still sheathed");
+        // Real death: the weapon goes back into the inventory and drops with it.
+        player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        net.mavenmc.combat.attack.SheathServer.beforeDeath(player, fall, false);
+        helper.assertTrue(net.mavenmc.combat.attack.SheathServer.sheathed(player).isEmpty(), "no longer sheathed");
+        helper.assertTrue(player.getInventory().contains(stack -> stack == sword), "the sword is in the inventory and drops with it");
+        helper.succeed();
+    }
+
     /** Bows and crossbows can be sheathed onto the back too (owner request 2026-12-06); other items cannot. */
     @GameTest
     public void rangedWeaponsAreSheathed(GameTestHelper helper) {

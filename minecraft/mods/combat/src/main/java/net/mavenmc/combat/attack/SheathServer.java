@@ -105,16 +105,33 @@ public final class SheathServer {
     }
 
     /**
-     * Before the player dies: the sheathed weapons go back into the inventory, so they drop with it (or stay with
-     * keepInventory) like every other item.
+     * Before the player dies: the sheathed weapons go back into the inventory, so they drop with it like every other
+     * item. Two cases leave them sheathed: a totem of undying in a hand will save the player (the death event runs
+     * before the totem), and with keepInventory the weapons stay on the body through the respawn (the attachment is
+     * copied on death) – putting them into a full inventory would drop them.
+     *
+     * @param keepInventory whether the game rule keepInventory is on
      */
-    public static void beforeDeath(ServerPlayer player) {
+    public static void beforeDeath(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source, boolean keepInventory) {
         SheathedWeapons stored = sheathed(player);
-        if (stored.isEmpty()) {
+        if (stored.isEmpty() || keepInventory || totemSaves(player, source)) {
             return;
         }
         player.removeAttached(SheathedWeapons.ATTACHMENT);
         give(player, stored.main());
         give(player, stored.off());
+    }
+
+    /** Whether a totem of undying (any item with death protection) in a hand saves the player from this damage. */
+    static boolean totemSaves(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source) {
+        if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
+        for (net.minecraft.world.InteractionHand hand : net.minecraft.world.InteractionHand.values()) {
+            if (player.getItemInHand(hand).has(net.minecraft.core.component.DataComponents.DEATH_PROTECTION)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

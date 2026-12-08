@@ -176,5 +176,6 @@
     ],
     "lifetime": 6,
     "interpolations": 4
-  }
+  },
+  "swing_sound": "true_combat:weapon.swing_heavy"
 }

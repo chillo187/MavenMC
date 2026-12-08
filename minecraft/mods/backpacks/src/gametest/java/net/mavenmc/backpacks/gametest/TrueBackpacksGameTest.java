@@ -111,7 +111,7 @@ public final class TrueBackpacksGameTest {
 
         // The contents are in the item right away.
         ItemStack reopened = backpack.copy();
-        check(new BackpackContainer(reopened, backpackSlots).getItem(0).getCount() == 5, "contents not written to the item");
+        check(new BackpackContainer(reopened).getItem(0).getCount() == 5, "contents not written to the item");
         helper.succeed();
     }
 

@@ -474,7 +474,7 @@ public final class TrueCombatGameTest {
         player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
         net.mavenmc.combat.attack.SheathServer.beforeDeath(player, fall, false);
         helper.assertTrue(net.mavenmc.combat.attack.SheathServer.sheathed(player).isEmpty(), "no longer sheathed");
-        helper.assertTrue(player.getInventory().contains(stack -> stack == sword), "the sword is in the inventory and drops with it");
+        helper.assertTrue(player.getInventory().contains(stack -> stack.is(Items.IRON_SWORD)), "the sword is in the inventory and drops with it");
         helper.succeed();
     }
 

@@ -238,5 +238,14 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
     (`true_combat:max_stamina`, points of the 100-point wheel, start 25), running shoes +15 % stamina regeneration
     (`true_combat:stamina_regen`). Optional: the bonuses are added after all mods have registered their attributes
     (`DefaultItemComponentEvents`) and only when True Combat is installed; the tooltip shows them only then.
+40. (2026-12-08) Special abilities from Artifacts (owner list; logic and default values ported from Artifacts, MIT),
+    in packages S1–S4: **S1** renames so that name, look and effect match – Feather Hat → Angler's Hat (+1 Luck of
+    the Sea, +1 Lure), Climber's Gloves → Digging Claws (stone pickaxe tier, +30 % mining speed), Golden Heart
+    Necklace → Panic Necklace (Speed I 8 s after damage, 2 s cooldown, original red look); Miner's Goggles night
+    vision, Diving Goggles 30 s water breathing refilled above water, Rabbit-Foot Shoes double jump. **S2** new
+    pieces: Rooted Boots, Kitty Slippers, Strider Shoes, Pickaxe Heater, Golden Hook, Withered Bracelet, Fire
+    Gauntlet, Universal Attractor, Obsidian Skull, Antidote Vessel, Thorn Pendant, Charm of Sinking, Novelty and
+    Plastic Drinking Hat, Cowboy Hat. **S3** Everlasting Beef and Eternal Steak. **S4** Mimic in underground
+    campsites like Artifacts.
 38. (2026-12-07) Own slot `chest/elytra` named "Elytra" / "Elytren" with an elytra outline icon instead of Trinkets'
     `chest/cape` ("Cape" did not fit; owner feedback). Trinkets' cape slot is left to other mods.

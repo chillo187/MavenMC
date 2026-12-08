@@ -164,7 +164,7 @@
     "break": "true_combat:combat_guard_break1",
     "break_time": 2.0
   },
-  "sheath": "hip",
+  "sheath": "back",
   "trail": {
     "begin": [
       0.0,

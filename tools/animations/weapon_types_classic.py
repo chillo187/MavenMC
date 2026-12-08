@@ -121,7 +121,7 @@ GUARDS = {
 DUAL_GUARDS = {"sword": ("guard_dualsword", "guard_dualsword_hit", "guard_break1")}
 GUARD_BREAK_SECONDS = 2.0
 # Travel mode (owner decision 2026-12-05): big weapons on the back, the rest at the belt.
-SHEATHS = {"greatsword": "back", "longsword": "back", "spear": "back", "trident": "back"}  # length of guard_break1/2
+SHEATHS = {"greatsword": "back", "longsword": "back", "tachi": "back", "spear": "back", "trident": "back"}  # length of guard_break1/2
 # Weapon trails: the classic set's item skins (iron variants; sword = vanilla iron sword, katana = uchigatana, trident =
 # vanilla trident). Fists have none.
 TRAILS = {

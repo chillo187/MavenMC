@@ -48,9 +48,17 @@ regenerates); sheathed weapons on death: drop with the inventory, stay sheathed 
 keepInventory (attachment copied on death), game test. Tachi sheathes onto the back (request 2026-12-08,
 bench-verified like longsword/greatsword). Open question to the owner: the enchantments (Multi-Dodge, Acrobat,
 Longfooted, Stamina) live in True Combat; owner rule 2026-12-08 puts enchantments into True Enchantments – move them
-later? Next: E3 (bow/crossbow).
+later? Hit stun, step stop and close-hit fix 2026-12-08 (owner OK): mobs hit by True Combat stop and cannot
+attack for (0.25 + impact*0.1) - 0.1 s (long 0.83 s; less with knockback resistance and hits in quick succession);
+`impact` per weapon type (`{"value", "reach"}`, iron reference values; vanilla swords per material, mace, trident in
+`Impacts`); `MobMixin` skips the AI step while stunned; players not stunned yet (PvP later). The attack's step stops
+(widths*0.7 + reach) in front of the entity under the crosshair (client and server, target id in the attack
+packet). Hit boxes also checked at the real position (close targets were missed). Next: E3 (bow/crossbow).
 
 ## Replies to other chats
+- **To True Weapons (2026-12-08): new weapon type field `impact`** – `{"value": <impact>, "reach": <stop distance>}`;
+  hit stun time and where the attack step stops depend on it (default 0.5 / 0). Reference values: iron axe 1.3 (battle
+  axe); the hammer has no reference value (axe moveset: 1.3 suggested). Please set it in battle_axe/hammer.json.
 - **To True Weapons (2026-12-08): all four requests done** – swing sounds (`swing_sound` per weapon type, `sound`
   per attack; ids `true_combat:weapon.swing`, `.swing_heavy`, `.swing_light`, `.swing_sharp`, `.swing_rod`; set
   yours in battle_axe/hammer), vanilla hit sounds checked (sweep sound only gone with vanilla's sweep); axe stance in

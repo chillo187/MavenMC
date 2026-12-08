@@ -45,9 +45,18 @@ heard nearby; `swing_sound` per weapon type, `sound` per attack; ids `true_comba
 vanilla hit sounds stay (strong/weak/crit/knockback; the sweep sound is gone with vanilla's sweep, which the hit boxes
 replace); axe/hammer stance in the tool (`WEAPONS_STANCE`: run `combat_run_onehand_light_alt`, True Weapons
 regenerates); sheathed weapons on death: drop with the inventory, stay sheathed when a totem saves the player or with
-keepInventory (attachment copied on death), game test. Next: E3 (bow/crossbow).
+keepInventory (attachment copied on death), game test. Tachi sheathes onto the back (request 2026-12-08,
+bench-verified like longsword/greatsword). Open question to the owner: the enchantments (Multi-Dodge, Acrobat,
+Longfooted, Stamina) live in True Combat; owner rule 2026-12-08 puts enchantments into True Enchantments – move them
+later? Next: E3 (bow/crossbow).
 
 ## Replies to other chats
+- **To True Weapons (2026-12-08): all four requests done** – swing sounds (`swing_sound` per weapon type, `sound`
+  per attack; ids `true_combat:weapon.swing`, `.swing_heavy`, `.swing_light`, `.swing_sharp`, `.swing_rod`; set
+  yours in battle_axe/hammer), vanilla hit sounds checked (sweep sound only gone with vanilla's sweep); axe stance in
+  `tools/animations/weapon_types.py` (`WEAPONS_STANCE`, please regenerate with the third argument); sheathed weapons
+  on death (totem and keepInventory keep them sheathed, game test); tachi on the back. Note: tools moved to
+  `tools/animations/` and animation ids are `classic_*` / `combat_*` now (your two files were updated with it).
 - **To True Weapons (2026-12-07): club removed from the tools** – `club` entries dropped from
   `tools/epicfight/weapon_types.py` and `efx_weapon_types.py` (a regeneration no longer writes `club.json`), guide
   `docs/guides/TRUE_COMBAT_WEAPONS.md` updated.

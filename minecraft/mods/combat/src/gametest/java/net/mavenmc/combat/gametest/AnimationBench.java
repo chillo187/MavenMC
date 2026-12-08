@@ -91,7 +91,8 @@ public final class AnimationBench implements FabricClientGameTest {
                 }
                 if (entry.trim().startsWith("ranged:")) {
                     String[] ranged = entry.trim().substring(7).split("@");
-                    ranged(context, Integer.parseInt(ranged[0]), ranged.length > 1 ? Float.parseFloat(ranged[1]) : -10.0F);
+                    ranged(context, Integer.parseInt(ranged[0]), ranged.length > 1 ? Float.parseFloat(ranged[1]) : -10.0F,
+                            ranged.length > 2 ? Float.parseFloat(ranged[2]) : 30.0F);
                     continue;
                 }
                 if (entry.trim().startsWith("seq:")) {
@@ -218,14 +219,15 @@ public final class AnimationBench implements FabricClientGameTest {
 
     /**
      * Real bow/crossbow use with the item in {@code slot}, looking {@code pitch} degrees: holds use for 30 ticks
-     * (draw / load), lets go, then clicks use once (fires a loaded crossbow) – a picture every 2 ticks with the state.
+     * (draw / load) facing {@code yaw} degrees from the front camera, lets go, then clicks use once (fires a loaded crossbow) – a picture every 2 ticks with the state.
      */
-    private static void ranged(ClientGameTestContext context, int slot, float pitch) {
+    private static void ranged(ClientGameTestContext context, int slot, float pitch, float yaw) {
         context.runOnClient(client -> {
             client.player.getInventory().setSelectedSlot(slot);
             client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            client.player.setYRot(30.0F);
-            client.player.setYHeadRot(30.0F);
+            client.player.setYRot(yaw);
+            client.player.setYHeadRot(yaw);
+            client.player.setYBodyRot(yaw);
             client.player.setXRot(pitch);
         });
         context.waitTicks(20);
@@ -264,7 +266,7 @@ public final class AnimationBench implements FabricClientGameTest {
             g.drawString(labels.get(i), (i % columns) * CELL + 4, (i / columns) * CELL + 14);
         }
         g.dispose();
-        printSheet("ranged_slot" + slot + "_pitch" + (int) pitch, sheet);
+        printSheet("ranged_slot" + slot + "_pitch" + (int) pitch + "_yaw" + (int) yaw, sheet);
     }
 
     /** Clicks attack every tick for 3 seconds (spamming), then waits; a picture and the layer state every tick. */

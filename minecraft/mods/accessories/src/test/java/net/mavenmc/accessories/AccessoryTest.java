@@ -45,8 +45,9 @@ class AccessoryTest {
 
     @Test
     void approvedListIsComplete() {
-        // Spec section 4: 5 rings, 6 necklaces, 3 head pieces, 3 glasses, 4 belts, 3 gloves, 4 shoes.
-        int[] expected = {3, 3, 6, 5, 4, 3, 4};
+        // Spec section 4 (5 rings, 6 necklaces, 3 head pieces, 3 glasses, 4 belts, 3 gloves, 4 shoes) plus S2
+        // (decision 40: 3 head pieces, 2 necklaces, 3 belts, 4 gloves, 3 shoes).
+        int[] expected = {6, 3, 8, 5, 7, 7, 7};
         AccessoryKind[] order = {AccessoryKind.HEAD_PIECE, AccessoryKind.GLASSES, AccessoryKind.NECKLACE,
                 AccessoryKind.RING, AccessoryKind.BELT, AccessoryKind.GLOVES, AccessoryKind.SHOES};
         for (int i = 0; i < order.length; i++) {

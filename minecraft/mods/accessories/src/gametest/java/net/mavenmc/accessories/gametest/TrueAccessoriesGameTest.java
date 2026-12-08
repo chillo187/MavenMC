@@ -297,10 +297,10 @@ public final class TrueAccessoriesGameTest {
 
         // Universal Attractor: a nearby item moves towards the wearer.
         slot(player, "legs/belt").setItem(0, stack(Accessory.UNIVERSAL_ATTRACTOR));
-        net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level,
-                player.getX() + 3, player.getY() + 0.75, player.getZ(), new ItemStack(Items.STONE));
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
+        net.minecraft.world.entity.item.ItemEntity item = helper.spawnItem(Items.STONE,
+                new net.minecraft.world.phys.Vec3(4.5, 2.75, 1.5));
         item.setNoPickUpDelay();
-        level.addFreshEntity(item);
         net.mavenmc.accessories.AccessoryWornAbilities.pullItems(player);
         check(item.getDeltaMovement().x < -0.5, "universal attractor does not pull the item: " + item.getDeltaMovement());
         item.discard();

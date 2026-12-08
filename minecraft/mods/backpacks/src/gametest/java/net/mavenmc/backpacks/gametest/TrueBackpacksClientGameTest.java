@@ -84,11 +84,10 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             // Rename with the pencil (real click, typing, Enter) and sort with the sort button (R2).
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                net.mavenmc.backpacks.BackpackContainer contents =
-                        new net.mavenmc.backpacks.BackpackContainer(player.getMainHandItem());
-                contents.setItem(3, new ItemStack(net.minecraft.world.item.Items.STONE, 20));
-                contents.setItem(6, new ItemStack(net.minecraft.world.item.Items.APPLE, 2));
-                contents.setItem(8, new ItemStack(net.minecraft.world.item.Items.STONE, 20));
+                // Through the open menu, like a player moving items.
+                player.containerMenu.getSlot(3).set(new ItemStack(net.minecraft.world.item.Items.STONE, 20));
+                player.containerMenu.getSlot(6).set(new ItemStack(net.minecraft.world.item.Items.APPLE, 2));
+                player.containerMenu.getSlot(8).set(new ItemStack(net.minecraft.world.item.Items.STONE, 20));
             });
             context.waitTicks(5);
             int[] pencil = context.computeOnClient(client -> {

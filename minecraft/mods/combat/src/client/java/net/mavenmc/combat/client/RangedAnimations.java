@@ -12,7 +12,16 @@ import net.mavenmc.combat.TrueCombat;
 import net.mavenmc.combat.config.CombatConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.Items;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -88,6 +97,7 @@ public final class RangedAnimations {
 
     public static void clear() {
         SHOWN.clear();
+        ARROWS.clear();
         FADING.clear();
     }
 
@@ -233,6 +243,51 @@ public final class RangedAnimations {
     public static boolean leftHanded() {
         return TrueCombat.config().combatStances();
     }
+
+    /** Item render states of the arrows on the string, per player (submitted nodes are drawn at the end of the frame). */
+    private static final Map<Integer, ItemStackRenderState> ARROWS = new java.util.HashMap<>();
+
+    /** Whether this player draws a bow (in the right hand) right now. */
+    public static boolean drawsBow(ArmedEntityRenderState state) {
+        return state instanceof HumanoidRenderState humanoid && humanoid.isUsingItem && humanoid.useItemHand == InteractionHand.MAIN_HAND
+                && state.rightHandItemStack.getItem() instanceof BowItem;
+    }
+
+    /** The arrow on the string: what the own player will shoot, an arrow for others (their inventory is not known). */
+    public static ItemStack arrowInHand(ArmedEntityRenderState state) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (state instanceof AvatarRenderState avatar && minecraft.player != null && avatar.id == minecraft.player.getId()) {
+            ItemStack projectile = minecraft.player.getProjectile(state.rightHandItemStack);
+            if (!projectile.isEmpty()) {
+                return projectile;
+            }
+        }
+        return new ItemStack(Items.ARROW);
+    }
+
+    /** Render state of the arrow on the string for this player, updated for this frame. */
+    public static ItemStackRenderState arrowState(ArmedEntityRenderState state, ItemStack arrow) {
+        int id = state instanceof AvatarRenderState avatar ? avatar.id : 0;
+        ItemStackRenderState arrowState = ARROWS.computeIfAbsent(id, key -> new ItemStackRenderState());
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level != null && minecraft.level.getEntity(id) instanceof net.minecraft.world.entity.LivingEntity owner) {
+            minecraft.getItemModelResolver().updateForLiving(arrowState, arrow, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, owner);
+        } else {
+            arrowState.clear();
+        }
+        return arrowState;
+    }
+
+    /** Turns the arrow in the right hand so it lies on the string, pointing at the bow. */
+    public static void arrowGrip(PoseStack poseStack) {
+        poseStack.rotateDegrees(Axis.XP, ARROW_PITCH);
+        poseStack.rotateDegrees(Axis.YP, ARROW_YAW);
+        poseStack.rotateDegrees(Axis.ZP, ARROW_ROLL);
+    }
+
+    static final float ARROW_PITCH = 0.0F;
+    static final float ARROW_YAW = 0.0F;
+    static final float ARROW_ROLL = 0.0F;
 
     /** What the ranged layers show for this player (client game test, bench). */
     public static String current(AbstractClientPlayer player) {

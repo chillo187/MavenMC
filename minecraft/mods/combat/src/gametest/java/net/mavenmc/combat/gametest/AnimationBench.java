@@ -89,6 +89,11 @@ public final class AnimationBench implements FabricClientGameTest {
                     world.getServer().runCommand("execute as @a run truecombat sheathe"); // draw again
                     continue;
                 }
+                if (entry.trim().startsWith("ranged:")) {
+                    String[] ranged = entry.trim().substring(7).split("@");
+                    ranged(context, Integer.parseInt(ranged[0]), ranged.length > 1 ? Float.parseFloat(ranged[1]) : -10.0F);
+                    continue;
+                }
                 if (entry.trim().startsWith("seq:")) {
                     sequence(context, Integer.parseInt(entry.trim().substring(4)));
                     continue;
@@ -209,6 +214,57 @@ public final class AnimationBench implements FabricClientGameTest {
         }
         g.dispose();
         printSheet("sequence_slot" + slot, sheet);
+    }
+
+    /**
+     * Real bow/crossbow use with the item in {@code slot}, looking {@code pitch} degrees: holds use for 30 ticks
+     * (draw / load), lets go, then clicks use once (fires a loaded crossbow) – a picture every 2 ticks with the state.
+     */
+    private static void ranged(ClientGameTestContext context, int slot, float pitch) {
+        context.runOnClient(client -> {
+            client.player.getInventory().setSelectedSlot(slot);
+            client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            client.player.setYRot(30.0F);
+            client.player.setYHeadRot(30.0F);
+            client.player.setXRot(pitch);
+        });
+        context.waitTicks(20);
+        List<BufferedImage> shots = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        int[] step = {0};
+        Runnable shoot = () -> {
+            String state = context.computeOnClient(client -> net.mavenmc.combat.client.RangedAnimations.current(client.player)
+                    + " using=" + client.player.isUsingItem());
+            LOGGER.info("bench ranged {} {}", step[0], state);
+            shots.add(crop(context.takeScreenshot("bench-ranged-" + slot + "-" + step[0])));
+            labels.add(step[0] + " " + state.charAt(0) + state.substring(1, Math.min(state.length(), 12)).toLowerCase(java.util.Locale.ROOT));
+            step[0] += 2;
+        };
+        context.getInput().holdKey(options -> options.keyUse);
+        for (int i = 0; i < 15; i++) {
+            shoot.run();
+            context.waitTicks(2);
+        }
+        context.getInput().releaseKey(options -> options.keyUse);
+        for (int i = 0; i < 6; i++) {
+            shoot.run();
+            context.waitTicks(2);
+        }
+        context.getInput().pressKey(options -> options.keyUse);
+        for (int i = 0; i < 9; i++) {
+            shoot.run();
+            context.waitTicks(2);
+        }
+        int columns = 10;
+        BufferedImage sheet = new BufferedImage(CELL * columns, CELL * ((shots.size() + columns - 1) / columns), BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = sheet.createGraphics();
+        for (int i = 0; i < shots.size(); i++) {
+            g.drawImage(shots.get(i), (i % columns) * CELL, (i / columns) * CELL, null);
+            g.setColor(Color.YELLOW);
+            g.drawString(labels.get(i), (i % columns) * CELL + 4, (i / columns) * CELL + 14);
+        }
+        g.dispose();
+        printSheet("ranged_slot" + slot + "_pitch" + (int) pitch, sheet);
     }
 
     /** Clicks attack every tick for 3 seconds (spamming), then waits; a picture and the layer state every tick. */

@@ -69,5 +69,16 @@ public class ItemInHandLayerMixin {
                 && state.playerAnimLib$getAnimManager() != null && state.playerAnimLib$getAnimManager().isActive()) {
             poseStack.translate(0.0F, TRIDENT_SHIFT, 0.0F);
         }
+        if (trueCombat$swapping && arm == HumanoidArm.LEFT) {
+            // The reference's left tool joint corrections for its ranged weapons, relative to the general one
+            // (translate(0, 0, -0.13) rotX(-90)): crossbow none at all, bow translate(0.07, 0, -0.15) rotY(-8) rotX(-90).
+            if (itemStack.getItem() instanceof net.minecraft.world.item.CrossbowItem) {
+                poseStack.translate(0.0F, -0.13F, 0.0F);
+                poseStack.rotateDegrees(com.mojang.math.Axis.XP, 90.0F);
+            } else {
+                poseStack.translate(0.07F, 0.02F, 0.0F);
+                poseStack.rotateDegrees(com.mojang.math.Axis.ZP, -8.0F);
+            }
+        }
     }
 }

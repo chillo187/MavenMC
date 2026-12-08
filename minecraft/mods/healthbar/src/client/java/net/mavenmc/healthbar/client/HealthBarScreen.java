@@ -469,7 +469,8 @@ public final class HealthBarScreen extends Screen {
         graphics.pose().translate(centerX, top);
         graphics.pose().scale(scale, scale);
         BossBarRenderer.drawBar(graphics, this.font, style, Component.translatable("true_healthbar.screen.preview_boss"),
-                previewColor, BossEvent.BossBarOverlay.PROGRESS, 0.7F, text, c.bossName());
+                previewColor, BossEvent.BossBarOverlay.PROGRESS, 0.7F, text, c.bossName(),
+                c.bossHead() && this.minecraft.player != null);
         graphics.pose().popMatrix();
         if (c.bossHead() && this.minecraft.player != null) {
             // Preview head: the own player stands in for the boss.

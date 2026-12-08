@@ -15,7 +15,7 @@ package net.mavenmc.healthbar.bar;
 public enum BossStyle {
     VANILLA(0, 0, 182, 5, 19, -9, -1, 7, 2, 10),
     BAREBONES(0, 0, 182, 5, 19, -9, -1, 7, 2, 10),
-    IMMORTAL(-4, 189, 189, 35, 37, -11, 0x348EBE, 23, 2, 12),
+    IMMORTAL(-4, 189, 189, 35, 37, -11, 0x348EBE, 23, 2, 10),
     NAMELESS_GUARDIAN(-8, 189, 189, 35, 37, -11, 0x348EBE, 19, 7, 16);
 
     private final int textureY;
@@ -90,6 +90,22 @@ public enum BossStyle {
     /** Edge length of the boss head box in GUI pixels at 100 %. */
     public int headSize() {
         return this.headSize;
+    }
+
+    /**
+     * Distance to the next bar with the extras of True HealthBar: the health text (the EEEAB frames end just above the
+     * next name, so the text needs 6 more pixels) and the head (it reaches below the thin bars, the text moves under it).
+     */
+    public int step(boolean text, boolean head) {
+        if (!text) {
+            return this.step;
+        }
+        return this.step + (framed() ? 6 : head ? 3 : 0);
+    }
+
+    /** Y of the health text: under the head when the head reaches below the bar. */
+    public int textY(boolean head) {
+        return head ? Math.max(this.textY, this.headY + (this.headSize + 1) / 2 + 1) : this.textY;
     }
 
     public boolean framed() {

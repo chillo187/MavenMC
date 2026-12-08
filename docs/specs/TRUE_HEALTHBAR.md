@@ -299,3 +299,22 @@ colour, style, darken sky, thicken fog). The look is the vanilla boss bar; no ow
   the references (Cataclysm Boss Bar) follow.
 - H screen redesigned: vanilla container style (light panel, sunken preview), three tabs above the panel, rows
   "label ◀ value ▶", sections with lines, On/Reset in the preview corner (per tab).
+
+## 17. HB3b – boss bar styles and boss head (2026-12-08)
+Owner request: more boss bar designs, copied as closely as possible from Barebones Bossbars and EEEAB's Mobs: Custom
+Bossbars, and the boss head in the middle of the bar. Owner handles credits and licences (to be added by the owner).
+
+- Setting `bossStyle` (H screen "Style ◀ ▶", True settings): `VANILLA` (default), `BAREBONES`, `IMMORTAL`,
+  `NAMELESS_GUARDIAN`.
+  - Barebones: the pack's 1.18 `gui/bars.png` unchanged (`textures/gui/boss/barebones.png`); background row at
+    colour × 10, progress row 5 below, 182×5; the pack has no notch rows, so no notches.
+  - EEEAB: the mod's four textures unchanged (frame + fill per boss). Drawn like the original mod: frame 189×35 at
+    `screenWidth/2 − 94`, `y − 4` (Immortal) / `y − 8` (Nameless Guardian), fill cut to `(int)(189 × progress)`,
+    name at `y − 11` in colour `0x348EBE` with shadow, next bar 37 pixels lower. Unlike the original (only its two
+    bosses), the frame is used for every boss bar when chosen.
+  - Cataclysm Boss Bar: its frames (`bossbar_frames.png`) are not in the supplied jar; they belong to L_Ender's
+    Cataclysm (CC BY-NC-ND 4.0). Not built – owner decision needed.
+- Setting `bossHead` (default off): the boss entity (nearest living entity with the bar's name, also used for the
+  "300 / 300" text) is drawn facing the viewer, cut to a square around its eyes, on the middle ornament of the bar.
+  No boss nearby → no head. The H preview uses the own player as the stand-in boss.
+- "Preview ◀ ▶" in the boss tab only changes the colour of the preview bar (the server picks real bar colours).

@@ -59,16 +59,15 @@ public final class BossBarRenderer {
             graphics.pose().pushMatrix();
             graphics.pose().translate(center, y);
             graphics.pose().scale(scale, scale);
+            LivingEntity boss = config.bossHead() ? findBoss(minecraft, event.getName().getString()) : null;
+            String text = text(minecraft, event, config);
             drawBar(graphics, minecraft.font, style, event.getName(), event.getColor(), event.getOverlay(),
-                    event.getProgress(), text(minecraft, event, config), config.bossName());
+                    event.getProgress(), text, config.bossName(), boss != null);
             graphics.pose().popMatrix();
-            if (config.bossHead()) {
-                LivingEntity boss = findBoss(minecraft, event.getName().getString());
-                if (boss != null) {
-                    drawHead(graphics, boss, style, center, y + style.headY() * scale, scale);
-                }
+            if (boss != null) {
+                drawHead(graphics, boss, style, center, y + style.headY() * scale, scale);
             }
-            y += style.step() * scale;
+            y += style.step(!text.isEmpty(), boss != null) * scale;
             if (y >= graphics.guiHeight() / 3.0F) {
                 break;
             }
@@ -111,7 +110,7 @@ public final class BossBarRenderer {
     /** One boss bar in the chosen style, centred on x = 0, bar top at y = 0 (also used by the settings preview). */
     static void drawBar(GuiGraphicsExtractor graphics, Font font, BossStyle style, Component name,
                         BossEvent.BossBarColor color, BossEvent.BossBarOverlay overlay, float progress, String text,
-                        boolean showName) {
+                        boolean showName, boolean head) {
         float clamped = Math.clamp(progress, 0.0F, 1.0F);
         switch (style) {
             case VANILLA -> vanilla(graphics, color, overlay, clamped);
@@ -129,7 +128,7 @@ public final class BossBarRenderer {
         }
         if (!text.isEmpty()) {
             graphics.pose().pushMatrix();
-            graphics.pose().translate(0.0F, style.textY());
+            graphics.pose().translate(0.0F, style.textY(head));
             graphics.pose().scale(0.75F, 0.75F);
             graphics.text(font, text, -font.width(text) / 2, 0, 0xFFFFFFFF, true);
             graphics.pose().popMatrix();

@@ -12,6 +12,7 @@ import net.mavenmc.combat.attack.AttackServer;
 import net.mavenmc.combat.config.CombatConfig;
 import net.mavenmc.combat.network.GuardStatePayload;
 import net.mavenmc.combat.stamina.StaminaServer;
+import net.mavenmc.combat.stamina.StaminaState;
 import net.mavenmc.combat.weapon.Guard;
 import net.mavenmc.combat.weapon.WeaponTypes;
 import net.minecraft.server.MinecraftServer;
@@ -26,26 +27,18 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Server side of the guard ({@code GuardSkill}, without parrying – owner decision 2026-12-05): while the
- * use key is held with a weapon that can guard, melee hits from the front are blocked for stamina. Each block in a
- * row costs more (penalty +0.6, reset 2 seconds after the guard is lowered or when the player hits something); when
- * the stamina is not enough the guard breaks and the player is stunned. Projectiles, explosions, magic, fire and
+ * use key is held with a weapon that can guard, melee hits from the front are blocked for stamina: every blocked hit
+ * costs {@link StaminaState#BLOCK_COST} (owner decision 2026-12-08); when the stamina is not enough the guard breaks
+ * and the player is stunned. Projectiles, explosions, magic, fire and
  * damage that ignores armor are never blocked. Server thread only.
  */
 public final class GuardServer {
-    /** the guard penalizer (skill parameter). */
-    static final float PENALIZER = 0.6F;
-    /** Stamina points of the first blocked hit; hits in a row cost 0.5, 1, 1.5 … points (the penalty grows). */
-    static final float BLOCK_COST = 0.5F;
     /** knockback of a blocked hit. */
     static final double KNOCKBACK = 0.25;
-    /** the penalty is forgotten this long after the guard was lowered. */
-    static final int PENALTY_RESET_TICKS = 40;
 
     private static final net.minecraft.resources.Identifier NONE =
             net.minecraft.resources.Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "none");
     private static final Set<UUID> GUARDING = new HashSet<>();
-    private static final Map<UUID, Float> PENALTY = new HashMap<>();
-    private static final Map<UUID, Long> LAST_GUARD_TICK = new HashMap<>();
     private static final Map<UUID, Long> STUNNED_UNTIL = new HashMap<>();
 
     private GuardServer() {
@@ -79,7 +72,6 @@ public final class GuardServer {
     /** Lowers the guard (key released, attack started, weapon switched, …). */
     public static void lower(ServerPlayer player) {
         if (GUARDING.remove(player.getUUID())) {
-            LAST_GUARD_TICK.put(player.getUUID(), player.level().getGameTime());
             broadcast(player, GuardStatePayload.Event.LOWERED, NONE, 0, false);
         }
     }
@@ -100,31 +92,16 @@ public final class GuardServer {
         return true;
     }
 
-    /** The player hit something: the guard penalty is forgotten. */
-    public static void dealtDamage(ServerPlayer player) {
-        PENALTY.remove(player.getUUID());
-    }
-
-    /** Once per server tick: keeps guards valid and lets the penalty expire. */
+    /** Once per server tick: keeps guards valid. */
     public static void tick(MinecraftServer server, CombatConfig config) {
         for (UUID id : Set.copyOf(GUARDING)) {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player == null) {
                 GUARDING.remove(id);
             } else if (!canGuard(player, config)) {
-                lower(player);
-            } else {
                 // Holding the guard costs nothing and does not stop the refill; only blocked hits cost stamina.
-                LAST_GUARD_TICK.put(id, player.level().getGameTime());
+                lower(player);
             }
-        }
-        if (!PENALTY.isEmpty()) {
-            PENALTY.entrySet().removeIf(entry -> {
-                ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-                Long last = LAST_GUARD_TICK.get(entry.getKey());
-                return player == null || (!GUARDING.contains(entry.getKey()) && last != null
-                        && player.level().getGameTime() - last > PENALTY_RESET_TICKS);
-            });
         }
     }
 
@@ -146,10 +123,7 @@ public final class GuardServer {
         if (guard.isEmpty()) {
             return false;
         }
-        float penalty = PENALTY.getOrDefault(player.getUUID(), 0.0F) + PENALIZER;
-        PENALTY.put(player.getUUID(), penalty);
-        LAST_GUARD_TICK.put(player.getUUID(), player.level().getGameTime());
-        boolean afforded = StaminaServer.tryConsume(player, config, penalty / PENALIZER * BLOCK_COST);
+        boolean afforded = StaminaServer.tryConsume(player, config, StaminaState.BLOCK_COST);
         // Pushed back a little, away from the attacker (the client moves its player: send the new motion).
         Vec3 away = new Vec3(player.getX() - offender.getX(), 0.0, player.getZ() - offender.getZ());
         if (away.lengthSqr() > 1.0E-6) {
@@ -164,7 +138,6 @@ public final class GuardServer {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BREAK,
                     SoundSource.PLAYERS, 1.0F, 1.0F);
             GUARDING.remove(player.getUUID());
-            LAST_GUARD_TICK.put(player.getUUID(), player.level().getGameTime());
             STUNNED_UNTIL.put(player.getUUID(), player.level().getGameTime() + guard.get().breakTicks());
             broadcast(player, GuardStatePayload.Event.BROKEN, guard.get().breakAnimation(), guard.get().breakTicks(), true);
         }
@@ -189,8 +162,6 @@ public final class GuardServer {
 
     public static void forget(ServerPlayer player) {
         GUARDING.remove(player.getUUID());
-        PENALTY.remove(player.getUUID());
-        LAST_GUARD_TICK.remove(player.getUUID());
         STUNNED_UNTIL.remove(player.getUUID());
     }
 

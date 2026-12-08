@@ -50,15 +50,6 @@ class DodgeMathTest {
     }
 
     @Test
-    void acrobatSpeedsUpTheRecharge() {
-        assertEquals(80, DodgeMath.rechargeTicks(4, 0));
-        assertEquals(73, DodgeMath.rechargeTicks(4, 0.1));   // Acrobat I: 80 / 1.1
-        assertEquals(50, DodgeMath.rechargeTicks(4, 0.6));   // Acrobat III on chest and legs: 80 / 1.6
-        assertEquals(80, DodgeMath.rechargeTicks(4, -1));    // negative bonus is ignored
-        assertEquals(1, DodgeMath.rechargeTicks(0, 0));
-    }
-
-    @Test
     void directionsFromClientsAreChecked() {
         assertTrue(DodgeMath.isValidDirection(0, 1));
         assertTrue(DodgeMath.isValidDirection(0.7071F, -0.7071F));

@@ -70,8 +70,6 @@ public final class TrueCombatClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(TrueCombatClient::tick);
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,
-                Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "dodge_cooldown"), new DodgeIndicator());
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,
                 Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "stamina_wheel"), new StaminaHud());
         TrueCombat.LOGGER.info("[{}] Client initialization complete.", TrueCombat.MOD_ID);
     }
@@ -86,7 +84,7 @@ public final class TrueCombatClient implements ClientModInitializer {
             }
             return;
         }
-        DodgeClient.tick();
+        StaminaHud.tick(minecraft);
         DodgeAnimations.tick(minecraft);
         StanceAnimations.tick(minecraft);
         RangedAnimations.tick(minecraft);

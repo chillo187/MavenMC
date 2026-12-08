@@ -2,7 +2,6 @@ package net.mavenmc.combat.client;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.combat.TrueCombat;
-import net.mavenmc.combat.dodge.DodgeCharges;
 import net.mavenmc.combat.dodge.DodgeEffects;
 import net.mavenmc.combat.dodge.DodgeConditions;
 import net.mavenmc.combat.dodge.DodgeMath;
@@ -22,7 +21,6 @@ import net.minecraft.world.phys.Vec2;
  */
 public final class DodgeClient {
     private static DodgeStatePayload rules;
-    private static final DodgeCharges CHARGES = new DodgeCharges(0);
     private static int rollsStarted;
     /** Game time of the last own roll: a new roll only when it has finished. */
     private static long lastRoll = Long.MIN_VALUE / 2;
@@ -33,30 +31,17 @@ public final class DodgeClient {
     /** Applies a state update from the server. */
     public static void accept(DodgeStatePayload payload) {
         rules = payload;
-        CHARGES.set(payload.charges(), payload.progress());
     }
 
     /** Forgets the state when leaving a world (a server without True Combat sends none: no rolling there). */
     public static void reset() {
         rules = null;
-        CHARGES.set(0, 0);
         lastRoll = Long.MIN_VALUE / 2;
-    }
-
-    /** Simulates the recharge between server updates (for the display; the server stays authoritative). */
-    public static void tick() {
-        if (rules != null) {
-            CHARGES.tick(rules.maxCharges(), rules.rechargeTicks());
-        }
     }
 
     /** The current server rules, or {@code null} if the server does not have True Combat. */
     public static DodgeStatePayload rules() {
         return rules;
-    }
-
-    public static DodgeCharges charges() {
-        return CHARGES;
     }
 
     private static void notReady(Minecraft minecraft) {
@@ -71,7 +56,7 @@ public final class DodgeClient {
     }
 
     /**
-     * Starts a roll if the server allows rolling, the conditions are met and a charge is available.
+     * Starts a roll if the server allows rolling, the conditions are met and the stamina is there.
      *
      * @return {@code true} if the roll started
      */
@@ -80,7 +65,7 @@ public final class DodgeClient {
         if (player == null || rules == null) {
             return false;
         }
-        if (DodgeConditions.check(player, rules.enabled(), rules.hungerBlocksRoll()) != DodgeConditions.Result.OK) {
+        if (DodgeConditions.check(player, rules.enabled()) != DodgeConditions.Result.OK) {
             return false;
         }
         if (GuardClient.isStunned(minecraft)) {
@@ -90,16 +75,9 @@ public final class DodgeClient {
         if (now - lastRoll < DodgeMath.MIN_TICKS_BETWEEN_ROLLS) {
             return false; // the previous roll is still running
         }
-        if (rules.staminaCost() > 0.0F) {
-            // rolls cost stamina; the server checks again and takes it.
-            if (!StaminaClient.affords(rules.staminaCost())) {
-                notReady(minecraft);
-                return false;
-            }
-        } else if (!CHARGES.tryUse(now)) {
-            if (CHARGES.charges() == 0) {
-                notReady(minecraft);
-            }
+        // Rolls cost stamina; the server checks again and takes it.
+        if (!StaminaClient.affords(rules.cost())) {
+            notReady(minecraft);
             return false;
         }
         Vec2 input = player.input.getMoveVector();

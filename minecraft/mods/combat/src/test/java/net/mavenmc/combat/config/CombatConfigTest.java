@@ -19,26 +19,23 @@ class CombatConfigTest {
         CombatConfig defaults = CombatConfig.DEFAULTS;
         assertTrue(defaults.dodgeEnabled());
         assertEquals(3, defaults.rollDistance());
-        assertEquals(4, defaults.rollCooldown());
-        assertEquals(1, defaults.rollCharges());
-        assertEquals(50, defaults.rollHungerCost());
-        assertTrue(defaults.hungerBlocksRoll());
         assertEquals(0, defaults.invulnerabilityTicks());
-        assertEquals(CombatConfig.CooldownDisplay.WHILE_RECHARGING, defaults.cooldownDisplay());
+        assertEquals(CombatConfig.CooldownDisplay.ALWAYS, defaults.cooldownDisplay(), "shown like the other status bars");
         assertTrue(defaults.notReadySound());
         assertTrue(defaults.combatStances());
         assertTrue(defaults.guardEnabled());
-        assertEquals(CombatConfig.RollCost.STAMINA, defaults.rollCost(), "rolls cost stamina");
-        assertEquals(10, defaults.rollStamina(), "a roll costs 10 points: two from the 25 starting points, ten from a full wheel");
-        assertEquals(CombatConfig.StaminaDisplay.BAR, defaults.staminaDisplay());
-        assertEquals(25, defaults.baseStamina(), "a quarter of the full wheel");
+        assertEquals(CombatConfig.StaminaDisplay.TILES, defaults.staminaDisplay(), "arrows by default");
+        assertEquals(40, defaults.baseStamina(), "two arrows (rolls) from the start");
+        assertEquals(0x5488E3, defaults.arrowRgb());
+        assertTrue(defaults.keyHint());
+        assertEquals(CombatConfig.KeyHintSide.LEFT, defaults.keyHintSide());
     }
 
     @Test
     void roundTripThroughTheFile() throws Exception {
         Path file = dir.resolve("true_combat.json");
         ManagedConfig<CombatConfig> config = ManagedConfig.load(CombatConfig.MOD_ID, CombatConfig.SPEC, CombatConfig.SETTINGS, file);
-        CombatConfig changed = CombatConfig.DEFAULTS.withRollDistance(5).withRollCharges(2).withDodgeEnabled(false)
+        CombatConfig changed = CombatConfig.DEFAULTS.withRollDistance(5).withArrowColor("#ff0000").withDodgeEnabled(false)
                 .withCooldownDisplay(CombatConfig.CooldownDisplay.ALWAYS);
         assertTrue(config.save(changed).isEmpty());
         assertTrue(Files.readString(file, StandardCharsets.UTF_8).contains("\"rollDistance\": 5"));
@@ -50,6 +47,12 @@ class CombatConfigTest {
         ManagedConfig<CombatConfig> config = ManagedConfig.load(CombatConfig.MOD_ID, CombatConfig.SPEC, CombatConfig.SETTINGS,
                 dir.resolve("true_combat.json"));
         assertTrue(config.validate(CombatConfig.DEFAULTS.withRollDistance(50)).isPresent());
-        assertTrue(config.validate(CombatConfig.DEFAULTS.withRollCharges(0)).isPresent());
+        assertTrue(config.validate(CombatConfig.DEFAULTS.withBaseStamina(10)).isPresent(), "less than one roll");
+    }
+
+    @Test
+    void invalidArrowColourFallsBack() {
+        assertEquals(0x5488E3, CombatConfig.DEFAULTS.withArrowColor("blue").arrowRgb());
+        assertEquals(0xFF0000, CombatConfig.DEFAULTS.withArrowColor("#ff0000").arrowRgb());
     }
 }

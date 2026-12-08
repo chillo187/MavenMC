@@ -30,18 +30,13 @@ public final class StaminaClient {
         return state == null ? 0.0F : state.max();
     }
 
-    /** The wheel ran empty and is not yet a quarter full again (shown red; nothing that costs stamina works). */
+    /** The wheel ran empty and one arrow is not yet full again (shown red; nothing that costs stamina works). */
     public static boolean exhausted() {
         return state != null && state.exhausted();
     }
 
-    /** Whether an action with this cost (before the armor penalty) is affordable now (it needs its full cost). */
+    /** Whether an action with this cost is affordable now (it needs its full cost). */
     public static boolean affords(float cost) {
-        return state != null && !state.exhausted() && state.stamina() >= cost * state.costFactor() - 0.05F;
-    }
-
-    /** Armor factor on stamina costs (for the roll tiles). */
-    public static float costFactor() {
-        return state == null ? 1.0F : state.costFactor();
+        return state != null && !state.exhausted() && state.stamina() >= cost - 0.05F;
     }
 }

@@ -18,13 +18,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 /**
- * Server game tests for the dodge roll: the server side decides whether a roll counts (charges, cooldown,
- * conditions, hunger, invulnerability) and ignores invalid requests. The roll movement itself is client-side
+ * Server game tests for the dodge roll: the server side decides whether a roll counts (stamina, conditions,
+ * invulnerability) and ignores invalid requests. The roll movement itself is client-side
  * and covered by the client game test.
  */
 public final class TrueCombatGameTest {
-    /** Roll tests run with the charges rules (rolls cost hunger); stamina rolls have their own tests. */
-    private static final CombatConfig DEFAULTS = CombatConfig.DEFAULTS.withRollCost(CombatConfig.RollCost.HUNGER);
+    private static final CombatConfig DEFAULTS = CombatConfig.DEFAULTS;
     private static final CombatConfig STAMINA = CombatConfig.DEFAULTS;
 
     /** A survival player standing on the ground (mock players start with creative abilities). */
@@ -39,67 +38,30 @@ public final class TrueCombatGameTest {
         return DodgeServer.handleRoll(player, 0, 1, config);
     }
 
-    @GameTest
-    public void rollUsesAChargeAndTheCooldownRefillsIt(GameTestHelper helper) {
-        ServerPlayer player = roller(helper);
-        DodgeServer.reset(player, DEFAULTS);
-        helper.assertTrue(roll(player, DEFAULTS), "first roll must count");
-        helper.assertValueEqual(DodgeServer.state(player, DEFAULTS).charges(), 0, "charges after the roll");
-        helper.assertFalse(roll(player, DEFAULTS), "no second roll without a charge");
-
-        int rechargeTicks = DodgeServer.rechargeTicks(player, DEFAULTS);
-        helper.assertValueEqual(rechargeTicks, 80, "default cooldown 4 s");
-        for (int tick = 1; tick < rechargeTicks; tick++) {
-            helper.assertFalse(DodgeServer.tickPlayer(player, DEFAULTS), "still recharging at tick " + tick);
-        }
-        helper.assertTrue(DodgeServer.tickPlayer(player, DEFAULTS), "full after the cooldown");
-        helper.assertValueEqual(DodgeServer.state(player, DEFAULTS).charges(), 1, "charge back");
-        helper.succeed();
-    }
-
-    @GameTest
-    public void moreChargesAllowRollsInARow(GameTestHelper helper) {
-        CombatConfig config = DEFAULTS.withRollCharges(2);
+    /** A roller with full stamina (two arrows: 40 points). */
+    private static ServerPlayer rested(GameTestHelper helper, CombatConfig config) {
         ServerPlayer player = roller(helper);
         DodgeServer.reset(player, config);
-        helper.assertTrue(roll(player, config), "first roll");
-        helper.assertFalse(roll(player, config), "a second roll in the same tick is too fast");
-        helper.runAfterDelay(net.mavenmc.combat.dodge.DodgeMath.MIN_TICKS_BETWEEN_ROLLS, () -> {
-            helper.assertTrue(roll(player, config), "second roll when the first has finished");
-            helper.assertFalse(roll(player, config), "no third charge");
-            helper.succeed();
-        });
+        net.mavenmc.combat.stamina.StaminaServer.reset(player, config);
+        return player;
     }
 
-    @GameTest
-    public void rollCostsHunger(GameTestHelper helper) {
-        // 4.00 exhaustion per roll; vanilla only processes exhaustion above 4.00, so start with a little.
-        CombatConfig config = DEFAULTS.withRollHungerCost(400);
-        ServerPlayer player = roller(helper);
-        player.getFoodData().setFoodLevel(20);
-        player.getFoodData().setSaturation(5);
-        player.getFoodData().addExhaustion(0.5F);
-        DodgeServer.reset(player, config);
-        helper.assertTrue(roll(player, config), "roll must count");
-        player.getFoodData().tick(player);
-        helper.assertValueEqual(player.getFoodData().getSaturationLevel(), 4.0F, "saturation after one roll");
-        helper.succeed();
+    private static float stamina(ServerPlayer player) {
+        return net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).stamina();
     }
 
     @GameTest
     public void noRollInTheAir(GameTestHelper helper) {
-        ServerPlayer player = roller(helper);
-        DodgeServer.reset(player, DEFAULTS);
+        ServerPlayer player = rested(helper, DEFAULTS);
         player.setOnGround(false);
         helper.assertFalse(roll(player, DEFAULTS), "roll while jumping/falling");
-        helper.assertValueEqual(DodgeServer.state(player, DEFAULTS).charges(), 1, "charge kept");
+        helper.assertValueEqual(stamina(player), 40.0F, "stamina kept");
         helper.succeed();
     }
 
     @GameTest
     public void noRollWhileUsingAnItem(GameTestHelper helper) {
-        ServerPlayer player = roller(helper);
-        DodgeServer.reset(player, DEFAULTS);
+        ServerPlayer player = rested(helper, DEFAULTS);
         player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SHIELD));
         player.startUsingItem(InteractionHand.MAIN_HAND);
         helper.assertTrue(player.isUsingItem(), "player blocks with the shield");
@@ -108,40 +70,27 @@ public final class TrueCombatGameTest {
     }
 
     @GameTest
-    public void noRollWhenHungry(GameTestHelper helper) {
-        ServerPlayer player = roller(helper);
-        DodgeServer.reset(player, DEFAULTS);
-        player.getFoodData().setFoodLevel(6);
-        helper.assertFalse(roll(player, DEFAULTS), "roll at 3 drumsticks");
-        helper.assertTrue(roll(player, DEFAULTS.withHungerBlocksRoll(false)), "allowed when the rule is off");
-        helper.succeed();
-    }
-
-    @GameTest
     public void switchedOffFeatureRefusesRolls(GameTestHelper helper) {
-        ServerPlayer player = roller(helper);
         CombatConfig off = DEFAULTS.withDodgeEnabled(false);
-        DodgeServer.reset(player, off);
+        ServerPlayer player = rested(helper, off);
         helper.assertFalse(roll(player, off), "dodge roll switched off");
         helper.succeed();
     }
 
     @GameTest
     public void invalidDirectionsAreIgnored(GameTestHelper helper) {
-        ServerPlayer player = roller(helper);
-        DodgeServer.reset(player, DEFAULTS);
+        ServerPlayer player = rested(helper, DEFAULTS);
         helper.assertFalse(DodgeServer.handleRoll(player, Float.NaN, 1, DEFAULTS), "NaN");
         helper.assertFalse(DodgeServer.handleRoll(player, 30, 0, DEFAULTS), "too long");
         helper.assertFalse(DodgeServer.handleRoll(player, 0, 0, DEFAULTS), "zero");
-        helper.assertValueEqual(DodgeServer.state(player, DEFAULTS).charges(), 1, "charge kept");
+        helper.assertValueEqual(stamina(player), 40.0F, "stamina kept");
         helper.succeed();
     }
 
     @GameTest
     public void invulnerabilityProtectsDuringTheRoll(GameTestHelper helper) {
         CombatConfig config = DEFAULTS.withInvulnerabilityTicks(10);
-        ServerPlayer player = roller(helper);
-        DodgeServer.reset(player, config);
+        ServerPlayer player = rested(helper, config);
         helper.assertFalse(DodgeServer.isInvulnerable(player), "not invulnerable before the roll");
         helper.assertTrue(roll(player, config), "roll must count");
         helper.assertTrue(DodgeServer.isInvulnerable(player), "invulnerable right after the roll");
@@ -156,8 +105,7 @@ public final class TrueCombatGameTest {
 
     @GameTest
     public void noInvulnerabilityByDefault(GameTestHelper helper) {
-        ServerPlayer player = roller(helper);
-        DodgeServer.reset(player, DEFAULTS);
+        ServerPlayer player = rested(helper, DEFAULTS);
         helper.assertTrue(roll(player, DEFAULTS), "roll must count");
         helper.assertFalse(DodgeServer.isInvulnerable(player), "default: no invulnerability");
         helper.succeed();
@@ -176,16 +124,17 @@ public final class TrueCombatGameTest {
 
     @GameTest
     public void enchantmentsAreLoadedAndAvailableAtTheTable(GameTestHelper helper) {
-        String[] names = {"multi_dodge", "acrobat", "longfooted", "stamina"};
-        int[] maxLevels = {2, 3, 3, 3};
+        String[] names = {"acrobat", "longfooted", "stamina"};
+        int[] maxLevels = {3, 3, 3};
         for (int i = 0; i < names.length; i++) {
             Holder<Enchantment> holder = enchantment(helper, names[i]);
             helper.assertValueEqual(holder.value().getMaxLevel(), maxLevels[i], names[i] + " max level");
             helper.assertTrue(holder.is(EnchantmentTags.IN_ENCHANTING_TABLE), names[i] + " in the enchanting table");
             helper.assertTrue(holder.is(EnchantmentTags.TRADEABLE), names[i] + " tradeable");
         }
-        helper.assertTrue(enchantment(helper, "multi_dodge").value().canEnchant(new ItemStack(Items.IRON_HELMET)), "Multi-Dodge on helmets");
-        helper.assertFalse(enchantment(helper, "multi_dodge").value().canEnchant(new ItemStack(Items.IRON_BOOTS)), "Multi-Dodge not on boots");
+        helper.assertTrue(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(ResourceKey.create(
+                Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "multi_dodge"))).isEmpty(),
+                "Multi-Dodge is gone (owner decision 2026-12-08: rolls always cost the same)");
         helper.assertTrue(enchantment(helper, "acrobat").value().canEnchant(new ItemStack(Items.IRON_CHESTPLATE)), "Acrobat on chestplates");
         helper.assertTrue(enchantment(helper, "acrobat").value().canEnchant(new ItemStack(Items.IRON_LEGGINGS)), "Acrobat on leggings");
         helper.assertFalse(enchantment(helper, "acrobat").value().canEnchant(new ItemStack(Items.IRON_HELMET)), "Acrobat not on helmets");
@@ -198,7 +147,6 @@ public final class TrueCombatGameTest {
     @GameTest
     public void enchantedArmorImprovesTheRoll(GameTestHelper helper) {
         ServerPlayer player = roller(helper);
-        player.setItemSlot(EquipmentSlot.HEAD, enchanted(helper, Items.IRON_HELMET, "multi_dodge", 2));
         player.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.IRON_CHESTPLATE, "acrobat", 3));
         player.setItemSlot(EquipmentSlot.LEGS, enchanted(helper, Items.IRON_LEGGINGS, "acrobat", 3));
         player.setItemSlot(EquipmentSlot.FEET, enchanted(helper, Items.IRON_BOOTS, "longfooted", 2));
@@ -206,8 +154,8 @@ public final class TrueCombatGameTest {
         // are not ticked by a network connection, so run that player tick once by hand.
         player.doTick();
         helper.runAfterDelay(1, () -> {
-            helper.assertValueEqual(DodgeServer.maxCharges(player, DEFAULTS), 3, "Multi-Dodge II: 1 + 2 rolls");
-            helper.assertValueEqual(DodgeServer.rechargeTicks(player, DEFAULTS), 50, "Acrobat III twice: 80 / 1.6 ticks");
+            float regen = net.mavenmc.combat.stamina.StaminaAttributes.regen(player, DEFAULTS);
+            helper.assertTrue(Math.abs(regen - 1.9F) < 1.0E-4F, "Acrobat III twice: +45 % +45 % stamina regeneration, was " + regen);
             helper.assertValueEqual(DodgeServer.distance(player, DEFAULTS), 5.0F, "Longfooted II: 3 + 2 blocks");
             helper.succeed();
         });
@@ -219,8 +167,8 @@ public final class TrueCombatGameTest {
         player.setItemSlot(EquipmentSlot.CHEST, enchanted(helper, Items.IRON_CHESTPLATE, "stamina", 3));
         player.doTick();
         helper.runAfterDelay(1, () -> {
-            helper.assertValueEqual(net.mavenmc.combat.stamina.StaminaAttributes.max(player, STAMINA), 40.0F,
-                    "Stamina III: 25 + 15 points");
+            helper.assertValueEqual(net.mavenmc.combat.stamina.StaminaAttributes.max(player, STAMINA), 55.0F,
+                    "Stamina III: 40 + 15 points");
             helper.succeed();
         });
     }
@@ -409,21 +357,33 @@ public final class TrueCombatGameTest {
     }
 
     @GameTest(maxTicks = 60)
-    public void rollsCostStaminaByDefault(GameTestHelper helper) {
-        ServerPlayer player = roller(helper);
-        DodgeServer.reset(player, STAMINA);
-        net.mavenmc.combat.stamina.StaminaServer.reset(player, STAMINA);
-        // 25 stamina, 10 per roll: two rolls; a roll needs its full cost and waits for the previous one to finish.
+    public void rollsCostOneArrowOfStamina(GameTestHelper helper) {
+        ServerPlayer player = rested(helper, STAMINA);
+        // 40 stamina, 20 per roll: two rolls; a roll needs its full cost and waits for the previous one to finish.
         helper.assertTrue(roll(player, STAMINA), "first roll");
+        helper.assertValueEqual(stamina(player), 20.0F, "a roll costs 20");
         helper.assertFalse(roll(player, STAMINA), "no second roll while the first runs");
         helper.runAfterDelay(net.mavenmc.combat.dodge.DodgeMath.MIN_TICKS_BETWEEN_ROLLS, () -> {
             helper.assertTrue(roll(player, STAMINA), "second roll when the first has finished");
+            helper.assertTrue(net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).exhausted(), "empty: exhausted");
             helper.runAfterDelay(net.mavenmc.combat.dodge.DodgeMath.MIN_TICKS_BETWEEN_ROLLS, () -> {
-                helper.assertFalse(roll(player, STAMINA), "third roll: 5 points are not enough");
-                helper.assertFalse(net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).exhausted(), "not exhausted");
+                helper.assertFalse(roll(player, STAMINA), "third roll: no stamina left");
                 helper.succeed();
             });
         });
+    }
+
+    @GameTest
+    public void heavyArmorDoesNotChangeTheRollCost(GameTestHelper helper) {
+        ServerPlayer player = rested(helper, STAMINA);
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+        player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
+        player.doTick();
+        helper.assertTrue(roll(player, STAMINA), "roll in full diamond armor");
+        helper.assertValueEqual(stamina(player), 20.0F, "still 20 per roll (owner decision 2026-12-08)");
+        helper.succeed();
     }
 
     @GameTest
@@ -444,14 +404,13 @@ public final class TrueCombatGameTest {
         // The damage hook is tested directly (mock players have spawn protection against real damage).
         helper.assertTrue(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().mobAttack(front), STAMINA),
                 "hit from the front blocked");
-        helper.assertValueEqual(net.mavenmc.combat.stamina.StaminaServer.state(player, STAMINA).stamina(), 25.0F - 0.5F,
-                "first block costs 0.5 points");
+        helper.assertValueEqual(stamina(player), 30.0F, "a blocked hit costs 10 points");
         helper.assertFalse(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().mobAttack(behind), STAMINA),
                 "hit from behind not blocked");
         helper.assertFalse(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().generic(), STAMINA),
                 "damage without an attacker not blocked");
-        // Hits in a row cost more and more until the guard breaks.
-        for (int hit = 0; hit < 20 && net.mavenmc.combat.guard.GuardServer.isGuarding(player); hit++) {
+        // 10 per hit, always the same: three more blocks, then the guard breaks.
+        for (int hit = 0; hit < 4 && net.mavenmc.combat.guard.GuardServer.isGuarding(player); hit++) {
             helper.assertTrue(net.mavenmc.combat.guard.GuardServer.tryBlock(player, level.damageSources().mobAttack(front), STAMINA),
                     "blocked (also the breaking hit does no damage)");
         }

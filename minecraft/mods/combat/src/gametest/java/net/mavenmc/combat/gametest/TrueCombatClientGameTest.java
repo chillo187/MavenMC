@@ -52,7 +52,7 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             LOGGER.info("[benchmark] Dodge roll distance {} blocks (configured 3)", String.format(java.util.Locale.ROOT, "%.2f", distance));
             context.takeScreenshot("true_combat-after-roll-cooldown-display");
             if (!context.computeOnClient(client -> StaminaHud.drawsItself() && StaminaHud.hasContent(client))) {
-                throw new AssertionError("the stamina wheel must show while the stamina refills (without True HUD)");
+                throw new AssertionError("the stamina arrows must show while the stamina refills (without True HUD)");
             }
 
             if (context.computeOnClient(client -> DodgeClient.rollsStarted()) != 1) {
@@ -61,20 +61,18 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             if (distance < 2.0 || distance > 4.5) {
                 throw new AssertionError("roll distance " + distance + " is not about 3 blocks");
             }
-            // Rolls cost stamina by default: 25 → 15 (refilled a little since).
+            // A roll costs one arrow: 40 → 20 (refilled a little since).
             float stamina = context.computeOnClient(client -> StaminaClient.stamina());
-            if (stamina > 20.0F) {
+            if (stamina > 30.0F) {
                 throw new AssertionError("expected the roll to cost stamina, client shows " + stamina);
             }
 
-            // Enchanted armor: Multi-Dodge I (2 rolls) and Longfooted III (6 blocks).
-            world.getServer().runCommand("item replace entity @a armor.head with minecraft:iron_helmet[minecraft:enchantments={\"true_combat:multi_dodge\":1}]");
+            // Enchanted armor: Longfooted III (6 blocks); the stamina refills to two arrows (40 points) meanwhile.
             world.getServer().runCommand("item replace entity @a armor.feet with minecraft:iron_boots[minecraft:enchantments={\"true_combat:longfooted\":3}]");
-            context.waitTicks(180); // both charges recharge one after another (2 x 4 s)
-            int maxCharges = context.computeOnClient(client -> DodgeClient.rules().maxCharges());
+            context.waitTicks(100);
             float rollDistance = context.computeOnClient(client -> DodgeClient.rules().distance());
-            if (maxCharges != 2 || rollDistance != 6.0F) {
-                throw new AssertionError("enchantments not applied: " + maxCharges + " rolls, " + rollDistance + " blocks");
+            if (rollDistance != 6.0F) {
+                throw new AssertionError("Longfooted not applied: " + rollDistance + " blocks");
             }
             Vec3 before = context.computeOnClient(client -> client.player.position());
             context.getInput().pressKey(TrueCombatClient.ROLL_KEY);
@@ -86,11 +84,13 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             LOGGER.info("[benchmark] Enchanted double roll distance {} blocks (2 x 6 configured)",
                     String.format(java.util.Locale.ROOT, "%.2f", Math.hypot(after.x - before.x, after.z - before.z)));
             if (rolls != 3) {
-                throw new AssertionError("Multi-Dodge: expected two more rolls, rolls started: " + rolls);
+                throw new AssertionError("two arrows: expected two more rolls, rolls started: " + rolls);
             }
+            context.computeOnClient(client -> TrueCombat.managedConfig().save(TrueCombat.config()
+                    .withCooldownDisplay(CombatConfig.CooldownDisplay.WHILE_RECHARGING)));
             context.waitTicks(200);
             if (context.computeOnClient(client -> StaminaHud.hasContent(client))) {
-                throw new AssertionError("the stamina wheel must hide when it is full again");
+                throw new AssertionError("with \"while not full\" the stamina display must hide when it is full again");
             }
             benchmark(context);
             weaponCombo(context, world);

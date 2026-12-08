@@ -10,8 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * The stamina display in one of three styles (setting "Stamina display"): the wheel, a bar or arrows (10 points
- * each). All three show stamina points only: armor makes actions cost more, it never changes the display.
+ * The stamina display in one of three styles (setting "Stamina display"): arrows (default, one per roll of
+ * {@link StaminaState#ROLL_COST} points, with the roll key next to them), a bar or the wheel.
  *
  * <p>The stamina wheel next to the crosshair: a ring that fills clockwise from the top. A full ring is a full wheel
  * ({@link StaminaState#WHEEL} points); only the part the player has (base plus bonuses) is drawn, so the wheel
@@ -40,11 +40,8 @@ public final class StaminaHud implements HudElement {
         if (minecraft.player == null || minecraft.player.isSpectator() || !StaminaClient.used()) {
             return false;
         }
-        if (style() == CombatConfig.StaminaDisplay.TILES) {
-            // The arrows sit in the status bar row above the hunger bar: shown like the other status bars (whenever
-            // the survival bars are), unless the display is switched off.
-            return TrueCombat.config().cooldownDisplay() != CombatConfig.CooldownDisplay.OFF
-                    && minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer();
+        if (style() == CombatConfig.StaminaDisplay.TILES && (minecraft.gameMode == null || !minecraft.gameMode.canHurtPlayer())) {
+            return false; // the arrows sit in the status bar row: only where the survival bars are
         }
         return switch (TrueCombat.config().cooldownDisplay()) {
             case OFF -> false;
@@ -65,35 +62,43 @@ public final class StaminaHud implements HudElement {
     static final int BAR_HEIGHT = 2;
     /** Distance from the screen centre (crosshair) to the top of the bar or the tiles. */
     static final int BELOW_CROSSHAIR = 9;
-    /** Tiles: one arrow per {@link #POINTS_PER_TILE} stamina points (armor changes the costs, never the display). */
-    static final float POINTS_PER_TILE = 10.0F;
-    /** Arrow sprite: '.' empty, 'o' outline, 'L' light upper arm, 'M' tip, 'D' darker lower arm. */
+    /** Arrows: one per roll ({@link StaminaState#ROLL_COST} points), five on a full wheel (owner decision 2026-12-08). */
+    static final float POINTS_PER_TILE = StaminaState.ROLL_COST;
+    /** Chevron sprite: '.' empty, 'o' outline, 'L' light upper arm, 'M' tip, 'D' darker lower arm. */
     private static final String[] ARROW = {
-            ".ooo.....",
-            "oLLLo....",
-            ".oLLLo...",
-            "..oLLLo..",
-            "...oMMMo.",
-            "..oDDDo..",
-            ".oDDDo...",
-            "oDDDo....",
-            ".ooo....."
+            "ooo....",
+            "oLLo...",
+            ".oLLo..",
+            "..oLLo.",
+            "...oMMo",
+            "..oDDo.",
+            ".oDDo..",
+            "oDDo...",
+            "ooo...."
     };
-    private static final int TILE_WIDTH = 9;
-    private static final int TILE_HEIGHT = ARROW.length;
-    /** Horizontal step from one arrow to the next (they nest like ">>>"). */
-    private static final int TILE_STEP = 6;
-    private static final int MAX_TILES = 10;
+    /** Each arrow sits on a dark rounded tile of this size; the chevron is centred on it. */
+    private static final int TILE_WIDTH = 11;
+    private static final int TILE_HEIGHT = 11;
+    private static final int ARROW_LEFT = 2;
+    private static final int ARROW_TOP = 1;
+    /** Horizontal step from one tile to the next (1 pixel gap). */
+    private static final int TILE_STEP = 12;
+    private static final int MAX_TILES = 5;
+    /** Gap between the roll key and the arrows. */
+    private static final int KEY_GAP = 2;
     /** Arrows: centred over the hunger bar (its middle is 50 pixels right of the screen centre)... */
     static final int ARROWS_CENTRE_X = 50;
     /** ...in the row of the armor bar (its bottom is 40 pixels above the screen bottom). */
     static final int ARROWS_ABOVE_BOTTOM = 40;
     /** Height of one status row (the air bubbles move the arrows up by this). */
     private static final int AIR_ROW = 10;
-    /** Arrow colours: outline, light, tip, dark – full, empty and exhausted. */
-    private static final int[] FULL = {0xF0142238, 0xFFF2F8FF, 0xFFB4D6FF, 0xFF3F86E0};
-    private static final int[] EMPTY = {0xA0142238, 0x55C8D8F0, 0x55A0B8D8, 0x55607898};
-    private static final int[] TIRED = {0xF0381410, 0xFFFFD8D0, 0xFFFF8C7C, 0xFFD83A2C};
+    private static final int TILE_BACKGROUND = 0xA0000000;
+    private static final int EXHAUSTED_RGB = 0xD83A2C;
+    /** Ticks an arrow lights up after it became full. */
+    private static final int FLASH_TICKS = 6;
+    private static final int[] FLASH = new int[MAX_TILES];
+    /** Full arrows at the last tick (-1: unknown, e.g. just joined). */
+    private static int lastFull = -1;
 
     static CombatConfig.StaminaDisplay style() {
         return TrueCombat.config().staminaDisplay();
@@ -104,7 +109,7 @@ public final class StaminaHud implements HudElement {
         return switch (style()) {
             case WHEEL -> SIZE;
             case BAR -> barWidth(StaminaClient.max());
-            case TILES -> (tiles() - 1) * TILE_STEP + TILE_WIDTH;
+            case TILES -> arrowsWidth() + keyWidth();
         };
     }
 
@@ -115,6 +120,25 @@ public final class StaminaHud implements HudElement {
             case BAR -> BAR_HEIGHT;
             case TILES -> TILE_HEIGHT;
         };
+    }
+
+    private static int arrowsWidth() {
+        return (tiles() - 1) * TILE_STEP + TILE_WIDTH;
+    }
+
+    /** Width of the roll key with its gap, 0 when it is not shown. */
+    private static int keyWidth() {
+        return TrueCombat.config().keyHint() ? Math.max(TILE_WIDTH, Minecraft.getInstance().font.width(keyLabel()) + 5) + KEY_GAP : 0;
+    }
+
+    /** Short name of the roll key: "E", "Alt", "4" (the last word of longer names, at most three characters). */
+    static String keyLabel() {
+        String name = TrueCombatClient.ROLL_KEY.getTranslatedKeyMessage().getString().trim();
+        if (name.length() > 3) {
+            int space = name.lastIndexOf(' ');
+            name = space >= 0 && name.length() - space - 1 <= 4 ? name.substring(space + 1) : name;
+        }
+        return name.length() > 3 ? name.substring(0, 3) : name;
     }
 
     private static int barWidth(float points) {
@@ -144,36 +168,66 @@ public final class StaminaHud implements HudElement {
     }
 
     private static void drawTiles(GuiGraphicsExtractor graphics, int x, int y) {
+        int key = keyWidth();
+        boolean keyLeft = TrueCombat.config().keyHintSide() == CombatConfig.KeyHintSide.LEFT;
+        if (key > 0) {
+            drawKey(graphics, keyLeft ? x : x + arrowsWidth() + KEY_GAP, y, key - KEY_GAP);
+        }
+        int arrowsX = key > 0 && keyLeft ? x + key : x;
         float max = StaminaClient.max();
         float stamina = Math.clamp(StaminaClient.stamina(), 0.0F, max);
         boolean tired = StaminaClient.exhausted();
-        if (max != tilesMax || stamina != tilesStamina || tired != tilesTired) {
-            computeTileRuns(max, stamina, tired);
+        int rgb = TrueCombat.config().arrowRgb();
+        int flashMask = 0;
+        for (int i = 0; i < MAX_TILES; i++) {
+            flashMask |= FLASH[i] > 0 ? 1 << i : 0;
+        }
+        if (max != tilesMax || stamina != tilesStamina || tired != tilesTired || rgb != tilesRgb || flashMask != tilesFlash) {
+            computeTileRuns(max, stamina, tired, rgb, flashMask);
         }
         for (int run = 0; run < tileRunCount; run += 4) {
             int row = TILE_RUNS[run];
-            graphics.fill(x + TILE_RUNS[run + 1], y + row, x + TILE_RUNS[run + 2], y + row + 1, TILE_RUNS[run + 3]);
+            graphics.fill(arrowsX + TILE_RUNS[run + 1], y + row, arrowsX + TILE_RUNS[run + 2], y + row + 1, TILE_RUNS[run + 3]);
         }
     }
 
-    /** Pixel runs of the arrows (row, first column, end column, colour), recomputed only when the stamina changes. */
-    private static final int[] TILE_RUNS = new int[4 * MAX_TILES * TILE_HEIGHT * 8];
+    /** The roll key as a small key cap: light rim, dark face, white letter. */
+    private static void drawKey(GuiGraphicsExtractor graphics, int x, int y, int width) {
+        graphics.fill(x + 1, y, x + width - 1, y + TILE_HEIGHT, 0xFFA8A8A8);
+        graphics.fill(x, y + 1, x + width, y + TILE_HEIGHT - 1, 0xFFA8A8A8);
+        graphics.fill(x + 1, y + 1, x + width - 1, y + TILE_HEIGHT - 1, 0xFF2E2E2E);
+        graphics.fill(x + 1, y + TILE_HEIGHT - 2, x + width - 1, y + TILE_HEIGHT - 1, 0xFF1A1A1A);
+        Minecraft minecraft = Minecraft.getInstance();
+        String label = keyLabel();
+        graphics.text(minecraft.font, label, x + (width - minecraft.font.width(label) + 1) / 2, y + 2, 0xFFFFFFFF, false);
+    }
+
+    /** Pixel runs of the arrows (row, first column, end column, colour), recomputed only when something changes. */
+    private static final int[] TILE_RUNS = new int[4 * MAX_TILES * TILE_HEIGHT * 10];
     private static int tileRunCount;
     private static float tilesMax = -1.0F;
     private static float tilesStamina = -1.0F;
     private static boolean tilesTired;
+    private static int tilesRgb = -1;
+    private static int tilesFlash = -1;
 
-    private static void computeTileRuns(float max, float stamina, boolean tired) {
+    private static void computeTileRuns(float max, float stamina, boolean tired, int rgb, int flashMask) {
         tilesMax = max;
         tilesStamina = stamina;
         tilesTired = tired;
+        tilesRgb = rgb;
+        tilesFlash = flashMask;
         tileRunCount = 0;
+        int[] full = palette(tired ? EXHAUSTED_RGB : rgb, 0xFF);
+        int[] empty = palette(tired ? EXHAUSTED_RGB : rgb, 0x48);
+        int[] flash = palette(0xFFFFFF, 0xFF);
         int count = tiles();
         for (int tile = 0; tile < count; tile++) {
-            // Each arrow holds 10 points and fills from left to right; the last one can be cut (e.g. 25 = 2.5 arrows).
+            // Each arrow holds one roll and fills from left to right; the last one can be cut (e.g. 50 = 2.5 arrows).
             float start = tile * POINTS_PER_TILE;
             int owned = Math.round(Math.clamp((max - start) / POINTS_PER_TILE, 0.0F, 1.0F) * TILE_WIDTH);
             float filled = Math.clamp((stamina - start) / POINTS_PER_TILE, 0.0F, 1.0F) * TILE_WIDTH;
+            int[] lit = (flashMask & (1 << tile)) != 0 ? flash : full;
             int left = tile * TILE_STEP;
             for (int row = 0; row < TILE_HEIGHT; row++) {
                 int runStart = 0;
@@ -181,11 +235,15 @@ public final class StaminaHud implements HudElement {
                 for (int column = 0; column <= TILE_WIDTH; column++) {
                     int color = 0;
                     if (column < owned) {
-                        int part = ".oLMD".indexOf(ARROW[row].charAt(column)) - 1;
-                        if (part >= 0) {
-                            // The outline of a filled column is the full outline; partly filled arrows split by column.
-                            int[] palette = column + 0.5F <= filled ? (tired ? TIRED : FULL) : EMPTY;
-                            color = palette[part];
+                        boolean corner = (row == 0 || row == TILE_HEIGHT - 1) && (column == 0 || column == TILE_WIDTH - 1);
+                        color = corner ? 0 : TILE_BACKGROUND;
+                        int sx = column - ARROW_LEFT;
+                        int sy = row - ARROW_TOP;
+                        if (sy >= 0 && sy < ARROW.length && sx >= 0 && sx < ARROW[sy].length()) {
+                            int part = ".oLMD".indexOf(ARROW[sy].charAt(sx)) - 1;
+                            if (part >= 0) {
+                                color = (column + 0.5F <= filled ? lit : empty)[part];
+                            }
                         }
                     }
                     if (color != runColor) {
@@ -201,6 +259,50 @@ public final class StaminaHud implements HudElement {
                 }
             }
         }
+    }
+
+    /** Arrow colours from one base colour: outline, light upper arm, tip, base lower arm (with this alpha). */
+    static int[] palette(int rgb, int alpha) {
+        return new int[]{argb(alpha, mix(rgb, 0x000000, 0.7F)), argb(alpha, mix(rgb, 0xFFFFFF, 0.55F)),
+                argb(alpha, mix(rgb, 0xFFFFFF, 0.25F)), argb(alpha, rgb)};
+    }
+
+    private static int mix(int rgb, int other, float amount) {
+        int r = Math.round(((rgb >> 16) & 0xFF) * (1 - amount) + ((other >> 16) & 0xFF) * amount);
+        int g = Math.round(((rgb >> 8) & 0xFF) * (1 - amount) + ((other >> 8) & 0xFF) * amount);
+        int b = Math.round((rgb & 0xFF) * (1 - amount) + (other & 0xFF) * amount);
+        return (r << 16) | (g << 8) | b;
+    }
+
+    private static int argb(int alpha, int rgb) {
+        return (alpha << 24) | (rgb & 0xFFFFFF);
+    }
+
+    /**
+     * Once per client tick: an arrow that became full lights up and plays a quiet sound (settings "Flash arrow when
+     * full", "Sound when an arrow is full").
+     */
+    public static void tick(Minecraft minecraft) {
+        for (int i = 0; i < MAX_TILES; i++) {
+            if (FLASH[i] > 0) {
+                FLASH[i]--;
+            }
+        }
+        if (minecraft.player == null || !StaminaClient.used()) {
+            lastFull = -1;
+            return;
+        }
+        int full = Math.min(MAX_TILES, (int) ((StaminaClient.stamina() + 0.05F) / POINTS_PER_TILE));
+        if (lastFull >= 0 && full > lastFull && !StaminaClient.exhausted()) {
+            if (TrueCombat.config().readyFlash()) {
+                FLASH[full - 1] = FLASH_TICKS;
+            }
+            if (TrueCombat.config().readySound() && !minecraft.player.isSpectator()) {
+                minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                        net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME, 1.8F, 0.35F));
+            }
+        }
+        lastFull = full;
     }
 
     /** Draws the wheel with its top-left corner at ({@code x}, {@code y}). */

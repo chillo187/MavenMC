@@ -33,15 +33,15 @@ Server-authoritative.
 |---|---------|-------|
 | D1 | Roll | key **R** (default, changeable in the vanilla controls). Rolls in the direction of the movement keys (forward, back, sideways, diagonal); without movement input: forward in view direction |
 | D2 | Distance | base distance 3 blocks on flat ground (server setting); reduced in liquids/cobwebs by vanilla movement physics |
-| D3 | Charges and cooldown | 1 charge by default; each used charge recharges after **4 s** (server setting); charges refill one after another |
-| D4 | Hunger | each roll adds exhaustion (server setting, default 0.5 – 8 rolls ≈ 1 hunger point); no roll at 3 or fewer drumsticks, like sprinting (server setting) |
+| D3 | Cost | **changed 2026-12-08 (owner):** a roll always costs **20 stamina = one arrow** (a full wheel of 100 = five arrows; start 40 = two arrows). No charges, no cooldown, nothing makes it cheaper or dearer (the armor penalty is gone) |
+| D4 | Hunger | **removed 2026-12-08 (owner):** no hunger mode any more (it had charges, a cooldown and hunger costs) |
 | D5 | Conditions | only on the ground and **not** while: using an item (eating, drawing a bow, blocking), jumping/falling, swimming or in water up to the eyes, riding, gliding with elytra, flying (creative/spectator), sleeping |
-| D6 | Enchantment **Multi-Dodge** | helmets; +1 charge per level; max II |
-| D7 | Enchantment **Acrobat** | chestplates and leggings; +10 % recharge speed per level (levels on both pieces add up); max III |
+| D6 | Enchantment **Multi-Dodge** | **removed 2026-12-08 (owner):** the only bonuses are more stamina, faster stamina refill and roll distance |
+| D7 | Enchantment **Acrobat** | chestplates and leggings; **since 2026-12-08** +15 % stamina refill per level (levels on both pieces add up); max III |
 | D8 | Enchantment **Longfooted** | boots; +1 block roll distance per level; max III |
 | D9 | Invulnerability | short invulnerability during the roll ("i-frames"): server setting, default **off** |
 | D10 | Feedback | short vanilla sound and dust particles when rolling; "not ready" click when the key is pressed during cooldown (client setting) |
-| D11 | Cooldown display | **always available, without True HUD**: one marker per charge, filling up while recharging, default just below the crosshair, visible on first start (client setting on/off). With True HUD installed the same display is also a True HUD module (`true_combat:dodge`) and can be moved/resized/hidden in the HUD editor |
+| D11 | Stamina display | **since 2026-12-08:** default **arrows** – one arrow per roll (20 points) on a dark tile, filling from left to right, centred over the hunger bar in the armor row, with the roll key as a small key cap beside them (client settings: show/hide the key, its side, arrow colour, sound and flash when an arrow is full, show always or only while not full). Bar and wheel stay as alternatives. With True HUD the display is the module `true_combat:stamina` |
 | D12 | Roll animation | own body animation: the player model rolls; other players with the mod see it too. Built as the start of a small animation layer that later features reuse (section 2.4) |
 
 ### 2.3 Feature "Block and parry" – folded into phase C4 of `TRUE_COMBAT_SYSTEM_PLAN.md` (owner 2026-12-04); the values below are its defaults
@@ -105,9 +105,9 @@ license checked before their spec (Epic Fight, Better Combat: public information
   speed = distance × (1 − drag of the block below), so the roll covers the configured distance on any floor
   (ice included); in shallow water half the distance. A refused request costs nothing and the client's copy
   is corrected by the server's answer. (Implementation note 2.18: this replaces "server sends the impulse".)
-- **Values as attributes (package 2.19, done):** three own entity attributes (bonus only; base values from the config,
-  added to players with Fabric's `FabricDefaultAttributeRegistry.MODIFY`) (`true_combat:roll_charges`, `roll_recharge`,
-  `roll_distance`). The enchantments are **data-driven 26.3 enchantments** (JSON from DataGen) with the vanilla
+- **Values as attributes (package 2.19, done; reduced 2026-12-08):** own entity attributes (bonus only; base values
+  from the config, added to players with Fabric's `FabricDefaultAttributeRegistry.MODIFY`): `true_combat:roll_distance`,
+  `max_stamina`, `stamina_regen` (`roll_charges` and `roll_recharge` were removed with the hunger mode). The enchantments are **data-driven 26.3 enchantments** (JSON from DataGen) with the vanilla
   `attributes` effect, so armor or other mods can change the values too; the mod only reads the attributes.
   Exact 26.3 classes are taken from the real jars (api-dump workflow).
 - **Enchantment availability:** enchanting table, enchanted books (villagers, loot), anvil; normal (not

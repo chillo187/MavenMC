@@ -67,7 +67,7 @@ public final class CombatNetworking {
             GuardServer.forget(handler.getPlayer());
             StaminaServer.forget(handler.getPlayer());
         });
-        // Enchanted armor changes the limits (Multi-Dodge, Acrobat, Longfooted).
+        // Enchanted armor changes the limits (Longfooted: roll distance; Stamina, Acrobat: the stamina wheel).
         ServerEntityEvents.EQUIPMENT_CHANGE.register((entity, slot, previous, current) -> {
             if (entity instanceof ServerPlayer player && slot.isArmor()) {
                 DodgeServer.equipmentChanged(player);

@@ -13,15 +13,11 @@ import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Bonus attributes of the dodge roll (spec D6–D8). The enchantments Multi-Dodge, Acrobat and Longfooted are
- * data-driven (JSON) and raise these with the vanilla {@code minecraft:attributes} effect, so armor or other mods
- * can change the values too. The base values come from the config; the attributes only hold the bonus.
+ * Bonus attribute of the dodge roll: its distance (the enchantment Longfooted raises it with the vanilla
+ * {@code minecraft:attributes} effect, so armor or other mods can change it too). The base value comes from the
+ * config; the attribute only holds the bonus. Rolls always cost the same stamina (owner decision 2026-12-08).
  */
 public final class DodgeAttributes {
-    /** Extra rolls in a row (Multi-Dodge: +1 per level). */
-    public static final Holder<Attribute> ROLL_CHARGES = register("roll_charges", 10);
-    /** Extra recharge speed as a fraction (Acrobat: +0.1 = +10 % per level, chest and legs add up). */
-    public static final Holder<Attribute> ROLL_RECHARGE = register("roll_recharge", 5);
     /** Extra roll distance in blocks (Longfooted: +1 per level). */
     public static final Holder<Attribute> ROLL_DISTANCE = register("roll_distance", 10);
 
@@ -40,8 +36,6 @@ public final class DodgeAttributes {
     public static void initialize() {
         // Matched by registry id: in 26.3 the player entity type is no longer a constant on EntityType.
         FabricDefaultAttributeRegistry.MODIFY.register(context -> context.modify(DodgeAttributes::isPlayer, (type, builder) -> builder
-                .add(ROLL_CHARGES)
-                .add(ROLL_RECHARGE)
                 .add(ROLL_DISTANCE)));
     }
 

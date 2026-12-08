@@ -59,17 +59,6 @@ public final class DodgeMath {
         return distance * (1 - drag);
     }
 
-    /**
-     * Ticks until one used roll is available again.
-     *
-     * @param cooldownSeconds base cooldown from the config
-     * @param speedBonus      extra recharge speed as a fraction (Acrobat: 0.1 per level, chest and legs add up)
-     */
-    public static int rechargeTicks(int cooldownSeconds, double speedBonus) {
-        double speed = 1.0 + Math.max(0.0, speedBonus);
-        return Math.max(1, (int) Math.round(cooldownSeconds * 20 / speed));
-    }
-
     /** Yaw in degrees (Minecraft: 0 = south, 90 = west) of a world direction. */
     public static float yawOf(float x, float z) {
         return (float) Math.toDegrees(Math.atan2(-x, z));

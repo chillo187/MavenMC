@@ -294,7 +294,6 @@ public final class AttackServer {
                 }
                 running.tried.get(i).add(target);
                 hit(player, target, running.attack.damage() * phase.damage(), phase.hand(), running.type);
-                net.mavenmc.combat.guard.GuardServer.dealtDamage(player);
                 running.hits[i]++;
             }
         }

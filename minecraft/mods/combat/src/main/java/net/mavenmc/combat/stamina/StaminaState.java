@@ -3,8 +3,10 @@ package net.mavenmc.combat.stamina;
 /**
  * Stamina of one player (pure logic, unit-tested): the stamina wheel. A full wheel holds {@link #WHEEL} points; the
  * player starts with a part of it (config) and bonuses (attributes) extend it. It refills at a steady pace whenever
- * no stamina was spent for a moment; attacks and holding the guard do not stop it. When it runs empty the player is
- * exhausted (wheel red, nothing that costs stamina works) until a quarter of the own wheel is back.
+ * no stamina was spent for a moment; attacks and holding the guard do not stop it. A roll always costs
+ * {@link #ROLL_COST} (one arrow), a blocked hit {@link #BLOCK_COST} – nothing makes them cheaper or dearer (owner
+ * decision 2026-12-08). When it runs empty the player is exhausted (red, nothing that costs stamina works) until one
+ * full arrow is back.
  */
 public final class StaminaState {
     /** Points of a full wheel. */
@@ -13,8 +15,10 @@ public final class StaminaState {
     public static final int REGEN_DELAY_TICKS = 20;
     /** Points per tick at 100 % regeneration (5 per second). */
     public static final float REGEN_PER_TICK = 5.0F / 20.0F;
-    /** Part of the own wheel that must be back before an exhausted player can act again. */
-    public static final float RECOVER_RATIO = 0.25F;
+    /** Stamina points of a roll: one arrow, five on a full wheel. */
+    public static final float ROLL_COST = 20.0F;
+    /** Stamina points of a blocked hit: half an arrow. */
+    public static final float BLOCK_COST = 10.0F;
     /** Below this the wheel counts as empty. */
     private static final float EMPTY = 0.05F;
 
@@ -30,7 +34,7 @@ public final class StaminaState {
         return stamina;
     }
 
-    /** The wheel ran empty and is not yet a quarter full again. */
+    /** The wheel ran empty and one arrow is not yet full again. */
     public boolean exhausted() {
         return exhausted;
     }
@@ -72,19 +76,8 @@ public final class StaminaState {
         if (stamina > max) {
             stamina = max;
         }
-        if (exhausted && stamina >= max * RECOVER_RATIO) {
+        if (exhausted && stamina >= Math.min(ROLL_COST, max) - EMPTY) {
             exhausted = false;
         }
-    }
-
-    /**
-     * Heavy armor makes stamina costs higher: player weight 40, each armor point 2.5.
-     *
-     * @param armor   the player's armor points
-     * @param penalty how strongly the weight counts, 0..1
-     */
-    public static float costFactor(double armor, float penalty) {
-        float weight = 40.0F + (float) armor * 2.5F;
-        return (weight / 40.0F - 1.0F) * penalty + 1.0F;
     }
 }

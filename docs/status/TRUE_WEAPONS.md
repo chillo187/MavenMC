@@ -6,36 +6,14 @@ published together with all True mods. Open for the owner: credits for the range
 them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 
 ## Requests to other chats
-- **True Combat chat (2026-12-08, owner approved):** port Epic Fight's weapon attributes **armor negation** and
-  **impact** (stagger/stun of the target) – today only `max_targets` (Epic Fight's max strikes) is used, so e.g. katana
-  and tachi feel almost the same. Epic Fight's values (checked in Epic Fight's data and
-  `EpicFightItemCapabilityPresets`, iron): dagger armor negation 10, impact 0.7; uchigatana impact 0.6; tachi and
-  longsword impact 2.0; greatsword impact 3.6; spear one-handed armor negation 12 / impact 2.3, two-handed 0 / 1.6;
-  axe per tier armor negation 0 + 10/tier, impact 0.7 + 0.3/tier (`setTierValues`); Epic Fight Extra's great tachi
-  armor negation 30, impact 2.6. Suggested: `armor_negation` and `impact` fields in the weapon type (per hand style
-  where Epic Fight has one/two-hand values). True Weapons then sets battle axe = Epic Fight's axe values; for the
-  hammer Epic Fight has no values (would be the owner's call).
-  Swing sounds (request below): Epic Fight's presets use `WHOOSH` (default), `WHOOSH_SMALL` (dagger), `WHOOSH_BIG`
-  (greatsword), `WHOOSH_ROD` (spear) and hit sounds `BLADE_HIT`, wood `BLUNT_HIT`, stone `BLUNT_HIT_HARD`.
-- **True Combat chat (2026-12-08, owner request):** the tachi (True Combat's type `true_combat:tachi`, also used by
-  all True Weapons tachis) should go on the **back** with R, not on the belt – at the hip its blade reaches into
-  the ground. Please set `"sheath": "back"` in `weapon_type/tachi.json` (and check its back position like the
-  greatsword's).
-- **True Combat chat (2026-12-08, owner question "why do weapons have no swing/hit sounds?"):** True Combat plays
-  no sound when an attack swings (the plan lists "sounds" per attack, `docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`, not
-  implemented yet). Please add a swing sound per attack (e.g. a `sound` field in the weapon type's attacks, defaults per
-  type: light whoosh for dagger/sword/katana, heavier for greatsword/battle axe/hammer – Epic Fight's swing sounds
-  are covered by the owner's permission) and check that hits still play vanilla's hit sounds (strong/weak/crit/
-  sweep). True Weapons then sets the sounds for battle axe and hammer.
-- **True Combat chat (2026-12-07):** `efx_weapon_types.py` writes no stances for True Weapons' types (WEAPONS has no
-  STANCES entry), so battle axe and hammer keep the plain `ef_idle`/`ef_walk`/`ef_run` poses. If Epic Fight Extra has
-  matching living motions (axe / one-handed hammer), please add them to the tool; True Weapons then regenerates.
-- **True Combat chat (2026-12-06, owner question "what happens to a sheathed weapon on death?"):** checked in the
-  code (`TrueCombat` ALLOW_DEATH → `SheathServer.beforeDeath`): the weapons go back into the inventory just before
-  death and drop with it (keepInventory: they stay), so nothing is lost. Please add a game test for this (death with
-  a sheathed weapon → item dropped / kept with keepInventory) and check two edge cases: (1) a totem of undying saves
-  the player – ALLOW_DEATH already ran, so the weapon is unsheathed into the inventory although the player lives;
-  (2) keepInventory with a full inventory – `give()` drops the weapon on the ground instead of keeping it.
+- Done (True Combat chat, 2026-12-08): swing sounds (`swing_sound` per weapon type), vanilla hit sounds checked,
+  axe stance in `tools/animations/weapon_types.py`, sheathed weapons kept on death (totem, keepInventory, game test),
+  tachi on the back, weapon-type field `impact` (hit stun, attack step stop). True Weapons regenerated battle axe and
+  hammer (axe run stance), set `swing_sound` `true_combat:weapon.swing` (Epic Fight's axe preset uses the default
+  whoosh) and `impact` 1.3 (Epic Fight's iron axe; the hammer has no Epic Fight value – same as the axe, owner
+  2026-12-08).
+- **True Combat chat (2026-12-08, still open from the owner-approved request):** Epic Fight's **armor negation**
+  (dagger 10, one-handed spear 12, axe +10 per tier) – only `impact` was ported so far.
 - **True Combat chat (2026-12-06, owner approved):** Epic Fight Extra (epicfightx 1.2.2, NeoForge 1.21.1; the owner
   has the permission, the jar stays with the owner) for smoother combat animations. Findings: same biped skeleton as
   Epic Fight (no `Coord` joint), so `tools/epicfight/ef_to_pal.py` should read it; animations are baked at 30
@@ -137,4 +115,6 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 - 2026-12-08: owner rules: proposals only from Epic Fight (base) and its extension mods, own ideas labelled
   "EIGENER VORSCHLAG" (CLAUDE.md); special arrows and extra weapons later; enchantments belong to a separate mod
   (True Enchantments). Odachi not wanted (too close to tachi/katana).
+- 2026-12-08: battle axe and hammer regenerated with `tools/animations/weapon_types.py` (True Combat's types unchanged
+  by the run), plus `swing_sound` and `impact` 1.3 (see requests).
   Credits for Awesome 3D Mace: owner adds them at the end.

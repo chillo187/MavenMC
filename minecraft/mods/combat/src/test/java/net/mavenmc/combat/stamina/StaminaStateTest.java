@@ -50,9 +50,11 @@ class StaminaStateTest {
         }
         assertEquals(15.0F, state.stamina(), 1.0E-4);
         assertFalse(state.tryConsume(1.0F), "exhausted: nothing that costs stamina works");
-        for (int tick = 0; tick < 20; tick++) {
-            state.tick(40.0F, 1.0F);
+        for (int tick = 0; tick < StaminaState.REGEN_DELAY_TICKS + 19; tick++) {
+            state.tick(40.0F, 1.0F); // the attempt paused the refill again
         }
+        assertTrue(state.exhausted(), "19.75 points: one arrow is not back yet");
+        state.tick(40.0F, 1.0F);
         assertFalse(state.exhausted(), "one arrow (20 points) is back");
         assertTrue(state.tryConsume(StaminaState.ROLL_COST));
     }

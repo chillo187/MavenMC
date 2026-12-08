@@ -7,6 +7,8 @@ import net.mavenmc.backpacks.BackpackItems;
 import net.mavenmc.backpacks.BackpackMenu;
 import net.mavenmc.backpacks.BackpackDesign;
 import net.mavenmc.backpacks.BackSlot;
+import net.mavenmc.backpacks.BackpackAugment;
+import net.mavenmc.backpacks.BackpackAugmentEffects;
 import net.mavenmc.backpacks.BackpackBlock;
 import net.mavenmc.backpacks.BackpackBlocks;
 import net.mavenmc.backpacks.BackpackBlockEntity;
@@ -361,12 +363,79 @@ public final class TrueBackpacksGameTest {
         ServerPlayer player = survivalWearing(helper, backpack);
         ItemStack bow = new ItemStack(Items.BOW);
         player.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        check(player.getProjectile(bow).isEmpty(), "without the Quiver augment the bow must not use backpack arrows");
+        BackSlot.worn(player).set(BackpackAugment.Components.AUGMENTS, BackpackAugment.unlock(0, BackpackAugment.QUIVER));
         check(player.getProjectile(bow).is(Items.ARROW), "bow does not see the arrows in the backpack");
         Items.BOW.releaseUsing(bow, helper.getLevel(), player, bow.getUseDuration(player) - 20);
         ItemStack left = new BackpackContainer(BackSlot.worn(player)).getItem(5);
         check(left.is(Items.ARROW) && left.getCount() == 4, "arrow was not taken from the backpack: " + left);
         player.getInventory().setItem(9, new ItemStack(Items.SPECTRAL_ARROW, 1));
         check(player.getProjectile(bow).is(Items.SPECTRAL_ARROW), "inventory arrows must come first");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void augmentsUnlockFor30LevelsAndToggle(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.giveExperienceLevels(29);
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+        player.setItemSlot(EquipmentSlot.MAINHAND, backpack);
+        BackpackItem.open(player, InteractionHand.MAIN_HAND);
+        BackpackMenu menu = (BackpackMenu) player.containerMenu;
+        int magnet = BackpackMenu.UNLOCK_AUGMENT + BackpackAugment.MAGNET.bay();
+        check(!menu.clickMenuButton(player, magnet), "augment unlocked with 29 levels");
+        check(!menu.clickMenuButton(player, BackpackMenu.TOGGLE_AUGMENT), "locked augment could be toggled");
+        player.giveExperienceLevels(1);
+        check(menu.clickMenuButton(player, magnet), "augment unlock with 30 levels failed");
+        check(player.experienceLevel == 0, "augment must cost 30 levels");
+        check(BackpackAugment.active(backpack, BackpackAugment.MAGNET), "unlocked magnet must start switched on");
+        check(!BackpackAugment.active(backpack, BackpackAugment.QUIVER), "other augments must stay locked");
+        check(menu.clickMenuButton(player, BackpackMenu.TOGGLE_AUGMENT + BackpackAugment.MAGNET.bay()), "toggle failed");
+        check(!BackpackAugment.active(backpack, BackpackAugment.MAGNET), "magnet not switched off");
+        check(BackpackAugment.unlocked(BackpackAugment.bits(backpack), BackpackAugment.MAGNET), "switching off must keep the unlock");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void magnetPullsItemsIntoTheBackpack(GameTestHelper helper) {
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+        ServerPlayer player = survivalWearing(helper, backpack);
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5)));
+        net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(),
+                player.getX() + 4, player.getY() + 0.5, player.getZ(), new ItemStack(Items.DIRT, 5));
+        item.setNoPickUpDelay();
+        helper.getLevel().addFreshEntity(item);
+        check(BackpackAugmentEffects.pullItems(player) == 0, "magnet must do nothing while locked");
+        BackSlot.worn(player).set(BackpackAugment.Components.AUGMENTS, BackpackAugment.unlock(0, BackpackAugment.MAGNET));
+        check(BackpackAugmentEffects.pullItems(player) >= 1, "magnet did not pull the item");
+        check(item.getDeltaMovement().x < 0, "item does not fly towards the player");
+        ItemStack dirt = new ItemStack(Items.DIRT, 5);
+        BackpackPickup.insert(player, dirt);
+        check(dirt.isEmpty(), "with the magnet, collected items must go into the backpack first");
+        check(new BackpackContainer(BackSlot.worn(player)).getItem(0).is(Items.DIRT), "dirt not in the backpack");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void toolBeltTakesTheBestToolFromTheBackpack(GameTestHelper helper) {
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+        BackpackContainer fill = new BackpackContainer(backpack);
+        fill.setItem(2, new ItemStack(Items.DIAMOND_PICKAXE));
+        fill.setItem(3, new ItemStack(Items.IRON_AXE));
+        ServerPlayer player = survivalWearing(helper, backpack);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        check(!BackpackAugmentEffects.equipBestTool(player, Blocks.STONE.defaultBlockState(), pos), "tool belt worked while locked");
+        BackSlot.worn(player).set(BackpackAugment.Components.AUGMENTS, BackpackAugment.unlock(0, BackpackAugment.TOOL_BELT));
+        check(BackpackAugmentEffects.equipBestTool(player, Blocks.STONE.defaultBlockState(), pos), "no tool swapped in for stone");
+        check(player.getMainHandItem().is(Items.DIAMOND_PICKAXE), "pickaxe not in hand: " + player.getMainHandItem());
+        check(new BackpackContainer(BackSlot.worn(player)).getItem(2).is(Items.STICK), "held item did not go into the backpack");
+        helper.getLevel().setBlockAndUpdate(pos, Blocks.OAK_LOG.defaultBlockState());
+        check(BackpackAugmentEffects.equipBestTool(player, Blocks.OAK_LOG.defaultBlockState(), pos), "no axe swapped in for wood");
+        check(player.getMainHandItem().is(Items.IRON_AXE), "axe not in hand: " + player.getMainHandItem());
+        check(!BackpackAugmentEffects.equipBestTool(player, Blocks.OAK_LOG.defaultBlockState(), pos), "swapped although the axe is best");
         helper.succeed();
     }
 

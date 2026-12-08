@@ -28,5 +28,14 @@
   "gui.true_backpacks.hold_to_unlock": "Hold to unlock",
   "gui.true_backpacks.not_enough_levels": "Not enough levels",
   "gui.true_backpacks.rename": "Rename",
-  "gui.true_backpacks.sort": "Sort"
+  "gui.true_backpacks.sort": "Sort",
+  "augment.true_backpacks.magnet": "Magnet",
+  "augment.true_backpacks.magnet.description": "Pulls items within 6 blocks into the backpack",
+  "augment.true_backpacks.tool_belt": "Tool Belt",
+  "augment.true_backpacks.tool_belt.description": "Takes the best tool from the backpack when you mine",
+  "augment.true_backpacks.quiver": "Quiver",
+  "augment.true_backpacks.quiver.description": "Bows and crossbows shoot arrows from the backpack",
+  "gui.true_backpacks.augment.on": "On",
+  "gui.true_backpacks.augment.off": "Off",
+  "gui.true_backpacks.augment.toggle": "Click to switch"
 }

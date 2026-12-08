@@ -41,6 +41,16 @@ public final class BackpackContainer extends SimpleContainer implements Backpack
     }
 
     @Override
+    public int augments() {
+        return BackpackAugment.bits(backpack);
+    }
+
+    @Override
+    public void setAugments(int bits) {
+        backpack.set(BackpackAugment.Components.AUGMENTS, bits);
+    }
+
+    @Override
     public void setName(Component name) {
         if (name == null) {
             backpack.remove(DataComponents.CUSTOM_NAME);

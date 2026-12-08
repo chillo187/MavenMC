@@ -128,6 +128,35 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("sort button did not sort: slot 0 = " + first);
             }
             dump(context, "sorted", 900, 520);
+
+            // Augments (R3): hold the mouse on the locked Magnet bay to unlock it, then click it to switch it off.
+            world.getServer().runCommand("xp add @a 40 levels");
+            context.waitTicks(3);
+            int[] bay = context.computeOnClient(client -> {
+                var access = (net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor) client.gui.screen();
+                return new int[] {BackpackScreen.bayX(access.trueBackpacks$leftPos()) + BackpackScreen.BAY / 2,
+                        BackpackScreen.bayY(access.trueBackpacks$topPos(), 0) + BackpackScreen.BAY / 2};
+            });
+            context.getInput().setCursorPos(bay[0] * scale, bay[1] * scale);
+            context.waitTicks(3);
+            dump(context, "augment-locked", 900, 520);
+            context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(30);
+            context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            boolean magnetOn = world.getServer().computeOnServer(server -> net.mavenmc.backpacks.BackpackAugment.active(
+                    server.getPlayerList().getPlayers().getFirst().getMainHandItem(), net.mavenmc.backpacks.BackpackAugment.MAGNET));
+            if (!magnetOn) {
+                throw new AssertionError("holding the mouse on the Magnet bay did not unlock it");
+            }
+            dump(context, "augment-on", 900, 520);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            boolean magnetStillOn = world.getServer().computeOnServer(server -> net.mavenmc.backpacks.BackpackAugment.active(
+                    server.getPlayerList().getPlayers().getFirst().getMainHandItem(), net.mavenmc.backpacks.BackpackAugment.MAGNET));
+            if (magnetStillOn) {
+                throw new AssertionError("clicking the unlocked Magnet bay did not switch it off");
+            }
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
 

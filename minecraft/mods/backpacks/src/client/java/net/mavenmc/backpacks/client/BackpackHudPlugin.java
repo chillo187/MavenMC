@@ -1,6 +1,7 @@
 package net.mavenmc.backpacks.client;
 
 import net.mavenmc.backpacks.BackSlot;
+import net.mavenmc.backpacks.BackpackAugment;
 import net.mavenmc.backpacks.BackpackItem;
 import net.mavenmc.backpacks.BackpackSlots;
 import java.util.List;
@@ -40,7 +41,9 @@ public final class BackpackHudPlugin implements TrueHudPlugin {
         @Override
         public void collect(Minecraft minecraft, Consumer<ItemStack> sink) {
             ItemStack worn = BackSlot.worn(minecraft.player);
-            ItemContainerContents contents = worn.getItem() instanceof BackpackItem ? worn.get(DataComponents.CONTAINER) : null;
+            // Only with the Quiver augment do bows shoot from the backpack (R3), so only then does it count as ammo.
+            ItemContainerContents contents = worn.getItem() instanceof BackpackItem
+                    && BackpackAugment.active(worn, BackpackAugment.QUIVER) ? worn.get(DataComponents.CONTAINER) : null;
             if (contents == null) {
                 return;
             }

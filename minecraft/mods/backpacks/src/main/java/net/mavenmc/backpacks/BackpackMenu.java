@@ -40,7 +40,16 @@ public final class BackpackMenu extends ChestMenu {
 
         /** Sets the custom name, or removes it for {@code null}. */
         void setName(Component name);
+
+        /** Augment bits (see {@link BackpackAugment}). */
+        int augments();
+
+        void setAugments(int bits);
     }
+
+    /** Menu button ids: unlock augment bay 0..2 ({@code UNLOCK_AUGMENT + bay}) and toggle it ({@code TOGGLE_AUGMENT + bay}). */
+    public static final int UNLOCK_AUGMENT = 10;
+    public static final int TOGGLE_AUGMENT = 20;
 
     /** Longest backpack name (same as the anvil). */
     public static final int MAX_NAME_LENGTH = 50;
@@ -58,21 +67,24 @@ public final class BackpackMenu extends ChestMenu {
         this.stillThere = stillThere;
         this.storage = storage;
         this.data = new ContainerData() {
-            private int clientValue = BackpackSlots.START;
+            private final int[] clientValues = {BackpackSlots.START, 0};
 
             @Override
             public int get(int index) {
-                return storage != null ? storage.unlocked() : clientValue;
+                if (storage == null) {
+                    return clientValues[index];
+                }
+                return index == 0 ? storage.unlocked() : storage.augments();
             }
 
             @Override
             public void set(int index, int value) {
-                clientValue = value;
+                clientValues[index] = value;
             }
 
             @Override
             public int getCount() {
-                return 1;
+                return 2;
             }
         };
         addDataSlots(data);
@@ -101,6 +113,11 @@ public final class BackpackMenu extends ChestMenu {
         return data.get(0);
     }
 
+    /** Augment bits of the open backpack. */
+    public int augments() {
+        return data.get(1);
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (storage == null) {
@@ -108,6 +125,18 @@ public final class BackpackMenu extends ChestMenu {
         }
         if (id == SORT) {
             BackpackSorting.sort(getContainer(), storage.unlocked());
+            broadcastChanges();
+            return true;
+        }
+        if (id >= UNLOCK_AUGMENT && id < UNLOCK_AUGMENT + 3) {
+            return unlockAugment(player, BackpackAugment.values()[id - UNLOCK_AUGMENT]);
+        }
+        if (id >= TOGGLE_AUGMENT && id < TOGGLE_AUGMENT + 3) {
+            BackpackAugment augment = BackpackAugment.values()[id - TOGGLE_AUGMENT];
+            if (!BackpackAugment.unlocked(storage.augments(), augment)) {
+                return false;
+            }
+            storage.setAugments(BackpackAugment.toggle(storage.augments(), augment));
             broadcastChanges();
             return true;
         }
@@ -129,6 +158,26 @@ public final class BackpackMenu extends ChestMenu {
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
                     SoundSource.PLAYERS, 0.6F, 1.2F);
+        }
+        broadcastChanges();
+        return true;
+    }
+
+    private boolean unlockAugment(Player player, BackpackAugment augment) {
+        int bits = storage.augments();
+        if (BackpackAugment.unlocked(bits, augment)) {
+            return false;
+        }
+        if (!player.hasInfiniteMaterials()) {
+            if (player.experienceLevel < BackpackAugment.COST) {
+                return false;
+            }
+            player.giveExperienceLevels(-BackpackAugment.COST);
+        }
+        storage.setAugments(BackpackAugment.unlock(bits, augment));
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.PLAYER_LEVELUP,
+                    SoundSource.PLAYERS, 0.6F, 1.0F);
         }
         broadcastChanges();
         return true;

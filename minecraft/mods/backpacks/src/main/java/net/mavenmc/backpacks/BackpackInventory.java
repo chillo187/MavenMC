@@ -15,7 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 
 /**
- * The worn backpack as an extension of the player inventory (owner decision 2026-12-06, B6): bows and crossbows
+ * The worn backpack as an extension of the player inventory (owner decision 2026-12-06, B6): bows and crossbows (with
+ * the Quiver augment, R3)
  * find ammunition in it, pick block takes blocks out of it, and the recipe book counts and uses its items. Only the
  * backpack on the back counts; the inventory itself is always searched first.
  */
@@ -50,7 +51,7 @@ public final class BackpackInventory {
      */
     public static ItemStack findAmmo(Player player, Predicate<ItemStack> supported) {
         ItemStack backpack = worn(player);
-        if (backpack.isEmpty()) {
+        if (!BackpackAugment.active(backpack, BackpackAugment.QUIVER)) {
             return ItemStack.EMPTY;
         }
         NonNullList<ItemStack> items = contents(backpack);

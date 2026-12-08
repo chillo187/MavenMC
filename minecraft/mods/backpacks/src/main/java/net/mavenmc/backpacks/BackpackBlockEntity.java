@@ -147,6 +147,20 @@ public final class BackpackBlockEntity extends BlockEntity implements Container,
     }
 
     @Override
+    public int augments() {
+        return backpack.isEmpty() ? 0 : BackpackAugment.bits(backpack);
+    }
+
+    @Override
+    public void setAugments(int bits) {
+        if (backpack.isEmpty()) {
+            setUnlocked(BackpackSlots.START);
+        }
+        backpack.set(BackpackAugment.Components.AUGMENTS, bits);
+        setChanged();
+    }
+
+    @Override
     public void setName(net.minecraft.network.chat.Component name) {
         if (backpack.isEmpty()) {
             setUnlocked(BackpackSlots.START);

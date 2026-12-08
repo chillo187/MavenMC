@@ -234,28 +234,40 @@ public final class TrueAccessoriesGameTest {
     @GameTest
     public void benchmarkWornAccessories(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        int rounds = 2_000;
-        double emptyMicros = tickMicros(player, rounds);
         Accessory[] set = {Accessory.DIAMOND_CROWN, Accessory.MINERS_GOGGLES, Accessory.NETHERITE_NECKLACE,
                 Accessory.EMERALD_RING, Accessory.LEATHER_GLOVES, Accessory.GOLDEN_BELT, Accessory.RUNNING_SHOES};
-        for (Accessory accessory : set) {
-            slot(player, accessory.kind().slots().getFirst()).setItem(0, stack(accessory));
+        int rounds = 1_000;
+        int blocks = 5;
+        // Warm up both states, then measure them alternately in blocks (JIT and CI noise hit both equally).
+        double[] empty = new double[blocks];
+        double[] full = new double[blocks];
+        for (int b = -2; b < blocks; b++) {
+            wearAll(player, set, false);
+            double e = tickMicros(player, rounds);
+            wearAll(player, set, true);
+            double f = tickMicros(player, rounds);
+            if (b >= 0) {
+                empty[b] = e;
+                full[b] = f;
+            }
         }
-        slot(player, "offhand/ring").setItem(0, stack(Accessory.EMERALD_RING));
-        slot(player, AccessoryKind.ELYTRA_SLOT).setItem(0, new ItemStack(Items.ELYTRA));
-        tick(player);
-        double fullMicros = tickMicros(player, rounds);
+        java.util.Arrays.sort(empty);
+        java.util.Arrays.sort(full);
+        double emptyMicros = empty[blocks / 2];
+        double fullMicros = full[blocks / 2];
 
+        // Putting a piece on or taking it off (Trinkets recomputes its modifiers on the next tick).
         TrinketInventory belt = slot(player, "legs/belt");
         ItemStack piece = belt.getItem(0);
-        long start = System.nanoTime();
+        long[] swaps = new long[rounds];
         for (int i = 0; i < rounds; i++) {
-            belt.setItem(0, ItemStack.EMPTY);
+            long start = System.nanoTime();
+            belt.setItem(0, i % 2 == 0 ? ItemStack.EMPTY : piece);
             player.doTick();
-            belt.setItem(0, piece);
-            player.doTick();
+            swaps[i] = System.nanoTime() - start;
         }
-        double swapMicros = (System.nanoTime() - start) / 1000.0 / rounds / 2 - fullMicros;
+        java.util.Arrays.sort(swaps);
+        double swapMicros = swaps[rounds / 2] / 1000.0 - fullMicros;
         org.slf4j.LoggerFactory.getLogger("true_accessories/benchmark").info(
                 "[benchmark] True Accessories: player tick {} us empty, {} us with 9 slots filled (+{} us), "
                         + "putting on or taking off a piece +{} us",
@@ -268,11 +280,17 @@ public final class TrueAccessoriesGameTest {
         helper.succeed();
     }
 
-    /** Median microseconds of one player tick, after a warm-up. */
-    private static double tickMicros(ServerPlayer player, int rounds) {
-        for (int i = 0; i < rounds; i++) {
-            player.doTick();
+    private static void wearAll(ServerPlayer player, Accessory[] set, boolean on) {
+        for (Accessory accessory : set) {
+            slot(player, accessory.kind().slots().getFirst()).setItem(0, on ? stack(accessory) : ItemStack.EMPTY);
         }
+        slot(player, "offhand/ring").setItem(0, on ? stack(Accessory.EMERALD_RING) : ItemStack.EMPTY);
+        slot(player, AccessoryKind.ELYTRA_SLOT).setItem(0, on ? new ItemStack(Items.ELYTRA) : ItemStack.EMPTY);
+        player.doTick();
+    }
+
+    /** Median microseconds of one player tick. */
+    private static double tickMicros(ServerPlayer player, int rounds) {
         long[] times = new long[rounds];
         for (int i = 0; i < rounds; i++) {
             long start = System.nanoTime();

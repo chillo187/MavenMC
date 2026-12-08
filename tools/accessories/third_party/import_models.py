@@ -60,11 +60,12 @@ def main():
     textures = {
         # necklaces: heart necklace model, heart in the colours of our icons
         **{name: recolour_heart(panic, gem_ramp(name)) for name in (
-            "golden_heart_necklace", "iron_shield_necklace", "prismarine_necklace", "blaze_necklace",
+            "iron_shield_necklace", "prismarine_necklace", "blaze_necklace",
             "netherite_necklace")},
+        "panic_necklace": panic,
         "shrinking_charm": load(artifacts, WEAR, "charm_of_shrinking"),
         # head pieces
-        "feather_circlet": load(artifacts, WEAR, "anglers_hat"),
+        "anglers_hat": load(artifacts, WEAR, "anglers_hat"),
         "golden_circlet": load(mythic, CROWN, "hallowed_crown_layer_1"),
         "diamond_crown": gradient(load(mythic, CROWN, "runite_crown_layer_1"), gem_ramp("diamond_crown")),
         # glasses
@@ -80,7 +81,7 @@ def main():
         "leather_gloves_slim": load(artifacts, WEAR + "/vampiric_glove", "vampiric_glove_slim"),
         "iron_gauntlets_wide": recolour_where(load(artifacts, WEAR + "/power_glove", "power_glove_wide"), IRON, goldish),
         "iron_gauntlets_slim": recolour_where(load(artifacts, WEAR + "/power_glove", "power_glove_slim"), IRON, goldish),
-        "climbers_gloves": load(artifacts, WEAR, "digging_claws"),
+        "digging_claws": load(artifacts, WEAR, "digging_claws"),
         # shoes
         "rabbit_foot_shoes": load(artifacts, WEAR, "bunny_hoppers"),
         "flippers": load(artifacts, WEAR, "flippers"),

@@ -70,7 +70,7 @@ public final class WornAccessoryModels {
         Function<Identifier, RenderType> cutout = RenderTypes::armorCutoutNoCull;
         Function<Identifier, RenderType> translucent = RenderTypes::entityTranslucent;
 
-        for (Accessory necklace : new Accessory[] {Accessory.GOLDEN_HEART_NECKLACE, Accessory.IRON_SHIELD_NECKLACE,
+        for (Accessory necklace : new Accessory[] {Accessory.PANIC_NECKLACE, Accessory.IRON_SHIELD_NECKLACE,
                 Accessory.PRISMARINE_NECKLACE, Accessory.BLAZE_NECKLACE, Accessory.NETHERITE_NECKLACE}) {
             simple(necklace, NECKLACES, HEART_NECKLACE, translucent, null);
         }
@@ -78,7 +78,7 @@ public final class WornAccessoryModels {
 
         simple(Accessory.GOLDEN_CIRCLET, HEAD_PIECES, CROWN, cutout, null);
         simple(Accessory.DIAMOND_CROWN, HEAD_PIECES, CROWN, cutout, null);
-        simple(Accessory.FEATHER_CIRCLET, HEAD_PIECES, ANGLERS_HAT, cutout, null);
+        simple(Accessory.ANGLERS_HAT, HEAD_PIECES, ANGLERS_HAT, cutout, null);
 
         simple(Accessory.DIVING_GOGGLES, GLASSES, SNORKEL, translucent, null);
         simple(Accessory.MINERS_GOGGLES, GLASSES, GOGGLES, cutout, "miners_goggles_overlay");
@@ -86,7 +86,7 @@ public final class WornAccessoryModels {
 
         arms(Accessory.LEATHER_GLOVES, GLOVE_WIDE, GLOVE_SLIM, "leather_gloves_wide", "leather_gloves_slim");
         arms(Accessory.IRON_GAUNTLETS, GLOVE_WIDE, GLOVE_SLIM, "iron_gauntlets_wide", "iron_gauntlets_slim");
-        arms(Accessory.CLIMBERS_GLOVES, CLAWS_WIDE, CLAWS_SLIM, "climbers_gloves", "climbers_gloves");
+        arms(Accessory.DIGGING_CLAWS, CLAWS_WIDE, CLAWS_SLIM, "digging_claws", "digging_claws");
 
         simple(Accessory.RABBIT_FOOT_SHOES, SHOES, BUNNY_HOPPERS, cutout, null);
         simple(Accessory.FLIPPERS, SHOES, FLIPPERS, cutout, null);

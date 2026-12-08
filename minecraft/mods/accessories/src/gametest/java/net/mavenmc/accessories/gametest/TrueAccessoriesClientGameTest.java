@@ -43,7 +43,7 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                 TrueAccessoriesGameTest.slot(player, "head/hat").setItem(0, stack(Accessory.GOLDEN_CIRCLET));
                 TrueAccessoriesGameTest.slot(player, "head/face").setItem(0, stack(Accessory.DIVING_GOGGLES));
-                TrueAccessoriesGameTest.slot(player, "chest/necklace").setItem(0, stack(Accessory.GOLDEN_HEART_NECKLACE));
+                TrueAccessoriesGameTest.slot(player, "chest/necklace").setItem(0, stack(Accessory.PANIC_NECKLACE));
                 TrueAccessoriesGameTest.slot(player, "chest/elytra").setItem(0, new ItemStack(Items.ELYTRA));
                 TrueAccessoriesGameTest.slot(player, "hand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
                 TrueAccessoriesGameTest.slot(player, "offhand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
@@ -125,8 +125,8 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
                     Accessory.LEATHER_GLOVES, Accessory.RABBIT_FOOT_SHOES);
             context.waitTicks(10);
             dump(context, "worn-front-2", 400, 400);
-            wear(world, Accessory.FEATHER_CIRCLET, Accessory.COPPER_MONOCLE, Accessory.SHRINKING_CHARM,
-                    Accessory.CLIMBERS_GLOVES, Accessory.STEADFAST_SPIKES);
+            wear(world, Accessory.ANGLERS_HAT, Accessory.COPPER_MONOCLE, Accessory.SHRINKING_CHARM,
+                    Accessory.DIGGING_CLAWS, Accessory.STEADFAST_SPIKES);
             context.waitTicks(10);
             dump(context, "worn-front-3", 400, 400);
             wear(world, Accessory.GOLDEN_CIRCLET, Accessory.DIVING_GOGGLES, Accessory.PRISMARINE_NECKLACE,

@@ -129,7 +129,7 @@ CROWN = [
     "................",
     "................",
 ]
-FEATHER_CIRCLET = [
+ANGLERS_HAT = [
     ".........dd.....",
     "........dab.....",
     "........abc.....",
@@ -319,7 +319,7 @@ SHADED = {
         "................",
         "................",
     ]),
-    "feather_circlet": ({"L": "leather", "F": "feather"}, [
+    "anglers_hat": ({"L": "leather", "F": "feather"}, [
         "...........FF...",
         "..........FFFF..",
         ".........FFFFF..",
@@ -464,7 +464,7 @@ SHADED.update({
     "iron_belt": ({"B": "iron", "K": "gold"}, BELT_LOOP),
     "leather_gloves": ({"B": "leather", "K": "rabbit"}, GLOVE),
     "iron_gauntlets": ({"B": "iron", "K": "leather"}, variant(GLOVE, {(6, 6): "*", (9, 6): "*"})),
-    "climbers_gloves": ({"B": "rabbit", "K": "copper"}, GLOVE),
+    "digging_claws": ({"B": "rabbit", "K": "copper"}, GLOVE),
     "rabbit_foot_shoes": ({"B": "rabbit", "K": "leather", "F": "feather"},
                           variant(SHOE_SIDE, {(3, 3): "F", (4, 3): "F", (5, 3): "F", (6, 3): "F", (3, 4): "F",
                                               (4, 4): "F"})),
@@ -537,14 +537,14 @@ ITEMS = {
     "amethyst_ring": (RING, "gold", "amethyst"),
     "redstone_ring": (RING, "gold", "redstone"),
     "lapis_ring": (RING, "gold", "lapis"),
-    "golden_heart_necklace": (chain_with(HEART_PENDANT), "gold", "gold"),
+    "panic_necklace": (chain_with(HEART_PENDANT), "gold", "gold"),
     "iron_shield_necklace": (chain_with(SHIELD_PENDANT), "iron", "iron"),
     "prismarine_necklace": (chain_with(GEM_PENDANT), "gold", "prismarine"),
     "blaze_necklace": (chain_with(GEM_PENDANT), "gold", "blaze"),
     "netherite_necklace": (chain_with(SHIELD_PENDANT), "netherite", "netherite"),
     "golden_circlet": (CIRCLET, "gold", "diamond"),
     "diamond_crown": (CROWN, "diamond", "gold"),
-    "feather_circlet": (FEATHER_CIRCLET, "leather", "feather"),
+    "anglers_hat": (ANGLERS_HAT, "leather", "feather"),
     "diving_goggles": (GOGGLES, "prismarine", "glass"),
     "miners_goggles": (GOGGLES, "leather", "amber"),
     "copper_monocle": (MONOCLE, "copper", "glass"),
@@ -554,7 +554,7 @@ ITEMS = {
     "iron_belt": (BELT, "iron", "gold"),
     "leather_gloves": (GLOVES, "leather", "iron"),
     "iron_gauntlets": (GLOVES, "iron", "netherite"),
-    "climbers_gloves": (GLOVES, "rabbit", "copper"),
+    "digging_claws": (GLOVES, "rabbit", "copper"),
     "shrinking_charm": (chain_with(SMALL_PENDANT), "chorus", "chorus"),
     "rabbit_foot_shoes": (SHOE, "rabbit", "leather"),
     "flippers": (FLIPPER, "prismarine", "lapis"),
@@ -573,8 +573,8 @@ def colour(char, main, second):
 
 # Icons imported from other mods (tools/accessories/third_party) – never overwritten here (owner decision 2026-12-07).
 THIRD_PARTY = {"diving_goggles", "miners_goggles", "copper_monocle", "leather_gloves", "iron_gauntlets",
-               "climbers_gloves", "rabbit_foot_shoes", "flippers", "running_shoes", "steadfast_spikes",
-               "shrinking_charm", "feather_circlet", "leather_belt", "rabbit_hide_belt", "golden_belt", "iron_belt",
+               "digging_claws", "rabbit_foot_shoes", "flippers", "running_shoes", "steadfast_spikes",
+               "shrinking_charm", "anglers_hat", "panic_necklace", "leather_belt", "rabbit_hide_belt", "golden_belt", "iron_belt",
                "golden_circlet", "diamond_crown"}
 
 

@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.mavenmc.accessories.Accessory;
 import net.mavenmc.accessories.AccessoryItems;
 import net.mavenmc.accessories.AccessoryKind;
+import net.mavenmc.accessories.AccessoryAbilities;
 import net.mavenmc.accessories.AccessoryLoot;
 import net.mavenmc.accessories.TrueAccessories;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -93,7 +94,7 @@ public final class TrueAccessoriesGameTest {
         double baseHealth = player.getAttributeValue(Attributes.MAX_HEALTH);
         slot(player, "hand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
         slot(player, "offhand/ring").setItem(0, stack(Accessory.DIAMOND_RING));
-        slot(player, "chest/necklace").setItem(0, stack(Accessory.GOLDEN_HEART_NECKLACE));
+        slot(player, "chest/necklace").setItem(0, stack(Accessory.PANIC_NECKLACE));
         // Mock players are not ticked by the server; Trinkets updates the modifiers in the entity tick.
         tick(player);
         double damage = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
@@ -225,6 +226,60 @@ public final class TrueAccessoriesGameTest {
             case ADD_MULTIPLIED_BASE -> before + base * bonus.amount();
             case ADD_MULTIPLIED_TOTAL -> before * (1.0 + bonus.amount());
         };
+    }
+
+    /** S1 abilities (owner decision 2026-12-08): each works while worn and stops when taken off. */
+    @GameTest
+    public void abilitiesWork(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+
+        // Night vision (Miner's Goggles) and water breathing (Diving Goggles).
+        slot(player, "head/face").setItem(0, stack(Accessory.MINERS_GOGGLES));
+        AccessoryAbilities.tick(player, true);
+        check(player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "no night vision with miner's goggles");
+        slot(player, "head/face").setItem(0, stack(Accessory.DIVING_GOGGLES));
+        AccessoryAbilities.tick(player, true);
+        check(!player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "night vision stays after taking them off");
+        check(player.hasEffect(net.minecraft.world.effect.MobEffects.WATER_BREATHING), "no water breathing with diving goggles");
+        slot(player, "head/face").setItem(0, ItemStack.EMPTY);
+        AccessoryAbilities.tick(player, true);
+        check(!player.hasEffect(net.minecraft.world.effect.MobEffects.WATER_BREATHING), "water breathing stays after taking them off");
+
+        // Digging Claws: iron ore drops with the bare hand, diamond ore (iron tier) still not.
+        net.minecraft.world.level.block.state.BlockState ironOre = net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState();
+        net.minecraft.world.level.block.state.BlockState diamondOre = net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState();
+        check(!player.hasCorrectToolForDrops(ironOre), "iron ore drops with the hand without claws");
+        slot(player, "hand/glove").setItem(0, stack(Accessory.DIGGING_CLAWS));
+        check(player.hasCorrectToolForDrops(ironOre), "digging claws do not mine iron ore");
+        check(!player.hasCorrectToolForDrops(diamondOre), "digging claws mine above the stone tier");
+        slot(player, "hand/glove").setItem(0, ItemStack.EMPTY);
+
+        // Angler's Hat: +1 Luck of the Sea, +1 Lure (5 s).
+        ItemStack rod = new ItemStack(Items.FISHING_ROD);
+        int luck = net.minecraft.world.item.enchantment.EnchantmentHelper.getFishingLuckBonus(level, rod, player);
+        float lure = net.minecraft.world.item.enchantment.EnchantmentHelper.getFishingTimeReduction(level, rod, player);
+        slot(player, "head/hat").setItem(0, stack(Accessory.ANGLERS_HAT));
+        check(net.minecraft.world.item.enchantment.EnchantmentHelper.getFishingLuckBonus(level, rod, player) == luck + 1,
+                "angler's hat gives no luck of the sea");
+        check(net.minecraft.world.item.enchantment.EnchantmentHelper.getFishingTimeReduction(level, rod, player) == lure + 5,
+                "angler's hat gives no lure");
+        slot(player, "head/hat").setItem(0, ItemStack.EMPTY);
+
+        // Panic Necklace: speed after damage.
+        slot(player, "chest/necklace").setItem(0, stack(Accessory.PANIC_NECKLACE));
+        player.hurtServer(level, player.damageSources().generic(), 1.0F);
+        check(player.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "no speed after damage with the panic necklace");
+        slot(player, "chest/necklace").setItem(0, ItemStack.EMPTY);
+
+        // Rabbit-Foot Shoes: one double jump per air time, none without the shoes.
+        player.setOnGround(false);
+        check(!AccessoryAbilities.tryDoubleJump(player), "double jump without the shoes");
+        slot(player, "feet/shoes").setItem(0, stack(Accessory.RABBIT_FOOT_SHOES));
+        check(AccessoryAbilities.tryDoubleJump(player), "no double jump with the shoes");
+        check(player.getDeltaMovement().y > 0.4, "double jump too weak: " + player.getDeltaMovement());
+        check(!AccessoryAbilities.tryDoubleJump(player), "second double jump in the same air time");
+        helper.succeed();
     }
 
     /**

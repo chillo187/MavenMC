@@ -31,6 +31,7 @@ public final class TrueAccessories implements ModInitializer {
         AccessoryItems.registerOptionalBonuses();
         RubyBlocks.register();
         AccessoryLoot.register();
+        AccessoryAbilities.register();
         // "Toggle Visibility" buttons in the sidebar (owner request 2026-12-07; the hiding itself is Trinkets').
         // Server-controlled Trinkets option without API: set on its config object once the server starts.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(server ->

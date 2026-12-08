@@ -2,8 +2,9 @@
 
 _Owned by the True HealthBar chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** owner answered the spec questions 2026-12-07 (spec section 11); HB1 and HB2 accepted by the owner 2026-12-08; HB2b (numbers tab in the H screen, own/others/
-on-me/healing numbers, size) built, waiting for the owner's visual check.
+**Current:** HB1, HB2, HB2b accepted 2026-12-08; HB2c (real damage in singleplayer, healing me/others,
+type 15, redesigned H screen with three tabs) and the HB3 start (boss bars: size, height, health text, name) built,
+waiting for the owner's check.
 
 ## Requests to other chats
 - (none)
@@ -28,3 +29,5 @@ on-me/healing numbers, size) built, waiting for the owner's visual check.
   "Damage numbers"; client game test checks one number per hit.
 - 2026-12-08: HB2 accepted. HB2b – H screen tabs (health bars / damage numbers), own hits by default, others,
   damage on me, healing, number size, colour fields, per-tab reset (spec 15).
+- 2026-12-08: HB2b accepted. HB2c + HB3 start (spec 16). Mixins added: `LivingEntityDamageMixin` (integrated
+  server, read-only), `BossHealthOverlayAccessor`.

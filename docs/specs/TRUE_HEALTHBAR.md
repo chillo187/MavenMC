@@ -284,3 +284,18 @@ colour, style, darken sky, thicken fog). The look is the vanilla boss bar; no ow
   the last 20 ticks and the entity within 8 blocks, or an own projectile within 3 blocks in this or the last tick.
   Reset in the H screen resets only the open tab.
 - Not built: crit colour (question to the owner), merging of quick hits, duration.
+
+## 16. HB2c / HB3 start (2026-12-08)
+- Real damage (owner request): in singleplayer a Mixin copies the result of `LivingEntity.getDamageAfterMagicAbsorb`
+  on the integrated server (damage after armour and enchantments, before absorption and before the health is
+  clamped at 0) together with the attacker; numbers then show the full hit (12 on a mob with 4 left) and "own hit"
+  is exact. On multiplayer servers the client only sees health changes (limited to the health that was left) until a
+  server part exists. `/kill`-style infinite damage shows the remaining health.
+- Healing numbers split into "me" and "others".
+- Type 15: health count with one heart ("8x ❤", owner screenshot) – the number is the current health.
+- Boss bars (HB3 start): True HealthBar replaces the vanilla boss bar HUD element (Fabric `HudElementRegistry`) and
+  draws the vanilla sprites by id with size (50–200 %), height and an optional health text below the bar (percent
+  from the bar; value from the boss entity found by name, otherwise percent) and the name switch. Own frames after
+  the references (Cataclysm Boss Bar) follow.
+- H screen redesigned: vanilla container style (light panel, sunken preview), three tabs above the panel, rows
+  "label ◀ value ▶", sections with lines, On/Reset in the preview corner (per tab).

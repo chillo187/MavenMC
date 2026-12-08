@@ -147,6 +147,22 @@ public final class BackpackBlockEntity extends BlockEntity implements Container,
     }
 
     @Override
+    public BackpackDesign design() {
+        return designOf(getBlockState());
+    }
+
+    /** A placed backpack keeps its design (changing it would replace the block). */
+    @Override
+    public boolean setDesign(BackpackDesign design) {
+        return false;
+    }
+
+    @Override
+    public boolean setDesignPossible() {
+        return false;
+    }
+
+    @Override
     public int augments() {
         return backpack.isEmpty() ? 0 : BackpackAugment.bits(backpack);
     }

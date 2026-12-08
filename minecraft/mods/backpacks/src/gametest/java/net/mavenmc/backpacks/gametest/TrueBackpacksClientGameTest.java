@@ -157,6 +157,41 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             if (magnetStillOn) {
                 throw new AssertionError("clicking the unlocked Magnet bay did not switch it off");
             }
+            context.getInput().setCursorPos(0, 0);
+            context.waitTicks(3);
+            dump(context, "augments", 900, 520);
+
+            // Customise backpack (R4): open with the brush button, choose the netherite design once unlocked.
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst()
+                    .awardStat(net.minecraft.stats.Stats.ITEM_PICKED_UP.get(net.minecraft.world.item.Items.NETHERITE_INGOT), 1));
+            int[] brush = context.computeOnClient(client -> {
+                var access = (net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor) client.gui.screen();
+                return new int[] {access.trueBackpacks$leftPos() + BackpackScreen.CUSTOMISE_X + 6,
+                        access.trueBackpacks$topPos() + BackpackScreen.SORT_Y + 6};
+            });
+            context.getInput().setCursorPos(brush[0] * scale, brush[1] * scale);
+            context.waitTicks(3);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            if (!context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).isCustomising())) {
+                throw new AssertionError("the brush button did not open Customise backpack");
+            }
+            int[] netheriteRow = context.computeOnClient(client -> {
+                var screen = (BackpackScreen) client.gui.screen();
+                return new int[] {net.mavenmc.backpacks.client.CustomiseView.rowX(screen) + 40,
+                        net.mavenmc.backpacks.client.CustomiseView.rowY(screen, net.mavenmc.backpacks.BackpackDesign.NETHERITE) + 10};
+            });
+            context.getInput().setCursorPos(netheriteRow[0] * scale, netheriteRow[1] * scale);
+            context.waitTicks(5);
+            dump(context, "customise", 900, 520);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            boolean netherite = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst()
+                    .getMainHandItem().is(BackpackItems.get(net.mavenmc.backpacks.BackpackDesign.NETHERITE)));
+            if (!netherite) {
+                throw new AssertionError("choosing the netherite design did not change the backpack");
+            }
+            dump(context, "customised", 900, 520);
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
 

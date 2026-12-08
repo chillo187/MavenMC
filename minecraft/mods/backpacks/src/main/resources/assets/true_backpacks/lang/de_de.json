@@ -37,5 +37,17 @@
   "augment.true_backpacks.quiver.description": "Bogen und Armbrust schießen Pfeile aus dem Rucksack",
   "gui.true_backpacks.augment.on": "An",
   "gui.true_backpacks.augment.off": "Aus",
-  "gui.true_backpacks.augment.toggle": "Klicken zum Umschalten"
+  "gui.true_backpacks.augment.toggle": "Klicken zum Umschalten",
+  "gui.true_backpacks.customise": "Rucksack anpassen",
+  "gui.true_backpacks.back": "Zurück",
+  "gui.true_backpacks.customise.placed": "Das Design lässt sich nur bei einem getragenen oder gehaltenen Rucksack ändern.",
+  "gui.true_backpacks.design.current": "Aktuelles Design",
+  "gui.true_backpacks.design.choose": "Klicken zum Verwenden",
+  "gui.true_backpacks.design.unlocked": "Freigeschaltet",
+  "gui.true_backpacks.design.progress": "Fortschritt: %s / %s",
+  "design.true_backpacks.leather.unlock": "Einen Rucksack herstellen",
+  "design.true_backpacks.bamboo.unlock": "64 Bambus sammeln",
+  "design.true_backpacks.turtle_shell.unlock": "Einen Schildkrötenpanzer herstellen",
+  "design.true_backpacks.diamond.unlock": "30 Diamanterz abbauen",
+  "design.true_backpacks.netherite.unlock": "Einen Netheritbarren erhalten"
 }

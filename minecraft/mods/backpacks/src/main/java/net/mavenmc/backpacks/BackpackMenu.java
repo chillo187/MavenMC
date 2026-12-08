@@ -45,7 +45,24 @@ public final class BackpackMenu extends ChestMenu {
         int augments();
 
         void setAugments(int bits);
+
+        BackpackDesign design();
+
+        /** Changes the look; false where that isn't possible (placed backpacks). */
+        boolean setDesign(BackpackDesign design);
+
+        /** Whether {@link #setDesign} can work here. */
+        default boolean setDesignPossible() {
+            return true;
+        }
     }
+
+    /** Menu button id: choose design ({@code SET_DESIGN + ordinal}). */
+    public static final int SET_DESIGN = 30;
+    /** Data slots: 0 unlocked slots, 1 augments, 2 design, 3 design changeable, 4.. progress per design. */
+    private static final int DATA_DESIGN = 2;
+    private static final int DATA_CUSTOMISABLE = 3;
+    private static final int DATA_PROGRESS = 4;
 
     /** Menu button ids: unlock augment bay 0..2 ({@code UNLOCK_AUGMENT + bay}) and toggle it ({@code TOGGLE_AUGMENT + bay}). */
     public static final int UNLOCK_AUGMENT = 10;
@@ -57,6 +74,8 @@ public final class BackpackMenu extends ChestMenu {
     private final int lockedInventorySlot;
     private final Predicate<Player> stillThere;
     private final Storage storage;
+    /** The player who opened the menu (design progress is theirs). */
+    private final Player owner;
     /** Unlocked count as seen by this side (synced to the client through a data slot). */
     private final ContainerData data;
 
@@ -66,15 +85,27 @@ public final class BackpackMenu extends ChestMenu {
         this.lockedInventorySlot = lockedInventorySlot;
         this.stillThere = stillThere;
         this.storage = storage;
+        this.owner = inventory.player;
         this.data = new ContainerData() {
-            private final int[] clientValues = {BackpackSlots.START, 0};
+            private final int[] clientValues = new int[DATA_PROGRESS + BackpackDesign.values().length];
+
+            {
+                clientValues[0] = BackpackSlots.START;
+            }
 
             @Override
             public int get(int index) {
                 if (storage == null) {
                     return clientValues[index];
                 }
-                return index == 0 ? storage.unlocked() : storage.augments();
+                return switch (index) {
+                    case 0 -> storage.unlocked();
+                    case 1 -> storage.augments();
+                    case DATA_DESIGN -> storage.design().ordinal();
+                    case DATA_CUSTOMISABLE -> storage.setDesignPossible() ? 1 : 0;
+                    default -> owner instanceof ServerPlayer serverPlayer
+                            ? DesignUnlocks.progress(serverPlayer, BackpackDesign.values()[index - DATA_PROGRESS]) : 0;
+                };
             }
 
             @Override
@@ -84,7 +115,7 @@ public final class BackpackMenu extends ChestMenu {
 
             @Override
             public int getCount() {
-                return 2;
+                return DATA_PROGRESS + BackpackDesign.values().length;
             }
         };
         addDataSlots(data);
@@ -118,6 +149,21 @@ public final class BackpackMenu extends ChestMenu {
         return data.get(1);
     }
 
+    /** Current design of the open backpack. */
+    public BackpackDesign design() {
+        return BackpackDesign.values()[Math.clamp(data.get(DATA_DESIGN), 0, BackpackDesign.values().length - 1)];
+    }
+
+    /** Whether the design can be changed here (carried backpacks yes, placed backpacks no). */
+    public boolean customisable() {
+        return data.get(DATA_CUSTOMISABLE) == 1;
+    }
+
+    /** Progress of the player towards a design (0..{@link BackpackDesign#target()}). */
+    public int progress(BackpackDesign design) {
+        return data.get(DATA_PROGRESS + design.ordinal());
+    }
+
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (storage == null) {
@@ -137,6 +183,17 @@ public final class BackpackMenu extends ChestMenu {
                 return false;
             }
             storage.setAugments(BackpackAugment.toggle(storage.augments(), augment));
+            broadcastChanges();
+            return true;
+        }
+        if (id >= SET_DESIGN && id < SET_DESIGN + BackpackDesign.values().length) {
+            BackpackDesign design = BackpackDesign.values()[id - SET_DESIGN];
+            if (!(player instanceof ServerPlayer serverPlayer) || !DesignUnlocks.unlocked(serverPlayer, design)
+                    || !storage.setDesign(design)) {
+                return false;
+            }
+            serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+                    SoundSource.PLAYERS, 0.8F, 1.0F);
             broadcastChanges();
             return true;
         }

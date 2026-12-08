@@ -93,7 +93,7 @@ public class BackpackItem extends Item {
     public static void open(ServerPlayer player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         int lockedSlot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : Inventory.SLOT_OFFHAND;
-        open(player, stack, lockedSlot, p -> !stack.isEmpty() && p.getItemInHand(hand) == stack);
+        open(player, stack, lockedSlot, p -> p.getItemInHand(hand), changed -> player.setItemInHand(hand, changed));
     }
 
     /** Opens the backpack worn on the back (server side, key B). Returns false if none is worn. */
@@ -102,17 +102,29 @@ public class BackpackItem extends Item {
         if (!(stack.getItem() instanceof BackpackItem)) {
             return false;
         }
-        open(player, stack, -1, p -> !stack.isEmpty() && BackSlot.worn(p) == stack);
+        open(player, stack, -1, BackSlot::worn, changed -> {
+            var inventory = BackSlot.inventory(player);
+            if (inventory != null) {
+                inventory.setItem(0, changed);
+            }
+        });
         return true;
     }
 
-    private static void open(ServerPlayer player, ItemStack stack, int lockedSlot, java.util.function.Predicate<Player> stillThere) {
+    /**
+     * Opens a carried backpack. {@code where} finds the backpack's current stack (it is replaced when the design
+     * changes), {@code replacer} puts a replacement there.
+     */
+    private static void open(ServerPlayer player, ItemStack stack, int lockedSlot,
+                             java.util.function.Function<Player, ItemStack> where,
+                             java.util.function.Consumer<ItemStack> replacer) {
         if (!(stack.getItem() instanceof BackpackItem)) {
             return;
         }
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> {
-            BackpackContainer container = new BackpackContainer(stack);
-            return new BackpackMenu(id, inventory, container, container, lockedSlot, stillThere);
+            BackpackContainer container = new BackpackContainer(stack, replacer);
+            return new BackpackMenu(id, inventory, container, container, lockedSlot,
+                    p2 -> !container.backpack().isEmpty() && where.apply(p2) == container.backpack());
         }, stack.getHoverName()));
     }
 

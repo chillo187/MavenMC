@@ -11,12 +11,45 @@ import net.minecraft.world.item.component.ItemContainerContents;
  * into the item. Only unlocked slots take items.
  */
 public final class BackpackContainer extends SimpleContainer implements BackpackMenu.Storage {
-    private final ItemStack backpack;
+    private ItemStack backpack;
+    /** Puts a replacement stack where the backpack is (hand or back slot); null if the design can't change here. */
+    private final java.util.function.Consumer<ItemStack> replacer;
 
     public BackpackContainer(ItemStack backpack) {
+        this(backpack, null);
+    }
+
+    public BackpackContainer(ItemStack backpack, java.util.function.Consumer<ItemStack> replacer) {
         super(BackpackSlots.MAX);
         this.backpack = backpack;
+        this.replacer = replacer;
         backpack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(getItems());
+    }
+
+    /** The backpack item behind this container (changes when the design changes). */
+    public ItemStack backpack() {
+        return backpack;
+    }
+
+    @Override
+    public BackpackDesign design() {
+        return backpack.getItem() instanceof BackpackItem item ? item.design() : BackpackDesign.LEATHER;
+    }
+
+    @Override
+    public boolean setDesignPossible() {
+        return replacer != null;
+    }
+
+    @Override
+    public boolean setDesign(BackpackDesign design) {
+        if (replacer == null || design == design()) {
+            return false;
+        }
+        ItemStack changed = backpack.transmuteCopy(BackpackItems.get(design));
+        backpack = changed;
+        replacer.accept(changed);
+        return true;
     }
 
     @Override

@@ -440,6 +440,42 @@ public final class TrueBackpacksGameTest {
     }
 
     @GameTest
+    public void designsUnlockFromStatsAndKeepTheBackpack(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+        new BackpackContainer(backpack).setItem(0, new ItemStack(Items.DIAMOND, 3));
+        backpack.set(BackpackSlots.Components.UNLOCKED, 12);
+        backpack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Reise"));
+        player.setItemSlot(EquipmentSlot.MAINHAND, backpack);
+        BackpackItem.open(player, InteractionHand.MAIN_HAND);
+        BackpackMenu menu = (BackpackMenu) player.containerMenu;
+        int bamboo = BackpackMenu.SET_DESIGN + BackpackDesign.BAMBOO.ordinal();
+        check(menu.customisable(), "a held backpack must be customisable");
+        check(!menu.clickMenuButton(player, bamboo), "locked design could be chosen");
+        player.awardStat(net.minecraft.stats.Stats.ITEM_PICKED_UP.get(Items.BAMBOO), 63);
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.BAMBOO) == 63, "bamboo progress wrong");
+        check(!menu.clickMenuButton(player, bamboo), "bamboo unlocked with 63");
+        player.awardStat(net.minecraft.stats.Stats.ITEM_PICKED_UP.get(Items.BAMBOO), 1);
+        check(menu.clickMenuButton(player, bamboo), "bamboo design not chosen with 64 bamboo");
+        ItemStack changed = player.getMainHandItem();
+        check(changed.is(BackpackItems.get(BackpackDesign.BAMBOO)), "item in hand not bamboo: " + changed);
+        check(BackpackSlots.unlocked(changed) == 12, "unlocks lost on design change");
+        check(changed.getHoverName().getString().equals("Reise"), "name lost on design change");
+        check(new BackpackContainer(changed).getItem(0).getCount() == 3, "contents lost on design change");
+        check(menu.stillValid(player), "menu closed after design change");
+        check(menu.design() == BackpackDesign.BAMBOO, "menu does not show the new design");
+        menu.getSlot(1).set(new ItemStack(Items.APPLE));
+        check(new BackpackContainer(player.getMainHandItem()).getItem(1).is(Items.APPLE), "menu writes into the old stack");
+
+        BackpackBlockEntity placed = placed(helper, new BlockPos(1, 1, 1), filledBackpack(BackpackDesign.LEATHER));
+        BackpackBlock.open(player, placed);
+        check(!((BackpackMenu) player.containerMenu).customisable(), "placed backpack must not be customisable");
+        check(!((BackpackMenu) player.containerMenu).clickMenuButton(player, bamboo), "placed backpack changed its design");
+        helper.succeed();
+    }
+
+    @GameTest
     public void pickBlockTakesTheBlockOutOfTheBackpack(GameTestHelper helper) {
         ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
         new BackpackContainer(backpack).setItem(2, new ItemStack(Items.STONE, 10));

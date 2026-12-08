@@ -37,5 +37,17 @@
   "augment.true_backpacks.quiver.description": "Bows and crossbows shoot arrows from the backpack",
   "gui.true_backpacks.augment.on": "On",
   "gui.true_backpacks.augment.off": "Off",
-  "gui.true_backpacks.augment.toggle": "Click to switch"
+  "gui.true_backpacks.augment.toggle": "Click to switch",
+  "gui.true_backpacks.customise": "Customise backpack",
+  "gui.true_backpacks.back": "Back",
+  "gui.true_backpacks.customise.placed": "The design can only be changed on a worn or held backpack.",
+  "gui.true_backpacks.design.current": "Current design",
+  "gui.true_backpacks.design.choose": "Click to use this design",
+  "gui.true_backpacks.design.unlocked": "Unlocked",
+  "gui.true_backpacks.design.progress": "Progress: %s / %s",
+  "design.true_backpacks.leather.unlock": "Craft a backpack",
+  "design.true_backpacks.bamboo.unlock": "Collect 64 bamboo",
+  "design.true_backpacks.turtle_shell.unlock": "Craft a turtle shell",
+  "design.true_backpacks.diamond.unlock": "Mine 30 diamond ore",
+  "design.true_backpacks.netherite.unlock": "Obtain a netherite ingot"
 }

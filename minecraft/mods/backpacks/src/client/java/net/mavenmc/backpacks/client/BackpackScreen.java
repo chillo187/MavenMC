@@ -36,17 +36,24 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     /** Sort button, top right of the backpack area (relative to the screen). */
     public static final int SORT_X = 176 - 7 - 12;
     public static final int SORT_Y = 4;
-    private static final Identifier MAGNET = TrueBackpacks.id("container/magnet");
-    /** Augment panel left of the backpack (relative to the screen): three bays of {@link #BAY} pixels. */
-    public static final int AUGMENT_PANEL_X = -34;
-    public static final int AUGMENT_PANEL_Y = 17;
+    private static final Identifier CUSTOMISE = TrueBackpacks.id("container/customise");
+    private static final Identifier BACK = TrueBackpacks.id("container/back");
+    /** Customise button, left of the sort button (relative to the screen). */
+    public static final int CUSTOMISE_X = SORT_X - 14;
+    /** Augment panel left of the backpack (relative to the screen); its right edge tucks under the window. */
+    public static final int AUGMENT_PANEL_X = -33;
+    public static final int AUGMENT_PANEL_Y = 14;
     public static final int BAY = 20;
-    public static final int BAY_STEP = 24;
-    private static final int PANEL_W = 36;
-    private static final int PANEL_H = 3 * BAY_STEP + 6;
+    public static final int BAY_STEP = 23;
+    private static final int PANEL_W = 37;
+    private static final int PANEL_H = 3 * BAY_STEP + 7;
+    /** Vanilla label colour, used for every icon so they read as interface, not as items. */
+    private static final int ICON = 0xFF3F3F3F;
     static final int HOLD_TICKS = 20;
     private static final int ROWS = BackpackSlots.ROWS;
 
+    /** "Customise backpack" view (R4) replaces the window content while open. */
+    private boolean customising;
     private Slot holding;
     /** Augment bay being held to unlock, or -1. */
     private int holdingBay = -1;
@@ -130,6 +137,10 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         lastMouseX = mouseX;
         lastMouseY = mouseY;
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        if (customising) {
+            CustomiseView.extract(this, graphics, mouseX, mouseY);
+            return;
+        }
         if (!editing()) {
             boolean overPencil = inside(mouseX, mouseY, pencilX() - 1, pencilY() - 1, 11, 11);
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PENCIL, pencilX(), pencilY(), 9, 9, overPencil ? 1.0F : 0.6F);
@@ -147,6 +158,13 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
                     java.util.Optional.empty(), mouseX, mouseY);
         }
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SORT, sx, sy, 11, 11);
+        int cx = leftPos + CUSTOMISE_X;
+        if (inside(mouseX, mouseY, cx, sy, 12, 12)) {
+            graphics.fill(cx, sy, cx + 12, sy + 12, 0x40FFFFFF);
+            graphics.setTooltipForNextFrame(font, List.of(Component.translatable("gui.true_backpacks.customise")),
+                    java.util.Optional.empty(), mouseX, mouseY);
+        }
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CUSTOMISE, cx, sy, 11, 11);
         int bay = bayAt(mouseX, mouseY);
         if (bay >= 0 && menu.getCarried().isEmpty()) {
             graphics.setTooltipForNextFrame(font, augmentTooltip(BackpackAugment.values()[bay]),
@@ -157,6 +175,9 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        if (!customising) {
+            extractAugments(graphics);
+        }
         int x = leftPos;
         int y = topPos;
         graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_BACKGROUND, x, y, 0.0F, 0.0F, imageWidth, ROWS * 18 + 17, 256, 256);
@@ -167,67 +188,84 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
                 int sx = x + slot.x;
                 int sy = y + slot.y;
                 boolean next = slot.getContainerSlot() == unlocked;
-                graphics.fill(sx, sy, sx + 16, sy + 16, next ? 0x40000000 : 0x70000000);
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK, sx, sy, 16, 16, next ? 1.0F : 0.45F);
+                graphics.fill(sx, sy, sx + 16, sy + 16, next ? 0x18000000 : 0x40000000);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK, sx, sy, 16, 16, next ? 0.9F : 0.4F);
                 if (slot == holding && heldTicks > 0) {
                     int h = Math.min(16, heldTicks * 16 / HOLD_TICKS);
                     graphics.fill(sx, sy + 16 - h, sx + 16, sy + 16, 0x8080FF20);
                 }
             }
         }
-        extractAugments(graphics);
     }
 
     /** Screen x/y of a bay (its slot-like square). */
     public static int bayX(int leftPos) {
-        return leftPos + AUGMENT_PANEL_X + 5;
+        return leftPos + AUGMENT_PANEL_X + 4;
     }
 
     public static int bayY(int topPos, int bay) {
-        return topPos + AUGMENT_PANEL_Y + 3 + bay * BAY_STEP;
+        return topPos + AUGMENT_PANEL_Y + 4 + bay * BAY_STEP;
     }
 
     private int bayAt(double mouseX, double mouseY) {
         for (int bay = 0; bay < 3; bay++) {
-            if (inside(mouseX, mouseY, bayX(leftPos), bayY(topPos, bay), BAY + 8, BAY)) {
+            if (inside(mouseX, mouseY, bayX(leftPos), bayY(topPos, bay), BAY + 7, BAY)) {
                 return bay;
             }
         }
         return -1;
     }
 
-    /** Vanilla-style panel with the three fixed augment bays (Magnet, Tool belt, Quiver) and their on/off lamps. */
+    /**
+     * Vanilla-style panel with the three fixed augment bays (Magnet, Tool belt, Quiver): slot-like bays with one-colour
+     * icons, a lock while locked, and a small round lamp (green on, dark off) once unlocked.
+     */
     private void extractAugments(GuiGraphicsExtractor graphics) {
         int px = leftPos + AUGMENT_PANEL_X;
         int py = topPos + AUGMENT_PANEL_Y;
-        graphics.fill(px, py, px + PANEL_W, py + PANEL_H, 0xFF000000);
-        graphics.fill(px + 1, py + 1, px + PANEL_W - 1, py + PANEL_H - 1, 0xFFFFFFFF);
-        graphics.fill(px + 2, py + 2, px + PANEL_W - 1, py + PANEL_H - 1, 0xFF555555);
-        graphics.fill(px + 2, py + 2, px + PANEL_W - 2, py + PANEL_H - 2, 0xFFC6C6C6);
+        panel(graphics, px, py, PANEL_W, PANEL_H);
         int bits = menu.augments();
         for (BackpackAugment augment : BackpackAugment.values()) {
             int x = bayX(leftPos);
             int y = bayY(topPos, augment.bay());
-            graphics.fill(x, y, x + BAY, y + BAY, 0xFF373737);
-            graphics.fill(x + 1, y + 1, x + BAY, y + BAY, 0xFFFFFFFF);
-            graphics.fill(x + 1, y + 1, x + BAY - 1, y + BAY - 1, 0xFF8B8B8B);
+            slot(graphics, x, y, BAY);
             boolean unlocked = BackpackAugment.unlocked(bits, augment);
+            Identifier icon = unlocked ? TrueBackpacks.id("container/" + augment.id()) : LOCK;
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x + 2, y + 2, 16, 16, unlocked ? 1.0F : 0.5F);
             if (unlocked) {
-                switch (augment) {
-                    case MAGNET -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MAGNET, x + 2, y + 2, 16, 16);
-                    case TOOL_BELT -> graphics.item(new ItemStack(Items.IRON_PICKAXE), x + 2, y + 2);
-                    case QUIVER -> graphics.item(new ItemStack(Items.ARROW), x + 2, y + 2);
-                }
-                boolean on = BackpackAugment.enabled(bits, augment);
-                graphics.fill(x + BAY + 3, y + 7, x + BAY + 8, y + 13, 0xFF202020);
-                graphics.fill(x + BAY + 4, y + 8, x + BAY + 7, y + 12, on ? 0xFF55FF55 : 0xFF7A2020);
-            } else {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK, x + 2, y + 2, 16, 16);
-                if (holdingBay == augment.bay() && heldTicks > 0) {
-                    int h = Math.min(BAY - 2, heldTicks * (BAY - 2) / HOLD_TICKS);
-                    graphics.fill(x + 1, y + BAY - 1 - h, x + BAY - 1, y + BAY - 1, 0x8080FF20);
-                }
+                lamp(graphics, x + BAY + 2, y + 7, BackpackAugment.enabled(bits, augment));
+            } else if (holdingBay == augment.bay() && heldTicks > 0) {
+                int h = Math.min(BAY - 2, heldTicks * (BAY - 2) / HOLD_TICKS);
+                graphics.fill(x + 1, y + BAY - 1 - h, x + BAY - 1, y + BAY - 1, 0x6060C030);
             }
+        }
+    }
+
+    /** Vanilla window frame: black outline, white top-left and dark bottom-right bevel, light grey inside. */
+    private static void panel(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+        graphics.fill(x + 1, y, x + w - 1, y + h, 0xFF000000);
+        graphics.fill(x, y + 1, x + w, y + h - 1, 0xFF000000);
+        graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFC6C6C6);
+        graphics.fill(x + 1, y + 1, x + w - 2, y + 3, 0xFFFFFFFF);
+        graphics.fill(x + 1, y + 1, x + 3, y + h - 2, 0xFFFFFFFF);
+        graphics.fill(x + 3, y + h - 3, x + w - 1, y + h - 1, 0xFF555555);
+        graphics.fill(x + w - 3, y + 3, x + w - 1, y + h - 1, 0xFF555555);
+    }
+
+    /** Vanilla slot inset of the given size. */
+    private static void slot(GuiGraphicsExtractor graphics, int x, int y, int size) {
+        graphics.fill(x, y, x + size, y + size, 0xFF373737);
+        graphics.fill(x + 1, y + 1, x + size, y + size, 0xFFFFFFFF);
+        graphics.fill(x + 1, y + 1, x + size - 1, y + size - 1, 0xFF8B8B8B);
+    }
+
+    /** Small round lamp (5x6 pixels): green when on, dark when off. */
+    private static void lamp(GuiGraphicsExtractor graphics, int x, int y, boolean on) {
+        graphics.fill(x + 1, y, x + 4, y + 6, 0xFF202020);
+        graphics.fill(x, y + 1, x + 5, y + 5, 0xFF202020);
+        graphics.fill(x + 1, y + 1, x + 4, y + 5, on ? 0xFF40D040 : 0xFF4A4A4A);
+        if (on) {
+            graphics.fill(x + 1, y + 1, x + 2, y + 2, 0xFFB8FFB8);
         }
     }
 
@@ -254,6 +292,9 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
 
     @Override
     protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+        if (customising) {
+            return;
+        }
         if (hoveredSlot instanceof BackpackMenu.BackpackSlot slot && slot.locked() && menu.getCarried().isEmpty()) {
             graphics.setTooltipForNextFrame(font, lockTooltip(slot), java.util.Optional.empty(), mouseX, mouseY);
             return;
@@ -278,6 +319,12 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (customising) {
+            if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+                CustomiseView.click(this, event.x(), event.y());
+            }
+            return true;
+        }
         if (editing()) {
             if (inside(event.x(), event.y(), nameBox.getX(), nameBox.getY(), nameBox.getWidth(), nameBox.getHeight())) {
                 return super.mouseClicked(event, doubleClick);
@@ -288,6 +335,10 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (inside(event.x(), event.y(), pencilX() - 1, pencilY() - 1, 11, 11)) {
                 startRename();
+                return true;
+            }
+            if (inside(event.x(), event.y(), leftPos + CUSTOMISE_X, topPos + SORT_Y, 12, 12)) {
+                customising = true;
                 return true;
             }
             if (inside(event.x(), event.y(), leftPos + SORT_X, topPos + SORT_Y, 12, 12)) {
@@ -339,6 +390,10 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (customising && event.isEscape()) {
+            customising = false;
+            return true;
+        }
         if (editing()) {
             if (event.isEscape()) {
                 finishRename(false);
@@ -351,6 +406,57 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
             return nameBox.keyPressed(event) || nameBox.canConsumeInput();
         }
         return super.keyPressed(event);
+    }
+
+    // --- access for CustomiseView ---------------------------------------------------------------------------
+
+    int left() {
+        return leftPos;
+    }
+
+    int top() {
+        return topPos;
+    }
+
+    int width176() {
+        return imageWidth;
+    }
+
+    int height222() {
+        return imageHeight;
+    }
+
+    net.minecraft.client.gui.Font textFont() {
+        return font;
+    }
+
+    void closeCustomise() {
+        customising = false;
+    }
+
+    void chooseDesign(net.mavenmc.backpacks.BackpackDesign design) {
+        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BackpackMenu.SET_DESIGN + design.ordinal());
+    }
+
+    /** Whether the customise view is open (for tests). */
+    public boolean isCustomising() {
+        return customising;
+    }
+
+    static void drawPanel(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+        panel(graphics, x, y, w, h);
+    }
+
+    static void drawSlot(GuiGraphicsExtractor graphics, int x, int y, int size) {
+        slot(graphics, x, y, size);
+    }
+
+    static Identifier lockSprite() {
+        return LOCK;
+    }
+
+    static Identifier backSprite() {
+        return BACK;
     }
 
     @Override

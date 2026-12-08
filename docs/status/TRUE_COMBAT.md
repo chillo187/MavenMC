@@ -55,7 +55,14 @@ attack for (0.25 + impact*0.1) - 0.1 s (long 0.83 s; less with knockback resista
 (widths*0.7 + reach) in front of the entity under the crosshair (client and server, target id in the attack
 packet). Hit boxes also checked at the real position (close targets were missed). Rare miss while spamming fixed 2026-12-08: the server refused a click the client had accepted (its attack began a
 tick later), so the client played an attack without hits – server buffer +5 ticks; the ending attack's last tick of
-hit windows is checked when a buffered attack takes over. Next: E3 (bow/crossbow).
+hit windows is checked when a buffered attack takes over (owner check of the rest OK). E3 bow/crossbow 2026-12-08
+(waiting for the owner's check): stances from the combat set (bow: hold/walk/run; crossbow: hold/walk/run, hold while
+sneaking; `combat_ranged.json`, regen in `tools/animations/regen.sh`); drawing a bow aims, letting go shoots; loading a
+crossbow reloads, a loaded crossbow aims, firing shoots; aim and shot straight/up/down blended by the view pitch
+(|pitch|/90, `PitchBlend`), upper body only (`RangedAnimations`, layers 950–952). Bow and crossbow are drawn in the
+left hand while animated (the reference's ranged renderer; grip corrections for both), the right hand holds the
+arrow on the string while drawing (own implementation; off-hand arrows go on the string). First person stays vanilla.
+Bench: `ranged:<slot>@<pitch>@<yaw>` plays real use; `arrow` / `arrowrot:` for static aim frames.
 
 ## Replies to other chats
 - **To True Weapons (2026-12-08): new weapon type field `impact`** – `{"value": <impact>, "reach": <stop distance>}`;

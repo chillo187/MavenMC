@@ -283,14 +283,15 @@ public final class RangedAnimations {
 
     /** Turns the arrow in the right hand so it lies on the string, pointing at the bow. */
     public static void arrowGrip(PoseStack poseStack) {
-        poseStack.rotateDegrees(Axis.XP, ARROW_PITCH);
-        poseStack.rotateDegrees(Axis.YP, ARROW_YAW);
-        poseStack.rotateDegrees(Axis.ZP, ARROW_ROLL);
+        poseStack.translate(0.0F, arrowShift, 0.0F);
+        poseStack.rotateDegrees(Axis.XP, arrowRot[0]);
+        poseStack.rotateDegrees(Axis.YP, arrowRot[1]);
+        poseStack.rotateDegrees(Axis.ZP, arrowRot[2]);
     }
 
-    static final float ARROW_PITCH = 0.0F;
-    static final float ARROW_YAW = 0.0F;
-    static final float ARROW_ROLL = 0.0F;
+    /** Arrow turn in the hand (degrees about x, y, z) and shift forward (blocks); settable by the bench. */
+    public static final float[] arrowRot = {0.0F, 0.0F, 45.0F};
+    public static float arrowShift = 0.3F;
 
     /** What the ranged layers show for this player (client game test, bench). */
     public static String current(AbstractClientPlayer player) {

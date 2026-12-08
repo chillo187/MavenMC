@@ -89,6 +89,16 @@ public final class AnimationBench implements FabricClientGameTest {
                     world.getServer().runCommand("execute as @a run truecombat sheathe"); // draw again
                     continue;
                 }
+                if (entry.trim().startsWith("arrowrot:")) {
+                    String[] v = entry.trim().substring(9).split(":");
+                    context.runOnClient(client -> {
+                        for (int i = 0; i < 3; i++) {
+                            net.mavenmc.combat.client.RangedAnimations.arrowRot[i] = Float.parseFloat(v[i]);
+                        }
+                        net.mavenmc.combat.client.RangedAnimations.arrowShift = Float.parseFloat(v[3]);
+                    });
+                    continue;
+                }
                 if (entry.trim().equals("arrow")) {
                     context.runOnClient(client -> net.mavenmc.combat.client.RangedAnimations.benchArrow = true);
                     continue;

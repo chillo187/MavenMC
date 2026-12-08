@@ -1,7 +1,9 @@
 package net.mavenmc.backpacks;
 
 import java.util.function.Predicate;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.StringUtil;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -25,34 +27,42 @@ import net.minecraft.world.item.ItemStack;
 public final class BackpackMenu extends ChestMenu {
     /** Menu button id: unlock the next locked slot. */
     public static final int UNLOCK_NEXT = 0;
+    /** Menu button id: sort the unlocked slots. */
+    public static final int SORT = 1;
 
     public static final MenuType<BackpackMenu> TYPE = new MenuType<>(BackpackMenu::client, FeatureFlags.VANILLA_SET);
 
-    /** Where the unlocked slot count lives: the backpack item or the placed backpack. */
-    public interface Unlocks {
+    /** The backpack behind the menu (item or placed backpack): unlocked slot count and name. */
+    public interface Storage {
         int unlocked();
 
         void setUnlocked(int unlocked);
+
+        /** Sets the custom name, or removes it for {@code null}. */
+        void setName(Component name);
     }
+
+    /** Longest backpack name (same as the anvil). */
+    public static final int MAX_NAME_LENGTH = 50;
 
     private final int lockedInventorySlot;
     private final Predicate<Player> stillThere;
-    private final Unlocks unlocks;
+    private final Storage storage;
     /** Unlocked count as seen by this side (synced to the client through a data slot). */
     private final ContainerData data;
 
-    public BackpackMenu(int containerId, Inventory inventory, Container container, Unlocks unlocks,
+    public BackpackMenu(int containerId, Inventory inventory, Container container, Storage storage,
                         int lockedInventorySlot, Predicate<Player> stillThere) {
         super(TYPE, containerId, inventory, container, BackpackSlots.ROWS);
         this.lockedInventorySlot = lockedInventorySlot;
         this.stillThere = stillThere;
-        this.unlocks = unlocks;
+        this.storage = storage;
         this.data = new ContainerData() {
             private int clientValue = BackpackSlots.START;
 
             @Override
             public int get(int index) {
-                return unlocks != null ? unlocks.unlocked() : clientValue;
+                return storage != null ? storage.unlocked() : clientValue;
             }
 
             @Override
@@ -93,10 +103,18 @@ public final class BackpackMenu extends ChestMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (id != UNLOCK_NEXT || unlocks == null) {
+        if (storage == null) {
             return false;
         }
-        int unlocked = unlocks.unlocked();
+        if (id == SORT) {
+            BackpackSorting.sort(getContainer(), storage.unlocked());
+            broadcastChanges();
+            return true;
+        }
+        if (id != UNLOCK_NEXT) {
+            return false;
+        }
+        int unlocked = storage.unlocked();
         int cost = BackpackSlots.costOfNext(unlocked);
         if (cost < 0) {
             return false;
@@ -107,13 +125,25 @@ public final class BackpackMenu extends ChestMenu {
             }
             player.giveExperienceLevels(-cost);
         }
-        unlocks.setUnlocked(unlocked + 1);
+        storage.setUnlocked(unlocked + 1);
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
                     SoundSource.PLAYERS, 0.6F, 1.2F);
         }
         broadcastChanges();
         return true;
+    }
+
+    /** Renames the backpack (server side, from {@link RenameBackpackPayload}); a blank name removes the custom name. */
+    public void rename(String name) {
+        if (storage == null) {
+            return;
+        }
+        String clean = StringUtil.filterText(name).strip();
+        if (clean.length() > MAX_NAME_LENGTH) {
+            clean = clean.substring(0, MAX_NAME_LENGTH);
+        }
+        storage.setName(clean.isEmpty() ? null : Component.literal(clean));
     }
 
     @Override

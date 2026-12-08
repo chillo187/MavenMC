@@ -287,6 +287,47 @@ public final class TrueBackpacksGameTest {
     }
 
     @GameTest
+    public void sortMergesAndOrdersOnlyUnlockedSlots(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+        BackpackContainer fill = new BackpackContainer(backpack);
+        fill.setItem(1, new ItemStack(Items.STONE, 40));
+        fill.setItem(4, new ItemStack(Items.APPLE, 3));
+        fill.setItem(7, new ItemStack(Items.STONE, 40));
+        player.setItemSlot(EquipmentSlot.MAINHAND, backpack);
+        BackpackItem.open(player, InteractionHand.MAIN_HAND);
+        BackpackMenu menu = (BackpackMenu) player.containerMenu;
+        check(menu.clickMenuButton(player, BackpackMenu.SORT), "sort failed");
+        BackpackContainer sorted = new BackpackContainer(backpack);
+        check(sorted.getItem(0).is(Items.APPLE) && sorted.getItem(0).getCount() == 3, "apples not first: " + sorted.getItem(0));
+        check(sorted.getItem(1).is(Items.STONE) && sorted.getItem(1).getCount() == 64, "stone not merged: " + sorted.getItem(1));
+        check(sorted.getItem(2).is(Items.STONE) && sorted.getItem(2).getCount() == 16, "stone rest missing: " + sorted.getItem(2));
+        check(sorted.getItem(3).isEmpty() && sorted.getItem(7).isEmpty(), "old slots not cleared");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void renameSetsAndClearsTheName(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.BAMBOO));
+        player.setItemSlot(EquipmentSlot.MAINHAND, backpack);
+        BackpackItem.open(player, InteractionHand.MAIN_HAND);
+        BackpackMenu menu = (BackpackMenu) player.containerMenu;
+        menu.rename("  Abenteuer  ");
+        check(backpack.getHoverName().getString().equals("Abenteuer"), "name not set: " + backpack.getHoverName().getString());
+        menu.rename("x".repeat(80));
+        check(backpack.getHoverName().getString().length() == BackpackMenu.MAX_NAME_LENGTH, "name not shortened");
+        menu.rename("   ");
+        check(!backpack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME), "blank name did not clear the name");
+
+        BackpackBlockEntity placed = placed(helper, new BlockPos(1, 1, 1), filledBackpack(BackpackDesign.LEATHER));
+        BackpackBlock.open(player, placed);
+        ((BackpackMenu) player.containerMenu).rename("Lager");
+        check(placed.takeAsItem().getHoverName().getString().equals("Lager"), "placed backpack lost its name");
+        helper.succeed();
+    }
+
+    @GameTest
     public void pickupNeverFillsLockedSlots(GameTestHelper helper) {
         ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
         BackpackContainer fill = new BackpackContainer(backpack);

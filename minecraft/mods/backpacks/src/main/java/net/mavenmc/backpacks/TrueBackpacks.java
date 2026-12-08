@@ -37,5 +37,11 @@ public final class TrueBackpacks implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(OpenBackpackPayload.TYPE, OpenBackpackPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(OpenBackpackPayload.TYPE, (payload, context) ->
                 BackpackItem.openWorn(context.player()));
+        PayloadTypeRegistry.serverboundPlay().register(RenameBackpackPayload.TYPE, RenameBackpackPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(RenameBackpackPayload.TYPE, (payload, context) -> {
+            if (context.player().containerMenu instanceof BackpackMenu menu) {
+                menu.rename(payload.name());
+            }
+        });
     }
 }

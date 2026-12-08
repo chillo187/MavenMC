@@ -26,5 +26,7 @@
   "gui.true_backpacks.unlock_previous": "Unlock the previous slots first",
   "gui.true_backpacks.unlock_cost": "%s Exp Levels",
   "gui.true_backpacks.hold_to_unlock": "Hold to unlock",
-  "gui.true_backpacks.not_enough_levels": "Not enough levels"
+  "gui.true_backpacks.not_enough_levels": "Not enough levels",
+  "gui.true_backpacks.rename": "Rename",
+  "gui.true_backpacks.sort": "Sort"
 }

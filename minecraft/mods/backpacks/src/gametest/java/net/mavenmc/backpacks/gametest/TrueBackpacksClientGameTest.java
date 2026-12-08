@@ -80,6 +80,52 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("holding the mouse on the locked slot did not unlock it (" + unlockedAfterHold + ")");
             }
             dump(context, "unlocked", 900, 520);
+
+            // Rename with the pencil (real click, typing, Enter) and sort with the sort button (R2).
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                net.mavenmc.backpacks.BackpackContainer contents =
+                        new net.mavenmc.backpacks.BackpackContainer(player.getMainHandItem());
+                contents.setItem(3, new ItemStack(net.minecraft.world.item.Items.STONE, 20));
+                contents.setItem(6, new ItemStack(net.minecraft.world.item.Items.APPLE, 2));
+                contents.setItem(8, new ItemStack(net.minecraft.world.item.Items.STONE, 20));
+            });
+            context.waitTicks(5);
+            int[] pencil = context.computeOnClient(client -> {
+                var screen = (BackpackScreen) client.gui.screen();
+                var access = (net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor) screen;
+                return new int[] {access.trueBackpacks$leftPos() + 8 + client.font.width(screen.getTitle()) + 3 + 4,
+                        access.trueBackpacks$topPos() + 6 - 1 + 4};
+            });
+            context.getInput().setCursorPos(pencil[0] * scale, pencil[1] * scale);
+            context.waitTicks(3);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            context.getInput().typeChars("Abenteuer");
+            context.waitTicks(3);
+            dump(context, "renaming", 900, 520);
+            context.getInput().pressKey(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_RETURN));
+            context.waitTicks(5);
+            String renamed = world.getServer().computeOnServer(server ->
+                    server.getPlayerList().getPlayers().getFirst().getMainHandItem().getHoverName().getString());
+            if (!renamed.endsWith("Abenteuer")) {
+                throw new AssertionError("renaming with the pencil did not work: " + renamed);
+            }
+            int[] sortButton = context.computeOnClient(client -> {
+                var access = (net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor) client.gui.screen();
+                return new int[] {access.trueBackpacks$leftPos() + BackpackScreen.SORT_X + 6,
+                        access.trueBackpacks$topPos() + BackpackScreen.SORT_Y + 6};
+            });
+            context.getInput().setCursorPos(sortButton[0] * scale, sortButton[1] * scale);
+            context.waitTicks(3);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            String first = world.getServer().computeOnServer(server -> new net.mavenmc.backpacks.BackpackContainer(
+                    server.getPlayerList().getPlayers().getFirst().getMainHandItem()).getItem(0).toString());
+            if (!first.contains("apple")) {
+                throw new AssertionError("sort button did not sort: slot 0 = " + first);
+            }
+            dump(context, "sorted", 900, 520);
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
 

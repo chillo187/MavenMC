@@ -26,5 +26,7 @@
   "gui.true_backpacks.unlock_previous": "Erst die vorherigen Plätze freischalten",
   "gui.true_backpacks.unlock_cost": "%s Erfahrungslevel",
   "gui.true_backpacks.hold_to_unlock": "Gedrückt halten zum Freischalten",
-  "gui.true_backpacks.not_enough_levels": "Nicht genug Level"
+  "gui.true_backpacks.not_enough_levels": "Nicht genug Level",
+  "gui.true_backpacks.rename": "Umbenennen",
+  "gui.true_backpacks.sort": "Sortieren"
 }

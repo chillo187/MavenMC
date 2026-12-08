@@ -1,6 +1,7 @@
 package net.mavenmc.backpacks;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -9,7 +10,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
  * The open contents of one backpack item ({@link BackpackSlots#MAX} positions); every change is written straight back
  * into the item. Only unlocked slots take items.
  */
-public final class BackpackContainer extends SimpleContainer implements BackpackMenu.Unlocks {
+public final class BackpackContainer extends SimpleContainer implements BackpackMenu.Storage {
     private final ItemStack backpack;
 
     public BackpackContainer(ItemStack backpack) {
@@ -37,5 +38,14 @@ public final class BackpackContainer extends SimpleContainer implements Backpack
     @Override
     public void setUnlocked(int unlocked) {
         backpack.set(BackpackSlots.Components.UNLOCKED, unlocked);
+    }
+
+    @Override
+    public void setName(Component name) {
+        if (name == null) {
+            backpack.remove(DataComponents.CUSTOM_NAME);
+        } else {
+            backpack.set(DataComponents.CUSTOM_NAME, name);
+        }
     }
 }

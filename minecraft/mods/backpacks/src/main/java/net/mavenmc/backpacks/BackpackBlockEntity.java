@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * The contents of a placed backpack plus the backpack item itself (name and other components), so taking it back gives
  * exactly the same backpack. Hoppers can move items in and out, but never a backpack (no nesting).
  */
-public final class BackpackBlockEntity extends BlockEntity implements Container, BackpackMenu.Unlocks {
+public final class BackpackBlockEntity extends BlockEntity implements Container, BackpackMenu.Storage {
     private NonNullList<ItemStack> items;
     private ItemStack backpack = ItemStack.EMPTY;
     private boolean taken;
@@ -143,6 +143,19 @@ public final class BackpackBlockEntity extends BlockEntity implements Container,
             backpack.set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
         }
         backpack.set(BackpackSlots.Components.UNLOCKED, unlocked);
+        setChanged();
+    }
+
+    @Override
+    public void setName(net.minecraft.network.chat.Component name) {
+        if (backpack.isEmpty()) {
+            setUnlocked(BackpackSlots.START);
+        }
+        if (name == null) {
+            backpack.remove(DataComponents.CUSTOM_NAME);
+        } else {
+            backpack.set(DataComponents.CUSTOM_NAME, name);
+        }
         setChanged();
     }
 

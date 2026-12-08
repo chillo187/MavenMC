@@ -140,8 +140,9 @@ public final class HealthBarScreen extends Screen {
                 .bounds(this.left + PAD + half + 2, bottom, half, 20).build());
     }
 
+    /** Left edge of the left or right half; the halves have a gap of 10 pixels. */
     private int column(int index) {
-        return this.left + PAD + index * (this.inner / 2 + 1);
+        return this.left + PAD + index * (this.inner / 2 + 5);
     }
 
     private void initBars(HealthBarConfig c, int y) {
@@ -218,12 +219,12 @@ public final class HealthBarScreen extends Screen {
     /** "Label … ◀ value ▶" in one half of the panel; the value is drawn in {@link #extractRenderState}. */
     private void valueRow(int x, int y, String key, String value, Consumer<HealthBarConfig.Builder> minus,
                           Consumer<HealthBarConfig.Builder> plus) {
-        int half = this.inner / 2 - 1;
+        int half = this.inner / 2 - 5;
         this.addRenderableWidget(Button.builder(Component.literal("<"), button -> update(minus))
-                .bounds(x + half - 70, y, 16, 20).build());
+                .bounds(x + half - 82, y, 16, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal(">"), button -> update(plus))
                 .bounds(x + half - 16, y, 16, 20).build());
-        rows.add(new ValueRow(x, y, key, value, x + half - 54, 38));
+        rows.add(new ValueRow(x, y, key, value, x + half - 65, 48));
     }
 
     private record ValueRow(int x, int y, String key, String value, int valueX, int valueWidth) {

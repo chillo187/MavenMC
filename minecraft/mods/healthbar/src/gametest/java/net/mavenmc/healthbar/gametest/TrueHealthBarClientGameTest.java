@@ -146,7 +146,7 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             if (now != BarType.TYPE_2) {
                 throw new AssertionError("a real click on '>' should select type 2, got " + now);
             }
-            dump(context, "screen", 640, 420);
+            dump(context, "screen", 700, 520);
             double[] numbersTab = button(context, "Damage numbers");
             context.getInput().setCursorPos(numbersTab[0], numbersTab[1]);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
@@ -154,12 +154,12 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             if (context.computeOnClient(client -> HealthBarScreen.openTab()) != HealthBarScreen.Tab.NUMBERS) {
                 throw new AssertionError("the damage numbers tab did not open");
             }
-            dump(context, "screen-numbers", 640, 420);
+            dump(context, "screen-numbers", 700, 520);
             double[] bossTab = button(context, "Boss bars");
             context.getInput().setCursorPos(bossTab[0], bossTab[1]);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(3);
-            dump(context, "screen-boss", 640, 420);
+            dump(context, "screen-boss", 700, 520);
             double[] numbersAgain = button(context, "Damage numbers");
             context.getInput().setCursorPos(numbersAgain[0], numbersAgain[1]);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
@@ -236,7 +236,7 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             BufferedImage image = ImageIO.read(file.toFile());
             int w = Math.min(image.getWidth(), cropWidth);
             int h = Math.min(image.getHeight(), cropHeight);
-            int y = top ? 0 : Math.max(0, image.getHeight() / 2 - h * 2 / 3);
+            int y = top ? 0 : name.startsWith("screen") ? (image.getHeight() - h) / 2 : Math.max(0, image.getHeight() / 2 - h * 2 / 3);
             BufferedImage crop = image.getSubimage((image.getWidth() - w) / 2, y, w, h);
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             ImageIO.write(crop, "png", out);

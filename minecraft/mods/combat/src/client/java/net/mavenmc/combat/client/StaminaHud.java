@@ -64,22 +64,22 @@ public final class StaminaHud implements HudElement {
     static final int BELOW_CROSSHAIR = 9;
     /** Arrows: one per roll ({@link StaminaState#ROLL_COST} points), five on a full wheel (owner decision 2026-12-08). */
     static final float POINTS_PER_TILE = StaminaState.ROLL_COST;
-    /** Chevron sprite: '.' empty, 'o' outline, 'L' light upper arm, 'M' tip, 'D' darker lower arm. */
+    /** Chevron sprite (arms three pixels thick, lit from above): '.' empty, 'L' light upper arm, 'M' tip, 'D' lower arm. */
     private static final String[] ARROW = {
-            "ooo....",
-            "oLLo...",
-            ".oLLo..",
-            "..oLLo.",
-            "...oMMo",
-            "..oDDo.",
-            ".oDDo..",
-            "oDDo...",
-            "ooo...."
+            "LL.....",
+            "LLL....",
+            ".LLL...",
+            "..LLL..",
+            "...MMM.",
+            "..DDD..",
+            ".DDD...",
+            "DDD....",
+            "DD....."
     };
     /** Each arrow sits on a dark rounded tile of this size; the chevron is centred on it. */
     private static final int TILE_WIDTH = 11;
     private static final int TILE_HEIGHT = 11;
-    private static final int ARROW_LEFT = 2;
+    private static final int ARROW_LEFT = 3;
     private static final int ARROW_TOP = 1;
     /** Horizontal step from one tile to the next (1 pixel gap). */
     private static final int TILE_STEP = 12;
@@ -219,7 +219,7 @@ public final class StaminaHud implements HudElement {
         tilesFlash = flashMask;
         tileRunCount = 0;
         int[] full = palette(tired ? EXHAUSTED_RGB : rgb, 0xFF);
-        int[] empty = palette(tired ? EXHAUSTED_RGB : rgb, 0x48);
+        int[] empty = palette(tired ? EXHAUSTED_RGB : rgb, 0x40);
         int[] flash = palette(0xFFFFFF, 0xFF);
         int count = tiles();
         for (int tile = 0; tile < count; tile++) {
@@ -261,10 +261,9 @@ public final class StaminaHud implements HudElement {
         }
     }
 
-    /** Arrow colours from one base colour: outline, light upper arm, tip, base lower arm (with this alpha). */
+    /** Arrow colours from one base colour: unused, light upper arm, tip, base lower arm (with this alpha). */
     static int[] palette(int rgb, int alpha) {
-        return new int[]{argb(alpha, mix(rgb, 0x000000, 0.7F)), argb(alpha, mix(rgb, 0xFFFFFF, 0.55F)),
-                argb(alpha, mix(rgb, 0xFFFFFF, 0.25F)), argb(alpha, rgb)};
+        return new int[]{0, argb(alpha, mix(rgb, 0xFFFFFF, 0.35F)), argb(alpha, mix(rgb, 0xFFFFFF, 0.15F)), argb(alpha, rgb)};
     }
 
     private static int mix(int rgb, int other, float amount) {

@@ -37,16 +37,16 @@ public final class BackpackBlock extends BaseEntityBlock {
     /** Outline of the model for a backpack facing north (front towards -z). */
     private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(Block.box(2.0, 0.0, 4.0, 14.0, 15.0, 12.0));
 
-    private final BackpackTier tier;
+    private final BackpackDesign design;
 
-    public BackpackBlock(BackpackTier tier, Properties properties) {
+    public BackpackBlock(BackpackDesign design, Properties properties) {
         super(properties);
-        this.tier = tier;
+        this.design = design;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    public BackpackTier tier() {
-        return tier;
+    public BackpackDesign design() {
+        return design;
     }
 
     @Override
@@ -83,9 +83,8 @@ public final class BackpackBlock extends BaseEntityBlock {
 
     /** Opens a placed backpack (server side). */
     public static void open(ServerPlayer player, BackpackBlockEntity backpack) {
-        BackpackTier tier = backpack.tier();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BackpackMenu(id, inventory, backpack, tier.rows(), -1,
-                p2 -> backpack.stillValid(p2)), Component.translatable(backpack.toItem().getItem().getDescriptionId())));
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BackpackMenu(id, inventory, backpack, backpack, -1,
+                p2 -> backpack.stillValid(p2)), backpack.displayName()));
     }
 
     /** Sneak + right-click with an empty hand: the backpack with its contents goes into the main hand. */
@@ -116,6 +115,6 @@ public final class BackpackBlock extends BaseEntityBlock {
 
     @Override
     protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
-        return new ItemStack(BackpackItems.get(tier));
+        return new ItemStack(BackpackItems.get(design));
     }
 }

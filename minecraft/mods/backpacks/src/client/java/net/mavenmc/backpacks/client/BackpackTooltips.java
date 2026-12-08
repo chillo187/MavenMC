@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.mavenmc.backpacks.BackpackItem;
+import net.mavenmc.backpacks.BackpackSlots;
 import net.mavenmc.backpacks.BackpackTooltip;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -26,12 +27,17 @@ final class BackpackTooltips {
     }
 
     static void append(ItemStack stack, Item.TooltipContext context, TooltipFlag flag, List<Component> lines) {
-        if (!(stack.getItem() instanceof BackpackItem)) {
+        if (!(stack.getItem() instanceof BackpackItem item)) {
             return;
         }
-        lines.add(Math.min(1, lines.size()), Component.translatable("tooltip.true_backpacks.slot")
+        int at = Math.min(1, lines.size());
+        lines.add(at, Component.translatable("tooltip.true_backpacks.slot")
                 .withStyle(ChatFormatting.GOLD)
                 .append(Component.translatable("tooltip.true_backpacks.slot.back").withStyle(ChatFormatting.YELLOW)));
+        lines.add(at + 1, Component.translatable("tooltip.true_backpacks.design").withStyle(ChatFormatting.GRAY)
+                .append(Component.translatable("design.true_backpacks." + item.design().id()).withStyle(ChatFormatting.WHITE)));
+        lines.add(at + 2, Component.translatable("tooltip.true_backpacks.slots", BackpackSlots.unlocked(stack), BackpackSlots.MAX)
+                .withStyle(ChatFormatting.GRAY));
         lines.add(Component.literal("True Backpacks").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
     }
 }

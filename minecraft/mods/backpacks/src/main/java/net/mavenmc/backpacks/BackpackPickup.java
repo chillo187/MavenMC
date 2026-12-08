@@ -17,11 +17,11 @@ public final class BackpackPickup {
     /** Moves as much of {@code stack} as the rules allow into the worn backpack; shrinks {@code stack}. */
     public static void insert(Player player, ItemStack stack) {
         ItemStack worn = BackSlot.worn(player);
-        if (stack.isEmpty() || !(worn.getItem() instanceof BackpackItem item) || !BackpackRules.mayStore(stack)) {
+        if (stack.isEmpty() || !(worn.getItem() instanceof BackpackItem) || !BackpackRules.mayStore(stack)) {
             return;
         }
-        int size = item.tier().slots();
-        NonNullList<ItemStack> items = NonNullList.withSize(size, ItemStack.EMPTY);
+        int size = BackpackSlots.unlocked(worn);
+        NonNullList<ItemStack> items = NonNullList.withSize(BackpackSlots.MAX, ItemStack.EMPTY);
         worn.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
         boolean changed = false;
         for (ItemStack slot : items) {

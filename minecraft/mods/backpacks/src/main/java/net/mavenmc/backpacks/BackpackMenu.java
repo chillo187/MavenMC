@@ -1,34 +1,76 @@
 package net.mavenmc.backpacks;
 
-import net.minecraft.world.Container;
 import java.util.function.Predicate;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The backpack screen: a vanilla chest menu (so the client uses the vanilla chest screen) whose backpack slots refuse
- * backpacks and whose slot holding the open backpack is locked, so the open backpack can't be moved, dropped or put
- * into itself while its contents are shown.
+ * The backpack screen (rework 2.0): a six-row chest layout with its own menu type and screen. Slots past the unlocked
+ * count are locked; the next one is unlocked for experience levels through {@link #clickMenuButton} (the server checks
+ * and pays). The backpack slots refuse backpacks and the slot holding the open backpack is locked, so the open
+ * backpack can't be moved, dropped or put into itself while it is open.
  */
 public final class BackpackMenu extends ChestMenu {
+    /** Menu button id: unlock the next locked slot. */
+    public static final int UNLOCK_NEXT = 0;
+
+    public static final MenuType<BackpackMenu> TYPE = new MenuType<>(BackpackMenu::client, FeatureFlags.VANILLA_SET);
+
+    /** Where the unlocked slot count lives: the backpack item or the placed backpack. */
+    public interface Unlocks {
+        int unlocked();
+
+        void setUnlocked(int unlocked);
+    }
+
     private final int lockedInventorySlot;
     private final Predicate<Player> stillThere;
+    private final Unlocks unlocks;
+    /** Unlocked count as seen by this side (synced to the client through a data slot). */
+    private final ContainerData data;
 
-    public BackpackMenu(int containerId, Inventory inventory, Container container, int rows, int lockedInventorySlot,
-                        Predicate<Player> stillThere) {
-        super(typeFor(rows), containerId, inventory, container, rows);
+    public BackpackMenu(int containerId, Inventory inventory, Container container, Unlocks unlocks,
+                        int lockedInventorySlot, Predicate<Player> stillThere) {
+        super(TYPE, containerId, inventory, container, BackpackSlots.ROWS);
         this.lockedInventorySlot = lockedInventorySlot;
         this.stillThere = stillThere;
+        this.unlocks = unlocks;
+        this.data = new ContainerData() {
+            private int clientValue = BackpackSlots.START;
+
+            @Override
+            public int get(int index) {
+                return unlocks != null ? unlocks.unlocked() : clientValue;
+            }
+
+            @Override
+            public void set(int index, int value) {
+                clientValue = value;
+            }
+
+            @Override
+            public int getCount() {
+                return 1;
+            }
+        };
+        addDataSlots(data);
         for (int i = 0; i < slots.size(); i++) {
             Slot old = slots.get(i);
             Slot replacement = null;
             if (old.container == container) {
-                replacement = new BackpackSlot(container, old.getContainerSlot(), old.x, old.y);
+                replacement = new BackpackSlot(this, container, old.getContainerSlot(), old.x, old.y);
             } else if (old.container == inventory && old.getContainerSlot() == lockedInventorySlot) {
                 replacement = new LockedSlot(inventory, old.getContainerSlot(), old.x, old.y);
             }
@@ -39,17 +81,39 @@ public final class BackpackMenu extends ChestMenu {
         }
     }
 
-    /** The vanilla chest menu type for 2 to 6 rows. */
-    public static MenuType<ChestMenu> typeFor(int rows) {
-        return switch (rows) {
-            case 1 -> MenuType.GENERIC_9x1;
-            case 2 -> MenuType.GENERIC_9x2;
-            case 3 -> MenuType.GENERIC_9x3;
-            case 4 -> MenuType.GENERIC_9x4;
-            case 5 -> MenuType.GENERIC_9x5;
-            case 6 -> MenuType.GENERIC_9x6;
-            default -> throw new IllegalArgumentException("rows " + rows);
-        };
+    /** Client side: contents and unlocks arrive from the server. */
+    private static BackpackMenu client(int containerId, Inventory inventory) {
+        return new BackpackMenu(containerId, inventory, new SimpleContainer(BackpackSlots.MAX), null, -1, p -> true);
+    }
+
+    /** Unlocked slots of the open backpack. */
+    public int unlocked() {
+        return data.get(0);
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id != UNLOCK_NEXT || unlocks == null) {
+            return false;
+        }
+        int unlocked = unlocks.unlocked();
+        int cost = BackpackSlots.costOfNext(unlocked);
+        if (cost < 0) {
+            return false;
+        }
+        if (!player.hasInfiniteMaterials()) {
+            if (player.experienceLevel < cost) {
+                return false;
+            }
+            player.giveExperienceLevels(-cost);
+        }
+        unlocks.setUnlocked(unlocked + 1);
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    SoundSource.PLAYERS, 0.6F, 1.2F);
+        }
+        broadcastChanges();
+        return true;
     }
 
     @Override
@@ -68,15 +132,23 @@ public final class BackpackMenu extends ChestMenu {
         return stillThere.test(player);
     }
 
-    /** A backpack slot: refuses backpacks. */
-    static final class BackpackSlot extends Slot {
-        BackpackSlot(Container container, int slot, int x, int y) {
+    /** A backpack slot: refuses backpacks; locked until unlocked. */
+    public static final class BackpackSlot extends Slot {
+        private final BackpackMenu menu;
+
+        BackpackSlot(BackpackMenu menu, Container container, int slot, int x, int y) {
             super(container, slot, x, y);
+            this.menu = menu;
+        }
+
+        /** Whether this slot is still locked. */
+        public boolean locked() {
+            return getContainerSlot() >= menu.unlocked();
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return BackpackRules.mayStore(stack);
+            return !locked() && BackpackRules.mayStore(stack);
         }
     }
 

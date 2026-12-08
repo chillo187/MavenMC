@@ -28,15 +28,15 @@ import net.minecraft.world.level.Level;
  * it on the back (owner decisions 2026-12-05).
  */
 public class BackpackItem extends Item {
-    private final BackpackTier tier;
+    private final BackpackDesign design;
 
-    public BackpackItem(BackpackTier tier, Properties properties) {
+    public BackpackItem(BackpackDesign design, Properties properties) {
         super(properties);
-        this.tier = tier;
+        this.design = design;
     }
 
-    public BackpackTier tier() {
-        return tier;
+    public BackpackDesign design() {
+        return design;
     }
 
     @Override
@@ -78,7 +78,7 @@ public class BackpackItem extends Item {
         if (!(stack.getItem() instanceof BackpackItem item)) {
             return false;
         }
-        BlockState state = BackpackBlocks.get(item.tier()).defaultBlockState().setValue(BackpackBlock.FACING, facing);
+        BlockState state = BackpackBlocks.get(item.design()).defaultBlockState().setValue(BackpackBlock.FACING, facing);
         if (!level.setBlock(pos, state, 3)) {
             return false;
         }
@@ -107,20 +107,20 @@ public class BackpackItem extends Item {
     }
 
     private static void open(ServerPlayer player, ItemStack stack, int lockedSlot, java.util.function.Predicate<Player> stillThere) {
-        if (!(stack.getItem() instanceof BackpackItem item)) {
+        if (!(stack.getItem() instanceof BackpackItem)) {
             return;
         }
-        BackpackTier tier = item.tier();
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BackpackMenu(id, inventory,
-                new BackpackContainer(stack, tier.slots()), tier.rows(), lockedSlot, stillThere),
-                Component.translatable(stack.getItem().getDescriptionId())));
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> {
+            BackpackContainer container = new BackpackContainer(stack);
+            return new BackpackMenu(id, inventory, container, container, lockedSlot, stillThere);
+        }, stack.getHoverName()));
     }
 
     /** Hovering shows the contents as a slot grid, like the Shulker Box Tooltip mod (owner request 2026-12-07). */
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
         return Optional.of(new BackpackTooltip(
-                stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY), tier.slots()));
+                stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY), BackpackSlots.unlocked(stack)));
     }
 
     /** Backpacks never go into shulker boxes, bundles or other container items (no nesting). */

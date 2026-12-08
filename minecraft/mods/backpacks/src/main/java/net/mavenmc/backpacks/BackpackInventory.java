@@ -35,7 +35,7 @@ public final class BackpackInventory {
     }
 
     private static NonNullList<ItemStack> contents(ItemStack backpack) {
-        NonNullList<ItemStack> items = NonNullList.withSize(((BackpackItem) backpack.getItem()).tier().slots(), ItemStack.EMPTY);
+        NonNullList<ItemStack> items = NonNullList.withSize(BackpackSlots.MAX, ItemStack.EMPTY);
         backpack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
         return items;
     }

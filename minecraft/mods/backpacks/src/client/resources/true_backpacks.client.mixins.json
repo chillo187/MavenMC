@@ -3,9 +3,7 @@
   "package": "net.mavenmc.backpacks.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "AbstractContainerScreenAccessor",
-    "AbstractRecipeBookScreenAccessor",
-    "AbstractRecipeBookScreenMixin"
+    "AbstractContainerScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

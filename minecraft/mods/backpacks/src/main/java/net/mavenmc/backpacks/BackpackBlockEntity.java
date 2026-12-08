@@ -18,22 +18,22 @@ import net.minecraft.world.level.storage.ValueOutput;
  * The contents of a placed backpack plus the backpack item itself (name and other components), so taking it back gives
  * exactly the same backpack. Hoppers can move items in and out, but never a backpack (no nesting).
  */
-public final class BackpackBlockEntity extends BlockEntity implements Container {
+public final class BackpackBlockEntity extends BlockEntity implements Container, BackpackMenu.Unlocks {
     private NonNullList<ItemStack> items;
     private ItemStack backpack = ItemStack.EMPTY;
     private boolean taken;
 
     public BackpackBlockEntity(BlockPos pos, BlockState state) {
         super(BackpackBlocks.BLOCK_ENTITY, pos, state);
-        items = NonNullList.withSize(tierOf(state).slots(), ItemStack.EMPTY);
+        items = NonNullList.withSize(BackpackSlots.MAX, ItemStack.EMPTY);
     }
 
-    private static BackpackTier tierOf(BlockState state) {
-        return state.getBlock() instanceof BackpackBlock block ? block.tier() : BackpackTier.LEATHER;
+    private static BackpackDesign designOf(BlockState state) {
+        return state.getBlock() instanceof BackpackBlock block ? block.design() : BackpackDesign.LEATHER;
     }
 
-    public BackpackTier tier() {
-        return tierOf(getBlockState());
+    public BackpackDesign design() {
+        return designOf(getBlockState());
     }
 
     /** Fills this placed backpack from the backpack item that was placed. */
@@ -47,7 +47,7 @@ public final class BackpackBlockEntity extends BlockEntity implements Container 
 
     /** The backpack item with the current contents. */
     public ItemStack toItem() {
-        ItemStack result = backpack.isEmpty() ? new ItemStack(BackpackItems.get(tier())) : backpack.copy();
+        ItemStack result = backpack.isEmpty() ? new ItemStack(BackpackItems.get(design())) : backpack.copy();
         result.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
         return result;
     }
@@ -72,7 +72,7 @@ public final class BackpackBlockEntity extends BlockEntity implements Container 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        items = NonNullList.withSize(tier().slots(), ItemStack.EMPTY);
+        items = NonNullList.withSize(BackpackSlots.MAX, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
         backpack = input.read("backpack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
     }
@@ -128,7 +128,27 @@ public final class BackpackBlockEntity extends BlockEntity implements Container 
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return BackpackRules.mayStore(stack);
+        return slot < unlocked() && BackpackRules.mayStore(stack);
+    }
+
+    @Override
+    public int unlocked() {
+        return backpack.isEmpty() ? BackpackSlots.START : BackpackSlots.unlocked(backpack);
+    }
+
+    @Override
+    public void setUnlocked(int unlocked) {
+        if (backpack.isEmpty()) {
+            backpack = new ItemStack(BackpackItems.get(design()));
+            backpack.set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+        }
+        backpack.set(BackpackSlots.Components.UNLOCKED, unlocked);
+        setChanged();
+    }
+
+    /** The name of the placed backpack (custom name or item name). */
+    public net.minecraft.network.chat.Component displayName() {
+        return backpack.isEmpty() ? new ItemStack(BackpackItems.get(design())).getHoverName() : backpack.getHoverName();
     }
 
     @Override

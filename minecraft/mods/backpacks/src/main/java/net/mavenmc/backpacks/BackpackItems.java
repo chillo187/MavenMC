@@ -14,34 +14,34 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.component.TooltipDisplay;
 
-/** Registers the five backpacks ({@code <tier>_backpack}). */
+/** Registers the backpack in its five designs ({@code <design>_backpack}). */
 public final class BackpackItems {
-    private static final Map<BackpackTier, BackpackItem> BACKPACKS = new EnumMap<>(BackpackTier.class);
+    private static final Map<BackpackDesign, BackpackItem> BACKPACKS = new EnumMap<>(BackpackDesign.class);
 
     private BackpackItems() {
     }
 
     static void register() {
-        for (BackpackTier tier : BackpackTier.values()) {
-            ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, TrueBackpacks.id(tier.itemId()));
+        for (BackpackDesign design : BackpackDesign.values()) {
+            ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, TrueBackpacks.id(design.itemId()));
             Item.Properties properties = new Item.Properties()
                     .stacksTo(1)
                     .component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
                     // The contents are shown as a slot grid (BackpackTooltip), not as vanilla's text lines.
                     .component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.CONTAINER, true))
+                    .component(BackpackSlots.Components.UNLOCKED, BackpackSlots.START)
+                    // Every backpack survives fire and lava (owner decision 2026-12-08).
+                    .fireResistant()
                     .setId(key);
-            if (tier.fireResistant()) {
-                properties = properties.fireResistant();
-            }
-            BACKPACKS.put(tier, Registry.register(BuiltInRegistries.ITEM, key, new BackpackItem(tier, properties)));
+            BACKPACKS.put(design, Registry.register(BuiltInRegistries.ITEM, key, new BackpackItem(design, properties)));
         }
     }
 
-    public static BackpackItem get(BackpackTier tier) {
-        return BACKPACKS.get(tier);
+    public static BackpackItem get(BackpackDesign design) {
+        return BACKPACKS.get(design);
     }
 
-    /** Backpacks in tier order (creative tab order). */
+    /** Backpacks in design order (creative tab order). */
     public static List<Item> creativeTabItems() {
         return Collections.unmodifiableList(new ArrayList<>(BACKPACKS.values()));
     }

@@ -2,6 +2,7 @@ package net.mavenmc.backpacks.client;
 
 import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.BackpackItem;
+import net.mavenmc.backpacks.BackpackSlots;
 import java.util.List;
 import java.util.function.Consumer;
 import net.mavenmc.hud.api.AmmoSource;
@@ -57,6 +58,7 @@ public final class BackpackHudPlugin implements TrueHudPlugin {
 
         private ItemStack worn = ItemStack.EMPTY;
         private ItemContainerContents counted;
+        private int countedUnlocked;
         private String text = "";
 
         @Override
@@ -78,17 +80,19 @@ public final class BackpackHudPlugin implements TrueHudPlugin {
         @Override
         public void tick(Minecraft minecraft) {
             ItemStack stack = minecraft.player == null ? ItemStack.EMPTY : BackSlot.worn(minecraft.player);
-            if (!(stack.getItem() instanceof BackpackItem item)) {
+            if (!(stack.getItem() instanceof BackpackItem)) {
                 worn = ItemStack.EMPTY;
                 counted = null;
                 text = "";
                 return;
             }
             ItemContainerContents contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-            if (stack != worn || contents != counted) {
+            int unlocked = BackpackSlots.unlocked(stack);
+            if (stack != worn || contents != counted || unlocked != countedUnlocked) {
                 int used = (int) contents.nonEmptyItemCopyStream().count();
-                text = used + "/" + item.tier().slots();
+                text = used + "/" + unlocked;
                 counted = contents;
+                countedUnlocked = unlocked;
             }
             worn = stack;
         }

@@ -6,9 +6,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.mavenmc.backpacks.BackpackBlocks;
 import net.mavenmc.backpacks.BackpackItems;
-import net.mavenmc.backpacks.WornBackpackSlot;
+import net.mavenmc.backpacks.BackpackSlots;
+import net.mavenmc.backpacks.client.BackpackScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.mavenmc.backpacks.BackpackTier;
+import net.mavenmc.backpacks.BackpackDesign;
 import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.client.TrueBackpacksClient;
 import net.fabricmc.loader.api.FabricLoader;
@@ -32,7 +33,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Client game test: a real client enters a world, holds a backpack, looks at the sky and right-clicks with the real
- * mouse button; the backpack screen must open with the tier's rows.
+ * mouse button; the backpack screen must open with the design's rows.
  */
 public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("true_backpacks/client_gametest");
@@ -43,7 +44,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(BackpackItems.get(BackpackTier.DIAMOND)));
+                player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(BackpackItems.get(BackpackDesign.DIAMOND)));
             });
             context.runOnClient(client -> client.player.setXRot(-90.0F));
             context.waitTicks(5);
@@ -51,19 +52,41 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
 
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
             context.waitTicks(10);
-            context.takeScreenshot("true_backpacks-open");
-            int rows = context.computeOnClient(client -> client.gui.screen() instanceof ContainerScreen screen
-                    ? screen.getMenu().getRowCount() : -1);
-            if (rows != BackpackTier.DIAMOND.rows()) {
-                throw new AssertionError("backpack screen not open after a real right-click (rows " + rows + ")");
+            if (!context.computeOnClient(client -> client.gui.screen() instanceof BackpackScreen)) {
+                throw new AssertionError("backpack screen not open after a real right-click");
             }
+            dump(context, "screen", 900, 520);
+
+            // Hover the next locked slot (cost tooltip), then hold the left mouse button on it to unlock it.
+            world.getServer().runCommand("xp add @a 5 levels");
+            context.waitTicks(3);
+            double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+            int[] lockCenter = context.computeOnClient(client -> {
+                var screen = (BackpackScreen) client.gui.screen();
+                var access = (net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor) screen;
+                var slot = screen.getMenu().getSlot(BackpackSlots.START);
+                return new int[] {access.trueBackpacks$leftPos() + slot.x + 8, access.trueBackpacks$topPos() + slot.y + 8};
+            });
+            context.getInput().setCursorPos(lockCenter[0] * scale, lockCenter[1] * scale);
+            context.waitTicks(5);
+            dump(context, "lock-tooltip", 900, 520);
+            context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(30);
+            context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            int unlockedAfterHold = world.getServer().computeOnServer(server ->
+                    BackpackSlots.unlocked(server.getPlayerList().getPlayers().getFirst().getMainHandItem()));
+            if (unlockedAfterHold != BackpackSlots.START + 1) {
+                throw new AssertionError("holding the mouse on the locked slot did not unlock it (" + unlockedAfterHold + ")");
+            }
+            dump(context, "unlocked", 900, 520);
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
 
             // Wear a backpack and look at it from behind (render placement check).
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                BackSlot.inventory(player).setItem(0, new ItemStack(BackpackItems.get(BackpackTier.DIAMOND)));
+                BackSlot.inventory(player).setItem(0, new ItemStack(BackpackItems.get(BackpackDesign.DIAMOND)));
                 player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
             });
             context.runOnClient(client -> {
@@ -80,18 +103,18 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             BlockPos at = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().blockPosition());
             String[][] rotations = {{"0f,0.985f,0f,-0.174f", "2.6"}, {"0f,0.342f,0f,0.94f", "1.0"}};
             for (String[] rotation : rotations) {
-                for (BackpackTier tier : BackpackTier.values()) {
-                    double x = at.getX() + 0.5 + (tier.ordinal() - 2) * 1.3;
+                for (BackpackDesign design : BackpackDesign.values()) {
+                    double x = at.getX() + 0.5 + (design.ordinal() - 2) * 1.3;
                     world.getServer().runCommand("summon minecraft:item_display " + x + " " + (at.getY() + Double.parseDouble(rotation[1]))
-                            + " " + (at.getZ() + 4.5) + " {item:{id:\"true_backpacks:" + tier.itemId() + "\",count:1},"
+                            + " " + (at.getZ() + 4.5) + " {item:{id:\"true_backpacks:" + design.itemId() + "\",count:1},"
                             + "transformation:{left_rotation:[" + rotation[0] + "],right_rotation:[0f,0f,0f,1f],"
                             + "translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}");
                 }
             }
-            for (BackpackTier tier : BackpackTier.values()) {
-                int x = at.getX() + (tier.ordinal() - 2) * 2;
+            for (BackpackDesign design : BackpackDesign.values()) {
+                int x = at.getX() + (design.ordinal() - 2) * 2;
                 world.getServer().runCommand("setblock " + x + " " + at.getY() + " " + (at.getZ() + 3)
-                        + " true_backpacks:" + tier.itemId() + "[facing=north]");
+                        + " true_backpacks:" + design.itemId() + "[facing=north]");
             }
             context.runOnClient(client -> {
                 client.player.setXRot(0.0F);
@@ -105,7 +128,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
 
             // Place a backpack with a real right-click on the ground, open it, take it back with sneak + right-click.
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst()
-                    .setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(BackpackItems.get(BackpackTier.BAMBOO))));
+                    .setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(BackpackItems.get(BackpackDesign.BAMBOO))));
             context.runOnClient(client -> {
                 client.player.setYRot(0.0F);
                 client.player.setXRot(55.0F);
@@ -116,7 +139,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             BlockPos placedAt = world.getServer().computeOnServer(server -> {
                 var level = server.overworld();
                 for (BlockPos pos : BlockPos.betweenClosed(at.offset(-3, -2, -3), at.offset(3, 2, 3))) {
-                    if (level.getBlockState(pos).getBlock() == BackpackBlocks.get(BackpackTier.BAMBOO)) {
+                    if (level.getBlockState(pos).getBlock() == BackpackBlocks.get(BackpackDesign.BAMBOO)) {
                         return pos.immutable();
                     }
                 }
@@ -128,10 +151,8 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             dump(context, "placed", 480, 300);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
             context.waitTicks(10);
-            int placedRows = context.computeOnClient(client -> client.gui.screen() instanceof ContainerScreen screen
-                    ? screen.getMenu().getRowCount() : -1);
-            if (placedRows != BackpackTier.BAMBOO.rows()) {
-                throw new AssertionError("right-click did not open the placed backpack (rows " + placedRows + ")");
+            if (!context.computeOnClient(client -> client.gui.screen() instanceof BackpackScreen)) {
+                throw new AssertionError("right-click did not open the placed backpack");
             }
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
@@ -142,57 +163,25 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             context.getInput().releaseKey(shift);
             boolean inHand = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst()
-                    .getMainHandItem().is(BackpackItems.get(BackpackTier.BAMBOO)));
+                    .getMainHandItem().is(BackpackItems.get(BackpackDesign.BAMBOO)));
             if (!inHand) {
                 throw new AssertionError("sneak + right-click did not take the placed backpack back into the hand");
             }
             context.runOnClient(client -> client.player.setXRot(0.0F));
 
-            // The survival inventory shows the worn backpack in the side panel.
+            // No side panel any more (rework 2.0): the inventory screen has no backpack slots.
             context.runOnClient(client -> client.gui.setScreen(new InventoryScreen(client.player)));
             context.waitTicks(10);
-            int activePanelSlots = context.computeOnClient(client -> {
-                int count = 0;
-                for (var slot : client.player.inventoryMenu.slots) {
-                    if (slot instanceof WornBackpackSlot && slot.isActive()) {
-                        count++;
-                    }
-                }
-                return count;
-            });
-            dump(context, "inventory-panel", 900, 500);
-            if (activePanelSlots != BackpackTier.DIAMOND.slots()) {
-                throw new AssertionError("side panel shows " + activePanelSlots + " slots");
-            }
-            // Fold the panel in with its button (real mouse click) and out again.
-            int[] buttonCenter = context.computeOnClient(client -> {
-                for (var widget : net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(client.gui.screen())) {
-                    if (widget.getMessage().getString().equals(">")) {
-                        return new int[] {widget.getX() + widget.getWidth() / 2, widget.getY() + widget.getHeight() / 2};
-                    }
-                }
-                return null;
-            });
-            if (buttonCenter == null) {
-                throw new AssertionError("panel button missing");
-            }
-            double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
-            context.getInput().setCursorPos(buttonCenter[0] * scale, buttonCenter[1] * scale);
-            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-            context.waitTicks(5);
-            dump(context, "inventory-panel-folded", 900, 500);
-            boolean folded = context.computeOnClient(client -> !net.mavenmc.backpacks.BackpackPanel.visible);
-            if (!folded) {
-                throw new AssertionError("panel button did not fold the panel in");
-            }
-            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-            context.waitTicks(5);
+            int inventorySlots = context.computeOnClient(client -> client.player.inventoryMenu.slots.size());
+            dump(context, "inventory", 900, 500);
+            LOGGER.info("[client-gametest] inventory menu has {} slots", inventorySlots);
 
             // Hovering a backpack shows its contents as a slot grid and "Slot: Back" (owner request 2026-12-07).
             world.getServer().runOnServer(server -> {
-                ItemStack shown = new ItemStack(BackpackItems.get(BackpackTier.TURTLE_SHELL));
+                ItemStack shown = new ItemStack(BackpackItems.get(BackpackDesign.TURTLE_SHELL));
                 net.mavenmc.backpacks.BackpackContainer contents =
-                        new net.mavenmc.backpacks.BackpackContainer(shown, BackpackTier.TURTLE_SHELL.slots());
+                        new net.mavenmc.backpacks.BackpackContainer(shown);
+                shown.set(BackpackSlots.Components.UNLOCKED, 20);
                 contents.setItem(0, new ItemStack(net.minecraft.world.item.Items.ARROW, 48));
                 contents.setItem(4, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
                 contents.setItem(13, new ItemStack(net.minecraft.world.item.Items.OAK_LOG, 64));
@@ -217,10 +206,8 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             // Key B opens the worn backpack.
             context.getInput().pressKey(TrueBackpacksClient.OPEN_KEY);
             context.waitTicks(10);
-            int wornRows = context.computeOnClient(client -> client.gui.screen() instanceof ContainerScreen screen
-                    ? screen.getMenu().getRowCount() : -1);
-            if (wornRows != BackpackTier.DIAMOND.rows()) {
-                throw new AssertionError("key B did not open the worn backpack (rows " + wornRows + ")");
+            if (!context.computeOnClient(client -> client.gui.screen() instanceof BackpackScreen)) {
+                throw new AssertionError("key B did not open the worn backpack");
             }
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);

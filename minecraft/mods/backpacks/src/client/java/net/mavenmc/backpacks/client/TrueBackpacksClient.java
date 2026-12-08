@@ -10,7 +10,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.BackpackBlocks;
-import net.mavenmc.backpacks.BackpackTier;
+import net.mavenmc.backpacks.BackpackMenu;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.mavenmc.backpacks.BackpackDesign;
 import net.mavenmc.backpacks.OpenBackpackPayload;
 import net.mavenmc.backpacks.TrueBackpacks;
 import net.minecraft.client.KeyMapping;
@@ -27,21 +29,21 @@ public final class TrueBackpacksClient implements ClientModInitializer {
      * Body and pocket tints of the vanilla-texture tiers, the same values as the item models' constant tints
      * (tools/backpacks/recolor_enderpack.py, TINTS): pockets are tinted less, so they stand out lighter.
      */
-    private static final Map<BackpackTier, int[]> TINTS = Map.of(
-            BackpackTier.DIAMOND, new int[] {0xFF989898, 0xFFBCBCBC},
-            BackpackTier.BAMBOO, new int[] {0xFFD4D4D4, 0xFFFFFFFF},
-            BackpackTier.TURTLE_SHELL, new int[] {0xFFD0D0D0, 0xFFFFFFFF});
+    private static final Map<BackpackDesign, int[]> TINTS = Map.of(
+            BackpackDesign.DIAMOND, new int[] {0xFF989898, 0xFFBCBCBC},
+            BackpackDesign.BAMBOO, new int[] {0xFFD4D4D4, 0xFFFFFFFF},
+            BackpackDesign.TURTLE_SHELL, new int[] {0xFFD0D0D0, 0xFFFFFFFF});
 
     @Override
     public void onInitializeClient() {
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(TrueBackpacksClient::tick);
-        BackpackPanelClient.register();
+        MenuScreens.register(BackpackMenu.TYPE, BackpackScreen::new);
         BackpackTooltips.register();
-        TINTS.forEach((tier, tints) -> {
+        TINTS.forEach((design, tints) -> {
             BlockTintSource body = state -> tints[0];
             BlockTintSource pockets = state -> tints[1];
-            BlockColorRegistry.register(List.of(body, pockets), BackpackBlocks.get(tier));
+            BlockColorRegistry.register(List.of(body, pockets), BackpackBlocks.get(design));
         });
     }
 

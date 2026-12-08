@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:smithing_transform",
-  "addition": "minecraft:turtle_scute",
-  "base": "true_backpacks:bamboo_backpack",
-  "result": {
-    "id": "true_backpacks:turtle_shell_backpack"
-  }
-}

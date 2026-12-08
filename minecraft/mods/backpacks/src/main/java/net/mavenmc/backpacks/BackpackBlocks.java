@@ -14,39 +14,39 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
-/** Registers the placed backpacks (one block per tier, same ids as the items) and their block entity type. */
+/** Registers the placed backpacks (one block per design, same ids as the items) and their block entity type. */
 public final class BackpackBlocks {
-    private static final Map<BackpackTier, BackpackBlock> BLOCKS = new EnumMap<>(BackpackTier.class);
+    private static final Map<BackpackDesign, BackpackBlock> BLOCKS = new EnumMap<>(BackpackDesign.class);
     public static BlockEntityType<BackpackBlockEntity> BLOCK_ENTITY;
 
     private BackpackBlocks() {
     }
 
     static void register() {
-        for (BackpackTier tier : BackpackTier.values()) {
-            ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, TrueBackpacks.id(tier.itemId()));
+        for (BackpackDesign design : BackpackDesign.values()) {
+            ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, TrueBackpacks.id(design.itemId()));
             BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
                     .setId(key)
                     .strength(0.3F)
-                    .sound(soundOf(tier))
+                    .sound(soundOf(design))
                     .noOcclusion()
                     .noLootTable();
-            BLOCKS.put(tier, Registry.register(BuiltInRegistries.BLOCK, key, new BackpackBlock(tier, properties)));
+            BLOCKS.put(design, Registry.register(BuiltInRegistries.BLOCK, key, new BackpackBlock(design, properties)));
         }
         BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, TrueBackpacks.id("backpack"),
                 new BlockEntityType<>(BackpackBlockEntity::new, Set.<Block>copyOf(BLOCKS.values())));
     }
 
-    private static SoundType soundOf(BackpackTier tier) {
-        return switch (tier) {
+    private static SoundType soundOf(BackpackDesign design) {
+        return switch (design) {
             case BAMBOO -> SoundType.BAMBOO_WOOD;
             case NETHERITE -> SoundType.NETHERITE_BLOCK;
             default -> SoundType.WOOL;
         };
     }
 
-    public static BackpackBlock get(BackpackTier tier) {
-        return BLOCKS.get(tier);
+    public static BackpackBlock get(BackpackDesign design) {
+        return BLOCKS.get(design);
     }
 
     public static Collection<BackpackBlock> all() {

@@ -25,11 +25,13 @@ public final class TrueBackpacks implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        BackpackSlots.register();
         BackpackItems.register();
+        Registry.register(BuiltInRegistries.MENU, id("backpack"), BackpackMenu.TYPE);
         BackpackBlocks.register();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + MOD_ID))
-                .icon(() -> new ItemStack(BackpackItems.get(BackpackTier.LEATHER)))
+                .icon(() -> new ItemStack(BackpackItems.get(BackpackDesign.LEATHER)))
                 .displayItems((parameters, output) -> BackpackItems.creativeTabItems().forEach(output::accept))
                 .build());
         PayloadTypeRegistry.serverboundPlay().register(OpenBackpackPayload.TYPE, OpenBackpackPayload.CODEC);

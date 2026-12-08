@@ -70,16 +70,51 @@ public final class StanceAnimations {
                 wanted = WeaponTypes.wielding(minecraft.level.registryAccess(), player, rules.weaponTypesByName())
                         .flatMap(wielding -> wielding.moveset().stance())
                         .flatMap(stance -> stance.animation(motion))
+                        .or(() -> rangedStance(player, motion))
                         .filter(PlayerAnimResources::hasAnimation);
             }
             update(player, wanted.orElse(null), motion);
         }
     }
 
+    /** Bow and crossbow stances (phase E3): hold, walk, run; the crossbow also while sneaking. */
+    static Optional<Identifier> rangedStance(AbstractClientPlayer player, Stance.Motion motion) {
+        String kind = ranged(player);
+        if (kind == null || (motion == Stance.Motion.SNEAK && kind.equals("bow"))) {
+            return Optional.empty();
+        }
+        String name = switch (motion) {
+            case WALK -> "combat_walk_";
+            case RUN -> "combat_run_";
+            default -> "combat_hold_";
+        };
+        return Optional.of(Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, name + kind));
+    }
+
+    /** "bow" or "crossbow" if the player holds one (main hand first), otherwise null. */
+    static String ranged(AbstractClientPlayer player) {
+        for (net.minecraft.world.item.ItemStack stack : new net.minecraft.world.item.ItemStack[]{player.getMainHandItem(), player.getOffhandItem()}) {
+            if (stack.getItem() instanceof net.minecraft.world.item.CrossbowItem) {
+                return "crossbow";
+            }
+            if (stack.getItem() instanceof net.minecraft.world.item.BowItem) {
+                return "bow";
+            }
+        }
+        return null;
+    }
+
+    /** Drawing a bow or loading a crossbow keeps the stance (the aim lies over its upper body). */
+    private static boolean usesRanged(AbstractClientPlayer player) {
+        net.minecraft.world.item.ItemUseAnimation use = player.getUseItem().getUseAnimation();
+        return use == net.minecraft.world.item.ItemUseAnimation.BOW || use == net.minecraft.world.item.ItemUseAnimation.CROSSBOW;
+    }
+
     /** The motion of a player, or {@code null} when the vanilla pose must stay (swimming, riding, using an item, …). */
     static Stance.Motion motion(AbstractClientPlayer player) {
         if (!player.isAlive() || player.isSpectator() || player.isPassenger() || player.isSleeping() || player.isFallFlying()
-                || player.isSwimming() || player.isVisuallySwimming() || player.isUsingItem() || player.getAbilities().flying) {
+                || player.isSwimming() || player.isVisuallySwimming() || (player.isUsingItem() && !usesRanged(player))
+                || player.getAbilities().flying) {
             return null;
         }
         // Vanilla arm swings (mining a block, placing, …) replace the stance for a moment, so they stay visible.

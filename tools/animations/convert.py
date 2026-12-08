@@ -541,8 +541,10 @@ def trail_effects(animation_path):
 def main():
     """Usage: convert.py <armature.json> <output.json> <prefix> <animation.json>[:<mask>]...
 
-    With ``:arms`` or ``:right_arm`` an additional animation ``<name>_<mask>`` with only those bones is written."""
-    args = [a for a in sys.argv[1:] if not a.startswith("--swings=")]
+    With ``:arms`` or ``:right_arm`` an additional animation ``<name>_<mask>`` with only those bones is written;
+    ``--only-masked`` writes only that one for masked animations."""
+    only_masked = "--only-masked" in sys.argv[1:]
+    args = [a for a in sys.argv[1:] if not a.startswith("--swings=") and a != "--only-masked"]
     swings_out = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--swings=")), None)
     armature_path, output, prefix = args[:3]
     armature = load_armature(armature_path)
@@ -551,11 +553,13 @@ def main():
     for arg in args[3:]:
         path, _, mask = arg.partition(":")
         name, anim = convert(armature, path)
-        if name.startswith(("hold_", "walk_", "run_")) or name in ("idle", "walk", "run") or name == "run_dual":
+        if (name.startswith(("hold_", "walk_", "run_")) or name in ("idle", "walk", "run") or name == "run_dual"
+                or "_aim_" in name or "_shot_" in name or name.endswith("_reload")):
             # Stances last while the player looks around: the head keeps following the view (vanilla), only its
             # pivot moves with the neck.
             anim["bones"]["head"].pop("rotation")
-        animations[prefix + name] = anim
+        if not (mask and only_masked):
+            animations[prefix + name] = anim
         if not name.startswith("guard_"):
             anim["_swing"]["trails"] = trail_effects(path)
             swings[prefix + name] = anim["_swing"]

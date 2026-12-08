@@ -32,5 +32,24 @@ GUARD=minecraft/mods/combat/src/main/resources/assets/true_combat/player_animati
 python3 tools/animations/convert.py "$ARM" "$GUARD" combat_ \
   $(for g in sword dualsword greatsword longsword uchigatana spear; do echo "$K/guard_$g.json:upper $K/guard_${g}_hit.json"; done) \
   $K/guard_break1.json $K/guard_break2.json
+# Bow and crossbow (phase E3): living motions, aim and shot (upper body; blended by pitch in the game), crossbow reload
+# (arms). Aim and reload hold their last frame.
+C=$A
+RANGED=minecraft/mods/combat/src/main/resources/assets/true_combat/player_animations/combat_ranged.json
+python3 tools/animations/convert.py "$ARM" "$RANGED" combat_ $L/hold_bow.json $L/walk_bow.json $L/run_bow.json \
+  $L/hold_crossbow.json $L/walk_crossbow.json $L/run_crossbow.json \
+  $(for a in bow_aim bow_shot crossbow_aim crossbow_shot; do for d in mid up down; do echo "$C/${a}_$d.json:upper"; done; done) \
+  $C/crossbow_reload.json:arms --only-masked
+python3 - "$RANGED" <<'PY'
+import json, sys
+path = sys.argv[1]
+data = json.load(open(path))
+for name, anim in data["animations"].items():
+    if "_aim_" in name or "reload" in name:
+        anim["loop"] = "hold_on_last_frame"
+    elif "_shot_" in name:
+        anim.pop("loop", None)
+json.dump(data, open(path, "w"), separators=(",", ":"))
+PY
 python3 tools/animations/extract_attacks.py "$SOURCE_ROOT" tools/animations/attacks.json
 python3 tools/animations/weapon_types.py minecraft/mods/combat/src/main/resources/data/true_combat/true_combat/weapon_type $SW

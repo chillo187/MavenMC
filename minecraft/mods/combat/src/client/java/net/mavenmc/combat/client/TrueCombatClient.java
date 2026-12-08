@@ -57,6 +57,7 @@ public final class TrueCombatClient implements ClientModInitializer {
                 GuardClient.accept(context.client(), payload));
         CombatAnimations.initialize();
         StanceAnimations.initialize();
+        RangedAnimations.initialize();
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             DodgeClient.reset();
             AttackClient.reset();
@@ -64,6 +65,7 @@ public final class TrueCombatClient implements ClientModInitializer {
             StaminaClient.reset();
             DodgeAnimations.clear();
             StanceAnimations.clear();
+            RangedAnimations.clear();
             WeaponTrails.clear();
         });
         ClientTickEvents.END_CLIENT_TICK.register(TrueCombatClient::tick);
@@ -87,6 +89,7 @@ public final class TrueCombatClient implements ClientModInitializer {
         DodgeClient.tick();
         DodgeAnimations.tick(minecraft);
         StanceAnimations.tick(minecraft);
+        RangedAnimations.tick(minecraft);
         AttackClient.tick(minecraft);
         GuardClient.tick(minecraft);
         CombatAnimations.tick(minecraft);

@@ -36,17 +36,9 @@ jobs:
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
           pp() { echo "===== FULL $1"; javap -cp "$ALL" -p "$1" || echo "MISSING $1"; }
           pc() { echo "===== CODE $1 $2"; javap -cp "$ALL" -p -c "$1" | awk -v m="$2" 'index($0, m"(")>0 {f=1} f {print} f && /^$/ {exit}'; }
-          pc net.minecraft.world.entity.LivingEntity actuallyHurt
-          pp net.minecraft.world.entity.LivingEntity | grep -iE "hurt|damage|heal|absorption"
-          pp net.minecraft.client.gui.components.BossHealthOverlay
-          pc net.minecraft.client.gui.components.BossHealthOverlay extractRenderState
-          pc net.minecraft.client.gui.components.BossHealthOverlay render
-          pp net.minecraft.client.gui.components.LerpingBossEvent
-          pp net.minecraft.world.BossEvent
-          pp 'net.minecraft.world.BossEvent$BossBarColor'
-          pp 'net.minecraft.world.BossEvent$BossBarOverlay'
-          pp net.minecraft.client.gui.Gui | grep -i "boss\|hud\|class"
-          pp net.minecraft.client.gui.Hud | grep -i "boss\|class"
-          FJ=$(find ~/.gradle/caches -name 'fabric-rendering-v1-*.jar' ! -name '*sources*' | head -1)
-          javap -cp "$FJ:$ALL" -p net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement || true
+          pp net.minecraft.client.gui.screens.inventory.InventoryScreen
+          pc net.minecraft.client.gui.screens.inventory.InventoryScreen extractEntityInInventoryFollowsMouse
+          pc net.minecraft.client.gui.screens.inventory.InventoryScreen extractEntityInInventory
+          pc net.minecraft.client.gui.GuiGraphicsExtractor entity
+          pp net.minecraft.client.renderer.entity.EntityRenderDispatcher | grep -iE "extract|renderer|state"
           exit 0

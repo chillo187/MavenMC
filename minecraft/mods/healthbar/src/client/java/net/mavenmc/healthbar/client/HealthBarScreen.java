@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.healthbar.bar.BarLayout;
 import net.mavenmc.healthbar.bar.BarType;
+import net.mavenmc.healthbar.bar.BossStyle;
 import net.mavenmc.healthbar.bar.HealthText;
 import net.mavenmc.healthbar.config.DamageColors;
 import net.mavenmc.healthbar.config.HealthBarConfig;
@@ -56,6 +57,8 @@ public final class HealthBarScreen extends Screen {
     private static final float PREVIEW_DRAIN = 17.0F;
 
     private static Tab tab = Tab.BARS;
+    /** Bar colour of the boss preview only (the server picks the colour of real boss bars). */
+    private static BossEvent.BossBarColor previewColor = BossEvent.BossBarColor.PURPLE;
 
     private final Screen parent;
     private int left;
@@ -191,13 +194,19 @@ public final class HealthBarScreen extends Screen {
     }
 
     private void initBoss(HealthBarConfig c, int y) {
+        valueRow(column(0), y, "boss_style", styleLabel(c.bossStyle()),
+                b -> b.bossStyle = b.bossStyle.next(-1), b -> b.bossStyle = b.bossStyle.next(1));
+        valueRow(column(1), y, "boss_color", colorLabel(previewColor), b -> previewColor = nextColor(-1),
+                b -> previewColor = nextColor(1));
+        y += ROW;
         valueRow(column(0), y, "boss_scale", c.bossScale() + "%", b -> b.bossScale -= 10, b -> b.bossScale += 10);
         valueRow(column(1), y, "boss_offset", String.valueOf(c.bossOffsetY()), b -> b.bossOffsetY -= 2, b -> b.bossOffsetY += 2);
         y += ROW;
         valueRow(column(0), y, "boss_text", healthLabel(c.bossText()),
                 b -> b.bossText = cycle(b.bossText, -1), b -> b.bossText = cycle(b.bossText, 1));
         y += ROW + SECTION;
-        toggles(y, new Toggle("boss_name", c.bossName(), b -> b.bossName = !b.bossName));
+        toggles(y, new Toggle("boss_name", c.bossName(), b -> b.bossName = !b.bossName),
+                new Toggle("boss_head", c.bossHead(), b -> b.bossHead = !b.bossHead));
     }
 
     // ---------------------------------------------------------------- widgets
@@ -253,6 +262,19 @@ public final class HealthBarScreen extends Screen {
     private static HealthText.Mode cycle(HealthText.Mode mode, int step) {
         HealthText.Mode[] all = HealthText.Mode.values();
         return all[Math.floorMod(mode.ordinal() + step, all.length)];
+    }
+
+    private static String styleLabel(BossStyle style) {
+        return Component.translatable("true_healthbar.screen.style." + style.name().toLowerCase(Locale.ROOT)).getString();
+    }
+
+    private static String colorLabel(BossEvent.BossBarColor color) {
+        return Component.translatable("true_healthbar.screen.boss_color." + color.getName()).getString();
+    }
+
+    private static BossEvent.BossBarColor nextColor(int step) {
+        BossEvent.BossBarColor[] all = BossEvent.BossBarColor.values();
+        return all[Math.floorMod(previewColor.ordinal() + step, all.length)];
     }
 
     private static String healthLabel(HealthText.Mode mode) {
@@ -380,7 +402,7 @@ public final class HealthBarScreen extends Screen {
                 }
             }
             case BOSS -> {
-                y += 2 * ROW;
+                y += 3 * ROW;
                 section(graphics, y, "boss_show");
             }
         }
@@ -430,18 +452,29 @@ public final class HealthBarScreen extends Screen {
     }
 
     private void previewBoss(GuiGraphicsExtractor graphics, HealthBarConfig c) {
+        BossStyle style = c.bossStyle();
+        // The preview box is 52 high: the tall EEEAB frames are shown at most at 100 %.
         float scale = c.bossScale() / 100.0F;
+        if (style.framed()) {
+            scale = Math.min(scale, 1.0F);
+        }
         String text = switch (c.bossText()) {
             case NONE -> "";
             case PERCENT -> "70%";
             case VALUE -> HealthText.format(210.0F, 300.0F, HealthText.Mode.VALUE);
         };
+        float centerX = this.left + PANEL_WIDTH / 2.0F - 30.0F;
+        float top = this.previewTop + (style.framed() ? 18.0F : 24.0F);
         graphics.pose().pushMatrix();
-        graphics.pose().translate(this.left + PANEL_WIDTH / 2.0F - 30.0F, this.previewTop + 24.0F);
+        graphics.pose().translate(centerX, top);
         graphics.pose().scale(scale, scale);
-        BossBarRenderer.drawBar(graphics, this.font, Component.translatable("true_healthbar.screen.preview_boss"),
-                BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS, 0.7F, text, c.bossName());
+        BossBarRenderer.drawBar(graphics, this.font, style, Component.translatable("true_healthbar.screen.preview_boss"),
+                previewColor, BossEvent.BossBarOverlay.PROGRESS, 0.7F, text, c.bossName());
         graphics.pose().popMatrix();
+        if (c.bossHead() && this.minecraft.player != null) {
+            // Preview head: the own player stands in for the boss.
+            BossBarRenderer.drawHead(graphics, this.minecraft.player, style, centerX, top + style.headY() * scale, scale);
+        }
     }
 
     /** Draws a bar layout in the GUI, one bar pixel = one GUI pixel. */

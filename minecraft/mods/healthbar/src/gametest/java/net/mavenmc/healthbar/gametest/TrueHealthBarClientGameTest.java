@@ -99,7 +99,22 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             set(context, b -> b.bossText = net.mavenmc.healthbar.bar.HealthText.Mode.PERCENT);
             context.waitTicks(5);
             dumpTop(context, "boss", 400, 60);
+            // Every boss bar style once, with the head of a nearby boss of the same name (HB3b).
+            world.getServer().runCommand("summon minecraft:zombie ~3 ~ ~3 {NoAI:1b,PersistenceRequired:1b,CustomName:\"Test Boss\"}");
+            world.getServer().runCommand("bossbar add true_healthbar:test2 \"Second\"");
+            world.getServer().runCommand("bossbar set true_healthbar:test2 players @a");
+            world.getServer().runCommand("bossbar set true_healthbar:test2 color red");
+            world.getServer().runCommand("bossbar set true_healthbar:test2 value 40");
+            set(context, b -> b.bossHead = true);
+            for (net.mavenmc.healthbar.bar.BossStyle style : net.mavenmc.healthbar.bar.BossStyle.values()) {
+                set(context, b -> b.bossStyle = style);
+                context.waitTicks(3);
+                dumpTop(context, "boss-" + style.name().toLowerCase(java.util.Locale.ROOT), 420, 110);
+            }
+            set(context, b -> b.bossStyle = net.mavenmc.healthbar.bar.BossStyle.IMMORTAL);
+            world.getServer().runCommand("bossbar remove true_healthbar:test2");
             world.getServer().runCommand("bossbar remove true_healthbar:test");
+            world.getServer().runCommand("kill @e[type=minecraft:zombie,name=\"Test Boss\"]");
             set(context, b -> b.bossText = net.mavenmc.healthbar.bar.HealthText.Mode.NONE);
 
             // Looking away: the bar of the hurt zombie stays (recently damaged), with "looked at" only it goes.

@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import java.util.Set;
 import net.mavenmc.healthbar.bar.BarType;
+import net.mavenmc.healthbar.bar.BossStyle;
 import org.junit.jupiter.api.Test;
 
 class HealthBarConfigTest {
@@ -17,6 +18,8 @@ class HealthBarConfigTest {
         assertEquals(24, d.range());
         assertTrue(d.showHovered() && d.showDamaged() && !d.showAggressive() && !d.showAlways());
         assertTrue(d.hostile() && d.passive() && d.pets() && !d.players() && !d.self());
+        assertEquals(BossStyle.VANILLA, d.bossStyle());
+        assertTrue(!d.bossHead());
         assertTrue(d.blacklistIds().containsAll(Set.of("minecraft:ender_dragon", "minecraft:wither", "true_weapons:training_dummy")));
     }
 
@@ -25,6 +28,8 @@ class HealthBarConfigTest {
         HealthBarConfig changed = HealthBarConfig.DEFAULTS.with(b -> {
             b.barType = BarType.TYPE_6;
             b.scale = 150;
+            b.bossStyle = BossStyle.NAMELESS_GUARDIAN;
+            b.bossHead = true;
         });
         JsonObject json = HealthBarConfig.CODEC.encodeStart(JsonOps.INSTANCE, changed).getOrThrow().getAsJsonObject();
         assertEquals(changed, HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
@@ -39,6 +44,18 @@ class HealthBarConfigTest {
     void blacklistAcceptsShortNamesAndSpaces() {
         HealthBarConfig c = HealthBarConfig.DEFAULTS.with(b -> b.blacklist = " cow ,Minecraft:Pig,, mymod:boss ");
         assertEquals(Set.of("minecraft:cow", "minecraft:pig", "mymod:boss"), c.blacklistIds());
+    }
+
+    @Test
+    void resetBossOnlyResetsBossFields() {
+        HealthBarConfig c = HealthBarConfig.DEFAULTS.with(b -> {
+            b.bossStyle = BossStyle.BAREBONES;
+            b.bossHead = true;
+            b.scale = 150;
+        }).resetBoss();
+        assertEquals(BossStyle.VANILLA, c.bossStyle());
+        assertEquals(150, c.scale());
+        assertEquals(BossStyle.IMMORTAL, HealthBarConfig.DEFAULTS.with(b -> b.bossStyle = BossStyle.IMMORTAL).resetBars().bossStyle());
     }
 
     @Test

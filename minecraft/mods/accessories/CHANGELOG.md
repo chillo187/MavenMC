@@ -1,5 +1,11 @@
 # Changelog – True Accessories
 
+## 0.2.0 – in development (not published)
+- S1 special abilities (from Artifacts): Angler's Hat (was Feather Hat; +1 Luck of the Sea, +1 Lure), Digging Claws
+  (was Climber's Gloves; mines like a stone pickaxe, +30 % mining speed), Panic Necklace (was Golden Heart Necklace;
+  speed after taking damage); Miner's Goggles night vision, Diving Goggles water breathing, Rabbit-Foot Shoes double
+  jump.
+
 ## 0.1.0 – 2026-12-08 (ready, not published – owner decision: no public releases before all mods and the launcher are done)
 - A1: nine accessory slots through Trinkets Updated (bundled): head piece, goggles, necklace, elytra, two rings (one
   per hand), gloves, belt, shoes. Identical rings count twice; accessories never break and cannot be enchanted.

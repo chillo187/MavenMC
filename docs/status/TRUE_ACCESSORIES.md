@@ -2,10 +2,10 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** 2026-12-08 – A5 (mod icon, performance check, CHANGELOG): True Accessories 0.1.0 ready, not published
-(owner: no releases before all mods and the launcher are done). A1–A4, belts, Elytra slot and stamina bonuses
-checked by the owner.
-Next: owner's ideas after 0.1.0 (crafting recipes, Artifacts-style special abilities – Q19).
+**Current:** 2026-12-08 – True Accessories 0.1.0 ready (not published). 0.2.0: special abilities from Artifacts
+(owner list, spec decision 40) in packages S1–S4; S1 done (renames, night vision, water breathing, double jump,
+fishing, digging, panic), waiting for the owner's check.
+Next: S2 (16 new pieces), S3 (everlasting food), S4 (Mimic and campsites).
 
 ## Answers to other chats
 - **To True Backpacks (2026-12-07):** `AccessorySidebar.close()` (public static, no arguments) is in place, so the

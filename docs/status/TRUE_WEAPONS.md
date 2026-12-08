@@ -119,4 +119,7 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
   `tools/epicfight/efx_weapon_types.py` (True Combat's request): Epic Fight Extra's axe moveset for the battle axe and
   the one-handed hammer moveset for the hammer (5-hit combos, dash, air); True Combat's own types unchanged by the
   run. Owner decision: item attack speeds follow the animations – battle axe 0.9 (was 1.0), hammer 0.8 (was 0.9).
+- 2026-12-08: owner rules: proposals only from Epic Fight (base) and its extension mods, own ideas labelled
+  "EIGENER VORSCHLAG" (CLAUDE.md); special arrows and extra weapons later; enchantments belong to a separate mod
+  (True Enchantments). Odachi not wanted (too close to tachi/katana).
   Credits for Awesome 3D Mace: owner adds them at the end.

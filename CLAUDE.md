@@ -38,6 +38,9 @@ in the same change (short – details belong in `docs/`).
 - Plans stay small: one topic after another.
 - Every message to the owner contains all commands and steps needed now, complete and copy-ready.
   Never refer to instructions from an earlier message ("as described before").
+- Feature proposals (owner rule 2026-12-08): only propose and build what Epic Fight (base) and its extension mods or
+  other known mods actually provide – check it in their files first, invent nothing. An own idea is allowed only when
+  labelled exactly "EIGENER VORSCHLAG".
 - Test commands for the owner always start **all** True mods (`.\gradlew.bat :mods:modmenu:runClient`) for
   compatibility, not only the mod under test – unless a test strictly needs one mod alone (owner rule 2026-12-06).
 - Code, identifiers, file names, commit messages and technical docs in **English**.

@@ -110,7 +110,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             String renamed = world.getServer().computeOnServer(server ->
                     server.getPlayerList().getPlayers().getFirst().getMainHandItem().getHoverName().getString());
-            if (!renamed.endsWith("Abenteuer")) {
+            if (!renamed.equals("Abenteuer")) {
                 throw new AssertionError("renaming with the pencil did not work: " + renamed);
             }
             int[] sortButton = context.computeOnClient(client -> {

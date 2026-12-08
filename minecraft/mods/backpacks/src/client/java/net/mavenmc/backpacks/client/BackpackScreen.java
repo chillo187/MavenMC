@@ -72,7 +72,9 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     }
 
     private void startRename() {
-        nameBox.setValue(name.getString());
+        // A backpack without a custom name starts with an empty box, so typing doesn't append to "Backpack".
+        String current = name.getString();
+        nameBox.setValue(current.equals(Component.translatable(defaultNameKey()).getString()) ? "" : current);
         nameBox.moveCursorToEnd(false);
         nameBox.setVisible(true);
         setFocused(nameBox);

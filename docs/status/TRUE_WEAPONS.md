@@ -6,6 +6,17 @@ published together with all True mods. Open for the owner: credits for the range
 them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 
 ## Requests to other chats
+- **True Combat chat (2026-12-08, owner approved):** port Epic Fight's weapon attributes **armor negation** and
+  **impact** (stagger/stun of the target) – today only `max_targets` (Epic Fight's max strikes) is used, so e.g. katana
+  and tachi feel almost the same. Epic Fight's values (checked in Epic Fight's data and
+  `EpicFightItemCapabilityPresets`, iron): dagger armor negation 10, impact 0.7; uchigatana impact 0.6; tachi and
+  longsword impact 2.0; greatsword impact 3.6; spear one-handed armor negation 12 / impact 2.3, two-handed 0 / 1.6;
+  axe per tier armor negation 0 + 10/tier, impact 0.7 + 0.3/tier (`setTierValues`); Epic Fight Extra's great tachi
+  armor negation 30, impact 2.6. Suggested: `armor_negation` and `impact` fields in the weapon type (per hand style
+  where Epic Fight has one/two-hand values). True Weapons then sets battle axe = Epic Fight's axe values; for the
+  hammer Epic Fight has no values (would be the owner's call).
+  Swing sounds (request below): Epic Fight's presets use `WHOOSH` (default), `WHOOSH_SMALL` (dagger), `WHOOSH_BIG`
+  (greatsword), `WHOOSH_ROD` (spear) and hit sounds `BLADE_HIT`, wood `BLUNT_HIT`, stone `BLUNT_HIT_HARD`.
 - **True Combat chat (2026-12-08, owner request):** the tachi (True Combat's type `true_combat:tachi`, also used by
   all True Weapons tachis) should go on the **back** with R, not on the belt – at the hip its blade reaches into
   the ground. Please set `"sheath": "back"` in `weapon_type/tachi.json` (and check its back position like the

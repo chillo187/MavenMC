@@ -95,6 +95,10 @@ public final class AnimationBench implements FabricClientGameTest {
                             ranged.length > 2 ? Float.parseFloat(ranged[2]) : 30.0F);
                     continue;
                 }
+                if (entry.trim().equals("hud")) {
+                    hud(context);
+                    continue;
+                }
                 if (entry.trim().startsWith("seq:")) {
                     sequence(context, Integer.parseInt(entry.trim().substring(4)));
                     continue;
@@ -373,6 +377,22 @@ public final class AnimationBench implements FabricClientGameTest {
     }
 
     /** The lower middle of the picture: with a narrow field of view the hands sit below the centre (the eyes). */
+    /** The status bars at the bottom of the screen, 3x enlarged (stamina arrows, roll key). */
+    private static void hud(ClientGameTestContext context) {
+        context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+        context.waitTicks(10);
+        Path shot = context.takeScreenshot("bench-hud");
+        try {
+            BufferedImage full = ImageIO.read(shot.toFile());
+            int width = full.getWidth() / 3;
+            int height = full.getHeight() / 6;
+            BufferedImage part = full.getSubimage((full.getWidth() - width) / 2, full.getHeight() - height, width, height);
+            printSheet("hud", part);
+        } catch (Exception e) {
+            throw new AssertionError("cannot read screenshot " + shot, e);
+        }
+    }
+
     private static BufferedImage cropLower(Path shot) {
         try {
             BufferedImage full = ImageIO.read(shot.toFile());

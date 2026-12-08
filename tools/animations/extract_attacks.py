@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Reads Epic Fight Extra's attack definitions (timings, phases, colliders, hands, speeds, damage) from the bytecode of
-its animation registries and writes them as a plain table (efx_attacks.json) for weapon_types.py.
+"""Reads the combat set's attack definitions (timings, phases, colliders, hands, speeds, damage) from the bytecode of
+its animation registries and writes them as a plain table (attacks.json) for weapon_types_classic.py.
 
-Epic Fight Extra (epicfightx, All Rights Reserved) is used with the Epic Fight team's written permission, which the
+the combat set (All Rights Reserved) is used with the written permission, which the
 owner keeps privately. The jar is never committed: pass the folder it was unpacked into.
 
-Usage: efx_attacks.py <unpacked epicfightx jar> <out.json>
+Usage: extract_attacks.py <unpacked epicfightx jar> <out.json>
 
 Needs ``javap`` (JDK). The classes are not loaded or run: ``javap -c`` prints their bytecode as text, and a small
 stack interpreter below evaluates the constructor calls of each animation's builder lambda.
@@ -293,7 +293,7 @@ def main():
                         except Exception as e:  # keep going, report
                             attacks[name] = {"error": repr(e)}
                 path = None
-    data = {"source": "Epic Fight Extra 1.2.2 (epicfightx), read from its bytecode by tools/epicfight/efx_attacks.py",
+    data = {"source": "the combat set 1.2.2 (epicfightx), read from its bytecode by tools/animations/extract_attacks.py",
             "speed_modifiers": speed_modifiers(root), "attacks": dict(sorted(attacks.items()))}
     with open(out_path, "w") as f:
         json.dump(data, f, indent=1)

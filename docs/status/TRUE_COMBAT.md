@@ -31,7 +31,15 @@ hunger bar, shown like a status bar in survival; wheel and bar stay at the cross
 decision; CREDITS.md and the license notice stay, the owner maintains the credits at the end). Still to rename with
 True Weapons: animation ids/files (`ef_*`, `efx_*`, `epicfight*.json`) and `tools/epicfight/`. Enchantment "Stamina" (chest armor, levels I–III,
 +5 points per level, enchanting table and trades) done 2026-12-07. True Accessories and True Weapons confirmed their
-parts (stamina bonuses; battle axe/hammer regenerated with EFX movesets, club gone) – checked 2026-12-07. Next: E2 rest (guard poses), E3 (bow/crossbow).
+parts (stamina bonuses; battle axe/hammer regenerated with EFX movesets, club gone) – checked 2026-12-07. Renamed 2026-12-08 (owner: A, True Weapons' battle axe/hammer files
+changed in the same step): animation ids `ef_*` → `classic_*`, `efx_*` → `combat_*`; files `classic_combat.json`,
+`classic_stances.json`, `combat_moves.json`, `combat_stances.json`, `combat_guard.json`, swings `classic.json` /
+`combat.json`; tools in `tools/animations/` (`convert.py`, `extract_attacks.py`, `weapon_types.py` = combat set,
+`weapon_types_classic.py`, `regen.sh` with `SOURCE_ROOT`, `regen_classic.sh`). Only functional source paths/class
+names inside the tools and the mod-id checks for incompatible mods keep the original names. E2 done 2026-12-08: guard
+poses, blocked-hit reactions and guard breaks from the combat set (`combat_guard.json`): sword/axe moveset → sword,
+longsword and tachi → longsword, katana → uchigatana, greatsword → greatsword (break 2), spear → spear (new: the spear
+can guard), two swords → dual sword; dagger, fists and trident no guard. Next: E3 (bow/crossbow).
 
 ## Replies to other chats
 - **To True Weapons (2026-12-07): club removed from the tools** – `club` entries dropped from

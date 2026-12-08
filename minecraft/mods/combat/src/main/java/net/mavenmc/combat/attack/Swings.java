@@ -26,7 +26,7 @@ import net.minecraft.resources.Identifier;
 public final class Swings {
     /** Swing files of the two animation sets. */
     private static final java.util.List<String> RESOURCES = java.util.List.of(
-            "/" + CombatConfig.MOD_ID + "/swings/epicfight.json", "/" + CombatConfig.MOD_ID + "/swings/epicfightx.json");
+            "/" + CombatConfig.MOD_ID + "/swings/classic.json", "/" + CombatConfig.MOD_ID + "/swings/combat.json");
     private static Map<Identifier, Swing> swings;
 
     private Swings() {

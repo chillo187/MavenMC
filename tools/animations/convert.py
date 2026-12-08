@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Converts Epic Fight biped animations (armature JSON + animation JSON) into Player Animation Library (PAL)
+"""Converts the classic set biped animations (armature JSON + animation JSON) into Player Animation Library (PAL)
 Bedrock animations for the vanilla Minecraft player model.
 
-Epic Fight animations are used with the Epic Fight team's written permission (kept privately by the owner).
+the classic set animations are used with the written permission (kept privately by the owner).
 
 How it works
-- Epic Fight stores, per joint and keyframe, the joint's local 4x4 matrix (row-major, Blender space: X = right,
+- the classic set stores, per joint and keyframe, the joint's local 4x4 matrix (row-major, Blender space: X = right,
   Y = forward, Z = up). The joint "Coord" carries root motion and the Blender axis rotation; "Root" hangs below it.
 - For every sampled frame the global joint matrices are computed and compared with the rest pose of
   entity/biped.json (both in Blender space, so the axis convention cancels out).
-- The vanilla player model has straight limbs, so each limb points from its pivot to the grip/foot of the Epic Fight
+- The vanilla player model has straight limbs, so each limb points from its pivot to the grip/foot of the the classic set
   limb, and its twist follows the hand/tool (arms) or thigh (legs; walk/run cycles keep the legs facing forward).
   Torso and head take the joint's rotation. Head and arms stay attached to the vanilla torso box; when a straight
   leg would reach into the ground, the whole body is lifted.
 - Output angles are vanilla ModelPart rotations in degrees (PAL assigns Bedrock rotations 1:1 to xRot/yRot/zRot,
   order Z*Y*X); positions are pivot offsets in pixels (PAL negates y).
 
-Usage: ef_to_pal.py <armature.json> <output.json> <prefix> <animation.json>...
+Usage: convert.py <armature.json> <output.json> <prefix> <animation.json>...
 """
 import json
 import math
@@ -39,7 +39,7 @@ LEG_SEGMENT = 6.0  # thigh and shin each half of the 12 px leg (Bendable Cuboids
 ARM_BEND_SIGN = -1.0
 LEG_BEND_SIGN = 1.0
 GROUND_Y = 24.0
-# Left-hand items: Epic Fight (1.21.1) and vanilla 26.3 both draw them with the model's left-hand display, whose
+# Left-hand items: the classic set (1.21.1) and vanilla 26.3 both draw them with the model's left-hand display, whose
 # rotation the renderer negates once more, so no correction is needed: the left item bone follows Tool_L like the
 # right one. Checked on the animation bench 2026-12-05 (close-ups: grip in the hand, both blades hang outwards).
 # The earlier corrections ("rz180", "A" = half turn plus grip offset) rested on a wrong premise and made the second
@@ -60,13 +60,13 @@ def _rot_xyz(x, y, z):
 
 
 LEFT_K = _rot_xyz(0, 90, -55) @ _rot_xyz(0, -90, 55).T
-# Blender (x right, y forward, z up) -> player frame (x left, y up, z forward): Epic Fight's Blender-to-Minecraft
+# Blender (x right, y forward, z up) -> player frame (x left, y up, z forward): the classic set's Blender-to-Minecraft
 # rotation followed by diag(-1, 1, -1).
 SWING_FRAME = np.diag([-1.0, 1.0, -1.0]) @ np.array([[1.0, 0, 0], [0, 0, 1.0], [0, -1.0, 0]])
 ELBOW_Y = 4.0  # Bendable Cuboids bends the arm 0.25 block below its pivot (middle of the 12 px arm)
 MAX_ARM_SHIFT = 3.0
 GRIP_STATS = []
-DEBUG_JOINTS = os.environ.get("EF_DEBUG_JOINTS") == "1"
+DEBUG_JOINTS = os.environ.get("DEBUG_JOINTS") == "1"
 
 LOOPING_HINTS = ("idle", "walk", "run", "hold_", "sneak", "swim", "fly", "float", "climb", "sit", "kneel")
 
@@ -209,7 +209,7 @@ def unwrap(previous, current):
 
 def limb_rotation(direction, frame, previous_z):
     """Rotation that turns the vanilla limb (pointing down, front towards -z) to `direction`; its twist follows the
-    rotation `frame` of the Epic Fight hand/thigh (all in model space).
+    rotation `frame` of the the classic set hand/thigh (all in model space).
 
     The twist is taken from the frame's front and side axes, each weighted by how far it stands off the limb, so it
     stays continuous when one axis swings close to the limb direction (a single reference flips the limb by 180
@@ -366,7 +366,7 @@ def convert(armature, animation_path):
             motion = shift.copy()
             if coord_at is not None:
                 coord_delta = coord_at(t)[:3, 3] - coord0[:3, 3]
-                motion += np.array([coord_delta[0], coord_delta[1], 0.0])  # Epic Fight keeps most root motion in Coord
+                motion += np.array([coord_delta[0], coord_delta[1], 0.0])  # the classic set keeps most root motion in Coord
             if on_base:  # the server reads the swing at fixed FPS
                 swing["root"].append([round(float(v), 4) for v in SWING_FRAME @ motion])
                 for joint, out in (("Tool_R", "tool_r"), ("Tool_L", "tool_l"), ("Torso", "torso"), ("Shoulder_R", "shoulder_r")):
@@ -418,38 +418,38 @@ def convert(armature, animation_path):
                                      for j in ("Head", "Chest", "Arm_R", "Hand_R", "Tool_R", "Arm_L", "Hand_L", "Tool_L",
                                                "Thigh_R", "Leg_R", "Thigh_L", "Leg_L")}
 
-            # Wrist: turn the held item like Epic Fight's Tool joint. Epic Fight draws the item at
+            # Wrist: turn the held item like the classic set's Tool joint. the classic set draws the item at
             # Tool * translate(0, 0, -0.13) * rotX(-90); vanilla at arm * bend * rotX(-90) * rotY(180), then PAL applies
             # the item bone as rotZ(-y) * rotY(-z) * rotX(-x).
             for side, item, tool in (("right_arm", "right_item", "Tool_R"), ("left_arm", "left_item", "Tool_L")):
                 vanilla = rotations[side] @ rot_x(bends[side]) @ rot_x(-math.pi / 2) @ rot_y(math.pi)
-                epic = B2M @ g[tool][:3, :3] @ rot_x(-math.pi / 2)
+                source_rot = B2M @ g[tool][:3, :3] @ rot_x(-math.pi / 2)
                 fix = LEFT_ITEM_FIX if side == "left_arm" else None
                 if fix == "rz180":
                     vanilla = vanilla @ rot_z(math.pi)
-                target = epic
+                target = source_rot
                 if fix in ("A", "B"):
                     k = LEFT_K if fix == "A" else LEFT_K.T
-                    target = epic @ k
+                    target = source_rot @ k
                     arm = rotations[side] @ rot_x(bends[side])
-                    offset = arm.T @ epic @ (np.eye(3) - k) @ HANDHELD_TRANSLATION
+                    offset = arm.T @ source_rot @ (np.eye(3) - k) @ HANDHELD_TRANSLATION
                     bones[item].setdefault("position", {})[key] = [round(float(offset[0]), 3), round(float(-offset[1]), 3),
                                                                    round(float(offset[2]), 3)]
                 q = euler_near(vanilla.T @ target, previous_item[item])
                 previous_item[item] = q
                 bones[item]["rotation"][key] = [round(-q[0], 2), round(-q[2], 2), round(-q[1], 2)]
 
-            # Grip: the vanilla hand ends where the arm's direction and length put it, Epic Fight's hand also follows the
-            # shoulder joint (it rises when the arm goes over the head). Move the arm so the held item sits where Epic
-            # Fight holds it, at most MAX_ARM_SHIFT pixels so the arm stays on the shoulder.
+            # Grip: the vanilla hand ends where the arm's direction and length put it, the classic set's hand also follows the
+            # shoulder joint (it rises when the arm goes over the head). Move the arm so the held item sits where the source
+            # holds it, at most MAX_ARM_SHIFT pixels so the arm stays on the shoulder.
             lift = positions["torso"] - torso_off
             for side, tool, sign in (("right_arm", "Tool_R", 1.0), ("left_arm", "Tool_L", -1.0)):
-                epic_grip = to_model((g[tool] @ np.array([0.0, 0.0, -0.13, 1.0]))[:3] - shift) * PX + np.array([0.0, 24.0, 0.0]) + lift
+                source_grip = to_model((g[tool] @ np.array([0.0, 0.0, -0.13, 1.0]))[:3] - shift) * PX + np.array([0.0, 24.0, 0.0]) + lift
                 pivot = VANILLA_PIVOTS[side] + positions[side]
                 elbow = np.array([0.0, ELBOW_Y, 0.0])
                 hand = rot_x(-math.pi / 2) @ rot_y(math.pi) @ np.array([sign, 2.0, -10.0])
                 our_grip = pivot + rotations[side] @ (elbow + rot_x(bends[side]) @ (hand - elbow))
-                delta = epic_grip - our_grip
+                delta = source_grip - our_grip
                 norm = float(np.linalg.norm(delta))
                 if on_base:
                     GRIP_STATS.append(norm)
@@ -457,7 +457,7 @@ def convert(armature, animation_path):
                     delta *= MAX_ARM_SHIFT / norm
                 positions[side] = positions[side] + delta
 
-            # Arms relative to the torso, for arm-only layers on top of another body pose (Epic Fight joint masks).
+            # Arms relative to the torso, for arm-only layers on top of another body pose (the classic set joint masks).
             for side in ("right_arm", "left_arm"):
                 rot = euler_near(torso_r.T @ rotations[side], previous_local[side])
                 previous_local[side] = rot
@@ -496,14 +496,14 @@ def convert(armature, animation_path):
     name = os.path.splitext(os.path.basename(animation_path))[0]
     anim = {"animation_length": round(length, 4), "bones": bones, "_local_arms": local_arms, "_swing": swing}
     if DEBUG_JOINTS:
-        anim["_joints"] = debug_joints  # Epic Fight joint positions for the preview tool, not used by PAL
+        anim["_joints"] = debug_joints  # the classic set joint positions for the preview tool, not used by PAL
     guard_hold = name.startswith("guard_") and not name.startswith("guard_break") and "_hit" not in name
     if name.startswith(LOOPING_HINTS) or "_idle" in name or "_walk" in name or "_run" in name or guard_hold:
         anim["loop"] = True
     return name, anim
 
 
-# Epic Fight joint masks (animmodels/joint_mask/biped): a weapon's hold pose is layered over the walk/run cycle with
+# the classic set joint masks (animmodels/joint_mask/biped): a weapon's hold pose is layered over the walk/run cycle with
 # only the arms. The masked variant keeps only these bones' rotations; the arms stay on the vanilla shoulders.
 MASKS = {"arms": ("right_arm", "left_arm"), "right_arm": ("right_arm",)}
 MASK_ITEMS = {"arms": ("right_item", "left_item"), "right_arm": ("right_item",)}
@@ -511,7 +511,7 @@ MASK_ITEMS = {"arms": ("right_item", "left_item"), "right_arm": ("right_item",)}
 
 def masked(anim, mask):
     if mask == "upper":
-        # Upper body over the walking legs (Epic Fight's "root_upper_joints" mask, e.g. the guard poses): torso, arms
+        # Upper body over the walking legs (the classic set's "root_upper_joints" mask, e.g. the guard poses): torso, arms
         # and items as in the animation, the head only moves with the neck (it keeps following the view).
         bones = {bone: anim["bones"][bone] for bone in ("torso", "right_arm", "left_arm", "right_item", "left_item")}
         bones["head"] = {"position": anim["bones"]["head"]["position"]}
@@ -522,7 +522,7 @@ def masked(anim, mask):
 
 
 def trail_effects(animation_path):
-    """Epic Fight's weapon trails of an animation (data/<name>.json next to it): animation time window, joint and
+    """the classic set's weapon trails of an animation (data/<name>.json next to it): animation time window, joint and
     optional lifetime/interpolation overrides of the weapon's own trail."""
     data = os.path.join(os.path.dirname(animation_path), "data", os.path.basename(animation_path))
     if not os.path.exists(data):
@@ -539,7 +539,7 @@ def trail_effects(animation_path):
 
 
 def main():
-    """Usage: ef_to_pal.py <armature.json> <output.json> <prefix> <animation.json>[:<mask>]...
+    """Usage: convert.py <armature.json> <output.json> <prefix> <animation.json>[:<mask>]...
 
     With ``:arms`` or ``:right_arm`` an additional animation ``<name>_<mask>`` with only those bones is written."""
     args = [a for a in sys.argv[1:] if not a.startswith("--swings=")]

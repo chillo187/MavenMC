@@ -19,7 +19,7 @@
   },
   "combo": [
     {
-      "animation": "true_combat:efx_spear_twohand_auto1",
+      "animation": "true_combat:combat_spear_twohand_auto1",
       "transition": 0.2,
       "recovery": 0.7,
       "attack_speed": 1.2,
@@ -37,7 +37,7 @@
       "angle": 25
     },
     {
-      "animation": "true_combat:efx_spear_twohand_auto2",
+      "animation": "true_combat:combat_spear_twohand_auto2",
       "transition": 0.2,
       "recovery": 0.6,
       "attack_speed": 1.2,
@@ -55,7 +55,7 @@
       "angle": 25
     },
     {
-      "animation": "true_combat:efx_spear_twohand_auto3",
+      "animation": "true_combat:combat_spear_twohand_auto3",
       "transition": 0.2,
       "recovery": 0.7,
       "attack_speed": 1.2,
@@ -73,7 +73,7 @@
       "angle": 25
     },
     {
-      "animation": "true_combat:efx_spear_twohand_auto4",
+      "animation": "true_combat:combat_spear_twohand_auto4",
       "transition": 0.2,
       "recovery": 0.6,
       "attack_speed": 1.2,
@@ -91,7 +91,7 @@
       "angle": 25
     },
     {
-      "animation": "true_combat:efx_spear_twohand_auto5",
+      "animation": "true_combat:combat_spear_twohand_auto5",
       "transition": 0.2,
       "recovery": 0.8,
       "attack_speed": 1.2,
@@ -110,7 +110,7 @@
     }
   ],
   "dash": {
-    "animation": "true_combat:efx_spear_twohand_dash",
+    "animation": "true_combat:combat_spear_twohand_dash",
     "transition": 0.2,
     "recovery": 1.0,
     "attack_speed": 1.2,
@@ -145,7 +145,7 @@
     "angle": 25
   },
   "air": {
-    "animation": "true_combat:efx_spear_twohand_airslash",
+    "animation": "true_combat:combat_spear_twohand_airslash",
     "transition": 0.1,
     "recovery": 0.7,
     "attack_speed": 1.2,
@@ -163,10 +163,10 @@
     "angle": 25
   },
   "stance": {
-    "idle": "true_combat:efx_hold_onehand_polearm",
-    "walk": "true_combat:efx_walk_onehand_polearm",
-    "run": "true_combat:efx_run_onehand_polearm",
-    "sneak": "true_combat:efx_hold_onehand_polearm_arms"
+    "idle": "true_combat:combat_hold_onehand_polearm",
+    "walk": "true_combat:combat_walk_onehand_polearm",
+    "run": "true_combat:combat_run_onehand_polearm",
+    "sneak": "true_combat:combat_hold_onehand_polearm_arms"
   },
   "sheath": "back",
   "trail": {
@@ -187,5 +187,11 @@
     ],
     "lifetime": 6,
     "interpolations": 4
+  },
+  "guard": {
+    "animation": "true_combat:combat_guard_spear_upper",
+    "hit": "true_combat:combat_guard_spear_hit",
+    "break": "true_combat:combat_guard_break1",
+    "break_time": 2.0
   }
 }

@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""Writes True Combat's weapon type attacks from Epic Fight Extra (phase E1, owner decision 2026-12-06).
+"""Writes True Combat's weapon type attacks from the combat set (phase E1, owner decision 2026-12-06).
 
-Combos (5 hits), dash and air attacks of each weapon type come from Epic Fight Extra's movesets
-(WeaponCapabilityPresetsX); their timings, hit windows, hands, damage and speeds from efx_attacks.json (read from Epic
-Fight Extra's bytecode by efx_attacks.py). Everything else in the weapon type files (reach, collider, max targets,
-guard, sheath, trail) is kept. Stances (E2): Epic Fight Extra's living motions of the same moveset (the attacks end
-in these poses, so the blend back is short); sneak and the dual walk keep Epic Fight's arm poses.
+Combos (5 hits), dash and air attacks of each weapon type come from the combat set's movesets
+(WeaponCapabilityPresetsX); their timings, hit windows, hands, damage and speeds from attacks.json (read from the combat
+set's bytecode by extract_attacks.py). Everything else in the weapon type files (reach, collider, max targets,
+sheath, trail) is kept. Stances and guard (E2): the combat set's living motions of the same moveset (the attacks end
+in these poses, so the blend back is short); sneak and the dual walk keep the classic set's arm poses.
 
-Usage: efx_weapon_types.py <weapon_type dir> <efx swings.json> [<True Weapons weapon_type dir>]
+Usage: weapon_types.py <weapon_type dir> <combat swings.json> [<True Weapons weapon_type dir>]
 
-Rolling back to Epic Fight's attacks: run weapon_types.py again (it rewrites combo, dash, air and dual from Epic
-Fight's tables).
+Rolling back to the classic set's attacks: run weapon_types_classic.py again (it rewrites combo, dash, air and dual from the
+classic set's tables).
 """
 import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EFX = json.load(open(os.path.join(HERE, "efx_attacks.json")))
+ATTACKS = json.load(open(os.path.join(HERE, "attacks.json")))
 
-# Epic Fight Extra movesets: True Combat weapon type -> (combo, dash, air); dual: same for two weapons of the type.
+# the combat set movesets: True Combat weapon type -> (combo, dash, air); dual: same for two weapons of the type.
 MOVESETS = {
     "sword": (["sword_auto%d" % i for i in range(1, 6)], "sword_dash", "sword_airslash"),
     "fists": (["fist_auto%d" % i for i in range(1, 6)], "fist_dash", "fist_airslash"),
@@ -37,36 +37,56 @@ DUAL = {
     "sword": (["sword_dual_auto%d" % i for i in range(1, 6)], "sword_dual_dash", "sword_dual_airslash"),
     "dagger": (["dagger_dual_auto%d" % i for i in range(1, 6)], "dagger_dual_dash", "dagger_dual_airslash"),
 }
-ONE_LIGHT = {"idle": "true_combat:efx_hold_onehand_light", "walk": "true_combat:efx_walk_onehand_light",
-             "run": "true_combat:efx_run_onehand_light"}
-ONE_MEDIUM = {"idle": "true_combat:efx_hold_onehand_medium", "walk": "true_combat:efx_walk_onehand_medium",
-              "run": "true_combat:efx_run_onehand_medium", "sneak": "true_combat:efx_hold_onehand_medium_arms"}
-POLEARM = {"idle": "true_combat:efx_hold_onehand_polearm", "walk": "true_combat:efx_walk_onehand_polearm",
-           "run": "true_combat:efx_run_onehand_polearm", "sneak": "true_combat:efx_hold_onehand_polearm_arms"}
+ONE_LIGHT = {"idle": "true_combat:combat_hold_onehand_light", "walk": "true_combat:combat_walk_onehand_light",
+             "run": "true_combat:combat_run_onehand_light"}
+ONE_MEDIUM = {"idle": "true_combat:combat_hold_onehand_medium", "walk": "true_combat:combat_walk_onehand_medium",
+              "run": "true_combat:combat_run_onehand_medium", "sneak": "true_combat:combat_hold_onehand_medium_arms"}
+POLEARM = {"idle": "true_combat:combat_hold_onehand_polearm", "walk": "true_combat:combat_walk_onehand_polearm",
+           "run": "true_combat:combat_run_onehand_polearm", "sneak": "true_combat:combat_hold_onehand_polearm_arms"}
 # WeaponCapabilityPresetsX: IDLE/WALK/RUN (SNEAK) living motion modifiers per style.
 STANCES = {
     "sword": ONE_LIGHT,
     "dagger": ONE_LIGHT,
-    "greatsword": {"idle": "true_combat:efx_hold_twohand_heavy", "walk": "true_combat:efx_walk_twohand_heavy",
-                   "run": "true_combat:efx_run_twohand_heavy", "sneak": "true_combat:ef_hold_greatsword_arms"},
+    "greatsword": {"idle": "true_combat:combat_hold_twohand_heavy", "walk": "true_combat:combat_walk_twohand_heavy",
+                   "run": "true_combat:combat_run_twohand_heavy", "sneak": "true_combat:classic_hold_greatsword_arms"},
     "longsword": ONE_MEDIUM,
     "tachi": ONE_MEDIUM,
-    "katana": {"idle": "true_combat:efx_hold_uchigatana", "walk": "true_combat:efx_walk_onehand_medium",
-               "run": "true_combat:efx_run_uchigatana_arms", "sneak": "true_combat:efx_hold_uchigatana_arms"},
+    "katana": {"idle": "true_combat:combat_hold_uchigatana", "walk": "true_combat:combat_walk_onehand_medium",
+               "run": "true_combat:combat_run_uchigatana_arms", "sneak": "true_combat:combat_hold_uchigatana_arms"},
     "spear": POLEARM,
     "trident": POLEARM,
 }
-DUAL_STANCE = {"idle": "true_combat:efx_hold_dual_light", "walk": "true_combat:ef_hold_dual_arms",
-               "run": "true_combat:efx_run_dual_light", "sneak": "true_combat:ef_hold_dual_arms"}
+DUAL_STANCE = {"idle": "true_combat:combat_hold_dual_light", "walk": "true_combat:classic_hold_dual_arms",
+               "run": "true_combat:combat_run_dual_light", "sneak": "true_combat:classic_hold_dual_arms"}
+
+def guard(pose, broken="guard_break1"):
+    """Guard of a weapon type from the combat set (E2): pose while blocking, reaction to a blocked hit, guard break."""
+    return {"animation": f"true_combat:combat_guard_{pose}_upper", "hit": f"true_combat:combat_guard_{pose}_hit",
+            "break": f"true_combat:combat_{broken}", "break_time": 2.0}
+
+
+# Guard poses of the presets (LivingMotions.BLOCK in WeaponCapabilityPresetsX): sword (and the axe moveset) -> sword,
+# longsword and tachi -> longsword, katana -> uchigatana, greatsword -> greatsword, spear -> spear, two swords ->
+# dual sword. Dagger, fists and trident have no guard.
+GUARDS = {
+    "sword": guard("sword"),
+    "longsword": guard("longsword"),
+    "tachi": guard("longsword"),
+    "katana": guard("uchigatana"),
+    "greatsword": guard("greatsword", "guard_break2"),
+    "spear": guard("spear"),
+}
+DUAL_GUARDS = {"sword": guard("dualsword")}
+WEAPONS_GUARD = guard("sword")
 # True Weapons (namespace true_weapons): battle axe with the axe moveset, hammer with the one-handed hammer.
 WEAPONS = {
     "battle_axe": (["axe_auto%d" % i for i in range(1, 6)], "axe_dash", "axe_airslash"),
     "hammer": (["hammer_onehand_auto%d" % i for i in range(1, 6)], "hammer_onehand_dash", "hammer_onehand_airslash"),
 }
 JOINTS = {"toolR": "tool_r", "toolL": "tool_l"}
-# Epic Fight's defaults for attacks without their own damage modifier (DashAttackAnimation, AirSlashAnimation).
+# the classic set's defaults for attacks without their own damage modifier (DashAttackAnimation, AirSlashAnimation).
 DEFAULT_DAMAGE = {"combo": 1.0, "dash": 1.1, "air": 1.5}
-# Epic Fight's default speed factor (attacks without Epic Fight Extra's speed modifier): dash and air scale half.
+# the classic set's default speed factor (attacks without the combat set's speed modifier): dash and air scale half.
 DEFAULT_FACTOR = {"combo": 1.0, "dash": 0.5, "air": 0.5}
 
 
@@ -75,9 +95,9 @@ def multiplier(value):
 
 
 def attack(name, swings, kind, fists=False, old=None):
-    e = EFX["attacks"][name]
-    length = swings["efx_" + name]["length"]
-    out = {"animation": "true_combat:efx_" + name, "transition": round(e["transition"], 4)}
+    e = ATTACKS["attacks"][name]
+    length = swings["combat_" + name]["length"]
+    out = {"animation": "true_combat:combat_" + name, "transition": round(e["transition"], 4)}
     base_damage = multiplier(e.get("DAMAGE_MODIFIER")) or DEFAULT_DAMAGE[kind]
     phases, damages = [], []
     for p in e["phases"]:
@@ -98,7 +118,7 @@ def attack(name, swings, kind, fists=False, old=None):
     out["recovery"] = round(e["phases"][-1]["recovery"], 4)
     modifier = e.get("PLAY_SPEED_MODIFIER")
     if modifier:
-        basis = EFX["speed_modifiers"][modifier]["basis"]
+        basis = ATTACKS["speed_modifiers"][modifier]["basis"]
         factor = e.get("ATTACK_SPEED_FACTOR", 1.0)
     else:
         basis = e.get("BASIS_ATTACK_SPEED") or 1.0 / length
@@ -127,8 +147,12 @@ def write(path, out):
     print("wrote", path)
 
 
-def update(path, names, swings, dual=None, fists=False, stance=None):
+def update(path, names, swings, dual=None, fists=False, stance=None, guard_spec=None, dual_guard=None):
     current = json.load(open(path))
+    if guard_spec:
+        current["guard"] = guard_spec
+    if dual and dual_guard:
+        current["dual"]["guard"] = dual_guard
     if stance:
         current["stance"] = stance
         if dual:
@@ -148,10 +172,10 @@ def main():
     swings = json.load(open(swings_path))
     for type_name, names in MOVESETS.items():
         update(os.path.join(directory, type_name + ".json"), names, swings, DUAL.get(type_name), type_name == "fists",
-               STANCES.get(type_name))
+               STANCES.get(type_name), GUARDS.get(type_name), DUAL_GUARDS.get(type_name))
     if len(sys.argv) > 3:
         for type_name, names in WEAPONS.items():
-            update(os.path.join(sys.argv[3], type_name + ".json"), names, swings)
+            update(os.path.join(sys.argv[3], type_name + ".json"), names, swings, guard_spec=WEAPONS_GUARD)
 
 
 if __name__ == "__main__":

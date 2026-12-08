@@ -35,7 +35,7 @@ crossbows in four tiers. "Vanilla++": real 3D models, but close to the vanilla l
   their swing data must be added to True Combat's converted animation set (Epic Fight has no axe stance or axe
   guard: default stances, sword guard). True Combat belongs to its own chat, so this is a **request** (status file);
   a ready change is on branch `request/true-combat-axe-animations`. True Weapons' type files
-  (`data/true_weapons/true_combat/weapon_type/`) already reference `true_combat:ef_axe_*`; until the request is
+  (`data/true_weapons/true_combat/weapon_type/`) already reference `true_combat:classic_axe_*`; until the request is
   merged these attacks have no animation.
 
 ### 2.2 Materials (8)

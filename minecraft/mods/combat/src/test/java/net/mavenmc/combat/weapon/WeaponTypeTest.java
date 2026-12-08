@@ -59,11 +59,11 @@ class WeaponTypeTest {
     void stancesMatchTheAttacks() throws Exception {
         // E2: the attacks end in these hold poses, so the stances use them too.
         Stance greatsword = load("greatsword").stance().orElseThrow();
-        assertEquals("true_combat:efx_hold_twohand_heavy", greatsword.animation(Stance.Motion.IDLE).orElseThrow().toString());
-        assertEquals("true_combat:efx_run_twohand_heavy", greatsword.animation(Stance.Motion.RUN).orElseThrow().toString());
-        assertEquals("true_combat:efx_hold_onehand_medium", load("tachi").stance().orElseThrow().animation(Stance.Motion.IDLE)
+        assertEquals("true_combat:combat_hold_twohand_heavy", greatsword.animation(Stance.Motion.IDLE).orElseThrow().toString());
+        assertEquals("true_combat:combat_run_twohand_heavy", greatsword.animation(Stance.Motion.RUN).orElseThrow().toString());
+        assertEquals("true_combat:combat_hold_onehand_medium", load("tachi").stance().orElseThrow().animation(Stance.Motion.IDLE)
                 .orElseThrow().toString());
-        assertEquals("true_combat:efx_hold_onehand_light", load("sword").stance().orElseThrow().animation(Stance.Motion.IDLE)
+        assertEquals("true_combat:combat_hold_onehand_light", load("sword").stance().orElseThrow().animation(Stance.Motion.IDLE)
                 .orElseThrow().toString(), "one-handed light weapons");
         assertTrue(load("trident").stance().isPresent(), "the trident holds like a polearm");
         assertTrue(load("fists").stance().isEmpty(), "the empty hand keeps the vanilla poses");
@@ -75,7 +75,7 @@ class WeaponTypeTest {
     @Test
     void everyReferencedAnimationExists() throws Exception {
         Set<String> animations = new HashSet<>();
-        for (String file : new String[]{"epicfight_combat", "epicfight_stances", "epicfightx_combat", "epicfightx_stances"}) {
+        for (String file : new String[]{"classic_combat", "classic_stances", "combat_moves", "combat_stances", "combat_guard"}) {
             try (var in = WeaponTypeTest.class.getResourceAsStream("/assets/true_combat/player_animations/" + file + ".json")) {
                 JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject()
                         .getAsJsonObject("animations").keySet().forEach(name -> animations.add("true_combat:" + name));
@@ -94,6 +94,11 @@ class WeaponTypeTest {
                     attack.phases().forEach(phase -> assertTrue(phase.from() <= phase.to() && phase.to() <= attack.recovery() + 0.3F,
                             "hit window inside the attack: " + attack.animation()));
                 });
+                moveset.guard().ifPresent(guard -> {
+                    for (Identifier id : new Identifier[]{guard.animation(), guard.hit(), guard.breakAnimation()}) {
+                        assertTrue(animations.contains(id.toString()), "guard " + id);
+                    }
+                });
                 moveset.stance().ifPresent(stance -> {
                     for (Stance.Motion motion : Stance.Motion.values()) {
                         stance.animation(motion).ifPresent(id -> assertTrue(animations.contains(id.toString()), id.toString()));
@@ -106,6 +111,16 @@ class WeaponTypeTest {
                 }
             });
         }
+    }
+
+    @Test
+    void guardsFollowTheCombatSet() throws Exception {
+        assertEquals("true_combat:combat_guard_sword_upper", load("sword").guard().orElseThrow().animation().toString());
+        assertEquals("true_combat:combat_guard_longsword_upper", load("tachi").guard().orElseThrow().animation().toString());
+        assertEquals("true_combat:combat_guard_break2", load("greatsword").guard().orElseThrow().breakAnimation().toString());
+        assertTrue(load("spear").guard().isPresent(), "the spear can guard in the combat set");
+        assertTrue(load("dagger").guard().isEmpty(), "no dagger guard");
+        assertTrue(load("trident").guard().isEmpty(), "no trident guard");
     }
 
     @Test

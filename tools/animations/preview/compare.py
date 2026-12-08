@@ -1,7 +1,7 @@
 import os
 import sys,json,math,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from efmesh import *
+from mesh import *
 import render2 as R2  # reuse boxes()
 FACES=R2.FACES
 def ours(anim,t):
@@ -22,7 +22,7 @@ def ours(anim,t):
     sword=[chain(tt+D@(s*(p-8))) for p in (np.array([2.5,2.5,8]),np.array([15,15,8]))]
     return tris,sword
 def efside(anim_path,t):
-    g=ef_frame(anim_path,t); m=ef_mesh(g); tris=[]
+    g=classic_frame(anim_path,t); m=classic_mesh(g); tris=[]
     for n,idx in parts.items():
         if n in('hat','jacket','leftSleeve','rightSleeve','leftPants','rightPants'): continue
         for i in range(0,len(idx),3): tris.append(([m[idx[i]],m[idx[i+1]],m[idx[i+2]]],PCOL[n]))
@@ -37,7 +37,7 @@ if __name__=='__main__':
     for i in range(n):
         t=L*i/(n-1)
         for r,(vn,proj,depth) in enumerate(views):
-            for k,(label,(tris,sw)) in enumerate((('Epic Fight',efside(src,t)),('True Combat',ours(anim,t)))):
+            for k,(label,(tris,sw)) in enumerate((('the classic set',efside(src,t)),('True Combat',ours(anim,t)))):
                 ax=axs[r*2+k][i]; draw(ax,proj,depth,tris,sw)
                 ax.set_xlim(-20,20);ax.set_ylim(-34,14);ax.set_aspect('equal');ax.set_xticks([]);ax.set_yticks([])
                 ax.set_title(f'{label} {vn} {t:.2f}s',fontsize=6)

@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Animation test bench (development tool, runs only with {@code -Dtruecombat.bench=<animation ids>}, e.g. via
- * {@code ./gradlew :mods:combat:runClientGameTest -Pbench=true_combat:ef_greatsword_auto1}): plays each animation on
+ * {@code ./gradlew :mods:combat:runClientGameTest -Pbench=true_combat:classic_greatsword_auto1}): plays each animation on
  * the own player, takes screenshots from several angles at fixed ticks and prints one contact sheet per animation
  * as Base64 PNG into the log (lines starting with {@code BENCH}), so it can be checked without a screen.
  */
@@ -85,7 +85,7 @@ public final class AnimationBench implements FabricClientGameTest {
                     context.waitTicks(2);
                     world.getServer().runCommand("execute as @a run truecombat sheathe");
                     context.waitTicks(2);
-                    bench(context, Identifier.fromNamespaceAndPath("true_combat", "ef_idle"), Integer.parseInt(sheath[0]));
+                    bench(context, Identifier.fromNamespaceAndPath("true_combat", "classic_idle"), Integer.parseInt(sheath[0]));
                     world.getServer().runCommand("execute as @a run truecombat sheathe"); // draw again
                     continue;
                 }

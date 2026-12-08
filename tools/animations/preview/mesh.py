@@ -1,13 +1,13 @@
 import os
-"""Epic Fight reference renderer: skins EF's biped mesh with an animation frame (like EF's renderer) and draws the
+"""the classic set reference renderer: skins the source's biped mesh with an animation frame (like the source's renderer) and draws the
 held sword; plus our PAL/vanilla result from the converted JSON, side by side."""
 import json,sys,math,numpy as np
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-import ef_to_pal as E
+import convert as E
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon
 from scipy.spatial.transform import Rotation as Rot
-A=os.environ['EF_ANIMMODELS'].rstrip('/')+'/'
+A=os.environ['CLASSIC_ANIMMODELS'].rstrip('/')+'/'
 mesh=json.load(open(A+'entity/biped.json'))
 V=mesh['vertices']
 def arr(k): return np.array(json.loads(V[k]['array']) if isinstance(V[k]['array'],str) else V[k]['array'],float)
@@ -30,7 +30,7 @@ def sword_points(F,org):
         q=t+D@(s*(p-8))
         pts.append(org+F@q)
     return pts
-def ef_frame(anim_path,t):
+def classic_frame(anim_path,t):
     # reuse converter internals: compute globals at t (with Coord handling) via a small re-implementation
     data=json.load(open(anim_path))['animation']; samp={e['name']:E.sampler(e)[0] for e in data}
     loc=dict(local)
@@ -52,7 +52,7 @@ def ef_frame(anim_path,t):
     shift=np.array([root_now[0]-root_rest[0],root_now[1]-root_rest[1],0])
     for n in g: g[n]=g[n].copy(); g[n][:3,3]-=shift
     return g
-def ef_mesh(g):
+def classic_mesh(g):
     skin={j:g[j]@np.linalg.inv(rest[j]) for j in joints}
     out=[]
     for i,p in enumerate(pos):

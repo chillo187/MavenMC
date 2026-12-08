@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Writes True Combat's weapon type files from Epic Fight's attack data (timings, colliders, max strikes).
+"""Writes True Combat's weapon type files from the classic set's attack data (timings, colliders, max strikes).
 
-Epic Fight values come from ``gameasset/Animations.java`` (attack phases), ``ColliderPreset.java`` (hit boxes),
-``EpicFightMovesets.java`` (which attacks a weapon has) and the weapon capability JSONs (max strikes). They are
+the classic set values come from ``gameasset/Animations.java`` (attack phases), ``ColliderPreset.java`` (hit boxes),
+the movesets class (which attacks a weapon has) and the weapon capability JSONs (max strikes). They are
 transcribed below; values that are True Combat's own (reach, stances, combo damage) are kept from the current files.
 
-Usage: weapon_types.py <weapon_type dir> <swings.json> [<True Weapons weapon_type dir>]
+Usage: weapon_types_classic.py <weapon_type dir> <swings.json> [<True Weapons weapon_type dir>]
 
 With the third argument it also writes the weapon types that True Weapons adds (battle axe, hammer – both with
-Epic Fight's axe moveset for now, owner decision 2026-12-05).
+the classic set's axe moveset for now, owner decision 2026-12-05).
 """
 import json
 import os
 import sys
 
-# Epic Fight attack phases: (antic, pre_delay, contact, recovery) in seconds. pre_delay..contact is the hit window,
+# the classic set attack phases: (antic, pre_delay, contact, recovery) in seconds. pre_delay..contact is the hit window,
 # recovery the moment the next attack may start. Optional: basis attack speed (None: 1 / animation length, as in
-# Epic Fight), hand of the phase (whose item deals the hit) and joints that carry the collider.
+# the classic set), hand of the phase (whose item deals the hit) and joints that carry the collider.
 A = {
     "sword_auto1": (0.0, 0.0, 0.1, 0.4, 1.6), "sword_auto2": (0.05, 0.05, 0.15, 0.4, 1.6),
     "sword_auto3": (0.05, 0.05, 0.15, 0.6, 1.6),
@@ -50,7 +50,7 @@ A = {
     "sword_dual_auto3": (0.25, 0.25, 0.35, 0.6, 1.6, ["tool_r", "tool_l"]),
     "sword_dual_dash": (0.05, 0.05, 0.3, 0.75, 1.6, ["tool_r", "tool_l"]),
     "sword_dual_airslash": (0.15, 0.15, 0.26, 0.5, None),
-    # Axe (EpicFightMovesets.AXE_1H): no basis attack speed in Epic Fight (1 / animation length).
+    # Axe (moveset AXE_1H): no basis attack speed in the classic set (1 / animation length).
     "axe_auto1": (0.05, 0.05, 0.15, 0.7, None), "axe_auto2": (0.05, 0.05, 0.15, 0.85, None),
     "axe_dash": (0.08, 0.4, 0.46, 0.9, None), "axe_airslash": (0.3, 0.3, 0.4, 0.65, None),
 }
@@ -84,7 +84,7 @@ COLLIDERS = {
     "dual_sword_air_slash": (1, [0.8, 0.4, 1.0], [0, 0.5, -0.5]),
     "dual_dagger_air_slash": (1, [0.8, 0.4, 0.75], [0, 0.5, -0.5]),
 }
-# True Combat weapon type -> Epic Fight moveset (combo, dash, air), collider and max strikes (1 + weapon value).
+# True Combat weapon type -> the classic set moveset (combo, dash, air), collider and max strikes (1 + weapon value).
 TYPES = {
     "sword": (["sword_auto1", "sword_auto2", "sword_auto3"], "sword_dash", "sword_airslash", "sword", 2),
     "fists": (["fist_auto1", "fist_auto2", "fist_auto3"], "fist_dash", "fist_airslash", "fist", 1),
@@ -103,14 +103,14 @@ TYPES = {
 DUAL = {
     "sword": (["sword_dual_auto1", "sword_dual_auto2", "sword_dual_auto3"], "sword_dual_dash",
               ("sword_dual_airslash", "dual_sword_air_slash", None, None), 2),
-    # Epic Fight plays the dual sword air slash for daggers too (with its own collider and speed).
+    # the classic set plays the dual sword air slash for daggers too (with its own collider and speed).
     "dagger": (["dagger_dual_auto1", "dagger_dual_auto2", "dagger_dual_auto3", "dagger_dual_auto4"],
                "dagger_dual_dash", ("sword_dual_airslash", "dual_dagger_air_slash", 2.0, 0.4), 2),
 }
-DUAL_STANCE = {"idle": "true_combat:ef_hold_dual", "walk": "true_combat:ef_hold_dual_arms",
-               "run": "true_combat:ef_run_dual", "sneak": "true_combat:ef_hold_dual_arms"}
+DUAL_STANCE = {"idle": "true_combat:classic_hold_dual", "walk": "true_combat:classic_hold_dual_arms",
+               "run": "true_combat:classic_run_dual", "sneak": "true_combat:classic_hold_dual_arms"}
 # GuardSkill: hold pose (upper body over the legs), reaction to a blocked hit, guard break (stuns for its length).
-# Epic Fight's guard works with these weapon categories only (no dagger, spear, fists or trident).
+# the classic set's guard works with these weapon categories only (no dagger, spear, fists or trident).
 GUARDS = {
     "sword": ("guard_sword", "guard_sword_hit", "guard_break1"),
     "greatsword": ("guard_greatsword", "guard_greatsword_hit", "guard_break2"),
@@ -122,7 +122,7 @@ DUAL_GUARDS = {"sword": ("guard_dualsword", "guard_dualsword_hit", "guard_break1
 GUARD_BREAK_SECONDS = 2.0
 # Travel mode (owner decision 2026-12-05): big weapons on the back, the rest at the belt.
 SHEATHS = {"greatsword": "back", "longsword": "back", "spear": "back", "trident": "back"}  # length of guard_break1/2
-# Weapon trails: Epic Fight's item skins (iron variants; sword = vanilla iron sword, katana = uchigatana, trident =
+# Weapon trails: the classic set's item skins (iron variants; sword = vanilla iron sword, katana = uchigatana, trident =
 # vanilla trident). Fists have none.
 TRAILS = {
     "sword": ([0.0, 0.1, -0.1], [0.0, -0.05, -0.95], [216, 216, 216], 4, 5),
@@ -134,7 +134,7 @@ TRAILS = {
     "spear": ([0.0, 0.2, -0.9], [0.0, 0.25, -2.0], [216, 216, 216], 6, 4),
     "trident": ([0.0, 0.0, -0.2], [0.0, -0.22, -1.25], [132, 139, 154], 3, 6),
 }
-# True Weapons' types (namespace true_weapons): Epic Fight's axe moveset (collider TOOLS, max strikes 1, sword
+# True Weapons' types (namespace true_weapons): the classic set's axe moveset (collider TOOLS, max strikes 1, sword
 # guard, default stances). Owner decision 2026-12-05: battle axe and hammer are one-handed and use it for now (the club was removed
 # 2026-12-07);
 # each keeps its own id so it can get its own moveset later. Values: (reach, sheath, trail begin, trail end).
@@ -153,8 +153,8 @@ def collider(name):
 
 
 def attack(name, swings, kind, damage=1.0, air_collider=None, basis_override=None, recovery_override=None, old=None):
-    length = swings["ef_" + name]["length"]
-    out = {"animation": "true_combat:ef_" + name, "transition": TRANSITION[name]}
+    length = swings["classic_" + name]["length"]
+    out = {"animation": "true_combat:classic_" + name, "transition": TRANSITION[name]}
     if name in MULTI:
         phases = [{"from": pre, "to": contact, "joints": joints, "hand": hand}
                   for _, pre, contact, _, joints, hand in MULTI[name]]
@@ -179,7 +179,7 @@ def attack(name, swings, kind, damage=1.0, air_collider=None, basis_override=Non
     out["recovery"] = recovery
     out["attack_speed"] = round(basis if basis is not None else 1.0 / length, 4)
     if name == "fist_dash":
-        out["speed_factor"] = 0.0  # Epic Fight plays it at a constant speed
+        out["speed_factor"] = 0.0  # the classic set plays it at a constant speed
     elif kind != "combo":
         out["speed_factor"] = 0.5  # dash and air attacks scale only half with the attack speed
     out["damage"] = damage
@@ -193,8 +193,8 @@ def attack(name, swings, kind, damage=1.0, air_collider=None, basis_override=Non
 
 def guard(entry):
     hold, hit, broken = entry
-    return {"animation": f"true_combat:ef_{hold}_upper", "hit": f"true_combat:ef_{hit}",
-            "break": f"true_combat:ef_{broken}", "break_time": GUARD_BREAK_SECONDS}
+    return {"animation": f"true_combat:classic_{hold}_upper", "hit": f"true_combat:classic_{hit}",
+            "break": f"true_combat:classic_{broken}", "break_time": GUARD_BREAK_SECONDS}
 
 
 def write(path, out):
@@ -212,7 +212,7 @@ def write_weapons_types(directory, swings):
             "attack_speed": attacks[0]["attack_speed"], "two_handed": False, "reach": reach, "combo_window": 8,
             "max_targets": 1, "collider": collider("tools"), "combo": attacks,
             "dash": attack(dash, swings, "dash", DASH_DAMAGE), "air": attack(air, swings, "air", AIR_DAMAGE),
-            "stance": {"idle": "true_combat:ef_idle", "walk": "true_combat:ef_walk", "run": "true_combat:ef_run"},
+            "stance": {"idle": "true_combat:classic_idle", "walk": "true_combat:classic_walk", "run": "true_combat:classic_run"},
             "guard": guard(GUARDS["sword"]), "sheath": sheath,
             "trail": {"begin": begin, "end": end, "color": [216, 216, 216], "lifetime": 4, "interpolations": 5},
         }

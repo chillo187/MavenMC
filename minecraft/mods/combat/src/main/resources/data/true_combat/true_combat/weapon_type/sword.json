@@ -19,7 +19,7 @@
   },
   "combo": [
     {
-      "animation": "true_combat:efx_sword_auto1",
+      "animation": "true_combat:combat_sword_auto1",
       "transition": 0.15,
       "recovery": 0.5,
       "attack_speed": 1.6,
@@ -37,7 +37,7 @@
       "angle": 60
     },
     {
-      "animation": "true_combat:efx_sword_auto2",
+      "animation": "true_combat:combat_sword_auto2",
       "transition": 0.15,
       "recovery": 0.6,
       "attack_speed": 1.6,
@@ -55,7 +55,7 @@
       "angle": 60
     },
     {
-      "animation": "true_combat:efx_sword_auto3",
+      "animation": "true_combat:combat_sword_auto3",
       "transition": 0.175,
       "recovery": 0.7,
       "attack_speed": 1.6,
@@ -73,7 +73,7 @@
       "angle": 60
     },
     {
-      "animation": "true_combat:efx_sword_auto4",
+      "animation": "true_combat:combat_sword_auto4",
       "transition": 0.15,
       "recovery": 0.6,
       "attack_speed": 1.6,
@@ -91,7 +91,7 @@
       "angle": 60
     },
     {
-      "animation": "true_combat:efx_sword_auto5",
+      "animation": "true_combat:combat_sword_auto5",
       "transition": 0.175,
       "recovery": 0.7,
       "attack_speed": 1.6,
@@ -110,7 +110,7 @@
     }
   ],
   "dash": {
-    "animation": "true_combat:efx_sword_dash",
+    "animation": "true_combat:combat_sword_dash",
     "transition": 0.1,
     "recovery": 0.45,
     "attack_speed": 1.6,
@@ -128,7 +128,7 @@
     "angle": 60
   },
   "air": {
-    "animation": "true_combat:efx_sword_airslash",
+    "animation": "true_combat:combat_sword_airslash",
     "transition": 0.1,
     "recovery": 1.0,
     "attack_speed": 1.6,
@@ -147,14 +147,14 @@
     "angle": 60
   },
   "stance": {
-    "idle": "true_combat:efx_hold_onehand_light",
-    "walk": "true_combat:efx_walk_onehand_light",
-    "run": "true_combat:efx_run_onehand_light"
+    "idle": "true_combat:combat_hold_onehand_light",
+    "walk": "true_combat:combat_walk_onehand_light",
+    "run": "true_combat:combat_run_onehand_light"
   },
   "guard": {
-    "animation": "true_combat:ef_guard_sword_upper",
-    "hit": "true_combat:ef_guard_sword_hit",
-    "break": "true_combat:ef_guard_break1",
+    "animation": "true_combat:combat_guard_sword_upper",
+    "hit": "true_combat:combat_guard_sword_hit",
+    "break": "true_combat:combat_guard_break1",
     "break_time": 2.0
   },
   "sheath": "hip",
@@ -181,7 +181,7 @@
     "max_targets": 2,
     "combo": [
       {
-        "animation": "true_combat:efx_sword_dual_auto1",
+        "animation": "true_combat:combat_sword_dual_auto1",
         "transition": 0.2,
         "recovery": 0.6,
         "attack_speed": 1.6,
@@ -209,7 +209,7 @@
         "angle": 60
       },
       {
-        "animation": "true_combat:efx_sword_dual_auto2",
+        "animation": "true_combat:combat_sword_dual_auto2",
         "transition": 0.2,
         "recovery": 0.7,
         "attack_speed": 1.6,
@@ -237,7 +237,7 @@
         "angle": 60
       },
       {
-        "animation": "true_combat:efx_sword_dual_auto3",
+        "animation": "true_combat:combat_sword_dual_auto3",
         "transition": 0.2,
         "recovery": 0.8,
         "attack_speed": 1.6,
@@ -265,7 +265,7 @@
         "angle": 60
       },
       {
-        "animation": "true_combat:efx_sword_dual_auto4",
+        "animation": "true_combat:combat_sword_dual_auto4",
         "transition": 0.2,
         "recovery": 0.7,
         "attack_speed": 1.6,
@@ -293,7 +293,7 @@
         "angle": 60
       },
       {
-        "animation": "true_combat:efx_sword_dual_auto5",
+        "animation": "true_combat:combat_sword_dual_auto5",
         "transition": 0.25,
         "recovery": 1.0,
         "attack_speed": 1.6,
@@ -322,7 +322,7 @@
       }
     ],
     "dash": {
-      "animation": "true_combat:efx_sword_dual_dash",
+      "animation": "true_combat:combat_sword_dual_dash",
       "transition": 0.2,
       "recovery": 0.6,
       "attack_speed": 1.6,
@@ -351,7 +351,7 @@
       "angle": 60
     },
     "air": {
-      "animation": "true_combat:efx_sword_dual_airslash",
+      "animation": "true_combat:combat_sword_dual_airslash",
       "transition": 0.1,
       "recovery": 0.8,
       "attack_speed": 1.6,
@@ -380,15 +380,15 @@
       "angle": 60
     },
     "stance": {
-      "idle": "true_combat:efx_hold_dual_light",
-      "walk": "true_combat:ef_hold_dual_arms",
-      "run": "true_combat:efx_run_dual_light",
-      "sneak": "true_combat:ef_hold_dual_arms"
+      "idle": "true_combat:combat_hold_dual_light",
+      "walk": "true_combat:classic_hold_dual_arms",
+      "run": "true_combat:combat_run_dual_light",
+      "sneak": "true_combat:classic_hold_dual_arms"
     },
     "guard": {
-      "animation": "true_combat:ef_guard_dualsword_upper",
-      "hit": "true_combat:ef_guard_dualsword_hit",
-      "break": "true_combat:ef_guard_break1",
+      "animation": "true_combat:combat_guard_dualsword_upper",
+      "hit": "true_combat:combat_guard_dualsword_hit",
+      "break": "true_combat:combat_guard_break1",
       "break_time": 2.0
     }
   }

@@ -53,4 +53,4 @@ if __name__=='__main__':
           pts=[proj(np.array(J[key][j])) for j in ch]; ax.plot([p[0] for p in pts],[p[1] for p in pts],'-o',color='k',lw=1.5,ms=2.5)
       ax.set_xlim(-18,18);ax.set_ylim(-30,10) if v!='top' else ax.set_ylim(-18,18); ax.set_aspect('equal'); ax.set_xticks([]);ax.set_yticks([])
       ax.set_title(f'{v} {t:.2f}s',fontsize=7)
-  plt.suptitle(name+' (black = Epic Fight skeleton; red right arm, green left arm)',fontsize=9);plt.tight_layout();plt.savefig(out,dpi=70)
+  plt.suptitle(name+' (black = the classic set skeleton; red right arm, green left arm)',fontsize=9);plt.tight_layout();plt.savefig(out,dpi=70)

@@ -17,8 +17,8 @@ public final class DodgeAnimations {
     private record Roll(int startTick, float directionX, float directionZ, float bodyYaw) {
     }
 
-    private static final Identifier ROLL_FORWARD = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "ef_roll_forward");
-    private static final Identifier ROLL_BACKWARD = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "ef_roll_backward");
+    private static final Identifier ROLL_FORWARD = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "classic_roll_forward");
+    private static final Identifier ROLL_BACKWARD = Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "classic_roll_backward");
     private static final int FADE_TICKS = 2;
 
     private static final Int2ObjectOpenHashMap<Roll> ROLLS = new Int2ObjectOpenHashMap<>();

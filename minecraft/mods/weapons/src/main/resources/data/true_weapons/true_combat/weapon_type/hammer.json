@@ -19,7 +19,7 @@
   },
   "combo": [
     {
-      "animation": "true_combat:efx_hammer_onehand_auto1",
+      "animation": "true_combat:combat_hammer_onehand_auto1",
       "transition": 0.15,
       "recovery": 0.8,
       "attack_speed": 0.8,
@@ -37,7 +37,7 @@
       "angle": 60
     },
     {
-      "animation": "true_combat:efx_hammer_onehand_auto2",
+      "animation": "true_combat:combat_hammer_onehand_auto2",
       "transition": 0.25,
       "recovery": 0.8,
       "attack_speed": 0.8,
@@ -55,7 +55,7 @@
       "angle": 60
     },
     {
-      "animation": "true_combat:efx_hammer_onehand_auto3",
+      "animation": "true_combat:combat_hammer_onehand_auto3",
       "transition": 0.25,
       "recovery": 0.8,
       "attack_speed": 0.8,
@@ -73,7 +73,7 @@
       "angle": 60
     },
     {
-      "animation": "true_combat:efx_hammer_onehand_auto4",
+      "animation": "true_combat:combat_hammer_onehand_auto4",
       "transition": 0.25,
       "recovery": 0.8,
       "attack_speed": 0.8,
@@ -91,7 +91,7 @@
       "angle": 60
     },
     {
-      "animation": "true_combat:efx_hammer_onehand_auto5",
+      "animation": "true_combat:combat_hammer_onehand_auto5",
       "transition": 0.25,
       "recovery": 0.8,
       "attack_speed": 0.8,
@@ -110,7 +110,7 @@
     }
   ],
   "dash": {
-    "animation": "true_combat:efx_hammer_onehand_dash",
+    "animation": "true_combat:combat_hammer_onehand_dash",
     "transition": 0.25,
     "recovery": 0.8,
     "attack_speed": 0.8,
@@ -129,7 +129,7 @@
     "angle": 60
   },
   "air": {
-    "animation": "true_combat:efx_hammer_onehand_airslash",
+    "animation": "true_combat:combat_hammer_onehand_airslash",
     "transition": 0.1,
     "recovery": 1.0,
     "attack_speed": 0.8,
@@ -148,14 +148,14 @@
     "angle": 60
   },
   "stance": {
-    "idle": "true_combat:ef_idle",
-    "walk": "true_combat:ef_walk",
-    "run": "true_combat:ef_run"
+    "idle": "true_combat:classic_idle",
+    "walk": "true_combat:classic_walk",
+    "run": "true_combat:classic_run"
   },
   "guard": {
-    "animation": "true_combat:ef_guard_sword_upper",
-    "hit": "true_combat:ef_guard_sword_hit",
-    "break": "true_combat:ef_guard_break1",
+    "animation": "true_combat:combat_guard_sword_upper",
+    "hit": "true_combat:combat_guard_sword_hit",
+    "break": "true_combat:combat_guard_break1",
     "break_time": 2.0
   },
   "sheath": "hip",

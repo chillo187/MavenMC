@@ -19,7 +19,7 @@
   },
   "combo": [
     {
-      "animation": "true_combat:efx_greatsword_auto1",
+      "animation": "true_combat:combat_greatsword_auto1",
       "transition": 0.2,
       "recovery": 1.2,
       "attack_speed": 1.0,
@@ -37,7 +37,7 @@
       "angle": 80
     },
     {
-      "animation": "true_combat:efx_greatsword_auto2",
+      "animation": "true_combat:combat_greatsword_auto2",
       "transition": 0.15,
       "recovery": 1.2,
       "attack_speed": 1.0,
@@ -55,7 +55,7 @@
       "angle": 80
     },
     {
-      "animation": "true_combat:efx_greatsword_auto3",
+      "animation": "true_combat:combat_greatsword_auto3",
       "transition": 0.3,
       "recovery": 1.0,
       "attack_speed": 1.0,
@@ -73,7 +73,7 @@
       "angle": 80
     },
     {
-      "animation": "true_combat:efx_greatsword_auto4",
+      "animation": "true_combat:combat_greatsword_auto4",
       "transition": 0.15,
       "recovery": 1.2,
       "attack_speed": 1.0,
@@ -91,7 +91,7 @@
       "angle": 80
     },
     {
-      "animation": "true_combat:efx_greatsword_auto5",
+      "animation": "true_combat:combat_greatsword_auto5",
       "transition": 0.2,
       "recovery": 1.4,
       "attack_speed": 1.0,
@@ -110,7 +110,7 @@
     }
   ],
   "dash": {
-    "animation": "true_combat:efx_greatsword_dash",
+    "animation": "true_combat:combat_greatsword_dash",
     "transition": 0.2,
     "recovery": 0.65,
     "attack_speed": 1.0,
@@ -128,7 +128,7 @@
     "angle": 80
   },
   "air": {
-    "animation": "true_combat:efx_greatsword_airslash",
+    "animation": "true_combat:combat_greatsword_airslash",
     "transition": 0.2,
     "recovery": 0.6,
     "attack_speed": 1.0,
@@ -146,15 +146,15 @@
     "angle": 80
   },
   "stance": {
-    "idle": "true_combat:efx_hold_twohand_heavy",
-    "walk": "true_combat:efx_walk_twohand_heavy",
-    "run": "true_combat:efx_run_twohand_heavy",
-    "sneak": "true_combat:ef_hold_greatsword_arms"
+    "idle": "true_combat:combat_hold_twohand_heavy",
+    "walk": "true_combat:combat_walk_twohand_heavy",
+    "run": "true_combat:combat_run_twohand_heavy",
+    "sneak": "true_combat:classic_hold_greatsword_arms"
   },
   "guard": {
-    "animation": "true_combat:ef_guard_greatsword_upper",
-    "hit": "true_combat:ef_guard_greatsword_hit",
-    "break": "true_combat:ef_guard_break2",
+    "animation": "true_combat:combat_guard_greatsword_upper",
+    "hit": "true_combat:combat_guard_greatsword_hit",
+    "break": "true_combat:combat_guard_break2",
     "break_time": 2.0
   },
   "sheath": "back",

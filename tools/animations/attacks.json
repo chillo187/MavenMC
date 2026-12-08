@@ -1,5 +1,5 @@
 {
- "source": "Epic Fight Extra 1.2.2 (epicfightx), read from its bytecode by tools/epicfight/efx_attacks.py",
+ "source": "the combat set 1.2.2 (epicfightx), read from its bytecode by tools/animations/extract_attacks.py",
  "speed_modifiers": {
   "ATTACK_SPEED_SWORD": {
    "cap": 1.5,

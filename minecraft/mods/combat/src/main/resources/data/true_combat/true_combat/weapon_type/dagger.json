@@ -19,7 +19,7 @@
   },
   "combo": [
     {
-      "animation": "true_combat:efx_dagger_auto1",
+      "animation": "true_combat:combat_dagger_auto1",
       "transition": 0.15,
       "recovery": 0.6,
       "attack_speed": 2.4,
@@ -37,7 +37,7 @@
       "angle": 35
     },
     {
-      "animation": "true_combat:efx_dagger_auto2",
+      "animation": "true_combat:combat_dagger_auto2",
       "transition": 0.15,
       "recovery": 0.5,
       "attack_speed": 2.4,
@@ -55,7 +55,7 @@
       "angle": 35
     },
     {
-      "animation": "true_combat:efx_dagger_auto3",
+      "animation": "true_combat:combat_dagger_auto3",
       "transition": 0.15,
       "recovery": 0.7,
       "attack_speed": 2.4,
@@ -80,7 +80,7 @@
       "angle": 35
     },
     {
-      "animation": "true_combat:efx_dagger_auto4",
+      "animation": "true_combat:combat_dagger_auto4",
       "transition": 0.15,
       "recovery": 0.7,
       "attack_speed": 2.4,
@@ -105,7 +105,7 @@
       "angle": 35
     },
     {
-      "animation": "true_combat:efx_dagger_auto5",
+      "animation": "true_combat:combat_dagger_auto5",
       "transition": 0.2,
       "recovery": 0.6,
       "attack_speed": 2.4,
@@ -124,7 +124,7 @@
     }
   ],
   "dash": {
-    "animation": "true_combat:efx_dagger_dash",
+    "animation": "true_combat:combat_dagger_dash",
     "transition": 0.1,
     "recovery": 0.4,
     "attack_speed": 2.4,
@@ -143,7 +143,7 @@
     "angle": 35
   },
   "air": {
-    "animation": "true_combat:efx_dagger_airslash",
+    "animation": "true_combat:combat_dagger_airslash",
     "transition": 0.2,
     "recovery": 0.8,
     "attack_speed": 2.4,
@@ -161,9 +161,9 @@
     "angle": 35
   },
   "stance": {
-    "idle": "true_combat:efx_hold_onehand_light",
-    "walk": "true_combat:efx_walk_onehand_light",
-    "run": "true_combat:efx_run_onehand_light"
+    "idle": "true_combat:combat_hold_onehand_light",
+    "walk": "true_combat:combat_walk_onehand_light",
+    "run": "true_combat:combat_run_onehand_light"
   },
   "sheath": "hip",
   "trail": {
@@ -189,7 +189,7 @@
     "max_targets": 2,
     "combo": [
       {
-        "animation": "true_combat:efx_dagger_dual_auto1",
+        "animation": "true_combat:combat_dagger_dual_auto1",
         "transition": 0.2,
         "recovery": 0.6,
         "attack_speed": 2.4,
@@ -217,7 +217,7 @@
         "angle": 35
       },
       {
-        "animation": "true_combat:efx_dagger_dual_auto2",
+        "animation": "true_combat:combat_dagger_dual_auto2",
         "transition": 0.1,
         "recovery": 0.6,
         "attack_speed": 2.4,
@@ -245,7 +245,7 @@
         "angle": 35
       },
       {
-        "animation": "true_combat:efx_dagger_dual_auto3",
+        "animation": "true_combat:combat_dagger_dual_auto3",
         "transition": 0.2,
         "recovery": 0.6,
         "attack_speed": 2.4,
@@ -273,7 +273,7 @@
         "angle": 35
       },
       {
-        "animation": "true_combat:efx_dagger_dual_auto4",
+        "animation": "true_combat:combat_dagger_dual_auto4",
         "transition": 0.2,
         "recovery": 0.6,
         "attack_speed": 2.4,
@@ -301,7 +301,7 @@
         "angle": 35
       },
       {
-        "animation": "true_combat:efx_dagger_dual_auto5",
+        "animation": "true_combat:combat_dagger_dual_auto5",
         "transition": 0.2,
         "recovery": 0.8,
         "attack_speed": 2.4,
@@ -330,7 +330,7 @@
       }
     ],
     "dash": {
-      "animation": "true_combat:efx_dagger_dual_dash",
+      "animation": "true_combat:combat_dagger_dual_dash",
       "transition": 0.1,
       "recovery": 0.8,
       "attack_speed": 2.4,
@@ -367,7 +367,7 @@
       "angle": 35
     },
     "air": {
-      "animation": "true_combat:efx_dagger_dual_airslash",
+      "animation": "true_combat:combat_dagger_dual_airslash",
       "transition": 0.1,
       "recovery": 0.8,
       "attack_speed": 2.4,
@@ -396,10 +396,10 @@
       "angle": 35
     },
     "stance": {
-      "idle": "true_combat:efx_hold_dual_light",
-      "walk": "true_combat:ef_hold_dual_arms",
-      "run": "true_combat:efx_run_dual_light",
-      "sneak": "true_combat:ef_hold_dual_arms"
+      "idle": "true_combat:combat_hold_dual_light",
+      "walk": "true_combat:classic_hold_dual_arms",
+      "run": "true_combat:combat_run_dual_light",
+      "sneak": "true_combat:classic_hold_dual_arms"
     }
   }
 }

@@ -12,7 +12,7 @@ for i,tk in enumerate(ticks):
     t=tk/20
     tris,sw=efside(src,t) if t<=L else efside(hold,0.0)
     ax=axs[0][i]; draw(ax,proj,depth,tris,sw); ax.set_xlim(-22,22);ax.set_ylim(-36,14);ax.set_aspect('equal');ax.set_xticks([]);ax.set_yticks([])
-    ax.set_title(f'Epic Fight  {tk} Ticks',fontsize=7)
+    ax.set_title(f'the classic set  {tk} Ticks',fontsize=7)
     ax=axs[1][i]; ax.imshow(img[0:cell, i*cell:(i+1)*cell]); ax.set_xticks([]);ax.set_yticks([]); ax.set_title('True Combat (im Spiel)',fontsize=7)
-plt.suptitle(name.replace('ef_','')+': oben Epic-Fight-Vorlage (Skelett-Modell), unten unser Spiel – Ansicht von vorne',fontsize=9)
+plt.suptitle(name.replace('classic_','')+': oben Vorlage (Skelett-Modell), unten unser Spiel – Ansicht von vorne',fontsize=9)
 plt.tight_layout(); plt.savefig(out,dpi=80)

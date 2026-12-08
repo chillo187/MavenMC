@@ -328,11 +328,9 @@ public final class TrueAccessoriesGameTest {
 
         // Fire Gauntlet: a melee hit sets the target on fire.
         slot(player, "hand/glove").setItem(0, stack(Accessory.FIRE_GAUNTLET));
-        net.minecraft.world.entity.monster.zombie.Zombie zombie = helper.spawn(net.minecraft.world.entity.EntityType.ZOMBIE,
-                new net.minecraft.core.BlockPos(1, 2, 1));
-        net.mavenmc.accessories.AccessoryCombatAbilities.afterDamage(zombie, player.damageSources().playerAttack(player));
-        check(zombie.getRemainingFireTicks() > 0, "fire gauntlet does not set the target on fire");
-        zombie.discard();
+        ServerPlayer target = helper.makeMockServerPlayerInLevel();
+        net.mavenmc.accessories.AccessoryCombatAbilities.afterDamage(target, player.damageSources().playerAttack(player));
+        check(target.getRemainingFireTicks() > 0, "fire gauntlet does not set the target on fire");
 
         // Pickaxe Heater: iron ore mined with a stone pickaxe drops an iron ingot.
         slot(player, "hand/glove").setItem(0, stack(Accessory.PICKAXE_HEATER));

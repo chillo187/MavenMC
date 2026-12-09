@@ -124,7 +124,7 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
                     net.mavenmc.accessories.mimic.Mimic mimic = net.mavenmc.accessories.mimic.MimicAndCampsites.MIMIC
                             .create(player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                     net.minecraft.core.BlockPos pos = player.blockPosition().relative(player.getDirection(), 2)
-                            .relative(i == 0 ? player.getDirection().getCounterClockWise() : player.getDirection().getClockWise());
+                            .relative(i == 0 ? player.getDirection().getCounterClockWise() : player.getDirection().getClockWise(), 1);
                     mimic.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                     mimic.setDormant(true);
                     mimic.setFacing(player.getDirection().getOpposite());
@@ -133,8 +133,10 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
                     player.level().addFreshEntity(mimic);
                 }
             });
+            context.runOnClient(client -> client.player.setXRot(40.0F));
             context.waitTicks(10);
-            dump(context, "mimic", 500, 300);
+            dump(context, "mimic", 600, 400);
+            context.runOnClient(client -> client.player.setXRot(0.0F));
 
             // The elytra in its slot from behind (worn render check).
             context.runOnClient(client -> {

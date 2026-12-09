@@ -266,5 +266,9 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
     ceiling, all overworld biomes; campfire, bed or barrels, crafting station, furnace and a chest – a Mimic in 30 %,
     a trapped chest over TNT in 12.5 %. Campsite chest: Artifacts' loot plus one accessory with 15 %. Left out:
     Artifacts' chest textures from Quark/Lootr, wooden chests of other mods and the "minimalist campsite" option.
+45. (2026-12-09, owner) The Mimic stays a chest until a player tries to open it (right click) or hits it – no waking
+    by coming close and no touch damage while resting (differs from Artifacts). Its resting state is synced so True
+    HealthBar can hide the bar until it wakes (request in the status file). Own spawn egg texture in the vanilla 26.x
+    egg style (oak-chest egg with lid seam, teeth and latch).
 38. (2026-12-07) Own slot `chest/elytra` named "Elytra" / "Elytren" with an elytra outline icon instead of Trinkets'
     `chest/cape` ("Cape" did not fit; owner feedback). Trinkets' cape slot is left to other mods.

@@ -1,6 +1,11 @@
 package net.mavenmc.accessories.mimic;
 
 import net.minecraft.core.Direction;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -25,12 +30,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.EnumSet;
 import java.util.Locale;
-import java.util.Objects;
 
 /**
  * The Mimic from Artifacts (MIT, Copyright (c) 2019 Wouter Pauwels; S4, owner list 2026-12-08): a chest that waits
- * dormant in a campsite, hops at players who come close or hit it and drops one accessory. Ported unchanged from
- * Artifacts' MimicEntity (26.1) – AI, movement, values (60 health, 5 damage, 10 XP) and sounds.
+ * dormant in a campsite, wakes when a player tries to open it or hits it, then hops at them, and drops one accessory.
+ * Ported from Artifacts' MimicEntity (26.1) – AI, movement, values (60 health, 5 damage, 10 XP) and sounds; waking changed by the
+ * owner (see mobInteract).
  */
 public class Mimic extends Mob implements Enemy {
 
@@ -38,6 +43,13 @@ public class Mimic extends Mob implements Enemy {
 
     public int ticksInAir;
     public int attackCooldown;
+    /**
+     * Synced to the client so a resting Mimic can hide from health bars (owner request 2026-12-09). The field is kept
+     * for the ported code; setDormant writes both.
+     */
+    private static final EntityDataAccessor<Boolean> DATA_DORMANT = SynchedEntityData.defineId(Mimic.class,
+            EntityDataSerializers.BOOLEAN);
+
     public boolean isDormant;
     public Direction facing;
     private int tickRate = 1;
@@ -64,8 +76,36 @@ public class Mimic extends Mob implements Enemy {
         }
     }
 
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_DORMANT, false);
+    }
+
+    /** True while the Mimic still rests as a chest, also on the client. */
+    public boolean isResting() {
+        return entityData.get(DATA_DORMANT);
+    }
+
+    /**
+     * Owner decision 2026-12-09 (differs from Artifacts, where a resting Mimic wakes when a player comes within 40 % of
+     * its follow range): it only wakes when a player tries to open it with a right click – or hits it.
+     */
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!isResting()) {
+            return super.mobInteract(player, hand);
+        }
+        if (level() instanceof ServerLevel && player.canBeSeenAsEnemy()) {
+            playSound(MimicAndCampsites.MIMIC_OPEN, getSoundVolume(), getVoicePitch());
+            setTarget(player);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     public void setDormant(boolean isDormant) {
         this.isDormant = isDormant;
+        entityData.set(DATA_DORMANT, isDormant);
         if (!isDormant) {
             facing = null;
         }
@@ -146,7 +186,8 @@ public class Mimic extends Mob implements Enemy {
 
     @Override
     public void playerTouch(Player player) {
-        if (attackCooldown <= 0
+        // A resting Mimic is just a chest – touching it does nothing (owner decision 2026-12-09).
+        if (!isDormant && attackCooldown <= 0
                 && player.level().getDifficulty() != Difficulty.PEACEFUL
                 && isAlive()
                 && isWithinMeleeAttackRange(player)
@@ -399,7 +440,8 @@ public class Mimic extends Mob implements Enemy {
 
         public NearestPlayerTargetGoal() {
             super(Mimic.this, Player.class, 1, true, false,
-                    (entity, _) -> entity.canBeSeenAsEnemy() && (!isDormant || distanceTo(entity) < Objects.requireNonNull(getAttribute(Attributes.FOLLOW_RANGE)).getValue() / 2.5)
+                    // Owner decision 2026-12-09: no waking by coming close, only by right click or a hit.
+                    (entity, _) -> entity.canBeSeenAsEnemy() && !isDormant
             );
         }
     }

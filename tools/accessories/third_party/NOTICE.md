@@ -69,4 +69,5 @@ Ported from Artifacts (MIT, Copyright (c) 2019 Wouter Pauwels): `mimic/Mimic.jav
 (+ AbstractCampsiteFeature), `CampsiteFeatureConfiguration`, `CampsiteChestConfiguration`, `CeilingHeightFilter`,
 `SurfaceFlatnessFilter`, client `MimicModel`, `MimicRenderer`, `MimicRenderState`, `MimicChestLayer`,
 `MimicChestMaterials`; data and assets via `import_campsite.py`: campsite chest/barrel loot tables, configured feature,
-`textures/entity/mimic.png`, `sounds/mimic/*.ogg`, `sounds.json` entries, spawn egg model.
+`textures/entity/mimic.png`, `sounds/mimic/*.ogg`, `sounds.json` entries. The spawn egg texture is our own
+drawing (`tools/accessories/gen_mimic_spawn_egg.py`, owner request 2026-12-09).

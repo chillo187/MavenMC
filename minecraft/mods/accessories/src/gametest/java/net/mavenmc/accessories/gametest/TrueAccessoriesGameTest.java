@@ -393,12 +393,29 @@ public final class TrueAccessoriesGameTest {
         helper.succeed();
     }
 
-    /** S4: the Mimic has Artifacts' values and drops one accessory; a campsite builds with a chest or a Mimic. */
+    /**
+     * S4: the Mimic has Artifacts' values, rests as a chest while a player stands next to it, wakes on a right click
+     * (owner decision 2026-12-09) and drops one accessory; a campsite builds with a chest or a Mimic.
+     */
     @GameTest(maxTicks = 100)
     public void mimicAndCampsiteWork(GameTestHelper helper) {
         var level = helper.getLevel();
         Mimic mimic = helper.spawn(MimicAndCampsites.MIMIC, new net.minecraft.core.BlockPos(2, 2, 2));
+        mimic.setDormant(true);
         helper.assertTrue(mimic.getMaxHealth() == 60, "mimic health " + mimic.getMaxHealth());
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setPos(mimic.getX() + 1.5, mimic.getY(), mimic.getZ());
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(mimic.isResting() && mimic.getTarget() == null, "the mimic woke without a right click");
+            mimic.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, Vec3.ZERO);
+            helper.assertTrue(!mimic.isResting() && mimic.getTarget() == player, "right click did not wake the mimic");
+            mimicDropsAndCampsite(helper, mimic);
+        });
+    }
+
+    private void mimicDropsAndCampsite(GameTestHelper helper, Mimic mimic) {
+        var level = helper.getLevel();
         mimic.hurtServer(level, level.damageSources().generic(), 1000);
         var area = new net.minecraft.world.phys.AABB(helper.absolutePos(net.minecraft.core.BlockPos.ZERO)).inflate(8);
         long accessories = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area).stream()

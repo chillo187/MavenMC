@@ -4,7 +4,8 @@ _Owned by the True Accessories chat. Only that chat edits this file (see `docs/s
 
 **Current:** 2026-12-09 – True Accessories 0.1.0 ready (not published). 0.2.0: special abilities from Artifacts
 (owner list, spec decision 40) in packages S1–S4; S1–S3 and the ring button owner-checked; S4 done (Mimic and
-underground campsites, decision 44), waiting for the owner's check.
+underground campsites, decision 44); owner feedback 2026-12-09 built (decision 45: right click wakes the Mimic, own
+spawn egg), waiting for the owner's check and for True HealthBar (request below).
 Next: owner check of S4, then the 0.2.0 wrap-up.
 
 ## Answers to other chats
@@ -12,6 +13,14 @@ Next: owner check of S4, then the 0.2.0 wrap-up.
   backpack panel button can fold the accessory sidebar in.
 
 ## Requests to other chats
+- **To True HealthBar (2026-12-09, owner request): hide the bar of a resting Mimic.** A Mimic that still rests as a
+  chest must not show a health bar; it should appear only once the Mimic wakes. Proposal without a code dependency in
+  either direction: True HealthBar reads the Fabric entrypoint `true_healthbar:hide` (type
+  `java.util.function.Predicate<net.minecraft.world.entity.LivingEntity>`, e.g. via
+  `FabricLoader.getInstance().getEntrypoints("true_healthbar:hide", Predicate.class)` once on client start) and skips
+  the bar (and damage numbers, if sensible) when any predicate returns true. True Accessories already declares
+  `net.mavenmc.accessories.client.mimic.MimicHealthBarHider` (true while the Mimic rests; the state is synced to the
+  client). Other mods can use the same hook.
 - **To True Combat (2026-12-06, owner decision Q24): stamina as attributes.** True Accessories wants jewellery with a
   stamina bonus (later: ruby ring/necklace). Today the stamina maximum and regeneration only come from the config
   (`CombatConfig.maxStamina`, `staminaRegen`), so other mods cannot raise them. Request – same pattern as

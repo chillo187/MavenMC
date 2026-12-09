@@ -1,5 +1,5 @@
 """Imports the data and assets of Artifacts' campsites and Mimic (S4, owner list 2026-12-08; Artifacts is MIT – see
-NOTICE.md): campsite chest and barrel loot tables, the configured campsite feature, Mimic texture and sounds.
+NOTICE.md): campsite chest and barrel loot tables, the configured campsite feature, Mimic texture and sounds (the spawn egg is our own drawing, gen_mimic_spawn_egg.py).
 Artifacts' own pools ("artifacts:artifact" with its rarity condition) are removed – our accessory pool is added in code
 (CampsiteLoot). Namespaces are rewritten to true_accessories.
 
@@ -74,10 +74,6 @@ def main():
     for sound in ("death1", "death2", "hurt1", "hurt2", "hurt3"):
         write(MOD / f"assets/true_accessories/sounds/mimic/{sound}.ogg",
               git_show(repo, f"{MAIN}/assets/artifacts/sounds/mimic/{sound}.ogg", binary=True))
-    write(MOD / "assets/true_accessories/models/item/mimic_spawn_egg.json",
-          rename(git_show(repo, f"{MAIN}/assets/artifacts/models/item/mimic_spawn_egg.json")))
-    write(MOD / "assets/true_accessories/items/mimic_spawn_egg.json",
-          rename(git_show(repo, f"{GEN}/assets/artifacts/items/mimic_spawn_egg.json")))
     sounds = json.loads(git_show(repo, f"{GEN}/assets/artifacts/sounds.json"))
     ours = {}
     for key, value in sounds.items():

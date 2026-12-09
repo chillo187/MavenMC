@@ -16,6 +16,9 @@
     ],
     "client": [
       "net.mavenmc.accessories.client.TrueAccessoriesClient"
+    ],
+    "true_healthbar:hide": [
+      "net.mavenmc.accessories.client.mimic.MimicHealthBarHider"
     ]
   },
   "depends": {

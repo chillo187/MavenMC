@@ -585,11 +585,49 @@ public final class TrueBackpacksGameTest {
         }
         double pickupMicros = (System.nanoTime() - start) / 1000.0 / rounds;
 
+        // Magnet, switched off: the per-tick check every wearer pays (worn backpack + augment bits).
+        int magnetRounds = 20_000;
+        for (int i = 0; i < 2_000; i++) {
+            BackpackAugmentEffects.pullItems(player);
+        }
+        start = System.nanoTime();
+        for (int i = 0; i < magnetRounds; i++) {
+            BackpackAugmentEffects.pullItems(player);
+        }
+        double magnetOffMicros = (System.nanoTime() - start) / 1000.0 / magnetRounds;
+
+        // Magnet on with 64 item entities in range: entity query plus one velocity update each.
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1, 2.5)));
+        for (int i = 0; i < 64; i++) {
+            net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(),
+                    player.getX() + 1 + (i % 8) * 0.5, player.getY() + 0.5, player.getZ() + 1 + (i / 8) * 0.5,
+                    new ItemStack(Items.DIRT));
+            item.setNoPickUpDelay();
+            helper.getLevel().addFreshEntity(item);
+        }
+        BackSlot.worn(player).set(BackpackAugment.Components.AUGMENTS, BackpackAugment.unlock(0, BackpackAugment.MAGNET));
+        int pulled = BackpackAugmentEffects.pullItems(player);
+        check(pulled == 64, "magnet benchmark expected 64 items in range, got " + pulled);
+        int busyRounds = 2_000;
+        for (int i = 0; i < 200; i++) {
+            BackpackAugmentEffects.pullItems(player);
+        }
+        start = System.nanoTime();
+        for (int i = 0; i < busyRounds; i++) {
+            BackpackAugmentEffects.pullItems(player);
+        }
+        double magnetBusyMicros = (System.nanoTime() - start) / 1000.0 / busyRounds;
+
         org.slf4j.LoggerFactory.getLogger("true_backpacks/benchmark").info(
-                "[benchmark] True Backpacks: pickup check {} us per item (full 54-slot backpack, no matching stack)",
-                String.format(java.util.Locale.ROOT, "%.3f", pickupMicros));
-        // Generous guard for shared CI machines: 1 ms per pickup.
+                "[benchmark] True Backpacks: pickup check {} us per item (full 54-slot backpack, no matching stack);"
+                        + " magnet off {} us per player and run; magnet on with 64 items {} us per player and run",
+                String.format(java.util.Locale.ROOT, "%.3f", pickupMicros),
+                String.format(java.util.Locale.ROOT, "%.3f", magnetOffMicros),
+                String.format(java.util.Locale.ROOT, "%.3f", magnetBusyMicros));
+        // Generous guards for shared CI machines: 1 ms per pickup, 0.05 ms idle magnet check, 2 ms busy magnet run.
         check(pickupMicros < 1000, "backpack pickup too slow");
+        check(magnetOffMicros < 50, "idle magnet check too slow");
+        check(magnetBusyMicros < 2000, "magnet run too slow");
         helper.succeed();
     }
 }

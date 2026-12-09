@@ -199,11 +199,13 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 });
                 context.waitTicks(4);
                 dump(context, "worn-" + design.id().replace('_', '-'), 200, 240);
+                // The third-person camera follows the view direction, so only the body turns (vanilla keeps it within
+                // about 50 degrees of the head; set again right before the shot).
                 context.runOnClient(client -> {
-                    client.player.setYRot(90.0F);
-                    client.player.setYBodyRot(90.0F);
+                    client.player.setYBodyRot(70.0F);
+                    client.player.yBodyRotO = 70.0F;
                 });
-                context.waitTicks(4);
+                context.waitTicks(1);
                 dump(context, "side-" + design.id().replace('_', '-'), 200, 240);
             }
             context.runOnClient(client -> {

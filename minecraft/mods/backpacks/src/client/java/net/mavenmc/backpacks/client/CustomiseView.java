@@ -120,7 +120,7 @@ public final class CustomiseView {
         BackpackStyle.button(graphics, x, y, CELL, CELL, hovered && unlocked && menu.customisable(), current);
         graphics.item(new ItemStack(BackpackItems.get(design)), x + 2, y + 2);
         if (!unlocked) {
-            graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, 0x90C6C6C6);
+            graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, 0x6CC6C6C6);
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BackpackScreen.LOCK, x + CELL - 10, y + CELL - 11, 9, 9);
         }
     }

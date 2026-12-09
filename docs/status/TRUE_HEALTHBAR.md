@@ -2,12 +2,8 @@
 
 _Owned by the True HealthBar chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** HB1, HB2, HB2b accepted 2026-12-08; HB2c (real damage in singleplayer, healing me/others,
-type 15, redesigned H screen with three tabs) and the HB3 start (boss bars: size, height, health text, name) built;
-HB3b (boss bar styles Barebones / Immortal / Nameless Guardian, boss head in the middle, spec 17) and HB3c (own
-frames, spec 18) and HB3d (feedback: 9 own frames, head sockets, bar colours, spec 19) and HB3e (heart count for types 8/9, Barebones
-colours, boss name colour, spec 20) built, waiting for the owner's
-check.
+**Current:** HB1–HB3f accepted 2026-12-09. HB4 (icon, CHANGELOG, benchmark, 0.1.0) built, waiting for the
+owner's final check. Open owner decision: B6 mini-boss bars (optional).
 
 ## Requests to other chats
 - (none)
@@ -42,3 +38,4 @@ check.
 - 2026-12-09: "40x" moved from a switch to the health text mode of types 8/9 (big heart unchanged); hide hook
   `true_healthbar:hide` for other mods built (spec 21) – answer to the True Accessories request (resting Mimic).
 - 2026-12-09: HB3f – Barebones removed, boss name gap/centring, no bars on armor stands (spec 22).
+- 2026-12-09: HB3 accepted (owner). HB4 – icon, CHANGELOG, benchmark (0.052 ms default, 0.287 ms heavy per frame), spec 23.

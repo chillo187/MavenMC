@@ -382,3 +382,12 @@ True Accessories `MimicHealthBarHider` (true while a Mimic rests as a chest).
 - Boss name: 3 pixels above the highest ornament of the own frames (it touched the Abyss tendrils); a recoloured
   name is centred by the width of the plain text that is actually drawn.
 - Armor stands never get a health bar, name or damage numbers.
+
+## 23. HB4 – release preparation (2026-12-09)
+- Settings preview: the H screen with live previews per tab (built in HB1–HB3) replaces the planned separate preview
+  screen; all bar types are done (14, type 15 became the "40x" text).
+- Icon (`tools/healthbar/make_icon.py`, True ModMenu frame with a heart over a bar), `CHANGELOG.md`, version 0.1.0.
+- Benchmark: `docs/benchmarks/2026-12-09-true-healthbar.md` (default 0.052 ms, heavy scene 0.287 ms per frame);
+  the client game test guards 2 ms.
+- Not built: B5 (True HUD module, dropped by the owner: boss bars are a pure True HealthBar feature), B3 own frames
+  per boss (owner: universal frames instead), B6 mini-boss bars (optional, open owner decision).

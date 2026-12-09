@@ -47,6 +47,23 @@ public final class AimMath {
         return new float[] {(float) (left * cos - forward * sin), (float) (forward * cos + left * sin)};
     }
 
+    /** Yaw of the walking direction for input (x = left, y = forward) relative to the camera. */
+    public static float walkingYaw(float left, float forward, float cameraYaw) {
+        return cameraYaw + (float) Math.toDegrees(Math.atan2(-left, forward));
+    }
+
+    /**
+     * Opacity (0–1) of the own character.
+     *
+     * @param distance  from the camera to the character
+     * @param fadeStart distance at which it begins to fade; from a third of it on it has {@code minimum}
+     */
+    public static float characterAlpha(double distance, double fadeStart, float minimum) {
+        double end = fadeStart / 3.0;
+        double share = Math.clamp((distance - end) / (fadeStart - end), 0.0, 1.0);
+        return (float) (minimum + (1.0 - minimum) * share);
+    }
+
     /** Opacity (0–255) of the view name: full, then a fade at the end, 0 when its time is over. */
     public static int nameAlpha(double age, double duration, double fade) {
         if (age < 0.0 || age >= duration) {

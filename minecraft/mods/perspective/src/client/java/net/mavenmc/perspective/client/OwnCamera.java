@@ -11,6 +11,7 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -21,17 +22,25 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Camera of the shoulder view. It has its own view direction (turned by the mouse); the player looks at the point
- * under the crosshair. So {@code hitResult}, the player's view direction, arrows and the server agree on the target,
- * which other mods (True Combat, True HealthBar) rely on.
+ * Camera of the shoulder view and the free view. It has its own view direction (turned by the mouse). Whenever the
+ * player attacks or uses something he looks at the point under the crosshair, so {@code hitResult}, the player's view
+ * direction, arrows and the server agree on the target, which other mods (True Combat) rely on.
+ *
+ * <p>Shoulder view: the player always looks at that point. Free view: the player turns into the walking direction and
+ * otherwise stays as he is.
  */
-public final class ShoulderCamera {
+public final class OwnCamera {
     private static final double AIM_RANGE = 96.0;
     /** While nothing is used, the player does not turn sideways for things closer than this. */
     private static final double MIN_IDLE_DISTANCE = 2.5;
     /** Below this distance from the eye to the target a direction makes no sense. */
     private static final double MIN_AIM_DISTANCE = 0.3;
     private static final double TURN_SPEED = 14.0;
+    /** Turning into the walking direction at 100 %. */
+    private static final double WALK_TURN_SPEED = 12.0;
+    private static final double TICK_SECONDS = 0.05;
+    /** After an attack or use the player keeps facing the target for a moment. */
+    private static final long FACING_NANOS = 250_000_000L;
     private static final double SIDE_SPEED = 10.0;
     private static final double ZOOM_OUT_SPEED = 8.0;
     private static final double WALL_GAP = 0.05;
@@ -51,18 +60,22 @@ public final class ShoulderCamera {
     private static boolean placed;
     private static long placedAt;
     private static long turnedAt;
-    /** Forward part of the walking input before it was turned. */
-    private static float forwardInput;
+    private static long facingUntil;
+    private static boolean sprintInput;
 
-    private ShoulderCamera() {
+    private OwnCamera() {
     }
 
-    /** Whether the shoulder camera is in use right now (not while spectating another entity or sleeping). */
+    /** Whether our camera is in use right now (not while spectating another entity or sleeping). */
     public static boolean active() {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        return player != null && minecraft.level != null && Views.current(minecraft) == View.SHOULDER
+        return player != null && minecraft.level != null && Views.current(minecraft).ownCamera()
                 && minecraft.getCameraEntity() == player && !player.isSleeping();
+    }
+
+    private static boolean free() {
+        return Views.current(Minecraft.getInstance()) == View.FREE;
     }
 
     static void reset() {
@@ -94,10 +107,12 @@ public final class ShoulderCamera {
         lastPitch = player.getXRot();
     }
 
-    /** Mouse movement, after the player was turned by the same amount. */
+    /** Mouse movement: turns the camera, in the shoulder view also the player ({@code turnPlayer}). */
     public static void turn(LocalPlayer player, double dx, double dy, Runnable turnPlayer) {
         sync(player);
-        turnPlayer.run();
+        if (!free()) {
+            turnPlayer.run();
+        }
         yaw += (float) dx * 0.15F;
         pitch = Mth.clamp(pitch + (float) dy * 0.15F, -90.0F, 90.0F);
         lastYaw = player.getYRot();
@@ -126,10 +141,11 @@ public final class ShoulderCamera {
         sidePosition = placed ? sidePosition + (targetSide - sidePosition) * AimMath.ease(seconds, SIDE_SPEED) : targetSide;
 
         double scale = player.getScale() / 100.0;
-        Vec3 back = Vec3.directionFromRotation(pitch, yaw).scale(-config.distance() * scale);
+        boolean free = free();
+        Vec3 back = Vec3.directionFromRotation(pitch, yaw).scale(-(free ? config.freeDistance() : config.distance()) * scale);
         double radians = Math.toRadians(yaw);
-        double side = config.sideways() * scale * sidePosition;
-        Vec3 beside = new Vec3(-Math.cos(radians) * side, config.height() * scale, -Math.sin(radians) * side);
+        double side = free ? 0.0 : config.sideways() * scale * sidePosition;
+        Vec3 beside = new Vec3(-Math.cos(radians) * side, free ? 0.0 : config.height() * scale, -Math.sin(radians) * side);
 
         // First to the side, then back: a wall behind the player only shortens the distance, so the head does not slide
         // in front of the crosshair. Walls pull the camera in at once; afterwards it glides back.
@@ -197,8 +213,8 @@ public final class ShoulderCamera {
 
     /**
      * Runs vanilla's crosshair pick with the player looking exactly at the point under the crosshair. Vanilla keeps
-     * deciding about reach and what is in the way. Afterwards the player turns towards that point: smoothly while
-     * walking around, at once while a button is held.
+     * deciding about reach and what is in the way. Afterwards the player turns: to that point at once while a button is
+     * held; otherwise smoothly, in the shoulder view to that point, in the free view only while gliding.
      */
     public static HitResult pick(LocalPlayer player, float partialTick, Supplier<HitResult> vanillaPick) {
         sync(player);
@@ -210,8 +226,8 @@ public final class ShoulderCamera {
         turnedAt = now;
         if (acting(player)) {
             rotate(player, exact[0], exact[1]);
-        } else {
-            float[] idle = aim(player, partialTick, MIN_IDLE_DISTANCE);
+        } else if (!free() || player.isFallFlying()) {
+            float[] idle = free() ? new float[] {yaw, pitch} : aim(player, partialTick, MIN_IDLE_DISTANCE);
             rotate(player, AimMath.approach(player.getYRot(), idle[0], share),
                     player.getXRot() + (idle[1] - player.getXRot()) * share);
         }
@@ -220,12 +236,24 @@ public final class ShoulderCamera {
 
     private static boolean acting(LocalPlayer player) {
         var options = Minecraft.getInstance().options;
-        return player.isUsingItem() || options.keyAttack.isDown() || options.keyUse.isDown();
+        if (player.isUsingItem() || options.keyAttack.isDown() || options.keyUse.isDown()) {
+            facingUntil = System.nanoTime() + FACING_NANOS;
+            return true;
+        }
+        return System.nanoTime() - facingUntil < 0;
+    }
+
+    /** Runs {@code action} with the player looking at the point under the crosshair (picks of other mods). */
+    public static <T> T lookingAtTarget(LocalPlayer player, Supplier<T> action) {
+        sync(player);
+        float[] exact = aim(player, 1.0F, 0.0);
+        return withRotation(player, exact[0], exact[1], action);
     }
 
     /** Before an attack or use: the player looks at the target, and the server knows it. */
     public static void faceTarget(LocalPlayer player) {
         sync(player);
+        facingUntil = System.nanoTime() + FACING_NANOS;
         float[] exact = aim(player, 1.0F, 0.0);
         boolean turned = Math.abs(AimMath.wrapDegrees(exact[0] - player.getYRot())) > 1.0F
                 || Math.abs(exact[1] - player.getXRot()) > 1.0F;
@@ -251,7 +279,7 @@ public final class ShoulderCamera {
         lastPitch = player.getXRot();
     }
 
-    private static HitResult withRotation(LocalPlayer player, float newYaw, float newPitch, Supplier<HitResult> action) {
+    private static <T> T withRotation(LocalPlayer player, float newYaw, float newPitch, Supplier<T> action) {
         float oldYaw = player.getYRot();
         float oldPitch = player.getXRot();
         float oldYawO = player.yRotO;
@@ -278,15 +306,31 @@ public final class ShoulderCamera {
 
     // ---- Walking ----
 
-    /** Walking input relative to the camera (the player looks slightly inwards). */
+    /**
+     * Walking input relative to the camera. In the free view the player first turns towards the walking direction;
+     * the walking direction itself follows the keys at once.
+     */
     public static float[] walkingInput(LocalPlayer player, float left, float forward) {
         sync(player);
-        forwardInput = forward;
+        boolean walking = left != 0.0F || forward != 0.0F;
+        boolean turning = free() && !acting(player) && !player.isFallFlying();
+        if (walking && turning && (player.getVehicle() == null || player.getVehicle() instanceof LivingEntity)) {
+            double speed = WALK_TURN_SPEED * TruePerspectiveClient.config().turnSpeed() / 100.0;
+            float share = AimMath.ease(TICK_SECONDS, speed);
+            // Under water the player also swims up and down with the camera; on land he looks straight ahead.
+            float wantedPitch = player.isUnderWater() ? pitch * forward / (float) Math.hypot(left, forward) : 0.0F;
+            rotate(player, AimMath.approach(player.getYRot(), AimMath.walkingYaw(left, forward, yaw), share),
+                    player.getXRot() + (wantedPitch - player.getXRot()) * share);
+        }
+        sprintInput = turning ? walking : forward > 1.0E-5F;
         return AimMath.rotateInput(left, forward, yaw - player.getYRot());
     }
 
-    /** Whether the player really presses forward: turning the input must not let him sprint sideways. */
+    /**
+     * Whether the keys allow sprinting: forward in the shoulder view (turning the input must not let the player sprint
+     * sideways), any direction in the free view, because the player turns there.
+     */
     public static boolean pressesForward() {
-        return forwardInput > 1.0E-5F;
+        return sprintInput;
     }
 }

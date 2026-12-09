@@ -16,6 +16,7 @@ import net.mavenmc.perspective.view.View;
  *
  * @param thirdPerson      the vanilla view from behind is part of the F5 cycle
  * @param thirdPersonFront the vanilla view from the front is part of the F5 cycle
+ * @param free             the free camera is part of the F5 cycle
  * @param shoulder         the shoulder view is part of the F5 cycle
  * @param showName         the name of the view appears on every change
  * @param rememberView     the game starts in the last used view
@@ -23,23 +24,38 @@ import net.mavenmc.perspective.view.View;
  * @param distance         shoulder view: distance behind the player
  * @param sideways         shoulder view: distance beside the player
  * @param height           shoulder view: height above the eyes
+ * @param freeDistance     free camera: distance behind the player
+ * @param turnSpeed        free camera: how fast the character turns into the walking direction, in percent
+ * @param fade             the own character becomes semi-transparent when the camera is near
+ * @param fadeStrength     transparency in percent when the camera is very near
+ * @param fadeDistance     distance from the camera at which it begins
  * @param lastView         last used view (not shown in the settings)
  */
-public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, boolean shoulder, boolean showName,
-                                boolean rememberView, Side side, int distance, int sideways, int height, View lastView) {
+public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, boolean free, boolean shoulder, boolean showName,
+                                boolean rememberView, Side side, int distance, int sideways, int height,
+                                int freeDistance, int turnSpeed, boolean fade, int fadeStrength, int fadeDistance,
+                                View lastView) {
     public static final String MOD_ID = "true_perspective";
     public static final int MIN_DISTANCE = 100;
     public static final int MAX_DISTANCE = 800;
     public static final int MAX_SIDEWAYS = 200;
     public static final int MAX_HEIGHT = 100;
 
+    public static final int MIN_TURN_SPEED = 25;
+    public static final int MAX_TURN_SPEED = 300;
+    public static final int MIN_FADE_STRENGTH = 10;
+    public static final int MAX_FADE_STRENGTH = 90;
+    public static final int MIN_FADE_DISTANCE = 50;
+    public static final int MAX_FADE_DISTANCE = 400;
+
     /** Shoulder offsets like the reference: 4 blocks back, 0.75 blocks to the side. */
-    public static final PerspectiveConfig DEFAULTS = new PerspectiveConfig(true, true, true, true, true, Side.RIGHT,
-            400, 75, 0, View.FIRST_PERSON);
+    public static final PerspectiveConfig DEFAULTS = new PerspectiveConfig(true, true, true, true, true, true, Side.RIGHT,
+            400, 75, 0, 400, 100, true, 50, 150, View.FIRST_PERSON);
 
     public static final Codec<PerspectiveConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "thirdPerson", DEFAULTS.thirdPerson()).forGetter(PerspectiveConfig::thirdPerson),
             ConfigField.of(Codec.BOOL, "thirdPersonFront", DEFAULTS.thirdPersonFront()).forGetter(PerspectiveConfig::thirdPersonFront),
+            ConfigField.of(Codec.BOOL, "free", DEFAULTS.free()).forGetter(PerspectiveConfig::free),
             ConfigField.of(Codec.BOOL, "shoulder", DEFAULTS.shoulder()).forGetter(PerspectiveConfig::shoulder),
             ConfigField.of(Codec.BOOL, "showName", DEFAULTS.showName()).forGetter(PerspectiveConfig::showName),
             ConfigField.of(Codec.BOOL, "rememberView", DEFAULTS.rememberView()).forGetter(PerspectiveConfig::rememberView),
@@ -47,6 +63,11 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
             ConfigField.of(Codec.intRange(MIN_DISTANCE, MAX_DISTANCE), "distance", DEFAULTS.distance()).forGetter(PerspectiveConfig::distance),
             ConfigField.of(Codec.intRange(0, MAX_SIDEWAYS), "sideways", DEFAULTS.sideways()).forGetter(PerspectiveConfig::sideways),
             ConfigField.of(Codec.intRange(-MAX_HEIGHT, MAX_HEIGHT), "height", DEFAULTS.height()).forGetter(PerspectiveConfig::height),
+            ConfigField.of(Codec.intRange(MIN_DISTANCE, MAX_DISTANCE), "freeDistance", DEFAULTS.freeDistance()).forGetter(PerspectiveConfig::freeDistance),
+            ConfigField.of(Codec.intRange(MIN_TURN_SPEED, MAX_TURN_SPEED), "turnSpeed", DEFAULTS.turnSpeed()).forGetter(PerspectiveConfig::turnSpeed),
+            ConfigField.of(Codec.BOOL, "fade", DEFAULTS.fade()).forGetter(PerspectiveConfig::fade),
+            ConfigField.of(Codec.intRange(MIN_FADE_STRENGTH, MAX_FADE_STRENGTH), "fadeStrength", DEFAULTS.fadeStrength()).forGetter(PerspectiveConfig::fadeStrength),
+            ConfigField.of(Codec.intRange(MIN_FADE_DISTANCE, MAX_FADE_DISTANCE), "fadeDistance", DEFAULTS.fadeDistance()).forGetter(PerspectiveConfig::fadeDistance),
             ConfigField.of(ConfigField.enumCodec(View.class), "lastView", DEFAULTS.lastView()).forGetter(PerspectiveConfig::lastView)
     ).apply(instance, PerspectiveConfig::new));
 
@@ -56,14 +77,22 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
             .category("views")
             .toggle("thirdPerson", PerspectiveConfig::thirdPerson, (c, v) -> c.with(b -> b.thirdPerson = v))
             .toggle("thirdPersonFront", PerspectiveConfig::thirdPersonFront, (c, v) -> c.with(b -> b.thirdPersonFront = v))
+            .toggle("free", PerspectiveConfig::free, (c, v) -> c.with(b -> b.free = v))
             .toggle("shoulder", PerspectiveConfig::shoulder, (c, v) -> c.with(b -> b.shoulder = v))
             .toggle("showName", PerspectiveConfig::showName, (c, v) -> c.with(b -> b.showName = v))
             .toggle("rememberView", PerspectiveConfig::rememberView, (c, v) -> c.with(b -> b.rememberView = v))
+            .category("free")
+            .intRange("freeDistance", MIN_DISTANCE, MAX_DISTANCE, PerspectiveConfig::freeDistance, (c, v) -> c.with(b -> b.freeDistance = v))
+            .intRange("turnSpeed", MIN_TURN_SPEED, MAX_TURN_SPEED, PerspectiveConfig::turnSpeed, (c, v) -> c.with(b -> b.turnSpeed = v))
             .category("shoulder")
             .choice("side", Side.class, PerspectiveConfig::side, (c, v) -> c.with(b -> b.side = v))
             .intRange("distance", MIN_DISTANCE, MAX_DISTANCE, PerspectiveConfig::distance, (c, v) -> c.with(b -> b.distance = v))
             .intRange("sideways", 0, MAX_SIDEWAYS, PerspectiveConfig::sideways, (c, v) -> c.with(b -> b.sideways = v))
             .intRange("height", -MAX_HEIGHT, MAX_HEIGHT, PerspectiveConfig::height, (c, v) -> c.with(b -> b.height = v))
+            .category("fade")
+            .toggle("fade", PerspectiveConfig::fade, (c, v) -> c.with(b -> b.fade = v))
+            .intRange("fadeStrength", MIN_FADE_STRENGTH, MAX_FADE_STRENGTH, PerspectiveConfig::fadeStrength, (c, v) -> c.with(b -> b.fadeStrength = v))
+            .intRange("fadeDistance", MIN_FADE_DISTANCE, MAX_FADE_DISTANCE, PerspectiveConfig::fadeDistance, (c, v) -> c.with(b -> b.fadeDistance = v))
             .build();
 
     /** Whether {@code view} is part of the F5 cycle. */
@@ -72,6 +101,7 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
             case FIRST_PERSON -> true;
             case THIRD_PERSON -> thirdPerson;
             case THIRD_PERSON_FRONT -> thirdPersonFront;
+            case FREE -> free;
             case SHOULDER -> shoulder;
         };
     }
@@ -87,6 +117,7 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
     public static final class Builder {
         public boolean thirdPerson;
         public boolean thirdPersonFront;
+        public boolean free;
         public boolean shoulder;
         public boolean showName;
         public boolean rememberView;
@@ -94,11 +125,17 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
         public int distance;
         public int sideways;
         public int height;
+        public int freeDistance;
+        public int turnSpeed;
+        public boolean fade;
+        public int fadeStrength;
+        public int fadeDistance;
         public View lastView;
 
         private Builder(PerspectiveConfig c) {
             thirdPerson = c.thirdPerson;
             thirdPersonFront = c.thirdPersonFront;
+            free = c.free;
             shoulder = c.shoulder;
             showName = c.showName;
             rememberView = c.rememberView;
@@ -106,12 +143,17 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
             distance = c.distance;
             sideways = c.sideways;
             height = c.height;
+            freeDistance = c.freeDistance;
+            turnSpeed = c.turnSpeed;
+            fade = c.fade;
+            fadeStrength = c.fadeStrength;
+            fadeDistance = c.fadeDistance;
             lastView = c.lastView;
         }
 
         private PerspectiveConfig build() {
-            return new PerspectiveConfig(thirdPerson, thirdPersonFront, shoulder, showName, rememberView, side, distance,
-                    sideways, height, lastView);
+            return new PerspectiveConfig(thirdPerson, thirdPersonFront, free, shoulder, showName, rememberView, side,
+                    distance, sideways, height, freeDistance, turnSpeed, fade, fadeStrength, fadeDistance, lastView);
         }
     }
 }

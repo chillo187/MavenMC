@@ -25,6 +25,12 @@ final class AccessoryTooltip {
     }
 
     static void append(ItemStack stack, Item.TooltipContext context, TooltipFlag flag, List<Component> lines) {
+        if (net.mavenmc.accessories.EverlastingFoods.isEverlasting(stack)) {
+            lines.addAll(Math.min(1, lines.size()), List.of(
+                    Component.translatable("tooltip.true_accessories.everlasting").withStyle(ChatFormatting.GRAY),
+                    Component.literal("True Accessories").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC)));
+            return;
+        }
         Accessory accessory = find(stack);
         if (accessory == null) {
             return;

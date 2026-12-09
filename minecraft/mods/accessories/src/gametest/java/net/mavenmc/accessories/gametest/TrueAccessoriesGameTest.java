@@ -11,6 +11,7 @@ import net.mavenmc.accessories.AccessoryItems;
 import net.mavenmc.accessories.AccessoryKind;
 import net.mavenmc.accessories.AccessoryAbilities;
 import net.mavenmc.accessories.AccessoryLoot;
+import net.mavenmc.accessories.EverlastingFoods;
 import net.mavenmc.accessories.TrueAccessories;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -347,6 +348,42 @@ public final class TrueAccessoriesGameTest {
         player.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
         check(player.getUseItemRemainingTicks() == 21, "drinking hat eating time: " + player.getUseItemRemainingTicks());
         player.stopUsingItem();
+        helper.succeed();
+    }
+
+    /** S3: Everlasting Beef feeds without being used up, then cools down; it cooks into the steak and is found. */
+    @GameTest
+    public void everlastingFoodWorks(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        player.getFoodData().setFoodLevel(10);
+        ItemStack beef = new ItemStack(EverlastingFoods.everlastingBeef);
+        ItemStack result = beef.finishUsingItem(helper.getLevel(), player);
+        helper.assertTrue(result.is(EverlastingFoods.everlastingBeef) && result.getCount() == 1,
+                "everlasting beef was used up: " + result);
+        helper.assertTrue(player.getFoodData().getFoodLevel() == 13,
+                "beef should give 3 food, food level " + player.getFoodData().getFoodLevel());
+        helper.assertTrue(player.getCooldowns().isOnCooldown(result), "no cooldown after eating");
+        helper.assertTrue(beef.getMaxStackSize() == 1, "everlasting beef stacks");
+
+        var smelted = helper.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.SMELTING,
+                new net.minecraft.world.item.crafting.SingleRecipeInput(beef), helper.getLevel());
+        helper.assertTrue(smelted.isPresent() && smelted.get().value()
+                        .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(beef))
+                        .is(EverlastingFoods.eternalSteak), "everlasting beef does not cook into the eternal steak");
+
+        var tables = helper.getLevel().getServer().reloadableRegistries();
+        helper.assertTrue(tables.getLootTable(EverlastingFoods.ANIMAL_DROP) != LootTable.EMPTY, "animal drop table missing");
+        LootParams params = new LootParams.Builder(helper.getLevel())
+                .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
+                .create(LootContextParamSets.CHEST);
+        LootTable butcher = tables.getLootTable(ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                net.minecraft.resources.Identifier.withDefaultNamespace("chests/village/village_butcher")));
+        boolean found = false;
+        for (int roll = 0; roll < 400 && !found; roll++) {
+            found = butcher.getRandomItems(params).stream().anyMatch(s -> s.is(EverlastingFoods.everlastingBeef));
+        }
+        helper.assertTrue(found, "no everlasting beef in 400 butcher chests");
         helper.succeed();
     }
 

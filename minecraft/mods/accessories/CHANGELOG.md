@@ -9,6 +9,9 @@
   (faster mounts), Thorn Pendant, Charm of Sinking, Obsidian Skull, Antidote Vessel, Universal Attractor, Fire
   Gauntlet, Golden Hook, Pickaxe Heater, Withered Bracelet, Kitty Slippers, Rooted Boots, Strider Shoes; worn models
   for all of them, new setting "Show belt charms".
+- S3: Everlasting Beef and Eternal Steak (from Artifacts) – food that is never used up (15 s cooldown); rare drop
+  from cows and mooshrooms killed by a player, village butcher chests, accessory chests; the beef cooks into the steak.
+- The sidebar now opens with a ring button next to the recipe book (recipe book style) instead of the figure icon.
 
 ## 0.1.0 – 2026-12-08 (ready, not published – owner decision: no public releases before all mods and the launcher are done)
 - A1: nine accessory slots through Trinkets Updated (bundled): head piece, goggles, necklace, elytra, two rings (one

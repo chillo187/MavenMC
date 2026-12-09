@@ -254,5 +254,11 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
     canStandOnFluid) instead of Artifacts' Expandability dependency. Belt charms are drawn (own setting); plain belts
     stay invisible. Loot: drinking hats, cowboy hat, golden hook, kitty slippers, rooted boots simple tier, the rest
     valuable.
+42. (2026-12-09) The sidebar opens with a 20x18 ring button 2 px right of the recipe book button, drawn in the recipe
+    book button's frame style with the Emerald Ring icon (owner request; replaces the figure icon from decision 34).
+43. (2026-12-09) S3 Everlasting Beef / Eternal Steak as Artifacts' defaults: raw / cooked beef food, never used up,
+    15 s cooldown, not stackable, no durability. Found: 1/500 when a player kills a cow or mooshroom (steak if the
+    animal burns), village butcher chests 5 %, one entry in both accessory chest pools; beef cooks into the steak
+    (furnace, smoker, campfire).
 38. (2026-12-07) Own slot `chest/elytra` named "Elytra" / "Elytren" with an elytra outline icon instead of Trinkets'
     `chest/cape` ("Cape" did not fit; owner feedback). Trinkets' cape slot is left to other mods.

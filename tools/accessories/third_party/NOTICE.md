@@ -17,6 +17,7 @@ Owner decision 2026-12-07: icons may be taken from other mods. Only permissively
 | steadfast_spikes | steadfast_spikes | Artifacts | MIT |
 | shrinking_charm | charm_of_shrinking | Artifacts | MIT |
 | anglers_hat (shown as feather hat) | anglers_hat | Artifacts | MIT |
+| everlasting_beef, eternal_steak (S3) | same names | Artifacts | MIT |
 | golden_circlet | hallowed_crown | Mythic Metals Decorations (Noaaan) | MIT |
 | diamond_crown | hydrargym_crown | Mythic Metals Decorations | MIT |
 
@@ -31,8 +32,8 @@ Mythic Metals main assets (All Rights Reserved).
 ## Sidebar GUI sprites (Accessories by Wisp Forest, MIT)
 `assets/true_accessories/textures/gui/sprites/sidebar/`: `panel.png` (+ `.mcmeta`) = `sprites/background_patch.png`,
 `slot.png` = `theme/light/slot.png`, `visibility_shown/hidden/highlighted.png` = `sprites/widget/8x8/button`,
-`button_disabled`, `button_highlighted`; `open.png` / `open_highlighted.png` = `sprites/widget/12x12/button(_highlighted)`
-with `accessories_open_icon(_hovered).png` on top. Copyright (c) 2024 Wisp Forest – github.com/wisp-forest/accessories.
+`button_disabled`, `button_highlighted`. (`ring_button*.png` is our own drawing, `tools/accessories/gen_ring_button.py`.)
+Copyright (c) 2024 Wisp Forest – github.com/wisp-forest/accessories.
 
 ## Worn models (owner decision 2026-12-07: "take the Artifacts models")
 

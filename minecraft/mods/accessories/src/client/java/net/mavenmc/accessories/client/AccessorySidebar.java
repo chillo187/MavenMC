@@ -17,9 +17,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 
 /**
- * The fold-out accessory panel, laid out like the Accessories mod by Wisp Forest (owner request 2026-12-07): a button
- * with the Accessories figure icon on the player preview, a separate panel left of the inventory with one column of
- * slots, and a visibility button on every slot's top-right corner. Sprites copied from Accessories (MIT).
+ * The fold-out accessory panel, laid out like the Accessories mod by Wisp Forest (owner request 2026-12-07): a separate
+ * panel left of the inventory with one column of slots and a visibility button on every slot's top-right corner
+ * (sprites copied from Accessories, MIT). It opens with a ring button right of the recipe book, in the recipe book
+ * button's style (owner request 2026-12-09, replaces the figure icon on the player preview).
  */
 public final class AccessorySidebar {
     /** Distance between the inventory and the panel's slot column (pixels, added to Trinkets' layout). */
@@ -30,17 +31,19 @@ public final class AccessorySidebar {
     public static final int TOGGLE_SIZE = 5;
     /** Panel border around the slot column (the panel sprite has a 5 px nine-slice border). */
     static final int PADDING = 7;
-    /** Open button: the bare 8x8 Accessories figure icon (no button frame) in the top-left of the player preview. */
-    static final int BUTTON_X = 29;
-    static final int BUTTON_Y = 11;
-    static final int BUTTON_SIZE = 8;
+    /**
+     * Ring button: 20x18 like the recipe book button (vanilla: leftPos + 104, height / 2 - 22), 2 px right of it.
+     */
+    public static final int BUTTON_X = 104 + 20 + 2;
+    public static final int BUTTON_WIDTH = 20;
+    public static final int BUTTON_HEIGHT = 18;
 
     private static final Identifier PANEL = sprite("panel");
     private static final Identifier SLOT = sprite("slot");
     private static final Identifier SHOWN = sprite("visibility_shown");
     private static final Identifier HIDDEN = sprite("visibility_hidden");
     private static final Identifier HIGHLIGHTED = sprite("visibility_highlighted");
-    private static final WidgetSprites OPEN = new WidgetSprites(sprite("open"), sprite("open_highlighted"));
+    private static final WidgetSprites OPEN = new WidgetSprites(sprite("ring_button"), sprite("ring_button_highlighted"));
     private static boolean open;
 
     private AccessorySidebar() {
@@ -113,7 +116,7 @@ public final class AccessorySidebar {
             if (!(screen instanceof InventoryScreen inventory)) {
                 return;
             }
-            ImageButton button = new ImageButton(0, 0, BUTTON_SIZE, BUTTON_SIZE, OPEN, b -> open = !open) {
+            ImageButton button = new ImageButton(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, OPEN, b -> open = !open) {
                 // Lit while the sidebar is open (or hovered), grey only when folded in (owner feedback 2026-12-07).
                 // Replaces the screen focus, which kept the button lit after closing the sidebar with a click.
                 @Override
@@ -123,11 +126,11 @@ public final class AccessorySidebar {
             };
             button.setTooltip(Tooltip.create(Component.translatable("gui.true_accessories.sidebar.toggle")));
             Screens.getWidgets(screen).add(button);
-            // Follows the inventory when the recipe book moves it.
+            // Follows the inventory when the recipe book moves it; same height as the recipe book button.
             ScreenEvents.beforeExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> {
                 AbstractContainerScreenAccessor pos = (AbstractContainerScreenAccessor) inventory;
                 button.setX(pos.trueAccessories$leftPos() + BUTTON_X);
-                button.setY(pos.trueAccessories$topPos() + BUTTON_Y);
+                button.setY(inventory.height / 2 - 22);
             });
             ScreenEvents.afterBackground(screen).register((s, graphics, mouseX, mouseY, delta) -> draw(inventory, graphics));
         });

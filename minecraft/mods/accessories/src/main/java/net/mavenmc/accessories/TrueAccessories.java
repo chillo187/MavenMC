@@ -30,6 +30,7 @@ public final class TrueAccessories implements ModInitializer {
         AccessoryItems.register();
         AccessoryItems.registerOptionalBonuses();
         RubyBlocks.register();
+        EverlastingFoods.register();
         AccessoryLoot.register();
         AccessoryAbilities.register();
         // "Toggle Visibility" buttons in the sidebar (owner request 2026-12-07; the hiding itself is Trinkets').
@@ -41,6 +42,8 @@ public final class TrueAccessories implements ModInitializer {
                 .icon(() -> new ItemStack(AccessoryItems.get(Accessory.DIAMOND_RING)))
                 .displayItems((parameters, output) -> {
                     AccessoryItems.creativeTabItems().forEach(output::accept);
+                    output.accept(EverlastingFoods.everlastingBeef);
+                    output.accept(EverlastingFoods.eternalSteak);
                     RubyBlocks.creativeTabItems().forEach(output::accept);
                 })
                 .build());

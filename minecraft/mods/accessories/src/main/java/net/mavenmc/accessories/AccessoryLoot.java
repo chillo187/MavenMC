@@ -83,6 +83,8 @@ public final class AccessoryLoot {
         for (Accessory accessory : valuable ? VALUABLE : SIMPLE) {
             pool.add(LootItem.lootTableItem(AccessoryItems.get(accessory)));
         }
+        // S3: Everlasting Beef is part of Artifacts' general artifact table, so it joins both tiers as one entry.
+        pool.add(LootItem.lootTableItem(EverlastingFoods.everlastingBeef));
         return pool;
     }
 }

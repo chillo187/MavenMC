@@ -94,5 +94,8 @@
   "tooltip.true_accessories.ability.lava_walking": "Beim Schleichen auf Lava stehen",
   "tooltip.true_accessories.ability.hot_floor_immunity": "Schützt vor Schaden durch heißen Boden",
   "true_accessories.config.showBelts": "Gürtel-Anhänger anzeigen",
-  "true_accessories.config.showBelts.tooltip": "Obsidianschädel, Gegengift-Gefäß und Universalmagnet am Gürtel."
+  "true_accessories.config.showBelts.tooltip": "Obsidianschädel, Gegengift-Gefäß und Universalmagnet am Gürtel.",
+  "item.true_accessories.everlasting_beef": "Ewiges Rindfleisch",
+  "item.true_accessories.eternal_steak": "Ewiges Steak",
+  "tooltip.true_accessories.everlasting": "Wird beim Essen nicht verbraucht (15 s Abklingzeit)"
 }

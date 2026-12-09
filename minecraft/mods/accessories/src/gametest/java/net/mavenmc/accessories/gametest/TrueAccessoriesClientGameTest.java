@@ -31,7 +31,9 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
     private static final Logger LOGGER = LoggerFactory.getLogger("true_accessories/client_gametest");
     /** Slot positions of the vanilla survival inventory (InventoryMenu), relative to the screen's left/top. */
     /** Points relative to the inventory's left/top: sidebar button at the player preview, hotbar slots 1 and 2. */
-    private static final int[][] HOVER = {{33, 15}, {8, 142}, {26, 142}};
+    // The ring button right of the recipe book (its middle), then two hotbar items.
+    private static final int[][] HOVER = {{net.mavenmc.accessories.client.AccessorySidebar.BUTTON_X + 10, 61 + 9}, {8, 142},
+            {26, 142}};
     private static final String[] HOVER_NAMES = {"sidebar-button",
             "tooltip-ring", "tooltip-necklace"};
 
@@ -70,6 +72,9 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
                     // Fold the sidebar out and show the name of an empty slot.
                     context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
                     context.waitTicks(5);
+                    if (!context.computeOnClient(client -> net.mavenmc.accessories.client.AccessorySidebar.isOpen())) {
+                        throw new AssertionError("the ring button did not open the sidebar");
+                    }
                     dump(context, "sidebar-open", 900, 460);
                     int[] empty = context.computeOnClient(client -> {
                         for (net.minecraft.world.inventory.Slot slot : client.player.inventoryMenu.slots) {

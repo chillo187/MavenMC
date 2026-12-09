@@ -128,13 +128,16 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
                     mimic.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
                     mimic.setDormant(true);
                     mimic.setFacing(player.getDirection().getOpposite());
-                    mimic.ticksInAir = i * 8;
-                    mimic.setNoAi(true);
+                    // Left one rests closed on the ground, right one hangs in the air with its mouth open.
+                    if (i == 1) {
+                        mimic.setNoGravity(true);
+                        mimic.setPos(mimic.getX(), mimic.getY() + 0.6, mimic.getZ());
+                    }
                     player.level().addFreshEntity(mimic);
                 }
             });
             context.runOnClient(client -> client.player.setXRot(40.0F));
-            context.waitTicks(10);
+            context.waitTicks(30);
             dump(context, "mimic", 600, 400);
             context.runOnClient(client -> client.player.setXRot(0.0F));
 

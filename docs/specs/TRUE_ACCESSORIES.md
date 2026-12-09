@@ -260,5 +260,11 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
     15 s cooldown, not stackable, no durability. Found: 1/500 when a player kills a cow or mooshroom (steak if the
     animal burns), village butcher chests 5 %, one entry in both accessory chest pools; beef cooks into the steak
     (furnace, smoker, campfire).
+44. (2026-12-09) S4 Mimic and underground campsites ported from Artifacts with its defaults: Mimic 60 health, 5
+    damage, 10 XP, dormant until a player comes close or hits it, immune to arrows while resting, drops one accessory
+    (or the everlasting beef). Campsites: 40 tries per chunk, 1 in 10 kept, y -60 to 40, flat floor under a low
+    ceiling, all overworld biomes; campfire, bed or barrels, crafting station, furnace and a chest – a Mimic in 30 %,
+    a trapped chest over TNT in 12.5 %. Campsite chest: Artifacts' loot plus one accessory with 15 %. Left out:
+    Artifacts' chest textures from Quark/Lootr, wooden chests of other mods and the "minimalist campsite" option.
 38. (2026-12-07) Own slot `chest/elytra` named "Elytra" / "Elytren" with an elytra outline icon instead of Trinkets'
     `chest/cape` ("Cape" did not fit; owner feedback). Trinkets' cape slot is left to other mods.

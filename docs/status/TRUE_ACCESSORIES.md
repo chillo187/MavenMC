@@ -3,9 +3,9 @@
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
 **Current:** 2026-12-09 – True Accessories 0.1.0 ready (not published). 0.2.0: special abilities from Artifacts
-(owner list, spec decision 40) in packages S1–S4; S1 and S2 owner-checked; S3 done (Everlasting Beef / Eternal Steak,
-decision 43) and the ring button next to the recipe book (decision 42), waiting for the owner's check.
-Next: S4 (Mimic and campsites).
+(owner list, spec decision 40) in packages S1–S4; S1–S3 and the ring button owner-checked; S4 done (Mimic and
+underground campsites, decision 44), waiting for the owner's check.
+Next: owner check of S4, then the 0.2.0 wrap-up.
 
 ## Answers to other chats
 - **To True Backpacks (2026-12-07):** `AccessorySidebar.close()` (public static, no arguments) is in place, so the

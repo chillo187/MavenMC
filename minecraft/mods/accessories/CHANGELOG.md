@@ -11,6 +11,8 @@
   for all of them, new setting "Show belt charms".
 - S3: Everlasting Beef and Eternal Steak (from Artifacts) – food that is never used up (15 s cooldown); rare drop
   from cows and mooshrooms killed by a player, village butcher chests, accessory chests; the beef cooks into the steak.
+- S4: the Mimic and underground campsites (from Artifacts) – campfire, bed or barrels, workstations and a chest
+  that is a Mimic in 30 % of the camps; the Mimic drops an accessory. Mimic spawn egg in the creative tab.
 - The sidebar now opens with a ring button next to the recipe book (recipe book style) instead of the figure icon.
 
 ## 0.1.0 – 2026-12-08 (ready, not published – owner decision: no public releases before all mods and the launcher are done)

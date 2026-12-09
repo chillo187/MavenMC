@@ -61,6 +61,8 @@ import net.mavenmc.healthbar.bar.NameColor;
  * @param bossHead       head of the boss in the middle of its bar
  * @param bossColor      colour of the boss bars (AUTO = the vanilla colour of each bar)
  * @param bossNameColor  colour of the boss name (AUTO = the colour of the style)
+ * @param miniBoss       strong mobs without a boss bar get one while you fight them (HB5)
+ * @param miniBossList   entity ids of those mini-bosses, separated by commas
  */
 public record HealthBarConfig(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, int range,
                               boolean showHovered, boolean showDamaged, boolean showAggressive, boolean showAlways,
@@ -70,7 +72,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
                               String colorMedium, String colorLarge, boolean numbersOwn, boolean numbersOthers,
                               boolean healingSelf, boolean healingOthers, String colorHeal, int numberScale,
                               int bossScale, int bossOffsetY, HealthText.Mode bossText, boolean bossName,
-                              BossStyle bossStyle, boolean bossHead, BossColor bossColor, NameColor bossNameColor) {
+                              BossStyle bossStyle, boolean bossHead, BossColor bossColor, NameColor bossNameColor,
+                              boolean miniBoss, String miniBossList) {
     public static final String MOD_ID = "true_healthbar";
     public static final int DAMAGED_SECONDS = 10;
     public static final int MIN_SCALE = 25;
@@ -94,7 +97,7 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             true, true, false, false, true, true, true, false, false, HealthText.Mode.VALUE, true, true, true,
             DEFAULT_BLACKLIST, true, false, "#FFAA00", "#FF0000", "#AA0000", true, false, false, false, "#55FF55", 100,
             100, 0, HealthText.Mode.NONE, true, BossStyle.VANILLA, false, BossColor.AUTO,
-            NameColor.AUTO);
+            NameColor.AUTO, false, "minecraft:warden, minecraft:elder_guardian, minecraft:ravager");
 
     /** First half of the fields (a codec group takes at most 16 fields; the JSON stays flat). */
     private record Look(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, HealthText.Mode healthText,
@@ -155,7 +158,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
     }, style -> style.name().toLowerCase(java.util.Locale.ROOT));
 
     private record Boss(int bossScale, int bossOffsetY, HealthText.Mode bossText, boolean bossName, BossStyle bossStyle,
-                        boolean bossHead, BossColor bossColor, NameColor bossNameColor) {
+                        boolean bossHead, BossColor bossColor, NameColor bossNameColor, boolean miniBoss,
+                        String miniBossList) {
     }
 
     private static final MapCodec<Boss> BOSS = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -166,7 +170,9 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             ConfigField.of(STYLE_CODEC, "bossStyle", DEFAULTS.bossStyle()).forGetter(Boss::bossStyle),
             ConfigField.of(Codec.BOOL, "bossHead", DEFAULTS.bossHead()).forGetter(Boss::bossHead),
             ConfigField.of(ConfigField.enumCodec(BossColor.class), "bossColor", DEFAULTS.bossColor()).forGetter(Boss::bossColor),
-            ConfigField.of(ConfigField.enumCodec(NameColor.class), "bossNameColor", DEFAULTS.bossNameColor()).forGetter(Boss::bossNameColor)
+            ConfigField.of(ConfigField.enumCodec(NameColor.class), "bossNameColor", DEFAULTS.bossNameColor()).forGetter(Boss::bossNameColor),
+            ConfigField.of(Codec.BOOL, "miniBoss", DEFAULTS.miniBoss()).forGetter(Boss::miniBoss),
+            ConfigField.of(Codec.string(0, 1024), "miniBossList", DEFAULTS.miniBossList()).forGetter(Boss::miniBossList)
     ).apply(instance, Boss::new));
 
     private static final MapCodec<Look> LOOK = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -203,14 +209,15 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             NUMBERS.forGetter(c -> new Numbers(c.damageNumbers, c.playerDamage, c.colorSmall, c.colorMedium, c.colorLarge,
                     c.numbersOwn, c.numbersOthers, c.healingSelf, c.healingOthers, c.colorHeal, c.numberScale)),
             BOSS.forGetter(c -> new Boss(c.bossScale, c.bossOffsetY, c.bossText, c.bossName, c.bossStyle,
-                    c.bossHead, c.bossColor, c.bossNameColor))
+                    c.bossHead, c.bossColor, c.bossNameColor, c.miniBoss,
+                    c.miniBossList))
     ).apply(instance, (l, r, n, x) -> new HealthBarConfig(l.enabled(), l.barType(), l.scale(), l.offsetX(), l.offsetY(),
             l.range(), r.showHovered(), r.showDamaged(), r.showAggressive(), r.showAlways(), r.hostile(), r.passive(),
             r.pets(), r.players(), r.self(), l.healthText(), l.showName(), l.showBar(), l.drain(), r.blacklist(),
             n.damageNumbers(), n.playerDamage(), n.colorSmall(), n.colorMedium(), n.colorLarge(), n.numbersOwn(),
             n.numbersOthers(), n.healingSelf(), n.healingOthers(), n.colorHeal(), n.numberScale(), x.bossScale(),
             x.bossOffsetY(), x.bossText(), x.bossName(), x.bossStyle(), x.bossHead(), x.bossColor(),
-            x.bossNameColor())));
+            x.bossNameColor(), x.miniBoss(), x.miniBossList())));
 
     public static final ConfigSpec<HealthBarConfig> SPEC = new ConfigSpec<>(MOD_ID, 1, CODEC, DEFAULTS, List.of());
 
@@ -269,11 +276,22 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             .toggle("bossHead", HealthBarConfig::bossHead, (c, v) -> c.with(b -> b.bossHead = v))
             .choice("bossNameColor", NameColor.class, HealthBarConfig::bossNameColor, (c, v) -> c.with(b -> b.bossNameColor = v))
             .choice("bossColor", BossColor.class, HealthBarConfig::bossColor, (c, v) -> c.with(b -> b.bossColor = v))
+            .toggle("miniBoss", HealthBarConfig::miniBoss, (c, v) -> c.with(b -> b.miniBoss = v))
+            .text("miniBossList", 1024, HealthBarConfig::miniBossList, (c, v) -> c.with(b -> b.miniBossList = v))
             .build();
 
     /** Entity ids of the block list, trimmed and in lower case. */
     public Set<String> blacklistIds() {
-        return Arrays.stream(blacklist.split(","))
+        return ids(blacklist);
+    }
+
+    /** Entity ids of the mini-boss list, trimmed and in lower case. */
+    public Set<String> miniBossIds() {
+        return ids(miniBossList);
+    }
+
+    private static Set<String> ids(String list) {
+        return Arrays.stream(list.split(","))
                 .map(s -> s.trim().toLowerCase(Locale.ROOT))
                 .filter(s -> !s.isEmpty())
                 .map(s -> s.contains(":") ? s : "minecraft:" + s)
@@ -321,6 +339,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
         public boolean bossHead;
         public BossColor bossColor;
         public NameColor bossNameColor;
+        public boolean miniBoss;
+        public String miniBossList;
 
         Builder(HealthBarConfig c) {
             enabled = c.enabled;
@@ -362,6 +382,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             bossHead = c.bossHead;
             bossColor = c.bossColor;
             bossNameColor = c.bossNameColor;
+            miniBoss = c.miniBoss;
+            miniBossList = c.miniBossList;
         }
 
         HealthBarConfig build() {
@@ -377,7 +399,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
                     Math.clamp(bossOffsetY, MIN_BOSS_OFFSET, MAX_BOSS_OFFSET), bossText, bossName,
                     bossStyle == null ? DEFAULTS.bossStyle : bossStyle, bossHead,
                     bossColor == null ? DEFAULTS.bossColor : bossColor,
-                    bossNameColor == null ? DEFAULTS.bossNameColor : bossNameColor);
+                    bossNameColor == null ? DEFAULTS.bossNameColor : bossNameColor, miniBoss,
+                    miniBossList == null ? DEFAULTS.miniBossList : miniBossList);
         }
 
         /** A typed colour that is not {@code #RRGGBB} keeps the default. */
@@ -398,6 +421,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             b.bossHead = d.bossHead;
             b.bossColor = d.bossColor;
             b.bossNameColor = d.bossNameColor;
+            b.miniBoss = d.miniBoss;
+            b.miniBossList = d.miniBossList;
         });
     }
 
@@ -413,6 +438,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             b.bossHead = bossHead;
             b.bossColor = bossColor;
             b.bossNameColor = bossNameColor;
+            b.miniBoss = miniBoss;
+            b.miniBossList = miniBossList;
             b.damageNumbers = damageNumbers;
             b.playerDamage = playerDamage;
             b.colorSmall = colorSmall;

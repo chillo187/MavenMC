@@ -208,12 +208,13 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 client.player.setXRot(0.0F);
                 client.options.setCameraType(CameraType.FIRST_PERSON);
             });
-            world.getServer().runCommand("execute as @p at @s run summon minecraft:armor_stand ~2.2 ~0.1 ~ "
+            world.getServer().runCommand("execute as @p at @s run summon minecraft:armor_stand ~2.2 ~1.1 ~ "
                     + "{Invisible:1b,Marker:1b,NoGravity:1b,Tags:[\"tb_cam\"],Rotation:[90f,0f]}");
             context.waitTicks(5);
             context.runOnClient(client -> {
                 for (var entity : client.level.entitiesForRendering()) {
-                    if (entity instanceof net.minecraft.world.entity.decoration.ArmorStand) {
+                    // A marker armor stand has no size, so its eye is at its feet (torso height of the player).
+                    if (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath().equals("armor_stand")) {
                         client.setCameraEntity(entity);
                     }
                 }

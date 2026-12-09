@@ -229,8 +229,15 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                         .setItem(0, new ItemStack(BackpackItems.get(design))));
                 context.waitTicks(3);
                 context.runOnClient(client -> {
-                    client.getCameraEntity().setYRot(90.0F);
-                    client.getCameraEntity().yRotO = 90.0F;
+                    var camera = client.getCameraEntity();
+                    camera.setYRot(90.0F);
+                    camera.yRotO = 90.0F;
+                    camera.setYHeadRot(90.0F);
+                    if (camera instanceof net.minecraft.world.entity.LivingEntity living) {
+                        living.yHeadRotO = 90.0F;
+                    }
+                    LOGGER.info("[client-gametest] side camera {} yaw {} view {}", camera.getType(), camera.getYRot(),
+                            camera.getViewYRot(1.0F));
                 });
                 dump(context, "profile-" + design.id().replace('_', '-'), 160, 240);
             }

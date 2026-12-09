@@ -695,7 +695,8 @@ if __name__ == '__main__':
     vanilla_socket()
     for name, color, head, box in results:
         top, bottom = box[1] - BY0, box[3] - BY0
-        print(f'{name.upper()}(Kind.SHEET, -13, 200, 32, {bottom + 1 + 10 - (top - 10)}, {top - 10}, '
+        # Name 3 px above the highest ornament; the next name starts 2 px below the lowest one.
+        print(f'{name.upper()}(Kind.SHEET, -13, 200, 32, {bottom + 2 - (top - 12)}, {top - 12}, '
               f'{color}, {bottom + 1}, 2, {head}),')
     if '--sheet' in sys.argv:
         sheet(sys.argv[sys.argv.index('--sheet') + 1], results)

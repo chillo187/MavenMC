@@ -123,7 +123,6 @@ public final class BossBarRenderer {
         graphics.pose().scale(scale, scale);
         switch (style.kind()) {
             case VANILLA -> vanilla(graphics, color, overlay, clamped);
-            case BAREBONES -> barebones(graphics, colorSetting, vanillaColor, clamped);
             case EEEAB -> framed(graphics, style, color, clamped);
             case SHEET -> sheet(graphics, style, color, clamped);
         }
@@ -156,13 +155,14 @@ public final class BossBarRenderer {
         graphics.pose().translate(centerX, y);
         graphics.pose().scale(scale, scale);
         if (showName) {
-            int x = -font.width(name) / 2;
             int rgb = nameColor.rgb(style.nameColor());
             if (rgb < 0) {
-                graphics.text(font, name, x, style.nameY(withHead), 0xFFFFFFFF, true);
+                graphics.text(font, name, -font.width(name) / 2, style.nameY(withHead), 0xFFFFFFFF, true);
             } else {
-                // Plain string, so the chosen colour wins over a colour inside the name component.
-                graphics.text(font, name.getString(), x, style.nameY(withHead), 0xFF000000 | rgb, true);
+                // Plain string, so the chosen colour wins over a colour inside the name component; centred by the
+                // width of exactly what is drawn (a styled component can be wider than its plain text).
+                String plain = name.getString();
+                graphics.text(font, plain, -font.width(plain) / 2, style.nameY(withHead), 0xFF000000 | rgb, true);
             }
         }
         if (!text.isEmpty()) {
@@ -192,26 +192,6 @@ public final class BossBarRenderer {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(notches + "_progress"), BAR_WIDTH, BAR_HEIGHT, 0, 0,
                         left, 0, width, BAR_HEIGHT);
             }
-        }
-    }
-
-    /**
-     * Barebones: 1.18 {@code bars.png} rows (background at colour * 10, progress 5 below), the pack has no notches.
-     * Every colour row has its own design; the design always follows the bar's own (vanilla) colour. With a fixed
-     * colour the same design is drawn from the grey copy of the sheet and tinted, so only the colour changes.
-     */
-    private static void barebones(GuiGraphicsExtractor graphics, BossColor setting, int vanillaColor, float progress) {
-        int left = -BAR_WIDTH / 2;
-        int v = Math.clamp(vanillaColor, 0, 6) * 10;
-        boolean tinted = setting != BossColor.AUTO;
-        Identifier texture = tinted ? BAREBONES_GREY : BAREBONES;
-        int tint = tinted ? 0xFF000000 | setting.rgb() : 0xFFFFFFFF;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, 0, 0.0F, v, BAR_WIDTH, BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT,
-                256, 256, tint);
-        int width = (int) (progress * BAR_WIDTH);
-        if (width > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, 0, 0.0F, v + 5, width, BAR_HEIGHT, width, BAR_HEIGHT,
-                    256, 256, tint);
         }
     }
 
@@ -289,8 +269,6 @@ public final class BossBarRenderer {
         };
     }
 
-    private static final Identifier BAREBONES = texture("barebones");
-    private static final Identifier BAREBONES_GREY = texture("barebones_grey");
     private static final Identifier IMMORTAL = texture("immortal");
     private static final Identifier IMMORTAL_FILL = texture("immortal_fill");
     private static final Identifier NAMELESS_GUARDIAN = texture("nameless_guardian");

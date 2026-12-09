@@ -57,7 +57,7 @@ import net.mavenmc.healthbar.bar.NameColor;
  * @param bossOffsetY    boss bars moved down (positive) in GUI pixels
  * @param bossText       health text on the boss bar
  * @param bossName       boss name above the bar
- * @param bossStyle      look of the boss bars (vanilla, Barebones, EEEAB frames)
+ * @param bossStyle      look of the boss bars (vanilla, EEEAB frames, own frames)
  * @param bossHead       head of the boss in the middle of its bar
  * @param bossColor      colour of the boss bars (AUTO = the vanilla colour of each bar)
  * @param bossNameColor  colour of the boss name (AUTO = the colour of the style)
@@ -132,7 +132,7 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
 
     /** Boss bar fields (fourth group). */
     /**
-     * Boss style by name; styles removed in HB3d fall back (soulfire → inferno, others → vanilla) so an old config
+     * Boss style by name; styles removed in HB3d/HB3f fall back (soulfire → inferno, others → vanilla) so an old config
      * file does not fail to load.
      */
     /** Bar type by name; the removed type 15 (HB3e: now the health text "40x" of types 8/9) loads as type 8. */

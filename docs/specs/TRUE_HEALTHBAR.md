@@ -375,3 +375,10 @@ Fabric entrypoint `true_healthbar:hide` of type `java.util.function.Predicate<Li
 start (`HideHooks`). When any hook returns true for an entity, True HealthBar draws neither its health bar nor its
 damage numbers. No code dependency in either direction. A hook that throws is disabled and logged once. First user:
 True Accessories `MimicHealthBarHider` (true while a Mimic rests as a chest).
+
+## 22. HB3f – owner feedback (2026-12-09)
+- Barebones removed completely (its rows carry their own mini icons, e.g. a small Wither head, and recolouring
+  changed the whole design). A saved `barebones` loads as Vanilla.
+- Boss name: 3 pixels above the highest ornament of the own frames (it touched the Abyss tendrils); a recoloured
+  name is centred by the width of the plain text that is actually drawn.
+- Armor stands never get a health bar, name or damage numbers.

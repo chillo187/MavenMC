@@ -119,14 +119,14 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
                 context.waitTicks(3);
                 dumpTop(context, "boss-" + style.name().toLowerCase(java.util.Locale.ROOT), 420, 130);
             }
-            // Barebones with a fixed colour keeps its design; gold name (HB3e).
+            // Fixed bar colour and gold name (HB3e).
             set(context, b -> {
-                b.bossStyle = net.mavenmc.healthbar.bar.BossStyle.BAREBONES;
+                b.bossStyle = net.mavenmc.healthbar.bar.BossStyle.ABYSS;
                 b.bossColor = net.mavenmc.healthbar.bar.BossColor.BLUE;
                 b.bossNameColor = net.mavenmc.healthbar.bar.NameColor.GOLD;
             });
             context.waitTicks(3);
-            dumpTop(context, "boss-barebones-blue", 420, 130);
+            dumpTop(context, "boss-abyss-blue", 420, 130);
             set(context, b -> {
                 b.bossColor = net.mavenmc.healthbar.bar.BossColor.AUTO;
                 b.bossNameColor = net.mavenmc.healthbar.bar.NameColor.AUTO;

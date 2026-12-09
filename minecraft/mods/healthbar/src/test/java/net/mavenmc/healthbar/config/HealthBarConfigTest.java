@@ -69,7 +69,7 @@ class HealthBarConfigTest {
     @Test
     void resetBossOnlyResetsBossFields() {
         HealthBarConfig c = HealthBarConfig.DEFAULTS.with(b -> {
-            b.bossStyle = BossStyle.BAREBONES;
+            b.bossStyle = BossStyle.ABYSS;
             b.bossHead = true;
             b.scale = 150;
         }).resetBoss();

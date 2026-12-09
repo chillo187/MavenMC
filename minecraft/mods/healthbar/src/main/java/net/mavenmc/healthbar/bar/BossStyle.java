@@ -6,8 +6,6 @@ package net.mavenmc.healthbar.bar;
  *
  * <ul>
  *   <li>{@link Kind#VANILLA}: the vanilla sprites.</li>
- *   <li>{@link Kind#BAREBONES}: the "Barebones Bossbars" resource pack (1.18 {@code gui/bars.png} layout: one background
- *       row and one progress row of 182x5 per colour, no notches).</li>
  *   <li>{@link Kind#EEEAB}: the two frames of "EEEAB's Mobs: Custom Bossbars" (189x35 frame plus a fill texture of the
  *       same size, drawn at the same offsets as the original mod; the fill is stored grey and tinted). Both frames
  *       already carry an emblem in the middle, so they take no boss head.</li>
@@ -19,29 +17,28 @@ package net.mavenmc.healthbar.bar;
  */
 public enum BossStyle {
     VANILLA(Kind.VANILLA, 0, 0, 5, 19, -9, -1, 7),
-    BAREBONES(Kind.BAREBONES, 0, 0, 5, 19, -9, -1, 7),
     IMMORTAL(Kind.EEEAB, -4, 189, 35, 37, -11, 0x348EBE, 23),
     NAMELESS_GUARDIAN(Kind.EEEAB, -8, 189, 35, 37, -11, 0x348EBE, 19),
-    ENDER(Kind.SHEET, -13, 200, 32, 47, -23, 0xFF55FF, 14),
-    INFERNO(Kind.SHEET, -13, 200, 32, 47, -23, 0xFFFF55, 14),
-    ABYSS(Kind.SHEET, -13, 200, 32, 52, -23, 0xAA00AA, 19),
-    NETHERITE(Kind.SHEET, -13, 200, 32, 47, -23, 0xFF5555, 14),
-    ANCIENT(Kind.SHEET, -13, 200, 32, 47, -23, 0xFFAA00, 14),
-    TEMPEST(Kind.SHEET, -13, 200, 32, 50, -22, 0x55FFFF, 18),
-    ROYAL(Kind.SHEET, -13, 200, 32, 47, -23, 0xFFAA00, 14),
-    BLOODMOON(Kind.SHEET, -13, 200, 32, 52, -23, 0xAA0000, 19),
-    ARCANE(Kind.SHEET, -13, 200, 32, 47, -23, 0x5555FF, 14);
+    ENDER(Kind.SHEET, -13, 200, 32, 40, -25, 0xFF55FF, 14),
+    INFERNO(Kind.SHEET, -13, 200, 32, 40, -25, 0xFFFF55, 14),
+    ABYSS(Kind.SHEET, -13, 200, 32, 45, -25, 0xAA00AA, 19),
+    NETHERITE(Kind.SHEET, -13, 200, 32, 40, -25, 0xFF5555, 14),
+    ANCIENT(Kind.SHEET, -13, 200, 32, 40, -25, 0xFFAA00, 14),
+    TEMPEST(Kind.SHEET, -13, 200, 32, 43, -24, 0x55FFFF, 18),
+    ROYAL(Kind.SHEET, -13, 200, 32, 40, -25, 0xFFAA00, 14),
+    BLOODMOON(Kind.SHEET, -13, 200, 32, 45, -25, 0xAA0000, 19),
+    ARCANE(Kind.SHEET, -13, 200, 32, 40, -25, 0x5555FF, 14);
 
     /** How a style is drawn. */
     public enum Kind {
-        VANILLA, BAREBONES, EEEAB, SHEET
+        VANILLA, EEEAB, SHEET
     }
 
     /** Head window of the own frames: 12x12 at x -6, y -4 (the medallion is 20x20 at x -10, y -8). */
     public static final int SHEET_WINDOW_X = -6;
     public static final int SHEET_WINDOW_Y = -4;
     public static final int SHEET_WINDOW = 12;
-    /** Vanilla/Barebones socket ({@code socket.png}): 16x16 at x -8, y -6, window 10x10 at x -5, y -3. */
+    /** Vanilla socket ({@code socket.png}): 16x16 at x -8, y -6, window 10x10 at x -5, y -3. */
     public static final int SOCKET_X = -8;
     public static final int SOCKET_Y = -6;
     public static final int SOCKET = 16;
@@ -104,7 +101,7 @@ public enum BossStyle {
 
     /** True when the vanilla-style socket is added around the head (the own frames have it built in). */
     private boolean addsSocket(boolean head) {
-        return head && (this.kind == Kind.VANILLA || this.kind == Kind.BAREBONES);
+        return head && this.kind == Kind.VANILLA;
     }
 
     /** Y of the boss name: vanilla {@code y - 9}, EEEAB {@code getY() - 11}, own frames above their ornaments. */

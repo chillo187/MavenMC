@@ -10,7 +10,6 @@ class BossStyleTest {
     @Test
     void stepsFollowTheOriginals() {
         assertEquals(19, BossStyle.VANILLA.step(false, false));
-        assertEquals(19, BossStyle.BAREBONES.step(false, false));
         // EEEAB: setIncrement(35 + 2).
         assertEquals(37, BossStyle.IMMORTAL.step(false, false));
         assertEquals(43, BossStyle.NAMELESS_GUARDIAN.step(true, false));
@@ -36,7 +35,7 @@ class BossStyleTest {
     @Test
     void nextWrapsAround() {
         assertEquals(BossStyle.ARCANE, BossStyle.VANILLA.next(-1));
-        assertEquals(BossStyle.BAREBONES, BossStyle.VANILLA.next(1));
+        assertEquals(BossStyle.IMMORTAL, BossStyle.VANILLA.next(1));
     }
 
     @Test

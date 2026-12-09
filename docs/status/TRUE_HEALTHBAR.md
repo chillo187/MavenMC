@@ -41,3 +41,4 @@ check.
 - 2026-12-09: HB3e – type 15 became the "40x ♥" option of types 8/9, Barebones keeps its design when recoloured, boss name colour (spec 20).
 - 2026-12-09: "40x" moved from a switch to the health text mode of types 8/9 (big heart unchanged); hide hook
   `true_healthbar:hide` for other mods built (spec 21) – answer to the True Accessories request (resting Mimic).
+- 2026-12-09: HB3f – Barebones removed, boss name gap/centring, no bars on armor stands (spec 22).

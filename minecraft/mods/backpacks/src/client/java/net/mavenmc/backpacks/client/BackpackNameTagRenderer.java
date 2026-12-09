@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class BackpackNameTagRenderer implements BlockEntityRenderer<BackpackBlockEntity, BackpackNameTagRenderer.State> {
     /** Name tag position relative to the block; vanilla adds another half block above it. */
-    private static final Vec3 ATTACHMENT = new Vec3(0.5, 0.45, 0.5);
+    private static final Vec3 ATTACHMENT = new Vec3(0.5, 0.7, 0.5);
 
     /** Render state: the name, or null when nothing is shown. */
     public static final class State extends BlockEntityRenderState {

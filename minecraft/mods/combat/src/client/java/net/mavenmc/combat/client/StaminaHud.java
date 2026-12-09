@@ -64,25 +64,32 @@ public final class StaminaHud implements HudElement {
     static final int BELOW_CROSSHAIR = 9;
     /** Arrows: one per roll ({@link StaminaState#ROLL_COST} points), five on a full wheel (owner decision 2026-12-08). */
     static final float POINTS_PER_TILE = StaminaState.ROLL_COST;
-    /** Chevron sprite (arms three pixels thick, lit from above): '.' empty, 'L' light upper arm, 'M' tip, 'D' lower arm. */
+    /**
+     * Chevron sprite after the owner's reference (2026-12-09): a thick arrow with a dark outline, no tile behind it.
+     * 'o' outline, 'L' highlight, 'B' upper arm, 'M' tip, 'D' lower arm.
+     */
     private static final String[] ARROW = {
-            "LL.....",
-            "LLL....",
-            ".LLL...",
-            "..LLL..",
-            "...MMM.",
-            "..DDD..",
-            ".DDD...",
-            "DDD....",
-            "DD....."
+            "oooooo......",
+            "oLLLLLo.....",
+            ".oLBBBBo....",
+            "..oBBBBBo...",
+            "...oBBBBBo..",
+            "....oBBBBBo.",
+            ".....oMMMMMo",
+            ".....oMMMMMo",
+            "....oDDDDDo.",
+            "...oDDDDDo..",
+            "..oDDDDDo...",
+            ".oDDDDDo....",
+            "oDDDDDo.....",
+            "oooooo......"
     };
-    /** Each arrow sits on a dark rounded tile of this size; the chevron is centred on it. */
-    private static final int TILE_WIDTH = 11;
-    private static final int TILE_HEIGHT = 11;
-    private static final int ARROW_LEFT = 3;
-    private static final int ARROW_TOP = 1;
-    /** Horizontal step from one tile to the next (1 pixel gap). */
-    private static final int TILE_STEP = 12;
+    private static final int TILE_WIDTH = 12;
+    private static final int TILE_HEIGHT = 14;
+    /** Horizontal step from one arrow to the next (1 pixel gap). */
+    private static final int TILE_STEP = 13;
+    /** The roll key cap: 12 x 12 pixels with a black rim, vertically centred on the arrows. */
+    private static final int KEY_HEIGHT = 12;
     private static final int MAX_TILES = 5;
     /** Gap between the roll key and the arrows. */
     private static final int KEY_GAP = 2;
@@ -92,7 +99,6 @@ public final class StaminaHud implements HudElement {
     static final int ARROWS_ABOVE_BOTTOM = 40;
     /** Height of one status row (the air bubbles move the arrows up by this). */
     private static final int AIR_ROW = 10;
-    private static final int TILE_BACKGROUND = 0xA0000000;
     private static final int EXHAUSTED_RGB = 0xD83A2C;
     /** Ticks an arrow lights up after it became full. */
     private static final int FLASH_TICKS = 6;
@@ -128,7 +134,7 @@ public final class StaminaHud implements HudElement {
 
     /** Width of the roll key with its gap, 0 when it is not shown. */
     private static int keyWidth() {
-        return TrueCombat.config().keyHint() ? Math.max(TILE_WIDTH, Minecraft.getInstance().font.width(keyLabel()) + 5) + KEY_GAP : 0;
+        return TrueCombat.config().keyHint() ? Math.max(KEY_HEIGHT, Minecraft.getInstance().font.width(keyLabel()) + 6) + KEY_GAP : 0;
     }
 
     /** Short name of the roll key: "E", "Alt", "4" (the last word of longer names, at most three characters). */
@@ -191,15 +197,17 @@ public final class StaminaHud implements HudElement {
         }
     }
 
-    /** The roll key as a small key cap: light rim, dark face, white letter. */
+    /** The roll key as a key cap after the reference: black rim, grey face, darker lower edge, white letter. */
     private static void drawKey(GuiGraphicsExtractor graphics, int x, int y, int width) {
-        graphics.fill(x + 1, y, x + width - 1, y + TILE_HEIGHT, 0xFFA8A8A8);
-        graphics.fill(x, y + 1, x + width, y + TILE_HEIGHT - 1, 0xFFA8A8A8);
-        graphics.fill(x + 1, y + 1, x + width - 1, y + TILE_HEIGHT - 1, 0xFF2E2E2E);
-        graphics.fill(x + 1, y + TILE_HEIGHT - 2, x + width - 1, y + TILE_HEIGHT - 1, 0xFF1A1A1A);
+        int top = y + (TILE_HEIGHT - KEY_HEIGHT) / 2;
+        int bottom = top + KEY_HEIGHT;
+        graphics.fill(x + 1, top, x + width - 1, bottom, 0xFF000000);
+        graphics.fill(x, top + 1, x + width, bottom - 1, 0xFF000000);
+        graphics.fill(x + 1, top + 1, x + width - 1, bottom - 1, 0xFF3C3C3C);
+        graphics.fill(x + 1, top + 1, x + width - 1, bottom - 3, 0xFFAAAAAA);
         Minecraft minecraft = Minecraft.getInstance();
         String label = keyLabel();
-        graphics.text(minecraft.font, label, x + (width - minecraft.font.width(label) + 1) / 2, y + 2, 0xFFFFFFFF, false);
+        graphics.text(minecraft.font, label, x + (width - minecraft.font.width(label) + 1) / 2, top + 2, 0xFFFFFFFF, true);
     }
 
     /** Pixel runs of the arrows (row, first column, end column, colour), recomputed only when something changes. */
@@ -218,9 +226,9 @@ public final class StaminaHud implements HudElement {
         tilesRgb = rgb;
         tilesFlash = flashMask;
         tileRunCount = 0;
-        int[] full = palette(tired ? EXHAUSTED_RGB : rgb, 0xFF);
-        int[] empty = palette(tired ? EXHAUSTED_RGB : rgb, 0x40);
-        int[] flash = palette(0xFFFFFF, 0xFF);
+        int[] full = palette(tired ? EXHAUSTED_RGB : rgb, false);
+        int[] empty = palette(tired ? EXHAUSTED_RGB : rgb, true);
+        int[] flash = palette(0xFFFFFF, false);
         int count = tiles();
         for (int tile = 0; tile < count; tile++) {
             // Each arrow holds one roll and fills from left to right; the last one can be cut (e.g. 50 = 2.5 arrows).
@@ -234,16 +242,10 @@ public final class StaminaHud implements HudElement {
                 int runColor = 0;
                 for (int column = 0; column <= TILE_WIDTH; column++) {
                     int color = 0;
-                    if (column < owned) {
-                        boolean corner = (row == 0 || row == TILE_HEIGHT - 1) && (column == 0 || column == TILE_WIDTH - 1);
-                        color = corner ? 0 : TILE_BACKGROUND;
-                        int sx = column - ARROW_LEFT;
-                        int sy = row - ARROW_TOP;
-                        if (sy >= 0 && sy < ARROW.length && sx >= 0 && sx < ARROW[sy].length()) {
-                            int part = ".oLMD".indexOf(ARROW[sy].charAt(sx)) - 1;
-                            if (part >= 0) {
-                                color = (column + 0.5F <= filled ? lit : empty)[part];
-                            }
+                    if (column < owned && column < ARROW[row].length()) {
+                        int part = ".oLBMD".indexOf(ARROW[row].charAt(column)) - 1;
+                        if (part >= 0) {
+                            color = (column + 0.5F <= filled ? lit : empty)[part];
                         }
                     }
                     if (color != runColor) {
@@ -261,9 +263,18 @@ public final class StaminaHud implements HudElement {
         }
     }
 
-    /** Arrow colours from one base colour: unused, light upper arm, tip, base lower arm (with this alpha). */
-    static int[] palette(int rgb, int alpha) {
-        return new int[]{0, argb(alpha, mix(rgb, 0xFFFFFF, 0.35F)), argb(alpha, mix(rgb, 0xFFFFFF, 0.15F)), argb(alpha, rgb)};
+    /**
+     * Arrow colours from one base colour: outline, highlight, upper arm, tip, lower arm. An empty arrow keeps its
+     * outline and is filled dark (red while exhausted), so it stays visible.
+     */
+    static int[] palette(int rgb, boolean empty) {
+        int outline = 0xFF000000 | mix(rgb, 0x000000, 0.65F);
+        if (empty) {
+            int dark = 0xB0000000 | mix(rgb, 0x000000, 0.75F);
+            return new int[]{outline, dark, dark, dark, dark};
+        }
+        return new int[]{outline, 0xFF000000 | mix(rgb, 0xFFFFFF, 0.3F), 0xFF000000 | rgb,
+                0xFF000000 | mix(rgb, 0x000000, 0.1F), 0xFF000000 | mix(rgb, 0x000000, 0.25F)};
     }
 
     private static int mix(int rgb, int other, float amount) {
@@ -271,10 +282,6 @@ public final class StaminaHud implements HudElement {
         int g = Math.round(((rgb >> 8) & 0xFF) * (1 - amount) + ((other >> 8) & 0xFF) * amount);
         int b = Math.round((rgb & 0xFF) * (1 - amount) + (other & 0xFF) * amount);
         return (r << 16) | (g << 8) | b;
-    }
-
-    private static int argb(int alpha, int rgb) {
-        return (alpha << 24) | (rgb & 0xFFFFFF);
     }
 
     /**

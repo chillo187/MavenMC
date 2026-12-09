@@ -225,8 +225,34 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             context.runOnClient(client -> client.gui.screen().onClose());
             set(context, b -> b.barType = BarType.TYPE_1);
             benchmark(context, world);
+            miniBoss(context, world);
             LOGGER.info("[client-gametest] True HealthBar: bar drawn for the crosshair target, damage number, 14 types, key H screen OK"
                     + " (bars while looking away without 'hurt': {})", hidden1 - hidden0);
+        }
+    }
+
+    /** HB5: a hurt Ravager gets a mini-boss bar while the option is on, none while it is off. */
+    private static void miniBoss(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("execute as @p at @s run summon minecraft:ravager ~ ~ ~8 {NoAI:1b,"
+                + "PersistenceRequired:1b,Silent:1b,Tags:[\"mini\"]}");
+        context.waitTicks(10);
+        world.getServer().runCommand("damage @e[tag=mini,limit=1] 2");
+        context.waitTicks(5);
+        int off = context.computeOnClient(client -> net.mavenmc.healthbar.client.MiniBosses.count());
+        set(context, b -> {
+            b.miniBoss = true;
+            b.bossHead = true;
+            b.bossStyle = net.mavenmc.healthbar.bar.BossStyle.NETHERITE;
+        });
+        world.getServer().runCommand("damage @e[tag=mini,limit=1] 2");
+        context.waitTicks(5);
+        int on = context.computeOnClient(client -> net.mavenmc.healthbar.client.MiniBosses.count());
+        dumpTop(context, "boss-mini", 420, 130);
+        context.runOnClient(client -> TrueHealthBarClient.managedConfig().save(HealthBarConfig.DEFAULTS));
+        world.getServer().runCommand("kill @e[tag=mini]");
+        context.waitTicks(3);
+        if (off != 0 || on != 1) {
+            throw new AssertionError("mini-boss bars: expected 0 while off and 1 while on, got " + off + " / " + on);
         }
     }
 

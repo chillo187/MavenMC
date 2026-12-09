@@ -212,5 +212,10 @@
   "true_healthbar.screen.row.boss_name_color": "Name",
   "true_healthbar.config.bossNameColor": "Boss name colour",
   "true_healthbar.config.bossNameColor.tooltip": "Auto keeps the colour of the chosen style.",
-  "true_healthbar.config.healthText.count": "40x"
+  "true_healthbar.config.healthText.count": "40x",
+  "true_healthbar.screen.mini_boss": "Mini-bosses",
+  "true_healthbar.config.miniBoss": "Mini-boss bars",
+  "true_healthbar.config.miniBoss.tooltip": "Strong mobs without a boss bar (list below) get one in your boss bar style while you fight them; their head bar is hidden meanwhile.",
+  "true_healthbar.config.miniBossList": "Mini-bosses",
+  "true_healthbar.config.miniBossList.tooltip": "Entity ids separated by commas, e.g. minecraft:warden, minecraft:ravager."
 }

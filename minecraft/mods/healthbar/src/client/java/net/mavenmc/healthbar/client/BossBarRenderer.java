@@ -57,7 +57,8 @@ public final class BossBarRenderer {
                                     net.minecraft.client.DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         Map<UUID, LerpingBossEvent> events = ((BossHealthOverlayAccessor) minecraft.gui.hud.getBossOverlay()).trueHealthbar$events();
-        if (events.isEmpty()) {
+        java.util.List<LivingEntity> minis = MiniBosses.active();
+        if (events.isEmpty() && minis.isEmpty()) {
             return;
         }
         HealthBarConfig config = TrueHealthBarClient.config();
@@ -76,7 +77,25 @@ public final class BossBarRenderer {
                     config.bossName(), boss);
             y += style.step(!text.isEmpty(), boss != null) * scale;
             if (y >= graphics.guiHeight() / 3.0F) {
-                break;
+                return;
+            }
+        }
+        // Mini-boss bars (HB5): red like a raid bar unless a fixed colour is chosen.
+        for (int i = 0; i < minis.size(); i++) {
+            LivingEntity mini = minis.get(i);
+            float max = Math.max(1.0F, mini.getMaxHealth());
+            String text = switch (config.bossText()) {
+                case NONE, COUNT -> "";
+                case PERCENT -> Math.round(mini.getHealth() / max * 100.0F) + "%";
+                case VALUE -> HealthText.format(mini.getHealth(), max, HealthText.Mode.VALUE);
+            };
+            LivingEntity head = wantHead ? mini : null;
+            drawBoss(graphics, minecraft.font, style, center, y, scale, mini.getDisplayName(), config.bossColor(),
+                    BossEvent.BossBarColor.RED.ordinal(), config.bossNameColor(), BossEvent.BossBarOverlay.PROGRESS,
+                    mini.getHealth() / max, text, config.bossName(), head);
+            y += style.step(!text.isEmpty(), head != null) * scale;
+            if (y >= graphics.guiHeight() / 3.0F) {
+                return;
             }
         }
     }

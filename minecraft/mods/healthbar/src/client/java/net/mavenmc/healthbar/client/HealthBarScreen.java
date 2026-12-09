@@ -215,7 +215,8 @@ public final class HealthBarScreen extends Screen {
                 b -> b.bossNameColor = b.bossNameColor.next(-1), b -> b.bossNameColor = b.bossNameColor.next(1));
         y += ROW + SECTION;
         toggles(y, new Toggle("boss_name", c.bossName(), b -> b.bossName = !b.bossName),
-                new Toggle("boss_head", c.bossHead(), b -> b.bossHead = !b.bossHead));
+                new Toggle("boss_head", c.bossHead(), b -> b.bossHead = !b.bossHead),
+                new Toggle("mini_boss", c.miniBoss(), b -> b.miniBoss = !b.miniBoss));
     }
 
     // ---------------------------------------------------------------- widgets

@@ -212,5 +212,10 @@
   "true_healthbar.screen.row.boss_name_color": "Name",
   "true_healthbar.config.bossNameColor": "Farbe des Boss-Namens",
   "true_healthbar.config.bossNameColor.tooltip": "Auto behält die Farbe des gewählten Stils.",
-  "true_healthbar.config.healthText.count": "40x"
+  "true_healthbar.config.healthText.count": "40x",
+  "true_healthbar.screen.mini_boss": "Mini-Bosse",
+  "true_healthbar.config.miniBoss": "Mini-Boss-Leisten",
+  "true_healthbar.config.miniBoss.tooltip": "Starke Mobs ohne Boss-Leiste (Liste darunter) bekommen im Kampf eine Boss-Leiste in deinem Stil; ihr Balken über dem Kopf verschwindet solange.",
+  "true_healthbar.config.miniBossList": "Mini-Bosse",
+  "true_healthbar.config.miniBossList.tooltip": "Entity-IDs mit Komma getrennt, z. B. minecraft:warden, minecraft:ravager."
 }

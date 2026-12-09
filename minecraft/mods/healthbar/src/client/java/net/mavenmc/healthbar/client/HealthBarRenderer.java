@@ -110,6 +110,7 @@ public final class HealthBarRenderer {
             return;
         }
         boolean hidden = state.isInvisibleToPlayer || entity.isDeadOrDying() || HideHooks.hidden(entity)
+                || MiniBosses.isActive(entity)
                 || blacklist(config).contains(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
         boolean inRange = state.distanceToCameraSq <= range * range;
         if (hidden || !inRange || !Visibility.groupEnabled(config, group)) {

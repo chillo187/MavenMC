@@ -69,6 +69,7 @@ public final class TrueHealthBarClient implements ClientModInitializer {
             long start = FrameTimer.begin();
             EntityTracker.tick(minecraft, config());
             DamageNumbers.tick(minecraft, config());
+            MiniBosses.tick(minecraft, config());
             FrameTimer.end(start);
         });
         BossBarRenderer.register();
@@ -76,6 +77,7 @@ public final class TrueHealthBarClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             EntityTracker.clear();
             DamageNumbers.clear();
+            MiniBosses.clear();
         });
         LOGGER.info("[{}] Initialized.", MOD_ID);
     }

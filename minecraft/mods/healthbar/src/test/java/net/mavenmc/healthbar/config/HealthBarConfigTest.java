@@ -58,6 +58,9 @@ class HealthBarConfigTest {
         json.addProperty("barType", "type_15");
         assertEquals(BarType.TYPE_8, HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().barType());
         assertEquals(NameColor.AUTO, HealthBarConfig.DEFAULTS.bossNameColor());
+        assertTrue(!HealthBarConfig.DEFAULTS.miniBoss());
+        assertEquals(java.util.Set.of("minecraft:warden", "minecraft:elder_guardian", "minecraft:ravager"),
+                HealthBarConfig.DEFAULTS.miniBossIds());
     }
 
     @Test

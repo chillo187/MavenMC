@@ -359,8 +359,9 @@ name would leave the screen.
   Tempest, Royal, Blood Moon, Arcane.
 
 ## 20. HB3e – heart count, Barebones colours, boss name colour (2026-12-09)
-- Type 15 removed; the "40x ♥" count is now the option `heartCount` (H screen toggle "40x ♥") for the single-heart
-  types 8 and 9. A saved `type_15` loads as type 8.
+- Type 15 removed; the count is now the option `heartCount` (H screen toggle "40x ♥") for the single-heart types 8
+  and 9: the big heart stays exactly as it is and "40x" (current health) is drawn left of it, vertically centred
+  (owner correction 2026-12-09). A saved `type_15` loads as type 8.
 - Barebones: each colour row of the pack has its own design. The design now always follows the bar's own (vanilla)
   colour; a fixed `bossColor` draws the same row from a grey copy (`barebones_grey.png`, luminance per row, gamma
   0.6) tinted with the chosen colour, so only the colour changes. `AUTO` draws the original rows unchanged.

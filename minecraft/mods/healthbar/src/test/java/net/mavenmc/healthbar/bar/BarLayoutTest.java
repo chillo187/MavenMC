@@ -110,12 +110,15 @@ class BarLayoutTest {
     }
 
     @Test
-    void counterShowsHealthWithOneHeart() {
+    void heartCountKeepsTheBigHeart() {
+        Recorder plain = new Recorder();
+        BarLayout.layout(BarType.TYPE_8, false, 8.0F, 8.0F, 8.0F, true, "", "Sheep", plain);
         Recorder r = new Recorder();
         BarLayout.layout(BarType.TYPE_8, true, 8.0F, 8.0F, 8.0F, true, "8 / 8", "Sheep", r);
+        // Same big heart sprites as without the count, plus "8x" instead of the health text.
+        assertEquals(plain.sprites, r.sprites);
+        assertEquals(18, r.sprites.get(0).w());
         assertEquals(List.of("8x", "Sheep"), r.texts);
-        assertEquals(1, r.sprites.size());
-        assertEquals(BarLayout.Texture.HEART_FULL, r.sprites.get(0).texture());
     }
 
     @Test

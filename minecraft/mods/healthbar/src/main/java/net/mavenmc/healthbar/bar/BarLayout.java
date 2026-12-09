@@ -65,8 +65,8 @@ public final class BarLayout {
     }
 
     /**
-     * Lays out one health bar; with {@code heartCount} the single-heart types 8 and 9 show the health as a count
-     * with one heart ("40x ❤", owner request 2026-12-09) instead of the big heart.
+     * Lays out one health bar; with {@code heartCount} the single-heart types 8 and 9 keep their big heart unchanged
+     * and get the health as "40x" to its left (owner request 2026-12-09).
      */
     public static void layout(BarType type, boolean heartCount, float health, float max, float drainHealth, boolean bar,
                               String text, String name, Sink sink) {
@@ -74,14 +74,13 @@ public final class BarLayout {
         boolean counter = heartCount && type.kind() == BarType.Kind.SINGLE_HEART;
         int top = 0;
         if (bar) {
+            switch (type.kind()) {
+                case BAR -> top = bar(type, fraction, fraction(drainHealth, max), text, sink);
+                case HEART_ROW -> top = heartRow(health, max, sink);
+                case SINGLE_HEART -> top = singleHeart(type.fillX(), type.horizontal(), fraction, sink);
+            }
             if (counter) {
-                top = counter(health, sink);
-            } else {
-                switch (type.kind()) {
-                    case BAR -> top = bar(type, fraction, fraction(drainHealth, max), text, sink);
-                    case HEART_ROW -> top = heartRow(health, max, sink);
-                    case SINGLE_HEART -> top = singleHeart(type.fillX(), type.horizontal(), fraction, sink);
-                }
+                count(health, HEART * type.fillX(), sink);
             }
         }
         // The counter is the health text itself.
@@ -171,19 +170,17 @@ public final class BarLayout {
         return top;
     }
 
-    /** "8x" and one heart, centred together; the number is the current health like the reference screenshot. */
+    /** "40x" for the heart count; the number is the current health like the reference screenshot. */
     public static String counterText(float health) {
         return HealthText.number(health) + "x";
     }
 
-    private static int counter(float health, Sink sink) {
+    /** The count text left of the big heart ({@code size} pixels, centred on x = 0), vertically centred on it. */
+    private static void count(float health, int size, Sink sink) {
         String text = counterText(health);
         int width = sink.textWidth(text);
-        int total = width + 1 + HEART;
-        int left = -total / 2;
-        sink.text(text, left + width / 2.0F, -FONT_HEIGHT, 1.0F, WHITE);
-        sink.sprite(Texture.HEART_FULL, left + width + 1, -HEART, HEART, HEART, 0, 0, HEART, HEART, WHITE);
-        return -HEART;
+        float right = -size / 2.0F - 2.0F;
+        sink.text(text, right - width / 2.0F, -size / 2.0F - FONT_HEIGHT / 2.0F, 1.0F, WHITE);
     }
 
     private static int singleHeart(int factor, boolean horizontal, float fraction, Sink sink) {

@@ -292,6 +292,12 @@ public final class BackpackMenu extends ChestMenu {
         public boolean mayPlace(ItemStack stack) {
             return !locked() && BackpackRules.mayStore(stack);
         }
+
+        /** Locked slots get no white hover highlight, so the green hold-to-unlock fill stays clearly visible. */
+        @Override
+        public boolean isHighlightable() {
+            return !locked();
+        }
     }
 
     /** The inventory slot that holds the open backpack: nothing goes in or out while the backpack is open. */

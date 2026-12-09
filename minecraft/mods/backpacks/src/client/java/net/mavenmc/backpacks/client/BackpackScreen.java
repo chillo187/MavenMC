@@ -282,7 +282,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
             graphics.text(font, name, nameX() - leftPos, TAB_TEXT_Y, BackpackStyle.INK, false);
         }
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
-        // Hold-to-unlock fill: drawn here, after the slot hover highlight, so the white highlight does not wash it out.
+        // Hold-to-unlock fill, drawn over the slot contents (locked slots have no hover highlight).
         if (holding != null && heldTicks > 0) {
             int h = Math.min(16, heldTicks * 16 / HOLD_TICKS);
             BackpackStyle.holdFill(graphics, holding.x, holding.y + 16 - h, holding.x + 16, holding.y + 16);

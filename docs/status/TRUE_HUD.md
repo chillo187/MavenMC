@@ -1,6 +1,6 @@
 # True HUD – status
 
-_Active chat: True HUD chat (2026-12-08)._
+_Active chat: True HUD chat (2026-12-09)._
 
 **Current:** True HUD 0.1.0 released internally 2026-12-04 (working title True InventoryHUD). Spec
 `docs/specs/TRUE_HUD.md`; module API for other mods in `docs/guides/TRUE_HUD_MODULES.md` (True Backpacks and
@@ -11,6 +11,9 @@ mods add stacks to the Ammo HUD count. Internal release together with the next T
 
 **In progress (2026-12-08):** design rework after the owner's reference screenshots – step 1 HUD (reference
 layout, quiver, black outlines; in CI/owner check), step 2 own settings screen with icon tabs.
+
+**Next (2026-12-09):** Inspector (Jade) and Pick-up Notifier – spec draft `docs/specs/TRUE_HUD_INSPECTOR_PICKUPS.md`
+waiting for owner approval.
 
 ## Requests to other chats
 - **To True Backpacks (2026-12-06):** `HudModuleRegistrar.registerAmmoSource(AmmoSource)` is available from

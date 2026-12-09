@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "true_backpacks:block/cardboard_box_backpack"
+    },
+    "facing=east": {
+      "model": "true_backpacks:block/cardboard_box_backpack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "true_backpacks:block/cardboard_box_backpack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "true_backpacks:block/cardboard_box_backpack",
+      "y": 270
+    }
+  }
+}

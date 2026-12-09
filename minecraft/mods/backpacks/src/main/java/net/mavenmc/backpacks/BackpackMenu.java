@@ -219,6 +219,7 @@ public final class BackpackMenu extends ChestMenu {
         }
         storage.setUnlocked(unlocked + 1);
         if (player instanceof ServerPlayer serverPlayer) {
+            DesignChallenges.raise(serverPlayer, DesignChallenges.SLOTS, unlocked + 1);
             serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
                     SoundSource.PLAYERS, 0.6F, 1.2F);
         }

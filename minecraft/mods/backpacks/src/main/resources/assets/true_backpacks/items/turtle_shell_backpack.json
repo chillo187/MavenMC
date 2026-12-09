@@ -1,16 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "true_backpacks:block/turtle_shell_backpack",
-    "tints": [
-      {
-        "type": "minecraft:constant",
-        "value": -3092272
-      },
-      {
-        "type": "minecraft:constant",
-        "value": -1
-      }
-    ]
+    "model": "true_backpacks:block/turtle_shell_backpack"
   }
 }

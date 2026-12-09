@@ -158,8 +158,8 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             }
             int[] netheriteRow = context.computeOnClient(client -> {
                 var screen = (BackpackScreen) client.gui.screen();
-                return new int[] {net.mavenmc.backpacks.client.CustomiseView.rowX(screen) + 40,
-                        net.mavenmc.backpacks.client.CustomiseView.rowY(screen, net.mavenmc.backpacks.BackpackDesign.NETHERITE) + 10};
+                return new int[] {net.mavenmc.backpacks.client.CustomiseView.cellX(screen, net.mavenmc.backpacks.BackpackDesign.NETHERITE) + 10,
+                        net.mavenmc.backpacks.client.CustomiseView.cellY(screen, net.mavenmc.backpacks.BackpackDesign.NETHERITE) + 10};
             });
             context.getInput().setCursorPos(netheriteRow[0] * scale, netheriteRow[1] * scale);
             context.waitTicks(5);
@@ -189,34 +189,61 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(10);
             dump(context, "worn-back", 240, 260);
-            context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+            // Every design worn, from behind and from the side (placement of the Backpacked models, 2026-12-09).
+            for (BackpackDesign design : BackpackDesign.values()) {
+                world.getServer().runOnServer(server -> BackSlot.inventory(server.getPlayerList().getPlayers().getFirst())
+                        .setItem(0, new ItemStack(BackpackItems.get(design))));
+                context.runOnClient(client -> {
+                    client.player.setYRot(0.0F);
+                    client.player.setYBodyRot(0.0F);
+                });
+                context.waitTicks(4);
+                dump(context, "worn-" + design.id().replace('_', '-'), 200, 240);
+                context.runOnClient(client -> {
+                    client.player.setYRot(90.0F);
+                    client.player.setYBodyRot(90.0F);
+                });
+                context.waitTicks(4);
+                dump(context, "side-" + design.id().replace('_', '-'), 200, 240);
+            }
+            context.runOnClient(client -> {
+                client.player.setYRot(0.0F);
+                client.player.setYBodyRot(0.0F);
+                client.options.setCameraType(CameraType.FIRST_PERSON);
+            });
 
             // All five tiers as big item displays in front of the player (texture check), two angles.
             BlockPos at = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().blockPosition());
-            String[][] rotations = {{"0f,0.985f,0f,-0.174f", "2.6"}, {"0f,0.342f,0f,0.94f", "1.0"}};
-            for (String[] rotation : rotations) {
-                for (BackpackDesign design : BackpackDesign.values()) {
-                    double x = at.getX() + 0.5 + (design.ordinal() - 2) * 1.3;
-                    world.getServer().runCommand("summon minecraft:item_display " + x + " " + (at.getY() + Double.parseDouble(rotation[1]))
-                            + " " + (at.getZ() + 4.5) + " {item:{id:\"true_backpacks:" + design.itemId() + "\",count:1},"
-                            + "transformation:{left_rotation:[" + rotation[0] + "],right_rotation:[0f,0f,0f,1f],"
-                            + "translation:[0f,0f,0f],scale:[1.2f,1.2f,1.2f]}}");
-                }
-            }
+            // Items in a 5 x 3 grid (three-quarter view), then the placed blocks in two rows.
             for (BackpackDesign design : BackpackDesign.values()) {
-                int x = at.getX() + (design.ordinal() - 2) * 2;
-                world.getServer().runCommand("setblock " + x + " " + at.getY() + " " + (at.getZ() + 3)
-                        + " true_backpacks:" + design.itemId() + "[facing=north]");
+                double x = at.getX() + 0.5 + (design.ordinal() % 5 - 2) * 1.25;
+                double y = at.getY() + 3.1 - design.ordinal() / 5 * 1.05;
+                world.getServer().runCommand("summon minecraft:item_display " + x + " " + y
+                        + " " + (at.getZ() + 4.5) + " {item:{id:\"true_backpacks:" + design.itemId() + "\",count:1},"
+                        + "transformation:{left_rotation:[0f,0.985f,0f,-0.174f],right_rotation:[0f,0f,0f,1f],"
+                        + "translation:[0f,0f,0f],scale:[1.1f,1.1f,1.1f]}}");
             }
             context.runOnClient(client -> {
                 client.player.setXRot(0.0F);
                 client.player.setYRot(0.0F);
             });
             context.waitTicks(10);
-            dump(context, "tiers", 760, 420);
+            dump(context, "designs", 760, 440);
             world.getServer().runCommand("kill @e[type=minecraft:item_display]");
+            for (BackpackDesign design : BackpackDesign.values()) {
+                int row = design.ordinal() / 8;
+                int x = at.getX() + design.ordinal() % 8 - 4 + row;
+                world.getServer().runCommand("setblock " + x + " " + at.getY() + " " + (at.getZ() + 4 + row * 2)
+                        + " true_backpacks:" + design.itemId() + "[facing=north]");
+            }
+            context.runOnClient(client -> {
+                client.player.setXRot(25.0F);
+                client.player.setYRot(0.0F);
+            });
+            context.waitTicks(10);
+            dump(context, "placed-all", 900, 440);
             world.getServer().runCommand("fill " + (at.getX() - 6) + " " + at.getY() + " " + (at.getZ() + 3) + " "
-                    + (at.getX() + 6) + " " + at.getY() + " " + (at.getZ() + 3) + " minecraft:air");
+                    + (at.getX() + 6) + " " + at.getY() + " " + (at.getZ() + 7) + " minecraft:air");
 
             // Place a backpack with a real right-click on the ground, open it, take it back with sneak + right-click.
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst()

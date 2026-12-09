@@ -5,10 +5,12 @@
   "mixins": [
     "InventoryMixin",
     "ItemEntityMixin",
+    "LootTableTriggerMixin",
     "PlayerMixin",
     "ProjectileWeaponItemMixin",
     "ServerGamePacketListenerImplMixin",
-    "ServerPlaceRecipeMixin"
+    "ServerPlaceRecipeMixin",
+    "TradeTriggerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

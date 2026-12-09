@@ -1,0 +1,321 @@
+{
+  "credit": "Model by MrCrayfish (https://x.com/MrCrayfish) using Blockbench. All Rights Reserved.",
+  "textures": {
+    "0": "true_backpacks:block/wandering_bag_backpack",
+    "particle": "true_backpacks:block/wandering_bag_backpack"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        0,
+        8
+      ],
+      "to": [
+        11.5,
+        9,
+        12
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            3.5,
+            9
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7,
+            0,
+            9,
+            9
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            3.5,
+            0,
+            7,
+            9
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            10,
+            9,
+            14
+          ],
+          "texture": "#0",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            12.5,
+            4,
+            9,
+            0
+          ],
+          "texture": "#0",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            12.5,
+            4,
+            9,
+            8
+          ],
+          "texture": "#0",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        4.3,
+        0.8,
+        7.8
+      ],
+      "to": [
+        11.7,
+        9.2,
+        12.2
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.5,
+            0,
+            16,
+            8
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            12.5,
+            8,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            13,
+            0,
+            9
+          ],
+          "texture": "#0",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        4.3,
+        0.8,
+        12.2
+      ],
+      "to": [
+        11.7,
+        9.2,
+        7.8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.5,
+            0,
+            16,
+            8
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            12.5,
+            8,
+            16,
+            16
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            13,
+            0,
+            9
+          ],
+          "texture": "#0",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        4.3,
+        6.05,
+        7.8
+      ],
+      "to": [
+        11.7,
+        7.1,
+        12.2
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            5,
+            9,
+            7,
+            10
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7,
+            9,
+            9,
+            10
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        5.625,
+        7.25
+      ],
+      "to": [
+        9,
+        7.625,
+        8.25
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            12,
+            9,
+            12.5,
+            11
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            11.5,
+            11,
+            12.5,
+            13
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            11.5,
+            9,
+            12,
+            11
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            11,
+            9,
+            10,
+            8
+          ],
+          "texture": "#0",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            12,
+            8,
+            11,
+            9
+          ],
+          "texture": "#0",
+          "rotation": 180
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        3,
+        1
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "thirdperson_lefthand": {
+      "translation": [
+        0,
+        3,
+        1
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        4.5,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -135,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        14.25,
+        0
+      ]
+    },
+    "on_shelf": {
+      "rotation": [
+        0,
+        -180,
+        0
+      ]
+    }
+  }
+}

@@ -525,6 +525,105 @@ public final class TrueBackpacksGameTest {
         helper.succeed();
     }
 
+    /** 26.3 has no EntityType constants: entity types are looked up by id. */
+    @SuppressWarnings("unchecked")
+    private static <T extends net.minecraft.world.entity.Entity> T spawnById(GameTestHelper helper, String id, BlockPos pos) {
+        var type = (net.minecraft.world.entity.EntityType<T>) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id));
+        return helper.spawn(type, pos);
+    }
+
+    @GameTest
+    public void backpackedDesignChallengesCount(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        var C = net.mavenmc.backpacks.DesignChallenges.class;
+
+        // Honey: only a full beehive with a glass bottle counts.
+        var hive = net.minecraft.world.level.block.Blocks.BEEHIVE.defaultBlockState();
+        net.mavenmc.backpacks.DesignChallenges.useBlock(player, new ItemStack(Items.GLASS_BOTTLE), hive);
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.HONEY_JAR) == 0, "empty hive counted");
+        var full = hive.setValue(net.minecraft.world.level.block.BeehiveBlock.HONEY_LEVEL,
+                net.minecraft.world.level.block.BeehiveBlock.MAX_HONEY_LEVELS);
+        net.mavenmc.backpacks.DesignChallenges.useBlock(player, new ItemStack(Items.SHEARS), full);
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.HONEY_JAR) == 0, "shears on a hive counted");
+        net.mavenmc.backpacks.DesignChallenges.useBlock(player, new ItemStack(Items.GLASS_BOTTLE), full);
+        check(net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.HONEY_JAR), "honey jar not unlocked");
+
+        // Trash can: bone meal from a full composter, 10 times.
+        var composter = net.minecraft.world.level.block.Blocks.COMPOSTER.defaultBlockState();
+        net.mavenmc.backpacks.DesignChallenges.useBlock(player, ItemStack.EMPTY, composter);
+        var ready = composter.setValue(net.minecraft.world.level.block.ComposterBlock.LEVEL,
+                net.minecraft.world.level.block.ComposterBlock.READY);
+        for (int i = 0; i < 9; i++) {
+            net.mavenmc.backpacks.DesignChallenges.useBlock(player, ItemStack.EMPTY, ready);
+        }
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.TRASH_CAN) == 9, "composter count wrong");
+
+        // Piglin: counts only when the gold ingot was taken.
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLD_INGOT, 8));
+        net.minecraft.world.entity.monster.piglin.Piglin piglin = spawnById(helper, "piglin", new BlockPos(1, 2, 1));
+        net.mavenmc.backpacks.DesignChallenges.notePiglin(player, InteractionHand.MAIN_HAND, piglin);
+        net.mavenmc.backpacks.DesignChallenges.resolveAll();
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.PIGLIN_PACK) == 0, "refused gold counted");
+        net.mavenmc.backpacks.DesignChallenges.notePiglin(player, InteractionHand.MAIN_HAND, piglin);
+        player.getMainHandItem().shrink(1);
+        net.mavenmc.backpacks.DesignChallenges.resolveAll();
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.PIGLIN_PACK) == 1, "barter not counted");
+        piglin.discard();
+
+        // Sheep: shears on a woolly sheep that is sheared afterwards.
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SHEARS));
+        net.minecraft.world.entity.animal.sheep.Sheep sheep = spawnById(helper, "sheep", new BlockPos(2, 2, 1));
+        net.mavenmc.backpacks.DesignChallenges.noteShearing(player, InteractionHand.MAIN_HAND, sheep);
+        net.mavenmc.backpacks.DesignChallenges.resolveAll();
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.SHEEP_PLUSH) == 0, "unsheared sheep counted");
+        net.mavenmc.backpacks.DesignChallenges.noteShearing(player, InteractionHand.MAIN_HAND, sheep);
+        sheep.setSheared(true);
+        net.mavenmc.backpacks.DesignChallenges.resolveAll();
+        net.mavenmc.backpacks.DesignChallenges.noteShearing(player, InteractionHand.MAIN_HAND, sheep);
+        net.mavenmc.backpacks.DesignChallenges.resolveAll();
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.SHEEP_PLUSH) == 1, "shearing count wrong");
+        sheep.discard();
+
+        // Buried treasure and wandering trader through the vanilla advancement triggers.
+        net.minecraft.advancements.CriteriaTriggers.GENERATE_LOOT.trigger(player,
+                net.minecraft.world.level.storage.loot.BuiltInLootTables.SIMPLE_DUNGEON);
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.MINI_CHEST) == 0, "dungeon chest counted");
+        net.minecraft.advancements.CriteriaTriggers.GENERATE_LOOT.trigger(player,
+                net.minecraft.world.level.storage.loot.BuiltInLootTables.BURIED_TREASURE);
+        check(net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.MINI_CHEST), "buried treasure not counted");
+        net.minecraft.world.entity.npc.villager.AbstractVillager villager = spawnById(helper, "villager", new BlockPos(1, 2, 2));
+        net.minecraft.advancements.CriteriaTriggers.TRADE.trigger(player, villager, new ItemStack(Items.EMERALD));
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.WANDERING_BAG) == 0, "villager trade counted");
+        net.minecraft.world.entity.npc.villager.AbstractVillager trader = spawnById(helper, "wandering_trader", new BlockPos(2, 2, 2));
+        net.minecraft.advancements.CriteriaTriggers.TRADE.trigger(player, trader, new ItemStack(Items.EMERALD));
+        check(net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.WANDERING_BAG), "wandering trade not counted");
+        villager.discard();
+        trader.discard();
+
+        // Statistics: logs, elytra flight (centimetres), Ender Dragon.
+        player.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(net.minecraft.world.level.block.Blocks.OAK_LOG), 60);
+        player.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(net.minecraft.world.level.block.Blocks.BIRCH_LOG), 39);
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.CARDBOARD_BOX) == 99, "log count wrong");
+        player.awardStat(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.AVIATE_ONE_CM), 99_999);
+        check(!net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.ROCKET), "rocket below 1000 blocks");
+        player.awardStat(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.AVIATE_ONE_CM), 1);
+        check(net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.ROCKET), "rocket not unlocked");
+        check(!net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.END_CRYSTAL), "end crystal without dragon");
+
+        // Vintage: all 54 slots unlocked on one backpack (EIGENER VORSCHLAG).
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+        backpack.set(BackpackSlots.Components.UNLOCKED, BackpackSlots.MAX - 1);
+        player.setItemSlot(EquipmentSlot.MAINHAND, backpack);
+        player.giveExperienceLevels(10);
+        BackpackItem.open(player, InteractionHand.MAIN_HAND);
+        check(!net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.VINTAGE), "vintage too early");
+        check(player.containerMenu.clickMenuButton(player, BackpackMenu.UNLOCK_NEXT), "last slot not unlocked");
+        check(net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.VINTAGE), "vintage not unlocked at 54");
+        helper.succeed();
+    }
+
     @GameTest
     public void pickBlockTakesTheBlockOutOfTheBackpack(GameTestHelper helper) {
         ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));

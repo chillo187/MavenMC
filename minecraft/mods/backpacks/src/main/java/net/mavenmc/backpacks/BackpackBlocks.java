@@ -40,6 +40,11 @@ public final class BackpackBlocks {
     private static SoundType soundOf(BackpackDesign design) {
         return switch (design) {
             case BAMBOO -> SoundType.BAMBOO_WOOD;
+            case CARDBOARD_BOX -> SoundType.SCAFFOLDING;
+            case MINI_CHEST, WANDERING_BAG -> SoundType.WOOD;
+            case TRASH_CAN, ROCKET -> SoundType.METAL;
+            case HONEY_JAR, END_CRYSTAL -> SoundType.GLASS;
+            case TURTLE_SHELL -> SoundType.BONE_BLOCK;
             case NETHERITE -> SoundType.NETHERITE_BLOCK;
             default -> SoundType.WOOL;
         };

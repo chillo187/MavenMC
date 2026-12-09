@@ -14,9 +14,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * "Customise backpack" (R4, restyled in R5): replaces the backpack panel while open (the player inventory stays).
- * Left a large preview of the hovered or current design, right the five designs as parchment buttons; locked ones show
- * a progress bar, the condition and numbers are in the tooltip. Placed backpacks keep their design.
+ * "Customise backpack" (R4, restyled in R5, grid since the Backpacked designs 2026-12-09): replaces the backpack panel
+ * while open (the player inventory stays). Left a large preview of the hovered or current design, right all designs
+ * as a 5 x 3 grid of icons (locked ones greyed with a padlock), below the grid the name and, for locked designs, a
+ * progress bar; the condition and numbers are in the tooltip. Placed backpacks keep their design.
  */
 public final class CustomiseView {
     static final int BACK_X = 8;
@@ -25,22 +26,24 @@ public final class CustomiseView {
     static final int PREVIEW_Y = 19;
     static final int PREVIEW_W = 52;
     static final int PREVIEW_H = 98;
-    static final int ROW_X = 66;
-    static final int ROW_Y = 19;
-    static final int ROW_W = 102;
-    static final int ROW_H = 18;
-    static final int ROW_STEP = 20;
+    static final int GRID_X = 66;
+    static final int GRID_Y = 19;
+    static final int COLUMNS = 5;
+    static final int CELL = 20;
+    static final int CELL_STEP = 21;
+    static final int INFO_Y = GRID_Y + 3 * CELL_STEP + 4;
+    static final int INFO_W = COLUMNS * CELL_STEP - 1;
 
     private CustomiseView() {
     }
 
-    /** Screen x/y of a design row (for tests). */
-    public static int rowX(BackpackScreen screen) {
-        return screen.left() + ROW_X;
+    /** Screen x/y of a design's grid cell (for tests). */
+    public static int cellX(BackpackScreen screen, BackpackDesign design) {
+        return screen.left() + GRID_X + design.ordinal() % COLUMNS * CELL_STEP;
     }
 
-    public static int rowY(BackpackScreen screen, BackpackDesign design) {
-        return screen.top() + ROW_Y + design.ordinal() * ROW_STEP;
+    public static int cellY(BackpackScreen screen, BackpackDesign design) {
+        return screen.top() + GRID_Y + design.ordinal() / COLUMNS * CELL_STEP;
     }
 
     private static boolean inside(double mx, double my, int x, int y, int w, int h) {
@@ -49,7 +52,7 @@ public final class CustomiseView {
 
     private static BackpackDesign rowAt(BackpackScreen screen, double mx, double my) {
         for (BackpackDesign design : BackpackDesign.values()) {
-            if (inside(mx, my, rowX(screen), rowY(screen, design), ROW_W, ROW_H)) {
+            if (inside(mx, my, cellX(screen, design), cellY(screen, design), CELL, CELL)) {
                 return design;
             }
         }
@@ -96,8 +99,9 @@ public final class CustomiseView {
         }
 
         for (BackpackDesign design : BackpackDesign.values()) {
-            extractRow(screen, graphics, font, menu, design, design == hovered);
+            extractCell(screen, graphics, menu, design, design == hovered);
         }
+        extractInfo(graphics, font, menu, shown, x + GRID_X, y + INFO_Y);
 
         if (back) {
             graphics.setTooltipForNextFrame(font, List.of(Component.translatable("gui.true_backpacks.back")),
@@ -107,27 +111,39 @@ public final class CustomiseView {
         }
     }
 
-    private static void extractRow(BackpackScreen screen, GuiGraphicsExtractor graphics, Font font, BackpackMenu menu,
-                                   BackpackDesign design, boolean hovered) {
-        int x = rowX(screen);
-        int y = rowY(screen, design);
+    private static void extractCell(BackpackScreen screen, GuiGraphicsExtractor graphics, BackpackMenu menu,
+                                    BackpackDesign design, boolean hovered) {
+        int x = cellX(screen, design);
+        int y = cellY(screen, design);
         boolean unlocked = menu.progress(design) >= design.target();
         boolean current = design == menu.design();
-        BackpackStyle.button(graphics, x, y, ROW_W, ROW_H, hovered && unlocked && menu.customisable(), current);
-        graphics.item(new ItemStack(BackpackItems.get(design)), x + 1, y + 1);
-        Component name = Component.translatable("design.true_backpacks." + design.id());
-        if (unlocked) {
-            graphics.text(font, name, x + 20, y + 5, BackpackStyle.INK, false);
-        } else {
-            graphics.fill(x + 1, y + 1, x + 17, y + 17, 0x60C6C6C6);
-            graphics.text(font, name, x + 20, y + 2, BackpackStyle.INK_SOFT, false);
-            int barX = x + 20;
-            int barY = y + 12;
-            int barW = ROW_W - 20 - 5;
-            graphics.fill(barX, barY, barX + barW, barY + 3, BackpackStyle.SLOT_DARK);
-            int filled = barW * menu.progress(design) / design.target();
-            graphics.fill(barX, barY, barX + filled, barY + 3, BackpackStyle.PROGRESS);
+        BackpackStyle.button(graphics, x, y, CELL, CELL, hovered && unlocked && menu.customisable(), current);
+        graphics.item(new ItemStack(BackpackItems.get(design)), x + 2, y + 2);
+        if (!unlocked) {
+            graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, 0x90C6C6C6);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BackpackScreen.LOCK, x + CELL - 10, y + CELL - 11, 9, 9);
         }
+    }
+
+    /** Name of the shown design under the grid; locked designs also get their progress as a bar with numbers. */
+    private static void extractInfo(GuiGraphicsExtractor graphics, Font font, BackpackMenu menu, BackpackDesign design,
+                                    int x, int y) {
+        BackpackStyle.button(graphics, x, y, INFO_W, 28, false, false);
+        Component name = Component.translatable("design.true_backpacks." + design.id());
+        boolean unlocked = menu.progress(design) >= design.target();
+        if (unlocked) {
+            Component state = Component.translatable(design == menu.design() ? "gui.true_backpacks.design.current"
+                    : "gui.true_backpacks.design.unlocked");
+            graphics.text(font, name, x + (INFO_W - font.width(name)) / 2, y + 5, BackpackStyle.INK, false);
+            graphics.text(font, state, x + (INFO_W - font.width(state)) / 2, y + 16, BackpackStyle.INK_SOFT, false);
+            return;
+        }
+        graphics.text(font, name, x + (INFO_W - font.width(name)) / 2, y + 4, BackpackStyle.INK_SOFT, false);
+        int barX = x + 5;
+        int barW = INFO_W - 10;
+        int barY = y + 16;
+        graphics.fill(barX, barY, barX + barW, barY + 5, BackpackStyle.SLOT_DARK);
+        graphics.fill(barX, barY, barX + barW * menu.progress(design) / design.target(), barY + 5, BackpackStyle.PROGRESS);
     }
 
     private static List<Component> tooltip(BackpackMenu menu, BackpackDesign design) {

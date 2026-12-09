@@ -9,6 +9,7 @@ import java.util.Set;
 import net.mavenmc.healthbar.bar.BarType;
 import net.mavenmc.healthbar.bar.BossColor;
 import net.mavenmc.healthbar.bar.BossStyle;
+import net.mavenmc.healthbar.bar.NameColor;
 import org.junit.jupiter.api.Test;
 
 class HealthBarConfigTest {
@@ -32,6 +33,8 @@ class HealthBarConfigTest {
             b.bossStyle = BossStyle.NAMELESS_GUARDIAN;
             b.bossHead = true;
             b.bossColor = BossColor.RED;
+            b.heartCount = true;
+            b.bossNameColor = NameColor.GOLD;
         });
         JsonObject json = HealthBarConfig.CODEC.encodeStart(JsonOps.INSTANCE, changed).getOrThrow().getAsJsonObject();
         assertEquals(changed, HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
@@ -53,6 +56,9 @@ class HealthBarConfigTest {
         json.addProperty("bossStyle", "frost");
         assertEquals(BossStyle.VANILLA, HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().bossStyle());
         assertEquals(BossColor.AUTO, HealthBarConfig.DEFAULTS.bossColor());
+        json.addProperty("barType", "type_15");
+        assertEquals(BarType.TYPE_8, HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().barType());
+        assertEquals(NameColor.AUTO, HealthBarConfig.DEFAULTS.bossNameColor());
     }
 
     @Test

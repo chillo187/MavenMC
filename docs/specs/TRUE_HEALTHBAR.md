@@ -292,7 +292,7 @@ colour, style, darken sky, thicken fog). The look is the vanilla boss bar; no ow
   is exact. On multiplayer servers the client only sees health changes (limited to the health that was left) until a
   server part exists. `/kill`-style infinite damage shows the remaining health.
 - Healing numbers split into "me" and "others".
-- Type 15: health count with one heart ("8x ❤", owner screenshot) – the number is the current health.
+- Type 15 (later the "40x ♥" option of types 8/9, see section 20): health count with one heart ("8x ❤", owner screenshot) – the number is the current health.
 - Boss bars (HB3 start): True HealthBar replaces the vanilla boss bar HUD element (Fabric `HudElementRegistry`) and
   draws the vanilla sprites by id with size (50–200 %), height and an optional health text below the bar (percent
   from the bar; value from the boss entity found by name, otherwise percent) and the name switch. Own frames after
@@ -357,3 +357,12 @@ name would leave the screen.
   fills are stored grey (normalised luminance, gamma 0.6) and tinted; Vanilla and Barebones use their colour rows.
 - Remaining styles: Vanilla, Barebones, Immortal, Nameless Guardian, Ender, Inferno, Abyss, Netherite, Ancient,
   Tempest, Royal, Blood Moon, Arcane.
+
+## 20. HB3e – heart count, Barebones colours, boss name colour (2026-12-09)
+- Type 15 removed; the "40x ♥" count is now the option `heartCount` (H screen toggle "40x ♥") for the single-heart
+  types 8 and 9. A saved `type_15` loads as type 8.
+- Barebones: each colour row of the pack has its own design. The design now always follows the bar's own (vanilla)
+  colour; a fixed `bossColor` draws the same row from a grey copy (`barebones_grey.png`, luminance per row, gamma
+  0.6) tinted with the chosen colour, so only the colour changes. `AUTO` draws the original rows unchanged.
+- Setting `bossNameColor`: `AUTO` (default, the colour of the style: vanilla white, EEEAB blue, own frames their
+  style colour) or one of the chat colours White, Gray, Yellow, Gold, Red, Crimson, Green, Aqua, Blue, Pink, Violet.

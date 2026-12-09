@@ -61,18 +61,31 @@ public final class BarLayout {
      */
     public static void layout(BarType type, float health, float max, float drainHealth, boolean bar, String text,
                               String name, Sink sink) {
+        layout(type, false, health, max, drainHealth, bar, text, name, sink);
+    }
+
+    /**
+     * Lays out one health bar; with {@code heartCount} the single-heart types 8 and 9 show the health as a count
+     * with one heart ("40x ❤", owner request 2026-12-09) instead of the big heart.
+     */
+    public static void layout(BarType type, boolean heartCount, float health, float max, float drainHealth, boolean bar,
+                              String text, String name, Sink sink) {
         float fraction = fraction(health, max);
+        boolean counter = heartCount && type.kind() == BarType.Kind.SINGLE_HEART;
         int top = 0;
         if (bar) {
-            switch (type.kind()) {
-                case BAR -> top = bar(type, fraction, fraction(drainHealth, max), text, sink);
-                case HEART_ROW -> top = heartRow(health, max, sink);
-                case SINGLE_HEART -> top = singleHeart(type.fillX(), type.horizontal(), fraction, sink);
-                case COUNTER -> top = counter(health, sink);
+            if (counter) {
+                top = counter(health, sink);
+            } else {
+                switch (type.kind()) {
+                    case BAR -> top = bar(type, fraction, fraction(drainHealth, max), text, sink);
+                    case HEART_ROW -> top = heartRow(health, max, sink);
+                    case SINGLE_HEART -> top = singleHeart(type.fillX(), type.horizontal(), fraction, sink);
+                }
             }
         }
         // The counter is the health text itself.
-        boolean inside = bar && (type.kind() == BarType.Kind.BAR && type.textInside() || type.kind() == BarType.Kind.COUNTER);
+        boolean inside = bar && (type.kind() == BarType.Kind.BAR && type.textInside() || counter);
         if (!text.isEmpty() && !inside) {
             if (bar) {
                 sink.text(text, 0.0F, 2.0F, 0.75F, WHITE);

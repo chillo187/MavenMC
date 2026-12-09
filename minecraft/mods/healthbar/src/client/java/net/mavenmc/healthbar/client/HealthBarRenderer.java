@@ -154,7 +154,7 @@ public final class HealthBarRenderer {
         poseStack.scale(pixel, -pixel, pixel);
         poseStack.translate(config.offsetX(), -config.offsetY(), 0.0F);
         WorldSink sink = new WorldSink(poseStack, collector);
-        BarLayout.layout(data.type, data.health, data.max, data.drainHealth, config.showBar(), data.text, data.name, sink);
+        BarLayout.layout(data.type, config.heartCount(), data.health, data.max, data.drainHealth, config.showBar(), data.text, data.name, sink);
         sink.flush();
         poseStack.popPose();
         barsSubmitted++;

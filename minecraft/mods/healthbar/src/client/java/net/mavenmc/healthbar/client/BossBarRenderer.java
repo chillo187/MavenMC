@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.mavenmc.healthbar.bar.BossColor;
 import net.mavenmc.healthbar.bar.BossStyle;
 import net.mavenmc.healthbar.bar.HealthText;
+import net.mavenmc.healthbar.bar.NameColor;
 import net.mavenmc.healthbar.client.mixin.BossHealthOverlayAccessor;
 import net.mavenmc.healthbar.config.HealthBarConfig;
 import net.minecraft.client.Minecraft;
@@ -62,9 +63,9 @@ public final class BossBarRenderer {
         for (LerpingBossEvent event : events.values()) {
             LivingEntity boss = wantHead ? findBoss(minecraft, event.getName().getString()) : null;
             String text = text(minecraft, event, config);
-            BossColor color = config.bossColor().resolve(event.getColor().ordinal());
-            drawBoss(graphics, minecraft.font, style, center, y, scale, event.getName(), color, event.getOverlay(),
-                    event.getProgress(), text, config.bossName(), boss);
+            drawBoss(graphics, minecraft.font, style, center, y, scale, event.getName(), config.bossColor(),
+                    event.getColor().ordinal(), config.bossNameColor(), event.getOverlay(), event.getProgress(), text,
+                    config.bossName(), boss);
             y += style.step(!text.isEmpty(), boss != null) * scale;
             if (y >= graphics.guiHeight() / 3.0F) {
                 break;
@@ -111,16 +112,18 @@ public final class BossBarRenderer {
      * so the head looks set into the frame.
      */
     static void drawBoss(GuiGraphicsExtractor graphics, Font font, BossStyle style, float centerX, float y, float scale,
-                         Component name, BossColor color, BossEvent.BossBarOverlay overlay, float progress, String text,
-                         boolean showName, LivingEntity head) {
+                         Component name, BossColor colorSetting, int vanillaColor, NameColor nameColor,
+                         BossEvent.BossBarOverlay overlay, float progress, String text, boolean showName,
+                         LivingEntity head) {
         float clamped = Math.clamp(progress, 0.0F, 1.0F);
+        BossColor color = colorSetting.resolve(vanillaColor);
         boolean withHead = head != null && style.takesHead();
         graphics.pose().pushMatrix();
         graphics.pose().translate(centerX, y);
         graphics.pose().scale(scale, scale);
         switch (style.kind()) {
             case VANILLA -> vanilla(graphics, color, overlay, clamped);
-            case BAREBONES -> barebones(graphics, color, clamped);
+            case BAREBONES -> barebones(graphics, colorSetting, vanillaColor, clamped);
             case EEEAB -> framed(graphics, style, color, clamped);
             case SHEET -> sheet(graphics, style, color, clamped);
         }
@@ -154,10 +157,12 @@ public final class BossBarRenderer {
         graphics.pose().scale(scale, scale);
         if (showName) {
             int x = -font.width(name) / 2;
-            if (style.nameColor() < 0) {
+            int rgb = nameColor.rgb(style.nameColor());
+            if (rgb < 0) {
                 graphics.text(font, name, x, style.nameY(withHead), 0xFFFFFFFF, true);
             } else {
-                graphics.text(font, name.getString(), x, style.nameY(withHead), 0xFF000000 | style.nameColor(), true);
+                // Plain string, so the chosen colour wins over a colour inside the name component.
+                graphics.text(font, name.getString(), x, style.nameY(withHead), 0xFF000000 | rgb, true);
             }
         }
         if (!text.isEmpty()) {
@@ -190,14 +195,23 @@ public final class BossBarRenderer {
         }
     }
 
-    /** Barebones: 1.18 {@code bars.png} rows (background at colour * 10, progress 5 below), the pack has no notches. */
-    private static void barebones(GuiGraphicsExtractor graphics, BossColor color, float progress) {
+    /**
+     * Barebones: 1.18 {@code bars.png} rows (background at colour * 10, progress 5 below), the pack has no notches.
+     * Every colour row has its own design; the design always follows the bar's own (vanilla) colour. With a fixed
+     * colour the same design is drawn from the grey copy of the sheet and tinted, so only the colour changes.
+     */
+    private static void barebones(GuiGraphicsExtractor graphics, BossColor setting, int vanillaColor, float progress) {
         int left = -BAR_WIDTH / 2;
-        int v = color.vanillaIndex() * 10;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BAREBONES, left, 0, 0.0F, v, BAR_WIDTH, BAR_HEIGHT, 256, 256);
+        int v = Math.clamp(vanillaColor, 0, 6) * 10;
+        boolean tinted = setting != BossColor.AUTO;
+        Identifier texture = tinted ? BAREBONES_GREY : BAREBONES;
+        int tint = tinted ? 0xFF000000 | setting.rgb() : 0xFFFFFFFF;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, 0, 0.0F, v, BAR_WIDTH, BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT,
+                256, 256, tint);
         int width = (int) (progress * BAR_WIDTH);
         if (width > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, BAREBONES, left, 0, 0.0F, v + 5, width, BAR_HEIGHT, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, 0, 0.0F, v + 5, width, BAR_HEIGHT, width, BAR_HEIGHT,
+                    256, 256, tint);
         }
     }
 
@@ -276,6 +290,7 @@ public final class BossBarRenderer {
     }
 
     private static final Identifier BAREBONES = texture("barebones");
+    private static final Identifier BAREBONES_GREY = texture("barebones_grey");
     private static final Identifier IMMORTAL = texture("immortal");
     private static final Identifier IMMORTAL_FILL = texture("immortal_fill");
     private static final Identifier NAMELESS_GUARDIAN = texture("nameless_guardian");

@@ -11,6 +11,7 @@ import net.mavenmc.healthbar.bar.BarType;
 import net.mavenmc.healthbar.bar.BossColor;
 import net.mavenmc.healthbar.bar.BossStyle;
 import net.mavenmc.healthbar.bar.HealthText;
+import net.mavenmc.healthbar.bar.NameColor;
 import net.mavenmc.healthbar.config.DamageColors;
 import net.mavenmc.healthbar.config.HealthBarConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -168,7 +169,8 @@ public final class HealthBarScreen extends Screen {
         y += ROW + SECTION;
         y = toggles(y, new Toggle("name", c.showName(), b -> b.showName = !b.showName),
                 new Toggle("bar", c.showBar(), b -> b.showBar = !b.showBar),
-                new Toggle("drain", c.drain(), b -> b.drain = !b.drain));
+                new Toggle("drain", c.drain(), b -> b.drain = !b.drain),
+                new Toggle("heart_count", c.heartCount(), b -> b.heartCount = !b.heartCount));
         y += SECTION;
         y = toggles(y, new Toggle("hovered", c.showHovered(), b -> b.showHovered = !b.showHovered),
                 new Toggle("damaged", c.showDamaged(), b -> b.showDamaged = !b.showDamaged),
@@ -210,6 +212,8 @@ public final class HealthBarScreen extends Screen {
         y += ROW;
         valueRow(column(0), y, "boss_text", healthLabel(c.bossText()),
                 b -> b.bossText = cycle(b.bossText, -1), b -> b.bossText = cycle(b.bossText, 1));
+        valueRow(column(1), y, "boss_name_color", nameColorLabel(c.bossNameColor()),
+                b -> b.bossNameColor = b.bossNameColor.next(-1), b -> b.bossNameColor = b.bossNameColor.next(1));
         y += ROW + SECTION;
         toggles(y, new Toggle("boss_name", c.bossName(), b -> b.bossName = !b.bossName),
                 new Toggle("boss_head", c.bossHead(), b -> b.bossHead = !b.bossHead));
@@ -272,6 +276,10 @@ public final class HealthBarScreen extends Screen {
 
     private static String styleLabel(BossStyle style) {
         return Component.translatable("true_healthbar.screen.style." + style.name().toLowerCase(Locale.ROOT)).getString();
+    }
+
+    private static String nameColorLabel(NameColor color) {
+        return Component.translatable("true_healthbar.screen.name_color." + color.name().toLowerCase(Locale.ROOT)).getString();
     }
 
     private static String colorLabel(BossColor color) {
@@ -430,7 +438,7 @@ public final class HealthBarScreen extends Screen {
         graphics.pose().translate(centerX, baseY);
         graphics.pose().scale(scale, scale);
         graphics.pose().translate(c.offsetX(), -c.offsetY());
-        BarLayout.layout(c.barType(), PREVIEW_HEALTH, PREVIEW_MAX, c.drain() ? PREVIEW_DRAIN : PREVIEW_HEALTH, c.showBar(),
+        BarLayout.layout(c.barType(), c.heartCount(), PREVIEW_HEALTH, PREVIEW_MAX, c.drain() ? PREVIEW_DRAIN : PREVIEW_HEALTH, c.showBar(),
                 text, name, new GuiSink(graphics));
         graphics.pose().popMatrix();
     }
@@ -469,10 +477,10 @@ public final class HealthBarScreen extends Screen {
         int nameTop = Math.min(style.nameY(head != null), style.framed() ? style.textureY() : 0);
         float top = this.previewTop + 2.0F - nameTop * scale;
         // The preview boss is a Wither, so AUTO shows the Wither's purple.
-        BossColor color = c.bossColor().resolve(BossColor.PURPLE.vanillaIndex());
         BossBarRenderer.drawBoss(graphics, this.font, style, centerX, top, scale,
-                Component.translatable("true_healthbar.screen.preview_boss"), color, BossEvent.BossBarOverlay.PROGRESS,
-                0.7F, text, c.bossName(), head);
+                Component.translatable("true_healthbar.screen.preview_boss"), c.bossColor(),
+                BossColor.PURPLE.vanillaIndex(), c.bossNameColor(), BossEvent.BossBarOverlay.PROGRESS, 0.7F, text,
+                c.bossName(), head);
     }
 
     private LivingEntity previewBoss() {

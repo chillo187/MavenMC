@@ -15,6 +15,7 @@ import net.mavenmc.healthbar.bar.BarType;
 import net.mavenmc.healthbar.bar.BossColor;
 import net.mavenmc.healthbar.bar.BossStyle;
 import net.mavenmc.healthbar.bar.HealthText;
+import net.mavenmc.healthbar.bar.NameColor;
 
 /**
  * Client settings of True HealthBar, stored in {@code config/true_healthbar.json}. Defaults follow the owner's
@@ -59,6 +60,8 @@ import net.mavenmc.healthbar.bar.HealthText;
  * @param bossStyle      look of the boss bars (vanilla, Barebones, EEEAB frames)
  * @param bossHead       head of the boss in the middle of its bar
  * @param bossColor      colour of the boss bars (AUTO = the vanilla colour of each bar)
+ * @param heartCount     types 8 and 9 show "40x ❤" instead of the big heart
+ * @param bossNameColor  colour of the boss name (AUTO = the colour of the style)
  */
 public record HealthBarConfig(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, int range,
                               boolean showHovered, boolean showDamaged, boolean showAggressive, boolean showAlways,
@@ -68,7 +71,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
                               String colorMedium, String colorLarge, boolean numbersOwn, boolean numbersOthers,
                               boolean healingSelf, boolean healingOthers, String colorHeal, int numberScale,
                               int bossScale, int bossOffsetY, HealthText.Mode bossText, boolean bossName,
-                              BossStyle bossStyle, boolean bossHead, BossColor bossColor) {
+                              BossStyle bossStyle, boolean bossHead, BossColor bossColor, boolean heartCount,
+                              NameColor bossNameColor) {
     public static final String MOD_ID = "true_healthbar";
     public static final int DAMAGED_SECONDS = 10;
     public static final int MIN_SCALE = 25;
@@ -91,11 +95,12 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
     public static final HealthBarConfig DEFAULTS = new HealthBarConfig(true, BarType.TYPE_1, 100, 0, 0, 24,
             true, true, false, false, true, true, true, false, false, HealthText.Mode.VALUE, true, true, true,
             DEFAULT_BLACKLIST, true, false, "#FFAA00", "#FF0000", "#AA0000", true, false, false, false, "#55FF55", 100,
-            100, 0, HealthText.Mode.NONE, true, BossStyle.VANILLA, false, BossColor.AUTO);
+            100, 0, HealthText.Mode.NONE, true, BossStyle.VANILLA, false, BossColor.AUTO, false,
+            NameColor.AUTO);
 
     /** First half of the fields (a codec group takes at most 16 fields; the JSON stays flat). */
     private record Look(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, HealthText.Mode healthText,
-                        boolean showName, boolean showBar, boolean drain, int range) {
+                        boolean showName, boolean showBar, boolean drain, int range, boolean heartCount) {
     }
 
     /** Second half of the fields. */
@@ -132,6 +137,16 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
      * Boss style by name; styles removed in HB3d fall back (soulfire → inferno, others → vanilla) so an old config
      * file does not fail to load.
      */
+    /** Bar type by name; the removed type 15 (HB3e: now the "heartCount" option of types 8/9) loads as type 8. */
+    private static final Codec<BarType> BAR_TYPE_CODEC = Codec.STRING.xmap(name -> {
+        for (BarType type : BarType.values()) {
+            if (type.name().equalsIgnoreCase(name)) {
+                return type;
+            }
+        }
+        return "type_15".equalsIgnoreCase(name) ? BarType.TYPE_8 : DEFAULTS.barType();
+    }, type -> type.name().toLowerCase(java.util.Locale.ROOT));
+
     private static final Codec<BossStyle> STYLE_CODEC = Codec.STRING.xmap(name -> {
         for (BossStyle style : BossStyle.values()) {
             if (style.name().equalsIgnoreCase(name)) {
@@ -142,7 +157,7 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
     }, style -> style.name().toLowerCase(java.util.Locale.ROOT));
 
     private record Boss(int bossScale, int bossOffsetY, HealthText.Mode bossText, boolean bossName, BossStyle bossStyle,
-                        boolean bossHead, BossColor bossColor) {
+                        boolean bossHead, BossColor bossColor, NameColor bossNameColor) {
     }
 
     private static final MapCodec<Boss> BOSS = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -152,12 +167,13 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             ConfigField.of(Codec.BOOL, "bossName", DEFAULTS.bossName()).forGetter(Boss::bossName),
             ConfigField.of(STYLE_CODEC, "bossStyle", DEFAULTS.bossStyle()).forGetter(Boss::bossStyle),
             ConfigField.of(Codec.BOOL, "bossHead", DEFAULTS.bossHead()).forGetter(Boss::bossHead),
-            ConfigField.of(ConfigField.enumCodec(BossColor.class), "bossColor", DEFAULTS.bossColor()).forGetter(Boss::bossColor)
+            ConfigField.of(ConfigField.enumCodec(BossColor.class), "bossColor", DEFAULTS.bossColor()).forGetter(Boss::bossColor),
+            ConfigField.of(ConfigField.enumCodec(NameColor.class), "bossNameColor", DEFAULTS.bossNameColor()).forGetter(Boss::bossNameColor)
     ).apply(instance, Boss::new));
 
     private static final MapCodec<Look> LOOK = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "enabled", DEFAULTS.enabled()).forGetter(Look::enabled),
-            ConfigField.of(ConfigField.enumCodec(BarType.class), "barType", DEFAULTS.barType()).forGetter(Look::barType),
+            ConfigField.of(BAR_TYPE_CODEC, "barType", DEFAULTS.barType()).forGetter(Look::barType),
             ConfigField.of(Codec.intRange(MIN_SCALE, MAX_SCALE), "scale", DEFAULTS.scale()).forGetter(Look::scale),
             ConfigField.of(Codec.intRange(-MAX_OFFSET, MAX_OFFSET), "offsetX", DEFAULTS.offsetX()).forGetter(Look::offsetX),
             ConfigField.of(Codec.intRange(-MAX_OFFSET, MAX_OFFSET), "offsetY", DEFAULTS.offsetY()).forGetter(Look::offsetY),
@@ -165,7 +181,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             ConfigField.of(Codec.BOOL, "showName", DEFAULTS.showName()).forGetter(Look::showName),
             ConfigField.of(Codec.BOOL, "showBar", DEFAULTS.showBar()).forGetter(Look::showBar),
             ConfigField.of(Codec.BOOL, "drain", DEFAULTS.drain()).forGetter(Look::drain),
-            ConfigField.of(Codec.intRange(MIN_RANGE, MAX_RANGE), "range", DEFAULTS.range()).forGetter(Look::range)
+            ConfigField.of(Codec.intRange(MIN_RANGE, MAX_RANGE), "range", DEFAULTS.range()).forGetter(Look::range),
+            ConfigField.of(Codec.BOOL, "heartCount", DEFAULTS.heartCount()).forGetter(Look::heartCount)
     ).apply(instance, Look::new));
 
     private static final MapCodec<Rules> RULES = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -183,19 +200,20 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
 
     public static final Codec<HealthBarConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             LOOK.forGetter(c -> new Look(c.enabled, c.barType, c.scale, c.offsetX, c.offsetY, c.healthText, c.showName,
-                    c.showBar, c.drain, c.range)),
+                    c.showBar, c.drain, c.range, c.heartCount)),
             RULES.forGetter(c -> new Rules(c.showHovered, c.showDamaged, c.showAggressive, c.showAlways, c.hostile,
                     c.passive, c.pets, c.players, c.self, c.blacklist)),
             NUMBERS.forGetter(c -> new Numbers(c.damageNumbers, c.playerDamage, c.colorSmall, c.colorMedium, c.colorLarge,
                     c.numbersOwn, c.numbersOthers, c.healingSelf, c.healingOthers, c.colorHeal, c.numberScale)),
             BOSS.forGetter(c -> new Boss(c.bossScale, c.bossOffsetY, c.bossText, c.bossName, c.bossStyle,
-                    c.bossHead, c.bossColor))
+                    c.bossHead, c.bossColor, c.bossNameColor))
     ).apply(instance, (l, r, n, x) -> new HealthBarConfig(l.enabled(), l.barType(), l.scale(), l.offsetX(), l.offsetY(),
             l.range(), r.showHovered(), r.showDamaged(), r.showAggressive(), r.showAlways(), r.hostile(), r.passive(),
             r.pets(), r.players(), r.self(), l.healthText(), l.showName(), l.showBar(), l.drain(), r.blacklist(),
             n.damageNumbers(), n.playerDamage(), n.colorSmall(), n.colorMedium(), n.colorLarge(), n.numbersOwn(),
             n.numbersOthers(), n.healingSelf(), n.healingOthers(), n.colorHeal(), n.numberScale(), x.bossScale(),
-            x.bossOffsetY(), x.bossText(), x.bossName(), x.bossStyle(), x.bossHead(), x.bossColor())));
+            x.bossOffsetY(), x.bossText(), x.bossName(), x.bossStyle(), x.bossHead(), x.bossColor(), l.heartCount(),
+            x.bossNameColor())));
 
     public static final ConfigSpec<HealthBarConfig> SPEC = new ConfigSpec<>(MOD_ID, 1, CODEC, DEFAULTS, List.of());
 
@@ -252,6 +270,7 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             .toggle("bossName", HealthBarConfig::bossName, (c, v) -> c.with(b -> b.bossName = v))
             .choice("bossStyle", BossStyle.class, HealthBarConfig::bossStyle, (c, v) -> c.with(b -> b.bossStyle = v))
             .toggle("bossHead", HealthBarConfig::bossHead, (c, v) -> c.with(b -> b.bossHead = v))
+            .choice("bossNameColor", NameColor.class, HealthBarConfig::bossNameColor, (c, v) -> c.with(b -> b.bossNameColor = v))
             .choice("bossColor", BossColor.class, HealthBarConfig::bossColor, (c, v) -> c.with(b -> b.bossColor = v))
             .build();
 
@@ -304,6 +323,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
         public BossStyle bossStyle;
         public boolean bossHead;
         public BossColor bossColor;
+        public boolean heartCount;
+        public NameColor bossNameColor;
 
         Builder(HealthBarConfig c) {
             enabled = c.enabled;
@@ -344,6 +365,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             bossStyle = c.bossStyle;
             bossHead = c.bossHead;
             bossColor = c.bossColor;
+            heartCount = c.heartCount;
+            bossNameColor = c.bossNameColor;
         }
 
         HealthBarConfig build() {
@@ -358,7 +381,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
                     Math.clamp(bossScale, MIN_BOSS_SCALE, MAX_BOSS_SCALE),
                     Math.clamp(bossOffsetY, MIN_BOSS_OFFSET, MAX_BOSS_OFFSET), bossText, bossName,
                     bossStyle == null ? DEFAULTS.bossStyle : bossStyle, bossHead,
-                    bossColor == null ? DEFAULTS.bossColor : bossColor);
+                    bossColor == null ? DEFAULTS.bossColor : bossColor, heartCount,
+                    bossNameColor == null ? DEFAULTS.bossNameColor : bossNameColor);
         }
 
         /** A typed colour that is not {@code #RRGGBB} keeps the default. */
@@ -378,6 +402,7 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             b.bossStyle = d.bossStyle;
             b.bossHead = d.bossHead;
             b.bossColor = d.bossColor;
+            b.bossNameColor = d.bossNameColor;
         });
     }
 
@@ -392,6 +417,7 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             b.bossStyle = bossStyle;
             b.bossHead = bossHead;
             b.bossColor = bossColor;
+            b.bossNameColor = bossNameColor;
             b.damageNumbers = damageNumbers;
             b.playerDamage = playerDamage;
             b.colorSmall = colorSmall;

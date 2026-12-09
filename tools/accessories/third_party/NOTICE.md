@@ -63,3 +63,10 @@ Icons, worn textures and model geometry of the 15 S2 pieces (drinking hats, cowb
 sinking, obsidian skull, antidote vessel, universal attractor, fire gauntlet, golden hook, pickaxe heater, withered
 bracelet, kitty slippers, rooted boots, strider shoes) are copied unchanged from Artifacts (MIT); their ability
 logic is ported from Artifacts' code.
+
+## S4 Mimic and campsites (2026-12-09)
+Ported from Artifacts (MIT, Copyright (c) 2019 Wouter Pauwels): `mimic/Mimic.java` (MimicEntity), `CampsiteFeature`
+(+ AbstractCampsiteFeature), `CampsiteFeatureConfiguration`, `CampsiteChestConfiguration`, `CeilingHeightFilter`,
+`SurfaceFlatnessFilter`, client `MimicModel`, `MimicRenderer`, `MimicRenderState`, `MimicChestLayer`,
+`MimicChestMaterials`; data and assets via `import_campsite.py`: campsite chest/barrel loot tables, configured feature,
+`textures/entity/mimic.png`, `sounds/mimic/*.ogg`, `sounds.json` entries, spawn egg model.

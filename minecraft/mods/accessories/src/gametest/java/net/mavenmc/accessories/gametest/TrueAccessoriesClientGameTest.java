@@ -117,6 +117,25 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
             world.getConnection().waitForChunksRender();
             dump(context, "ruby-blocks", 500, 300);
 
+            // S4: a dormant Mimic and an opened one in front of the player (model and chest texture check).
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                for (int i = 0; i < 2; i++) {
+                    net.mavenmc.accessories.mimic.Mimic mimic = net.mavenmc.accessories.mimic.MimicAndCampsites.MIMIC
+                            .create(player.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    net.minecraft.core.BlockPos pos = player.blockPosition().relative(player.getDirection(), 2)
+                            .relative(i == 0 ? player.getDirection().getCounterClockWise() : player.getDirection().getClockWise());
+                    mimic.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                    mimic.setDormant(true);
+                    mimic.setFacing(player.getDirection().getOpposite());
+                    mimic.ticksInAir = i * 8;
+                    mimic.setNoAi(true);
+                    player.level().addFreshEntity(mimic);
+                }
+            });
+            context.waitTicks(10);
+            dump(context, "mimic", 500, 300);
+
             // The elytra in its slot from behind (worn render check).
             context.runOnClient(client -> {
                 client.player.setXRot(10.0F);

@@ -76,6 +76,15 @@ public final class AccessoryLoot {
         });
     }
 
+    /** One roll from every accessory and the everlasting beef (S4: Mimic drop and campsite chests). */
+    public static LootPool.Builder allAccessoriesPool() {
+        LootPool.Builder pool = LootPool.lootPool();
+        for (Accessory accessory : Accessory.values()) {
+            pool.add(LootItem.lootTableItem(AccessoryItems.get(accessory)));
+        }
+        return pool.add(LootItem.lootTableItem(EverlastingFoods.everlastingBeef));
+    }
+
     private static LootPool.Builder pool(boolean valuable) {
         // One roll (the pool default) behind a chance condition: at most one accessory per chest.
         LootPool.Builder pool = LootPool.lootPool()

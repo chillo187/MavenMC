@@ -12,6 +12,8 @@ import net.mavenmc.accessories.AccessoryKind;
 import net.mavenmc.accessories.AccessoryAbilities;
 import net.mavenmc.accessories.AccessoryLoot;
 import net.mavenmc.accessories.EverlastingFoods;
+import net.mavenmc.accessories.mimic.Mimic;
+import net.mavenmc.accessories.mimic.MimicAndCampsites;
 import net.mavenmc.accessories.TrueAccessories;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -388,6 +390,36 @@ public final class TrueAccessoriesGameTest {
             found = butcher.getRandomItems(params).stream().anyMatch(s -> s.is(EverlastingFoods.everlastingBeef));
         }
         helper.assertTrue(found, "no everlasting beef in 400 butcher chests");
+        helper.succeed();
+    }
+
+    /** S4: the Mimic has Artifacts' values and drops one accessory; a campsite builds with a chest or a Mimic. */
+    @GameTest(maxTicks = 100)
+    public void mimicAndCampsiteWork(GameTestHelper helper) {
+        var level = helper.getLevel();
+        Mimic mimic = helper.spawn(MimicAndCampsites.MIMIC, new net.minecraft.core.BlockPos(2, 2, 2));
+        helper.assertTrue(mimic.getMaxHealth() == 60, "mimic health " + mimic.getMaxHealth());
+        mimic.hurtServer(level, level.damageSources().generic(), 1000);
+        var area = new net.minecraft.world.phys.AABB(helper.absolutePos(net.minecraft.core.BlockPos.ZERO)).inflate(8);
+        long accessories = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area).stream()
+                .filter(item -> accessoryOf(item.getItem()) != null
+                        || item.getItem().is(EverlastingFoods.everlastingBeef))
+                .count();
+        helper.assertTrue(accessories == 1, "the mimic dropped " + accessories + " accessories");
+
+        var feature = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE)
+                .getValue(TrueAccessories.id("campsite"));
+        helper.assertTrue(feature != null, "campsite feature missing");
+        helper.assertTrue(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE)
+                .containsKey(MimicAndCampsites.UNDERGROUND_CAMPSITE), "campsite placement missing");
+        net.minecraft.core.BlockPos origin = helper.absolutePos(new net.minecraft.core.BlockPos(4, 2, 4));
+        feature.place(level, level.getChunkSource().getGenerator(), level.getRandom(), origin);
+        helper.assertTrue(level.getBlockState(origin).is(net.minecraft.tags.BlockTags.CAMPFIRES), "no campfire");
+        boolean chest = net.minecraft.core.BlockPos.betweenClosedStream(origin.offset(-2, 0, -2), origin.offset(2, 0, 2))
+                .anyMatch(pos -> level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.CHEST)
+                        || level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.TRAPPED_CHEST));
+        boolean newMimic = !level.getEntitiesOfClass(Mimic.class, new net.minecraft.world.phys.AABB(origin).inflate(3)).isEmpty();
+        helper.assertTrue(chest || newMimic, "campsite without chest or mimic");
         helper.succeed();
     }
 

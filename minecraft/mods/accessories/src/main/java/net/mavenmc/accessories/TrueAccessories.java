@@ -31,6 +31,7 @@ public final class TrueAccessories implements ModInitializer {
         AccessoryItems.registerOptionalBonuses();
         RubyBlocks.register();
         EverlastingFoods.register();
+        net.mavenmc.accessories.mimic.MimicAndCampsites.register();
         AccessoryLoot.register();
         AccessoryAbilities.register();
         // "Toggle Visibility" buttons in the sidebar (owner request 2026-12-07; the hiding itself is Trinkets').
@@ -44,6 +45,7 @@ public final class TrueAccessories implements ModInitializer {
                     AccessoryItems.creativeTabItems().forEach(output::accept);
                     output.accept(EverlastingFoods.everlastingBeef);
                     output.accept(EverlastingFoods.eternalSteak);
+                    output.accept(net.mavenmc.accessories.mimic.MimicAndCampsites.mimicSpawnEgg);
                     RubyBlocks.creativeTabItems().forEach(output::accept);
                 })
                 .build());

@@ -97,5 +97,11 @@
   "true_accessories.config.showBelts.tooltip": "Obsidian skull, antidote vessel and universal attractor on the belt.",
   "item.true_accessories.everlasting_beef": "Everlasting Beef",
   "item.true_accessories.eternal_steak": "Eternal Steak",
-  "tooltip.true_accessories.everlasting": "Never used up when eaten (15 s cooldown)"
+  "tooltip.true_accessories.everlasting": "Never used up when eaten (15 s cooldown)",
+  "entity.true_accessories.mimic": "Mimic",
+  "item.true_accessories.mimic_spawn_egg": "Mimic Spawn Egg",
+  "true_accessories.subtitles.entity.mimic.close": "Mimic closes",
+  "true_accessories.subtitles.entity.mimic.death": "Mimic dies",
+  "true_accessories.subtitles.entity.mimic.hurt": "Mimic hurts",
+  "true_accessories.subtitles.entity.mimic.open": "Mimic hops"
 }

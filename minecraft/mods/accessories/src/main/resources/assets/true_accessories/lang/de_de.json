@@ -97,5 +97,11 @@
   "true_accessories.config.showBelts.tooltip": "Obsidianschädel, Gegengift-Gefäß und Universalmagnet am Gürtel.",
   "item.true_accessories.everlasting_beef": "Ewiges Rindfleisch",
   "item.true_accessories.eternal_steak": "Ewiges Steak",
-  "tooltip.true_accessories.everlasting": "Wird beim Essen nicht verbraucht (15 s Abklingzeit)"
+  "tooltip.true_accessories.everlasting": "Wird beim Essen nicht verbraucht (15 s Abklingzeit)",
+  "entity.true_accessories.mimic": "Mimic",
+  "item.true_accessories.mimic_spawn_egg": "Mimic-Spawn-Ei",
+  "true_accessories.subtitles.entity.mimic.close": "Mimic schließt sich",
+  "true_accessories.subtitles.entity.mimic.death": "Mimic stirbt",
+  "true_accessories.subtitles.entity.mimic.hurt": "Mimic nimmt Schaden",
+  "true_accessories.subtitles.entity.mimic.open": "Mimic hüpft"
 }

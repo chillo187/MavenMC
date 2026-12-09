@@ -32,6 +32,16 @@ public final class TrueAccessoriesClient implements ClientModInitializer {
         AccessorySidebar.register();
         DoubleJumpClient.register();
         SinkingClient.register();
+        // S4 Mimic, registered like Artifacts' ArtifactsFabricClient.
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
+                net.mavenmc.accessories.client.mimic.MimicModel.LAYER_LOCATION,
+                net.mavenmc.accessories.client.mimic.MimicModel::createLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
+                net.mavenmc.accessories.client.mimic.MimicModel.CHEST_LAYER_LOCATION,
+                net.mavenmc.accessories.client.mimic.MimicModel::createChestLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(
+                net.mavenmc.accessories.mimic.MimicAndCampsites.MIMIC,
+                net.mavenmc.accessories.client.mimic.MimicRenderer::new);
     }
 
     /**

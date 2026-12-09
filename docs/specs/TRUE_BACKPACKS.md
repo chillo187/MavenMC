@@ -119,8 +119,9 @@ Orientation: MrCrayfish's **Backpacked** (LGPL-2.1 – ideas only, no code or te
    **Designs from Backpacked (owner decision 2026-12-09, package D1):** twelve models from the Backpacked mod
    (MrCrayfish; rights handled by the owner) – Vintage, Cardboard Box, Sheep Plush, Honey Jar, Trash Can, Mini Chest,
    Wandering Bag, Piglin Pack, Rocket, End Crystal, plus the Bamboo Basket and Turtle Shell models, which replace the
-   look of our Bamboo and Turtle Shell designs (their conditions stay). Models are turned to our layout and scaled
-   ×1.5 to the size of our backpack; the End Crystal is tilted but still (Backpacked animates it). Conditions as in
+   look of our Bamboo and Turtle Shell designs (their conditions stay). Models are turned to our layout, scaled
+   ×1.25 to the size of the leather backpack and moved so their back lies flush on the player's back (nothing reaches
+   into the player; owner 2026-12-09); the End Crystal is tilted but still (Backpacked animates it). Conditions as in
    Backpacked: Cardboard Box – chop 100 logs; Sheep Plush – shear a sheep 10 times; Honey Jar – honey bottle from a
    beehive or nest; Trash Can – bone meal from a composter 10 times; Mini Chest – open an unopened buried treasure
    chest; Wandering Bag – trade with a wandering trader; Piglin Pack – barter 5 times by handing a piglin a gold ingot;

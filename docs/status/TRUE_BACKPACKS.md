@@ -8,6 +8,7 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
 
 ## History
+- 2026-12-09: D1 owner feedback – designs at ×1.25 (size of the leather backpack, was ×1.5), back flush at the player's back; client test has an exact side view per design (head and body turned between ticks).
 - 2026-12-09: D1 – owner chose twelve Backpacked models (End Crystal, Rocket, Honey Jar, Cardboard Box, Turtle Shell, Wandering Bag, Piglin Pack, Mini Chest, Bamboo Basket, Sheep Plush, Trash Can, Vintage); rights handled by the owner. Converted with a script (180° turn, ×1.5, our worn/placed layout), Backpacked unlock challenges (`DesignChallenges` attachment, stats, two observe-only mixins on the loot-table and trade advancement triggers), Vintage = all 54 slots (EIGENER VORSCHLAG), design grid 5 x 3.
 - 2026-12-09: owner check OK (panda mission, padlock, hold green). R5 finished: magnet benchmark (`docs/benchmarks/2026-12-09-true-backpacks-0.4.0.md`), CHANGELOG, version 0.4.0. Rework 2.0 done.
 - 2026-12-09: owner – Bamboo design now unlocks by feeding 10 different pandas with bamboo (persistent player attachment `true_backpacks:fed_pandas`, counted only when vanilla takes the bamboo); hold-to-unlock fill a strong green with a bright edge; lock icon redrawn as a padlock (arched shackle, keyhole). More designs follow in later updates.

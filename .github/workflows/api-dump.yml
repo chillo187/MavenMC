@@ -37,14 +37,7 @@ jobs:
           p net.minecraft.advancements.criterion.LootTableTrigger "trigger"
           p net.minecraft.advancements.criterion.TradeTrigger "trigger"
           TRJ=$(find ~/.gradle/caches -name '*trinkets*.jar' | grep -v sources | head -1); echo "TRINKETS=$TRJ"; ALL="$ALL:$TRJ"
-          unzip -l "$TRJ" | grep -i "client.*\.class" | awk '{print $4}' | head -60
-          p eu.pb4.trinkets.api.client.TrinketRenderer "."
-          for c in $(unzip -l "$TRJ" | awk '{print $4}' | grep -i 'client/.*render.*\.class$' | grep -v '\$' | sed 's#/#.#g; s#\.class$##' | head -12); do p "$c" "public|static|submit"; done
-          p net.minecraft.client.gui.components.toasts.Toast "."
-          p net.minecraft.client.gui.components.toasts.ToastManager "addToast|getNotificationDisplayTimeMultiplier"
-          p net.minecraft.client.gui.components.toasts.AdvancementToast "."
-          m net.minecraft.client.gui.components.toasts.AdvancementToast "extractRenderState|render"
-          p net.minecraft.client.renderer.item.ItemModelResolver "update|append"
-          p net.minecraft.client.renderer.item.ItemStackRenderState "submit|clear"
-          p net.minecraft.world.item.ItemDisplayContext "NONE|HEAD"
-          p net.minecraft.core.component.DataComponents "ITEM_MODEL"
+          unzip -l "$TRJ" | awk '{print $4}' | grep 'impl/client/render'
+          javap -cp "$ALL" -p -c 'eu.pb4.trinkets.api.client.renderer.element.ItemStackTrinketElement' | sed -n '1,200p'
+          for c in $(unzip -l "$TRJ" | awk '{print $4}' | grep 'ItemStackTrinketElement\$' | sed 's#/#.#g; s#\.class$##'); do javap -cp "$ALL" -p -c "$c" | head -150; done
+          for c in $(unzip -l "$TRJ" | awk '{print $4}' | grep 'impl/client/render/.*class$' | grep -v ModelPartBounds | sed 's#/#.#g; s#\.class$##'); do echo "== $c"; javap -cp "$ALL" -p -c "$c" | grep -A90 "void setupAttachedRenderer" | head -130; done

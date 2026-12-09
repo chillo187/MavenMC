@@ -66,7 +66,9 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             dump(context, "lock-tooltip", 900, 520);
             context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
-            context.waitTicks(30);
+            context.waitTicks(12);
+            dump(context, "holding", 900, 520);
+            context.waitTicks(18);
             context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
             int unlockedAfterHold = world.getServer().computeOnServer(server ->

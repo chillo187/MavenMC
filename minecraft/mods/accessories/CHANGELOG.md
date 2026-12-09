@@ -1,9 +1,10 @@
 # Changelog – True Accessories
 
-## 0.3.0 – in development (not published)
+## 0.3.0 – 2026-12-09 (ready, not published – owner decision: no public releases before all mods and the launcher are done)
 - S5: Vampire Fangs (heal 20 % of melee damage dealt, up to 3 hearts), Lucky Charm (clover necklace, +1 Fortune),
   Crystal Heart (necklace, +5 hearts), Snowshoes (walk on powder snow, 30 % faster on snow) – effects from Artifacts,
   fangs and clover necklace drawn by us.
+- A resting Mimic shows no health bar in True HealthBar (its hook `true_healthbar:hide`).
 
 ## 0.2.0 – 2026-12-09 (ready, not published – owner decision: no public releases before all mods and the launcher are done)
 - S1 special abilities (from Artifacts): Angler's Hat (was Feather Hat; +1 Luck of the Sea, +1 Lure), Digging Claws

@@ -2,12 +2,9 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** 2026-12-09 – True Accessories 0.2.0 ready (not published): special abilities from Artifacts S1–S4
-(spec decisions 40–45) owner-checked, ring button, Mimic wakes on right click, benchmark
-`docs/benchmarks/2026-12-09-true-accessories-0.2.0.md`. Waiting for True HealthBar (request below: hide the bar of a
-resting Mimic).
-S5 (decision 46: Vampire Fangs, Lucky Charm, Crystal Heart, Snowshoes) built for 0.3.0, waiting for the owner's
-check.
+**Current:** 2026-12-09 – True Accessories 0.3.0 ready (not published): 0.2.0 plus S5 (decision 46: Vampire Fangs,
+Lucky Charm, Crystal Heart, Snowshoes), owner-checked. True HealthBar built the hide hook, so resting Mimics show no
+health bar. Overview of all pieces: Sheet "True Accessories – Übersicht aller Teile".
 Next: owner's next wishes.
 
 ## Answers to other chats
@@ -15,7 +12,7 @@ Next: owner's next wishes.
   backpack panel button can fold the accessory sidebar in.
 
 ## Requests to other chats
-- **To True HealthBar (2026-12-09, owner request): hide the bar of a resting Mimic.** A Mimic that still rests as a
+- **Done (True HealthBar built it 2026-12-09, `HideHooks`) – To True HealthBar (2026-12-09, owner request): hide the bar of a resting Mimic.** A Mimic that still rests as a
   chest must not show a health bar; it should appear only once the Mimic wakes. Proposal without a code dependency in
   either direction: True HealthBar reads the Fabric entrypoint `true_healthbar:hide` (type
   `java.util.function.Predicate<net.minecraft.world.entity.LivingEntity>`, e.g. via

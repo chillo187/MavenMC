@@ -36,28 +36,33 @@ jobs:
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
           pp() { echo "===== FULL $1"; javap -cp "$ALL" -p "$1" || echo "MISSING $1"; }
           pc() { echo "===== CODE $1 $2"; javap -cp "$ALL" -p -c "$1" | awk -v m="$2" 'index($0, m"(")>0 {f=1} f {print} f && /^$/ {exit}'; }
-          pp net.minecraft.client.CameraType
-          pp net.minecraft.client.Camera
-          javap -cp "$ALL" -p -c net.minecraft.client.Camera
-          pp net.minecraft.client.Minecraft | grep -iE "camera|pick|hitResult|handleKeybinds|startAttack|startUse|continueAttack|runTick|void tick"
-          for x in handleKeybinds startAttack startUseItem continueAttack pickBlockOrEntity pick; do pc net.minecraft.client.Minecraft $x; done
-          pp net.minecraft.client.renderer.GameRenderer | grep -iE "pick|camera|bob|fov"
-          pc net.minecraft.client.renderer.GameRenderer pick
-          pc net.minecraft.client.player.LocalPlayer pick
-          pc net.minecraft.client.player.LocalPlayer raycastHitResult
-          pp net.minecraft.client.player.LocalPlayer | grep -iE "pick|raycast|rot|aiStep|sendPosition"
-          pp net.minecraft.client.MouseHandler
-          pc net.minecraft.client.MouseHandler turnPlayer
-          echo "===== crosshair users of CameraType"
-          for j in "$CLIENT"; do mkdir -p /tmp/c && unzip -qo "$j" 'net/minecraft/client/*' -d /tmp/c; done
-          grep -rlE "CameraType" /tmp/c | sed 's#/tmp/c/##' | grep -v '\$'
-          for c in net.minecraft.client.gui.Gui net.minecraft.client.gui.Hud; do javap -cp "$ALL" -p $c | grep -iE "crosshair|overlayMessage|canRender" ; pc $c extractCrosshair; pc $c extractOverlayMessage; done
-          pp net.minecraft.client.Options | grep -iE "camera|perspective"
+          set +e
+          pp net.minecraft.client.gui.Hud
+          pc net.minecraft.client.gui.Hud extractCrosshair
+          pc net.minecraft.client.gui.Hud extractOverlayMessage
+          pc net.minecraft.client.gui.Hud canRenderCrosshairForSpectator
+          pp net.minecraft.client.Options
           pc net.minecraft.client.Options setCameraType
           pp net.minecraft.client.player.ClientInput
           pc net.minecraft.client.player.KeyboardInput tick
           pp net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
           pp net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
-          grep -rlaE "key.mouse|KEY_O" /tmp/c | head
-          pc net.minecraft.client.Options '<init>' | grep -E "String key\." -A6 | grep -E "String key|sipush|bipush|iconst" | head -120
+          echo "===== callers of pick"
+          javap -cp "$ALL" -p -c net.minecraft.client.Minecraft | grep -E "^  [a-z].*;$|Method pick:|Camera.update|GameRenderer.update|handleAccumulatedMovement|handleKeybinds|GameRenderer.extract|GameRenderer.render"| grep -B1 -E "^ {6,}"
+          echo "===== key defaults"
+          javap -cp "$ALL" -p -c net.minecraft.client.Options | grep -E "String key\.|sipush|bipush" | grep -A1 "String key\."
+          javap -cp "$ALL" -constants -p com.mojang.blaze3d.platform.InputConstants | grep -E "KEY_[A-Z] |KEY_F5|KEY_LALT"
+          pc net.minecraft.client.player.LocalPlayer aiStep
+          pc net.minecraft.world.entity.Entity turn
+          pp net.minecraft.world.entity.projectile.ProjectileUtil
+          pp net.minecraft.world.level.ClipContext
+          pp net.minecraft.client.renderer.entity.player.AvatarRenderer
+          pp net.minecraft.client.renderer.entity.LivingEntityRenderer
+          pc net.minecraft.client.renderer.entity.LivingEntityRenderer submit
+          pc net.minecraft.client.renderer.entity.LivingEntityRenderer getRenderType
+          pp net.minecraft.client.renderer.SubmitNodeCollector
+          pp net.minecraft.client.renderer.OrderedSubmitNodeCollector
+          pp net.minecraft.client.renderer.rendertype.RenderType
+          pp net.minecraft.client.renderer.rendertype.RenderTypes
+          pp net.minecraft.client.renderer.entity.EntityRenderDispatcher
           exit 0

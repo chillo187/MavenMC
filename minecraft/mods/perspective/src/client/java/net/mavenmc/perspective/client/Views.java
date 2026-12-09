@@ -5,13 +5,15 @@ import net.mavenmc.perspective.view.View;
 import net.mavenmc.perspective.view.ViewCycle;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The active view. Vanilla's {@link CameraType} stays the single source for "first person or not", so other mods keep
- * working: the shoulder view is {@link CameraType#THIRD_PERSON_BACK} plus a flag here.
+ * working: the own views are {@link CameraType#THIRD_PERSON_BACK} plus a note here.
  */
 public final class Views {
-    private static boolean shoulder;
+    /** {@link View#FREE} or {@link View#SHOULDER} while one of them is in use. */
+    private static @Nullable View own;
     private static boolean restored;
 
     private Views() {
@@ -21,7 +23,7 @@ public final class Views {
         return switch (minecraft.options.getCameraType()) {
             case FIRST_PERSON -> View.FIRST_PERSON;
             case THIRD_PERSON_FRONT -> View.THIRD_PERSON_FRONT;
-            case THIRD_PERSON_BACK -> shoulder ? View.SHOULDER : View.THIRD_PERSON;
+            case THIRD_PERSON_BACK -> own != null ? own : View.THIRD_PERSON;
         };
     }
 
@@ -35,23 +37,23 @@ public final class Views {
     }
 
     private static CameraType enter(Minecraft minecraft, View view) {
-        if (shoulder && view != View.SHOULDER) {
-            ShoulderCamera.leave(minecraft.player);
+        if (own != null && view != own) {
+            OwnCamera.leave(minecraft.player);
         }
-        shoulder = view == View.SHOULDER;
-        ShoulderCamera.reset();
+        own = view.ownCamera() ? view : null;
+        OwnCamera.reset();
         return switch (view) {
             case FIRST_PERSON -> CameraType.FIRST_PERSON;
-            case THIRD_PERSON, SHOULDER -> CameraType.THIRD_PERSON_BACK;
+            case THIRD_PERSON, FREE, SHOULDER -> CameraType.THIRD_PERSON_BACK;
             case THIRD_PERSON_FRONT -> CameraType.THIRD_PERSON_FRONT;
         };
     }
 
     static void tick(Minecraft minecraft) {
-        // Other code changed the camera type directly: the shoulder view is over.
-        if (shoulder && minecraft.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
-            shoulder = false;
-            ShoulderCamera.reset();
+        // Other code changed the camera type directly: our view is over.
+        if (own != null && minecraft.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
+            own = null;
+            OwnCamera.reset();
         }
     }
 

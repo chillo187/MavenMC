@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
 import java.util.Comparator;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -15,9 +16,13 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.perspective.client.TruePerspectiveClient;
 import net.mavenmc.perspective.client.ViewName;
 import net.mavenmc.perspective.client.Views;
+import net.mavenmc.perspective.client.fade.CharacterFade;
+import net.mavenmc.perspective.view.AimMath;
 import net.mavenmc.perspective.view.View;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,9 +35,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Client game test with real key presses: F5 goes through all views and names them; in the shoulder view the camera
+ * Client game test with real key presses: F5 goes through all views and names them; in the free view the mouse turns only the
+ * camera and the character (or his horse) goes where the keys point; in the shoulder view the camera
  * sits beside the player, U switches the side, attacks and blocks land under the crosshair, walking follows the camera
- * and a wall pulls the camera in. Screenshots go to the log.
+ * a wall pulls the camera in and the character with his equipment fades. Screenshots go to the log.
  */
 public final class TruePerspectiveClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("true_perspective/client_gametest");
@@ -53,7 +59,11 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             f5(context);
             expectView(context, View.THIRD_PERSON_FRONT, CameraType.THIRD_PERSON_FRONT, "Third Person Frontal Vanilla");
             f5(context);
+            expectView(context, View.FREE, CameraType.THIRD_PERSON_BACK, "Free Third Person");
+            freeView(context, world);
+            f5(context);
             expectView(context, View.SHOULDER, CameraType.THIRD_PERSON_BACK, "Shoulder Surfing Right");
+            look(context, 0.0F, 0.0F);
             context.waitTicks(5);
             dump(context, "shoulder-right");
 
@@ -142,8 +152,12 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             back = context.computeOnClient(client -> toCamera(client).z);
             check(back > -2.1, "the wall should pull the camera in, is " + back);
             side = side(context);
+            float alpha = context.computeOnClient(client -> CharacterFade.alpha());
+            check(alpha < 0.99F && alpha >= 0.5F, "the character should fade near the camera, opacity " + alpha);
             check(side < -0.6, "the camera should stay beside the head at a wall, is " + side);
             dump(context, "shoulder-wall");
+
+            fadeWithEquipment(context, world);
 
             // Back to first person: the player looks where the camera looked.
             f5(context);
@@ -159,12 +173,122 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
                 config.save(config.get().with(b -> {
                     b.thirdPerson = false;
                     b.thirdPersonFront = false;
+                    b.free = false;
                 }));
             });
             f5(context);
             expectView(context, View.SHOULDER, CameraType.THIRD_PERSON_BACK, "Shoulder Surfing Left");
-            LOGGER.info("[client-gametest] True Perspective: views, shoulder camera, aiming and walking OK");
+            LOGGER.info("[client-gametest] True Perspective: views, free and shoulder camera, aiming, walking, riding and fading OK");
         }
+    }
+
+    /** Free view: mouse turns only the camera, the character walks and turns by the keys, attacks go to the crosshair. */
+    private static void freeView(ClientGameTestContext context, TestSingleplayerContext world) {
+        look(context, 0.0F, 0.0F);
+        check(Math.abs(side(context)) < 0.05, "the free camera should be behind the player, side " + side(context));
+        context.waitTicks(40); // the mouse is grabbed and its first move is ignored by the game
+        context.getInput().moveCursor(1, 0);
+        context.waitTicks(2);
+        float yawBefore = context.computeOnClient(client -> client.player.getYRot());
+        float cameraBefore = context.computeOnClient(client -> client.gameRenderer.mainCamera().yRot());
+        for (int i = 0; i < 4; i++) {
+            context.getInput().moveCursor(150, 0);
+            context.waitTicks(2);
+        }
+        float cameraAfter = context.computeOnClient(client -> client.gameRenderer.mainCamera().yRot());
+        float yawAfter = context.computeOnClient(client -> client.player.getYRot());
+        check(cameraAfter - cameraBefore > 30.0F, "the mouse should turn the free camera, " + cameraBefore + " -> " + cameraAfter);
+        check(Math.abs(yawAfter - yawBefore) < 0.01F, "the mouse must not turn the character, " + yawBefore + " -> " + yawAfter);
+        dump(context, "free-orbit");
+        look(context, 0.0F, 15.0F);
+
+        // Towards the camera, then to the right: straight in the direction of the keys, the character turns there.
+        walk(context, options -> options.keyDown, 0.0, -1.0, 180.0F);
+        walk(context, options -> options.keyRight, -1.0, 0.0, 90.0F);
+        dump(context, "free-walk-right");
+
+        // The character looks to the right; the attack turns him to the mob under the crosshair.
+        look(context, 0.0F, 0.0F);
+        world.getServer().runCommand("execute as @p at @s run summon minecraft:husk ~ ~ ~2.4 {NoAI:1b,PersistenceRequired:1b,Silent:1b}");
+        context.waitTicks(20);
+        int husk = context.computeOnClient(client -> client.hitResult instanceof EntityHitResult hit ? hit.getEntity().getId() : -1);
+        check(husk >= 0, "the crosshair of the free view should hit the husk");
+        check(healthBarTarget(context) == husk, "True HealthBar should use the crosshair of the free view, found "
+                + healthBarTarget(context));
+        float before = health(context, husk);
+        context.getInput().pressKey(options -> options.keyAttack);
+        context.waitTicks(20);
+        check(health(context, husk) < before, "the attack in the free view should hit the husk under the crosshair");
+        float yaw = context.computeOnClient(client -> client.player.getYRot());
+        check(Math.abs(AimMath.wrapDegrees(yaw)) < 5.0F, "the character should face the husk, yaw " + yaw);
+        dump(context, "free-attack");
+        world.getServer().runCommand("kill @e[type=minecraft:husk]");
+        context.waitTicks(40);
+
+        // Riding: the horse goes where the keys point.
+        world.getServer().runCommand("execute as @p at @s run summon minecraft:horse ~ ~ ~ {Tame:1b,equipment:{saddle:{id:\"minecraft:saddle\"}},Tags:[\"ride\"]}");
+        world.getServer().runCommand("ride @p mount @e[tag=ride,limit=1]");
+        context.waitTicks(10);
+        check(context.computeOnClient(client -> client.player.isPassenger()), "the player should ride the horse");
+        walk(context, options -> options.keyDown, 0.0, -1.0, 180.0F);
+        dump(context, "free-ride");
+        world.getServer().runCommand("ride @p dismount");
+        world.getServer().runCommand("kill @e[tag=ride]");
+        context.waitTicks(25);
+        look(context, 0.0F, 0.0F);
+    }
+
+    /** Holds a key and checks the walked direction (camera looking along +z) and where the character looks. */
+    private static void walk(ClientGameTestContext context, Function<Options, KeyMapping> key, double x, double z, float yaw) {
+        Vec3 start = context.computeOnClient(client -> client.player.position());
+        context.getInput().holdKey(key);
+        context.waitTicks(25);
+        float walkingYaw = context.computeOnClient(client -> client.player.getYRot());
+        context.getInput().releaseKey(key);
+        context.waitTicks(8);
+        Vec3 way = context.computeOnClient(client -> client.player.position()).subtract(start);
+        double along = way.x * x + way.z * z;
+        double across = Math.abs(way.x * z - way.z * x);
+        check(along > 2.0 && across < 0.4 + along * 0.1, "walking should follow the keys (" + x + ", " + z + "), went " + way);
+        check(Math.abs(AimMath.wrapDegrees(walkingYaw - yaw)) < 6.0F, "the character should look in walking direction " + yaw
+                + ", looks " + walkingYaw);
+    }
+
+    /** The whole character fades near the camera: armor, held and sheathed sword, backpack; in the inventory it is solid. */
+    private static void fadeWithEquipment(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("item replace entity @p armor.chest with minecraft:diamond_chestplate[enchantments={\"minecraft:protection\":1}]");
+        world.getServer().runCommand("item replace entity @p armor.head with minecraft:golden_helmet");
+        world.getServer().runCommand("item replace entity @p weapon.mainhand with minecraft:iron_sword");
+        world.getServer().runCommand("item replace entity @p weapon.offhand with minecraft:shield");
+        context.waitTicks(40);
+        dump(context, "fade-armor");
+        world.getServer().runOnServer(server -> {
+            try {
+                var player = server.getPlayerList().getPlayers().getFirst();
+                var slot = (net.minecraft.world.Container) java.util.Arrays.stream(Class.forName("net.mavenmc.backpacks.BackSlot").getMethods())
+                        .filter(m -> m.getName().equals("inventory")).findFirst().orElseThrow().invoke(null, player);
+                slot.setItem(0, new net.minecraft.world.item.ItemStack(BuiltInRegistries.ITEM.getValue(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath("true_backpacks", "diamond_backpack"))));
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError("True Backpacks should be loaded in this test", e);
+            }
+        });
+        context.waitTicks(10);
+        dump(context, "fade-backpack");
+        KeyMapping sheath;
+        try {
+            sheath = (KeyMapping) Class.forName("net.mavenmc.combat.client.TrueCombatClient").getField("SHEATH_KEY").get(null);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("True Combat should be loaded in this test", e);
+        }
+        context.getInput().pressKey(sheath);
+        context.waitTicks(30);
+        dump(context, "fade-sheathed");
+        context.getInput().pressKey(options -> options.keyInventory);
+        context.waitTicks(10);
+        dump(context, "fade-inventory");
+        context.runOnClient(client -> client.gui.screen().onClose());
+        context.waitTicks(5);
     }
 
     private static void f5(ClientGameTestContext context) {

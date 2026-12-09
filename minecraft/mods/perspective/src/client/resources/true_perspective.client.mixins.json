@@ -5,10 +5,16 @@
   "client": [
     "CameraMixin",
     "ClientInputMixin",
+    "HealthBarTargetMixin",
     "HudMixin",
     "KeyboardInputMixin",
+    "LevelExtractorMixin",
+    "LivingEntityRendererMixin",
     "MinecraftMixin",
-    "MouseHandlerMixin"
+    "MouseHandlerMixin",
+    "RenderSetupAccessor",
+    "RenderTypeAccessor",
+    "TextureBindingAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

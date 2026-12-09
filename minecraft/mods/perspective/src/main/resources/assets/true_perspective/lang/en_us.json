@@ -22,5 +22,19 @@
   "true_perspective.config.sideways": "Distance to the side (cm)",
   "true_perspective.config.sideways.tooltip": "100 cm are 1 block.",
   "true_perspective.config.height": "Height above the eyes (cm)",
-  "true_perspective.config.height.tooltip": "100 cm are 1 block; negative = lower."
+  "true_perspective.config.height.tooltip": "100 cm are 1 block; negative = lower.",
+  "true_perspective.config.category.free": "Free camera",
+  "true_perspective.config.category.fade": "Transparent character",
+  "true_perspective.config.free": "Free Third Person",
+  "true_perspective.config.free.tooltip": "The free camera is part of the F5 cycle.",
+  "true_perspective.config.freeDistance": "Distance behind (cm)",
+  "true_perspective.config.freeDistance.tooltip": "100 cm are 1 block.",
+  "true_perspective.config.turnSpeed": "Turning speed of the character (%)",
+  "true_perspective.config.turnSpeed.tooltip": "How fast the character turns into the walking direction.",
+  "true_perspective.config.fade": "Transparent when the camera is near",
+  "true_perspective.config.fade.tooltip": "Only on your screen, in all views from outside.",
+  "true_perspective.config.fadeStrength": "Transparency (%)",
+  "true_perspective.config.fadeStrength.tooltip": "How transparent the character is when the camera is very near.",
+  "true_perspective.config.fadeDistance": "Starts at distance (cm)",
+  "true_perspective.config.fadeDistance.tooltip": "100 cm are 1 block."
 }

@@ -19,7 +19,8 @@ class PerspectiveTest {
     void cycleFollowsTheOwnersOrderAndSkipsDisabledViews() {
         assertEquals(View.THIRD_PERSON, ViewCycle.next(View.FIRST_PERSON, v -> true));
         assertEquals(View.THIRD_PERSON_FRONT, ViewCycle.next(View.THIRD_PERSON, v -> true));
-        assertEquals(View.SHOULDER, ViewCycle.next(View.THIRD_PERSON_FRONT, v -> true));
+        assertEquals(View.FREE, ViewCycle.next(View.THIRD_PERSON_FRONT, v -> true));
+        assertEquals(View.SHOULDER, ViewCycle.next(View.FREE, v -> true));
         assertEquals(View.FIRST_PERSON, ViewCycle.next(View.SHOULDER, v -> true));
         assertEquals(View.SHOULDER, ViewCycle.next(View.FIRST_PERSON, v -> v == View.SHOULDER));
         assertEquals(View.FIRST_PERSON, ViewCycle.next(View.FIRST_PERSON, v -> false));
@@ -31,6 +32,7 @@ class PerspectiveTest {
         assertEquals("First-Person", View.FIRST_PERSON.displayName(Side.RIGHT));
         assertEquals("Third Person Vanilla", View.THIRD_PERSON.displayName(Side.RIGHT));
         assertEquals("Third Person Frontal Vanilla", View.THIRD_PERSON_FRONT.displayName(Side.RIGHT));
+        assertEquals("Free Third Person", View.FREE.displayName(Side.RIGHT));
         assertEquals("Shoulder Surfing Left", View.SHOULDER.displayName(Side.LEFT));
         assertEquals("Shoulder Surfing Right", View.SHOULDER.displayName(Side.RIGHT));
     }
@@ -78,6 +80,25 @@ class PerspectiveTest {
                 }
             }
         }
+    }
+
+    @Test
+    void walkingYawPointsWhereTheKeysGo() {
+        for (float camera = -180; camera < 180; camera += 45) {
+            for (float[] keys : new float[][] {{0, 1}, {1, 0}, {0, -1}, {-1, 0}, {0.7F, 0.7F}, {-0.7F, -0.7F}}) {
+                double[] wanted = world(keys[0], keys[1], camera);
+                float expected = AimMath.yawTo(wanted[0], wanted[1]);
+                assertEquals(0.0F, AimMath.wrapDegrees(AimMath.walkingYaw(keys[0], keys[1], camera) - expected), EPS);
+            }
+        }
+    }
+
+    @Test
+    void characterFadesNearTheCamera() {
+        assertEquals(1.0F, AimMath.characterAlpha(4.0, 1.5, 0.5F), EPS);
+        assertEquals(1.0F, AimMath.characterAlpha(1.5, 1.5, 0.5F), EPS);
+        assertEquals(0.75F, AimMath.characterAlpha(1.0, 1.5, 0.5F), EPS);
+        assertEquals(0.5F, AimMath.characterAlpha(0.2, 1.5, 0.5F), EPS);
     }
 
     @Test

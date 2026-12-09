@@ -37,35 +37,11 @@ jobs:
           pp() { echo "===== FULL $1"; javap -cp "$ALL" -p "$1" || echo "MISSING $1"; }
           pc() { echo "===== CODE $1 $2"; javap -cp "$ALL" -p -c "$1" | awk -v m="$2" 'index($0, m"(")>0 {f=1} f {print} f && /^$/ {exit}'; }
           set +e
-          pp 'net.minecraft.client.renderer.rendertype.RenderSetup'
-          pp 'net.minecraft.client.renderer.rendertype.RenderSetup$TextureBinding'
-          pp 'net.minecraft.client.renderer.rendertype.RenderSetup$RenderSetupBuilder'
-          pp 'net.minecraft.client.renderer.rendertype.RenderTypes'
-          pp 'net.minecraft.client.renderer.entity.EntityRenderDispatcher'
-          pp 'net.minecraft.client.renderer.extract.LevelExtractor'
-          pp 'net.minecraft.client.renderer.SubmitNodeStorage'
-          pp 'net.minecraft.client.renderer.SubmitNodeCollection'
-          pp 'net.minecraft.client.renderer.SubmitNodeCollector$CustomGeometryRenderer'
-          pp 'net.minecraft.client.renderer.state.level.CameraRenderState'
-          pp 'net.minecraft.client.renderer.state.level.LevelRenderState'
-          pp 'net.minecraft.client.renderer.state.level.PlayerRenderState'
-          pp 'net.minecraft.client.renderer.feature.ItemFeatureRenderer'
-          pp 'net.minecraft.client.renderer.feature.ModelFeatureRenderer'
-          pp 'net.minecraft.client.renderer.item.ItemStackRenderState$FoilType'
-          pp 'net.minecraft.client.renderer.Sheets'
-          pp 'net.minecraft.client.renderer.LevelRenderer'
-          pp net.minecraft.client.resources.model.geometry.ItemQuads
-          pp net.minecraft.client.resources.model.geometry.BakedQuad
-          pp 'net.minecraft.client.resources.model.geometry.BakedQuad$MaterialInfo'
-          pp com.mojang.blaze3d.vertex.VertexConsumer
-          pp com.mojang.blaze3d.vertex.QuadInstance
-          javap -cp "$ALL" -p -c net.minecraft.client.renderer.rendertype.RenderTypes | grep -nE "String (entity|item|armor|glint|eyes)|entity|ENTITY|ITEM|sortOnUpload|affects|Outline" | cut -c1-220 | head -250
-          javap -cp "$ALL" -p -c net.minecraft.client.renderer.feature.ItemFeatureRenderer
-          javap -cp "$ALL" -p -c net.minecraft.client.renderer.SubmitNodeCollection | cut -c1-230
-          javap -cp "$ALL" -p -c net.minecraft.client.renderer.rendertype.RenderSetup | cut -c1-200
-          pc net.minecraft.client.renderer.entity.EntityRenderDispatcher submit
-          pc net.minecraft.client.renderer.extract.LevelExtractor extractVisibleEntities
-          pc net.minecraft.client.renderer.extract.LevelExtractor extractEntity
-          pc net.minecraft.client.renderer.LevelRenderer submitEntities
-          pc net.minecraft.client.model.Model renderType
+          javap -cp "$ALL" -p -c net.minecraft.client.renderer.rendertype.RenderTypes | grep -E "^  (public|private).*\);$|String |RenderPipelines\." | cut -c1-200
+          echo "===== PIPE"
+          javap -cp "$ALL" -p -c net.minecraft.client.renderer.RenderPipelines | grep -E "String |BlendFunction|ColorTarget|withShaderDefine|DepthStencil|buildSnippet|putstatic" | grep -B14 -E "putstatic.*(ARMOR_TRIM|ENTITY_TRANSLUCENT_CULL|ENTITY_CUTOUT_CULL|ARMOR_CUTOUT_NO_CULL|ENTITY_TRANSLUCENT|ITEM_TRANSLUCENT|ENTITY_SNIPPET)[A-Z_]*:" | cut -c1-170
+          unzip -p "$CLIENT" assets/minecraft/shaders/core/entity.fsh 2>/dev/null | head -80
+          for j in $(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*'); do unzip -l "$j" 2>/dev/null | grep -q "shaders/core/entity.fsh" && { echo "===== FSH $j"; unzip -p "$j" assets/minecraft/shaders/core/entity.fsh; break; }; done
+          pc net.minecraft.client.renderer.SubmitNodeCollection submitModel
+          pc net.minecraft.client.renderer.entity.EntityRenderer createRenderState
           exit 0

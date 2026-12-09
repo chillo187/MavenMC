@@ -46,7 +46,7 @@ public final class TrueBackpacksClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(net.mavenmc.backpacks.DesignUnlockedPayload.TYPE, (payload, context) -> {
             BackpackDesign[] designs = BackpackDesign.values();
             if (payload.design() >= 0 && payload.design() < designs.length) {
-                context.client().getToastManager().addToast(new DesignUnlockedToast(designs[payload.design()]));
+                context.client().gui.toastManager().addToast(new DesignUnlockedToast(designs[payload.design()]));
             }
         });
         BlockEntityRendererRegistry.register(BackpackBlocks.BLOCK_ENTITY, context -> new BackpackNameTagRenderer());

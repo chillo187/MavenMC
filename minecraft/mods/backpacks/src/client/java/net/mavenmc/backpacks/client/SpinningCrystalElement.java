@@ -69,9 +69,9 @@ public record SpinningCrystalElement(AttachmentSettings settings) implements Tri
                 pose.translate(0.0F, bob, 0.0F);
                 innerState.submit(pose, collector, light, overlay, outline);
                 pose.translate(PIVOT_X, PIVOT_Y, PIVOT_Z);
-                pose.mulPose(Axis.YP.rotationDegrees(spin));
-                pose.mulPose(Axis.XP.rotationDegrees(45.0F));
-                pose.mulPose(Axis.ZP.rotationDegrees(30.0F));
+                pose.rotateDegrees(Axis.YP, spin);
+                pose.rotateDegrees(Axis.XP, 45.0F);
+                pose.rotateDegrees(Axis.ZP, 30.0F);
                 pose.translate(-PIVOT_X, -PIVOT_Y, -PIVOT_Z);
                 frameState.submit(pose, collector, light, overlay, outline);
                 pose.popPose();

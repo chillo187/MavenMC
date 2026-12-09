@@ -97,7 +97,7 @@ class PerspectiveTest {
     void characterFadesNearTheCamera() {
         assertEquals(1.0F, AimMath.characterAlpha(4.0, 1.5, 0.5F), EPS);
         assertEquals(1.0F, AimMath.characterAlpha(1.5, 1.5, 0.5F), EPS);
-        assertEquals(0.75F, AimMath.characterAlpha(1.0, 1.5, 0.5F), EPS);
+        assertEquals(0.75F, AimMath.characterAlpha(1.125, 1.5, 0.5F), EPS);
         assertEquals(0.5F, AimMath.characterAlpha(0.2, 1.5, 0.5F), EPS);
     }
 

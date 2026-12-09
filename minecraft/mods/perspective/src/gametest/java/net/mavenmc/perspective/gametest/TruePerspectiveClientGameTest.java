@@ -153,7 +153,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             check(back > -2.1, "the wall should pull the camera in, is " + back);
             side = side(context);
             float alpha = context.computeOnClient(client -> CharacterFade.alpha());
-            check(alpha < 0.99F && alpha >= 0.5F, "the character should fade near the camera, opacity " + alpha);
+            check(alpha < 0.8F && alpha >= 0.5F, "the character should fade near the camera, opacity " + alpha);
             check(side < -0.6, "the camera should stay beside the head at a wall, is " + side);
             dump(context, "shoulder-wall");
 
@@ -178,7 +178,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             });
             f5(context);
             expectView(context, View.SHOULDER, CameraType.THIRD_PERSON_BACK, "Shoulder Surfing Left");
-            LOGGER.info("[client-gametest] True Perspective: views, free and shoulder camera, aiming, walking, riding and fading OK");
+            LOGGER.info("[client-gametest] True Perspective: views, free and shoulder camera, aiming, walking, rolling, riding and fading OK");
         }
     }
 
@@ -206,6 +206,20 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
         walk(context, options -> options.keyDown, 0.0, -1.0, 180.0F);
         walk(context, options -> options.keyRight, -1.0, 0.0, 90.0F);
         dump(context, "free-walk-right");
+
+        // True Combat's dodge roll goes where the character walks: towards the camera.
+        KeyMapping roll = combatKey("ROLL_KEY");
+        Vec3 start = context.computeOnClient(client -> client.player.position());
+        context.getInput().holdKey(options -> options.keyDown);
+        context.waitTicks(12);
+        context.getInput().pressKey(roll);
+        context.waitTicks(6);
+        dump(context, "free-roll");
+        context.waitTicks(10);
+        context.getInput().releaseKey(options -> options.keyDown);
+        context.waitTicks(20);
+        Vec3 rolled = context.computeOnClient(client -> client.player.position()).subtract(start);
+        check(rolled.z < -3.0 && Math.abs(rolled.x) < 0.5, "the roll should go towards the camera, went " + rolled);
 
         // The character looks to the right; the attack turns him to the mob under the crosshair.
         look(context, 0.0F, 0.0F);
@@ -262,6 +276,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
         world.getServer().runCommand("item replace entity @p weapon.offhand with minecraft:shield");
         context.waitTicks(40);
         dump(context, "fade-armor");
+        world.getServer().runCommand("item replace entity @p weapon.offhand with minecraft:air");
         world.getServer().runOnServer(server -> {
             try {
                 var player = server.getPlayerList().getPlayers().getFirst();
@@ -275,13 +290,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
         });
         context.waitTicks(10);
         dump(context, "fade-backpack");
-        KeyMapping sheath;
-        try {
-            sheath = (KeyMapping) Class.forName("net.mavenmc.combat.client.TrueCombatClient").getField("SHEATH_KEY").get(null);
-        } catch (ReflectiveOperationException e) {
-            throw new AssertionError("True Combat should be loaded in this test", e);
-        }
-        context.getInput().pressKey(sheath);
+        context.getInput().pressKey(combatKey("SHEATH_KEY"));
         context.waitTicks(30);
         dump(context, "fade-sheathed");
         context.getInput().pressKey(options -> options.keyInventory);
@@ -312,6 +321,14 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
     /** Camera position to the right (positive) of the player, for a camera looking along +z. */
     private static double side(ClientGameTestContext context) {
         return context.computeOnClient(client -> -toCamera(client).x);
+    }
+
+    private static KeyMapping combatKey(String field) {
+        try {
+            return (KeyMapping) Class.forName("net.mavenmc.combat.client.TrueCombatClient").getField(field).get(null);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("True Combat should be loaded in this test", e);
+        }
     }
 
     private static int healthBarTarget(ClientGameTestContext context) {

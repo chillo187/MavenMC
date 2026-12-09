@@ -68,7 +68,9 @@ The texts are the owner's wording and the same in every game language.
 - Armor, held items and the parts of other True mods (backpack, sheathed weapon, accessories) fade as well, without
   changes in those mods: in 26.3 the whole character with all layers is submitted through one
   `SubmitNodeCollector` (`LivingEntityRenderer.submit`). P4 wraps that collector for the own player and gives every
-  part a translucent render type and the alpha. Confirmed by reading the 26.3 classes, not yet by a build.
+  part a translucent render type and the alpha. Built and checked with screenshots (armor, shield,
+  sword, sheathed sword, backpack). While faded, the enchantment shimmer of armor is missing. Health bars, names and
+  flames stay solid; the character in the inventory screen stays solid too.
 
 ### 4.5 View name on the HUD
 - Appears on every F5 press and on every side switch, stays about 1.5 s and fades out. Pressing again replaces it.
@@ -81,9 +83,9 @@ The texts are the owner's wording and the same in every game language.
 | Views 2, 3, 4 and 5 in the F5 cycle, each on/off | on (first person always stays) |
 | Remember the last view after a restart | on |
 | Show the view name | on |
-| Free view: camera distance, turning speed of the character | 4 blocks, tuned in the check |
+| Free view: camera distance, turning speed of the character | 4 blocks, 100 % |
 | Shoulder view: distance, sideways offset, height, start side | 4 / 0.75 / 0 blocks, right |
-| Transparency: on/off, strength, distance | on, 50 %, tuned in the check |
+| Transparency: on/off, strength, distance | on, 50 %, begins at 2 blocks, full from 1 block on |
 
 ### 4.7 Not included
 Features of the references that the owner did not ask for: free-look key, camera keys (arrows, page up/down), zoom by
@@ -98,7 +100,7 @@ Code of other mods that asks `getCameraType().isFirstPerson()` (True Combat `Fir
 ### 5.2 Aiming (must hold for True Combat)
 True Combat reads `minecraft.hitResult`, and as a fallback the ray along `player.getViewVector(1)`; its attack packet
 sends the player's yaw. Rule for views 4 and 5:
-- Our camera keeps its own yaw and pitch (`ShoulderCamera`); turns of the player from outside (teleport, boat) move it.
+- Our camera keeps its own yaw and pitch (`OwnCamera`); turns of the player from outside (teleport, boat) move it.
 - The aim point is the first block or entity on the camera's line of sight, starting beside the player: what stands
   between the camera and the player is ignored.
 - Vanilla's pick runs with the player looking exactly at the aim point. Reach and blocks in the way stay vanilla's
@@ -108,22 +110,24 @@ sends the player's yaw. Rule for views 4 and 5:
 - Walking input is turned by the difference between camera and player, so W goes straight along the camera.
 
 ### 5.3 Movement in view 4
-The walking input is converted into "forward" plus a player yaw in the walking direction. True Combat's roll takes
-its direction from input and yaw (`DodgeClient`), so it should roll where the player walks; a test covers this.
-True Combat's `KeyboardInputMixin` zeroes or halves the input during attacks and guard: ours must keep that result
-regardless of mixin order.
+The character turns smoothly into the walking direction while the walking direction itself follows the keys at once
+(`OwnCamera.walkingInput`). True Combat's roll takes its direction from input and yaw (`DodgeClient`) and goes where the
+player walks (tested). Our `KeyboardInput` mixin runs after True Combat's: its stop during attacks also stops turning.
+On land the character looks straight ahead while walking, under water he follows the camera up and down, while gliding
+he looks where the camera looks. Only living mounts turn with the keys; boats and minecarts keep vanilla steering.
 
 ### 5.4 Mixins and 26.3 API
-Mixins of P1/P2 (all client): `Camera` (direction, position), `Minecraft` (F5 order, pick, face the target; priority
+Mixins (all client): `Camera` (direction, position), `Minecraft` (F5 order, pick, face the target; priority
 500 so it runs before True Combat's attack and use hooks), `MouseHandler` (turning), `Hud` (crosshair), `KeyboardInput`
-and `ClientInput` (walking, sprint needs the forward key). Shared with True Combat: `Minecraft.startAttack`,
+and `ClientInput` (walking, sprinting), `LevelExtractor` and `LivingEntityRenderer.submit` (fading; the latter shared
+with True HealthBar), accessors for `RenderType`/`RenderSetup`, and the optional hook into True HealthBar's `EntityTracker.pick`. Shared with True Combat: `Minecraft.startAttack`,
 `Minecraft.startUseItem`, `KeyboardInput.tick`.
 
 ## 6. Interaction with other mods
 - **True HealthBar:** its "looked at" target uses a ray from the player's eye (`EntityTracker.pick`). View 5: the
   player looks at the crosshair point, so it fits without any change. View 4: while walking the player looks elsewhere;
-  P3 solves it here with an optional mixin (active only when True HealthBar is installed) that runs that pick in
-  crosshair direction. No change in True HealthBar needed (owner wish 2026-12-09).
+  solved here with an optional mixin (active only when True HealthBar is installed) that runs that pick in
+  crosshair direction (tested). No change in True HealthBar needed (owner wish 2026-12-09).
 - **True Combat:** attack target, step, roll, guard, bow and crossbow are tested in views 4 and 5.
 - **True HUD:** no dependency.
 - Keys used by True mods: left Alt, R (True Combat), B (True Backpacks), H (True HealthBar).

@@ -50,7 +50,7 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
 
     /** Shoulder offsets like the reference: 4 blocks back, 0.75 blocks to the side. */
     public static final PerspectiveConfig DEFAULTS = new PerspectiveConfig(true, true, true, true, true, true, Side.RIGHT,
-            400, 75, 0, 400, 100, true, 50, 150, View.FIRST_PERSON);
+            400, 75, 0, 400, 100, true, 50, 200, View.FIRST_PERSON);
 
     public static final Codec<PerspectiveConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "thirdPerson", DEFAULTS.thirdPerson()).forGetter(PerspectiveConfig::thirdPerson),

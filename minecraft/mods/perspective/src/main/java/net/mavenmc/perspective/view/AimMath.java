@@ -56,10 +56,10 @@ public final class AimMath {
      * Opacity (0–1) of the own character.
      *
      * @param distance  from the camera to the character
-     * @param fadeStart distance at which it begins to fade; from a third of it on it has {@code minimum}
+     * @param fadeStart distance at which it begins to fade; from half of it on it has {@code minimum}
      */
     public static float characterAlpha(double distance, double fadeStart, float minimum) {
-        double end = fadeStart / 3.0;
+        double end = fadeStart / 2.0;
         double share = Math.clamp((distance - end) / (fadeStart - end), 0.0, 1.0);
         return (float) (minimum + (1.0 - minimum) * share);
     }

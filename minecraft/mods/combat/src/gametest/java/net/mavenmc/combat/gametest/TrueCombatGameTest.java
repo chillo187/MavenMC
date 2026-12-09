@@ -236,6 +236,31 @@ public final class TrueCombatGameTest {
     }
 
     /**
+     * Dash attack while the server's view of the running player lags behind: the hit boxes start where the client
+     * tapped (owner report 2026-12-09: sprint attacks often dealt no damage).
+     */
+    @GameTest
+    public void dashAttackStartsWhereTheClientTapped(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        player.doTick();
+        net.minecraft.world.phys.Vec3 lagging = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 0.8));
+        player.snapTo(lagging.x, lagging.y, lagging.z, 0, 0); // looking south (+Z)
+        player.setSprinting(true);
+        net.minecraft.world.phys.Vec3 tapped = lagging.add(0, 0, 2.0); // the client already ran 2 blocks further
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
+                .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        var husk = helper.spawnWithNoFreeWill(type, 1.5F, 1, 4.6F); // 1.8 blocks ahead of the tap
+        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
+                net.mavenmc.combat.weapon.Moveset.Kind.DASH, husk.getId(), tapped, 0.0F), 0, "dash attack");
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "the husk in front of the tap took damage");
+            helper.succeed();
+        });
+    }
+
+    /**
      * A target right in front of the player is hit although the attack's step (the expected position) would lead past
      * it: the blade is also checked where the player really stands.
      */

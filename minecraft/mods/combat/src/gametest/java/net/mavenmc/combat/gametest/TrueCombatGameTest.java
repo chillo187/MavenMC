@@ -247,7 +247,7 @@ public final class TrueCombatGameTest {
         @SuppressWarnings("unchecked")
         var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
                 .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
-        var husk = helper.spawnWithNoFreeWill(type, 1.5F, 1, 4.6F); // 1.8 blocks ahead of the tap
+        var husk = helper.spawnWithNoFreeWill(type, 1.5F, 0, 4.6F); // 1.8 blocks ahead of the tap, on the floor
         // On the husk's level: the player does not fall in a game test (a dash swings high over a lower target).
         net.minecraft.world.phys.Vec3 lagging = new net.minecraft.world.phys.Vec3(husk.getX(), husk.getY(), husk.getZ() - 3.8);
         player.snapTo(lagging.x, lagging.y, lagging.z, 0, 0); // looking south (+Z)

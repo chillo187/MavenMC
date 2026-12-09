@@ -86,8 +86,8 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     @Override
     protected void init() {
         super.init();
-        // The tab above the panel needs room: keep the whole screen inside the window.
-        topPos = Math.max(topPos, -TAB_Y + 2);
+        // Centre everything including the name tab above the panel.
+        topPos = (height - (imageHeight - TAB_Y)) / 2 - TAB_Y;
         nameBox = new EditBox(font, leftPos + 20, topPos + TAB_TEXT_Y, WIDTH - 40, 9,
                 Component.translatable("gui.true_backpacks.rename"));
         nameBox.setMaxLength(BackpackMenu.MAX_NAME_LENGTH);

@@ -252,7 +252,11 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             if (!nameSynced) {
                 throw new AssertionError("the name of the placed backpack did not reach the client");
             }
+            context.runOnClient(client -> client.player.setXRot(42.0F));
+            context.waitTicks(5);
             dump(context, "nametag", 480, 300);
+            context.runOnClient(client -> client.player.setXRot(55.0F));
+            context.waitTicks(5);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
             context.waitTicks(10);
             if (!context.computeOnClient(client -> client.gui.screen() instanceof BackpackScreen)) {

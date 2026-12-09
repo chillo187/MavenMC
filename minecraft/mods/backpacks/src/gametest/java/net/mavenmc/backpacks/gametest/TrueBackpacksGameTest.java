@@ -439,6 +439,15 @@ public final class TrueBackpacksGameTest {
         helper.succeed();
     }
 
+    /** 26.3 has no EntityType constants: the panda type is looked up by id. */
+    @SuppressWarnings("unchecked")
+    private static net.minecraft.world.entity.animal.panda.Panda spawnPanda(GameTestHelper helper, BlockPos pos) {
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.animal.panda.Panda>)
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace("panda"));
+        return helper.spawn(type, pos);
+    }
+
     /**
      * Feeds {@code count} new pandas: notes each right-click like the real use-entity event, takes one bamboo as
      * vanilla does when the panda accepts it, and resolves like the end of the server tick.
@@ -447,7 +456,7 @@ public final class TrueBackpacksGameTest {
         ItemStack before = player.getMainHandItem();
         player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BAMBOO, 16));
         for (int i = 0; i < count; i++) {
-            var panda = helper.spawn(net.minecraft.world.entity.EntityType.PANDA, new BlockPos(1, 2, 1));
+            var panda = spawnPanda(helper, new BlockPos(1, 2, 1));
             net.mavenmc.backpacks.PandaFeeding.noteAttempt(player, InteractionHand.MAIN_HAND, panda);
             player.getMainHandItem().shrink(1);
             net.mavenmc.backpacks.PandaFeeding.resolveAll();
@@ -461,7 +470,7 @@ public final class TrueBackpacksGameTest {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BAMBOO, 8));
-        var panda = helper.spawn(net.minecraft.world.entity.EntityType.PANDA, new BlockPos(1, 2, 1));
+        var panda = spawnPanda(helper, new BlockPos(1, 2, 1));
         net.mavenmc.backpacks.PandaFeeding.noteAttempt(player, InteractionHand.MAIN_HAND, panda);
         net.mavenmc.backpacks.PandaFeeding.resolveAll();
         check(net.mavenmc.backpacks.PandaFeeding.fed(player) == 0, "a refused bamboo counted");
@@ -472,7 +481,7 @@ public final class TrueBackpacksGameTest {
         }
         check(net.mavenmc.backpacks.PandaFeeding.fed(player) == 1, "the same panda counted twice");
         player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.APPLE, 8));
-        var other = helper.spawn(net.minecraft.world.entity.EntityType.PANDA, new BlockPos(2, 2, 1));
+        var other = spawnPanda(helper, new BlockPos(2, 2, 1));
         net.mavenmc.backpacks.PandaFeeding.noteAttempt(player, InteractionHand.MAIN_HAND, other);
         player.getMainHandItem().shrink(1);
         net.mavenmc.backpacks.PandaFeeding.resolveAll();

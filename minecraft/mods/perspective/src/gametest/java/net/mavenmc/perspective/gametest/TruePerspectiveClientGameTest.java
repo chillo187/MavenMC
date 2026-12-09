@@ -62,11 +62,11 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             double back = context.computeOnClient(client -> toCamera(client).z);
             check(back < -3.7 && back > -4.2, "camera should be 4 blocks behind, is " + back);
 
-            // A zombie under the crosshair: the player turns to it and the attack hits it.
-            world.getServer().runCommand("execute as @p at @s run summon minecraft:zombie ~-0.75 ~ ~2.4 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:[\"aim\"]}");
+            // A husk (does not burn in daylight) under the crosshair: the player turns to it and the attack hits it.
+            world.getServer().runCommand("execute as @p at @s run summon minecraft:husk ~-0.75 ~ ~2.4 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:[\"aim\"]}");
             context.waitTicks(30);
             int zombie = context.computeOnClient(client -> client.hitResult instanceof EntityHitResult hit
-                    && "minecraft:zombie".equals(BuiltInRegistries.ENTITY_TYPE.getKey(hit.getEntity().getType()).toString())
+                    && "minecraft:husk".equals(BuiltInRegistries.ENTITY_TYPE.getKey(hit.getEntity().getType()).toString())
                     ? hit.getEntity().getId() : -1);
             check(zombie >= 0, "the crosshair should hit the zombie in front of the camera, hits "
                     + context.computeOnClient(client -> String.valueOf(client.hitResult == null ? null : client.hitResult.getType())));
@@ -79,7 +79,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             context.getInput().pressKey(options -> options.keyAttack);
             context.waitTicks(5);
             check(health(context, zombie) < before, "the attack in the shoulder view should hit the zombie");
-            world.getServer().runCommand("kill @e[type=minecraft:zombie]");
+            world.getServer().runCommand("kill @e[type=minecraft:husk]");
             context.waitTicks(30);
 
             // U: the other shoulder.

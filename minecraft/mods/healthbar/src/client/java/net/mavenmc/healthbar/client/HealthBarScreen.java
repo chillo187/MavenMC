@@ -484,6 +484,10 @@ public final class HealthBarScreen extends Screen {
             Entity entity = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("wither"))
                     .create(this.minecraft.level, EntitySpawnReason.LOAD);
             previewBoss = entity instanceof LivingEntity living ? living : null;
+            if (previewBoss != null) {
+                // Never added to the level; the render state still reads an id.
+                previewBoss.setId(-4242);
+            }
         }
         return previewBoss;
     }

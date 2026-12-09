@@ -72,8 +72,8 @@ public final class BackpackMenu extends ChestMenu {
     public static final int UNLOCK_AUGMENT = 10;
     public static final int TOGGLE_AUGMENT = 20;
 
-    /** Longest backpack name (same as the anvil). */
-    public static final int MAX_NAME_LENGTH = 50;
+    /** Longest backpack name (owner decision 2026-12-09: 20 characters). */
+    public static final int MAX_NAME_LENGTH = 20;
 
     private final int lockedInventorySlot;
     private final Predicate<Player> stillThere;

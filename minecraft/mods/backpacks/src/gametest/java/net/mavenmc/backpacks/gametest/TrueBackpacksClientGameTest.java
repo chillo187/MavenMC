@@ -239,6 +239,20 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("real right-click on the ground did not place the backpack");
             }
             dump(context, "placed", 480, 300);
+            // Name tag above the placed backpack while looking at it (owner decision 2026-12-09).
+            world.getServer().runOnServer(server -> {
+                if (server.overworld().getBlockEntity(placedAt) instanceof net.mavenmc.backpacks.BackpackBlockEntity placed) {
+                    placed.setName(net.minecraft.network.chat.Component.literal("Lager"));
+                }
+            });
+            context.waitTicks(10);
+            boolean nameSynced = context.computeOnClient(client -> client.level.getBlockEntity(placedAt)
+                    instanceof net.mavenmc.backpacks.BackpackBlockEntity placed && placed.customName() != null
+                    && placed.customName().getString().equals("Lager"));
+            if (!nameSynced) {
+                throw new AssertionError("the name of the placed backpack did not reach the client");
+            }
+            dump(context, "nametag", 480, 300);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
             context.waitTicks(10);
             if (!context.computeOnClient(client -> client.gui.screen() instanceof BackpackScreen)) {

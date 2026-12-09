@@ -3,27 +3,27 @@ package net.mavenmc.backpacks.client;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Drawing kit of the True Backpacks screens (R5 UI overhaul, owner decision 2026-12-09): a warm parchment look after
- * the reference (Backpacked), drawn from plain fills – no third-party textures. Panels have a dark outline with cut
- * corners, a brown frame, a light parchment inside with bevel and an optional dashed inner line; slots are tan insets.
+ * Drawing kit of the True Backpacks screens (R5 UI overhaul, owner decisions 2026-12-09): the shapes of the reference
+ * (Backpacked) in vanilla greys, drawn from plain fills – no third-party textures. Panels have a black outline with cut
+ * corners, a dark frame, a light-grey inside with bevel and an optional dashed inner line; slots are vanilla insets.
  */
 final class BackpackStyle {
-    static final int OUTLINE = 0xFF2B2118;
-    static final int FRAME = 0xFF5C4A3A;
-    static final int PARCHMENT = 0xFFE9DDC4;
-    static final int PARCHMENT_LIGHT = 0xFFF6EEDD;
-    static final int PARCHMENT_SHADE = 0xFFD6C6A6;
-    static final int DASH = 0xFFC4B290;
-    static final int SLOT = 0xFFBFB09A;
-    static final int SLOT_DARK = 0xFF8E7F6A;
-    static final int SLOT_LIGHT = 0xFFDDD1BC;
-    static final int SLOT_HOVER = 0xFFCFC2AC;
+    static final int OUTLINE = 0xFF000000;
+    static final int FRAME = 0xFF373737;
+    static final int PARCHMENT = 0xFFC6C6C6;
+    static final int PARCHMENT_LIGHT = 0xFFFFFFFF;
+    static final int PARCHMENT_SHADE = 0xFF8B8B8B;
+    static final int DASH = 0xFF8B8B8B;
+    static final int SLOT = 0xFF8B8B8B;
+    static final int SLOT_DARK = 0xFF373737;
+    static final int SLOT_LIGHT = 0xFFFFFFFF;
+    static final int SLOT_HOVER = 0xFF9C9C9C;
     /** Text and icon colour on parchment. */
-    static final int INK = 0xFF4A3B2E;
-    static final int INK_SOFT = 0xFF8A7560;
+    static final int INK = 0xFF404040;
+    static final int INK_SOFT = 0xFF707070;
     static final int LAMP_ON = 0xFF4CC24C;
     static final int LAMP_ON_LIGHT = 0xFFB9F2B0;
-    static final int LAMP_OFF = 0xFF7A6A58;
+    static final int LAMP_OFF = 0xFF555555;
     static final int PROGRESS = 0xFF5DAE4A;
 
     private BackpackStyle() {
@@ -44,20 +44,47 @@ final class BackpackStyle {
         }
     }
 
+    /**
+     * Dashed rectangle (outer size {@code w x h}) with a dot in every corner and 2-pixel dashes spaced evenly and
+     * symmetrically along each side, so all four sides look the same.
+     */
     static void dashedRect(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-        for (int i = 1; i < w - 1; i += 4) {
-            int len = Math.min(2, w - 1 - i);
-            g.fill(x + i, y, x + i + len, y + 1, DASH);
-            g.fill(x + i, y + h - 1, x + i + len, y + h, DASH);
+        g.fill(x, y, x + 1, y + 1, DASH);
+        g.fill(x + w - 1, y, x + w, y + 1, DASH);
+        g.fill(x, y + h - 1, x + 1, y + h, DASH);
+        g.fill(x + w - 1, y + h - 1, x + w, y + h, DASH);
+        dashes(g, x, y, w, true);
+        dashes(g, x, y + h - 1, w, true);
+        dashes(g, x, y, h, false);
+        dashes(g, x + w - 1, y, h, false);
+    }
+
+    /** Dashes between the two corner dots of one side ({@code length} includes the corners). */
+    private static void dashes(GuiGraphicsExtractor g, int x, int y, int length, boolean horizontal) {
+        int inner = length - 4; // keep a 1-pixel gap after each corner dot
+        if (inner < 2) {
+            return;
         }
-        for (int i = 1; i < h - 1; i += 4) {
-            int len = Math.min(2, h - 1 - i);
-            g.fill(x, y + i, x + 1, y + i + len, DASH);
-            g.fill(x + w - 1, y + i, x + w, y + i + len, DASH);
+        int count = (inner + 2) / 4;
+        int used = count * 4 - 2;
+        int start = 2 + (inner - used) / 2;
+        for (int i = 0; i < count; i++) {
+            int at = start + i * 4;
+            if (horizontal) {
+                g.fill(x + at, y, x + at + 2, y + 1, DASH);
+            } else {
+                g.fill(x, y + at, x + 1, y + at + 2, DASH);
+            }
         }
     }
 
-    /** Tan slot inset; {@code x, y} is the outer corner, {@code size} 18 for item slots. */
+    /** Panel whose dashed line only encloses the given inner area (for panels partly hidden under another one). */
+    static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h, int dashX, int dashY, int dashW, int dashH) {
+        panel(g, x, y, w, h, false);
+        dashedRect(g, dashX, dashY, dashW, dashH);
+    }
+
+    /** Slot inset; {@code x, y} is the outer corner, {@code size} 18 for item slots. */
     static void slot(GuiGraphicsExtractor g, int x, int y, int size, boolean hovered) {
         g.fill(x, y, x + size, y + size, SLOT_DARK);
         g.fill(x + 1, y + 1, x + size, y + size, SLOT_LIGHT);

@@ -119,7 +119,7 @@ public final class CustomiseView {
         if (unlocked) {
             graphics.text(font, name, x + 20, y + 5, BackpackStyle.INK, false);
         } else {
-            graphics.fill(x + 1, y + 1, x + 17, y + 17, 0x60E9DDC4);
+            graphics.fill(x + 1, y + 1, x + 17, y + 17, 0x60C6C6C6);
             graphics.text(font, name, x + 20, y + 2, BackpackStyle.INK_SOFT, false);
             int barX = x + 20;
             int barY = y + 12;

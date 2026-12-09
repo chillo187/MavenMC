@@ -12,6 +12,7 @@ import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.BackpackBlocks;
 import net.mavenmc.backpacks.BackpackMenu;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.mavenmc.backpacks.BackpackDesign;
 import net.mavenmc.backpacks.OpenBackpackPayload;
 import net.mavenmc.backpacks.TrueBackpacks;
@@ -39,6 +40,7 @@ public final class TrueBackpacksClient implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(TrueBackpacksClient::tick);
         MenuScreens.register(BackpackMenu.TYPE, BackpackScreen::new);
+        BlockEntityRendererRegistry.register(BackpackBlocks.BLOCK_ENTITY, context -> new BackpackNameTagRenderer());
         BackpackTooltips.register();
         TINTS.forEach((design, tints) -> {
             BlockTintSource body = state -> tints[0];

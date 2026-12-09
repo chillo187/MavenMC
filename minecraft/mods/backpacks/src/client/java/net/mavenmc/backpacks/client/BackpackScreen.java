@@ -24,7 +24,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
 /**
- * The backpack screen (rework 2.0; R5 UI overhaul after the owner's reference, Backpacked). Parchment panels drawn
+ * The backpack screen (rework 2.0; R5 UI overhaul after the owner's reference, Backpacked, in vanilla greys). Panels drawn
  * by {@link BackpackStyle}: the backpack panel with the name in a tab above it (pencil to rename), a toolbar on the
  * right (sort, customise), the three augment bays on the left (lamp = on/off) and the vanilla player inventory below.
  * Locked slots show a lock; holding the left mouse button on the next one (or on a locked bay) for
@@ -43,21 +43,27 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     static final int BACKPACK_H = 124;
     static final int INVENTORY_Y = 128;
     static final int INVENTORY_H = 100;
-    static final int TAB_Y = -15;
-    static final int TAB_H = 19;
+    // Side panels tuck 4 pixels under the backpack panel; their dashed lines enclose only the visible part and keep a
+    // gap of at least 2 pixels to every element inside.
+    static final int TAB_Y = -21;
+    static final int TAB_H = 25;
+    static final int TAB_TEXT_Y = -13;
     static final int TOOLBAR_PANEL_X = 172;
     static final int TOOLBAR_PANEL_Y = 8;
+    static final int TOOLBAR_PANEL_W = 32;
+    static final int TOOLBAR_PANEL_H = 50;
     static final int BUTTON = 16;
-    static final int TOOLBAR_X = 177;
-    static final int SORT_Y = 13;
-    static final int CUSTOMISE_Y = 31;
-    static final int AUGMENT_PANEL_X = -40;
+    static final int TOOLBAR_X = 180;
+    static final int SORT_Y = 16;
+    static final int CUSTOMISE_Y = 34;
+    static final int AUGMENT_PANEL_X = -45;
     static final int AUGMENT_PANEL_Y = 8;
-    static final int AUGMENT_PANEL_W = 44;
+    static final int AUGMENT_PANEL_W = 49;
+    static final int AUGMENT_PANEL_H = 84;
     static final int BAY = 20;
     static final int BAY_STEP = 24;
-    static final int BAY_X = -34;
-    static final int BAY_Y = 13;
+    static final int BAY_X = -37;
+    static final int BAY_Y = 16;
 
     private boolean customising;
     private Slot holding;
@@ -82,7 +88,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         super.init();
         // The tab above the panel needs room: keep the whole screen inside the window.
         topPos = Math.max(topPos, -TAB_Y + 2);
-        nameBox = new EditBox(font, leftPos + 20, topPos + TAB_Y + 6, WIDTH - 40, 10,
+        nameBox = new EditBox(font, leftPos + 20, topPos + TAB_TEXT_Y, WIDTH - 40, 9,
                 Component.translatable("gui.true_backpacks.rename"));
         nameBox.setMaxLength(BackpackMenu.MAX_NAME_LENGTH);
         nameBox.setBordered(false);
@@ -111,7 +117,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     }
 
     private int pencilY() {
-        return topPos + TAB_Y + 5;
+        return topPos + TAB_TEXT_Y - 1;
     }
 
     private static int bayX(int leftPos) {
@@ -208,10 +214,13 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         int x = leftPos;
         int y = topPos;
         // Side panels and the tab first, so the backpack panel overlaps their inner edges.
-        BackpackStyle.panel(graphics, tabX(), y + TAB_Y, tabWidth(), TAB_H, true);
-        BackpackStyle.panel(graphics, x + TOOLBAR_PANEL_X, y + TOOLBAR_PANEL_Y, 28, 2 * 18 + 10, true);
+        BackpackStyle.panel(graphics, tabX(), y + TAB_Y, tabWidth(), TAB_H,
+                tabX() + 5, y + TAB_Y + 5, tabWidth() - 10, -2 - (TAB_Y + 5) + 1);
+        BackpackStyle.panel(graphics, x + TOOLBAR_PANEL_X, y + TOOLBAR_PANEL_Y, TOOLBAR_PANEL_W, TOOLBAR_PANEL_H,
+                x + TOOLBAR_PANEL_X + 5, y + TOOLBAR_PANEL_Y + 5, TOOLBAR_PANEL_W - 10, TOOLBAR_PANEL_H - 10);
         if (!customising) {
-            BackpackStyle.panel(graphics, x + AUGMENT_PANEL_X, y + AUGMENT_PANEL_Y, AUGMENT_PANEL_W, 3 * BAY_STEP + 8, true);
+            BackpackStyle.panel(graphics, x + AUGMENT_PANEL_X, y + AUGMENT_PANEL_Y, AUGMENT_PANEL_W, AUGMENT_PANEL_H,
+                    x + AUGMENT_PANEL_X + 5, y + AUGMENT_PANEL_Y + 5, -6 - (AUGMENT_PANEL_X + 5) + 1, AUGMENT_PANEL_H - 10);
         }
         BackpackStyle.panel(graphics, x, y, WIDTH, BACKPACK_H, false);
         BackpackStyle.vanillaPanel(graphics, x, y + INVENTORY_Y, WIDTH, INVENTORY_H);
@@ -274,7 +283,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (!editing()) {
-            graphics.text(font, name, nameX() - leftPos, TAB_Y + 6, BackpackStyle.INK, false);
+            graphics.text(font, name, nameX() - leftPos, TAB_TEXT_Y, BackpackStyle.INK, false);
         }
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
     }
@@ -285,8 +294,10 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         lastMouseY = mouseY;
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         if (!editing()) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PENCIL, pencilX(), pencilY(), 9, 9,
-                    overPencil(mouseX, mouseY) ? 1.0F : 0.55F);
+            if (overPencil(mouseX, mouseY)) {
+                graphics.fill(pencilX() - 1, pencilY() - 1, pencilX() + 10, pencilY() + 10, 0x30FFFFFF);
+            }
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PENCIL, pencilX(), pencilY(), 9, 9);
         }
         if (customising) {
             CustomiseView.extract(this, graphics, mouseX, mouseY);
@@ -451,8 +462,8 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
         return super.hasClickedOutside(mouseX, mouseY, left, top)
-                && !inside(mouseX, mouseY, leftPos + AUGMENT_PANEL_X, topPos + AUGMENT_PANEL_Y, AUGMENT_PANEL_W, 3 * BAY_STEP + 8)
-                && !inside(mouseX, mouseY, leftPos + TOOLBAR_PANEL_X, topPos + TOOLBAR_PANEL_Y, 28, 2 * 18 + 10)
+                && !inside(mouseX, mouseY, leftPos + AUGMENT_PANEL_X, topPos + AUGMENT_PANEL_Y, AUGMENT_PANEL_W, AUGMENT_PANEL_H)
+                && !inside(mouseX, mouseY, leftPos + TOOLBAR_PANEL_X, topPos + TOOLBAR_PANEL_Y, TOOLBAR_PANEL_W, TOOLBAR_PANEL_H)
                 && !inside(mouseX, mouseY, tabX(), topPos + TAB_Y, tabWidth(), TAB_H);
     }
 

@@ -76,6 +76,35 @@ public final class BackpackBlockEntity extends BlockEntity implements Container,
         items = NonNullList.withSize(BackpackSlots.MAX, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
         backpack = input.read("backpack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        syncedName = input.getString(SYNCED_NAME).map(net.minecraft.network.chat.Component::literal).orElse(null);
+    }
+
+    /** Key of the name in the small client sync tag (only the name goes to clients, not the contents). */
+    private static final String SYNCED_NAME = "custom_name";
+    /** Client side: the custom name of the placed backpack, for the name tag (owner decision 2026-12-09). */
+    private net.minecraft.network.chat.Component syncedName;
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        net.minecraft.network.chat.Component name = backpack.isEmpty() ? null : backpack.get(DataComponents.CUSTOM_NAME);
+        if (name != null) {
+            tag.putString(SYNCED_NAME, name.getString());
+        }
+        return tag;
+    }
+
+    /** The custom name shown above the placed backpack, or null (works on both sides). */
+    public net.minecraft.network.chat.Component customName() {
+        if (level != null && level.isClientSide()) {
+            return syncedName;
+        }
+        return backpack.isEmpty() ? null : backpack.get(DataComponents.CUSTOM_NAME);
     }
 
     @Override
@@ -183,6 +212,9 @@ public final class BackpackBlockEntity extends BlockEntity implements Container,
             backpack.set(DataComponents.CUSTOM_NAME, name);
         }
         setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     /** The name of the placed backpack (custom name or item name). */

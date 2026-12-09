@@ -36,6 +36,6 @@ jobs:
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
           p net.minecraft.advancements.criterion.LootTableTrigger "trigger"
           p net.minecraft.advancements.criterion.TradeTrigger "trigger"
-          TRJ=$(find ~/.gradle/caches -name '*trinkets*.jar' | grep -v sources | head -1); echo "TRINKETS=$TRJ"; ALL="$ALL:$TRJ"
-          for c in 'eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElement$Baked' 'eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElement$BakingContext' 'eu.pb4.trinkets.api.client.renderer.TrinketRenderContext$SubmitCall' 'eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElements' 'net.minecraft.util.ExtraCodecs$LateBoundIdMapper'; do echo "== $c"; javap -cp "$ALL" -p "$c"; done
-          javap -cp "$ALL" -p -c 'eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElements' | grep -B2 -A3 "put\|ldc" | head -60
+          p net.minecraft.client.Minecraft "oast"
+          p net.minecraft.client.gui.Gui "oast"
+          for c in $(unzip -l "$CLIENT" | awk '{print $4}' | grep 'client/gui/.*\.class$' | sed 's#/#.#g; s#\.class$##'); do javap -cp "$ALL" -p "$c" 2>/dev/null | grep -q "ToastManager" && echo "USES $c" && javap -cp "$ALL" -p "$c" | grep ToastManager; done 2>/dev/null | head -20

@@ -31,6 +31,10 @@ dependencies {
     implementation(project(":core"))
     // Bundle true_core into the jar (jar-in-jar, ADR-0006).
     include(project(":core"))
+
+    // Development only (runClient and client game test): the mods that read the player's aim. Not a code dependency.
+    localRuntime(project(":mods:combat"))
+    localRuntime(project(":mods:healthbar"))
 }
 
 // Known GitHub Actions issue (Fabric docs): the test framework's network synchronizer can fail on CI runners.

@@ -79,8 +79,23 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             context.getInput().pressKey(options -> options.keyAttack);
             context.waitTicks(5);
             check(health(context, zombie) < before, "the attack in the shoulder view should hit the zombie");
-            world.getServer().runCommand("kill @e[type=minecraft:husk]");
+            // True HealthBar (loaded in this test) finds the same mob with its own ray from the player's eye.
+            check(healthBarTarget(context) == zombie, "True HealthBar should find the mob under the crosshair, found "
+                    + healthBarTarget(context));
+
+            // True Combat (loaded in this test): a sword combo hits the mob under the crosshair.
+            world.getServer().runCommand("item replace entity @p weapon.mainhand with minecraft:iron_sword");
             context.waitTicks(30);
+            before = health(context, zombie);
+            context.getInput().pressKey(options -> options.keyAttack);
+            context.waitTicks(8);
+            dump(context, "shoulder-combat");
+            context.waitTicks(12);
+            float after = health(context, zombie);
+            check(after < before, "the True Combat attack should hit the mob under the crosshair: " + before + " -> " + after);
+            world.getServer().runCommand("kill @e[type=minecraft:husk]");
+            world.getServer().runCommand("clear @p");
+            context.waitTicks(40);
 
             // U: the other shoulder.
             context.getInput().pressKey(TruePerspectiveClient.SIDE_KEY);
@@ -101,14 +116,18 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             check(walked.z > 2.0 && Math.abs(walked.x) < 0.15, "walking should go straight along the camera, went " + walked);
 
             // Mouse: camera and player turn together; the crosshair block is the one that gets the new block.
-            context.getInput().moveCursor(0, 400);
+            for (int i = 0; i < 4; i++) {
+                context.getInput().moveCursor(0, 100);
+                context.waitTicks(2);
+            }
             context.waitTicks(15);
             world.getServer().runCommand("item replace entity @p weapon.mainhand with minecraft:stone 8");
             context.waitTicks(5);
             BlockPos target = context.computeOnClient(client -> client.hitResult instanceof BlockHitResult hit
                     && hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos().relative(hit.getDirection()) : null);
             float cameraPitch = context.computeOnClient(client -> client.gameRenderer.mainCamera().xRot());
-            check(cameraPitch > 10.0F, "the mouse should turn the camera down, pitch " + cameraPitch);
+            check(cameraPitch > 10.0F, "the mouse should turn the camera down, pitch " + cameraPitch + ", mouse grabbed "
+                    + context.computeOnClient(client -> client.mouseHandler.isMouseGrabbed()));
             check(target != null, "looking down the crosshair should hit the ground, pitch " + cameraPitch);
             context.getInput().pressKey(options -> options.keyUse);
             context.waitTicks(5);
@@ -167,6 +186,16 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
     /** Camera position to the right (positive) of the player, for a camera looking along +z. */
     private static double side(ClientGameTestContext context) {
         return context.computeOnClient(client -> -toCamera(client).x);
+    }
+
+    private static int healthBarTarget(ClientGameTestContext context) {
+        return context.computeOnClient(client -> {
+            try {
+                return (int) Class.forName("net.mavenmc.healthbar.client.EntityTracker").getMethod("hoveredId").invoke(null);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError("True HealthBar should be loaded in this test", e);
+            }
+        });
     }
 
     private static float health(ClientGameTestContext context, int id) {

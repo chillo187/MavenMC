@@ -1,6 +1,6 @@
-# True Perspective – specification (draft)
+# True Perspective – specification
 
-_Status: draft 2026-12-09, waiting for the owner's approval (open questions in section 9)._
+_Status: approved by the owner 2026-12-09 ("alles wie empfohlen"; answers in section 9)._
 _Owned by the True Perspective chat (handover name: "True Third Person"; renamed by the owner 2026-12-09 because a
 foreign mod "True Third Person" already exists on CurseForge)._
 
@@ -57,27 +57,29 @@ The texts are the owner's wording and the same in every game language.
 ### 4.3 View 5 – Shoulder Surfing (reference: Shoulder Surfing Reloaded)
 - Camera beside and behind the character; default offset as in the reference (0.75 blocks sideways, 4 blocks back).
 - Mouse, camera and character turn together.
-- Key **O** switches left/right with a smooth move. O is not used by another True mod; the vanilla defaults of 26.3
-  are checked before the key is fixed.
+- Key **U** switches left/right with a smooth move. The draft had O, but 26.3 uses O for the friends screen (checked in
+  the 26.3 defaults); U is free in vanilla and in all True mods.
 - The crosshair stays in the centre, and hits land where it points (section 5.2).
 - Near walls the camera moves closer and towards the centre instead of looking through blocks.
 
 ### 4.4 Semi-transparent character (reference: Leawind's Third Person)
 - All third-person views (2–5): below a camera distance the own character fades smoothly, at most to 50 %.
 - Only on the own screen; other players see nothing of it.
-- Goal: armor, held items and the parts of other True mods (backpack, sheathed weapon, accessories) fade as well.
-  **Risk:** each of them is drawn by its own layer. Package P4 checks which fade without changes; anything that
-  needs a change in another mod becomes a request to that chat.
+- Armor, held items and the parts of other True mods (backpack, sheathed weapon, accessories) fade as well, without
+  changes in those mods: in 26.3 the whole character with all layers is submitted through one
+  `SubmitNodeCollector` (`LivingEntityRenderer.submit`). P4 wraps that collector for the own player and gives every
+  part a translucent render type and the alpha. Confirmed by reading the 26.3 classes, not yet by a build.
 
 ### 4.5 View name on the HUD
 - Appears on every F5 press and on every side switch, stays about 1.5 s and fades out. Pressing again replaces it.
-- Hidden with F1. Place and look: question 1.
+- Hidden with F1. One line above the place of vanilla's short messages (so both stay readable),
+  white text with shadow, no box.
 
 ### 4.6 Settings (True settings screen)
 | Setting | Default |
 |---------|---------|
-| Views 2, 3, 4 and 5 in the F5 cycle, each on/off | on (question 2) |
-| Remember the last view after a restart | on (question 3) |
+| Views 2, 3, 4 and 5 in the F5 cycle, each on/off | on (first person always stays) |
+| Remember the last view after a restart | on |
 | Show the view name | on |
 | Free view: camera distance, turning speed of the character | 4 blocks, tuned in the check |
 | Shoulder view: distance, sideways offset, height, start side | 4 / 0.75 / 0 blocks, right |
@@ -96,12 +98,14 @@ Code of other mods that asks `getCameraType().isFirstPerson()` (True Combat `Fir
 ### 5.2 Aiming (must hold for True Combat)
 True Combat reads `minecraft.hitResult`, and as a fallback the ray along `player.getViewVector(1)`; its attack packet
 sends the player's yaw. Rule for views 4 and 5:
-- Our camera keeps its own yaw and pitch.
-- `hitResult` is the point under the crosshair (camera ray), limited by the vanilla reach measured from the
-  player's eye. The reach never grows.
-- **Before** an attack, use or pick is handled, the player's yaw and pitch are turned to that point. So `hitResult`,
-  view vector, arrows and the server's own check agree.
-- Blocks between the camera and the player are ignored; a block between the player and the target still blocks.
+- Our camera keeps its own yaw and pitch (`ShoulderCamera`); turns of the player from outside (teleport, boat) move it.
+- The aim point is the first block or entity on the camera's line of sight, starting beside the player: what stands
+  between the camera and the player is ignored.
+- Vanilla's pick runs with the player looking exactly at the aim point. Reach and blocks in the way stay vanilla's
+  decision, the reach never grows.
+- The player turns towards the aim point: smoothly while nothing is used, at once while a button is held. Before an
+  attack or use he faces it exactly and the server gets the rotation first.
+- Walking input is turned by the difference between camera and player, so W goes straight along the camera.
 
 ### 5.3 Movement in view 4
 The walking input is converted into "forward" plus a player yaw in the walking direction. True Combat's roll takes
@@ -110,15 +114,16 @@ True Combat's `KeyboardInputMixin` zeroes or halves the input during attacks and
 regardless of mixin order.
 
 ### 5.4 Mixins and 26.3 API
-Needed areas: F5 handling, camera position, mouse turning, crosshair pick, crosshair visibility, movement input,
-character opacity. Exact classes come from the `api-dump` workflow before coding; Fabric events are preferred.
-Expected shared targets: `KeyboardInput` and `Minecraft` (True Combat), player renderer (True Combat, True Weapons,
-True HealthBar).
+Mixins of P1/P2 (all client): `Camera` (direction, position), `Minecraft` (F5 order, pick, face the target; priority
+500 so it runs before True Combat's attack and use hooks), `MouseHandler` (turning), `Hud` (crosshair), `KeyboardInput`
+and `ClientInput` (walking, sprint needs the forward key). Shared with True Combat: `Minecraft.startAttack`,
+`Minecraft.startUseItem`, `KeyboardInput.tick`.
 
 ## 6. Interaction with other mods
-- **True HealthBar:** its "looked at" target uses a ray from the player's eye (`EntityTracker.pick`), not
-  `hitResult`. In view 4 the player does not always look where the camera looks, so the wrong bar could show. Likely
-  a request to that chat; confirmed in P3.
+- **True HealthBar:** its "looked at" target uses a ray from the player's eye (`EntityTracker.pick`). View 5: the
+  player looks at the crosshair point, so it fits without any change. View 4: while walking the player looks elsewhere;
+  P3 solves it here with an optional mixin (active only when True HealthBar is installed) that runs that pick in
+  crosshair direction. No change in True HealthBar needed (owner wish 2026-12-09).
 - **True Combat:** attack target, step, roll, guard, bow and crossbow are tested in views 4 and 5.
 - **True HUD:** no dependency.
 - Keys used by True mods: left Alt, R (True Combat), B (True Backpacks), H (True HealthBar).
@@ -139,9 +144,8 @@ True HealthBar).
   placing a block at the crosshair in views 4 and 5.
 - Combined run with all True mods. Dedicated server check. Frame time measured before and after.
 
-## 9. Open questions
-1. **View name:** place and look? Recommendation: above the hotbar where vanilla shows short messages, white text with
-   shadow, no box.
-2. **Switching views off:** may the player remove views from the F5 cycle? Recommendation: yes (Shoulder Surfing
-   Reloaded offers it too); first person always stays.
-3. **After a restart:** start in the last used view? Recommendation: yes.
+## 9. Owner answers (2026-12-09, all as recommended)
+1. View name above the hotbar where vanilla shows short messages, white text with shadow, no box.
+2. Views can be removed from the F5 cycle in the settings; first person always stays.
+3. The game starts in the view used last.
+4. The risks (transparency of other mods' parts, True HealthBar target) are solved inside this mod.

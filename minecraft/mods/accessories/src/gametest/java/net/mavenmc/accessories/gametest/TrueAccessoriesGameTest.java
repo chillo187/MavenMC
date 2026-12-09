@@ -441,17 +441,58 @@ public final class TrueAccessoriesGameTest {
     }
 
     /**
-     * Benchmark (A5, docs/benchmarks): extra cost of a player tick with all nine accessory slots filled (stamina
-     * bonuses included when True Combat is present) and the cost of putting a piece on and taking it off again.
+     * Benchmark (A5, re-measured for 0.2.0; docs/benchmarks): extra cost of a player tick with all nine accessory slots
+     * filled – once with bonus pieces, once with the pieces whose abilities work every tick (magnet, mount speed,
+     * night vision, grass hunger, auto-smelt check) – the cost of putting a piece on or taking it off, and the tick of
+     * a resting and of an awake Mimic.
      */
-    @GameTest
+    @GameTest(maxTicks = 400)
     public void benchmarkWornAccessories(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        Accessory[] set = {Accessory.DIAMOND_CROWN, Accessory.MINERS_GOGGLES, Accessory.NETHERITE_NECKLACE,
+        Accessory[] bonuses = {Accessory.DIAMOND_CROWN, Accessory.MINERS_GOGGLES, Accessory.NETHERITE_NECKLACE,
                 Accessory.EMERALD_RING, Accessory.LEATHER_GLOVES, Accessory.GOLDEN_BELT, Accessory.RUNNING_SHOES};
+        Accessory[] abilities = {Accessory.COWBOY_HAT, Accessory.MINERS_GOGGLES, Accessory.PANIC_NECKLACE,
+                Accessory.EMERALD_RING, Accessory.PICKAXE_HEATER, Accessory.UNIVERSAL_ATTRACTOR, Accessory.ROOTED_BOOTS};
         int rounds = 1_000;
+        double[] bonusCost = measure(player, bonuses, rounds);
+        double[] abilityCost = measure(player, abilities, rounds);
+
+        // Putting a piece on or taking it off (Trinkets recomputes its modifiers on the next tick).
+        TrinketInventory belt = slot(player, "legs/belt");
+        ItemStack piece = belt.getItem(0);
+        long[] swaps = new long[rounds];
+        for (int i = 0; i < rounds; i++) {
+            long start = System.nanoTime();
+            belt.setItem(0, i % 2 == 0 ? ItemStack.EMPTY : piece);
+            player.doTick();
+            swaps[i] = System.nanoTime() - start;
+        }
+        java.util.Arrays.sort(swaps);
+        double swapMicros = swaps[rounds / 2] / 1000.0 - abilityCost[1];
+
+        // Mimic: resting (a player 3 blocks away, so it ticks every tick) and awake.
+        Mimic mimic = helper.spawn(MimicAndCampsites.MIMIC, new net.minecraft.core.BlockPos(2, 2, 2));
+        player.setPos(mimic.getX() + 3, mimic.getY(), mimic.getZ());
+        mimic.setDormant(true);
+        double resting = mimicTickMicros(mimic, rounds);
+        mimic.setDormant(false);
+        double awake = mimicTickMicros(mimic, rounds);
+        mimic.discard();
+
+        org.slf4j.LoggerFactory.getLogger("true_accessories/benchmark").info(
+                "[benchmark] True Accessories: player tick {} us empty; bonus set {} us (+{} us); ability set {} us "
+                        + "(+{} us); putting on or taking off a piece +{} us; mimic tick {} us resting, {} us awake",
+                f2(bonusCost[0]), f2(bonusCost[1]), f2(bonusCost[1] - bonusCost[0]), f2(abilityCost[1]),
+                f2(abilityCost[1] - abilityCost[0]), f2(swapMicros), f2(resting), f2(awake));
+        // Generous guard for shared CI machines (budget: +0.5 ms per tick for the whole mod).
+        check(bonusCost[1] - bonusCost[0] < 500, "worn accessories cost too much per tick");
+        check(abilityCost[1] - abilityCost[0] < 500, "accessory abilities cost too much per tick");
+        helper.succeed();
+    }
+
+    /** Median tick time empty and with the set worn; warmed up, then alternating blocks (CI noise hits both). */
+    private static double[] measure(ServerPlayer player, Accessory[] set, int rounds) {
         int blocks = 5;
-        // Warm up both states, then measure them alternately in blocks (JIT and CI noise hit both equally).
         double[] empty = new double[blocks];
         double[] full = new double[blocks];
         for (int b = -2; b < blocks; b++) {
@@ -466,31 +507,25 @@ public final class TrueAccessoriesGameTest {
         }
         java.util.Arrays.sort(empty);
         java.util.Arrays.sort(full);
-        double emptyMicros = empty[blocks / 2];
-        double fullMicros = full[blocks / 2];
+        return new double[] {empty[blocks / 2], full[blocks / 2]};
+    }
 
-        // Putting a piece on or taking it off (Trinkets recomputes its modifiers on the next tick).
-        TrinketInventory belt = slot(player, "legs/belt");
-        ItemStack piece = belt.getItem(0);
-        long[] swaps = new long[rounds];
+    private static double mimicTickMicros(Mimic mimic, int rounds) {
+        for (int i = 0; i < rounds; i++) {
+            mimic.tick();
+        }
+        long[] times = new long[rounds];
         for (int i = 0; i < rounds; i++) {
             long start = System.nanoTime();
-            belt.setItem(0, i % 2 == 0 ? ItemStack.EMPTY : piece);
-            player.doTick();
-            swaps[i] = System.nanoTime() - start;
+            mimic.tick();
+            times[i] = System.nanoTime() - start;
         }
-        java.util.Arrays.sort(swaps);
-        double swapMicros = swaps[rounds / 2] / 1000.0 - fullMicros;
-        org.slf4j.LoggerFactory.getLogger("true_accessories/benchmark").info(
-                "[benchmark] True Accessories: player tick {} us empty, {} us with 9 slots filled (+{} us), "
-                        + "putting on or taking off a piece +{} us",
-                String.format(java.util.Locale.ROOT, "%.2f", emptyMicros),
-                String.format(java.util.Locale.ROOT, "%.2f", fullMicros),
-                String.format(java.util.Locale.ROOT, "%.2f", fullMicros - emptyMicros),
-                String.format(java.util.Locale.ROOT, "%.2f", swapMicros));
-        // Generous guard for shared CI machines (budget: +0.5 ms per tick for the whole mod).
-        check(fullMicros - emptyMicros < 500, "worn accessories cost too much per tick");
-        helper.succeed();
+        java.util.Arrays.sort(times);
+        return times[rounds / 2] / 1000.0;
+    }
+
+    private static String f2(double value) {
+        return String.format(java.util.Locale.ROOT, "%.2f", value);
     }
 
     private static void wearAll(ServerPlayer player, Accessory[] set, boolean on) {
@@ -508,6 +543,8 @@ public final class TrueAccessoriesGameTest {
         for (int i = 0; i < rounds; i++) {
             long start = System.nanoTime();
             player.doTick();
+            // 0.2.0: the per-player ability tick of the server tick event (effects every 10th tick, as in game).
+            net.mavenmc.accessories.AccessoryAbilities.tick(player, i % 10 == 0);
             times[i] = System.nanoTime() - start;
         }
         java.util.Arrays.sort(times);

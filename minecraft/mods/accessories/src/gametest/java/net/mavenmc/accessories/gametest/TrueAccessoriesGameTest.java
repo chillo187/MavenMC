@@ -369,7 +369,7 @@ public final class TrueAccessoriesGameTest {
 
         // Obsidian Skull: fire resistance after fire damage.
         slot(player, "legs/belt").setItem(0, stack(Accessory.OBSIDIAN_SKULL));
-        net.mavenmc.accessories.AccessoryCombatAbilities.afterDamage(player, player.damageSources().inFire());
+        net.mavenmc.accessories.AccessoryCombatAbilities.afterDamage(player, player.damageSources().inFire(), 1);
         check(player.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE), "obsidian skull gives no fire resistance");
         slot(player, "legs/belt").setItem(0, ItemStack.EMPTY);
 
@@ -390,7 +390,7 @@ public final class TrueAccessoriesGameTest {
         // Fire Gauntlet: a melee hit sets the target on fire.
         slot(player, "hand/glove").setItem(0, stack(Accessory.FIRE_GAUNTLET));
         ServerPlayer target = helper.makeMockServerPlayerInLevel();
-        net.mavenmc.accessories.AccessoryCombatAbilities.afterDamage(target, player.damageSources().playerAttack(player));
+        net.mavenmc.accessories.AccessoryCombatAbilities.afterDamage(target, player.damageSources().playerAttack(player), 1);
         check(target.getRemainingFireTicks() > 0, "fire gauntlet does not set the target on fire");
 
         // Pickaxe Heater: iron ore mined with a stone pickaxe drops an iron ingot.

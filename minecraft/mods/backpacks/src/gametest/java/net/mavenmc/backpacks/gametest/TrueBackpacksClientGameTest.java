@@ -199,20 +199,34 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 });
                 context.waitTicks(4);
                 dump(context, "worn-" + design.id().replace('_', '-'), 200, 240);
-                // The third-person camera follows the view direction, so only the body turns (vanilla keeps it within
-                // about 50 degrees of the head; set again right before the shot).
-                context.runOnClient(client -> {
-                    client.player.setYBodyRot(70.0F);
-                    client.player.yBodyRotO = 70.0F;
-                });
-                context.waitTicks(1);
-                dump(context, "side-" + design.id().replace('_', '-'), 200, 240);
             }
+            // Exact side view: a marker armor stand three blocks to the side looks at the player, the camera uses it.
             context.runOnClient(client -> {
                 client.player.setYRot(0.0F);
                 client.player.setYBodyRot(0.0F);
+                client.player.yBodyRotO = 0.0F;
+                client.player.setXRot(0.0F);
                 client.options.setCameraType(CameraType.FIRST_PERSON);
             });
+            world.getServer().runCommand("execute as @p at @s run summon minecraft:armor_stand ~2.2 ~0.1 ~ "
+                    + "{Invisible:1b,Marker:1b,NoGravity:1b,Tags:[\"tb_cam\"],Rotation:[90f,0f]}");
+            context.waitTicks(5);
+            context.runOnClient(client -> {
+                for (var entity : client.level.entitiesForRendering()) {
+                    if (entity instanceof net.minecraft.world.entity.decoration.ArmorStand) {
+                        client.setCameraEntity(entity);
+                    }
+                }
+            });
+            for (BackpackDesign design : BackpackDesign.values()) {
+                world.getServer().runOnServer(server -> BackSlot.inventory(server.getPlayerList().getPlayers().getFirst())
+                        .setItem(0, new ItemStack(BackpackItems.get(design))));
+                context.waitTicks(3);
+                dump(context, "profile-" + design.id().replace('_', '-'), 160, 240);
+            }
+            context.runOnClient(client -> client.setCameraEntity(client.player));
+            world.getServer().runCommand("kill @e[type=minecraft:armor_stand,tag=tb_cam]");
+            context.waitTicks(2);
 
             // All five tiers as big item displays in front of the player (texture check), two angles.
             BlockPos at = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().blockPosition());

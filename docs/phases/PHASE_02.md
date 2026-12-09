@@ -185,7 +185,7 @@ Spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05; status in `docs/status/
 | R2 | Rename and sort | done 2026-12-08, owner-checked |
 | R3 | Augments: Magnet, Tool belt, Quiver (fixed bays, 30 levels each, switchable) | done 2026-12-08; icons redesigned 2026-12-09 (owner feedback), owner-checked 2026-12-09 |
 | R4 | Designs per player and "Customise backpack" screen | done 2026-12-09, owner-checked 2026-12-09 |
-| R5 | Polish, tests, benchmark, version – UI overhaul after the reference done 2026-12-09; polish (vanilla grey colours, even dashed outlines, stronger rename pencil, names max 20 characters, name tag above a named placed backpack while aimed at) done 2026-12-09, owner-checked; then Bamboo mission "feed 10 different pandas", stronger hold-to-unlock green, padlock icon redrawn (owner 2026-12-09), owner check pending; then benchmark and version | in progress |
+| R5 | Polish, tests, benchmark, version – UI overhaul, polish and owner feedback (vanilla greys, dashes, pencil, 20-character names, name tag, panda mission, padlock, hold green) owner-checked 2026-12-09; magnet benchmark, CHANGELOG, version 0.4.0 | done 2026-12-09 |
 
 ### True Backpacks – completion (2026-12-06)
 True Backpacks 0.1.0: five tiers (Leather 18, Bamboo 27, Turtle Shell 36, Diamond 45, Netherite 54 slots) with the

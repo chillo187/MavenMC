@@ -1,6 +1,8 @@
 package net.mavenmc.accessories;
 
 import java.util.List;
+import net.minecraft.advancements.predicates.entity.EntityFlagsPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableSource;
 import net.minecraft.core.Registry;
@@ -16,7 +18,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.functions.SmeltItemFunction;
+import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 
 /**
@@ -29,8 +34,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCon
 public final class EverlastingFoods {
     public static final float COOLDOWN_SECONDS = 15;
     public static final float BUTCHER_CHANCE = 0.05F;
-    public static final ResourceKey<LootTable> ANIMAL_DROP = ResourceKey.create(Registries.LOOT_TABLE,
-            TrueAccessories.id("inject/entities/everlasting_beef"));
+    public static final float ANIMAL_CHANCE = 1 / 500F;
     static final List<ResourceKey<LootTable>> ANIMALS = List.of(vanilla("entities/cow"), vanilla("entities/mooshroom"));
     static final ResourceKey<LootTable> BUTCHER = vanilla("chests/village/village_butcher");
 
@@ -52,14 +56,24 @@ public final class EverlastingFoods {
                 return;
             }
             if (ANIMALS.contains(key)) {
-                // Chance, player kill and the furnace_smelt for burning animals live in the data file.
-                tableBuilder.withPool(LootPool.lootPool().add(NestedLootTable.lootTableReference(ANIMAL_DROP)));
+                tableBuilder.withPool(animalPool());
             } else if (key.equals(BUTCHER)) {
                 tableBuilder.withPool(LootPool.lootPool()
                         .when(LootItemRandomChanceCondition.randomChance(BUTCHER_CHANCE))
                         .add(LootItem.lootTableItem(everlastingBeef)));
             }
         });
+    }
+
+    /** Like Artifacts' inject/entities/cow: 1/500 on a player kill, cooked like vanilla beef if the animal burns. */
+    public static LootPool.Builder animalPool() {
+        return LootPool.lootPool()
+                .when(LootItemRandomChanceCondition.randomChance(ANIMAL_CHANCE))
+                .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                .add(LootItem.lootTableItem(everlastingBeef)
+                        .apply(SmeltItemFunction.smelted().when(LootItemEntityPropertyCondition.hasProperties(
+                                LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity()
+                                        .flags(EntityFlagsPredicate.Builder.flags().setOnFire(true))))));
     }
 
     private static Item item(String name, Item.Properties properties) {

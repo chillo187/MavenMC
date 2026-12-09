@@ -373,7 +373,6 @@ public final class TrueAccessoriesGameTest {
                         .is(EverlastingFoods.eternalSteak), "everlasting beef does not cook into the eternal steak");
 
         var tables = helper.getLevel().getServer().reloadableRegistries();
-        helper.assertTrue(tables.getLootTable(EverlastingFoods.ANIMAL_DROP) != LootTable.EMPTY, "animal drop table missing");
         LootParams params = new LootParams.Builder(helper.getLevel())
                 .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
                 .create(LootContextParamSets.CHEST);

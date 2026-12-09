@@ -256,7 +256,9 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             context.runOnClient(client -> {
                 var be = client.level.getBlockEntity(placedAt);
-                LOGGER.info("[client-gametest] name tag debug: be={} renderer={} hit={} name={}", be,
+                LOGGER.info("[client-gametest] name tag debug: submits={} withName={} be={} renderer={} hit={} name={}",
+                        net.mavenmc.backpacks.client.BackpackNameTagRenderer.extracted,
+                        net.mavenmc.backpacks.client.BackpackNameTagRenderer.submitted, be,
                         be == null ? null : client.getBlockEntityRenderDispatcher().getRenderer(be),
                         client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit ? hit.getBlockPos() : client.hitResult,
                         be instanceof net.mavenmc.backpacks.BackpackBlockEntity b ? b.customName() : null);

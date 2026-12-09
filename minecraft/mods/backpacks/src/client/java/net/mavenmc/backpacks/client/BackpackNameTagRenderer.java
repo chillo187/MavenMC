@@ -41,9 +41,15 @@ public final class BackpackNameTagRenderer implements BlockEntityRenderer<Backpa
         state.name = lookedAt ? backpack.customName() : null;
     }
 
+    /** Counters for the client game test. */
+    public static int extracted;
+    public static int submitted;
+
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        extracted++;
         if (state.name != null) {
+            submitted++;
             collector.submitNameTag(poseStack, ATTACHMENT, 0, state.name, true, state.lightCoords, camera);
         }
     }

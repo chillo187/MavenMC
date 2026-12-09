@@ -18,12 +18,14 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.BossEvent;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.boss.wither.WitherBoss;
 
 /**
  * Settings on key H (spec 4.5): a light panel in vanilla container style with three tabs – health bars, damage
@@ -62,7 +64,7 @@ public final class HealthBarScreen extends Screen {
 
     private static Tab tab = Tab.BARS;
     /** Stand-in boss for the preview head (a Wither that is never added to the world). */
-    private static WitherBoss previewBoss;
+    private static LivingEntity previewBoss;
 
     private final Screen parent;
     private int left;
@@ -478,7 +480,10 @@ public final class HealthBarScreen extends Screen {
             return null;
         }
         if (previewBoss == null || previewBoss.level() != this.minecraft.level) {
-            previewBoss = new WitherBoss(EntityType.WITHER, this.minecraft.level);
+            previewBoss = null;
+            Entity entity = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("wither"))
+                    .create(this.minecraft.level, EntitySpawnReason.LOAD);
+            previewBoss = entity instanceof LivingEntity living ? living : null;
         }
         return previewBoss;
     }

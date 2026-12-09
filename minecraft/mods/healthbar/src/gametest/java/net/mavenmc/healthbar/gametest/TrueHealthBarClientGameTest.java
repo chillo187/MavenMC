@@ -111,7 +111,7 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
                 context.waitTicks(3);
                 dumpTop(context, "boss-" + style.name().toLowerCase(java.util.Locale.ROOT), 420, 130);
             }
-            set(context, b -> b.bossStyle = net.mavenmc.healthbar.bar.BossStyle.IMMORTAL);
+            set(context, b -> b.bossStyle = net.mavenmc.healthbar.bar.BossStyle.ROYAL);
             world.getServer().runCommand("bossbar remove true_healthbar:test2");
             world.getServer().runCommand("bossbar remove true_healthbar:test");
             world.getServer().runCommand("kill @e[type=minecraft:zombie,name=\"Test Boss\"]");
@@ -175,6 +175,9 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(3);
             dump(context, "screen-boss", 700, 520);
+            set(context, b -> b.bossStyle = net.mavenmc.healthbar.bar.BossStyle.VANILLA);
+            context.waitTicks(2);
+            dump(context, "screen-boss-vanilla", 700, 520);
             double[] numbersAgain = button(context, "Damage numbers");
             context.getInput().setCursorPos(numbersAgain[0], numbersAgain[1]);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);

@@ -537,7 +537,6 @@ public final class TrueBackpacksGameTest {
     public void backpackedDesignChallengesCount(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
-        var C = net.mavenmc.backpacks.DesignChallenges.class;
 
         // Honey: only a full beehive with a glass bottle counts.
         var hive = net.minecraft.world.level.block.Blocks.BEEHIVE.defaultBlockState();
@@ -587,17 +586,17 @@ public final class TrueBackpacksGameTest {
         sheep.discard();
 
         // Buried treasure and wandering trader through the vanilla advancement triggers.
-        net.minecraft.advancements.CriteriaTriggers.GENERATE_LOOT.trigger(player,
+        new net.minecraft.advancements.triggers.LootTableTrigger().trigger(player,
                 net.minecraft.world.level.storage.loot.BuiltInLootTables.SIMPLE_DUNGEON);
         check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.MINI_CHEST) == 0, "dungeon chest counted");
-        net.minecraft.advancements.CriteriaTriggers.GENERATE_LOOT.trigger(player,
+        new net.minecraft.advancements.triggers.LootTableTrigger().trigger(player,
                 net.minecraft.world.level.storage.loot.BuiltInLootTables.BURIED_TREASURE);
         check(net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.MINI_CHEST), "buried treasure not counted");
         net.minecraft.world.entity.npc.villager.AbstractVillager villager = spawnById(helper, "villager", new BlockPos(1, 2, 2));
-        net.minecraft.advancements.CriteriaTriggers.TRADE.trigger(player, villager, new ItemStack(Items.EMERALD));
+        new net.minecraft.advancements.triggers.TradeTrigger().trigger(player, villager, new ItemStack(Items.EMERALD));
         check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.WANDERING_BAG) == 0, "villager trade counted");
         net.minecraft.world.entity.npc.villager.AbstractVillager trader = spawnById(helper, "wandering_trader", new BlockPos(2, 2, 2));
-        net.minecraft.advancements.CriteriaTriggers.TRADE.trigger(player, trader, new ItemStack(Items.EMERALD));
+        new net.minecraft.advancements.triggers.TradeTrigger().trigger(player, trader, new ItemStack(Items.EMERALD));
         check(net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.WANDERING_BAG), "wandering trade not counted");
         villager.discard();
         trader.discard();

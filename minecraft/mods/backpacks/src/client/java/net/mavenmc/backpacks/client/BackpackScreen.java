@@ -235,10 +235,6 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
                     boolean next = slot.getContainerSlot() == unlocked;
                     graphics.fill(sx + 1, sy + 1, sx + 17, sy + 17, next ? 0x14000000 : 0x30000000);
                     graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK, sx + 1, sy + 1, 16, 16, next ? 0.85F : 0.35F);
-                    if (slot == holding && heldTicks > 0) {
-                        int h = Math.min(16, heldTicks * 16 / HOLD_TICKS);
-                        BackpackStyle.holdFill(graphics, sx + 1, sy + 17 - h, sx + 17, sy + 17);
-                    }
                 }
             } else {
                 BackpackStyle.vanillaSlot(graphics, sx, sy);
@@ -286,6 +282,11 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
             graphics.text(font, name, nameX() - leftPos, TAB_TEXT_Y, BackpackStyle.INK, false);
         }
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
+        // Hold-to-unlock fill: drawn here, after the slot hover highlight, so the white highlight does not wash it out.
+        if (holding != null && heldTicks > 0) {
+            int h = Math.min(16, heldTicks * 16 / HOLD_TICKS);
+            BackpackStyle.holdFill(graphics, holding.x, holding.y + 16 - h, holding.x + 16, holding.y + 16);
+        }
     }
 
     @Override

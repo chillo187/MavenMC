@@ -24,7 +24,7 @@ final class BackpackStyle {
     static final int LAMP_ON = 0xFF4CC24C;
     static final int LAMP_ON_LIGHT = 0xFFB9F2B0;
     static final int LAMP_OFF = 0xFF555555;
-    static final int HOLD_FILL = 0xB83FA83F;
+    static final int HOLD_FILL = 0xD83FA83F;
     static final int HOLD_EDGE = 0xFF7EE87E;
     static final int PROGRESS = 0xFF5DAE4A;
 

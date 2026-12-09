@@ -42,7 +42,8 @@ public final class CombatNetworking {
         ServerPlayNetworking.registerGlobalReceiver(GuardPayload.TYPE, (payload, context) ->
                 GuardServer.handleGuard(context.player(), TrueCombat.config(), payload.guarding()));
         ServerPlayNetworking.registerGlobalReceiver(AttackPayload.TYPE, (payload, context) ->
-                AttackServer.handleAttack(context.player(), TrueCombat.config(), payload.kind(), payload.target()));
+                AttackServer.handleAttack(context.player(), TrueCombat.config(), payload.kind(), payload.target(),
+                        new net.minecraft.world.phys.Vec3(payload.x(), context.player().getY(), payload.z()), payload.yaw()));
 
         ServerPlayNetworking.registerGlobalReceiver(RollRequestPayload.TYPE, (payload, context) ->
                 DodgeServer.handleRoll(context.player(), payload.directionX(), payload.directionZ(), TrueCombat.config()));

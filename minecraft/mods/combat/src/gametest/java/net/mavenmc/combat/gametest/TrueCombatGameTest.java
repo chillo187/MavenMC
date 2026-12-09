@@ -236,6 +236,35 @@ public final class TrueCombatGameTest {
     }
 
     /**
+     * Dash attack at an aimed target close ahead while the server's view of the running player lags behind: the hit
+     * boxes start where the client tapped, and the dash runs its full step past the target (owner report 2026-12-09:
+     * sprint attacks often dealt no damage).
+     */
+    @GameTest(maxTicks = 40)
+    public void dashAttackStartsWhereTheClientTapped(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        player.doTick();
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
+                .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        var husk = helper.spawnWithNoFreeWill(type, 1.5F, 0, 4.6F); // 1.8 blocks ahead of the tap, on the floor
+        // On the husk's level: the player does not fall in a game test (a dash swings high over a lower target).
+        net.minecraft.world.phys.Vec3 lagging = new net.minecraft.world.phys.Vec3(husk.getX(), husk.getY(), husk.getZ() - 3.8);
+        player.snapTo(lagging.x, lagging.y, lagging.z, 0, 0); // looking south (+Z)
+        player.setSprinting(true);
+        net.minecraft.world.phys.Vec3 tapped = lagging.add(0, 0, 2.0); // the client already ran 2 blocks further
+        // (A dash attack returns the unchanged combo index: -1 before any combo attack.)
+        net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
+                net.mavenmc.combat.weapon.Moveset.Kind.DASH, husk.getId(), tapped, 0.0F);
+        helper.assertTrue(net.mavenmc.combat.attack.AttackServer.tickPlayer(player), "the dash attack runs");
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "the husk in front of the tap took damage");
+            helper.succeed();
+        });
+    }
+
+    /**
      * A target right in front of the player is hit although the attack's step (the expected position) would lead past
      * it: the blade is also checked where the player really stands.
      */

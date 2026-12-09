@@ -46,4 +46,13 @@ public final class RootTrace {
     public static double[] apply(double[] root, float scale) {
         return new double[]{root[0] * scale, root[1], root[2] > 0.0 ? root[2] * scale : root[2]};
     }
+
+    /**
+     * Whether an attack's step is shortened towards the aimed target. Not for dash attacks: they cut while running
+     * past the target with the blade trailing, so a step that stops in front of it never reached it (owner report
+     * 2026-12-09: sprint attacks dealt no damage).
+     */
+    public static boolean traces(net.mavenmc.combat.weapon.Moveset.Kind kind) {
+        return kind != net.mavenmc.combat.weapon.Moveset.Kind.DASH;
+    }
 }

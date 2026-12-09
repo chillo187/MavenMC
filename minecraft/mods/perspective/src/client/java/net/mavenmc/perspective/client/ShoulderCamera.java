@@ -45,7 +45,9 @@ public final class ShoulderCamera {
     /** Camera position relative to the player's eye. */
     private static Vec3 offset = Vec3.ZERO;
     private static float sidePosition;
-    private static double reach = 1.0;
+    /** Share of the way to the side and to the back that blocks leave free. */
+    private static double sideReach = 1.0;
+    private static double backReach = 1.0;
     private static boolean placed;
     private static long placedAt;
     private static long turnedAt;
@@ -127,26 +129,33 @@ public final class ShoulderCamera {
         Vec3 back = Vec3.directionFromRotation(pitch, yaw).scale(-config.distance() * scale);
         double radians = Math.toRadians(yaw);
         double side = config.sideways() * scale * sidePosition;
-        Vec3 wanted = back.add(-Math.cos(radians) * side, config.height() * scale, -Math.sin(radians) * side);
+        Vec3 beside = new Vec3(-Math.cos(radians) * side, config.height() * scale, -Math.sin(radians) * side);
 
-        double free = freeShare(player, eye, wanted);
-        // Walls pull the camera in at once; afterwards it glides back.
-        reach = placed && free > reach ? reach + (free - reach) * AimMath.ease(seconds, ZOOM_OUT_SPEED) : free;
+        // First to the side, then back: a wall behind the player only shortens the distance, so the head does not slide
+        // in front of the crosshair. Walls pull the camera in at once; afterwards it glides back.
+        float share = AimMath.ease(seconds, ZOOM_OUT_SPEED);
+        sideReach = glide(sideReach, freeShare(player, eye, beside), share);
+        Vec3 shoulder = eye.add(beside.scale(sideReach));
+        backReach = glide(backReach, freeShare(player, shoulder, back), share);
         placed = true;
-        Vec3 position = eye.add(wanted.scale(reach));
+        Vec3 position = shoulder.add(back.scale(backReach));
         offset = position.subtract(player.getEyePosition(partialTick));
         return position;
     }
 
-    /** Share (0–1) of the way from the eye to the camera without a block, checked at 8 points like vanilla's camera. */
-    private static double freeShare(LocalPlayer player, Vec3 eye, Vec3 way) {
+    private static double glide(double current, double free, float share) {
+        return placed && free > current ? current + (free - current) * share : free;
+    }
+
+    /** Share (0–1) of the way without a block, checked at 8 points like vanilla's camera. */
+    private static double freeShare(LocalPlayer player, Vec3 start, Vec3 way) {
         double length = way.length();
         if (length < 1.0e-4) {
             return 1.0;
         }
         double free = 1.0;
         for (int corner = 0; corner < 8; corner++) {
-            Vec3 from = eye.add(((corner & 1) * 2 - 1) * 0.1, ((corner >> 1 & 1) * 2 - 1) * 0.1, ((corner >> 2 & 1) * 2 - 1) * 0.1);
+            Vec3 from = start.add(((corner & 1) * 2 - 1) * 0.1, ((corner >> 1 & 1) * 2 - 1) * 0.1, ((corner >> 2 & 1) * 2 - 1) * 0.1);
             BlockHitResult hit = player.level().clip(new ClipContext(from, from.add(way), ClipContext.Block.VISUAL,
                     ClipContext.Fluid.NONE, player));
             if (hit.getType() != HitResult.Type.MISS) {

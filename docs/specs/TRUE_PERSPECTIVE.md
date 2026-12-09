@@ -60,7 +60,7 @@ The texts are the owner's wording and the same in every game language.
 - Key **U** switches left/right with a smooth move. The draft had O, but 26.3 uses O for the friends screen (checked in
   the 26.3 defaults); U is free in vanilla and in all True mods.
 - The crosshair stays in the centre, and hits land where it points (section 5.2).
-- Near walls the camera moves closer and towards the centre instead of looking through blocks.
+- A wall behind the player moves the camera closer (it stays beside the head); a wall beside him moves it to the centre.
 
 ### 4.4 Semi-transparent character (reference: Leawind's Third Person)
 - All third-person views (2–5): below a camera distance the own character fades smoothly, at most to 50 %.

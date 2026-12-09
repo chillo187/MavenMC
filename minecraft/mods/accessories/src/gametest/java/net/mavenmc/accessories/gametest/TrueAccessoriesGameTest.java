@@ -372,6 +372,11 @@ public final class TrueAccessoriesGameTest {
                         .assemble(new net.minecraft.world.item.crafting.SingleRecipeInput(beef))
                         .is(EverlastingFoods.eternalSteak), "everlasting beef does not cook into the eternal steak");
 
+        // The recipe book shows the steak recipes once the beef is in the inventory (unlock advancements loaded).
+        for (String recipe : List.of("smelting", "smoking", "campfire_cooking")) {
+            helper.assertTrue(helper.getLevel().getServer().getAdvancements().get(TrueAccessories.id(
+                    "recipes/food/eternal_steak_from_" + recipe)) != null, "unlock advancement missing: " + recipe);
+        }
         var tables = helper.getLevel().getServer().reloadableRegistries();
         LootParams params = new LootParams.Builder(helper.getLevel())
                 .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)

@@ -124,13 +124,19 @@ public final class AccessorySidebar {
                     return open;
                 }
             };
-            button.setTooltip(Tooltip.create(Component.translatable("gui.true_accessories.sidebar.toggle")));
+            Tooltip tooltip = Tooltip.create(Component.translatable("gui.true_accessories.sidebar.toggle"));
             Screens.getWidgets(screen).add(button);
             // Follows the inventory when the recipe book moves it; same height as the recipe book button.
             ScreenEvents.beforeExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> {
                 AbstractContainerScreenAccessor pos = (AbstractContainerScreenAccessor) inventory;
                 button.setX(pos.trueAccessories$leftPos() + BUTTON_X);
                 button.setY(inventory.height / 2 - 22);
+                // Tooltip only under the mouse: a widget also shows its tooltip while focused, and isFocused() above
+                // is true whenever the sidebar is open – the tooltip stuck after reopening the inventory (owner
+                // report 2026-12-09).
+                boolean hovered = mouseX >= button.getX() && mouseX < button.getX() + BUTTON_WIDTH
+                        && mouseY >= button.getY() && mouseY < button.getY() + BUTTON_HEIGHT;
+                button.setTooltip(hovered ? tooltip : null);
             });
             ScreenEvents.afterBackground(screen).register((s, graphics, mouseX, mouseY, delta) -> draw(inventory, graphics));
         });

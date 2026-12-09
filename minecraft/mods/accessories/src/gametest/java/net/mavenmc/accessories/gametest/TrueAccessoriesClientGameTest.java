@@ -95,6 +95,13 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
             }
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
+            // Reopened with the sidebar still open and the mouse away: no "Accessories" tooltip (owner report 2026-12-09).
+            context.runOnClient(client -> client.gui.setScreen(new InventoryScreen(client.player)));
+            context.getInput().setCursorPos(5, 5);
+            context.waitTicks(10);
+            dump(context, "reopened", 900, 460);
+            context.runOnClient(client -> client.gui.screen().onClose());
+            context.waitTicks(5);
 
             // Ruby blocks in front of the player (ore overlay on vanilla stone/deepslate).
             world.getServer().runOnServer(server -> {

@@ -252,8 +252,10 @@ public final class TrueCombatGameTest {
         var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
                 .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
         var husk = helper.spawnWithNoFreeWill(type, 1.5F, 1, 4.6F); // 1.8 blocks ahead of the tap
-        helper.assertValueEqual(net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
-                net.mavenmc.combat.weapon.Moveset.Kind.DASH, husk.getId(), tapped, 0.0F), 0, "dash attack");
+        // (A dash attack returns the unchanged combo index: -1 before any combo attack.)
+        net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
+                net.mavenmc.combat.weapon.Moveset.Kind.DASH, husk.getId(), tapped, 0.0F);
+        helper.assertTrue(net.mavenmc.combat.attack.AttackServer.tickPlayer(player), "the dash attack runs");
         helper.runAfterDelay(20, () -> {
             helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "the husk in front of the tap took damage");
             helper.succeed();

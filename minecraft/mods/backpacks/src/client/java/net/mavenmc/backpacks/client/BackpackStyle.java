@@ -24,6 +24,8 @@ final class BackpackStyle {
     static final int LAMP_ON = 0xFF4CC24C;
     static final int LAMP_ON_LIGHT = 0xFFB9F2B0;
     static final int LAMP_OFF = 0xFF555555;
+    static final int HOLD_FILL = 0xB83FA83F;
+    static final int HOLD_EDGE = 0xFF7EE87E;
     static final int PROGRESS = 0xFF5DAE4A;
 
     private BackpackStyle() {
@@ -123,5 +125,14 @@ final class BackpackStyle {
         g.fill(x, y, x + 18, y + 18, 0xFF373737);
         g.fill(x + 1, y + 1, x + 18, y + 18, 0xFFFFFFFF);
         g.fill(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
+    }
+
+    /** Hold-to-unlock progress: a strong green fill with a bright rising edge, clearly visible over the lock. */
+    static void holdFill(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1) {
+        if (y1 <= y0) {
+            return;
+        }
+        graphics.fill(x0, y0, x1, y1, HOLD_FILL);
+        graphics.fill(x0, y0, x1, y0 + 1, HOLD_EDGE);
     }
 }

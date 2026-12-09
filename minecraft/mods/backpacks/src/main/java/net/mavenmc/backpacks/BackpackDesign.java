@@ -4,12 +4,13 @@ package net.mavenmc.backpacks;
  * The looks of the backpack (rework 2.0, owner decision 2026-12-08): every design is the same backpack with the same
  * slots; designs only change the model. Each design is its own item ({@code <id>_backpack}) so models, worn render
  * and tints stay plain data; switching the design keeps all components (contents, unlocks, name). Designs are
- * unlocked per player (R4): Leather – craft a backpack; Bamboo – collect 64 bamboo; Turtle Shell – craft a turtle
+ * unlocked per player (R4): Leather – craft a backpack; Bamboo – feed 10 different pandas
+ * with bamboo (owner decision 2026-12-09); Turtle Shell – craft a turtle
  * shell; Diamond – mine 30 diamond ore; Netherite – get a netherite ingot.
  */
 public enum BackpackDesign {
     LEATHER("leather", 1),
-    BAMBOO("bamboo", 64),
+    BAMBOO("bamboo", 10),
     TURTLE_SHELL("turtle_shell", 1),
     DIAMOND("diamond", 30),
     NETHERITE("netherite", 1);

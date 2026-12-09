@@ -28,6 +28,7 @@ public final class TrueBackpacks implements ModInitializer {
         BackpackSlots.register();
         BackpackItems.register();
         BackpackAugmentEffects.register();
+        PandaFeeding.register();
         Registry.register(BuiltInRegistries.MENU, id("backpack"), BackpackMenu.TYPE);
         BackpackBlocks.register();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, FabricCreativeModeTab.builder()

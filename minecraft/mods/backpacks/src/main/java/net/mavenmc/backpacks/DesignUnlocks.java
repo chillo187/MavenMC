@@ -7,9 +7,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * Design unlocks per player (rework R4, owner decision 2026-12-08), read from the player's vanilla statistics, so no
- * own save data is needed and progress counts from the start of the world:
- * Leather – crafted backpacks; Bamboo – picked-up bamboo; Turtle Shell – crafted turtle shells; Diamond – mined
+ * Design unlocks per player (rework R4, owner decision 2026-12-08), mostly read from the player's vanilla statistics,
+ * so progress counts from the start of the world:
+ * Leather – crafted backpacks; Bamboo – different pandas fed with bamboo ({@link PandaFeeding}, own attachment); Turtle Shell – crafted turtle shells; Diamond – mined
  * diamond ore (both kinds); Netherite – crafted or picked-up netherite ingots. Players in creative mode have all.
  */
 public final class DesignUnlocks {
@@ -30,7 +30,7 @@ public final class DesignUnlocks {
                 }
                 yield crafted;
             }
-            case BAMBOO -> stats.getValue(Stats.ITEM_PICKED_UP.get(Items.BAMBOO));
+            case BAMBOO -> PandaFeeding.fed(player);
             case TURTLE_SHELL -> stats.getValue(Stats.ITEM_CRAFTED.get(Items.TURTLE_HELMET));
             case DIAMOND -> stats.getValue(Stats.BLOCK_MINED.get(Blocks.DIAMOND_ORE))
                     + stats.getValue(Stats.BLOCK_MINED.get(Blocks.DEEPSLATE_DIAMOND_ORE));

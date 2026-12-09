@@ -2,12 +2,13 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** Rework 2.0 (spec section 12): R1–R4 owner-checked; R5 UI overhaul and polish (vanilla greys, even dashes, stronger pencil, 20-character names, name tag on aim) done 2026-12-09, owner check pending; then benchmark and version.
+**Current:** Rework 2.0 (spec section 12): R1–R4 owner-checked; R5 UI overhaul and polish owner-checked 2026-12-09; Bamboo mission "feed 10 different pandas", stronger hold green and new padlock icon done, owner check pending; then benchmark and version.
 
 ## Requests to other chats
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
 
 ## History
+- 2026-12-09: owner – Bamboo design now unlocks by feeding 10 different pandas with bamboo (persistent player attachment `true_backpacks:fed_pandas`, counted only when vanilla takes the bamboo); hold-to-unlock fill a strong green with a bright edge; lock icon redrawn as a padlock (arched shackle, keyhole). More designs follow in later updates.
 - 2026-12-09: R5 polish after owner feedback – vanilla grey colours with the reference shapes kept, evenly placed dashed outlines that no longer touch corners, darker bold rename pencil, backpack names limited to 20 characters, placed backpacks show their name as a name tag while the player aims at them (block entity client sync + block entity renderer). R3/R4 owner-checked.
 - 2026-12-05: chat started (owner); reference licences checked (Inmis MIT, Traveler's Backpack LGPL-3.0,
   Sophisticated Backpacks ARR); spec draft written.

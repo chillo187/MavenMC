@@ -46,7 +46,7 @@
   "gui.true_backpacks.design.unlocked": "Unlocked",
   "gui.true_backpacks.design.progress": "Progress: %s / %s",
   "design.true_backpacks.leather.unlock": "Craft a backpack",
-  "design.true_backpacks.bamboo.unlock": "Collect 64 bamboo",
+  "design.true_backpacks.bamboo.unlock": "Feed 10 different pandas with bamboo",
   "design.true_backpacks.turtle_shell.unlock": "Craft a turtle shell",
   "design.true_backpacks.diamond.unlock": "Mine 30 diamond ore",
   "design.true_backpacks.netherite.unlock": "Obtain a netherite ingot"

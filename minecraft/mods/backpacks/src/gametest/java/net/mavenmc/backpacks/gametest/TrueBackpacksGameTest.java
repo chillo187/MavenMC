@@ -439,6 +439,47 @@ public final class TrueBackpacksGameTest {
         helper.succeed();
     }
 
+    /**
+     * Feeds {@code count} new pandas: notes each right-click like the real use-entity event, takes one bamboo as
+     * vanilla does when the panda accepts it, and resolves like the end of the server tick.
+     */
+    private static void feedPandas(GameTestHelper helper, ServerPlayer player, int count) {
+        ItemStack before = player.getMainHandItem();
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BAMBOO, 16));
+        for (int i = 0; i < count; i++) {
+            var panda = helper.spawn(net.minecraft.world.entity.EntityType.PANDA, new BlockPos(1, 2, 1));
+            net.mavenmc.backpacks.PandaFeeding.noteAttempt(player, InteractionHand.MAIN_HAND, panda);
+            player.getMainHandItem().shrink(1);
+            net.mavenmc.backpacks.PandaFeeding.resolveAll();
+            panda.discard();
+        }
+        player.setItemSlot(EquipmentSlot.MAINHAND, before);
+    }
+
+    @GameTest
+    public void pandaCountsOnlyWhenFedAndOnlyOnce(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BAMBOO, 8));
+        var panda = helper.spawn(net.minecraft.world.entity.EntityType.PANDA, new BlockPos(1, 2, 1));
+        net.mavenmc.backpacks.PandaFeeding.noteAttempt(player, InteractionHand.MAIN_HAND, panda);
+        net.mavenmc.backpacks.PandaFeeding.resolveAll();
+        check(net.mavenmc.backpacks.PandaFeeding.fed(player) == 0, "a refused bamboo counted");
+        for (int i = 0; i < 2; i++) {
+            net.mavenmc.backpacks.PandaFeeding.noteAttempt(player, InteractionHand.MAIN_HAND, panda);
+            player.getMainHandItem().shrink(1);
+            net.mavenmc.backpacks.PandaFeeding.resolveAll();
+        }
+        check(net.mavenmc.backpacks.PandaFeeding.fed(player) == 1, "the same panda counted twice");
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.APPLE, 8));
+        var other = helper.spawn(net.minecraft.world.entity.EntityType.PANDA, new BlockPos(2, 2, 1));
+        net.mavenmc.backpacks.PandaFeeding.noteAttempt(player, InteractionHand.MAIN_HAND, other);
+        player.getMainHandItem().shrink(1);
+        net.mavenmc.backpacks.PandaFeeding.resolveAll();
+        check(net.mavenmc.backpacks.PandaFeeding.fed(player) == 1, "feeding without bamboo counted");
+        helper.succeed();
+    }
+
     @GameTest
     public void designsUnlockFromStatsAndKeepTheBackpack(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
@@ -453,11 +494,11 @@ public final class TrueBackpacksGameTest {
         int bamboo = BackpackMenu.SET_DESIGN + BackpackDesign.BAMBOO.ordinal();
         check(menu.customisable(), "a held backpack must be customisable");
         check(!menu.clickMenuButton(player, bamboo), "locked design could be chosen");
-        player.awardStat(net.minecraft.stats.Stats.ITEM_PICKED_UP.get(Items.BAMBOO), 63);
-        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.BAMBOO) == 63, "bamboo progress wrong");
-        check(!menu.clickMenuButton(player, bamboo), "bamboo unlocked with 63");
-        player.awardStat(net.minecraft.stats.Stats.ITEM_PICKED_UP.get(Items.BAMBOO), 1);
-        check(menu.clickMenuButton(player, bamboo), "bamboo design not chosen with 64 bamboo");
+        feedPandas(helper, player, 9);
+        check(net.mavenmc.backpacks.DesignUnlocks.progress(player, BackpackDesign.BAMBOO) == 9, "bamboo progress wrong");
+        check(!menu.clickMenuButton(player, bamboo), "bamboo unlocked with 9 pandas");
+        feedPandas(helper, player, 1);
+        check(menu.clickMenuButton(player, bamboo), "bamboo design not chosen after 10 pandas");
         ItemStack changed = player.getMainHandItem();
         check(changed.is(BackpackItems.get(BackpackDesign.BAMBOO)), "item in hand not bamboo: " + changed);
         check(BackpackSlots.unlocked(changed) == 12, "unlocks lost on design change");

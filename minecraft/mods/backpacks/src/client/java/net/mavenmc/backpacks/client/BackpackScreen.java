@@ -237,7 +237,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
                     graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK, sx + 1, sy + 1, 16, 16, next ? 0.85F : 0.35F);
                     if (slot == holding && heldTicks > 0) {
                         int h = Math.min(16, heldTicks * 16 / HOLD_TICKS);
-                        graphics.fill(sx + 1, sy + 17 - h, sx + 17, sy + 17, 0x705DAE4A);
+                        BackpackStyle.holdFill(graphics, sx + 1, sy + 17 - h, sx + 17, sy + 17);
                     }
                 }
             } else {
@@ -274,7 +274,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK, x + 2, y + 2, 16, 16, 0.55F);
                 if (holdingBay == augment.bay() && heldTicks > 0) {
                     int h = Math.min(BAY - 2, heldTicks * (BAY - 2) / HOLD_TICKS);
-                    graphics.fill(x + 1, y + BAY - 1 - h, x + BAY - 1, y + BAY - 1, 0x705DAE4A);
+                    BackpackStyle.holdFill(graphics, x + 1, y + BAY - 1 - h, x + BAY - 1, y + BAY - 1);
                 }
             }
         }

@@ -113,9 +113,10 @@ Orientation: MrCrayfish's **Backpacked** (LGPL-2.1 – ideas only, no code or te
    configurable. Unlocks belong to the backpack (they move with the item).
 3. **Designs instead of tiers:** Leather, Bamboo, Turtle Shell, Diamond and Netherite are looks of the same backpack.
    Designs are unlocked per player and chosen in a "Customise backpack" screen (player preview, list, progress bar
-   for locked designs). Unlock conditions: Leather – craft a backpack; Bamboo – collect 64 bamboo; Turtle Shell –
+   for locked designs). Unlock conditions: Leather – craft a backpack; Bamboo – feed 10 different pandas with bamboo (owner decision 2026-12-09, was: collect 64 bamboo); Turtle Shell –
    craft a turtle shell; Diamond – mine 30 diamond ore; Netherite – own a netherite ingot. Only leather is crafted
    (recipe unchanged); the smithing upgrades are removed.
+   More designs follow in later updates (owner 2026-12-09); each new one needs its own owner decision.
 4. **Every backpack survives fire and lava** (replaces "netherite is fireproof").
 5. **Backpack screen** – vanilla-friendly, only lightly adapted (vanilla container look): title with the backpack
    name and a pencil button to **rename** it (free); a **sort** button (merge stacks, order items); a button for

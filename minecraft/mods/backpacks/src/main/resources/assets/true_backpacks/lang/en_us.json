@@ -89,5 +89,7 @@
   "design.true_backpacks.wandering_bag.unlock": "Trade with a wandering trader",
   "design.true_backpacks.piglin_pack.unlock": "Barter with a piglin 5 times by handing it a gold ingot",
   "design.true_backpacks.rocket.unlock": "Fly 1000 blocks with an elytra",
-  "design.true_backpacks.end_crystal.unlock": "Kill the Ender Dragon"
+  "design.true_backpacks.end_crystal.unlock": "Kill the Ender Dragon",
+  "toast.true_backpacks.unlocked": "Backpack unlocked!",
+  "toast.true_backpacks.design": "%s Backpack"
 }

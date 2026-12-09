@@ -611,6 +611,15 @@ public final class TrueBackpacksGameTest {
         check(net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.ROCKET), "rocket not unlocked");
         check(!net.mavenmc.backpacks.DesignUnlocks.unlocked(player, BackpackDesign.END_CRYSTAL), "end crystal without dragon");
 
+        // Unlock toast: the first check only records, a new design afterwards is reported once.
+        ServerPlayer fresh = helper.makeMockServerPlayerInLevel();
+        fresh.setGameMode(GameType.SURVIVAL);
+        check(net.mavenmc.backpacks.DesignNotifier.check(fresh) == 0, "first check must only record");
+        fresh.awardStat(net.minecraft.stats.Stats.BLOCK_MINED.get(net.minecraft.world.level.block.Blocks.OAK_LOG), 100);
+        int reported = net.mavenmc.backpacks.DesignNotifier.check(fresh);
+        check(reported == 1 << BackpackDesign.CARDBOARD_BOX.ordinal(), "cardboard box unlock not reported: " + reported);
+        check(net.mavenmc.backpacks.DesignNotifier.check(fresh) == 0, "unlock reported twice");
+
         // Vintage: all 54 slots unlocked on one backpack (EIGENER VORSCHLAG).
         ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
         backpack.set(BackpackSlots.Components.UNLOCKED, BackpackSlots.MAX - 1);

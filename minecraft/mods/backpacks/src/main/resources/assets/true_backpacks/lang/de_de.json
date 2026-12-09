@@ -89,5 +89,7 @@
   "design.true_backpacks.wandering_bag.unlock": "Mit einem fahrenden Händler handeln",
   "design.true_backpacks.piglin_pack.unlock": "5-mal mit einem Piglin tauschen, indem du ihm einen Goldbarren gibst",
   "design.true_backpacks.rocket.unlock": "1000 Blöcke mit Elytren fliegen",
-  "design.true_backpacks.end_crystal.unlock": "Den Enderdrachen besiegen"
+  "design.true_backpacks.end_crystal.unlock": "Den Enderdrachen besiegen",
+  "toast.true_backpacks.unlocked": "Rucksack freigeschaltet!",
+  "toast.true_backpacks.design": "Rucksack: %s"
 }

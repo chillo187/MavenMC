@@ -200,6 +200,18 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 context.waitTicks(4);
                 dump(context, "worn-" + design.id().replace('_', '-'), 200, 240);
             }
+            // End Crystal worn: two moments of the animation (spinning frame, bobbing crystal).
+            world.getServer().runOnServer(server -> BackSlot.inventory(server.getPlayerList().getPlayers().getFirst())
+                    .setItem(0, new ItemStack(BackpackItems.get(BackpackDesign.END_CRYSTAL))));
+            context.runOnClient(client -> {
+                client.player.setYRot(0.0F);
+                client.player.setYBodyRot(0.0F);
+            });
+            context.waitTicks(3);
+            dump(context, "crystal-a", 200, 240);
+            context.waitTicks(13);
+            dump(context, "crystal-b", 200, 240);
+
             // Exact side view: the third-person camera stays behind (view yaw 0) while head and body are turned by 90
             // degrees. Client game tests only tick on waitTicks, so the pose holds for the screenshot.
             context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
@@ -324,6 +336,12 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("sneak + right-click did not take the placed backpack back into the hand");
             }
             context.runOnClient(client -> client.player.setXRot(0.0F));
+
+            // Unlocking a design shows a toast like a vanilla advancement (owner request 2026-12-09).
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().awardStat(
+                    net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.AVIATE_ONE_CM), 100_000));
+            context.waitTicks(30);
+            dump(context, "toast", 2000, 2000);
 
             // No side panel any more (rework 2.0): the inventory screen has no backpack slots.
             context.runOnClient(client -> client.gui.setScreen(new InventoryScreen(client.player)));

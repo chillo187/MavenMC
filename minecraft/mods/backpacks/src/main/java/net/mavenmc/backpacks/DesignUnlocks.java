@@ -24,9 +24,11 @@ public final class DesignUnlocks {
 
     /** Progress towards the design, capped at its target. */
     public static int progress(ServerPlayer player, BackpackDesign design) {
-        if (player.hasInfiniteMaterials()) {
-            return design.target();
-        }
+        return player.hasInfiniteMaterials() ? design.target() : earned(player, design);
+    }
+
+    /** Progress the player has really earned (creative mode not counted), capped at the target. */
+    public static int earned(ServerPlayer player, BackpackDesign design) {
         ServerStatsCounter stats = player.getStats();
         int value = switch (design) {
             case LEATHER -> {

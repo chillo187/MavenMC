@@ -1,0 +1,44 @@
+{
+  "target": [
+    "true_backpacks:end_crystal_backpack"
+  ],
+  "render": [
+    {
+      "type": "true_backpacks:spinning_crystal",
+      "model_part": "body",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "transformation": {
+        "translation": [
+          0,
+          0.05,
+          -0.3
+        ],
+        "left_rotation": {
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "angle": 0
+        },
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "right_rotation": {
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "angle": 0
+        }
+      }
+    }
+  ]
+}

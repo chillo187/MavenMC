@@ -37,9 +37,18 @@ public final class TrueBackpacksClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        // Animated End Crystal on the back (Trinkets render element, used by trinkets/end_crystal_backpack.json).
+        eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElements.ID_MAPPER.put(
+                TrueBackpacks.id("spinning_crystal"), SpinningCrystalElement.CODEC);
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(TrueBackpacksClient::tick);
         MenuScreens.register(BackpackMenu.TYPE, BackpackScreen::new);
+        ClientPlayNetworking.registerGlobalReceiver(net.mavenmc.backpacks.DesignUnlockedPayload.TYPE, (payload, context) -> {
+            BackpackDesign[] designs = BackpackDesign.values();
+            if (payload.design() >= 0 && payload.design() < designs.length) {
+                context.client().getToastManager().addToast(new DesignUnlockedToast(designs[payload.design()]));
+            }
+        });
         BlockEntityRendererRegistry.register(BackpackBlocks.BLOCK_ENTITY, context -> new BackpackNameTagRenderer());
         BackpackTooltips.register();
         TINTS.forEach((design, tints) -> {

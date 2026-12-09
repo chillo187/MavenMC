@@ -1,0 +1,79 @@
+{
+  "credit": "Model by MrCrayfish (https://x.com/MrCrayfish) using Blockbench. All Rights Reserved.",
+  "textures": {
+    "0": "true_backpacks:block/end_crystal_backpack",
+    "particle": "true_backpacks:block/end_crystal_backpack"
+  },
+  "elements": [
+    {
+      "from": [
+        3.625,
+        2.5,
+        9.5
+      ],
+      "to": [
+        12.375,
+        12.5,
+        12.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1,
+            0,
+            4.5,
+            8
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            8
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            5.5,
+            0,
+            9,
+            8
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            0,
+            5.5,
+            8
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            4,
+            9,
+            2
+          ],
+          "texture": "#0",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            12.5,
+            0,
+            9,
+            2
+          ],
+          "texture": "#0",
+          "rotation": 180
+        }
+      }
+    }
+  ]
+}

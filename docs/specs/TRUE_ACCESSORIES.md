@@ -270,5 +270,10 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
     by coming close and no touch damage while resting (differs from Artifacts). Its resting state is synced so True
     HealthBar can hide the bar until it wakes (request in the status file). Own spawn egg texture in the vanilla 26.x
     egg style (oak-chest egg with lid seam, teeth and latch).
+46. (2026-12-09, owner) S5, four pieces with Artifacts effects: Vampire Fangs (head; the Vampiric Glove's effect: heal
+    20 % of melee damage dealt, at most 6 per hit; own model), Lucky Charm (necklace with a four-leaf clover; the Lucky
+    Scarf's +1 Fortune; own model), Crystal Heart (worn as a necklace instead of Artifacts' belt charm; +10 max health,
+    5 hearts – above the earlier one-heart limit by owner decision) and Snowshoes (walk on powder snow, +30 % speed
+    on snow; Artifacts model). Snowshoes in the simple chest tier, the others valuable.
 38. (2026-12-07) Own slot `chest/elytra` named "Elytra" / "Elytren" with an elytra outline icon instead of Trinkets'
     `chest/cape` ("Cape" did not fit; owner feedback). Trinkets' cape slot is left to other mods.

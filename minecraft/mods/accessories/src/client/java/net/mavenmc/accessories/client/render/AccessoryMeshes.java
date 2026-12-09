@@ -10,7 +10,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 /**
  * Geometry of the accessories worn on the player. Taken from Artifacts by Wouter Pauwels / ochotonida (MIT,
  * {@code artifacts.client.item.mesh.*}, 26.1 branch; owner decision 2026-12-07 "take the Artifacts models"), reduced to
- * the pieces True Accessories uses. The crown is ours: the head box of a vanilla helmet, for the Mythic Metals
+ * the pieces True Accessories uses. The vampire fangs and the lucky charm clover (S5) are ours, too. The crown is ours: the head box of a vanilla helmet, for the Mythic Metals
  * Decorations crown textures (MIT).
  */
 final class AccessoryMeshes {
@@ -114,6 +114,21 @@ final class AccessoryMeshes {
      * sits on top of the head: lifted by three pixels and not stretched in height, a little wider than a helmet so it
      * shows over one.
      */
+    /**
+     * S5 vampire fangs (owner decision 2026-12-09, our own model in the Artifacts style): a row of teeth in front of
+     * the mouth with two longer fangs at its ends.
+     */
+    static MeshDefinition vampireFangs() {
+        CubeListBuilder head = CubeListBuilder.create();
+        head.texOffs(0, 0);
+        head.addBox(-2, -2, -4.75F, 4, 1, 1);
+        head.texOffs(0, 4);
+        head.addBox(-2, -1, -4.75F, 1, 1, 1);
+        head.texOffs(4, 4);
+        head.addBox(1, -1, -4.75F, 1, 1, 1);
+        return emptyHat(head);
+    }
+
     static MeshDefinition crown() {
         CubeListBuilder head = CubeListBuilder.create();
         head.texOffs(0, 0);
@@ -207,6 +222,14 @@ final class AccessoryMeshes {
         body.addBox(-1.5F, 6.5F, -5, 3, 2, 1);
         body.texOffs(60, 4);
         body.addBox(-0.5F, 8.5F, -5, 1, 1, 1);
+        return centeredNecklace(body);
+    }
+
+    /** S5 lucky charm (owner decision 2026-12-09, our own model): a four-leaf clover on the heart necklace chain. */
+    static MeshDefinition luckyCharm() {
+        CubeListBuilder body = CubeListBuilder.create();
+        body.texOffs(52, 0);
+        body.addBox(-2.5F, 5.5F, -5, 5, 5, 1);
         return centeredNecklace(body);
     }
 
@@ -419,6 +442,17 @@ final class AccessoryMeshes {
         leftLeg.addBox(-2, 11.5F, -16, 9, 0, 20);
         rightLeg.texOffs(0, 36);
         rightLeg.addBox(-7, 11.5F, -16, 9, 0, 20);
+        return legs(0.5F, leftLeg, rightLeg);
+    }
+
+    /** Artifacts LegsMeshDefinitions.createSnowshoes (S5). */
+    static MeshDefinition snowshoes() {
+        CubeListBuilder leftLeg = CubeListBuilder.create();
+        CubeListBuilder rightLeg = CubeListBuilder.create();
+        leftLeg.texOffs(0, 16);
+        leftLeg.addBox(-2.5F, 11.5F, -10, 10, 0, 22);
+        rightLeg.texOffs(0, 16 + 22);
+        rightLeg.addBox(-10 + 2.5F, 11.5F, -10, 10, 0, 22);
         return legs(0.5F, leftLeg, rightLeg);
     }
 

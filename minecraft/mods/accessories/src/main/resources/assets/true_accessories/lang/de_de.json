@@ -103,5 +103,13 @@
   "true_accessories.subtitles.entity.mimic.close": "Mimic schließt sich",
   "true_accessories.subtitles.entity.mimic.death": "Mimic stirbt",
   "true_accessories.subtitles.entity.mimic.hurt": "Mimic nimmt Schaden",
-  "true_accessories.subtitles.entity.mimic.open": "Mimic hüpft"
+  "true_accessories.subtitles.entity.mimic.open": "Mimic hüpft",
+  "item.true_accessories.vampire_fangs": "Vampirgebiss",
+  "item.true_accessories.lucky_charm": "Glückshalskette",
+  "item.true_accessories.crystal_heart": "Kristallherz",
+  "item.true_accessories.snowshoes": "Schneeschuhe",
+  "tooltip.true_accessories.ability.vampirism": "Heilt 20 % des Nahkampfschadens (bis zu 3 Herzen)",
+  "tooltip.true_accessories.ability.fortune": "+1 Glück beim Abbauen",
+  "tooltip.true_accessories.ability.powder_snow_walking": "Auf Pulverschnee laufen",
+  "tooltip.true_accessories.ability.snow_speed": "30 % schneller auf Schnee"
 }

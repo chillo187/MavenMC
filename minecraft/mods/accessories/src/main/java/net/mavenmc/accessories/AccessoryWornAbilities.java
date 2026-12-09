@@ -36,6 +36,8 @@ public final class AccessoryWornAbilities {
     static final int ROOTED_TICKS = 10 * 20;
     static final double MOUNT_SPEED_BONUS = 0.40;
     static final Identifier MOUNT_SPEED_ID = TrueAccessories.id("mount_speed");
+    static final double SNOW_SPEED_BONUS = 0.30;
+    static final Identifier SNOW_SPEED_ID = TrueAccessories.id("snow_speed");
     static final TagKey<Block> ROOTED_BOOTS_GRASS = TagKey.create(Registries.BLOCK, TrueAccessories.id("rooted_boots_grass"));
 
     private static final Map<ServerPlayer, Long> ANTIDOTE_COOLDOWN = new WeakHashMap<>();
@@ -58,6 +60,34 @@ public final class AccessoryWornAbilities {
         if (everyTenTicks) {
             updateMountSpeed(player);
         }
+        updateSnowSpeed(player);
+    }
+
+    /** Snowshoes: +30 % movement speed while standing on snow (Artifacts movement_speed_on_snow, ON_SNOW). */
+    public static void updateSnowSpeed(ServerPlayer player) {
+        AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        boolean apply = AccessoryAbilities.has(player, Ability.SNOW_SPEED) && isOnSnow(player);
+        if (apply && !speed.hasModifier(SNOW_SPEED_ID)) {
+            speed.addTransientModifier(new AttributeModifier(SNOW_SPEED_ID, SNOW_SPEED_BONUS,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        } else if (!apply && speed.hasModifier(SNOW_SPEED_ID)) {
+            speed.removeModifier(SNOW_SPEED_ID);
+        }
+    }
+
+    /** Artifacts EntityCondition.isOnSnow: in a snow layer, or on a block of the vanilla #snow tag. */
+    public static boolean isOnSnow(LivingEntity entity) {
+        if (!entity.onGround()) {
+            return false;
+        }
+        net.minecraft.core.BlockPos below = entity.getBlockPosBelowThatAffectsMyMovement();
+        if (entity.level().getBlockState(below.above()).is(net.minecraft.world.level.block.Blocks.SNOW)) {
+            return true;
+        }
+        return entity.level().getBlockState(below).is(net.minecraft.tags.BlockTags.SNOW);
     }
 
     /** Universal attractor: pulls nearby items that are not on pick-up delay and were not thrown by the wearer. */

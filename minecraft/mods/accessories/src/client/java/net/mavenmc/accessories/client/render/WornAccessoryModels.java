@@ -54,6 +54,9 @@ public final class WornAccessoryModels {
     private static final ModelLayerLocation PICKAXE_HEATER_SLIM = layer("pickaxe_heater_slim", () -> AccessoryMeshes.pickaxeHeater(true), 64, 32);
     private static final ModelLayerLocation BRACELET_WIDE = layer("bracelet_wide", () -> AccessoryMeshes.bracelet(false), 32, 32);
     private static final ModelLayerLocation BRACELET_SLIM = layer("bracelet_slim", () -> AccessoryMeshes.bracelet(true), 32, 32);
+    private static final ModelLayerLocation VAMPIRE_FANGS = layer("vampire_fangs", AccessoryMeshes::vampireFangs, 32, 16);
+    private static final ModelLayerLocation LUCKY_CHARM = layer("lucky_charm", AccessoryMeshes::luckyCharm, 64, 48);
+    private static final ModelLayerLocation SNOWSHOES = layer("snowshoes", AccessoryMeshes::snowshoes, 64, 64);
     private static final ModelLayerLocation KITTY_SLIPPERS = layer("kitty_slippers", AccessoryMeshes::kittySlippers, 64, 32);
 
     private WornAccessoryModels() {
@@ -126,6 +129,11 @@ public final class WornAccessoryModels {
         boots(Accessory.STRIDER_SHOES);
         // Running shoes sit a little wider over boots (Artifacts BootArtifactRenderer).
         boots(Accessory.RUNNING_SHOES);
+        // ---- S5 (2026-12-09) ----
+        simple(Accessory.VAMPIRE_FANGS, HEAD_PIECES, VAMPIRE_FANGS, cutout, null);
+        simple(Accessory.LUCKY_CHARM, NECKLACES, LUCKY_CHARM, translucent, null);
+        simple(Accessory.CRYSTAL_HEART, NECKLACES, HEART_NECKLACE, translucent, null);
+        simple(Accessory.SNOWSHOES, SHOES, SNOWSHOES, cutout, null);
     }
 
     /** Boots that sit a little wider over worn boots (Artifacts BootArtifactRenderer). */

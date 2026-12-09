@@ -72,7 +72,9 @@ def main():
             "obsidian_skull", "antidote_vessel", "universal_attractor", "fire_gauntlet", "golden_hook", "pickaxe_heater",
             "withered_bracelet", "kitty_slippers", "rooted_boots", "strider_shoes",
             # S3 (2026-12-09): food that is never used up
-            "everlasting_beef", "eternal_steak")},
+            "everlasting_beef", "eternal_steak",
+            # S5 (2026-12-09)
+            "snowshoes")},
         "rabbit_foot_shoes": load(artifacts, ART, "bunny_hoppers"),
         "flippers": load(artifacts, ART, "flippers"),
         "running_shoes": load(artifacts, ART, "running_shoes"),

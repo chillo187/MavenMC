@@ -52,7 +52,16 @@ public enum Ability {
     /** Stands on lava while sneaking (Artifacts strider shoes). */
     LAVA_WALKING,
     /** No damage from hot floors such as magma blocks (Artifacts strider shoes). */
-    HOT_FLOOR_IMMUNITY;
+    HOT_FLOOR_IMMUNITY,
+    // S5 (owner decision 2026-12-09)
+    /** Heals 20 % of the melee damage dealt, at most 6 health per hit (Artifacts vampiric glove, worn as fangs). */
+    VAMPIRISM,
+    /** +1 Fortune level when mining (Artifacts lucky scarf, worn as a clover necklace). */
+    FORTUNE,
+    /** Walks on powder snow without sinking (Artifacts snowshoes). */
+    POWDER_SNOW_WALKING,
+    /** +30 % movement speed on snow (Artifacts snowshoes). */
+    SNOW_SPEED;
 
     public String tooltipKey() {
         return "tooltip.true_accessories.ability." + name().toLowerCase(java.util.Locale.ROOT);

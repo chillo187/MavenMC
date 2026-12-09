@@ -85,7 +85,7 @@ public final class AccessoryAbilities {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
             if (!blocked && damageTaken > 0) {
                 onHurt(entity);
-                AccessoryCombatAbilities.afterDamage(entity, source);
+                AccessoryCombatAbilities.afterDamage(entity, source, damageTaken);
             }
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register(AccessoryCombatAbilities::allowDamage);

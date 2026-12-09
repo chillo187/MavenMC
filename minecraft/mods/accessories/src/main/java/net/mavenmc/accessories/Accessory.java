@@ -76,7 +76,13 @@ public enum Accessory {
     WITHERED_BRACELET("withered_bracelet", AccessoryKind.GLOVES, List.of(Ability.WITHER_ATTACK)),
     KITTY_SLIPPERS("kitty_slippers", AccessoryKind.SHOES, List.of(Ability.CREEPER_REPELLENT, Ability.PHANTOM_REPELLENT)),
     ROOTED_BOOTS("rooted_boots", AccessoryKind.SHOES, List.of(Ability.HUNGER_ON_GRASS)),
-    STRIDER_SHOES("strider_shoes", AccessoryKind.SHOES, List.of(Ability.LAVA_WALKING, Ability.HOT_FLOOR_IMMUNITY));
+    STRIDER_SHOES("strider_shoes", AccessoryKind.SHOES, List.of(Ability.LAVA_WALKING, Ability.HOT_FLOOR_IMMUNITY)),
+    // S5 (owner decision 2026-12-09): Artifacts effects; fangs and clover necklace are the owner's new looks
+    VAMPIRE_FANGS("vampire_fangs", AccessoryKind.HEAD_PIECE, List.of(Ability.VAMPIRISM)),
+    LUCKY_CHARM("lucky_charm", AccessoryKind.NECKLACE, List.of(Ability.FORTUNE)),
+    /** Artifacts crystal heart (+10 max health), worn as a necklace by owner decision. */
+    CRYSTAL_HEART("crystal_heart", AccessoryKind.NECKLACE, add("max_health", 10.0)),
+    SNOWSHOES("snowshoes", AccessoryKind.SHOES, List.of(Ability.POWDER_SNOW_WALKING, Ability.SNOW_SPEED));
 
     /** Mirrors the vanilla attribute modifier operations, so this table stays testable without Minecraft. */
     public enum Operation {

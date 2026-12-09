@@ -185,6 +185,15 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
             wearBelt(world, Accessory.ANTIDOTE_VESSEL);
             context.waitTicks(10);
             dump(context, "worn-front-7", 400, 400);
+            // S5 pieces (owner decision 2026-12-09).
+            wear(world, Accessory.VAMPIRE_FANGS, Accessory.MINERS_GOGGLES, Accessory.LUCKY_CHARM,
+                    Accessory.LEATHER_GLOVES, Accessory.SNOWSHOES);
+            context.waitTicks(10);
+            dump(context, "worn-front-8", 400, 400);
+            wear(world, Accessory.VAMPIRE_FANGS, Accessory.COPPER_MONOCLE, Accessory.CRYSTAL_HEART,
+                    Accessory.IRON_GAUNTLETS, Accessory.SNOWSHOES);
+            context.waitTicks(10);
+            dump(context, "worn-front-9", 400, 400);
             context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
             LOGGER.info("[client-gametest] True Accessories: inventory popups, worn elytra and worn models captured");
         }

@@ -103,5 +103,13 @@
   "true_accessories.subtitles.entity.mimic.close": "Mimic closes",
   "true_accessories.subtitles.entity.mimic.death": "Mimic dies",
   "true_accessories.subtitles.entity.mimic.hurt": "Mimic hurts",
-  "true_accessories.subtitles.entity.mimic.open": "Mimic hops"
+  "true_accessories.subtitles.entity.mimic.open": "Mimic hops",
+  "item.true_accessories.vampire_fangs": "Vampire Fangs",
+  "item.true_accessories.lucky_charm": "Lucky Charm",
+  "item.true_accessories.crystal_heart": "Crystal Heart",
+  "item.true_accessories.snowshoes": "Snowshoes",
+  "tooltip.true_accessories.ability.vampirism": "Heals 20 % of melee damage dealt (up to 3 hearts)",
+  "tooltip.true_accessories.ability.fortune": "+1 Fortune when mining",
+  "tooltip.true_accessories.ability.powder_snow_walking": "Walk on powder snow",
+  "tooltip.true_accessories.ability.snow_speed": "30 % faster on snow"
 }

@@ -71,3 +71,8 @@ Ported from Artifacts (MIT, Copyright (c) 2019 Wouter Pauwels): `mimic/Mimic.jav
 `MimicChestMaterials`; data and assets via `import_campsite.py`: campsite chest/barrel loot tables, configured feature,
 `textures/entity/mimic.png`, `sounds/mimic/*.ogg`, `sounds.json` entries. The spawn egg texture is our own
 drawing (`tools/accessories/gen_mimic_spawn_egg.py`, owner request 2026-12-09).
+
+## S5 (2026-12-09)
+Snowshoes icon and worn texture and the snowshoes geometry from Artifacts (MIT). Crystal Heart and Lucky Charm are
+recoloured / redrawn from Artifacts' panic necklace textures (MIT) by `tools/accessories/gen_s5_textures.py`; the
+Vampire Fangs (icon, texture, geometry) and the clover are our own drawings.

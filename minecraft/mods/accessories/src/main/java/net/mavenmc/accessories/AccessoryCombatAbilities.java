@@ -23,6 +23,8 @@ import net.minecraft.world.entity.player.Player;
  * True Combat's melee hits.
  */
 public final class AccessoryCombatAbilities {
+    static final float VAMPIRISM_RATIO = 0.20F;
+    static final float VAMPIRISM_MAX_HEAL = 6;
     static final int OBSIDIAN_FIRE_RESISTANCE_TICKS = 30 * 20;
     static final int OBSIDIAN_COOLDOWN_TICKS = 60 * 20;
     static final double THORNS_CHANCE = 0.5;
@@ -58,7 +60,7 @@ public final class AccessoryCombatAbilities {
         return !(source.is(IS_FALL) && entity.isInWater() && AccessoryAbilities.has(entity, Ability.SINKING));
     }
 
-    public static void afterDamage(LivingEntity target, DamageSource source) {
+    public static void afterDamage(LivingEntity target, DamageSource source, float damageTaken) {
         long now = target.level().getGameTime();
         // Obsidian skull: fire resistance after fire damage.
         if (source.is(IS_FIRE) && AccessoryAbilities.has(target, Ability.FIRE_RESISTANCE_AFTER_BURN)
@@ -86,6 +88,13 @@ public final class AccessoryCombatAbilities {
         if (AccessoryAbilities.has(attacker, Ability.WITHER_ATTACK) && attacker.getRandom().nextDouble() < WITHER_CHANCE
                 && ready(WITHER_COOLDOWN, attacker, now, WITHER_COOLDOWN_TICKS)) {
             target.addEffect(new MobEffectInstance(MobEffects.WITHER, WITHER_TICKS, WITHER_AMPLIFIER, false, true, true), attacker);
+        }
+        // Vampire fangs: heal a share of the damage dealt (Artifacts DamageAbsorption: 20 %, at most 6 per hit).
+        if (AccessoryAbilities.has(attacker, Ability.VAMPIRISM)) {
+            float healed = Math.min(VAMPIRISM_MAX_HEAL, VAMPIRISM_RATIO * damageTaken);
+            if (healed > 0) {
+                attacker.heal(healed);
+            }
         }
     }
 

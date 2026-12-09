@@ -10,7 +10,9 @@
     "NearestAttackableTargetGoalMixin",
     "PhantomSweepAttackGoalMixin",
     "PlayerMixin",
-    "PlayerSwimmingMixin"
+    "PlayerSwimmingMixin",
+    "ApplyBonusCountMixin",
+    "PowderSnowBlockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

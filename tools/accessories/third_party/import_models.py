@@ -85,7 +85,9 @@ def main():
         # S2 (2026-12-08): Artifacts pieces, unchanged
         **{name: load(artifacts, WEAR, name) for name in (
             "novelty_drinking_hat", "plastic_drinking_hat", "cowboy_hat", "thorn_pendant", "charm_of_sinking",
-            "obsidian_skull", "antidote_vessel", "universal_attractor", "kitty_slippers", "rooted_boots", "strider_shoes")},
+            "obsidian_skull", "antidote_vessel", "universal_attractor", "kitty_slippers", "rooted_boots", "strider_shoes",
+            # S5 (2026-12-09)
+            "snowshoes")},
         **{f"{name}_{arms}{overlay}": load(artifacts, f"{WEAR}/{name}", f"{name}_{arms}{overlay}")
            for name, overlays in (("fire_gauntlet", ("", "_overlay")), ("golden_hook", ("",)),
                                   ("pickaxe_heater", ("", "_overlay")), ("withered_bracelet", ("",)))

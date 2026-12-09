@@ -286,6 +286,64 @@ public final class TrueAccessoriesGameTest {
         helper.succeed();
     }
 
+    /** S5 (owner decision 2026-12-09): vampire fangs, lucky charm, crystal heart, snowshoes. */
+    @GameTest
+    public void s5AbilitiesWork(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer target = helper.makeMockServerPlayerInLevel();
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+
+        // Vampire Fangs: 10 melee damage heal 2; 50 damage heal at most 6.
+        slot(player, "head/hat").setItem(0, stack(Accessory.VAMPIRE_FANGS));
+        player.setHealth(10);
+        net.mavenmc.accessories.AccessoryCombatAbilities.afterDamage(target, level.damageSources().playerAttack(player), 10);
+        check(Math.abs(player.getHealth() - 12) < 0.01, "vampire fangs healed to " + player.getHealth());
+        player.setHealth(4);
+        net.mavenmc.accessories.AccessoryCombatAbilities.afterDamage(target, level.damageSources().playerAttack(player), 50);
+        check(Math.abs(player.getHealth() - 10) < 0.01, "vampire fangs heal more than 6: " + player.getHealth());
+
+        // Lucky Charm: +1 Fortune – 100 diamond ores give more than 100 diamonds (without: exactly 100).
+        net.minecraft.core.BlockPos orePos = helper.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1));
+        ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
+        int without = diamonds(level, orePos, player, pickaxe);
+        slot(player, "chest/necklace").setItem(0, stack(Accessory.LUCKY_CHARM));
+        int with = diamonds(level, orePos, player, pickaxe);
+        check(without == 100 && with > 110, "lucky charm fortune: " + without + " without, " + with + " with");
+
+        // Crystal Heart: 30 max health (20 + 10).
+        slot(player, "chest/necklace").setItem(0, stack(Accessory.CRYSTAL_HEART));
+        tick(player);
+        check(player.getMaxHealth() == 30, "crystal heart max health " + player.getMaxHealth());
+
+        // Snowshoes: walk on powder snow, +30 % speed on snow.
+        check(!net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(player), "walks on powder snow without snowshoes");
+        slot(player, "feet/shoes").setItem(0, stack(Accessory.SNOWSHOES));
+        check(net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(player), "snowshoes do not walk on powder snow");
+        net.minecraft.core.BlockPos snow = new net.minecraft.core.BlockPos(3, 1, 3);
+        helper.setBlock(snow, net.minecraft.world.level.block.Blocks.SNOW_BLOCK);
+        player.setPos(helper.absoluteVec(new Vec3(3.5, 2, 3.5)));
+        player.setOnGround(true);
+        double normal = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        net.mavenmc.accessories.AccessoryWornAbilities.updateSnowSpeed(player);
+        double onSnow = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        check(onSnow > normal * 1.25, "snowshoes speed on snow " + normal + " -> " + onSnow);
+        helper.succeed();
+    }
+
+    private static int diamonds(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, ServerPlayer player,
+            ItemStack tool) {
+        int count = 0;
+        for (int i = 0; i < 100; i++) {
+            for (ItemStack drop : net.minecraft.world.level.block.Block.getDrops(
+                    net.minecraft.world.level.block.Blocks.DIAMOND_ORE.defaultBlockState(), level, pos, null, player, tool)) {
+                if (drop.is(Items.DIAMOND)) {
+                    count += drop.getCount();
+                }
+            }
+        }
+        return count;
+    }
+
     /** S2 abilities that work without chance (owner decision 2026-12-08). */
     @GameTest
     public void s2AbilitiesWork(GameTestHelper helper) {

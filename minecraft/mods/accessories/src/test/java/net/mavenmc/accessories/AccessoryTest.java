@@ -46,8 +46,9 @@ class AccessoryTest {
     @Test
     void approvedListIsComplete() {
         // Spec section 4 (5 rings, 6 necklaces, 3 head pieces, 3 glasses, 4 belts, 3 gloves, 4 shoes) plus S2
-        // (decision 40: 3 head pieces, 2 necklaces, 3 belts, 4 gloves, 3 shoes).
-        int[] expected = {6, 3, 8, 5, 7, 7, 7};
+        // (decision 40: 3 head pieces, 2 necklaces, 3 belts, 4 gloves, 3 shoes) plus S5 (decision 46: 1 head piece,
+        // 2 necklaces, 1 shoes).
+        int[] expected = {7, 3, 10, 5, 7, 7, 8};
         AccessoryKind[] order = {AccessoryKind.HEAD_PIECE, AccessoryKind.GLASSES, AccessoryKind.NECKLACE,
                 AccessoryKind.RING, AccessoryKind.BELT, AccessoryKind.GLOVES, AccessoryKind.SHOES};
         for (int i = 0; i < order.length; i++) {
@@ -59,12 +60,13 @@ class AccessoryTest {
 
     @Test
     void bonusesStaySmall() {
-        // "Vanilla++": no single bonus is larger than one heart (2 health) or 1 point / +100 %; stamina is counted in
+        // "Vanilla++": no single bonus is larger than 1 point / +100 % (the Crystal Heart's 5 hearts are an owner
+        // decision of 2026-12-09); stamina is counted in
         // points of a 100-point wheel (start 25), so up to +15 points.
         for (Accessory accessory : Accessory.values()) {
             for (Accessory.Bonus bonus : accessory.bonuses()) {
                 double limit = switch (bonus.attribute()) {
-                    case "max_health" -> 2.0;
+                    case "max_health" -> 10.0;   // Crystal Heart, Artifacts value (owner decision 2026-12-09)
                     case "true_combat:max_stamina" -> 15.0;
                     case "oxygen_bonus" -> 1.5;   // Charm of Sinking, Artifacts value
                     default -> 1.0;

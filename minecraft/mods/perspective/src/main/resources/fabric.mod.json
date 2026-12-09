@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "true_perspective",
+  "version": "${version}",
+  "name": "True Perspective",
+  "description": "More views on F5: an over-the-shoulder camera beside the vanilla views. Shows the name of the active view.",
+  "authors": [
+    "MavenMC"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.mavenmc.perspective.client.TruePerspectiveClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "true_perspective.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "true_core": ">=0.3.0"
+  }
+}

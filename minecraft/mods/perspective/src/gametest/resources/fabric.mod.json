@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "true_perspective_gametest",
+  "version": "1.0.0",
+  "name": "True Perspective - Game Tests",
+  "description": "Automated in-world tests for True Perspective. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "net.mavenmc.perspective.gametest.TruePerspectiveClientGameTest"
+    ]
+  },
+  "depends": {
+    "true_perspective": "*"
+  }
+}

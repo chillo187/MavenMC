@@ -1,0 +1,212 @@
+package net.mavenmc.perspective.gametest;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.Comparator;
+import java.util.stream.Stream;
+import javax.imageio.ImageIO;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.perspective.client.TruePerspectiveClient;
+import net.mavenmc.perspective.client.ViewName;
+import net.mavenmc.perspective.client.Views;
+import net.mavenmc.perspective.view.View;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Client game test with real key presses: F5 goes through all views and names them; in the shoulder view the camera
+ * sits beside the player, U switches the side, attacks and blocks land under the crosshair, walking follows the camera
+ * and a wall pulls the camera in. Screenshots go to the log.
+ */
+public final class TruePerspectiveClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LoggerFactory.getLogger("true_perspective/client_gametest");
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            world.getServer().runCommand("time set noon");
+            world.getServer().runCommand("gamemode survival @a");
+            world.getServer().runCommand("effect give @a minecraft:resistance infinite 4 true");
+            look(context, 0.0F, 0.0F);
+            context.waitTicks(10);
+
+            expectView(context, View.FIRST_PERSON, CameraType.FIRST_PERSON, null);
+            f5(context);
+            expectView(context, View.THIRD_PERSON, CameraType.THIRD_PERSON_BACK, "Third Person Vanilla");
+            f5(context);
+            expectView(context, View.THIRD_PERSON_FRONT, CameraType.THIRD_PERSON_FRONT, "Third Person Frontal Vanilla");
+            f5(context);
+            expectView(context, View.SHOULDER, CameraType.THIRD_PERSON_BACK, "Shoulder Surfing Right");
+            context.waitTicks(5);
+            dump(context, "shoulder-right");
+
+            double side = side(context);
+            check(side > 0.6 && side < 0.9, "camera should be 0.75 to the right, is " + side);
+            double back = context.computeOnClient(client -> toCamera(client).z);
+            check(back < -3.7 && back > -4.2, "camera should be 4 blocks behind, is " + back);
+
+            // A zombie under the crosshair: the player turns to it and the attack hits it.
+            world.getServer().runCommand("execute as @p at @s run summon minecraft:zombie ~-0.75 ~ ~2.4 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:[\"aim\"]}");
+            context.waitTicks(30);
+            int zombie = context.computeOnClient(client -> client.hitResult instanceof EntityHitResult hit
+                    && "minecraft:zombie".equals(BuiltInRegistries.ENTITY_TYPE.getKey(hit.getEntity().getType()).toString())
+                    ? hit.getEntity().getId() : -1);
+            check(zombie >= 0, "the crosshair should hit the zombie in front of the camera, hits "
+                    + context.computeOnClient(client -> String.valueOf(client.hitResult == null ? null : client.hitResult.getType())));
+            float yaw = context.computeOnClient(client -> client.player.getYRot());
+            check(yaw > 8.0F && yaw < 30.0F, "the player should look to the zombie on the right, yaw " + yaw);
+            float cameraYaw = context.computeOnClient(client -> client.gameRenderer.mainCamera().yRot());
+            check(Math.abs(cameraYaw) < 0.5F, "the camera itself must not turn, yaw " + cameraYaw);
+            dump(context, "shoulder-target");
+            float before = health(context, zombie);
+            context.getInput().pressKey(options -> options.keyAttack);
+            context.waitTicks(5);
+            check(health(context, zombie) < before, "the attack in the shoulder view should hit the zombie");
+            world.getServer().runCommand("kill @e[type=minecraft:zombie]");
+            context.waitTicks(30);
+
+            // U: the other shoulder.
+            context.getInput().pressKey(TruePerspectiveClient.SIDE_KEY);
+            context.waitTicks(3);
+            expectView(context, View.SHOULDER, CameraType.THIRD_PERSON_BACK, "Shoulder Surfing Left");
+            context.waitTicks(20);
+            side = side(context);
+            check(side < -0.6 && side > -0.9, "camera should be 0.75 to the left, is " + side);
+            dump(context, "shoulder-left");
+
+            // Walking forward follows the camera, also while the player looks slightly inwards.
+            Vec3 start = context.computeOnClient(client -> client.player.position());
+            context.getInput().holdKey(options -> options.keyUp);
+            context.waitTicks(20);
+            context.getInput().releaseKey(options -> options.keyUp);
+            context.waitTicks(5);
+            Vec3 walked = context.computeOnClient(client -> client.player.position()).subtract(start);
+            check(walked.z > 2.0 && Math.abs(walked.x) < 0.15, "walking should go straight along the camera, went " + walked);
+
+            // Mouse: camera and player turn together; the crosshair block is the one that gets the new block.
+            context.getInput().moveCursor(0, 400);
+            context.waitTicks(15);
+            world.getServer().runCommand("item replace entity @p weapon.mainhand with minecraft:stone 8");
+            context.waitTicks(5);
+            BlockPos target = context.computeOnClient(client -> client.hitResult instanceof BlockHitResult hit
+                    && hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos().relative(hit.getDirection()) : null);
+            float cameraPitch = context.computeOnClient(client -> client.gameRenderer.mainCamera().xRot());
+            check(cameraPitch > 10.0F, "the mouse should turn the camera down, pitch " + cameraPitch);
+            check(target != null, "looking down the crosshair should hit the ground, pitch " + cameraPitch);
+            context.getInput().pressKey(options -> options.keyUse);
+            context.waitTicks(5);
+            check(context.computeOnClient(client -> client.level.getBlockState(target).is(Blocks.STONE)),
+                    "the block should be placed under the crosshair at " + target);
+            dump(context, "shoulder-place");
+
+            // A wall right behind the player pulls the camera in.
+            look(context, 0.0F, 0.0F);
+            world.getServer().runCommand("execute as @p at @s run fill ~-3 ~ ~-2 ~3 ~3 ~-2 minecraft:stone");
+            context.waitTicks(10);
+            back = context.computeOnClient(client -> toCamera(client).z);
+            check(back > -2.1, "the wall should pull the camera in, is " + back);
+            dump(context, "shoulder-wall");
+
+            // Back to first person: the player looks where the camera looked.
+            f5(context);
+            expectView(context, View.FIRST_PERSON, CameraType.FIRST_PERSON, "First-Person");
+            yaw = context.computeOnClient(client -> client.player.getYRot());
+            check(Math.abs(yaw) < 1.0F, "first person should keep the camera's direction, yaw " + yaw);
+
+            // The name disappears by itself; a disabled view is skipped.
+            context.waitTicks(45);
+            check(context.computeOnClient(client -> ViewName.visibleText()).isEmpty(), "the view name should be gone");
+            context.runOnClient(client -> {
+                var config = TruePerspectiveClient.managedConfig();
+                config.save(config.get().with(b -> {
+                    b.thirdPerson = false;
+                    b.thirdPersonFront = false;
+                }));
+            });
+            f5(context);
+            expectView(context, View.SHOULDER, CameraType.THIRD_PERSON_BACK, "Shoulder Surfing Left");
+            LOGGER.info("[client-gametest] True Perspective: views, shoulder camera, aiming and walking OK");
+        }
+    }
+
+    private static void f5(ClientGameTestContext context) {
+        context.getInput().pressKey(options -> options.keyTogglePerspective);
+        context.waitTicks(3);
+    }
+
+    private static void look(ClientGameTestContext context, float yaw, float pitch) {
+        context.runOnClient(client -> {
+            // Like a teleport: a turn from outside moves the camera by the same amount.
+            client.player.setYRot(client.player.getYRot() + yaw - client.gameRenderer.mainCamera().yRot());
+            client.player.setXRot(client.player.getXRot() + pitch - client.gameRenderer.mainCamera().xRot());
+        });
+        context.waitTicks(10);
+    }
+
+    private static Vec3 toCamera(Minecraft client) {
+        return client.gameRenderer.mainCamera().position().subtract(client.player.getEyePosition());
+    }
+
+    /** Camera position to the right (positive) of the player, for a camera looking along +z. */
+    private static double side(ClientGameTestContext context) {
+        return context.computeOnClient(client -> -toCamera(client).x);
+    }
+
+    private static float health(ClientGameTestContext context, int id) {
+        return context.computeOnClient(client -> client.level.getEntity(id) instanceof LivingEntity living ? living.getHealth() : 0.0F);
+    }
+
+    private static void expectView(ClientGameTestContext context, View view, CameraType type, String name) {
+        View actual = context.computeOnClient(Views::current);
+        CameraType actualType = context.computeOnClient(client -> client.options.getCameraType());
+        check(actual == view && actualType == type, "expected " + view + "/" + type + ", got " + actual + "/" + actualType);
+        if (name != null) {
+            String shown = context.computeOnClient(client -> ViewName.visibleText());
+            check(name.equals(shown), "expected the name '" + name + "', got '" + shown + "'");
+        }
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    /** Screenshot as JPEG in the log ({@code [shot <name> <part>/<parts>] <base64>}). */
+    private static void dump(ClientGameTestContext context, String name) {
+        context.takeScreenshot("true_perspective-" + name);
+        try (Stream<Path> files = Files.list(FabricLoader.getInstance().getGameDir().resolve("screenshots"))) {
+            Path file = files.filter(p -> p.getFileName().toString().contains(name))
+                    .max(Comparator.comparingLong(p -> p.toFile().lastModified())).orElseThrow();
+            BufferedImage image = ImageIO.read(file.toFile());
+            BufferedImage rgb = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
+            rgb.getGraphics().drawImage(image, 0, 0, null);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(rgb, "jpg", out);
+            String data = Base64.getEncoder().encodeToString(out.toByteArray());
+            int parts = (data.length() + 3999) / 4000;
+            for (int i = 0; i < parts; i++) {
+                LOGGER.info("[shot {} {}/{}] {}", name, i + 1, parts, data.substring(i * 4000, Math.min(data.length(), (i + 1) * 4000)));
+            }
+        } catch (Exception e) {
+            LOGGER.warn("[shot] {} failed: {}", name, e.toString());
+        }
+    }
+}

@@ -247,5 +247,12 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
     Gauntlet, Universal Attractor, Obsidian Skull, Antidote Vessel, Thorn Pendant, Charm of Sinking, Novelty and
     Plastic Drinking Hat, Cowboy Hat. **S3** Everlasting Beef and Eternal Steak. **S4** Mimic in underground
     campsites like Artifacts.
+41. (2026-12-09) S2 done: values as Artifacts' defaults (thorns 50 % 2–6 damage, wither II 8 s at 30 %, fire 8 s,
+    obsidian skull 30 s fire resistance / 60 s cooldown, antidote max 5 s, magnet range 5, golden hook +50 % XP,
+    cowboy hat +40 % mount speed, drinking hats eating ×1.5 / drinking ×2.5, rooted boots +1 food per 10 s on grass).
+    Charm of Sinking and Strider Shoes built with vanilla means (water_movement_efficiency, submerged_mining_speed,
+    canStandOnFluid) instead of Artifacts' Expandability dependency. Belt charms are drawn (own setting); plain belts
+    stay invisible. Loot: drinking hats, cowboy hat, golden hook, kitty slippers, rooted boots simple tier, the rest
+    valuable.
 38. (2026-12-07) Own slot `chest/elytra` named "Elytra" / "Elytren" with an elytra outline icon instead of Trinkets'
     `chest/cape` ("Cape" did not fit; owner feedback). Trinkets' cape slot is left to other mods.

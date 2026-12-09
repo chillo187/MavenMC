@@ -55,3 +55,10 @@ with `accessories_open_icon(_hovered).png` on top. Copyright (c) 2024 Wisp Fores
 | rabbit_foot_shoes, flippers, running_shoes, steadfast_spikes | bunny_hoppers, flippers, running_shoes, steadfast_spikes | Artifacts | MIT |
 
 Belts are our own drawings (`tools/accessories/gen_belts.py`), not copied.
+
+## S2 pieces (2026-12-09)
+
+Icons, worn textures and model geometry of the 15 S2 pieces (drinking hats, cowboy hat, thorn pendant, charm of
+sinking, obsidian skull, antidote vessel, universal attractor, fire gauntlet, golden hook, pickaxe heater, withered
+bracelet, kitty slippers, rooted boots, strider shoes) are copied unchanged from Artifacts (MIT); their ability
+logic is ported from Artifacts' code.

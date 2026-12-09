@@ -3,9 +3,9 @@
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
 **Current:** 2026-12-08 – True Accessories 0.1.0 ready (not published). 0.2.0: special abilities from Artifacts
-(owner list, spec decision 40) in packages S1–S4; S1 done (renames, night vision, water breathing, double jump,
-fishing, digging, panic), waiting for the owner's check.
-Next: S2 (16 new pieces), S3 (everlasting food), S4 (Mimic and campsites).
+(owner list, spec decision 40) in packages S1–S4; S1 owner-checked; S2 done (15 new pieces, decision 41), waiting for the
+owner's check.
+Next: S3 (everlasting food), S4 (Mimic and campsites).
 
 ## Answers to other chats
 - **To True Backpacks (2026-12-07):** `AccessorySidebar.close()` (public static, no arguments) is in place, so the

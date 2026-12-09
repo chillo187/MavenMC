@@ -5,6 +5,10 @@
   (was Climber's Gloves; mines like a stone pickaxe, +30 % mining speed), Panic Necklace (was Golden Heart Necklace;
   speed after taking damage); Miner's Goggles night vision, Diving Goggles water breathing, Rabbit-Foot Shoes double
   jump.
+- S2: 15 new Artifacts pieces with their abilities – Novelty/Plastic Drinking Hat (eat and drink faster), Cowboy Hat
+  (faster mounts), Thorn Pendant, Charm of Sinking, Obsidian Skull, Antidote Vessel, Universal Attractor, Fire
+  Gauntlet, Golden Hook, Pickaxe Heater, Withered Bracelet, Kitty Slippers, Rooted Boots, Strider Shoes; worn models
+  for all of them, new setting "Show belt charms".
 
 ## 0.1.0 – 2026-12-08 (ready, not published – owner decision: no public releases before all mods and the launcher are done)
 - A1: nine accessory slots through Trinkets Updated (bundled): head piece, goggles, necklace, elytra, two rings (one

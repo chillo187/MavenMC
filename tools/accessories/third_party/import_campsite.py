@@ -46,8 +46,10 @@ def main():
                           if not any("artifact_rarity" in json.dumps(c) for c in pool.get("conditions", []))]
         name = file.split("loot_table/")[1]
         write(MOD / "data/true_accessories/loot_table" / name, json.dumps(table, indent=2))
-    feature = json.loads(rename(git_show(repo, f"{GEN}/data/artifacts/worldgen/configured_feature/campsite.json")))
-    write(MOD / "data/true_accessories/worldgen/configured_feature/campsite.json", json.dumps(feature, indent=2))
+    # 26.3: a feature file holds its fields next to "type" (no "config" object), in worldgen/feature.
+    configured = json.loads(rename(git_show(repo, f"{GEN}/data/artifacts/worldgen/configured_feature/campsite.json")))
+    feature = {"type": configured["type"], **configured["config"]}
+    write(MOD / "data/true_accessories/worldgen/feature/campsite.json", json.dumps(feature, indent=2))
     write(MOD / "assets/true_accessories/textures/entity/mimic.png",
           git_show(repo, f"{MAIN}/assets/artifacts/textures/entity/mimic.png", binary=True))
     for sound in ("death1", "death2", "hurt1", "hurt2", "hurt3"):

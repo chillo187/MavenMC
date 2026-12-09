@@ -7,9 +7,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
-public class SurfaceFlatnessFilter extends PlacementFilter {
+/** Ported from Artifacts (MIT), campsite placement. */
+public final class SurfaceFlatnessFilter implements PlacementFilter {
 
     public static final MapCodec<SurfaceFlatnessFilter> CODEC = MapCodec.unit(new SurfaceFlatnessFilter());
 
@@ -18,7 +18,7 @@ public class SurfaceFlatnessFilter extends PlacementFilter {
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext context, RandomSource randomSource, BlockPos origin) {
+    public boolean shouldPlace(PlacementContext context, RandomSource randomSource, BlockPos origin) {
         BlockGetter level = context.getLevel();
         return BlockPos.betweenClosedStream(origin.offset(-2, 0, -2), origin.offset(2, 0, 2))
                 .filter(pos -> level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP))
@@ -27,7 +27,7 @@ public class SurfaceFlatnessFilter extends PlacementFilter {
     }
 
     @Override
-    public PlacementModifierType<?> type() {
-        return MimicAndCampsites.SURFACE_FLATNESS_FILTER;
+    public MapCodec<SurfaceFlatnessFilter> codec() {
+        return CODEC;
     }
 }

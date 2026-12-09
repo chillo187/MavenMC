@@ -21,32 +21,62 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.mavenmc.accessories.TrueAccessories;
 
 /**
  * Underground campsite from Artifacts (MIT, Copyright (c) 2019 Wouter Pauwels; S4): campfire, bed or barrels,
  * crafting station, furnace and a chest – which is a dormant Mimic in 30 % of the campsites. Ported from Artifacts'
- * CampsiteFeature and AbstractCampsiteFeature (26.1); Artifacts' option to use wooden chests of other mods is left out.
+ * CampsiteFeature, AbstractCampsiteFeature and CampsiteFeatureConfiguration (26.1; in 26.3 a feature is a record
+ * holding its own configuration); Artifacts' option to use wooden chests of other mods is left out.
  */
-public class CampsiteFeature extends Feature<CampsiteFeatureConfiguration> {
+public record CampsiteFeature(
+        CampsiteChestConfiguration chestConfig,
+        BlockStateProvider litCampfires,
+        BlockStateProvider unlitCampfires,
+        BlockStateProvider decorations,
+        BlockStateProvider craftingStations,
+        BlockStateProvider furnaces,
+        BlockStateProvider furnaceChimneys,
+        BlockStateProvider beds,
+        BlockStateProvider lightSources,
+        BlockStateProvider unlitLightSources,
+        BlockStateProvider floor
+) implements Feature {
 
     public static final ResourceKey<LootTable> BARREL_LOOT = ResourceKey.create(Registries.LOOT_TABLE,
             TrueAccessories.id("chests/campsite_barrel"));
     /** Artifacts' defaults (general.campsite): light sources allowed. */
     private static final boolean ALLOW_LIGHT_SOURCES = true;
 
-    public CampsiteFeature() {
-        super(CampsiteFeatureConfiguration.CODEC);
+    public static final MapCodec<CampsiteFeature> CODEC = RecordCodecBuilder.mapCodec(instance ->
+            instance.group(
+                    CampsiteChestConfiguration.CODEC.fieldOf("chest").forGetter(CampsiteFeature::chestConfig),
+                    BlockStateProvider.DIRECT_CODEC.fieldOf("lit_campfires").forGetter(CampsiteFeature::litCampfires),
+                    BlockStateProvider.DIRECT_CODEC.fieldOf("unlit_campfires").forGetter(CampsiteFeature::unlitCampfires),
+                    BlockStateProvider.DIRECT_CODEC.fieldOf("decorations").forGetter(CampsiteFeature::decorations),
+                    BlockStateProvider.DIRECT_CODEC.fieldOf("crafting_stations").forGetter(CampsiteFeature::craftingStations),
+                    BlockStateProvider.DIRECT_CODEC.fieldOf("furnaces").forGetter(CampsiteFeature::furnaces),
+                    BlockStateProvider.DIRECT_CODEC.fieldOf("furnace_chimneys").forGetter(CampsiteFeature::furnaceChimneys),
+                    BlockStateProvider.DIRECT_CODEC.fieldOf("beds").forGetter(CampsiteFeature::beds),
+                    BlockStateProvider.DIRECT_CODEC.fieldOf("light_sources").forGetter(CampsiteFeature::lightSources),
+                    BlockStateProvider.DIRECT_CODEC.fieldOf("unlit_light_sources").forGetter(CampsiteFeature::unlitLightSources),
+                    BlockStateProvider.DIRECT_CODEC.fieldOf("floor").forGetter(CampsiteFeature::floor)
+            ).apply(instance, CampsiteFeature::new)
+    );
+
+    @Override
+    public MapCodec<CampsiteFeature> codec() {
+        return CODEC;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<CampsiteFeatureConfiguration> context) {
-        WorldGenLevel level = context.level();
-        BlockPos origin = context.origin();
-        RandomSource random = context.random();
-        CampsiteFeatureConfiguration config = context.config();
+    public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+        CampsiteFeature config = this;
 
         BlockPos.betweenClosedStream(origin.offset(-2, 0, -2), origin.offset(2, 2, 2))
                 .filter(pos -> Math.abs(pos.getX() - origin.getX()) < 2 ||  Math.abs(pos.getZ() - origin.getZ()) < 2)
@@ -95,7 +125,7 @@ public class CampsiteFeature extends Feature<CampsiteFeatureConfiguration> {
         return true;
     }
 
-    private void placeFloor(CampsiteFeatureConfiguration config, WorldGenLevel level, BlockPos origin, RandomSource random) {
+    private void placeFloor(CampsiteFeature config, WorldGenLevel level, BlockPos origin, RandomSource random) {
         BlockPos.betweenClosedStream(origin.offset(-2, -1, -2), origin.offset(2, -1, 2))
                 .filter(pos -> Math.abs(pos.getX() - origin.getX()) < 2 ||  Math.abs(pos.getZ() - origin.getZ()) < 2)
                 .forEach(pos -> {
@@ -111,7 +141,7 @@ public class CampsiteFeature extends Feature<CampsiteFeatureConfiguration> {
                 });
     }
 
-    private void placeCampfire(CampsiteFeatureConfiguration config, WorldGenLevel level, BlockPos origin, RandomSource random) {
+    private void placeCampfire(CampsiteFeature config, WorldGenLevel level, BlockPos origin, RandomSource random) {
         BlockState campfire = config.unlitCampfires().getState(level, random, origin);
         if (ALLOW_LIGHT_SOURCES && random.nextFloat() < 0.10) {
             campfire = config.litCampfires().getState(level, random, origin);
@@ -119,7 +149,7 @@ public class CampsiteFeature extends Feature<CampsiteFeatureConfiguration> {
         setBlock(level, origin, campfire);
     }
 
-    private void placeLightSource(CampsiteFeatureConfiguration config, WorldGenLevel level, BlockPos pos, RandomSource random) {
+    private void placeLightSource(CampsiteFeature config, WorldGenLevel level, BlockPos pos, RandomSource random) {
         if (random.nextFloat() < 0.5) {
             BlockState lightSource = config.unlitLightSources().getState(level, random, pos);
             if (ALLOW_LIGHT_SOURCES && random.nextFloat() < 0.30) {
@@ -129,7 +159,7 @@ public class CampsiteFeature extends Feature<CampsiteFeatureConfiguration> {
         }
     }
 
-    private void placeCraftingStation(CampsiteFeatureConfiguration config, WorldGenLevel level, BlockPos pos, RandomSource random, Direction facing) {
+    private void placeCraftingStation(CampsiteFeature config, WorldGenLevel level, BlockPos pos, RandomSource random, Direction facing) {
         BlockState craftingStation = config.craftingStations().getState(level, random, pos);
         if (craftingStation.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             craftingStation = craftingStation.setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
@@ -140,7 +170,7 @@ public class CampsiteFeature extends Feature<CampsiteFeatureConfiguration> {
         }
     }
 
-    private void placeFurnace(CampsiteFeatureConfiguration config, WorldGenLevel level, BlockPos pos, RandomSource random, Direction facing) {
+    private void placeFurnace(CampsiteFeature config, WorldGenLevel level, BlockPos pos, RandomSource random, Direction facing) {
         BlockState furnace = config.furnaces().getState(level, random, pos);
         furnace = furnace.setValue(FurnaceBlock.FACING, facing);
         setBlock(level, pos, furnace);

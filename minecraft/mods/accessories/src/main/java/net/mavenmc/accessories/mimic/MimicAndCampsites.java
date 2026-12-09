@@ -1,6 +1,5 @@
 package net.mavenmc.accessories.mimic;
 
-import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
@@ -18,7 +17,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
@@ -40,10 +38,6 @@ public final class MimicAndCampsites {
     public static final SoundEvent MIMIC_DEATH = sound("entity.mimic.death");
     public static final SoundEvent MIMIC_OPEN = sound("entity.mimic.open");
     public static final SoundEvent MIMIC_CLOSE = sound("entity.mimic.close");
-    public static final PlacementModifierType<CeilingHeightFilter> CEILING_HEIGHT_FILTER =
-            placement("ceiling_height_filter", CeilingHeightFilter.CODEC);
-    public static final PlacementModifierType<SurfaceFlatnessFilter> SURFACE_FLATNESS_FILTER =
-            placement("surface_flatness_filter", SurfaceFlatnessFilter.CODEC);
     public static final ResourceKey<PlacedFeature> UNDERGROUND_CAMPSITE = ResourceKey.create(Registries.PLACED_FEATURE,
             TrueAccessories.id("underground_campsite"));
     public static final ResourceKey<LootTable> MIMIC_LOOT = ResourceKey.create(Registries.LOOT_TABLE,
@@ -62,11 +56,6 @@ public final class MimicAndCampsites {
         return SoundEvent.createVariableRangeEvent(TrueAccessories.id(name));
     }
 
-    private static <P extends net.minecraft.world.level.levelgen.placement.PlacementModifier> PlacementModifierType<P>
-            placement(String name, MapCodec<P> codec) {
-        return () -> codec;
-    }
-
     public static void register() {
         Registry.register(BuiltInRegistries.ENTITY_TYPE, MIMIC_KEY, MIMIC);
         FabricDefaultAttributeRegistry.register(MIMIC, Mimic.createMobAttributes());
@@ -74,10 +63,10 @@ public final class MimicAndCampsites {
             Registry.register(BuiltInRegistries.SOUND_EVENT, sound.location(), sound);
         }
         Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, TrueAccessories.id("ceiling_height_filter"),
-                CEILING_HEIGHT_FILTER);
+                CeilingHeightFilter.CODEC);
         Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, TrueAccessories.id("surface_flatness_filter"),
-                SURFACE_FLATNESS_FILTER);
-        Registry.register(BuiltInRegistries.FEATURE, TrueAccessories.id("campsite"), new CampsiteFeature());
+                SurfaceFlatnessFilter.CODEC);
+        Registry.register(BuiltInRegistries.FEATURE_TYPE, TrueAccessories.id("campsite"), CampsiteFeature.CODEC);
         BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(),
                 GenerationStep.Decoration.UNDERGROUND_STRUCTURES, UNDERGROUND_CAMPSITE);
         ResourceKey<Item> eggKey = ResourceKey.create(Registries.ITEM, TrueAccessories.id("mimic_spawn_egg"));

@@ -6,9 +6,9 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementFilter;
-import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
-public class CeilingHeightFilter extends PlacementFilter {
+/** Ported from Artifacts (MIT), campsite placement. */
+public final class CeilingHeightFilter implements PlacementFilter {
 
     public static final MapCodec<CeilingHeightFilter> CODEC = ExtraCodecs.NON_NEGATIVE_INT
             .fieldOf("max_height")
@@ -25,7 +25,7 @@ public class CeilingHeightFilter extends PlacementFilter {
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
+    public boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
         if (maxHeight == 0) {
             return true;
         }
@@ -39,7 +39,7 @@ public class CeilingHeightFilter extends PlacementFilter {
     }
 
     @Override
-    public PlacementModifierType<?> type() {
-        return MimicAndCampsites.CEILING_HEIGHT_FILTER;
+    public MapCodec<CeilingHeightFilter> codec() {
+        return CODEC;
     }
 }

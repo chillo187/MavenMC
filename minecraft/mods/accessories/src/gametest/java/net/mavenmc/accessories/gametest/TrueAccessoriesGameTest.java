@@ -407,7 +407,7 @@ public final class TrueAccessoriesGameTest {
                 .count();
         helper.assertTrue(accessories == 1, "the mimic dropped " + accessories + " accessories");
 
-        var feature = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE)
+        var feature = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.FEATURE)
                 .getValue(TrueAccessories.id("campsite"));
         helper.assertTrue(feature != null, "campsite feature missing");
         helper.assertTrue(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE)

@@ -2,11 +2,11 @@
 
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** 2026-12-09 – True Accessories 0.1.0 ready (not published). 0.2.0: special abilities from Artifacts
-(owner list, spec decision 40) in packages S1–S4; S1–S3 and the ring button owner-checked; S4 done (Mimic and
-underground campsites, decision 44); owner feedback 2026-12-09 built (decision 45: right click wakes the Mimic, own
-spawn egg), waiting for the owner's check and for True HealthBar (request below).
-Next: owner check of S4, then the 0.2.0 wrap-up.
+**Current:** 2026-12-09 – True Accessories 0.2.0 ready (not published): special abilities from Artifacts S1–S4
+(spec decisions 40–45) owner-checked, ring button, Mimic wakes on right click, benchmark
+`docs/benchmarks/2026-12-09-true-accessories-0.2.0.md`. Waiting for True HealthBar (request below: hide the bar of a
+resting Mimic).
+Next: owner's next wishes.
 
 ## Answers to other chats
 - **To True Backpacks (2026-12-07):** `AccessorySidebar.close()` (public static, no arguments) is in place, so the

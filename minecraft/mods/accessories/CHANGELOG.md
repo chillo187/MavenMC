@@ -1,6 +1,6 @@
 # Changelog – True Accessories
 
-## 0.2.0 – in development (not published)
+## 0.2.0 – 2026-12-09 (ready, not published – owner decision: no public releases before all mods and the launcher are done)
 - S1 special abilities (from Artifacts): Angler's Hat (was Feather Hat; +1 Luck of the Sea, +1 Lure), Digging Claws
   (was Climber's Gloves; mines like a stone pickaxe, +30 % mining speed), Panic Necklace (was Golden Heart Necklace;
   speed after taking damage); Miner's Goggles night vision, Diving Goggles water breathing, Rabbit-Foot Shoes double
@@ -12,7 +12,9 @@
 - S3: Everlasting Beef and Eternal Steak (from Artifacts) – food that is never used up (15 s cooldown); rare drop
   from cows and mooshrooms killed by a player, village butcher chests, accessory chests; the beef cooks into the steak.
 - S4: the Mimic and underground campsites (from Artifacts) – campfire, bed or barrels, workstations and a chest
-  that is a Mimic in 30 % of the camps; the Mimic drops an accessory. Mimic spawn egg in the creative tab.
+  that is a Mimic in 30 % of the camps; the Mimic drops an accessory. It stays a chest until a player tries to open
+  it (right click) or hits it (owner decision). Own Mimic spawn egg in the vanilla egg style.
+- Performance check: `docs/benchmarks/2026-12-09-true-accessories-0.2.0.md`.
 - The sidebar now opens with a ring button next to the recipe book (recipe book style) instead of the figure icon.
 
 ## 0.1.0 – 2026-12-08 (ready, not published – owner decision: no public releases before all mods and the launcher are done)

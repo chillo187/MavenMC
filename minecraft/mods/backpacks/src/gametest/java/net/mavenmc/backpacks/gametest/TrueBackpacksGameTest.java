@@ -726,6 +726,21 @@ public final class TrueBackpacksGameTest {
         }
         double magnetBusyMicros = (System.nanoTime() - start) / 1000.0 / busyRounds;
 
+        // Design unlock check (once per second per player): progress of all 15 designs from statistics and counters.
+        net.mavenmc.backpacks.DesignNotifier.check(player);
+        int unlockRounds = 2_000;
+        for (int i = 0; i < 200; i++) {
+            net.mavenmc.backpacks.DesignNotifier.check(player);
+        }
+        start = System.nanoTime();
+        for (int i = 0; i < unlockRounds; i++) {
+            net.mavenmc.backpacks.DesignNotifier.check(player);
+        }
+        double unlockMicros = (System.nanoTime() - start) / 1000.0 / unlockRounds;
+        org.slf4j.LoggerFactory.getLogger("true_backpacks/benchmark").info(
+                "[benchmark] True Backpacks: design unlock check {} us per player and second (15 designs)",
+                String.format(java.util.Locale.ROOT, "%.3f", unlockMicros));
+        check(unlockMicros < 1000, "design unlock check too slow");
         org.slf4j.LoggerFactory.getLogger("true_backpacks/benchmark").info(
                 "[benchmark] True Backpacks: pickup check {} us per item (full 54-slot backpack, no matching stack);"
                         + " magnet off {} us per player and run; magnet on with {} items {} us per player and run",

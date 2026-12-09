@@ -212,9 +212,7 @@
   "true_healthbar.screen.name_color.dark_purple": "Violet",
   "true_healthbar.config.bossNameColor.dark_purple": "Violet",
   "true_healthbar.screen.row.boss_name_color": "Name",
-  "true_healthbar.screen.heart_count": "40x ♥",
-  "true_healthbar.config.heartCount": "Heart count for types 8 and 9",
-  "true_healthbar.config.heartCount.tooltip": "Types 8 and 9 show the health as \"40x ♥\" instead of the big heart.",
   "true_healthbar.config.bossNameColor": "Boss name colour",
-  "true_healthbar.config.bossNameColor.tooltip": "Auto keeps the colour of the chosen style."
+  "true_healthbar.config.bossNameColor.tooltip": "Auto keeps the colour of the chosen style.",
+  "true_healthbar.config.healthText.count": "40x"
 }

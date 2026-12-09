@@ -177,6 +177,9 @@ public final class DamageNumbers {
     }
 
     private static void spawn(Minecraft minecraft, LivingEntity living, String text, int color, int limit) {
+        if (HideHooks.hidden(living)) {
+            return;
+        }
         Camera mainCamera = minecraft.getEntityRenderDispatcher().camera;
         Vec3 camera = mainCamera == null ? minecraft.player.getEyePosition() : mainCamera.position();
         Vec3 toEntity = living.position().subtract(camera).normalize();

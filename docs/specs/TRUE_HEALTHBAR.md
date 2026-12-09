@@ -359,11 +359,19 @@ name would leave the screen.
   Tempest, Royal, Blood Moon, Arcane.
 
 ## 20. HB3e – heart count, Barebones colours, boss name colour (2026-12-09)
-- Type 15 removed; the count is now the option `heartCount` (H screen toggle "40x ♥") for the single-heart types 8
-  and 9: the big heart stays exactly as it is and "40x" (current health) is drawn left of it, vertically centred
-  (owner correction 2026-12-09). A saved `type_15` loads as type 8.
+- Type 15 removed; the count is now the health text mode "40x" (`healthText` = `count`, H screen row "Health"),
+  offered only for the single-heart types 8 and 9: the big heart stays exactly as it is (same size) and "40x"
+  (current health) is drawn left of it, vertically centred (owner correction 2026-12-09; no extra switch). Other
+  types skip the mode; if the type is changed later, "40x" shows nothing there. Boss bars never offer it. A saved
+  `type_15` loads as type 8.
 - Barebones: each colour row of the pack has its own design. The design now always follows the bar's own (vanilla)
   colour; a fixed `bossColor` draws the same row from a grey copy (`barebones_grey.png`, luminance per row, gamma
   0.6) tinted with the chosen colour, so only the colour changes. `AUTO` draws the original rows unchanged.
 - Setting `bossNameColor`: `AUTO` (default, the colour of the style: vanilla white, EEEAB blue, own frames their
   style colour) or one of the chat colours White, Gray, Yellow, Gold, Red, Crimson, Green, Aqua, Blue, Pink, Violet.
+
+## 21. Hide hook for other mods (request from True Accessories, 2026-12-09)
+Fabric entrypoint `true_healthbar:hide` of type `java.util.function.Predicate<LivingEntity>`, read once on client
+start (`HideHooks`). When any hook returns true for an entity, True HealthBar draws neither its health bar nor its
+damage numbers. No code dependency in either direction. A hook that throws is disabled and logged once. First user:
+True Accessories `MimicHealthBarHider` (true while a Mimic rests as a chest).

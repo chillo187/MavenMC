@@ -48,6 +48,7 @@ public final class TrueHealthBarClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         config = ManagedConfig.register(MOD_ID, HealthBarConfig.SPEC, HealthBarConfig.SETTINGS);
+        HideHooks.load();
         HealthBarConfig.setScreenOpener(TrueHealthBarClient::openScreen);
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> dispatcher.register(

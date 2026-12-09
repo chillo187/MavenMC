@@ -33,7 +33,6 @@ class HealthBarConfigTest {
             b.bossStyle = BossStyle.NAMELESS_GUARDIAN;
             b.bossHead = true;
             b.bossColor = BossColor.RED;
-            b.heartCount = true;
             b.bossNameColor = NameColor.GOLD;
         });
         JsonObject json = HealthBarConfig.CODEC.encodeStart(JsonOps.INSTANCE, changed).getOrThrow().getAsJsonObject();

@@ -7,7 +7,14 @@ public final class HealthText {
     public enum Mode {
         NONE,
         VALUE,
-        PERCENT
+        PERCENT,
+        /** "40x" left of the big heart; only for the single-heart types 8 and 9 (owner request 2026-12-09). */
+        COUNT
+    }
+
+    /** Whether a mode can be used with a bar type (COUNT only with the big single heart). */
+    public static boolean allowed(Mode mode, BarType type) {
+        return mode != Mode.COUNT || type.kind() == BarType.Kind.SINGLE_HEART;
     }
 
     private HealthText() {
@@ -18,6 +25,7 @@ public final class HealthText {
             case NONE -> "";
             case VALUE -> number(health) + " / " + number(max);
             case PERCENT -> percent(health, max) + "%";
+            case COUNT -> number(health) + "x";
         };
     }
 

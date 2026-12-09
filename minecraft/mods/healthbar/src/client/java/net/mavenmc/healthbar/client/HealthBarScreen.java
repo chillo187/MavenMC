@@ -165,12 +165,11 @@ public final class HealthBarScreen extends Screen {
         y += ROW;
         valueRow(column(0), y, "offset_x", String.valueOf(c.offsetX()), b -> b.offsetX -= 2, b -> b.offsetX += 2);
         valueRow(column(1), y, "health", healthLabel(c.healthText()),
-                b -> b.healthText = cycle(b.healthText, -1), b -> b.healthText = cycle(b.healthText, 1));
+                b -> b.healthText = cycle(b.healthText, -1, b.barType), b -> b.healthText = cycle(b.healthText, 1, b.barType));
         y += ROW + SECTION;
         y = toggles(y, new Toggle("name", c.showName(), b -> b.showName = !b.showName),
                 new Toggle("bar", c.showBar(), b -> b.showBar = !b.showBar),
-                new Toggle("drain", c.drain(), b -> b.drain = !b.drain),
-                new Toggle("heart_count", c.heartCount(), b -> b.heartCount = !b.heartCount));
+                new Toggle("drain", c.drain(), b -> b.drain = !b.drain));
         y += SECTION;
         y = toggles(y, new Toggle("hovered", c.showHovered(), b -> b.showHovered = !b.showHovered),
                 new Toggle("damaged", c.showDamaged(), b -> b.showDamaged = !b.showDamaged),
@@ -211,7 +210,7 @@ public final class HealthBarScreen extends Screen {
         valueRow(column(1), y, "boss_offset", String.valueOf(c.bossOffsetY()), b -> b.bossOffsetY -= 2, b -> b.bossOffsetY += 2);
         y += ROW;
         valueRow(column(0), y, "boss_text", healthLabel(c.bossText()),
-                b -> b.bossText = cycle(b.bossText, -1), b -> b.bossText = cycle(b.bossText, 1));
+                b -> b.bossText = cycle(b.bossText, -1, null), b -> b.bossText = cycle(b.bossText, 1, null));
         valueRow(column(1), y, "boss_name_color", nameColorLabel(c.bossNameColor()),
                 b -> b.bossNameColor = b.bossNameColor.next(-1), b -> b.bossNameColor = b.bossNameColor.next(1));
         y += ROW + SECTION;
@@ -269,9 +268,17 @@ public final class HealthBarScreen extends Screen {
         this.addRenderableWidget(box);
     }
 
-    private static HealthText.Mode cycle(HealthText.Mode mode, int step) {
+    /** Next health text mode; "40x" (COUNT) only for types 8 and 9, never for boss bars ({@code type} null). */
+    private static HealthText.Mode cycle(HealthText.Mode mode, int step, BarType type) {
         HealthText.Mode[] all = HealthText.Mode.values();
-        return all[Math.floorMod(mode.ordinal() + step, all.length)];
+        HealthText.Mode next = mode;
+        for (int i = 0; i < all.length; i++) {
+            next = all[Math.floorMod(next.ordinal() + step, all.length)];
+            if (type == null ? next != HealthText.Mode.COUNT : HealthText.allowed(next, type)) {
+                return next;
+            }
+        }
+        return mode;
     }
 
     private static String styleLabel(BossStyle style) {
@@ -438,7 +445,7 @@ public final class HealthBarScreen extends Screen {
         graphics.pose().translate(centerX, baseY);
         graphics.pose().scale(scale, scale);
         graphics.pose().translate(c.offsetX(), -c.offsetY());
-        BarLayout.layout(c.barType(), c.heartCount(), PREVIEW_HEALTH, PREVIEW_MAX, c.drain() ? PREVIEW_DRAIN : PREVIEW_HEALTH, c.showBar(),
+        BarLayout.layout(c.barType(), c.healthText() == HealthText.Mode.COUNT, PREVIEW_HEALTH, PREVIEW_MAX, c.drain() ? PREVIEW_DRAIN : PREVIEW_HEALTH, c.showBar(),
                 text, name, new GuiSink(graphics));
         graphics.pose().popMatrix();
     }
@@ -471,6 +478,7 @@ public final class HealthBarScreen extends Screen {
         String text = switch (c.bossText()) {
             case NONE -> "";
             case PERCENT -> "70%";
+            case COUNT -> "";
             case VALUE -> HealthText.format(210.0F, 300.0F, HealthText.Mode.VALUE);
         };
         float centerX = this.left + PANEL_WIDTH / 2.0F - 30.0F;

@@ -39,3 +39,5 @@ check.
 - 2026-12-09: HB3c – 12 own boss bar frames (7 in Cataclysm style without boss parts, 5 own designs), spec 18.
 - 2026-12-09: HB3d – Frost/Verdant/Soulfire removed, head set into sockets, Wither preview head, bar colour setting (spec 19).
 - 2026-12-09: HB3e – type 15 became the "40x ♥" option of types 8/9, Barebones keeps its design when recoloured, boss name colour (spec 20).
+- 2026-12-09: "40x" moved from a switch to the health text mode of types 8/9 (big heart unchanged); hide hook
+  `true_healthbar:hide` for other mods built (spec 21) – answer to the True Accessories request (resting Mimic).

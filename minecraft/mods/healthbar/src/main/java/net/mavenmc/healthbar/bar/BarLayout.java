@@ -65,13 +65,16 @@ public final class BarLayout {
     }
 
     /**
-     * Lays out one health bar; with {@code heartCount} the single-heart types 8 and 9 keep their big heart unchanged
-     * and get the health as "40x" to its left (owner request 2026-12-09).
+     * Lays out one health bar; with {@code count} (health text "40x") the single-heart types 8 and 9 keep their big
+     * heart unchanged and get the count to its left (owner request 2026-12-09). Other types show no text for it.
      */
-    public static void layout(BarType type, boolean heartCount, float health, float max, float drainHealth, boolean bar,
+    public static void layout(BarType type, boolean count, float health, float max, float drainHealth, boolean bar,
                               String text, String name, Sink sink) {
         float fraction = fraction(health, max);
-        boolean counter = heartCount && type.kind() == BarType.Kind.SINGLE_HEART;
+        boolean counter = count && type.kind() == BarType.Kind.SINGLE_HEART;
+        if (count) {
+            text = "";
+        }
         int top = 0;
         if (bar) {
             switch (type.kind()) {

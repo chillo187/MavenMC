@@ -76,7 +76,7 @@ public final class BossBarRenderer {
     /** Health text of a boss bar: percent from the bar, value from the boss entity when it can be found. */
     static String text(Minecraft minecraft, BossEvent event, HealthBarConfig config) {
         return switch (config.bossText()) {
-            case NONE -> "";
+            case NONE, COUNT -> "";
             case PERCENT -> Math.round(event.getProgress() * 100.0F) + "%";
             case VALUE -> {
                 LivingEntity boss = findBoss(minecraft, event.getName().getString());

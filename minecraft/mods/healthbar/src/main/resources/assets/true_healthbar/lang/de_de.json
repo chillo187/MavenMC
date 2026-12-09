@@ -212,9 +212,7 @@
   "true_healthbar.screen.name_color.dark_purple": "Lila",
   "true_healthbar.config.bossNameColor.dark_purple": "Lila",
   "true_healthbar.screen.row.boss_name_color": "Name",
-  "true_healthbar.screen.heart_count": "40x ♥",
-  "true_healthbar.config.heartCount": "Herz-Zähler für Typ 8 und 9",
-  "true_healthbar.config.heartCount.tooltip": "Typ 8 und 9 zeigen das Leben als „40x ♥“ statt als großes Herz.",
   "true_healthbar.config.bossNameColor": "Farbe des Boss-Namens",
-  "true_healthbar.config.bossNameColor.tooltip": "Auto behält die Farbe des gewählten Stils."
+  "true_healthbar.config.bossNameColor.tooltip": "Auto behält die Farbe des gewählten Stils.",
+  "true_healthbar.config.healthText.count": "40x"
 }

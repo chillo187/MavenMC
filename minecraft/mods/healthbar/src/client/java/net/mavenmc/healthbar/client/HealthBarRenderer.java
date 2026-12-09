@@ -103,7 +103,7 @@ public final class HealthBarRenderer {
         if (group == Visibility.Group.SELF && minecraft.options.getCameraType().isFirstPerson()) {
             return;
         }
-        boolean hidden = state.isInvisibleToPlayer || entity.isDeadOrDying()
+        boolean hidden = state.isInvisibleToPlayer || entity.isDeadOrDying() || HideHooks.hidden(entity)
                 || blacklist(config).contains(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
         boolean inRange = state.distanceToCameraSq <= range * range;
         if (hidden || !inRange || !Visibility.groupEnabled(config, group)) {
@@ -154,7 +154,7 @@ public final class HealthBarRenderer {
         poseStack.scale(pixel, -pixel, pixel);
         poseStack.translate(config.offsetX(), -config.offsetY(), 0.0F);
         WorldSink sink = new WorldSink(poseStack, collector);
-        BarLayout.layout(data.type, config.heartCount(), data.health, data.max, data.drainHealth, config.showBar(), data.text, data.name, sink);
+        BarLayout.layout(data.type, config.healthText() == HealthText.Mode.COUNT, data.health, data.max, data.drainHealth, config.showBar(), data.text, data.name, sink);
         sink.flush();
         poseStack.popPose();
         barsSubmitted++;

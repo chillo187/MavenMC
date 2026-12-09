@@ -90,14 +90,14 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
                 context.waitTicks(3);
                 dump(context, "type-" + type.number(), 360, 200);
             }
-            // Types 8 and 9 as heart count "40x ♥" (HB3e).
+            // Types 8 and 9 with the health text "40x" left of the big heart (HB3e).
             set(context, b -> {
                 b.barType = BarType.TYPE_9;
-                b.heartCount = true;
+                b.healthText = net.mavenmc.healthbar.bar.HealthText.Mode.COUNT;
             });
             context.waitTicks(3);
             dump(context, "type-9-count", 360, 200);
-            set(context, b -> b.heartCount = false);
+            set(context, b -> b.healthText = net.mavenmc.healthbar.bar.HealthText.Mode.NONE);
             set(context, b -> b.barType = BarType.TYPE_1);
 
             // Boss bar drawn by True HealthBar with the health text.

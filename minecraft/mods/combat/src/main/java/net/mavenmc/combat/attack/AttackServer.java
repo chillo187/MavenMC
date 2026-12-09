@@ -184,7 +184,8 @@ public final class AttackServer {
         Attacker attacker = ATTACKERS.computeIfAbsent(player.getUUID(), id -> new Attacker());
         ComboState state = attacker.state;
         long now = player.level().getGameTime();
-        Moveset.Kind kind = plausible(player, requested) ? requested : Moveset.Kind.COMBO;
+        boolean nearClient = clientOrigin != null && clientOrigin.distanceToSqr(player.position()) <= MAX_ORIGIN_GAP * MAX_ORIGIN_GAP;
+        Moveset.Kind kind = plausible(player, requested, nearClient ? clientOrigin : null) ? requested : Moveset.Kind.COMBO;
         Optional<WeaponAttack> special = moveset.special(kind);
         WeaponAttack attack;
         float speed;
@@ -215,7 +216,7 @@ public final class AttackServer {
             attacker.next = running;
         } else {
             running.begin(player);
-            if (clientOrigin != null && clientOrigin.distanceToSqr(player.position()) <= MAX_ORIGIN_GAP * MAX_ORIGIN_GAP) {
+            if (nearClient) {
                 running.lag = Math.sqrt(clientOrigin.distanceToSqr(player.position()));
                 running.origin = clientOrigin;
                 running.originYaw = clientYaw;
@@ -229,13 +230,16 @@ public final class AttackServer {
 
     /**
      * Whether the attack kind the client asked for fits what the server sees. The client stops sprinting when it
-     * attacks, but the server learns that only after the attack request.
+     * attacks, but the server learns that only after the attack request. A jump reaches the server a tick late too:
+     * a jump attack right after jumping counts when the client already stands higher than the server's view
+     * ({@code clientOrigin}: the accepted client position, or null) – otherwise the server ran a ground combo while
+     * the client showed the jump attack, and its hits went elsewhere.
      */
-    private static boolean plausible(ServerPlayer player, Moveset.Kind kind) {
+    private static boolean plausible(ServerPlayer player, Moveset.Kind kind, Vec3 clientOrigin) {
         return switch (kind) {
             case COMBO -> true;
             case DASH -> player.isSprinting();
-            case AIR -> !player.onGround() && !player.isInWater();
+            case AIR -> !player.isInWater() && (!player.onGround() || clientOrigin != null && clientOrigin.y > player.getY() + 0.05);
         };
     }
 

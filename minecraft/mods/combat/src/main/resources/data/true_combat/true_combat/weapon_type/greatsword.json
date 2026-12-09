@@ -136,7 +136,7 @@
     "phases": [
       {
         "from": 0.4,
-        "to": 0.6,
+        "to": 0.7,
         "joints": [
           "tool_r"
         ]

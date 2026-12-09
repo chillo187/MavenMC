@@ -265,11 +265,24 @@ public final class TrueCombatGameTest {
     }
 
     /**
-     * The greatsword's jump attack slams down in front of the player and hits a target 2.5 blocks ahead (owner report
+     * The greatsword's jump attack slams down in front of the player and hits a target 3 blocks ahead (owner report
      * 2026-12-09: it hit nothing beyond the block in front – its window ended before the blade came down).
      */
     @GameTest(maxTicks = 60)
     public void greatswordJumpAttackHitsAhead(GameTestHelper helper) {
+        jumpAttack(helper, false);
+    }
+
+    /**
+     * A jump attack right after jumping: the server still sees the player on the ground, the client already higher –
+     * it is a jump attack all the same (owner report 2026-12-09: some jump attacks still did not connect).
+     */
+    @GameTest(maxTicks = 60)
+    public void jumpAttackRightAfterJumpingCounts(GameTestHelper helper) {
+        jumpAttack(helper, true);
+    }
+
+    private static void jumpAttack(GameTestHelper helper, boolean serverOnGround) {
         ServerPlayer player = roller(helper);
         ItemStack greatsword = new ItemStack(Items.IRON_SWORD);
         greatsword.set(net.mavenmc.combat.weapon.WeaponTypes.COMPONENT, new net.mavenmc.combat.weapon.WeaponComponent(
@@ -279,13 +292,15 @@ public final class TrueCombatGameTest {
         @SuppressWarnings("unchecked")
         var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
                 .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
-        var husk = helper.spawnWithNoFreeWill(type, 1.5F, 0, 3.3F);
-        player.snapTo(husk.getX(), husk.getY(), husk.getZ() - 2.5, 0, 0); // on the husk's level, looking south (+Z)
-        player.setOnGround(false); // in the air: the jump attack
-        net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS, net.mavenmc.combat.weapon.Moveset.Kind.AIR, -1);
+        var husk = helper.spawnWithNoFreeWill(type, 1.5F, 0, 3.8F);
+        player.snapTo(husk.getX(), husk.getY(), husk.getZ() - 3.0, 0, 0); // on the husk's level, looking south (+Z)
+        player.setOnGround(serverOnGround);
+        net.minecraft.world.phys.Vec3 tapped = player.position().add(0, serverOnGround ? 0.4 : 0.0, 0);
+        net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS, net.mavenmc.combat.weapon.Moveset.Kind.AIR, -1,
+                tapped, 0.0F);
         helper.assertTrue(net.mavenmc.combat.attack.AttackServer.tickPlayer(player), "the jump attack runs");
         helper.runAfterDelay(50, () -> {
-            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "the husk 2.5 blocks ahead took damage");
+            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "the husk 3 blocks ahead took damage");
             helper.succeed();
         });
     }

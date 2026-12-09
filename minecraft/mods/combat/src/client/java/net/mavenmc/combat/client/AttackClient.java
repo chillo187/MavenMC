@@ -120,7 +120,7 @@ public final class AttackClient {
         Started started = new Started(COMBO.start(), attack, speed, attack.lengthTicks(speed), Swings.get(attack.animation()),
                 kind != Moveset.Kind.AIR, kind, target, type.impact().reach());
         // Sent before the sprint stops: the server checks a dash attack against the sprint it still sees.
-        ClientPlayNetworking.send(new AttackPayload(kind, target == null ? -1 : target.getId(), player.getX(), player.getZ(),
+        ClientPlayNetworking.send(new AttackPayload(kind, target == null ? -1 : target.getId(), player.getX(), player.getY(), player.getZ(),
                 player.getYRot()));
         attacksStarted++;
         if (started.begin() > now) {

@@ -88,9 +88,10 @@ WEAPONS = {
 }
 JOINTS = {"toolR": "tool_r", "toolL": "tool_l"}
 # Hit windows that end before the blade lands (measured on the swing data): the greatsword's jump attack slams down
-# between 0.50 and 0.56 s, after the reference's contact time 0.5; its window runs to the recovery time 0.6 instead
+# between 0.50 and 0.56 s, after the reference's contact time 0.5; its window runs on to 0.7 while the blade lies on
+# the ground in front (owner 2026-12-09: 0.6 was still too short)
 # (owner report 2026-12-09: it hit nothing beyond the block in front).
-CONTACT_FIXES = {"greatsword_airslash": 0.6}
+CONTACT_FIXES = {"greatsword_airslash": 0.7}
 # the classic set's defaults for attacks without their own damage modifier (DashAttackAnimation, AirSlashAnimation).
 DEFAULT_DAMAGE = {"combo": 1.0, "dash": 1.1, "air": 1.5}
 # the classic set's default speed factor (attacks without the combat set's speed modifier): dash and air scale half.

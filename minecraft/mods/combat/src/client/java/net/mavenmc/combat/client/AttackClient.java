@@ -120,7 +120,8 @@ public final class AttackClient {
         Started started = new Started(COMBO.start(), attack, speed, attack.lengthTicks(speed), Swings.get(attack.animation()),
                 kind != Moveset.Kind.AIR, kind, target, type.impact().reach());
         // Sent before the sprint stops: the server checks a dash attack against the sprint it still sees.
-        ClientPlayNetworking.send(new AttackPayload(kind, target == null ? -1 : target.getId()));
+        ClientPlayNetworking.send(new AttackPayload(kind, target == null ? -1 : target.getId(), player.getX(), player.getZ(),
+                player.getYRot()));
         attacksStarted++;
         if (started.begin() > now) {
             // Buffered tap: play the animation when the current attack has recovered, not in the middle of it
@@ -238,7 +239,7 @@ public final class AttackClient {
     /** Root motion scale towards the aimed target: the step stops in reach in front of it (the same on the server). */
     private static float traceScale(LocalPlayer player, Started started, Swings.Swing swing) {
         net.minecraft.world.entity.LivingEntity target = started.target();
-        if (target == null || !target.isAlive()) {
+        if (target == null || !target.isAlive() || !RootTrace.traces(started.kind())) {
             return 1.0F;
         }
         double[] end = swing.rootAt(swing.length());

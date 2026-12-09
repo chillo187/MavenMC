@@ -44,6 +44,8 @@ public final class AttackServer {
     private static final Map<UUID, Attacker> ATTACKERS = new HashMap<>();
     /** How far the expected position (root motion) may lead the server's position before the server's wins. */
     private static final double MAX_ROOT_LEAD = 1.5;
+    /** The client's start position is used if it is this near the server's view (a sprint lags ~0.3 blocks/tick). */
+    static final double MAX_ORIGIN_GAP = 2.5;
     /** Farthest aimed target the attack's step is shortened for (the reference uses a 20-block crosshair scan). */
     public static final double MAX_AIM_DISTANCE = 20.0;
     private static int hitsDealt;
@@ -63,8 +65,12 @@ public final class AttackServer {
         /** Feet position and yaw when the attack began (the attack's own motion is added to them). */
         Vec3 origin;
         float originYaw;
+        /** How far the server's view lagged behind the client's start (the allowed lead grows by it). */
+        double lag;
         /** Entity the player aimed at: the attack's step stops in front of it (null: the full step). */
         LivingEntity target;
+        /** Combo, dash or air attack. */
+        Moveset.Kind kind = Moveset.Kind.COMBO;
 
         Running(WeaponAttack attack, Moveset moveset, WeaponType type, long start, float playSpeed) {
             this.attack = attack;
@@ -100,12 +106,13 @@ public final class AttackServer {
             Vec3 expected = new Vec3(origin.x + offset[0], player.getY(), origin.z + offset[2]);
             double dx = expected.x - player.getX();
             double dz = expected.z - player.getZ();
-            return dx * dx + dz * dz > MAX_ROOT_LEAD * MAX_ROOT_LEAD ? player.position() : expected;
+            double lead = MAX_ROOT_LEAD + lag;
+            return dx * dx + dz * dz > lead * lead ? player.position() : expected;
         }
 
         /** Root motion scale towards the aimed target (the same as on the client). */
         float traceScale(ServerPlayer player) {
-            if (target == null || !target.isAlive() || swing.isEmpty() || origin == null) {
+            if (target == null || !target.isAlive() || swing.isEmpty() || origin == null || !RootTrace.traces(kind)) {
                 return 1.0F;
             }
             double[] end = swing.get().rootAt(swing.get().length());
@@ -150,6 +157,19 @@ public final class AttackServer {
      * @param targetId entity the client aims at (-1: none); the attack's forward step stops in front of it
      */
     public static int handleAttack(ServerPlayer player, CombatConfig config, Moveset.Kind requested, int targetId) {
+        return handleAttack(player, config, requested, targetId, null, player.getYRot());
+    }
+
+    /**
+     * Handles an attack tap with the position the client stood at when it tapped.
+     *
+     * @param clientOrigin where the client stood (null: unknown); used for an attack that starts now if it is near the
+     *                     server's view – a running player's position reaches the server a few ticks late, and hit
+     *                     boxes from the lagging position fell short of the target (dash attacks missed)
+     * @param clientYaw    the client's yaw at the tap
+     */
+    public static int handleAttack(ServerPlayer player, CombatConfig config, Moveset.Kind requested, int targetId,
+                                   Vec3 clientOrigin, float clientYaw) {
         if (!enabled(config) || !player.isAlive() || player.isSpectator() || player.isUsingItem()
                 || net.mavenmc.combat.guard.GuardServer.isStunned(player)) {
             return -1;
@@ -186,6 +206,7 @@ public final class AttackServer {
         }
         Running running = new Running(attack, moveset, type, state.start(), speed);
         running.target = aimedTarget(player, targetId);
+        running.kind = special.isPresent() ? kind : Moveset.Kind.COMBO;
         // An attack lowers the guard (it costs no stamina and does not stop the refill).
         net.mavenmc.combat.guard.GuardServer.lower(player);
         player.setSprinting(false); // attacks are done from a standstill (the client stops its input)
@@ -194,6 +215,11 @@ public final class AttackServer {
             attacker.next = running;
         } else {
             running.begin(player);
+            if (clientOrigin != null && clientOrigin.distanceToSqr(player.position()) <= MAX_ORIGIN_GAP * MAX_ORIGIN_GAP) {
+                running.lag = Math.sqrt(clientOrigin.distanceToSqr(player.position()));
+                running.origin = clientOrigin;
+                running.originYaw = clientYaw;
+            }
             attacker.current = running;
             attacker.next = null;
             CombatNetworking.broadcastAttack(player, attack.animation(), attack.fadeTicks(), speed, attack.lengthTicks(speed));

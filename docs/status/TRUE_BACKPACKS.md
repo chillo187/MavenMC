@@ -2,12 +2,13 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** Rework 2.0 (spec section 12): R1, R2 owner-checked; R3, R4 done; R5 UI overhaul done 2026-12-09, owner check pending; then benchmark and version.
+**Current:** Rework 2.0 (spec section 12): R1–R4 owner-checked; R5 UI overhaul and polish (vanilla greys, even dashes, stronger pencil, 20-character names, name tag on aim) done 2026-12-09, owner check pending; then benchmark and version.
 
 ## Requests to other chats
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
 
 ## History
+- 2026-12-09: R5 polish after owner feedback – vanilla grey colours with the reference shapes kept, evenly placed dashed outlines that no longer touch corners, darker bold rename pencil, backpack names limited to 20 characters, placed backpacks show their name as a name tag while the player aims at them (block entity client sync + block entity renderer). R3/R4 owner-checked.
 - 2026-12-05: chat started (owner); reference licences checked (Inmis MIT, Traveler's Backpack LGPL-3.0,
   Sophisticated Backpacks ARR); spec draft written.
 - 2026-12-05: owner approved the spec (tiers Leather/Bamboo/Turtle Shell/Diamond/Netherite, no abilities, Trinkets back slot, place/equip rules, own test models).

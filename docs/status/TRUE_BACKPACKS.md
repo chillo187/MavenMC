@@ -2,7 +2,7 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** Rework 2.0 (spec section 12): R1, R2 owner-checked; R3 (augments, icons redesigned per owner feedback) and R4 (designs, Customise backpack) done 2026-12-09, owner check pending; next R5.
+**Current:** Rework 2.0 (spec section 12): R1, R2 owner-checked; R3, R4 done; R5 UI overhaul done 2026-12-09, owner check pending; then benchmark and version.
 
 ## Requests to other chats
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
@@ -32,3 +32,4 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - 2026-12-08: R1 owner-checked. R2 – pencil after the name renames the backpack (server filters, max 50 characters, blank removes the name; works for placed backpacks), sort button merges stacks and orders the unlocked slots by item id.
 - 2026-12-08: R2 owner-checked. R3 – augment panel left of the backpack screen with three fixed bays (hold to unlock for 30 levels, click to switch on/off; state per backpack in component `true_backpacks:augments`). Magnet pulls items within 6 blocks every 2nd tick and lets pickup fill free backpack slots first; Tool belt swaps the best backpack tool into the hand when mining starts (AttackBlockCallback); Quiver gates the B6 ammunition search and the True HUD ammo source.
 - 2026-12-09: owner feedback on R3 – augment icons now one-colour (vanilla label grey) like interface icons, quiver as a quiver, all icons centred in vanilla slot bays; panel tucked behind the window; round lamps. R4 – "Customise backpack" view (brush button): preview, five designs with progress bars; unlocks from vanilla statistics per player (creative: all); changing the design swaps the item in hand/back slot keeping all components; placed backpacks keep their design.
+- 2026-12-09: owner feedback "not contest quality" – R5 UI overhaul after the Backpacked reference, all drawn from fills (no third-party textures): parchment panels with outline, frame, bevel and dashed lines; name in a tab above the panel (pencil), toolbar on the right (sort, customise), augment panel on the left with tan bays and round lamps, player inventory as a separate vanilla panel; menu slots moved to the new layout. Icons in ink brown with outline shading; the Quiver icon is traced from Mojang's original quiver texture (Bedrock Edition items/quiver.png, owner decision) and the Tool belt icon from the vanilla iron pickaxe. Customise view restyled to the same parchment look and limited to the backpack panel.

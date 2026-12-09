@@ -185,7 +185,7 @@ Spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05; status in `docs/status/
 | R2 | Rename and sort | done 2026-12-08, owner-checked |
 | R3 | Augments: Magnet, Tool belt, Quiver (fixed bays, 30 levels each, switchable) | done 2026-12-08; icons redesigned 2026-12-09 (owner feedback), owner check pending |
 | R4 | Designs per player and "Customise backpack" screen | done 2026-12-09, owner check pending |
-| R5 | Polish, tests, benchmark, version | open |
+| R5 | Polish, tests, benchmark, version – UI overhaul after the reference done 2026-12-09 (owner feedback), owner check pending | in progress |
 
 ### True Backpacks – completion (2026-12-06)
 True Backpacks 0.1.0: five tiers (Leather 18, Bamboo 27, Turtle Shell 36, Diamond 45, Netherite 54 slots) with the

@@ -2,12 +2,13 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** True Backpacks 0.4.0 (rework 2.0) finished; packages D1 (twelve designs from Backpacked, 15 in total) and D2 (placement, animated End Crystal, unlock toast) done 2026-12-09, owner check pending; not published (owner decision).
+**Current:** True Backpacks 0.5.0 finished 2026-12-10 (rework 2.0 plus designs D1/D2, all owner-checked); not published (owner decision).
 
 ## Requests to other chats
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
 
 ## History
+- 2026-12-10: owner check of D1/D2 OK (incl. Vintage condition). Unlock-check benchmark (`docs/benchmarks/2026-12-10-true-backpacks-0.5.0.md`), CHANGELOG, version 0.5.0.
 - 2026-12-09: D2 – designs centred at the back's height (scaling had moved them down), sheep ×0.8, animated End Crystal (own Trinkets render element: plate still, crystal bobs, tilted frame spins), unlock toast (`DesignNotifier` checks once per second, persistent `known_designs` so old unlocks raise no toast; `DesignUnlockedToast` in the vanilla advancement style).
 - 2026-12-09: D1 owner feedback – designs at ×1.25 (size of the leather backpack, was ×1.5), back flush at the player's back; client test has an exact side view per design (head and body turned between ticks).
 - 2026-12-09: D1 – owner chose twelve Backpacked models (End Crystal, Rocket, Honey Jar, Cardboard Box, Turtle Shell, Wandering Bag, Piglin Pack, Mini Chest, Bamboo Basket, Sheep Plush, Trash Can, Vintage); rights handled by the owner. Converted with a script (180° turn, ×1.5, our worn/placed layout), Backpacked unlock challenges (`DesignChallenges` attachment, stats, two observe-only mixins on the loot-table and trade advancement triggers), Vintage = all 54 slots (EIGENER VORSCHLAG), design grid 5 x 3.

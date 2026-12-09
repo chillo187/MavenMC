@@ -34,8 +34,6 @@ jobs:
           echo "JAR=$JAR CLIENT=$CLIENT"
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
-          p net.minecraft.client.renderer.OrderedSubmitNodeCollector "."
-          p net.minecraft.client.renderer.state.level.CameraRenderState "."
-          for c in $(unzip -l "$CLIENT" | awk '{print $4}' | grep -i 'nametag\|NameTag' ); do echo "== $c"; done
-          m net.minecraft.client.renderer.SubmitNodeCollection "submitNameTag"
-          p 'net.minecraft.client.gui.Font$DisplayMode' "."
+          p net.minecraft.world.entity.animal.panda.Panda "mobInteract|isFood|isEating|eat|Bamboo|BAMBOO"
+          m net.minecraft.world.entity.animal.panda.Panda "mobInteract"
+          p net.fabricmc.fabric.api.event.player.UseEntityCallback "."

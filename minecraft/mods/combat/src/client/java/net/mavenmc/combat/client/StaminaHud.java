@@ -231,9 +231,10 @@ public final class StaminaHud implements HudElement {
         int[] flash = palette(0xFFFFFF, false);
         int count = tiles();
         for (int tile = 0; tile < count; tile++) {
-            // Each arrow holds one roll and fills from left to right; the last one can be cut (e.g. 50 = 2.5 arrows).
+            // Each arrow holds one roll and fills from left to right. A last arrow the maximum only partly covers
+            // (e.g. 50 = 2.5 arrows) is drawn whole but fills only up to the stamina there is (owner 2026-12-09).
             float start = tile * POINTS_PER_TILE;
-            int owned = Math.round(Math.clamp((max - start) / POINTS_PER_TILE, 0.0F, 1.0F) * TILE_WIDTH);
+            int owned = TILE_WIDTH;
             float filled = Math.clamp((stamina - start) / POINTS_PER_TILE, 0.0F, 1.0F) * TILE_WIDTH;
             int[] lit = (flashMask & (1 << tile)) != 0 ? flash : full;
             int left = tile * TILE_STEP;

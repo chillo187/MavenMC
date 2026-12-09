@@ -2,12 +2,13 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** True Backpacks 0.4.0 (rework 2.0, spec section 12) finished 2026-12-09, all packages R1–R5 owner-checked; not published (owner decision). More designs follow in later updates.
+**Current:** True Backpacks 0.4.0 (rework 2.0) finished; package D1 (twelve designs from Backpacked, 15 designs in total) done 2026-12-09, owner check pending; not published (owner decision).
 
 ## Requests to other chats
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
 
 ## History
+- 2026-12-09: D1 – owner chose twelve Backpacked models (End Crystal, Rocket, Honey Jar, Cardboard Box, Turtle Shell, Wandering Bag, Piglin Pack, Mini Chest, Bamboo Basket, Sheep Plush, Trash Can, Vintage); rights handled by the owner. Converted with a script (180° turn, ×1.5, our worn/placed layout), Backpacked unlock challenges (`DesignChallenges` attachment, stats, two observe-only mixins on the loot-table and trade advancement triggers), Vintage = all 54 slots (EIGENER VORSCHLAG), design grid 5 x 3.
 - 2026-12-09: owner check OK (panda mission, padlock, hold green). R5 finished: magnet benchmark (`docs/benchmarks/2026-12-09-true-backpacks-0.4.0.md`), CHANGELOG, version 0.4.0. Rework 2.0 done.
 - 2026-12-09: owner – Bamboo design now unlocks by feeding 10 different pandas with bamboo (persistent player attachment `true_backpacks:fed_pandas`, counted only when vanilla takes the bamboo); hold-to-unlock fill a strong green with a bright edge; lock icon redrawn as a padlock (arched shackle, keyhole). More designs follow in later updates.
 - 2026-12-09: R5 polish after owner feedback – vanilla grey colours with the reference shapes kept, evenly placed dashed outlines that no longer touch corners, darker bold rename pencil, backpack names limited to 20 characters, placed backpacks show their name as a name tag while the player aims at them (block entity client sync + block entity renderer). R3/R4 owner-checked.

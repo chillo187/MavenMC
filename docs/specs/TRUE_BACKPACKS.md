@@ -116,7 +116,18 @@ Orientation: MrCrayfish's **Backpacked** (LGPL-2.1 – ideas only, no code or te
    for locked designs). Unlock conditions: Leather – craft a backpack; Bamboo – feed 10 different pandas with bamboo (owner decision 2026-12-09, was: collect 64 bamboo); Turtle Shell –
    craft a turtle shell; Diamond – mine 30 diamond ore; Netherite – own a netherite ingot. Only leather is crafted
    (recipe unchanged); the smithing upgrades are removed.
-   More designs follow in later updates (owner 2026-12-09); each new one needs its own owner decision.
+   **Designs from Backpacked (owner decision 2026-12-09, package D1):** twelve models from the Backpacked mod
+   (MrCrayfish; rights handled by the owner) – Vintage, Cardboard Box, Sheep Plush, Honey Jar, Trash Can, Mini Chest,
+   Wandering Bag, Piglin Pack, Rocket, End Crystal, plus the Bamboo Basket and Turtle Shell models, which replace the
+   look of our Bamboo and Turtle Shell designs (their conditions stay). Models are turned to our layout and scaled
+   ×1.5 to the size of our backpack; the End Crystal is tilted but still (Backpacked animates it). Conditions as in
+   Backpacked: Cardboard Box – chop 100 logs; Sheep Plush – shear a sheep 10 times; Honey Jar – honey bottle from a
+   beehive or nest; Trash Can – bone meal from a composter 10 times; Mini Chest – open an unopened buried treasure
+   chest; Wandering Bag – trade with a wandering trader; Piglin Pack – barter 5 times by handing a piglin a gold ingot;
+   Rocket – fly 1000 blocks with elytra; End Crystal – kill the Ender Dragon. Leather stays the starting design
+   (owner), so Vintage needs a condition of its own: unlock all 54 slots of a backpack (EIGENER VORSCHLAG, owner check
+   pending). Leather, Diamond and Netherite stay. "Customise backpack" shows all 15 as a 5 x 3 icon grid.
+   More designs can follow in later updates; each new one needs its own owner decision.
 4. **Every backpack survives fire and lava** (replaces "netherite is fireproof").
 5. **Backpack screen** – vanilla-friendly, only lightly adapted (vanilla container look): title with the backpack
    name and a pencil button to **rename** it (free); a **sort** button (merge stacks, order items); a button for

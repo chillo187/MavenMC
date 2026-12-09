@@ -224,9 +224,68 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
             });
             context.runOnClient(client -> client.gui.screen().onClose());
             set(context, b -> b.barType = BarType.TYPE_1);
+            benchmark(context, world);
             LOGGER.info("[client-gametest] True HealthBar: bar drawn for the crosshair target, damage number, 14 types, key H screen OK"
                     + " (bars while looking away without 'hurt': {})", hidden1 - hidden0);
         }
+    }
+
+    /**
+     * HB4 benchmark (docs/benchmarks): time True HealthBar spends per frame – 24 zombies with bars always shown,
+     * damage numbers from hits every second, a boss bar in an own frame with the boss head; then the default setup.
+     */
+    private static void benchmark(ClientGameTestContext context,
+                                  TestSingleplayerContext world) {
+        for (int x = -6; x <= 6; x += 4) {
+            for (int z = 4; z <= 14; z += 2) {
+                world.getServer().runCommand("execute as @p at @s run summon minecraft:zombie ~" + x + " ~ ~" + z
+                        + " {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:[\"bench\"]}");
+            }
+        }
+        world.getServer().runCommand("execute as @p at @s run summon minecraft:zombie ~2 ~ ~3 {NoAI:1b,PersistenceRequired:1b,"
+                + "Silent:1b,Tags:[\"bench\"],CustomName:\"Bench Boss\"}");
+        world.getServer().runCommand("bossbar add true_healthbar:bench \"Bench Boss\"");
+        world.getServer().runCommand("bossbar set true_healthbar:bench players @a");
+        set(context, b -> {
+            b.showAlways = true;
+            b.numbersOthers = true;
+            b.bossHead = true;
+            b.bossStyle = net.mavenmc.healthbar.bar.BossStyle.ROYAL;
+            b.healthText = net.mavenmc.healthbar.bar.HealthText.Mode.VALUE;
+        });
+        context.waitTicks(20);
+        double all = measure(context, world, "24 bars always + numbers + boss bar with head");
+        context.runOnClient(client -> TrueHealthBarClient.managedConfig().save(HealthBarConfig.DEFAULTS));
+        world.getServer().runCommand("bossbar remove true_healthbar:bench");
+        context.waitTicks(5);
+        measure(context, world, "default setup (bar of the looked-at mob, own numbers)");
+        world.getServer().runCommand("kill @e[tag=bench]");
+        context.waitTicks(5);
+        if (all > 2.0) {
+            throw new AssertionError("True HealthBar takes too long per frame (guard 2 ms on shared CI): median " + all + " ms");
+        }
+    }
+
+    private static double measure(ClientGameTestContext context,
+                                  TestSingleplayerContext world,
+                                  String setup) {
+        context.runOnClient(client -> net.mavenmc.healthbar.client.FrameTimer.start(2000));
+        for (int i = 0; i < 5; i++) {
+            world.getServer().runCommand("damage @e[tag=bench,limit=4,sort=random] 1");
+            context.waitTicks(20);
+        }
+        long[] nanos = context.computeOnClient(client -> net.mavenmc.healthbar.client.FrameTimer.stop());
+        if (nanos.length < 20) {
+            throw new AssertionError("too few frames recorded for the benchmark: " + nanos.length);
+        }
+        long[] sorted = nanos.clone();
+        java.util.Arrays.sort(sorted);
+        double median = sorted[sorted.length / 2] / 1_000_000.0;
+        double p95 = sorted[(int) (sorted.length * 0.95)] / 1_000_000.0;
+        LOGGER.info("[benchmark] True HealthBar per frame, {}: median {} ms, p95 {} ms ({} frames)", setup,
+                String.format(java.util.Locale.ROOT, "%.3f", median), String.format(java.util.Locale.ROOT, "%.3f", p95),
+                sorted.length);
+        return median;
     }
 
     /** Window-pixel centre of the button with this text in the open screen. */

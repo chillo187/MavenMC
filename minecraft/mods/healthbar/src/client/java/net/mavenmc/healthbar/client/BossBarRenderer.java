@@ -47,6 +47,14 @@ public final class BossBarRenderer {
     }
 
     private static void extract(GuiGraphicsExtractor graphics, HudElement vanilla, net.minecraft.client.DeltaTracker delta) {
+        FrameTimer.frame();
+        long start = FrameTimer.begin();
+        extractBars(graphics, vanilla, delta);
+        FrameTimer.end(start);
+    }
+
+    private static void extractBars(GuiGraphicsExtractor graphics, HudElement vanilla,
+                                    net.minecraft.client.DeltaTracker delta) {
         Minecraft minecraft = Minecraft.getInstance();
         Map<UUID, LerpingBossEvent> events = ((BossHealthOverlayAccessor) minecraft.gui.hud.getBossOverlay()).trueHealthbar$events();
         if (events.isEmpty()) {

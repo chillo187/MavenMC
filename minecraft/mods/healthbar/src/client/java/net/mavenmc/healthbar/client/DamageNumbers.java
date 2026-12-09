@@ -235,6 +235,12 @@ public final class DamageNumbers {
 
     /** Fabric level render event: submits every number as camera-facing text. */
     static void submit(SubmitNodeCollector collector) {
+        long start = FrameTimer.begin();
+        submitNumbers(collector);
+        FrameTimer.end(start);
+    }
+
+    private static void submitNumbers(SubmitNodeCollector collector) {
         if (NUMBERS.isEmpty()) {
             return;
         }

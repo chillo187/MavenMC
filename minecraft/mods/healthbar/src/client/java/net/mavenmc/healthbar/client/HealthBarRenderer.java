@@ -89,6 +89,12 @@ public final class HealthBarRenderer {
 
     /** End of the vanilla extract step: decides whether the bar shows and collects its values. */
     public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTick) {
+        long start = FrameTimer.begin();
+        extractBar(entity, state, partialTick);
+        FrameTimer.end(start);
+    }
+
+    private static void extractBar(LivingEntity entity, LivingEntityRenderState state, float partialTick) {
         BarData data = ((BarDataHolder) state).trueHealthbar$data();
         data.visible = false;
         Minecraft minecraft = Minecraft.getInstance();
@@ -142,6 +148,13 @@ public final class HealthBarRenderer {
     /** End of the vanilla submit step: draws the bar (pose is at the entity position). */
     public static void submit(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
                               CameraRenderState camera) {
+        long start = FrameTimer.begin();
+        submitBar(state, poseStack, collector, camera);
+        FrameTimer.end(start);
+    }
+
+    private static void submitBar(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector,
+                                  CameraRenderState camera) {
         BarData data = ((BarDataHolder) state).trueHealthbar$data();
         if (!data.visible) {
             return;

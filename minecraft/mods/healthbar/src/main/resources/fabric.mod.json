@@ -3,11 +3,12 @@
   "id": "true_healthbar",
   "version": "${version}",
   "name": "True HealthBar",
-  "description": "Health bars above mobs and players: 14 bar looks, shown when you look at a mob, when it is hurt or angry, or always. Quick settings on key H.",
+  "description": "Health bars above mobs and players (14 looks), damage and healing numbers, and boss bars in your own style with the boss head set into the frame. Quick settings on key H.",
   "authors": [
     "MavenMC"
   ],
   "license": "All-Rights-Reserved",
+  "icon": "assets/true_healthbar/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [

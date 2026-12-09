@@ -66,8 +66,10 @@ public final class TrueHealthBarClient implements ClientModInitializer {
                 openScreenNextTick = false;
                 openScreen();
             }
+            long start = FrameTimer.begin();
             EntityTracker.tick(minecraft, config());
             DamageNumbers.tick(minecraft, config());
+            FrameTimer.end(start);
         });
         BossBarRenderer.register();
         LevelRenderEvents.COLLECT_SUBMITS.register(context -> DamageNumbers.submit(context.submitNodeCollector()));

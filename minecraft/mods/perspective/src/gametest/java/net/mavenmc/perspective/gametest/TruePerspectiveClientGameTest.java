@@ -141,6 +141,8 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             context.waitTicks(10);
             back = context.computeOnClient(client -> toCamera(client).z);
             check(back > -2.1, "the wall should pull the camera in, is " + back);
+            side = side(context);
+            check(side < -0.6, "the camera should stay beside the head at a wall, is " + side);
             dump(context, "shoulder-wall");
 
             // Back to first person: the player looks where the camera looked.

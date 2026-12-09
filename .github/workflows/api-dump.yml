@@ -37,32 +37,35 @@ jobs:
           pp() { echo "===== FULL $1"; javap -cp "$ALL" -p "$1" || echo "MISSING $1"; }
           pc() { echo "===== CODE $1 $2"; javap -cp "$ALL" -p -c "$1" | awk -v m="$2" 'index($0, m"(")>0 {f=1} f {print} f && /^$/ {exit}'; }
           set +e
-          pp net.minecraft.client.gui.Hud
-          pc net.minecraft.client.gui.Hud extractCrosshair
-          pc net.minecraft.client.gui.Hud extractOverlayMessage
-          pc net.minecraft.client.gui.Hud canRenderCrosshairForSpectator
-          pp net.minecraft.client.Options
-          pc net.minecraft.client.Options setCameraType
-          pp net.minecraft.client.player.ClientInput
-          pc net.minecraft.client.player.KeyboardInput tick
-          pp net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
-          pp net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
-          echo "===== callers of pick"
-          javap -cp "$ALL" -p -c net.minecraft.client.Minecraft | grep -E "^  [a-z].*;$|Method pick:|Camera.update|GameRenderer.update|handleAccumulatedMovement|handleKeybinds|GameRenderer.extract|GameRenderer.render"| grep -B1 -E "^ {6,}"
-          echo "===== key defaults"
-          javap -cp "$ALL" -p -c net.minecraft.client.Options | grep -E "String key\.|sipush|bipush" | grep -A1 "String key\."
-          javap -cp "$ALL" -constants -p com.mojang.blaze3d.platform.InputConstants | grep -E "KEY_[A-Z] |KEY_F5|KEY_LALT"
-          pc net.minecraft.client.player.LocalPlayer aiStep
-          pc net.minecraft.world.entity.Entity turn
-          pp net.minecraft.world.entity.projectile.ProjectileUtil
-          pp net.minecraft.world.level.ClipContext
-          pp net.minecraft.client.renderer.entity.player.AvatarRenderer
-          pp net.minecraft.client.renderer.entity.LivingEntityRenderer
-          pc net.minecraft.client.renderer.entity.LivingEntityRenderer submit
-          pc net.minecraft.client.renderer.entity.LivingEntityRenderer getRenderType
-          pp net.minecraft.client.renderer.SubmitNodeCollector
-          pp net.minecraft.client.renderer.OrderedSubmitNodeCollector
-          pp net.minecraft.client.renderer.rendertype.RenderType
-          pp net.minecraft.client.renderer.rendertype.RenderTypes
-          pp net.minecraft.client.renderer.entity.EntityRenderDispatcher
+          pp 'net.minecraft.client.renderer.rendertype.RenderSetup'
+          pp 'net.minecraft.client.renderer.rendertype.RenderSetup$TextureBinding'
+          pp 'net.minecraft.client.renderer.rendertype.RenderSetup$RenderSetupBuilder'
+          pp 'net.minecraft.client.renderer.rendertype.RenderTypes'
+          pp 'net.minecraft.client.renderer.entity.EntityRenderDispatcher'
+          pp 'net.minecraft.client.renderer.extract.LevelExtractor'
+          pp 'net.minecraft.client.renderer.SubmitNodeStorage'
+          pp 'net.minecraft.client.renderer.SubmitNodeCollection'
+          pp 'net.minecraft.client.renderer.SubmitNodeCollector$CustomGeometryRenderer'
+          pp 'net.minecraft.client.renderer.state.level.CameraRenderState'
+          pp 'net.minecraft.client.renderer.state.level.LevelRenderState'
+          pp 'net.minecraft.client.renderer.state.level.PlayerRenderState'
+          pp 'net.minecraft.client.renderer.feature.ItemFeatureRenderer'
+          pp 'net.minecraft.client.renderer.feature.ModelFeatureRenderer'
+          pp 'net.minecraft.client.renderer.item.ItemStackRenderState$FoilType'
+          pp 'net.minecraft.client.renderer.Sheets'
+          pp 'net.minecraft.client.renderer.LevelRenderer'
+          pp net.minecraft.client.resources.model.geometry.ItemQuads
+          pp net.minecraft.client.resources.model.geometry.BakedQuad
+          pp 'net.minecraft.client.resources.model.geometry.BakedQuad$MaterialInfo'
+          pp com.mojang.blaze3d.vertex.VertexConsumer
+          pp com.mojang.blaze3d.vertex.QuadInstance
+          javap -cp "$ALL" -p -c net.minecraft.client.renderer.rendertype.RenderTypes | grep -nE "String (entity|item|armor|glint|eyes)|entity|ENTITY|ITEM|sortOnUpload|affects|Outline" | cut -c1-220 | head -250
+          javap -cp "$ALL" -p -c net.minecraft.client.renderer.feature.ItemFeatureRenderer
+          javap -cp "$ALL" -p -c net.minecraft.client.renderer.SubmitNodeCollection | cut -c1-230
+          javap -cp "$ALL" -p -c net.minecraft.client.renderer.rendertype.RenderSetup | cut -c1-200
+          pc net.minecraft.client.renderer.entity.EntityRenderDispatcher submit
+          pc net.minecraft.client.renderer.extract.LevelExtractor extractVisibleEntities
+          pc net.minecraft.client.renderer.extract.LevelExtractor extractEntity
+          pc net.minecraft.client.renderer.LevelRenderer submitEntities
+          pc net.minecraft.client.model.Model renderType
           exit 0

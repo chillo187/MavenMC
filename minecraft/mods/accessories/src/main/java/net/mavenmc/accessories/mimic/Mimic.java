@@ -96,9 +96,13 @@ public class Mimic extends Mob implements Enemy {
         if (!isResting()) {
             return super.mobInteract(player, hand);
         }
-        if (level() instanceof ServerLevel && player.canBeSeenAsEnemy()) {
+        if (level() instanceof ServerLevel && !player.isSpectator()) {
+            // Wakes for every player who opens it; it only attacks players it may attack (not in creative mode).
             playSound(MimicAndCampsites.MIMIC_OPEN, getSoundVolume(), getVoicePitch());
-            setTarget(player);
+            setDormant(false);
+            if (player.canBeSeenAsEnemy()) {
+                setTarget(player);
+            }
         }
         return InteractionResult.SUCCESS;
     }

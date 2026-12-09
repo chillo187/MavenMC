@@ -18,8 +18,8 @@ import net.minecraft.world.phys.Vec3;
  * tag, only while the player looks at the backpack. The model itself stays a normal block model.
  */
 public final class BackpackNameTagRenderer implements BlockEntityRenderer<BackpackBlockEntity, BackpackNameTagRenderer.State> {
-    /** Name tag position relative to the block (the backpack is 15 pixels high). */
-    private static final Vec3 ATTACHMENT = new Vec3(0.5, 15.0 / 16.0 + 0.25, 0.5);
+    /** Name tag position relative to the block; vanilla adds another half block above it. */
+    private static final Vec3 ATTACHMENT = new Vec3(0.5, 0.45, 0.5);
 
     /** Render state: the name, or null when nothing is shown. */
     public static final class State extends BlockEntityRenderState {
@@ -41,15 +41,9 @@ public final class BackpackNameTagRenderer implements BlockEntityRenderer<Backpa
         state.name = lookedAt ? backpack.customName() : null;
     }
 
-    /** Counters for the client game test. */
-    public static int extracted;
-    public static int submitted;
-
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        extracted++;
         if (state.name != null) {
-            submitted++;
             collector.submitNameTag(poseStack, ATTACHMENT, 0, state.name, true, state.lightCoords, camera);
         }
     }

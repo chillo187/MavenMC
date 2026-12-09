@@ -252,20 +252,16 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             if (!nameSynced) {
                 throw new AssertionError("the name of the placed backpack did not reach the client");
             }
-            context.runOnClient(client -> client.player.setXRot(42.0F));
-            context.waitTicks(5);
-            context.runOnClient(client -> {
-                var be = client.level.getBlockEntity(placedAt);
-                LOGGER.info("[client-gametest] name tag debug: submits={} withName={} be={} renderer={} hit={} name={}",
-                        net.mavenmc.backpacks.client.BackpackNameTagRenderer.extracted,
-                        net.mavenmc.backpacks.client.BackpackNameTagRenderer.submitted, be,
-                        be == null ? null : client.getBlockEntityRenderDispatcher().getRenderer(be),
-                        client.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit ? hit.getBlockPos() : client.hitResult,
-                        be instanceof net.mavenmc.backpacks.BackpackBlockEntity b ? b.customName() : null);
-            });
+            // Step back so the name tag above the backpack is in view, still aiming at the backpack.
+            double[] standing = context.computeOnClient(client -> new double[] {client.player.getX(), client.player.getY(),
+                    client.player.getZ(), client.player.getYRot(), client.player.getXRot()});
+            world.getServer().runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %d %.2f 0 22",
+                    placedAt.getX() + 0.5, placedAt.getY(), placedAt.getZ() - 2.5));
+            context.waitTicks(10);
             dump(context, "nametag", 480, 300);
-            context.runOnClient(client -> client.player.setXRot(55.0F));
-            context.waitTicks(5);
+            world.getServer().runCommand(String.format(java.util.Locale.ROOT, "tp @a %.3f %.3f %.3f %.1f %.1f",
+                    standing[0], standing[1], standing[2], standing[3], standing[4]));
+            context.waitTicks(10);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
             context.waitTicks(10);
             if (!context.computeOnClient(client -> client.gui.screen() instanceof BackpackScreen)) {

@@ -25,6 +25,25 @@ def rename(text):
     return text.replace("artifacts:", "true_accessories:")
 
 
+def to_26_3(value):
+    """26.3 block state providers: a block state is {"id", "properties"}, "simple_state_provider" is just the state,
+    "weighted_state_provider" is "weighted" (read from the vanilla 26.3 worldgen files)."""
+    if isinstance(value, list):
+        return [to_26_3(v) for v in value]
+    if not isinstance(value, dict):
+        return value
+    if "Name" in value:
+        state = {"id": value["Name"]}
+        if value.get("Properties"):
+            state["properties"] = value["Properties"]
+        return state
+    if value.get("type") == "minecraft:simple_state_provider":
+        return to_26_3(value["state"])
+    if value.get("type") == "minecraft:weighted_state_provider":
+        return {"type": "minecraft:weighted", "entries": to_26_3(value["entries"])}
+    return {k: to_26_3(v) for k, v in value.items()}
+
+
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(data, bytes):
@@ -48,7 +67,7 @@ def main():
         write(MOD / "data/true_accessories/loot_table" / name, json.dumps(table, indent=2))
     # 26.3: a feature file holds its fields next to "type" (no "config" object), in worldgen/feature.
     configured = json.loads(rename(git_show(repo, f"{GEN}/data/artifacts/worldgen/configured_feature/campsite.json")))
-    feature = {"type": configured["type"], **configured["config"]}
+    feature = {"type": configured["type"], **to_26_3(configured["config"])}
     write(MOD / "data/true_accessories/worldgen/feature/campsite.json", json.dumps(feature, indent=2))
     write(MOD / "assets/true_accessories/textures/entity/mimic.png",
           git_show(repo, f"{MAIN}/assets/artifacts/textures/entity/mimic.png", binary=True))

@@ -133,6 +133,22 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
                     Accessory.IRON_GAUNTLETS, Accessory.FLIPPERS);
             context.waitTicks(10);
             dump(context, "worn-front-4", 400, 400);
+            // S2 pieces (owner decision 2026-12-08), belt charm included.
+            wear(world, Accessory.COWBOY_HAT, Accessory.MINERS_GOGGLES, Accessory.THORN_PENDANT,
+                    Accessory.FIRE_GAUNTLET, Accessory.KITTY_SLIPPERS);
+            wearBelt(world, Accessory.OBSIDIAN_SKULL);
+            context.waitTicks(10);
+            dump(context, "worn-front-5", 400, 400);
+            wear(world, Accessory.NOVELTY_DRINKING_HAT, Accessory.DIVING_GOGGLES, Accessory.CHARM_OF_SINKING,
+                    Accessory.GOLDEN_HOOK, Accessory.STRIDER_SHOES);
+            wearBelt(world, Accessory.UNIVERSAL_ATTRACTOR);
+            context.waitTicks(10);
+            dump(context, "worn-front-6", 400, 400);
+            wear(world, Accessory.PLASTIC_DRINKING_HAT, Accessory.COPPER_MONOCLE, Accessory.PANIC_NECKLACE,
+                    Accessory.WITHERED_BRACELET, Accessory.ROOTED_BOOTS);
+            wearBelt(world, Accessory.ANTIDOTE_VESSEL);
+            context.waitTicks(10);
+            dump(context, "worn-front-7", 400, 400);
             context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
             LOGGER.info("[client-gametest] True Accessories: inventory popups, worn elytra and worn models captured");
         }
@@ -149,6 +165,11 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
             TrueAccessoriesGameTest.slot(player, "hand/glove").setItem(0, stack(gloves));
             TrueAccessoriesGameTest.slot(player, "feet/shoes").setItem(0, stack(shoes));
         });
+    }
+
+    private static void wearBelt(TestSingleplayerContext world, Accessory belt) {
+        world.getServer().runOnServer(server -> TrueAccessoriesGameTest.slot(
+                server.getPlayerList().getPlayers().getFirst(), "legs/belt").setItem(0, stack(belt)));
     }
 
     private static ItemStack stack(Accessory accessory) {

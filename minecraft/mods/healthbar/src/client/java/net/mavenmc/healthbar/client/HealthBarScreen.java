@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.healthbar.bar.BarLayout;
 import net.mavenmc.healthbar.bar.BarType;
+import net.mavenmc.healthbar.bar.BossColor;
 import net.mavenmc.healthbar.bar.BossStyle;
 import net.mavenmc.healthbar.bar.HealthText;
 import net.mavenmc.healthbar.config.DamageColors;
@@ -20,6 +21,9 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 
 /**
  * Settings on key H (spec 4.5): a light panel in vanilla container style with three tabs – health bars, damage
@@ -57,8 +61,8 @@ public final class HealthBarScreen extends Screen {
     private static final float PREVIEW_DRAIN = 17.0F;
 
     private static Tab tab = Tab.BARS;
-    /** Bar colour of the boss preview only (the server picks the colour of real boss bars). */
-    private static BossEvent.BossBarColor previewColor = BossEvent.BossBarColor.PURPLE;
+    /** Stand-in boss for the preview head (a Wither that is never added to the world). */
+    private static WitherBoss previewBoss;
 
     private final Screen parent;
     private int left;
@@ -196,8 +200,8 @@ public final class HealthBarScreen extends Screen {
     private void initBoss(HealthBarConfig c, int y) {
         valueRow(column(0), y, "boss_style", styleLabel(c.bossStyle()),
                 b -> b.bossStyle = b.bossStyle.next(-1), b -> b.bossStyle = b.bossStyle.next(1));
-        valueRow(column(1), y, "boss_color", colorLabel(previewColor), b -> previewColor = nextColor(-1),
-                b -> previewColor = nextColor(1));
+        valueRow(column(1), y, "boss_color", colorLabel(c.bossColor()), b -> b.bossColor = b.bossColor.next(-1),
+                b -> b.bossColor = b.bossColor.next(1));
         y += ROW;
         valueRow(column(0), y, "boss_scale", c.bossScale() + "%", b -> b.bossScale -= 10, b -> b.bossScale += 10);
         valueRow(column(1), y, "boss_offset", String.valueOf(c.bossOffsetY()), b -> b.bossOffsetY -= 2, b -> b.bossOffsetY += 2);
@@ -268,13 +272,8 @@ public final class HealthBarScreen extends Screen {
         return Component.translatable("true_healthbar.screen.style." + style.name().toLowerCase(Locale.ROOT)).getString();
     }
 
-    private static String colorLabel(BossEvent.BossBarColor color) {
-        return Component.translatable("true_healthbar.screen.boss_color." + color.getName()).getString();
-    }
-
-    private static BossEvent.BossBarColor nextColor(int step) {
-        BossEvent.BossBarColor[] all = BossEvent.BossBarColor.values();
-        return all[Math.floorMod(previewColor.ordinal() + step, all.length)];
+    private static String colorLabel(BossColor color) {
+        return Component.translatable("true_healthbar.screen.boss_color." + color.name().toLowerCase(Locale.ROOT)).getString();
     }
 
     private static String healthLabel(HealthText.Mode mode) {
@@ -453,9 +452,10 @@ public final class HealthBarScreen extends Screen {
 
     private void previewBoss(GuiGraphicsExtractor graphics, HealthBarConfig c) {
         BossStyle style = c.bossStyle();
-        // The preview box is 52 high: the tall EEEAB frames are shown at most at 100 %.
+        LivingEntity head = c.bossHead() && style.takesHead() ? previewBoss() : null;
+        // The preview box is 52 high: the tall frames are shown at most at 100 %.
         float scale = c.bossScale() / 100.0F;
-        if (style.framed()) {
+        if (style.framed() || head != null) {
             scale = Math.min(scale, 1.0F);
         }
         String text = switch (c.bossText()) {
@@ -464,18 +464,23 @@ public final class HealthBarScreen extends Screen {
             case VALUE -> HealthText.format(210.0F, 300.0F, HealthText.Mode.VALUE);
         };
         float centerX = this.left + PANEL_WIDTH / 2.0F - 30.0F;
-        float top = this.previewTop + (style.framed() ? 2.0F - Math.min(style.nameY(), style.textureY()) * scale : 24.0F);
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(centerX, top);
-        graphics.pose().scale(scale, scale);
-        BossBarRenderer.drawBar(graphics, this.font, style, Component.translatable("true_healthbar.screen.preview_boss"),
-                previewColor, BossEvent.BossBarOverlay.PROGRESS, 0.7F, text, c.bossName(),
-                c.bossHead() && this.minecraft.player != null);
-        graphics.pose().popMatrix();
-        if (c.bossHead() && this.minecraft.player != null) {
-            // Preview head: the own player stands in for the boss.
-            BossBarRenderer.drawHead(graphics, this.minecraft.player, style, centerX, top + style.headY() * scale, scale);
+        int nameTop = Math.min(style.nameY(head != null), style.framed() ? style.textureY() : 0);
+        float top = this.previewTop + 2.0F - nameTop * scale;
+        // The preview boss is a Wither, so AUTO shows the Wither's purple.
+        BossColor color = c.bossColor().resolve(BossColor.PURPLE.vanillaIndex());
+        BossBarRenderer.drawBoss(graphics, this.font, style, centerX, top, scale,
+                Component.translatable("true_healthbar.screen.preview_boss"), color, BossEvent.BossBarOverlay.PROGRESS,
+                0.7F, text, c.bossName(), head);
+    }
+
+    private LivingEntity previewBoss() {
+        if (this.minecraft.level == null) {
+            return null;
         }
+        if (previewBoss == null || previewBoss.level() != this.minecraft.level) {
+            previewBoss = new WitherBoss(EntityType.WITHER, this.minecraft.level);
+        }
+        return previewBoss;
     }
 
     /** Draws a bar layout in the GUI, one bar pixel = one GUI pixel. */

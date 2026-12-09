@@ -7,6 +7,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.mavenmc.healthbar.bar.BossColor;
 import net.mavenmc.healthbar.bar.BossStyle;
 import net.mavenmc.healthbar.bar.HealthText;
 import net.mavenmc.healthbar.client.mixin.BossHealthOverlayAccessor;
@@ -55,20 +56,15 @@ public final class BossBarRenderer {
         float scale = config.bossScale() / 100.0F;
         int center = graphics.guiWidth() / 2;
         BossStyle style = config.bossStyle();
+        boolean wantHead = config.bossHead() && style.takesHead();
         // Tall frames start lower so their name stays on screen (vanilla and EEEAB keep y = 12).
-        float y = Math.max(TOP, 1 - style.nameY() * scale) + config.bossOffsetY();
+        float y = Math.max(TOP, 1 - style.nameY(wantHead) * scale) + config.bossOffsetY();
         for (LerpingBossEvent event : events.values()) {
-            graphics.pose().pushMatrix();
-            graphics.pose().translate(center, y);
-            graphics.pose().scale(scale, scale);
-            LivingEntity boss = config.bossHead() ? findBoss(minecraft, event.getName().getString()) : null;
+            LivingEntity boss = wantHead ? findBoss(minecraft, event.getName().getString()) : null;
             String text = text(minecraft, event, config);
-            drawBar(graphics, minecraft.font, style, event.getName(), event.getColor(), event.getOverlay(),
-                    event.getProgress(), text, config.bossName(), boss != null);
-            graphics.pose().popMatrix();
-            if (boss != null) {
-                drawHead(graphics, boss, style, center, y + style.headY() * scale, scale);
-            }
+            BossColor color = config.bossColor().resolve(event.getColor().ordinal());
+            drawBoss(graphics, minecraft.font, style, center, y, scale, event.getName(), color, event.getOverlay(),
+                    event.getProgress(), text, config.bossName(), boss);
             y += style.step(!text.isEmpty(), boss != null) * scale;
             if (y >= graphics.guiHeight() / 3.0F) {
                 break;
@@ -109,39 +105,75 @@ public final class BossBarRenderer {
         return best;
     }
 
-    /** One boss bar in the chosen style, centred on x = 0, bar top at y = 0 (also used by the settings preview). */
-    static void drawBar(GuiGraphicsExtractor graphics, Font font, BossStyle style, Component name,
-                        BossEvent.BossBarColor color, BossEvent.BossBarOverlay overlay, float progress, String text,
-                        boolean showName, boolean head) {
+    /**
+     * One boss bar in the chosen style at {@code (centerX, y)} (GUI coordinates, bar top), also used by the settings
+     * preview. With a head entity the head sits in the middle socket: socket backing, head, then the socket rim on top,
+     * so the head looks set into the frame.
+     */
+    static void drawBoss(GuiGraphicsExtractor graphics, Font font, BossStyle style, float centerX, float y, float scale,
+                         Component name, BossColor color, BossEvent.BossBarOverlay overlay, float progress, String text,
+                         boolean showName, LivingEntity head) {
         float clamped = Math.clamp(progress, 0.0F, 1.0F);
+        boolean withHead = head != null && style.takesHead();
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(centerX, y);
+        graphics.pose().scale(scale, scale);
         switch (style.kind()) {
             case VANILLA -> vanilla(graphics, color, overlay, clamped);
             case BAREBONES -> barebones(graphics, color, clamped);
-            case EEEAB -> framed(graphics, style, clamped);
-            case SHEET -> sheet(graphics, style, clamped);
+            case EEEAB -> framed(graphics, style, color, clamped);
+            case SHEET -> sheet(graphics, style, color, clamped);
         }
+        if (withHead && style.kind() != BossStyle.Kind.SHEET) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, SOCKET, BossStyle.SOCKET_X, BossStyle.SOCKET_Y, 0.0F, 0.0F,
+                    BossStyle.SOCKET, BossStyle.SOCKET, 32, 16);
+        }
+        graphics.pose().popMatrix();
+        if (withHead) {
+            boolean sheet = style.kind() == BossStyle.Kind.SHEET;
+            int wx = sheet ? BossStyle.SHEET_WINDOW_X : BossStyle.SOCKET_WINDOW_X;
+            int wy = sheet ? BossStyle.SHEET_WINDOW_Y : BossStyle.SOCKET_WINDOW_Y;
+            int size = sheet ? BossStyle.SHEET_WINDOW : BossStyle.SOCKET_WINDOW;
+            drawHead(graphics, head, centerX + wx * scale, y + wy * scale, size * scale);
+            // The rim must cover the head picture, which is drawn as its own layer.
+            graphics.nextStratum();
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(centerX, y);
+            graphics.pose().scale(scale, scale);
+            if (sheet) {
+                graphics.blit(RenderPipelines.GUI_TEXTURED, SHEETS.get(style), -20, style.textureY(), 0.0F, 48.0F, 40,
+                        32, 256, 96);
+            } else {
+                graphics.blit(RenderPipelines.GUI_TEXTURED, SOCKET, BossStyle.SOCKET_X, BossStyle.SOCKET_Y, 16.0F, 0.0F,
+                        BossStyle.SOCKET, BossStyle.SOCKET, 32, 16);
+            }
+            graphics.pose().popMatrix();
+        }
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(centerX, y);
+        graphics.pose().scale(scale, scale);
         if (showName) {
             int x = -font.width(name) / 2;
             if (style.nameColor() < 0) {
-                graphics.text(font, name, x, style.nameY(), 0xFFFFFFFF, true);
+                graphics.text(font, name, x, style.nameY(withHead), 0xFFFFFFFF, true);
             } else {
-                // EEEAB draws the plain name string in its own colour.
-                graphics.text(font, name.getString(), x, style.nameY(), 0xFF000000 | style.nameColor(), true);
+                graphics.text(font, name.getString(), x, style.nameY(withHead), 0xFF000000 | style.nameColor(), true);
             }
         }
         if (!text.isEmpty()) {
             graphics.pose().pushMatrix();
-            graphics.pose().translate(0.0F, style.textY(head));
+            graphics.pose().translate(0.0F, style.textY(withHead));
             graphics.pose().scale(0.75F, 0.75F);
             graphics.text(font, text, -font.width(text) / 2, 0, 0xFFFFFFFF, true);
             graphics.pose().popMatrix();
         }
+        graphics.pose().popMatrix();
     }
 
-    private static void vanilla(GuiGraphicsExtractor graphics, BossEvent.BossBarColor color,
-                                BossEvent.BossBarOverlay overlay, float progress) {
+    private static void vanilla(GuiGraphicsExtractor graphics, BossColor color, BossEvent.BossBarOverlay overlay,
+                                float progress) {
         int left = -BAR_WIDTH / 2;
-        String colorName = color.getName().toLowerCase(Locale.ROOT);
+        String colorName = color.name().toLowerCase(Locale.ROOT);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(colorName + "_background"), left, 0, BAR_WIDTH, BAR_HEIGHT);
         String notches = notches(overlay);
         if (notches != null) {
@@ -159,9 +191,9 @@ public final class BossBarRenderer {
     }
 
     /** Barebones: 1.18 {@code bars.png} rows (background at colour * 10, progress 5 below), the pack has no notches. */
-    private static void barebones(GuiGraphicsExtractor graphics, BossEvent.BossBarColor color, float progress) {
+    private static void barebones(GuiGraphicsExtractor graphics, BossColor color, float progress) {
         int left = -BAR_WIDTH / 2;
-        int v = color.ordinal() * 10;
+        int v = color.vanillaIndex() * 10;
         graphics.blit(RenderPipelines.GUI_TEXTURED, BAREBONES, left, 0, 0.0F, v, BAR_WIDTH, BAR_HEIGHT, 256, 256);
         int width = (int) (progress * BAR_WIDTH);
         if (width > 0) {
@@ -169,8 +201,11 @@ public final class BossBarRenderer {
         }
     }
 
-    /** EEEAB frames: frame at x - 94, fill texture cut to {@code (int) (189 * progress)} like the original mod. */
-    private static void framed(GuiGraphicsExtractor graphics, BossStyle style, float progress) {
+    /**
+     * EEEAB frames: frame at x - 94, fill cut to {@code (int) (189 * progress)} like the original mod; the fill is
+     * stored grey and tinted with the bar colour.
+     */
+    private static void framed(GuiGraphicsExtractor graphics, BossStyle style, BossColor color, float progress) {
         int w = style.textureWidth();
         int h = style.height();
         int left = -w / 2;
@@ -179,30 +214,31 @@ public final class BossBarRenderer {
         graphics.blit(RenderPipelines.GUI_TEXTURED, frame, left, style.textureY(), 0.0F, 0.0F, w, h, w, h);
         int width = (int) (w * progress);
         if (width > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, fill, left, style.textureY(), 0.0F, 0.0F, width, h, w, h);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, fill, left, style.textureY(), 0.0F, 0.0F, width, h, width, h, w, h,
+                    0xFF000000 | color.rgb());
         }
     }
 
-    /** Own frames: background and fill rows of the sheet like a vanilla bar, the frame (200x32) on top. */
-    private static void sheet(GuiGraphicsExtractor graphics, BossStyle style, float progress) {
+    /** Own frames: background, tinted grey fill, then the frame (200x32) on top. */
+    private static void sheet(GuiGraphicsExtractor graphics, BossStyle style, BossColor color, float progress) {
         Identifier texture = SHEETS.get(style);
         int left = -BAR_WIDTH / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, 0, 0.0F, 0.0F, BAR_WIDTH, BAR_HEIGHT, 256, 64);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, 0, 0.0F, 0.0F, BAR_WIDTH, BAR_HEIGHT, 256, 96);
         int width = (int) (progress * BAR_WIDTH);
         if (width > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, 0, 0.0F, 5.0F, width, BAR_HEIGHT, 256, 64);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, 0, 0.0F, 5.0F, width, BAR_HEIGHT, width, BAR_HEIGHT,
+                    256, 96, 0xFF000000 | color.rgb());
         }
         int frameWidth = style.textureWidth();
         graphics.blit(RenderPipelines.GUI_TEXTURED, texture, -frameWidth / 2, style.textureY(), 0.0F, 16.0F, frameWidth,
-                style.height(), 256, 64);
+                style.height(), 256, 96);
     }
 
     /**
-     * Head of the boss in the middle of the bar: the live boss entity, cut to a square around its eyes, facing the
-     * viewer. {@code centerX/centerY} and {@code scale} are absolute GUI values (picture-in-picture ignores the pose).
+     * Boss head in a square window (absolute GUI values; picture-in-picture ignores the pose): the live boss entity
+     * facing the viewer, its face filling the window.
      */
-    static void drawHead(GuiGraphicsExtractor graphics, LivingEntity boss, BossStyle style, float centerX, float centerY,
-                         float scale) {
+    static void drawHead(GuiGraphicsExtractor graphics, LivingEntity boss, float x, float y, float size) {
         Minecraft minecraft = Minecraft.getInstance();
         EntityRenderState state = minecraft.getEntityRenderDispatcher().extractEntity(boss, 1.0F);
         if (state instanceof LivingEntityRenderState living) {
@@ -216,15 +252,15 @@ public final class BossBarRenderer {
         state.shadowPieces.clear();
         state.lightCoords = 0xF000F0;
         state.outlineColor = EntityRenderState.NO_OUTLINE;
-        float half = style.headSize() * scale / 2.0F;
-        int x0 = Math.round(centerX - half);
-        int y0 = Math.round(centerY - half);
-        int x1 = Math.round(centerX + half);
-        int y1 = Math.round(centerY + half);
-        // About one head (half a block on a humanoid) fills the box; large bosses are capped so the face stays visible.
-        float headBlocks = Math.clamp(boss.getBbWidth() * 0.75F, 0.5F, 2.0F);
+        int x0 = Math.round(x);
+        int y0 = Math.round(y);
+        int x1 = Math.round(x + size);
+        int y1 = Math.round(y + size);
+        // About one head (half a block on a humanoid) fills the window; large bosses are capped.
+        float headBlocks = Math.clamp(boss.getBbWidth() * 0.6F, 0.5F, 2.0F);
         float pixelsPerBlock = (x1 - x0) / headBlocks;
-        Vector3f translation = new Vector3f(0.0F, boss.getEyeHeight(), 0.0F);
+        // Centre a little below the eyes, where the middle of the face is.
+        Vector3f translation = new Vector3f(0.0F, boss.getEyeHeight() - headBlocks * 0.12F, 0.0F);
         Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
         graphics.entity(state, pixelsPerBlock, translation, rotation, null, x0, y0, x1, y1);
     }
@@ -245,6 +281,7 @@ public final class BossBarRenderer {
     private static final Identifier NAMELESS_GUARDIAN = texture("nameless_guardian");
     private static final Identifier NAMELESS_GUARDIAN_FILL = texture("nameless_guardian_fill");
 
+    private static final Identifier SOCKET = texture("socket");
     private static final Map<BossStyle, Identifier> SHEETS = sheets();
 
     private static Map<BossStyle, Identifier> sheets() {

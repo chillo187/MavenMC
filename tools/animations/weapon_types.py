@@ -87,6 +87,10 @@ WEAPONS = {
     "hammer": (["hammer_onehand_auto%d" % i for i in range(1, 6)], "hammer_onehand_dash", "hammer_onehand_airslash"),
 }
 JOINTS = {"toolR": "tool_r", "toolL": "tool_l"}
+# Hit windows that end before the blade lands (measured on the swing data): the greatsword's jump attack slams down
+# between 0.50 and 0.56 s, after the reference's contact time 0.5; its window runs to the recovery time 0.6 instead
+# (owner report 2026-12-09: it hit nothing beyond the block in front).
+CONTACT_FIXES = {"greatsword_airslash": 0.6}
 # the classic set's defaults for attacks without their own damage modifier (DashAttackAnimation, AirSlashAnimation).
 DEFAULT_DAMAGE = {"combo": 1.0, "dash": 1.1, "air": 1.5}
 # the classic set's default speed factor (attacks without the combat set's speed modifier): dash and air scale half.
@@ -105,7 +109,7 @@ def attack(name, swings, kind, fists=False, old=None):
     phases, damages = [], []
     for p in e["phases"]:
         start = max(p["pre"], p["start"])
-        end = p["contact"]
+        end = CONTACT_FIXES.get(name, p["contact"])
         phase = {"from": round(start, 4), "to": round(max(end, start), 4), "joints": [JOINTS[p["joint"]]]}
         # Fists: the empty hands punch; the off-hand item (a torch, a shield) must not deal the hit.
         if p["hand"] == "off" and not fists:

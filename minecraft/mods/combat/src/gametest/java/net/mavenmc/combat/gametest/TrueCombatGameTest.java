@@ -265,6 +265,32 @@ public final class TrueCombatGameTest {
     }
 
     /**
+     * The greatsword's jump attack slams down in front of the player and hits a target 2.5 blocks ahead (owner report
+     * 2026-12-09: it hit nothing beyond the block in front – its window ended before the blade came down).
+     */
+    @GameTest(maxTicks = 60)
+    public void greatswordJumpAttackHitsAhead(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        ItemStack greatsword = new ItemStack(Items.IRON_SWORD);
+        greatsword.set(net.mavenmc.combat.weapon.WeaponTypes.COMPONENT, new net.mavenmc.combat.weapon.WeaponComponent(
+                Identifier.fromNamespaceAndPath(CombatConfig.MOD_ID, "greatsword")));
+        player.setItemSlot(EquipmentSlot.MAINHAND, greatsword);
+        player.doTick();
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
+                .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        var husk = helper.spawnWithNoFreeWill(type, 1.5F, 0, 3.3F);
+        player.snapTo(husk.getX(), husk.getY(), husk.getZ() - 2.5, 0, 0); // on the husk's level, looking south (+Z)
+        player.setOnGround(false); // in the air: the jump attack
+        net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS, net.mavenmc.combat.weapon.Moveset.Kind.AIR, -1);
+        helper.assertTrue(net.mavenmc.combat.attack.AttackServer.tickPlayer(player), "the jump attack runs");
+        helper.runAfterDelay(50, () -> {
+            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "the husk 2.5 blocks ahead took damage");
+            helper.succeed();
+        });
+    }
+
+    /**
      * A target right in front of the player is hit although the attack's step (the expected position) would lead past
      * it: the blade is also checked where the player really stands.
      */

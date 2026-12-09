@@ -77,7 +77,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             dump(context, "shoulder-target");
             float before = health(context, zombie);
             context.getInput().pressKey(options -> options.keyAttack);
-            context.waitTicks(5);
+            context.waitTicks(20); // True Combat's fist attack needs a moment until it hits
             check(health(context, zombie) < before, "the attack in the shoulder view should hit the zombie");
             // True HealthBar (loaded in this test) finds the same mob with its own ray from the player's eye.
             check(healthBarTarget(context) == zombie, "True HealthBar should find the mob under the crosshair, found "

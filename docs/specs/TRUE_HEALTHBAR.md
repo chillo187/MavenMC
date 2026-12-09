@@ -341,3 +341,19 @@ name would leave the screen.
 | Verdant | own | oak housing wrapped in a flowering vine |
 | Blood Moon | own | dark iron with spikes, chains, blood moon |
 | Arcane | own | runestone with glowing runes, floating crystals, star sigil |
+
+## 19. HB3d – owner feedback on the frames (2026-12-09)
+- Removed Frost and Verdant (too theme-bound, e.g. frost on an Ender Dragon) and Soulfire (only a recolour of
+  Inferno). An old config with a removed style loads as Inferno (soulfire) or Vanilla instead of failing.
+- Inferno: the end blocks are solid, the bar no longer shows through them.
+- Boss head set into the design: every own frame has a 20x20 medallion in the middle (12x12 window, gem when the head
+  is off). Drawing order: frame with socket → head (picture-in-picture, cut to the window) → socket rim again on top
+  (sheet v 48, 40x32). Vanilla and Barebones get a 16x16 socket in vanilla greys (`socket.png`, window 10x10); the
+  name and the next bar move to make room. Immortal and Nameless Guardian already carry an emblem, so they take no
+  head.
+- Preview head: a Wither stand-in (never added to the world) instead of the player.
+- Setting `bossColor` replaces the preview-only colour row: `AUTO` (default) keeps the vanilla colour of each bar
+  (Wither purple, Ender Dragon pink, raid red), the others force one colour. Fills of the own frames and the EEEAB
+  fills are stored grey (normalised luminance, gamma 0.6) and tinted; Vanilla and Barebones use their colour rows.
+- Remaining styles: Vanilla, Barebones, Immortal, Nameless Guardian, Ender, Inferno, Abyss, Netherite, Ancient,
+  Tempest, Royal, Blood Moon, Arcane.

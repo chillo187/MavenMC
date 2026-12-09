@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
-## [Unreleased]
+## [0.8.0+mc26.3] – 2026-12-09 (internal)
 ### Changed
 - **Stamina and dodge roll rework** (owner decision 2026-12-08): a roll always costs 20 stamina (one arrow; five on a
   full wheel), a blocked hit always 10; players start with 40 (two rolls). Exhaustion ends when one arrow is back.
@@ -10,7 +10,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   settings: show roll key, its side, arrow colour, sound and flash when an arrow is full. The display shows always by
   default.
 - Acrobat now speeds up the stamina refill (+15 % per level).
-- Bow and crossbow: bow stance keeps vanilla first person; the body turns with the view while aiming; no extra arrow.
+- Sprint (dash) attacks run their full step past the target and start where the client tapped (they often missed).
+
+### Added
+- Bow and crossbow animations: stances, aiming that follows the view up and down, shot, crossbow reload; bows and
+  crossbows sit in the left hand while animated; vanilla first person.
 
 ### Removed
 - Hunger mode of the roll (charges, cooldown, hunger cost, "no roll when hungry"), the armor weight penalty, the

@@ -2,7 +2,13 @@
 
 _Owned by the True Combat chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** True Combat 0.7.0 prepared (version, changelog), visual checks OK 2026-12-05; dodge roll uses Epic
+**Current (2026-12-09):** True Combat 0.8.0 (internal, changelog): E3 bow/crossbow, stamina/roll rework with
+arrows, sprint attack fix – all owner-checked 2026-12-09. Open: enchantments move to True Enchantments once that
+mod exists (owner 2026-12-08); later per plan: charged attack (postponed 2026-12-05), mobs with movesets, players
+stunned in PvP, first-person polish; known 2 ms elbow flip in 4 EFX clips. Lock-on and parrying dropped (owner
+2026-12-05).
+
+**Earlier:** True Combat 0.7.0 prepared (version, changelog), visual checks OK 2026-12-05; dodge roll uses Epic
 Fight's roll animations (owner check OK 2026-12-05). Epic Fight's axe combos added for True Weapons (request from
 the True Weapons chat, 2026-12-05). Requests of 2026-12-06 done: bows and crossbows (and the tag `true_combat:sheathable`) can be sheathed
 flat and diagonally onto the back; back weapons sit higher and further right (greatsword tip no longer in the ground);
@@ -55,20 +61,23 @@ attack for (0.25 + impact*0.1) - 0.1 s (long 0.83 s; less with knockback resista
 packet). Hit boxes also checked at the real position (close targets were missed). Rare miss while spamming fixed 2026-12-08: the server refused a click the client had accepted (its attack began a
 tick later), so the client played an attack without hits – server buffer +5 ticks; the ending attack's last tick of
 hit windows is checked when a buffered attack takes over (owner check of the rest OK). E3 bow/crossbow 2026-12-08
-(waiting for the owner's check): stances from the combat set (bow: hold/walk/run; crossbow: hold/walk/run, hold while
+(owner check OK 2026-12-09 after fixes): stances from the combat set (bow: hold/walk/run; crossbow: hold/walk/run, hold while
 sneaking; `combat_ranged.json`, regen in `tools/animations/regen.sh`); drawing a bow aims, letting go shoots; loading a
 crossbow reloads, a loaded crossbow aims, firing shoots; aim and shot straight/up/down blended by the view pitch
 (|pitch|/90, `PitchBlend`), upper body only (`RangedAnimations`, layers 950–952). Bow and crossbow are drawn in the
 left hand while animated (the reference's ranged renderer; grip corrections for both); while drawing, the right hand
 is on the string (the drawn bow's sprite shows the arrow). Bench: `ranged:<slot>@<pitch>@<yaw>` plays real use.
-**Stamina/roll rework 2026-12-08 (owner, waiting for the owner's check):** roll always 20 (one arrow, five on a
+**Stamina/roll rework 2026-12-08 (owner check OK 2026-12-09; arrows redrawn after the reference, a partly covered
+last arrow drawn whole):** roll always 20 (one arrow, five on a
 full wheel), block always 10, start 40, exhaustion until one arrow is back; hunger mode, armor penalty, stamina-per-roll
 setting, Multi-Dodge and the charge bars removed; Acrobat = +15 % stamina refill per level; arrows default display
 (dark tiles, roll key as a key cap; settings: key on/off and side, arrow colour, ready sound and flash, show always
 by default). New config keys `startStamina`, `staminaStyle`, `showStamina` (new defaults apply to old files).
 Owner check 2026-12-08 found a second arrow (own arrow removed – the bow sprite already carries one), the bow not
 pointing at the target (first person showed the stance model: bows/crossbows keep vanilla first person; third person:
-the body turns with the view while aiming).
+the body turns with the view while aiming). Sprint attack fix 2026-12-09 (owner OK): dash attacks run their full
+step (no root trace – the trailing blade never reached a close target) and start at the client's tap position (the
+server's view of a runner lags; accepted within 2.5 blocks).
 
 ## Replies to other chats
 - **To True HUD (2026-12-08): dodge module removed** – the roll charge bars (`true_combat:dodge`, `DodgeIndicator`) are

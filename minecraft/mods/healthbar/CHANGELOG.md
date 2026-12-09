@@ -19,5 +19,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   each bar). Styles: Vanilla, Immortal and Nameless Guardian (EEEAB's Mobs: Custom Bossbars), and nine own frames –
   Ender, Inferno, Abyss, Netherite, Ancient, Tempest (in the style of L_Ender's Cataclysm), Royal, Blood Moon,
   Arcane. Optional boss head set into a socket in the middle of the bar.
+- Mini-boss bars (option, off by default): Warden, Elder Guardian and Ravager (list editable) get a boss bar in
+  the chosen style while you fight them.
 - Hook for other mods: Fabric entrypoint `true_healthbar:hide` (`Predicate<LivingEntity>`) hides bar and numbers of
   an entity (used by True Accessories for a resting Mimic).

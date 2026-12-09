@@ -186,8 +186,8 @@ Spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05; status in `docs/status/
 | R3 | Augments: Magnet, Tool belt, Quiver (fixed bays, 30 levels each, switchable) | done 2026-12-08; icons redesigned 2026-12-09 (owner feedback), owner-checked 2026-12-09 |
 | R4 | Designs per player and "Customise backpack" screen | done 2026-12-09, owner-checked 2026-12-09 |
 | R5 | Polish, tests, benchmark, version – UI overhaul, polish and owner feedback (vanilla greys, dashes, pencil, 20-character names, name tag, panda mission, padlock, hold green) owner-checked 2026-12-09; magnet benchmark, CHANGELOG, version 0.4.0 | done 2026-12-09 |
-| D1 | Twelve Backpacked designs (owner decision 2026-12-09): models converted to our layout, unlock challenges as in Backpacked (Vintage: all 54 slots, EIGENER VORSCHLAG), Bamboo/Turtle Shell get the new models, 5 x 3 design grid; game tests for all challenges | done 2026-12-09, owner check pending |
-| D2 | Owner feedback on D1: designs centred on the back (were too low), sheep 20 % smaller, animated End Crystal on the back, "Backpack unlocked!" toast like a vanilla advancement | done 2026-12-09, owner check pending |
+| D1 | Twelve Backpacked designs (owner decision 2026-12-09): models converted to our layout, unlock challenges as in Backpacked (Vintage: all 54 slots, EIGENER VORSCHLAG), Bamboo/Turtle Shell get the new models, 5 x 3 design grid; game tests for all challenges | done 2026-12-09, owner-checked 2026-12-10 |
+| D2 | Owner feedback on D1: designs centred on the back (were too low), sheep 20 % smaller, animated End Crystal on the back, "Backpack unlocked!" toast like a vanilla advancement; benchmark, CHANGELOG, version 0.5.0 | done 2026-12-10, owner-checked |
 
 ### True Backpacks – completion (2026-12-06)
 True Backpacks 0.1.0: five tiers (Leather 18, Bamboo 27, Turtle Shell 36, Diamond 45, Netherite 54 slots) with the

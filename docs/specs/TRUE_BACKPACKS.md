@@ -129,8 +129,8 @@ Orientation: MrCrayfish's **Backpacked** (LGPL-2.1 – ideas only, no code or te
    beehive or nest; Trash Can – bone meal from a composter 10 times; Mini Chest – open an unopened buried treasure
    chest; Wandering Bag – trade with a wandering trader; Piglin Pack – barter 5 times by handing a piglin a gold ingot;
    Rocket – fly 1000 blocks with elytra; End Crystal – kill the Ender Dragon. Leather stays the starting design
-   (owner), so Vintage needs a condition of its own: unlock all 54 slots of a backpack (EIGENER VORSCHLAG, owner check
-   pending). Leather, Diamond and Netherite stay. "Customise backpack" shows all 15 as a 5 x 3 icon grid.
+   (owner), so Vintage needs a condition of its own: unlock all 54 slots of a backpack (EIGENER VORSCHLAG, accepted by the
+   owner 2026-12-10). Leather, Diamond and Netherite stay. "Customise backpack" shows all 15 as a 5 x 3 icon grid.
    More designs can follow in later updates; each new one needs its own owner decision.
 4. **Every backpack survives fire and lava** (replaces "netherite is fireproof").
 5. **Backpack screen** – vanilla-friendly, only lightly adapted (vanilla container look): title with the backpack

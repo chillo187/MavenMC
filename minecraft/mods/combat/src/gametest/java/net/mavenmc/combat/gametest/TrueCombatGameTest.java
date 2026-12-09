@@ -244,14 +244,15 @@ public final class TrueCombatGameTest {
         ServerPlayer player = roller(helper);
         player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         player.doTick();
-        net.minecraft.world.phys.Vec3 lagging = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 0.8));
-        player.snapTo(lagging.x, lagging.y, lagging.z, 0, 0); // looking south (+Z)
-        player.setSprinting(true);
-        net.minecraft.world.phys.Vec3 tapped = lagging.add(0, 0, 2.0); // the client already ran 2 blocks further
         @SuppressWarnings("unchecked")
         var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
                 .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
         var husk = helper.spawnWithNoFreeWill(type, 1.5F, 1, 4.6F); // 1.8 blocks ahead of the tap
+        // On the husk's level: the player does not fall in a game test (a dash swings high over a lower target).
+        net.minecraft.world.phys.Vec3 lagging = new net.minecraft.world.phys.Vec3(husk.getX(), husk.getY(), husk.getZ() - 3.8);
+        player.snapTo(lagging.x, lagging.y, lagging.z, 0, 0); // looking south (+Z)
+        player.setSprinting(true);
+        net.minecraft.world.phys.Vec3 tapped = lagging.add(0, 0, 2.0); // the client already ran 2 blocks further
         // (A dash attack returns the unchanged combo index: -1 before any combo attack.)
         net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
                 net.mavenmc.combat.weapon.Moveset.Kind.DASH, husk.getId(), tapped, 0.0F);

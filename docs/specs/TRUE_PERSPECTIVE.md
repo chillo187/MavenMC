@@ -1,0 +1,147 @@
+# True Perspective – specification (draft)
+
+_Status: draft 2026-12-09, waiting for the owner's approval (open questions in section 9)._
+_Owned by the True Perspective chat (handover name: "True Third Person"; renamed by the owner 2026-12-09 because a
+foreign mod "True Third Person" already exists on CurseForge)._
+
+## 1. Goal
+F5 cycles through five views instead of three. The three vanilla views stay unchanged; a free third-person camera and
+an over-the-shoulder camera are added. A short text shows the active view, and the own character becomes
+semi-transparent when the camera comes close.
+
+Mod id `true_perspective`, Java package `net.mavenmc.perspective`, folder `minecraft/mods/perspective`.
+Client-only: no server part, so it also works on servers without the mod.
+
+## 2. References (checked 2026-12-09 on their public project pages)
+| Mod | Licence | Used for |
+|-----|---------|----------|
+| Better Third Person (Socolio) | All Rights Reserved, no source link on its page | behaviour of view 4; public information only |
+| Shoulder Surfing Reloaded (Exopandora) | MIT, has a 26.3 Fabric build | behaviour of view 5, crosshair rules, default offsets |
+| Leawind's Third Person | MIT | character becomes semi-transparent when the camera is near |
+
+All code is written by us; no code or assets are copied. If MIT code is ever taken over, its licence notice must ship
+with the mod.
+
+Not verified yet: the references' exact in-game feel, and Leawind's fade distances (not documented publicly). Our
+values are tuned in the owner's visual check.
+
+## 3. Owner decisions (2026-12-09)
+1. Name: True Perspective.
+2. F5 order: first person, vanilla back, vanilla front, free, shoulder.
+3. Shoulder view is one F5 step; a key switches the side, and the text shows the new side.
+4. In the shoulder view the character always faces where the player aims.
+5. The character becomes semi-transparent when the camera is near.
+6. Every view change shows the view's name briefly on the HUD.
+
+## 4. Features
+
+### 4.1 Views (key F5, the vanilla key mapping)
+| Step | View | Text |
+|------|------|------|
+| 1 | First person (vanilla) | First-Person |
+| 2 | Third person back (vanilla) | Third Person Vanilla |
+| 3 | Third person front (vanilla) | Third Person Frontal Vanilla |
+| 4 | Free camera | Free Third Person |
+| 5 | Shoulder camera | Shoulder Surfing Left / Shoulder Surfing Right |
+
+The texts are the owner's wording and the same in every game language.
+
+### 4.2 View 4 – Free Third Person (reference: Better Third Person)
+- The mouse turns only the camera, 360° around the character.
+- W/A/S/D move relative to the camera in 8 directions; the character turns smoothly into the walking direction.
+- Attacking, mining, placing, using an item, guarding: the character first turns to the point under the crosshair.
+  While the button is held (bow, mining, guard) it keeps facing that point.
+- Riding (horse, pig), swimming and elytra flight are supported, like the reference.
+- The crosshair is visible.
+
+### 4.3 View 5 – Shoulder Surfing (reference: Shoulder Surfing Reloaded)
+- Camera beside and behind the character; default offset as in the reference (0.75 blocks sideways, 4 blocks back).
+- Mouse, camera and character turn together.
+- Key **O** switches left/right with a smooth move. O is not used by another True mod; the vanilla defaults of 26.3
+  are checked before the key is fixed.
+- The crosshair stays in the centre, and hits land where it points (section 5.2).
+- Near walls the camera moves closer and towards the centre instead of looking through blocks.
+
+### 4.4 Semi-transparent character (reference: Leawind's Third Person)
+- All third-person views (2–5): below a camera distance the own character fades smoothly, at most to 50 %.
+- Only on the own screen; other players see nothing of it.
+- Goal: armor, held items and the parts of other True mods (backpack, sheathed weapon, accessories) fade as well.
+  **Risk:** each of them is drawn by its own layer. Package P4 checks which fade without changes; anything that
+  needs a change in another mod becomes a request to that chat.
+
+### 4.5 View name on the HUD
+- Appears on every F5 press and on every side switch, stays about 1.5 s and fades out. Pressing again replaces it.
+- Hidden with F1. Place and look: question 1.
+
+### 4.6 Settings (True settings screen)
+| Setting | Default |
+|---------|---------|
+| Views 2, 3, 4 and 5 in the F5 cycle, each on/off | on (question 2) |
+| Remember the last view after a restart | on (question 3) |
+| Show the view name | on |
+| Free view: camera distance, turning speed of the character | 4 blocks, tuned in the check |
+| Shoulder view: distance, sideways offset, height, start side | 4 / 0.75 / 0 blocks, right |
+| Transparency: on/off, strength, distance | on, 50 %, tuned in the check |
+
+### 4.7 Not included
+Features of the references that the owner did not ask for: free-look key, camera keys (arrows, page up/down), zoom by
+mouse wheel, dynamic crosshair, obstacle marker, own field of view, camera sway.
+
+## 5. Technical outline
+### 5.1 View state
+Vanilla's `CameraType` is an enum and stays untouched. Views 4 and 5 set `THIRD_PERSON_BACK` plus an own view state.
+Code of other mods that asks `getCameraType().isFirstPerson()` (True Combat `FirstPersonLift`, True HealthBar
+`HealthBarRenderer`) therefore keeps working. If other code sets the camera type directly, the own state is reset.
+
+### 5.2 Aiming (must hold for True Combat)
+True Combat reads `minecraft.hitResult`, and as a fallback the ray along `player.getViewVector(1)`; its attack packet
+sends the player's yaw. Rule for views 4 and 5:
+- Our camera keeps its own yaw and pitch.
+- `hitResult` is the point under the crosshair (camera ray), limited by the vanilla reach measured from the
+  player's eye. The reach never grows.
+- **Before** an attack, use or pick is handled, the player's yaw and pitch are turned to that point. So `hitResult`,
+  view vector, arrows and the server's own check agree.
+- Blocks between the camera and the player are ignored; a block between the player and the target still blocks.
+
+### 5.3 Movement in view 4
+The walking input is converted into "forward" plus a player yaw in the walking direction. True Combat's roll takes
+its direction from input and yaw (`DodgeClient`), so it should roll where the player walks; a test covers this.
+True Combat's `KeyboardInputMixin` zeroes or halves the input during attacks and guard: ours must keep that result
+regardless of mixin order.
+
+### 5.4 Mixins and 26.3 API
+Needed areas: F5 handling, camera position, mouse turning, crosshair pick, crosshair visibility, movement input,
+character opacity. Exact classes come from the `api-dump` workflow before coding; Fabric events are preferred.
+Expected shared targets: `KeyboardInput` and `Minecraft` (True Combat), player renderer (True Combat, True Weapons,
+True HealthBar).
+
+## 6. Interaction with other mods
+- **True HealthBar:** its "looked at" target uses a ray from the player's eye (`EntityTracker.pick`), not
+  `hitResult`. In view 4 the player does not always look where the camera looks, so the wrong bar could show. Likely
+  a request to that chat; confirmed in P3.
+- **True Combat:** attack target, step, roll, guard, bow and crossbow are tested in views 4 and 5.
+- **True HUD:** no dependency.
+- Keys used by True mods: left Alt, R (True Combat), B (True Backpacks), H (True HealthBar).
+- Other camera mods installed at the same time are not supported.
+
+## 7. Packages
+| # | Content | Owner check |
+|---|---------|-------------|
+| P1 | Mod skeleton, five-step F5 cycle, view name, settings | together with P2 |
+| P2 | Shoulder view with side switch and aiming | F5 order, text, aiming with sword, bow, blocks |
+| P3 | Free view incl. riding, swimming, elytra | walking, fighting, rolling, riding |
+| P4 | Semi-transparent character | narrow rooms, with armor, backpack and weapons |
+| P5 | Fine tuning, icon, benchmark, changelog, 0.1.0 | final check |
+
+## 8. Tests
+- Unit: view cycle with disabled views, input conversion in 8 directions, angle smoothing, aim point, fade curve.
+- Client game test with real simulated input: F5 through all views, side switch, walking in view 4, hitting a mob and
+  placing a block at the crosshair in views 4 and 5.
+- Combined run with all True mods. Dedicated server check. Frame time measured before and after.
+
+## 9. Open questions
+1. **View name:** place and look? Recommendation: above the hotbar where vanilla shows short messages, white text with
+   shadow, no box.
+2. **Switching views off:** may the player remove views from the F5 cycle? Recommendation: yes (Shoulder Surfing
+   Reloaded offers it too); first person always stays.
+3. **After a restart:** start in the last used view? Recommendation: yes.

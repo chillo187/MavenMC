@@ -301,6 +301,10 @@ public final class AttackServer {
             if (running.swing.isPresent()) {
                 float from = Math.max(previous, phase.from());
                 float to = Math.min(current, phase.to());
+                if (Boolean.getBoolean("true_combat.dashdebug") || running.attack.animation().getPath().contains("dash")) {
+                    org.slf4j.LoggerFactory.getLogger("dashdebug").info("DASHDEBUG t={}..{} pos={} origin={} lag={} scale={}", previous, current,
+                            running.position(player, current), running.origin, running.lag, running.traceScale(player));
+                }
                 targets = AttackTargets.sweep(player, t -> running.position(player, t), running.swing.get(), phase,
                         phase.collider().orElse(running.type.collider()), from, to, running.playSpeed, running.tried.get(i));
             } else {

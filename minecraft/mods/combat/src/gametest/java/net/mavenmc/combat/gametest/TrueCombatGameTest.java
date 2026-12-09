@@ -257,7 +257,31 @@ public final class TrueCombatGameTest {
                 net.mavenmc.combat.weapon.Moveset.Kind.DASH, husk.getId(), tapped, 0.0F);
         helper.assertTrue(net.mavenmc.combat.attack.AttackServer.tickPlayer(player), "the dash attack runs");
         helper.runAfterDelay(20, () -> {
+            org.slf4j.LoggerFactory.getLogger("dashdebug").info("DASHDEBUG lag husk={} health={} player={}", husk.position(), husk.getHealth(), player.position());
             helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "the husk in front of the tap took damage");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 40)
+    public void zzDashDebugNoLag(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        player.doTick();
+        net.minecraft.world.phys.Vec3 lagging = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 0.8));
+        player.snapTo(lagging.x, lagging.y, lagging.z, 0, 0); // looking south (+Z)
+        player.setSprinting(true);
+        net.minecraft.world.phys.Vec3 tapped = lagging.add(0, 0, 0.0); // the client already ran 2 blocks further
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
+                .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        var husk = helper.spawnWithNoFreeWill(type, 1.5F, 1, 2.6F); // 1.8 blocks ahead of the tap
+        // (A dash attack returns the unchanged combo index: -1 before any combo attack.)
+        net.mavenmc.combat.attack.AttackServer.handleAttack(player, DEFAULTS,
+                net.mavenmc.combat.weapon.Moveset.Kind.DASH, husk.getId(), tapped, 0.0F);
+        helper.assertTrue(net.mavenmc.combat.attack.AttackServer.tickPlayer(player), "the dash attack runs");
+        helper.runAfterDelay(20, () -> {
+            org.slf4j.LoggerFactory.getLogger("dashdebug").info("DASHDEBUG nolag husk={} health={} player={}", husk.position(), husk.getHealth(), player.position());
             helper.succeed();
         });
     }

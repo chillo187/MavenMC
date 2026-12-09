@@ -22,5 +22,19 @@
   "true_perspective.config.sideways": "Abstand zur Seite (cm)",
   "true_perspective.config.sideways.tooltip": "100 cm sind 1 Block.",
   "true_perspective.config.height": "Höhe über den Augen (cm)",
-  "true_perspective.config.height.tooltip": "100 cm sind 1 Block; negativ = tiefer."
+  "true_perspective.config.height.tooltip": "100 cm sind 1 Block; negativ = tiefer.",
+  "true_perspective.config.category.free": "Freie Kamera",
+  "true_perspective.config.category.fade": "Durchsichtige Figur",
+  "true_perspective.config.free": "Free Third Person",
+  "true_perspective.config.free.tooltip": "Die freie Kamera ist Teil der F5-Reihe.",
+  "true_perspective.config.freeDistance": "Abstand nach hinten (cm)",
+  "true_perspective.config.freeDistance.tooltip": "100 cm sind 1 Block.",
+  "true_perspective.config.turnSpeed": "Drehtempo der Figur (%)",
+  "true_perspective.config.turnSpeed.tooltip": "Wie schnell sich die Figur in die Laufrichtung dreht.",
+  "true_perspective.config.fade": "Durchsichtig bei naher Kamera",
+  "true_perspective.config.fade.tooltip": "Nur auf deinem Bildschirm, in allen Ansichten von außen.",
+  "true_perspective.config.fadeStrength": "Durchsichtigkeit (%)",
+  "true_perspective.config.fadeStrength.tooltip": "So durchsichtig ist die Figur, wenn die Kamera ganz nah ist.",
+  "true_perspective.config.fadeDistance": "Beginnt ab Abstand (cm)",
+  "true_perspective.config.fadeDistance.tooltip": "100 cm sind 1 Block."
 }

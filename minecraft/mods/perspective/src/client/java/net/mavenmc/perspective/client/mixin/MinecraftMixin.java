@@ -2,7 +2,7 @@ package net.mavenmc.perspective.client.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.mavenmc.perspective.client.ShoulderCamera;
+import net.mavenmc.perspective.client.OwnCamera;
 import net.mavenmc.perspective.client.Views;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -32,10 +32,10 @@ abstract class MinecraftMixin {
     @WrapOperation(method = "pick(F)V", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/player/LocalPlayer;raycastHitResult(FLnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/HitResult;"))
     private HitResult truePerspective$pick(LocalPlayer player, float partialTick, Entity cameraEntity, Operation<HitResult> original) {
-        if (!ShoulderCamera.active()) {
+        if (!OwnCamera.active()) {
             return original.call(player, partialTick, cameraEntity);
         }
-        return ShoulderCamera.pick(player, partialTick, () -> original.call(player, partialTick, cameraEntity));
+        return OwnCamera.pick(player, partialTick, () -> original.call(player, partialTick, cameraEntity));
     }
 
     @Inject(method = "startAttack", at = @At("HEAD"))
@@ -49,8 +49,8 @@ abstract class MinecraftMixin {
     }
 
     private static void truePerspective$faceTarget() {
-        if (ShoulderCamera.active()) {
-            ShoulderCamera.faceTarget(Minecraft.getInstance().player);
+        if (OwnCamera.active()) {
+            OwnCamera.faceTarget(Minecraft.getInstance().player);
         }
     }
 }

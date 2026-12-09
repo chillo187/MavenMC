@@ -1,43 +1,53 @@
 package net.mavenmc.healthbar.bar;
 
 /**
- * Look of the boss bars (HB3b/HB3c, spec 17/18). All positions are relative to the vanilla bar origin: bar centred on
- * x = 0, bar top at y = 0, the way the vanilla boss overlay places it.
+ * Look of the boss bars (HB3b–HB3d, spec 17–19). All positions are relative to the vanilla bar origin: bar centred
+ * on x = 0, bar top at y = 0, the way the vanilla boss overlay places it.
  *
  * <ul>
  *   <li>{@link Kind#VANILLA}: the vanilla sprites.</li>
  *   <li>{@link Kind#BAREBONES}: the "Barebones Bossbars" resource pack (1.18 {@code gui/bars.png} layout: one background
  *       row and one progress row of 182x5 per colour, no notches).</li>
  *   <li>{@link Kind#EEEAB}: the two frames of "EEEAB's Mobs: Custom Bossbars" (189x35 frame plus a fill texture of the
- *       same size, drawn at the same offsets as the original mod).</li>
- *   <li>{@link Kind#SHEET}: own frames drawn by {@code tools/healthbar/make_boss_frames.py} (256x64 sheet: background
- *       182x5 at v 0, fill 182x5 at v 5, frame 200x32 at v 16, the bar lies at x 9, y 13 of the frame). The first
- *       seven follow the style of L_Ender's Cataclysm boss bars without boss-specific parts, the last five are own
- *       designs. Name colours are the Cataclysm-style chat colours.</li>
+ *       same size, drawn at the same offsets as the original mod; the fill is stored grey and tinted). Both frames
+ *       already carry an emblem in the middle, so they take no boss head.</li>
+ *   <li>{@link Kind#SHEET}: own frames drawn by {@code tools/healthbar/make_boss_frames.py} (256x96 sheet: background
+ *       182x5 at v 0, grey fill 182x5 at v 5, frame 200x32 at v 16 with the bar at x 9, y 13, and at v 48 the 40x32
+ *       rim of the middle socket that is drawn again over the head). The first six follow the style of L_Ender's
+ *       Cataclysm boss bars without boss-specific parts, the last three are own designs.</li>
  * </ul>
  */
 public enum BossStyle {
-    VANILLA(Kind.VANILLA, 0, 0, 5, 19, -9, -1, 7, 2, 10),
-    BAREBONES(Kind.BAREBONES, 0, 0, 5, 19, -9, -1, 7, 2, 10),
-    IMMORTAL(Kind.EEEAB, -4, 189, 35, 37, -11, 0x348EBE, 23, 2, 10),
-    NAMELESS_GUARDIAN(Kind.EEEAB, -8, 189, 35, 37, -11, 0x348EBE, 19, 7, 16),
-    ENDER(Kind.SHEET, -13, 200, 32, 42, -19, 0xFF55FF, 13, 2, 12),
-    INFERNO(Kind.SHEET, -13, 200, 32, 42, -20, 0xFFFF55, 12, 2, 12),
-    SOULFIRE(Kind.SHEET, -13, 200, 32, 42, -20, 0x00AAAA, 12, 2, 12),
-    ABYSS(Kind.SHEET, -13, 200, 32, 42, -18, 0xAA00AA, 14, 2, 14),
-    NETHERITE(Kind.SHEET, -13, 200, 32, 34, -15, 0xFF5555, 9, 2, 12),
-    ANCIENT(Kind.SHEET, -13, 200, 32, 42, -19, 0xFFAA00, 13, 2, 14),
-    TEMPEST(Kind.SHEET, -13, 200, 32, 40, -18, 0x55FFFF, 12, 2, 14),
-    ROYAL(Kind.SHEET, -13, 200, 32, 47, -23, 0xFFAA00, 14, 2, 12),
-    FROST(Kind.SHEET, -13, 200, 32, 46, -20, 0x55FFFF, 16, 2, 14),
-    VERDANT(Kind.SHEET, -13, 200, 32, 43, -20, 0x55FF55, 13, 2, 14),
-    BLOODMOON(Kind.SHEET, -13, 200, 32, 44, -21, 0xAA0000, 13, 2, 12),
-    ARCANE(Kind.SHEET, -13, 200, 32, 43, -23, 0x5555FF, 10, 2, 14);
+    VANILLA(Kind.VANILLA, 0, 0, 5, 19, -9, -1, 7),
+    BAREBONES(Kind.BAREBONES, 0, 0, 5, 19, -9, -1, 7),
+    IMMORTAL(Kind.EEEAB, -4, 189, 35, 37, -11, 0x348EBE, 23),
+    NAMELESS_GUARDIAN(Kind.EEEAB, -8, 189, 35, 37, -11, 0x348EBE, 19),
+    ENDER(Kind.SHEET, -13, 200, 32, 47, -23, 0xFF55FF, 14),
+    INFERNO(Kind.SHEET, -13, 200, 32, 47, -23, 0xFFFF55, 14),
+    ABYSS(Kind.SHEET, -13, 200, 32, 52, -23, 0xAA00AA, 19),
+    NETHERITE(Kind.SHEET, -13, 200, 32, 47, -23, 0xFF5555, 14),
+    ANCIENT(Kind.SHEET, -13, 200, 32, 47, -23, 0xFFAA00, 14),
+    TEMPEST(Kind.SHEET, -13, 200, 32, 50, -22, 0x55FFFF, 18),
+    ROYAL(Kind.SHEET, -13, 200, 32, 47, -23, 0xFFAA00, 14),
+    BLOODMOON(Kind.SHEET, -13, 200, 32, 52, -23, 0xAA0000, 19),
+    ARCANE(Kind.SHEET, -13, 200, 32, 47, -23, 0x5555FF, 14);
 
     /** How a style is drawn. */
     public enum Kind {
         VANILLA, BAREBONES, EEEAB, SHEET
     }
+
+    /** Head window of the own frames: 12x12 at x -6, y -4 (the medallion is 20x20 at x -10, y -8). */
+    public static final int SHEET_WINDOW_X = -6;
+    public static final int SHEET_WINDOW_Y = -4;
+    public static final int SHEET_WINDOW = 12;
+    /** Vanilla/Barebones socket ({@code socket.png}): 16x16 at x -8, y -6, window 10x10 at x -5, y -3. */
+    public static final int SOCKET_X = -8;
+    public static final int SOCKET_Y = -6;
+    public static final int SOCKET = 16;
+    public static final int SOCKET_WINDOW_X = -5;
+    public static final int SOCKET_WINDOW_Y = -3;
+    public static final int SOCKET_WINDOW = 10;
 
     private final Kind kind;
     private final int textureY;
@@ -47,11 +57,8 @@ public enum BossStyle {
     private final int nameY;
     private final int nameColor;
     private final int textY;
-    private final int headY;
-    private final int headSize;
 
-    BossStyle(Kind kind, int textureY, int textureWidth, int height, int step, int nameY, int nameColor, int textY,
-              int headY, int headSize) {
+    BossStyle(Kind kind, int textureY, int textureWidth, int height, int step, int nameY, int nameColor, int textY) {
         this.kind = kind;
         this.textureY = textureY;
         this.textureWidth = textureWidth;
@@ -60,8 +67,6 @@ public enum BossStyle {
         this.nameY = nameY;
         this.nameColor = nameColor;
         this.textY = textY;
-        this.headY = headY;
-        this.headSize = headSize;
     }
 
     public Kind kind() {
@@ -83,55 +88,47 @@ public enum BossStyle {
         return this.height;
     }
 
-    /** Distance to the next boss bar at 100 %: vanilla 10 + 9 = 19, EEEAB {@code setIncrement(35 + 2)}. */
-    public int step() {
-        return this.step;
-    }
-
-    /** Y of the boss name: vanilla {@code y - 9}, EEEAB {@code getY() - 11}, own frames just above the frame. */
-    public int nameY() {
-        return this.nameY;
-    }
-
     /** Name colour as RGB, or -1 for the colour of the name component (vanilla). */
     public int nameColor() {
         return this.nameColor;
     }
 
-    /** Y of the optional health text, just below the frame. */
-    public int textY() {
-        return this.textY;
+    public boolean framed() {
+        return this.textureWidth > 0;
     }
 
-    /** Centre y of the boss head box (on the middle ornament of the frame). */
-    public int headY() {
-        return this.headY;
+    /** Whether the style has a socket for the boss head (EEEAB frames bring their own emblem). */
+    public boolean takesHead() {
+        return this.kind != Kind.EEEAB;
     }
 
-    /** Edge length of the boss head box in GUI pixels at 100 %. */
-    public int headSize() {
-        return this.headSize;
+    /** True when the vanilla-style socket is added around the head (the own frames have it built in). */
+    private boolean addsSocket(boolean head) {
+        return head && (this.kind == Kind.VANILLA || this.kind == Kind.BAREBONES);
+    }
+
+    /** Y of the boss name: vanilla {@code y - 9}, EEEAB {@code getY() - 11}, own frames above their ornaments. */
+    public int nameY(boolean head) {
+        return addsSocket(head) ? SOCKET_Y - 10 : this.nameY;
+    }
+
+    /** Y of the optional health text, just below the frame (or the socket). */
+    public int textY(boolean head) {
+        return addsSocket(head) ? SOCKET_Y + SOCKET + 1 : this.textY;
     }
 
     /**
-     * Distance to the next bar with the extras of True HealthBar: the health text (the framed styles end just above
-     * the next name, so the text needs 6 more pixels) and the head (it reaches below the thin bars, the text moves
-     * under it).
+     * Distance to the next bar at 100 %: vanilla 10 + 9 = 19, EEEAB {@code setIncrement(35 + 2)}, plus the room for
+     * the extras of True HealthBar (health text, vanilla socket).
      */
     public int step(boolean text, boolean head) {
+        if (addsSocket(head)) {
+            return textY(true) + (text ? 7 : 0) + 1 - nameY(true);
+        }
         if (!text) {
             return this.step;
         }
-        return this.step + (framed() ? 6 : head ? 3 : 0);
-    }
-
-    /** Y of the health text: under the head when the head reaches below the bar. */
-    public int textY(boolean head) {
-        return head ? Math.max(this.textY, this.headY + (this.headSize + 1) / 2 + 1) : this.textY;
-    }
-
-    public boolean framed() {
-        return this.textureWidth > 0;
+        return this.step + (framed() ? 6 : 0);
     }
 
     /** The next style in the list (wraps around), for the arrow buttons. */

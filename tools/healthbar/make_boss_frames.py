@@ -40,6 +40,7 @@ def mix(a, b, t):
 class Frame:
     def __init__(self):
         self.px = {}
+        self.window = set()
 
     # -- primitives -------------------------------------------------------------------------------------------
     def set(self, x, y, c, mirror=True):
@@ -100,6 +101,44 @@ class Frame:
         self.sprite(97, BY0 - 1, diamond, {'a': g0, 'b': g1, 'c': g2}, mirror=False)
         self.set(98, BY0, rim, mirror=False)
 
+    def medallion(self, o, h, m, d, back, gem, inner=None):
+        """Head socket in the middle: rounded 20x20 ring (4 layers, lit from above) around a 12x12 window at x 94..105,
+        y 9..20. The window holds a dark backing and a gem; in the game the boss head replaces both, and the ring
+        (stored separately as the rim layer) is drawn again on top of the head."""
+        inner = inner or o
+        size, layers, cut = 20, 4, 3
+        x0, y0 = 90, 5
+        for yy in range(size):
+            for xx in range(size):
+                dx, dy = min(xx, size - 1 - xx), min(yy, size - 1 - yy)
+                if dx + dy < cut:
+                    continue
+                layer = min(dx, dy, dx + dy - cut)
+                top = yy < size // 2
+                if layer >= layers:
+                    self.window.add((x0 + xx, y0 + yy))
+                    c = back
+                elif layer == 0:
+                    c = o
+                elif layer == 1:
+                    c = h if top else m
+                elif layer == 2:
+                    c = m if top else d
+                else:
+                    c = inner
+                self.set(x0 + xx, y0 + yy, c, mirror=False)
+        g0, g1, g2 = gem
+        self.sprite(96, 11, [
+            '...ab...',
+            '..aabc..',
+            '.aabbcc.',
+            'aabbbbcc',
+            'bbbbbccc',
+            '.bbbccc.',
+            '..bccc..',
+            '...cc...',
+        ], {'a': g0, 'b': g1, 'c': g2}, mirror=False)
+
     def outline(self, c, keep_bar=True):
         add = []
         for (x, y) in list(self.px):
@@ -145,15 +184,22 @@ def bar_rows(top, mid, low, n=5):
 
 
 def make_bar(fill, back, pattern=None, seed=1):
-    im = Image.new('RGBA', (256, 64), (0, 0, 0, 0))
+    """Background in the style colours; the fill is stored as grey (normalised luminance) so the game can tint it
+    with the colour of the boss bar."""
+    im = Image.new('RGBA', (256, 96), (0, 0, 0, 0))
     rnd = random.Random(seed)
+    cells = {}
     for y in range(5):
         for x in range(182):
             im.putpixel((x, y), back[y])
             c = fill[y]
             if pattern:
                 c = pattern(x, y, c, rnd) or c
-            im.putpixel((x, y + 5), c)
+            cells[(x, y)] = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    top = max(cells.values())
+    for (x, y), lum in cells.items():
+        v = max(0, min(255, round((lum / top) ** 0.6 * 255)))
+        im.putpixel((x, y + 5), (v, v, v, 255))
     return im
 
 
@@ -182,20 +228,10 @@ def ender():
     clasp = ['oooo', 'olmo', 'omdo', 'o..o', 'o..o', 'o..o', 'o..o', 'o..o', 'omdo', 'olmo', 'oooo']
     for x in (52,):
         f.sprite(x, 10, clasp, {'o': o, 'l': l, 'm': m, 'd': d})
-    f.center_sprite(9, [
-        '..oooooooooo..',
-        '.odmmllllmmdo.',
-        'odmllggggllmdo',
-        'om..........mo',
-        'om..........mo',
-        'om..........mo',
-        'om..........mo',
-        'om..........mo',
-        'odmllggggllmdo',
-        '.odmmllllmmdo.',
-        '..oooooooooo..',
-    ], {'o': o, 'd': d, 'm': m, 'l': l, 'g': g})
-    f.socket(o, g, (rgb('f2e9ff'), rgb('c46cf0'), rgb('6a2a8f')), 7)
+    f.center_sprite(0, ['..oo..', '.olgo.', '.olgo.', 'olggmo', 'olgmmo', '.olmo.'],
+                    {'o': o, 'l': rgb('f2d0ff'), 'g': g, 'm': m})
+    f.sprite(84, 8, ['..o', '.lo', 'lmo', '.o.'], {'o': o, 'l': l, 'm': m})
+    f.medallion(o, l, m, d, rgb('120818'), (rgb('f2e9ff'), rgb('c46cf0'), rgb('6a2a8f')))
     crystal = ['..o..', '.olo.', '.olmo', 'olgmo', 'olgmo', '.olmo', '..o..']
     f.sprite(2, 2, crystal, {'o': o, 'l': rgb('f2d0ff'), 'g': g, 'm': m})
     f.sprite(2, 22, crystal, {'o': o, 'l': rgb('f2d0ff'), 'g': g, 'm': m})
@@ -212,19 +248,13 @@ def ender():
     return f, make_bar(fill, back, sparkle), 'light_purple', 12
 
 
-def inferno(palette='fire'):
-    """Gold-rimmed tech housing with bracket pillars (after the Ignis bar, both flame colours)."""
+def inferno():
+    """Gold-rimmed tech housing with bracket pillars and flames (after the Ignis bar)."""
     f = Frame()
-    if palette == 'fire':
-        o, d, b, r, g, h = rgb('1a0805'), rgb('3d1410'), rgb('5c2318'), rgb('b8641a'), rgb('f0b030'), rgb('ffe680')
-        fill = bar_rows(rgb('fff08a'), rgb('ff9a1f'), rgb('c4380e'))
-        back = [rgb('4a1a10'), rgb('3a130c'), rgb('3a130c'), rgb('2e0f0a'), rgb('240b07')]
-        color = 'yellow'
-    else:
-        o, d, b, r, g, h = rgb('04141a'), rgb('0c2a33'), rgb('12404d'), rgb('1a8a9e'), rgb('3fe0f0'), rgb('c8fbff')
-        fill = bar_rows(rgb('d0ffff'), rgb('35d6ea'), rgb('11708a'))
-        back = [rgb('0f3640'), rgb('0b2a33'), rgb('0b2a33'), rgb('081f26'), rgb('06171d')]
-        color = 'dark_aqua'
+    o, d, b, r, g, h = rgb('1a0805'), rgb('3d1410'), rgb('5c2318'), rgb('b8641a'), rgb('f0b030'), rgb('ffe680')
+    fill = bar_rows(rgb('fff08a'), rgb('ff9a1f'), rgb('c4380e'))
+    back = [rgb('4a1a10'), rgb('3a130c'), rgb('3a130c'), rgb('2e0f0a'), rgb('240b07')]
+    color = 'yellow'
     housing(f, g, r, b, o)
     f.hline(8, 99, 11, o)
     f.hline(8, 99, 10, None)
@@ -233,11 +263,11 @@ def inferno(palette='fire'):
         '.ooooooooooo',
         'oggggggggggo',
         'ogbbbbbbbbgo',
-        'ogbhbhb.....',
-        'ogbbbbb.....',
-        'ogbhbhb.....',
-        'ogbbbbb.....',
-        'ogbhbhb.....',
+        'ogbhbhbbbbgo',
+        'ogbbbbbbbbgo',
+        'ogbhbhbbbbgo',
+        'ogbbbbbbbbgo',
+        'ogbhbhbbbbgo',
         'ogbbbbbbbbgo',
         'oggggggggggo',
         '.ooooooooooo',
@@ -251,22 +281,12 @@ def inferno(palette='fire'):
     pal = {'o': o, 'h': h, 'g': g}
     f.sprite(46, 10, pillar, pal)
     f.sprite(72, 10, pillar, pal)
-    f.center_sprite(8, [
-        'oooo....oooo',
-        'ohgo....oghO'.replace('O', 'o'),
-        'ogoooooooogo',
-        'og.og..go.go',
-        'og.og..go.go',
-        'og.og..go.go',
-        'og.og..go.go',
-        'og.og..go.go',
-        'og.og..go.go',
-        'ogoooooooogo',
-        'ohgo....oghO'.replace('O', 'o'),
-        'oooo....oooo',
-    ], pal)
+    f.center_sprite(0, ['..hh..', '.hggh.', '.hggh.', 'hgrrgh', 'grbbrg', '.rbbr.'],
+                    {'h': h, 'g': g, 'r': r, 'b': b})
+    f.sprite(85, 7, ['oo.', 'ogo', '.og'], pal)
+    f.sprite(85, 21, ['.og', 'ogo', 'oo.'], pal)
+    f.medallion(o, g, r, b, rgb('1a0805'), (h, g, r), inner=d)
 
-    f.socket(o, h, (h, g, r), 6)
     flame = ['...h..', '..hg..', '..hgg.', '.hgrg.', '.grrgh', 'grbbrg', '.rbbr.']
     fpal = {'h': h, 'g': g, 'r': r, 'b': b}
     f.sprite(3, 2, flame, fpal)
@@ -313,22 +333,9 @@ def abyss():
         '.obbbbo.',
         '..oooo..',
     ], {'o': o, 'b': b, 'v': v, 'l': l, 'g': g})
-    f.center_sprite(7, [
-        '....oooooo....',
-        '..oobbbbbboo..',
-        '.obbvvllvvbbo.',
-        'obv........vbo',
-        'obl........lbo',
-        'obl........lbo',
-        'obl........lbo',
-        'obl........lbo',
-        'obl........lbo',
-        'obv........vbo',
-        '.obbvvllvvbbo.',
-        '..oobbbbbboo..',
-        '....oooooo....',
-    ], {'o': o, 'b': b, 'v': v, 'l': l})
-    f.socket(o, g, (g, l, v), 7)
+    f.sprite(84, 1, ['.ll.', 'l..l', 'l...', '.l..', '.lv.', '..vv'], {'l': l, 'v': v})
+    f.sprite(84, 24, ['..vv', '.lv.', '.l..', 'l...', 'l..l', '.ll.'], {'l': l, 'v': v})
+    f.medallion(o, l, v, b, rgb('07030d'), (g, l, v), inner=d)
     fill = bar_rows(rgb('e3c4ff'), rgb('8a3cf0'), rgb('3b1385'))
     back = [rgb('1c0d30'), rgb('140924'), rgb('140924'), rgb('0e061a'), rgb('0a0413')]
 
@@ -357,13 +364,12 @@ def netherite():
     f.sprite(1, 10, ['.ooooooo', 'olllllll', 'omyesmmm', 'om.....d', 'om.....d', 'om.....d', 'om.....d',
                      'om.....d', 'omyesmmm', 'olllllll', '.ooooooo'], pal)
     f.sprite(32, 10, clamp, pal)
-    f.center_sprite(9, ['oooooooooooooooooo', 'olllllllllllllllll'[:-1] + 'o', 'osmymsmmmmmmsmymso',
-                        'o................o', 'o................o', 'o................o', 'o................o',
-                        'o................o', 'osmymsmmmmmmsmymso', 'olllllllllllllllll'[:-1] + 'o',
-                        'oooooooooooooooooo'], pal)
+    f.sprite(88, 0, ['o....', 'mo...', 'lmo..', '.lmo.', '..lmo', '...lm'], pal)
+    f.medallion(o, l, m, s, rgb('0d0b0c'), (y, e, rgb('8a2a0c')), inner=d)
+    for x, yy in ((93, 7), (106, 7), (93, 22), (106, 22)):
+        f.set(x, yy, y, mirror=False)
     for x in (36, 39):
         f.set(x, 11, y)
-    f.socket(o, y, (y, e, rgb('8a2a0c')), 9)
     fill = bar_rows(rgb('fff1a8'), rgb('ff7a1a'), rgb('a3200c'))
     back = [rgb('3a1a12'), rgb('2a120d'), rgb('2a120d'), rgb('1f0d09'), rgb('170906')]
 
@@ -412,28 +418,11 @@ def ancient():
         f.sprite(x + 6, 20, scroll_dn, pal, flip=True)
     for x in range(14, 98, 6):
         f.set(x, 11, g)
-    f.center_sprite(5, [
-        '......oooooo......',
-        '.....ohgggggo.....'[:-1] + '.',
-        '....oggooooggo....',
-        '...ogo......ogo...',
-        '..ogo........ogo..',
-        '.oto..........oto.',
-        'otso..........osto',
-        'ogs............sgo',
-        'ogs............sgo',
-        'ogs............sgo',
-        'ogs............sgo',
-        'ogs............sgo',
-        'otso..........osto',
-        '.oto..........oto.',
-        '..ogo........ogo..',
-        '...ogo......ogo...',
-        '....oggooooggo....',
-        '.....oggccggo.....'[:-1] + '.',
-        '......oooooo......',
-    ], pal)
-    f.socket(b, h, (rgb('d0fff4'), gem, rgb('146a62')), 9)
+    f.center_sprite(0, ['...oooo...', '..ohggto..', '..ogo.ogo.'[:-1] + '.', '..ogoogo..', '...oggo...',
+                        '..oggggo..'], pal)
+    f.sprite(83, 9, ['...ooo', '.oohgo', 'ohgt..', 'og....', '.o....'], pal)
+    f.sprite(83, 18, ['.o....', 'og....', 'ohgt..', '.oohgo', '...ooo'], pal)
+    f.medallion(o, h, g, s, rgb('2a1608'), (rgb('d0fff4'), gem, rgb('146a62')), inner=b)
     fill = bar_rows(rgb('fff3c0'), rgb('e8b33a'), rgb('9a5e14'))
     back = [rgb('4a3218'), rgb('3a2712'), rgb('3a2712'), rgb('2e1e0e'), rgb('24170a')]
 
@@ -461,24 +450,9 @@ def tempest():
     for x in range(18, 96, 14):
         f.sprite(x, 8, crest, pal)
         f.sprite(x + 7, 20, list(reversed(crest)), pal)
-    f.center_sprite(6, [
-        '.....oooooooo.....'[:-2] + '..',
-        '...oowggggggwoo...',
-        '..ogaat....taago..',
-        '.oat..........tao.',
-        '.ot............to.',
-        'ogt............tgo',
-        'ogt............tgo',
-        'ogt............tgo',
-        'ogt............tgo',
-        'ogt............tgo',
-        '.ot............to.',
-        '.oat..........tao.',
-        '..ogaat....taago..',
-        '...oowggggggwoo...',
-        '.....oooooooo.....'[:-2] + '..',
-    ], pal)
-    f.socket(d, w, (w, a, t), 8)
+    f.sprite(83, 2, ['...oo', '..ota', '.otao', 'otaao', '..oa.', '.oa..', '.o...'], pal)
+    f.sprite(83, 22, ['...o.', '..oa.', '.oa..', 'oaato', 'oato.', 'ato..', 'oo...'], pal)
+    f.medallion(o, w, g, t, rgb('0a1a22'), (w, a, t), inner=d)
     fill = bar_rows(rgb('e8ffff'), rgb('3cc8e8'), rgb('15648a'))
     back = [rgb('123848'), rgb('0d2a38'), rgb('0d2a38'), rgb('09202b'), rgb('061821')]
 
@@ -523,29 +497,15 @@ def royal():
     for x in range(14, 98, 4):
         f.set(x, 19, G)
     f.center_sprite(0, [
-        '........oo........',
-        '...o...oGGo...o...',
-        '..oho..oGgo..oho..',
-        '..oGo...oo...oGo..',
-        '..oGGo.oGGo.oGGo..',
-        '..oGrGoGbbGoGrGo..',
-        '..oGGGGGbbGGGGGo..',
-        '..ohGGGGGGGGGGho..',
-        '..oggggggggggggo..',
-        '..oooooooooooooo..',
-        '.oGGo........oGGo.',
-        'oGgo..........ogGo',
-        'oGo............oGo',
-        'oGo............oGo',
-        'oGo............oGo',
-        'oGo............oGo',
-        'oGo............oGo',
-        'oGgo..........ogGo',
-        '.oGGo........oGGo.',
-        '..oGGoooooooGGo...'[:-1] + '.',
-        '....oooooooooo....',
+        '.o.....oo.....o.',
+        'oho...oGGo...oho',
+        'oGo..oGbbGo..oGo',
+        'oGGooGGbbGGooGGo',
+        'oGrGGGGGGGGGGrGo',
+        'ohGGGGGGGGGGGGho',
+        'oggggggggggggggo',
     ], pal)
-    f.socket(v, h, (rgb('d8ecff'), rgb('4aa8ff'), rgb('1a4aa0')), 9)
+    f.medallion(o, G, g, v, rgb('2a0a0e'), (rgb('d8ecff'), rgb('4aa8ff'), rgb('1a4aa0')), inner=rgb('5a0f1a'))
     fill = bar_rows(rgb('ffb0b8'), rgb('d61f3c'), rgb('6e0a1c'))
     back = [rgb('3a0c14'), rgb('2c080f'), rgb('2c080f'), rgb('22060b'), rgb('1a0408')]
 
@@ -554,150 +514,6 @@ def royal():
             return mix(c, (255, 230, 150, 255), 0.5)
         return None
     return f, make_bar(fill, back, sheen, 17), 'gold', 12
-
-
-def frost():
-    """Ice crystal housing with snow caps on top and icicles of different lengths below."""
-    f = Frame()
-    o, d, i, l, w, s = rgb('0b2238'), rgb('245a80'), rgb('5aa8d8'), rgb('a8e0ff'), rgb('f0fbff'), rgb('ffffff')
-    housing(f, l, i, d, o)
-    pal = {'o': o, 'd': d, 'i': i, 'l': l, 'w': w, 's': s}
-    # snow caps
-    rnd = random.Random(21)
-    for x in range(8, 100):
-        hgt = 1 + (1 if math.sin(x * 0.7) + math.sin(x * 0.31) > 0.6 else 0)
-        for k in range(hgt):
-            f.set(x, 10 - k, s if k == hgt - 1 else w)
-    # icicles
-    lengths = [3, 6, 2, 4, 8, 3, 5, 2, 7, 4, 3, 6]
-    for n, x in enumerate(range(12, 98, 7)):
-        ln = lengths[n % len(lengths)]
-        for k in range(ln):
-            f.set(x, 20 + k, w if k == 0 else (l if k < ln - 1 else i))
-            if k < ln // 2:
-                f.set(x + 1, 20 + k, i)
-    f.sprite(0, 6, [
-        '....oo....',
-        '...owlo...',
-        '..owllio..',
-        '.owlliiio.',
-        'owlllliiio',
-        '.olw.iiio.',
-        '.olw...o..',
-        '.olw......',
-        '.olw......',
-        '.olw......',
-        '.olw......',
-        '.olw.iiio.',
-        'owlllliiio',
-        '.owlliiio.',
-        '..owllio..',
-        '...owio...',
-        '....oo....',
-    ], pal)
-    f.center_sprite(4, sym([
-        '........o',
-        '.......ow',
-        '....o..ow',
-        '...owo.ow',
-        '....owoow',
-        '.....owwl',
-        '..ooooowl',
-        '.owwwlllw',
-        'owl......',
-        'oli......',
-        'oli......',
-        'oli......',
-        'oli......',
-        'oli......',
-        'owl......',
-        '.oiiiiiii',
-        '..ooooooo',
-    ]), pal)
-    f.socket(d, s, (s, l, i), 8)
-    fill = bar_rows(rgb('ffffff'), rgb('8fd8ff'), rgb('2f7fc0'))
-    back = [rgb('183c58'), rgb('112e45'), rgb('112e45'), rgb('0c2336'), rgb('081a29')]
-
-    def glint(x, y, c, rnd):
-        if (x * 13 + y * 7) % 29 == 0:
-            return rgb('ffffff')
-        return None
-    return f, make_bar(fill, back, glint, 19), 'aqua', 14
-
-
-def verdant():
-    """Oak housing wrapped in a vine with leaves and small flowers, mossy ends."""
-    f = Frame()
-    o, wd, w, wl, gd, g, gl, p, y = (rgb('1c1008'), rgb('4a2e14'), rgb('7a5030'), rgb('a07444'),
-                                     rgb('1e5a1c'), rgb('3e9a2c'), rgb('8ad65a'), rgb('ff8ac8'), rgb('ffe14a'))
-    housing(f, wl, w, wd, o)
-    pal = {'o': o, 'd': wd, 'w': w, 'l': wl, 'G': gd, 'g': g, 'L': gl, 'p': p, 'y': y}
-    # vine weaving over and under the rails
-    for x in range(8, 100):
-        yy = 15 + round(5.5 * math.sin((x - 8) * 0.22))
-        if not (BY0 <= yy <= BY1):
-            f.set(x, yy, g)
-            f.set(x, yy + 1, gd)
-    leaf_up = ['.Lg', 'LgG', 'gG.']
-    leaf_dn = ['gG.', 'LgG', '.Lg']
-    for x in range(12, 98, 9):
-        yy = 15 + round(5.5 * math.sin((x - 8) * 0.22))
-        if yy < BY0:
-            f.sprite(x, yy - 3, leaf_up, pal)
-        elif yy > BY1:
-            f.sprite(x, yy + 1, leaf_dn, pal)
-    for x in (27, 63, 88):
-        yy = 15 + round(5.5 * math.sin((x - 8) * 0.22))
-        if yy < BY0:
-            f.sprite(x - 1, yy - 2, ['.p.', 'pyp', '.p.'], pal)
-        elif yy > BY1:
-            f.sprite(x - 1, yy, ['.p.', 'pyp', '.p.'], pal)
-    f.sprite(0, 8, [
-        '..GgLg..',
-        '.oGggGo.',
-        'oldwwdlo',
-        'old..dlo',
-        'old.....',
-        'old.....',
-        'old.....',
-        'old.....',
-        'old.....',
-        'old..dlo',
-        'oldwwdlo',
-        '.oGgGgo.',
-        '..gLGg..',
-    ], pal)
-    f.center_sprite(4, [
-        '.......LgLg.......'[:-1] + '.',
-        '.....LgGggGgL.....',
-        '....gGoooooooGg...'[:-1] + '.',
-        '...LGowllllwoGL...',
-        '..gGowd....dwoGg..',
-        '..Gowd......dwoG..',
-        '..owd........dwo..',
-        '.owd..........dwo.',
-        '.owd..........dwo.',
-        '.owd..........dwo.',
-        '.owd..........dwo.',
-        '.owd..........dwo.',
-        '..owd........dwo..',
-        '..Gowd......dwoG..',
-        '..gGowdllllldwoGg.'[:-1] + '.',
-        '...LGoooooooooGL..'[:-1] + '.',
-        '....gGg.pp..gGg...'[:-1] + '.',
-        '......L.py..L.....',
-    ], pal)
-    f.socket(wd, gl, (rgb('ffd0ec'), p, rgb('b0306a')), 8)
-    fill = bar_rows(rgb('d8ff9a'), rgb('4cc232'), rgb('1a6a1a'))
-    back = [rgb('2a3a14'), rgb('1f2c0f'), rgb('1f2c0f'), rgb('17220b'), rgb('111a08')]
-
-    def blades(x, y, c, rnd):
-        if y >= 3 and (x * 5) % 7 == 0:
-            return mix(c, (10, 60, 10, 255), 0.35)
-        if y == 0 and x % 9 == 0:
-            return rgb('f4ffd0')
-        return None
-    return f, make_bar(fill, back, blades, 23), 'green', 14
 
 
 def bloodmoon():
@@ -726,28 +542,17 @@ def bloodmoon():
         'ollllllmo.',
         '.ooooooo..',
     ], pal)
-    f.center_sprite(3, [
-        '......oooooo......',
-        '....ooRRRRrroo....',
-        '...oRhRRRRRrrro...',
-        '..oRhRRRRRRRrrro..',
-        '.oRRRRRRRRRRRrrro.',
-        '.oRRRRrRRRRRrrrro.',
-        'olllllllllllllllmo',
-        'olm............mdo',
-        'olm............mdo',
-        'olm............mdo',
-        'olm............mdo',
-        'olm............mdo',
-        'olm............mdo',
-        'olm............mdo',
-        'olmmmmmmmmmmmmmmdo',
-        '.o.ll.o.mm.o.ll.o.',
-        '...l....m.....l...',
-        '...l..........l...',
-        '...d..........d...',
+    f.center_sprite(0, [
+        '....oooooooo....',
+        '..ooRRRRRRrroo..',
+        '.oRhRRRRRRRrrro.',
+        'oRhRRRRRRRRRrrro',
+        'oRRRRRRRRRRRrrro',
+        'oRRRRRRRRRRrrrro',
+        'oRRRRRRRRRRrrrro',
     ], pal)
-    f.socket(d, h, (h, R, r), 9)
+    f.sprite(86, 25, ['.l.', 'l.l', '.l.', 'l.l', '.d.'], pal)
+    f.medallion(o, l, m, d, rgb('0a0606'), (h, R, r), inner=rgb('3a0a0e'))
     fill = bar_rows(rgb('ff9a8a'), rgb('c81424'), rgb('5a040c'))
     back = [rgb('2e0a0e'), rgb('22070a'), rgb('22070a'), rgb('190507'), rgb('120304')]
 
@@ -795,29 +600,10 @@ def arcane():
         'olSSSSSS',
         'olSSSSSS'[:0] + '.ooooooo',
     ], pal)
-    f.center_sprite(1, [
-        '........oo........',
-        '.......oBBo.......',
-        '.......oBco.......',
-        '..o....oBBo....o..',
-        '.oBoo.oBccBo.ooBo.',
-        '..oBBoBcccBoBBBo..'[:-1] + '.',
-        '...oBBccccccBBo...',
-        '....oBccccccBo....',
-        '...oolllllllloo...',
-        '..olS........Slo..',
-        '.olS..........Slo.',
-        'olS............Slo',
-        'olS............Slo',
-        'olS............Slo',
-        'olS............Slo',
-        'olS............Slo',
-        '.olS..........Slo.',
-        '..olS........Slo..',
-        '...oollllllllo....'[:-1] + '.',
-        '.....oooooooo.....',
-    ], pal)
-    f.socket(s, c, (c, B, b), 9)
+    f.center_sprite(0, ['....oo....', '...oBBo...', '.ooBccBoo.', 'oBBccccBBo', '.ooBccBoo.', '...oBBo...'], pal)
+    f.sprite(84, 8, ['.B.', 'BcB', '.B.'], pal)
+    f.sprite(84, 19, ['.B.', 'BcB', '.B.'], pal)
+    f.medallion(o, l, S, s, rgb('0e0f1a'), (c, B, b), inner=b)
     fill = bar_rows(rgb('dce8ff'), rgb('4a78ff'), rgb('2a1a9a'))
     back = [rgb('1a1c40'), rgb('131532'), rgb('131532'), rgb('0e1026'), rgb('0a0b1c')]
 
@@ -830,10 +616,19 @@ def arcane():
 
 
 STYLES = [
-    ('ender', ender), ('inferno', lambda: inferno('fire')), ('soulfire', lambda: inferno('soul')),
+    ('ender', ender), ('inferno', inferno),
     ('abyss', abyss), ('netherite', netherite), ('ancient', ancient), ('tempest', tempest),
-    ('royal', royal), ('frost', frost), ('verdant', verdant), ('bloodmoon', bloodmoon), ('arcane', arcane),
+    ('royal', royal), ('bloodmoon', bloodmoon), ('arcane', arcane),
 ]
+
+
+def rim_layer(frame, x0=80, width=40):
+    """The frame around the head window (window pixels transparent), drawn again on top of the head."""
+    im = frame.image().crop((x0, 0, x0 + width, H))
+    for (x, y) in frame.window:
+        if x0 <= x < x0 + width:
+            im.putpixel((x - x0, y), (0, 0, 0, 0))
+    return im
 
 
 def build(name, fn):
@@ -841,10 +636,37 @@ def build(name, fn):
     frame.outline(frame.ol)
     im = bar
     im.alpha_composite(frame.image(), (0, 16))
+    im.alpha_composite(rim_layer(frame), (0, 48))
     os.makedirs(OUT, exist_ok=True)
     im.save(os.path.join(OUT, name + '.png'))
     mid = frame.image().crop((50, 0, 150, H)).getbbox()
     return name, color, head, mid
+
+
+def vanilla_socket():
+    """Head socket for the vanilla and Barebones bars in vanilla greys: 16x16 at u 0, its rim alone at u 16."""
+    f = Frame()
+    o, h, m, d, inner, back = (rgb('101010'), rgb('b0b0b0'), rgb('6e6e6e'), rgb('3a3a3a'), rgb('1c1c1c'),
+                               rgb('0a0a0a'))
+    size, layers, cut = 16, 3, 2
+    for yy in range(size):
+        for xx in range(size):
+            dx, dy = min(xx, size - 1 - xx), min(yy, size - 1 - yy)
+            if dx + dy < cut:
+                continue
+            layer = min(dx, dy, dx + dy - cut)
+            top = yy < size // 2
+            if layer >= layers:
+                f.window.add((xx, yy))
+                c = back
+            else:
+                c = (o, h if top else m, inner)[layer]
+            f.set(xx, yy, c, mirror=False)
+    full = f.image().crop((0, 0, 16, 16))
+    im = Image.new('RGBA', (32, 16), (0, 0, 0, 0))
+    im.alpha_composite(full, (0, 0))
+    im.alpha_composite(rim_layer(f, 0, 16).crop((0, 0, 16, 16)), (16, 0))
+    im.save(os.path.join(OUT, 'socket.png'))
 
 
 def sheet(path, results):
@@ -855,7 +677,10 @@ def sheet(path, results):
         bar = Image.new('RGBA', (182, 5))
         width = 127
         bar.alpha_composite(im.crop((0, 0, 182, 5)), (0, 0))
-        bar.alpha_composite(im.crop((0, 5, width, 10)), (0, 0))
+        tinted = im.crop((0, 5, width, 10))
+        tinted = Image.merge('RGBA', [b.point(lambda v, k=k: v * k // 255) for b, k in
+                                      zip(tinted.split()[:3], (0xA2, 0x4F, 0xE8))] + [tinted.split()[3]])
+        bar.alpha_composite(tinted, (0, 0))
         c.alpha_composite(bar, (10 + 9, 4 + 13))
         c.alpha_composite(im.crop((0, 16, 200, 48)), (10, 4))
         rows.append(c)
@@ -867,6 +692,7 @@ def sheet(path, results):
 
 if __name__ == '__main__':
     results = [build(n, fn) for n, fn in STYLES]
+    vanilla_socket()
     for name, color, head, box in results:
         top, bottom = box[1] - BY0, box[3] - BY0
         print(f'{name.upper()}(Kind.SHEET, -13, 200, 32, {bottom + 1 + 10 - (top - 10)}, {top - 10}, '

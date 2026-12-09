@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import java.util.Set;
 import net.mavenmc.healthbar.bar.BarType;
+import net.mavenmc.healthbar.bar.BossColor;
 import net.mavenmc.healthbar.bar.BossStyle;
 import org.junit.jupiter.api.Test;
 
@@ -30,6 +31,7 @@ class HealthBarConfigTest {
             b.scale = 150;
             b.bossStyle = BossStyle.NAMELESS_GUARDIAN;
             b.bossHead = true;
+            b.bossColor = BossColor.RED;
         });
         JsonObject json = HealthBarConfig.CODEC.encodeStart(JsonOps.INSTANCE, changed).getOrThrow().getAsJsonObject();
         assertEquals(changed, HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());
@@ -38,6 +40,19 @@ class HealthBarConfigTest {
         HealthBarConfig parsed = HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, partial).getOrThrow();
         assertEquals(40, parsed.range());
         assertEquals(BarType.TYPE_1, parsed.barType());
+    }
+
+    @Test
+    void removedBossStylesFallBack() {
+        JsonObject json = new JsonObject();
+        json.addProperty("bossStyle", "soulfire");
+        json.addProperty("range", 30);
+        HealthBarConfig parsed = HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
+        assertEquals(BossStyle.INFERNO, parsed.bossStyle());
+        assertEquals(30, parsed.range());
+        json.addProperty("bossStyle", "frost");
+        assertEquals(BossStyle.VANILLA, HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().bossStyle());
+        assertEquals(BossColor.AUTO, HealthBarConfig.DEFAULTS.bossColor());
     }
 
     @Test

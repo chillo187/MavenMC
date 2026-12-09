@@ -121,7 +121,10 @@ Orientation: MrCrayfish's **Backpacked** (LGPL-2.1 – ideas only, no code or te
    Wandering Bag, Piglin Pack, Rocket, End Crystal, plus the Bamboo Basket and Turtle Shell models, which replace the
    look of our Bamboo and Turtle Shell designs (their conditions stay). Models are turned to our layout, scaled
    ×1.25 to the size of the leather backpack and moved so their back lies flush on the player's back (nothing reaches
-   into the player; owner 2026-12-09); the End Crystal is tilted but still (Backpacked animates it). Conditions as in
+   into the player) and centred at the height of the back, so resizing never moves them up or down (owner
+   2026-12-09); the sheep is 20 % smaller. Worn, the End Crystal is animated like in Backpacked (crystal bobs, the
+   tilted frame spins; Trinkets render element `true_backpacks:spinning_crystal`); items and placed blocks show it
+   still. Unlocking a design shows a toast like a vanilla advancement ("Backpack unlocked!" with the design's icon). Conditions as in
    Backpacked: Cardboard Box – chop 100 logs; Sheep Plush – shear a sheep 10 times; Honey Jar – honey bottle from a
    beehive or nest; Trash Can – bone meal from a composter 10 times; Mini Chest – open an unopened buried treasure
    chest; Wandering Bag – trade with a wandering trader; Piglin Pack – barter 5 times by handing a piglin a gold ingot;

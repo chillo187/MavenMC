@@ -194,6 +194,13 @@ public final class TrueAccessoriesClientGameTest implements FabricClientGameTest
                     Accessory.IRON_GAUNTLETS, Accessory.SNOWSHOES);
             context.waitTicks(10);
             dump(context, "worn-front-9", 400, 400);
+            // Close-up of the fangs alone (own model, owner decision 2026-12-09).
+            world.getServer().runOnServer(server -> TrueAccessoriesGameTest.slot(
+                    server.getPlayerList().getPlayers().getFirst(), "head/face").setItem(0, ItemStack.EMPTY));
+            context.runOnClient(client -> client.options.fov().set(30));
+            context.waitTicks(10);
+            dump(context, "worn-fangs", 300, 300);
+            context.runOnClient(client -> client.options.fov().set(70));
             context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
             LOGGER.info("[client-gametest] True Accessories: inventory popups, worn elytra and worn models captured");
         }

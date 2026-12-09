@@ -1,5 +1,21 @@
 # Changelog – True Backpacks
 
+## 0.4.0 – 2026-12-09 (not published) – rework 2.0
+- One backpack with 54 slots: 9 open from the start, the others are unlocked one by one with XP levels
+  (row 2 = 1, row 3 = 2, row 4 = 3, row 5 = 4, row 6 = 5 levels per slot) by holding the mouse button on the next
+  locked slot. No side panel anymore: open with key B, right-click in the hand or right-click on a placed backpack.
+- Designs instead of tiers: Leather, Bamboo, Turtle Shell, Diamond, Netherite – same slots, only the look changes,
+  chosen in "Customise backpack". Unlocked per player: Leather – craft a backpack; Bamboo – feed 10 different pandas
+  with bamboo; Turtle Shell – craft a turtle shell; Diamond – mine 30 diamond ore; Netherite – get a netherite ingot.
+  Creative mode has all designs. Smithing upgrades removed.
+- Every backpack survives fire and lava.
+- Rename (free, up to 20 characters) and sort buttons; a named placed backpack shows its name tag while aimed at.
+- Three fixed augments, 30 levels each, switchable after unlocking: Magnet (items within 6 blocks fly to you and go
+  into the backpack first), Tool belt (the best tool from the backpack moves into your hand when you start mining),
+  Quiver (bows and crossbows take ammunition from the backpack only with the Quiver on).
+- New screen in vanilla greys with dashed outlines, padlock icons and a green hold-to-unlock fill.
+- Performance check: `docs/benchmarks/2026-12-09-true-backpacks-0.4.0.md`.
+
 ## 0.3.0 – 2026-12-07 (not published)
 - B7: hovering a backpack shows its contents as a slot grid (like Shulker Box Tooltip), plus "Slot: Back".
 - The backpack side panel and the True Accessories sidebar no longer overlap: only one is open at a time.

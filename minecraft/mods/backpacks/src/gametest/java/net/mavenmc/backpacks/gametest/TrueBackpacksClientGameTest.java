@@ -215,7 +215,12 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 for (var entity : client.level.entitiesForRendering()) {
                     // A marker armor stand has no size, so its eye is at its feet (torso height of the player).
                     if (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath().equals("armor_stand")) {
+                        entity.setYRot(90.0F);
+                        entity.yRotO = 90.0F;
+                        entity.setXRot(0.0F);
+                        entity.xRotO = 0.0F;
                         client.setCameraEntity(entity);
+                        LOGGER.info("[client-gametest] side camera at {}", entity.position());
                     }
                 }
             });
@@ -223,6 +228,10 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 world.getServer().runOnServer(server -> BackSlot.inventory(server.getPlayerList().getPlayers().getFirst())
                         .setItem(0, new ItemStack(BackpackItems.get(design))));
                 context.waitTicks(3);
+                context.runOnClient(client -> {
+                    client.getCameraEntity().setYRot(90.0F);
+                    client.getCameraEntity().yRotO = 90.0F;
+                });
                 dump(context, "profile-" + design.id().replace('_', '-'), 160, 240);
             }
             context.runOnClient(client -> client.setCameraEntity(client.player));

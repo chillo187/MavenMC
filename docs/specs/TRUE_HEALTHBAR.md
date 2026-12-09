@@ -390,4 +390,13 @@ True Accessories `MimicHealthBarHider` (true while a Mimic rests as a chest).
 - Benchmark: `docs/benchmarks/2026-12-09-true-healthbar.md` (default 0.052 ms, heavy scene 0.287 ms per frame);
   the client game test guards 2 ms.
 - Not built: B5 (True HUD module, dropped by the owner: boss bars are a pure True HealthBar feature), B3 own frames
-  per boss (owner: universal frames instead), B6 mini-boss bars (optional, open owner decision).
+  per boss (owner: universal frames instead), B6 mini-boss bars (optional, later approved as HB5, section 24).
+
+## 24. HB5 – mini-boss bars (B6, owner approval 2026-12-09)
+- Setting `miniBoss` (default off; H screen boss tab toggle "Mini-bosses") and `miniBossList` (entity ids, default
+  `minecraft:warden, minecraft:elder_guardian, minecraft:ravager`; True settings screen).
+- Client-side like the rest of the mod (the idea of boyonk's Bossbar, which is a server command): a listed mob within
+  48 blocks shows a boss bar while you fight it – from the moment it is hurt or angry until 10 seconds after the last
+  of it. Nearest first, at most three, drawn below the real boss bars in the chosen style, size, colour (Auto = red
+  like a raid bar), health text, name colour and with its head in the socket. Its head bar is hidden meanwhile
+  (B1). Entities hidden by the `true_healthbar:hide` hook are skipped.

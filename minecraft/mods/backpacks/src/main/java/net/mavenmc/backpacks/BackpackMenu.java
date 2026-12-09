@@ -25,6 +25,10 @@ import net.minecraft.world.item.ItemStack;
  * backpack can't be moved, dropped or put into itself while it is open.
  */
 public final class BackpackMenu extends ChestMenu {
+    /** Slot shifts against the six-row chest layout (backpack rows start at y 8, the inventory at y 145). */
+    public static final int BACKPACK_SLOT_SHIFT = -10;
+    public static final int INVENTORY_SLOT_SHIFT = 6;
+
     /** Menu button id: unlock the next locked slot. */
     public static final int UNLOCK_NEXT = 0;
     /** Menu button id: sort the unlocked slots. */
@@ -119,18 +123,20 @@ public final class BackpackMenu extends ChestMenu {
             }
         };
         addDataSlots(data);
+        // Layout of the True Backpacks screen (R5): the backpack panel starts higher (its title sits in a tab above it)
+        // and the player inventory panel is separated by a gap, so every slot moves from the chest layout.
         for (int i = 0; i < slots.size(); i++) {
             Slot old = slots.get(i);
-            Slot replacement = null;
+            Slot replacement;
             if (old.container == container) {
-                replacement = new BackpackSlot(this, container, old.getContainerSlot(), old.x, old.y);
+                replacement = new BackpackSlot(this, container, old.getContainerSlot(), old.x, old.y + BACKPACK_SLOT_SHIFT);
             } else if (old.container == inventory && old.getContainerSlot() == lockedInventorySlot) {
-                replacement = new LockedSlot(inventory, old.getContainerSlot(), old.x, old.y);
+                replacement = new LockedSlot(inventory, old.getContainerSlot(), old.x, old.y + INVENTORY_SLOT_SHIFT);
+            } else {
+                replacement = new Slot(old.container, old.getContainerSlot(), old.x, old.y + INVENTORY_SLOT_SHIFT);
             }
-            if (replacement != null) {
-                replacement.index = old.index;
-                slots.set(i, replacement);
-            }
+            replacement.index = old.index;
+            slots.set(i, replacement);
         }
     }
 

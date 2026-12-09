@@ -2,6 +2,7 @@ package net.mavenmc.backpacks.client;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.mavenmc.backpacks.BackpackDesign;
 import net.mavenmc.backpacks.BackpackItems;
 import net.mavenmc.backpacks.BackpackMenu;
@@ -13,22 +14,22 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * "Customise backpack" (rework R4): drawn over the backpack window while open. Left a large preview of the hovered or
- * current design, right the five designs; unlocked ones are chosen with a click, locked ones show a lock and a
- * progress bar (the condition and numbers in the tooltip). Placed backpacks keep their design.
+ * "Customise backpack" (R4, restyled in R5): replaces the backpack panel while open (the player inventory stays).
+ * Left a large preview of the hovered or current design, right the five designs as parchment buttons; locked ones show
+ * a progress bar, the condition and numbers are in the tooltip. Placed backpacks keep their design.
  */
 public final class CustomiseView {
+    static final int BACK_X = 8;
+    static final int BACK_Y = 7;
     static final int PREVIEW_X = 8;
-    static final int PREVIEW_Y = 20;
-    static final int PREVIEW_W = 56;
-    static final int PREVIEW_H = 72;
-    static final int ROW_X = 70;
-    static final int ROW_Y = 20;
-    static final int ROW_W = 98;
-    static final int ROW_H = 20;
-    static final int ROW_STEP = 22;
-    static final int BACK_X = 7;
-    static final int BACK_Y = 6;
+    static final int PREVIEW_Y = 19;
+    static final int PREVIEW_W = 52;
+    static final int PREVIEW_H = 98;
+    static final int ROW_X = 66;
+    static final int ROW_Y = 19;
+    static final int ROW_W = 102;
+    static final int ROW_H = 18;
+    static final int ROW_STEP = 20;
 
     private CustomiseView() {
     }
@@ -55,57 +56,54 @@ public final class CustomiseView {
         return null;
     }
 
+    private static boolean overBack(BackpackScreen screen, double mx, double my) {
+        return inside(mx, my, screen.left() + BACK_X - 2, screen.top() + BACK_Y - 2, 13, 11);
+    }
+
     static void extract(BackpackScreen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         BackpackMenu menu = screen.getMenu();
         Font font = screen.textFont();
         int x = screen.left();
         int y = screen.top();
-        BackpackScreen.drawPanel(graphics, x, y, screen.width176(), screen.height222());
+        BackpackStyle.panel(graphics, x, y, BackpackScreen.WIDTH, BackpackScreen.BACKPACK_H, false);
 
-        boolean overBack = inside(mouseX, mouseY, x + BACK_X - 2, y + BACK_Y - 2, 13, 11);
-        if (overBack) {
-            graphics.fill(x + BACK_X - 2, y + BACK_Y - 2, x + BACK_X + 11, y + BACK_Y + 9, 0x40FFFFFF);
-        }
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BackpackScreen.backSprite(), x + BACK_X, y + BACK_Y, 9, 9);
+        boolean back = overBack(screen, mouseX, mouseY);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BackpackScreen.BACK, x + BACK_X, y + BACK_Y, 9, 9, back ? 1.0F : 0.65F);
         Component title = Component.translatable("gui.true_backpacks.customise");
-        graphics.text(font, title, x + (screen.width176() - font.width(title)) / 2, y + 6, 0xFF404040, false);
+        graphics.text(font, title, x + (BackpackScreen.WIDTH - font.width(title)) / 2, y + 7, BackpackStyle.INK, false);
 
         BackpackDesign hovered = rowAt(screen, mouseX, mouseY);
         BackpackDesign shown = hovered != null ? hovered : menu.design();
-        BackpackScreen.drawSlot(graphics, x + PREVIEW_X, y + PREVIEW_Y, PREVIEW_W);
-        graphics.fill(x + PREVIEW_X + 1, y + PREVIEW_Y + PREVIEW_W, x + PREVIEW_X + PREVIEW_W, y + PREVIEW_Y + PREVIEW_H, 0xFF8B8B8B);
-        graphics.fill(x + PREVIEW_X, y + PREVIEW_Y + PREVIEW_W, x + PREVIEW_X + 1, y + PREVIEW_Y + PREVIEW_H, 0xFF373737);
-        graphics.fill(x + PREVIEW_X + PREVIEW_W - 1, y + PREVIEW_Y + PREVIEW_W, x + PREVIEW_X + PREVIEW_W,
-                y + PREVIEW_Y + PREVIEW_H, 0xFFFFFFFF);
-        graphics.fill(x + PREVIEW_X, y + PREVIEW_Y + PREVIEW_H - 1, x + PREVIEW_X + PREVIEW_W, y + PREVIEW_Y + PREVIEW_H, 0xFFFFFFFF);
+        BackpackStyle.slot(graphics, x + PREVIEW_X, y + PREVIEW_Y, PREVIEW_W, false);
+        graphics.fill(x + PREVIEW_X + 1, y + PREVIEW_Y + PREVIEW_W - 1, x + PREVIEW_X + PREVIEW_W - 1,
+                y + PREVIEW_Y + PREVIEW_H - 1, BackpackStyle.SLOT);
+        graphics.fill(x + PREVIEW_X, y + PREVIEW_Y + PREVIEW_W, x + PREVIEW_X + 1, y + PREVIEW_Y + PREVIEW_H, BackpackStyle.SLOT_DARK);
+        graphics.fill(x + PREVIEW_X + PREVIEW_W - 1, y + PREVIEW_Y + PREVIEW_W - 1, x + PREVIEW_X + PREVIEW_W,
+                y + PREVIEW_Y + PREVIEW_H, BackpackStyle.SLOT_LIGHT);
+        graphics.fill(x + PREVIEW_X, y + PREVIEW_Y + PREVIEW_H - 1, x + PREVIEW_X + PREVIEW_W, y + PREVIEW_Y + PREVIEW_H,
+                BackpackStyle.SLOT_LIGHT);
         var pose = graphics.pose();
         pose.pushMatrix();
-        pose.translate(x + PREVIEW_X + 4, y + PREVIEW_Y + 6);
+        pose.translate(x + PREVIEW_X + 2, y + PREVIEW_Y + 10);
         pose.scale(3.0F, 3.0F);
         graphics.item(new ItemStack(BackpackItems.get(shown)), 0, 0);
         pose.popMatrix();
         Component name = Component.translatable("design.true_backpacks." + shown.id());
-        graphics.text(font, name, x + PREVIEW_X + (PREVIEW_W - font.width(name)) / 2, y + PREVIEW_Y + PREVIEW_W + 4,
-                0xFFFFFFFF, true);
+        int nameY = y + PREVIEW_Y + 66;
+        for (var line : font.split(name, PREVIEW_W - 6)) {
+            graphics.text(font, line, x + PREVIEW_X + (PREVIEW_W - font.width(line)) / 2, nameY, BackpackStyle.INK, false);
+            nameY += 10;
+        }
 
         for (BackpackDesign design : BackpackDesign.values()) {
             extractRow(screen, graphics, font, menu, design, design == hovered);
         }
 
-        if (!menu.customisable()) {
-            Component note = Component.translatable("gui.true_backpacks.customise.placed");
-            int lineY = y + ROW_Y + 5 * ROW_STEP + 6;
-            for (var line : font.split(note, screen.width176() - 16)) {
-                graphics.text(font, line, x + 8, lineY, 0xFF7A2020, false);
-                lineY += 10;
-            }
-        }
-
-        if (overBack) {
+        if (back) {
             graphics.setTooltipForNextFrame(font, List.of(Component.translatable("gui.true_backpacks.back")),
-                    java.util.Optional.empty(), mouseX, mouseY);
+                    Optional.empty(), mouseX, mouseY);
         } else if (hovered != null) {
-            graphics.setTooltipForNextFrame(font, tooltip(menu, hovered), java.util.Optional.empty(), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, tooltip(menu, hovered), Optional.empty(), mouseX, mouseY);
         }
     }
 
@@ -115,21 +113,20 @@ public final class CustomiseView {
         int y = rowY(screen, design);
         boolean unlocked = menu.progress(design) >= design.target();
         boolean current = design == menu.design();
-        graphics.fill(x, y, x + ROW_W, y + ROW_H, current ? 0xFFFFFFFF : 0xFF373737);
-        graphics.fill(x + 1, y + 1, x + ROW_W - 1, y + ROW_H - 1, hovered && unlocked ? 0xFF9C9C9C : 0xFF8B8B8B);
-        graphics.item(new ItemStack(BackpackItems.get(design)), x + 2, y + 2);
-        if (!unlocked) {
-            graphics.fill(x + 2, y + 2, x + 18, y + 18, 0x608B8B8B);
-        }
+        BackpackStyle.button(graphics, x, y, ROW_W, ROW_H, hovered && unlocked && menu.customisable(), current);
+        graphics.item(new ItemStack(BackpackItems.get(design)), x + 1, y + 1);
         Component name = Component.translatable("design.true_backpacks." + design.id());
-        graphics.text(font, name, x + 21, y + (unlocked ? 6 : 3), unlocked ? 0xFFFFFFFF : 0xFFD0D0D0, unlocked);
-        if (!unlocked) {
-            int barX = x + 21;
-            int barY = y + 13;
-            int barW = ROW_W - 21 - 4;
-            graphics.fill(barX, barY, barX + barW, barY + 3, 0xFF373737);
+        if (unlocked) {
+            graphics.text(font, name, x + 20, y + 5, BackpackStyle.INK, false);
+        } else {
+            graphics.fill(x + 1, y + 1, x + 17, y + 17, 0x60E9DDC4);
+            graphics.text(font, name, x + 20, y + 2, BackpackStyle.INK_SOFT, false);
+            int barX = x + 20;
+            int barY = y + 12;
+            int barW = ROW_W - 20 - 5;
+            graphics.fill(barX, barY, barX + barW, barY + 3, BackpackStyle.SLOT_DARK);
             int filled = barW * menu.progress(design) / design.target();
-            graphics.fill(barX, barY, barX + filled, barY + 3, 0xFF40D040);
+            graphics.fill(barX, barY, barX + filled, barY + 3, BackpackStyle.PROGRESS);
         }
     }
 
@@ -146,11 +143,14 @@ public final class CustomiseView {
             lines.add(Component.translatable("gui.true_backpacks.design.progress", menu.progress(design), design.target())
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
+        if (!menu.customisable()) {
+            lines.add(Component.translatable("gui.true_backpacks.customise.placed").withStyle(ChatFormatting.RED));
+        }
         return lines;
     }
 
     static void click(BackpackScreen screen, double mx, double my) {
-        if (inside(mx, my, screen.left() + BACK_X - 2, screen.top() + BACK_Y - 2, 13, 11)) {
+        if (overBack(screen, mx, my)) {
             screen.closeCustomise();
             return;
         }

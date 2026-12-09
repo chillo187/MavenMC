@@ -61,12 +61,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand("xp add @a 5 levels");
             context.waitTicks(3);
             double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
-            int[] lockCenter = context.computeOnClient(client -> {
-                var screen = (BackpackScreen) client.gui.screen();
-                var access = (net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor) screen;
-                var slot = screen.getMenu().getSlot(BackpackSlots.START);
-                return new int[] {access.trueBackpacks$leftPos() + slot.x + 8, access.trueBackpacks$topPos() + slot.y + 8};
-            });
+            int[] lockCenter = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).slotPoint(BackpackSlots.START));
             context.getInput().setCursorPos(lockCenter[0] * scale, lockCenter[1] * scale);
             context.waitTicks(5);
             dump(context, "lock-tooltip", 900, 520);
@@ -90,12 +85,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 player.containerMenu.getSlot(8).set(new ItemStack(net.minecraft.world.item.Items.STONE, 20));
             });
             context.waitTicks(5);
-            int[] pencil = context.computeOnClient(client -> {
-                var screen = (BackpackScreen) client.gui.screen();
-                var access = (net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor) screen;
-                return new int[] {access.trueBackpacks$leftPos() + 8 + client.font.width(screen.getTitle()) + 3 + 4,
-                        access.trueBackpacks$topPos() + 6 - 1 + 4};
-            });
+            int[] pencil = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).pencilPoint());
             context.getInput().setCursorPos(pencil[0] * scale, pencil[1] * scale);
             context.waitTicks(3);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
@@ -113,11 +103,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             if (!renamed.equals("Abenteuer")) {
                 throw new AssertionError("renaming with the pencil did not work: " + renamed);
             }
-            int[] sortButton = context.computeOnClient(client -> {
-                var access = (net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor) client.gui.screen();
-                return new int[] {access.trueBackpacks$leftPos() + BackpackScreen.SORT_X + 6,
-                        access.trueBackpacks$topPos() + BackpackScreen.SORT_Y + 6};
-            });
+            int[] sortButton = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).sortPoint());
             context.getInput().setCursorPos(sortButton[0] * scale, sortButton[1] * scale);
             context.waitTicks(3);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
@@ -132,11 +118,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             // Augments (R3): hold the mouse on the locked Magnet bay to unlock it, then click it to switch it off.
             world.getServer().runCommand("xp add @a 40 levels");
             context.waitTicks(3);
-            int[] bay = context.computeOnClient(client -> {
-                var access = (net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor) client.gui.screen();
-                return new int[] {BackpackScreen.bayX(access.trueBackpacks$leftPos()) + BackpackScreen.BAY / 2,
-                        BackpackScreen.bayY(access.trueBackpacks$topPos(), 0) + BackpackScreen.BAY / 2};
-            });
+            int[] bay = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).bayPoint(0));
             context.getInput().setCursorPos(bay[0] * scale, bay[1] * scale);
             context.waitTicks(3);
             dump(context, "augment-locked", 900, 520);
@@ -164,11 +146,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             // Customise backpack (R4): open with the brush button, choose the netherite design once unlocked.
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst()
                     .awardStat(net.minecraft.stats.Stats.ITEM_PICKED_UP.get(net.minecraft.world.item.Items.NETHERITE_INGOT), 1));
-            int[] brush = context.computeOnClient(client -> {
-                var access = (net.mavenmc.backpacks.client.mixin.AbstractContainerScreenAccessor) client.gui.screen();
-                return new int[] {access.trueBackpacks$leftPos() + BackpackScreen.CUSTOMISE_X + 6,
-                        access.trueBackpacks$topPos() + BackpackScreen.SORT_Y + 6};
-            });
+            int[] brush = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).customisePoint());
             context.getInput().setCursorPos(brush[0] * scale, brush[1] * scale);
             context.waitTicks(3);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);

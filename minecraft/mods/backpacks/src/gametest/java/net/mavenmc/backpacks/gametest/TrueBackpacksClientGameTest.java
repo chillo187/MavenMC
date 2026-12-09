@@ -200,49 +200,30 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 context.waitTicks(4);
                 dump(context, "worn-" + design.id().replace('_', '-'), 200, 240);
             }
-            // Exact side view: a marker armor stand three blocks to the side looks at the player, the camera uses it.
-            context.runOnClient(client -> {
-                client.player.setYRot(0.0F);
-                client.player.setYBodyRot(0.0F);
-                client.player.yBodyRotO = 0.0F;
-                client.player.setXRot(0.0F);
-                client.options.setCameraType(CameraType.FIRST_PERSON);
-            });
-            world.getServer().runCommand("execute as @p at @s run summon minecraft:armor_stand ~2.2 ~1.1 ~ "
-                    + "{Invisible:1b,Marker:1b,NoGravity:1b,Tags:[\"tb_cam\"],Rotation:[90f,0f]}");
-            context.waitTicks(5);
-            context.runOnClient(client -> {
-                for (var entity : client.level.entitiesForRendering()) {
-                    // A marker armor stand has no size, so its eye is at its feet (torso height of the player).
-                    if (net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath().equals("armor_stand")) {
-                        entity.setYRot(90.0F);
-                        entity.yRotO = 90.0F;
-                        entity.setXRot(0.0F);
-                        entity.xRotO = 0.0F;
-                        client.setCameraEntity(entity);
-                        LOGGER.info("[client-gametest] side camera at {}", entity.position());
-                    }
-                }
-            });
+            // Exact side view: the third-person camera stays behind (view yaw 0) while head and body are turned by 90
+            // degrees. Client game tests only tick on waitTicks, so the pose holds for the screenshot.
+            context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
             for (BackpackDesign design : BackpackDesign.values()) {
                 world.getServer().runOnServer(server -> BackSlot.inventory(server.getPlayerList().getPlayers().getFirst())
                         .setItem(0, new ItemStack(BackpackItems.get(design))));
                 context.waitTicks(3);
                 context.runOnClient(client -> {
-                    var camera = client.getCameraEntity();
-                    camera.setYRot(90.0F);
-                    camera.yRotO = 90.0F;
-                    camera.setYHeadRot(90.0F);
-                    if (camera instanceof net.minecraft.world.entity.LivingEntity living) {
-                        living.yHeadRotO = 90.0F;
-                    }
-                    LOGGER.info("[client-gametest] side camera {} yaw {} view {}", camera.getType(), camera.getYRot(),
-                            camera.getViewYRot(1.0F));
+                    client.player.setYRot(0.0F);
+                    client.player.yRotO = 0.0F;
+                    client.player.setXRot(0.0F);
+                    client.player.xRotO = 0.0F;
+                    client.player.setYHeadRot(90.0F);
+                    client.player.yHeadRotO = 90.0F;
+                    client.player.setYBodyRot(90.0F);
+                    client.player.yBodyRotO = 90.0F;
                 });
-                dump(context, "profile-" + design.id().replace('_', '-'), 160, 240);
+                dump(context, "profile-" + design.id().replace('_', '-'), 200, 240);
             }
-            context.runOnClient(client -> client.setCameraEntity(client.player));
-            world.getServer().runCommand("kill @e[type=minecraft:armor_stand,tag=tb_cam]");
+            context.runOnClient(client -> {
+                client.player.setYHeadRot(0.0F);
+                client.player.setYBodyRot(0.0F);
+                client.options.setCameraType(CameraType.FIRST_PERSON);
+            });
             context.waitTicks(2);
 
             // All five tiers as big item displays in front of the player (texture check), two angles.

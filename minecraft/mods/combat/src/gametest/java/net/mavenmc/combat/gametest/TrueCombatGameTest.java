@@ -239,7 +239,7 @@ public final class TrueCombatGameTest {
      * Dash attack while the server's view of the running player lags behind: the hit boxes start where the client
      * tapped (owner report 2026-12-09: sprint attacks often dealt no damage).
      */
-    @GameTest
+    @GameTest(maxTicks = 40)
     public void dashAttackStartsWhereTheClientTapped(GameTestHelper helper) {
         ServerPlayer player = roller(helper);
         player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));

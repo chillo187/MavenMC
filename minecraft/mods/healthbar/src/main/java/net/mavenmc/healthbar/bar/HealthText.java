@@ -44,6 +44,14 @@ public final class HealthText {
         return Math.min(percent, 100);
     }
 
+    /** Damage number text: {@link #number} or, without decimals, rounded to a whole number (at least 1). */
+    public static String damage(float value, boolean decimals) {
+        if (decimals) {
+            return number(value);
+        }
+        return String.valueOf(value > 0.0F ? Math.max(1, Math.round(value)) : Math.round(value));
+    }
+
     /** {@code 3}, {@code 2.5}: one decimal, ".0" dropped; tiny rests round up so a living entity never shows 0. */
     public static String number(float value) {
         if (value > 0.0F && value < 0.05F) {

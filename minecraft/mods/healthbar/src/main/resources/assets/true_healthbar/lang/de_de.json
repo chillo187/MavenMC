@@ -217,5 +217,17 @@
   "true_healthbar.config.miniBoss": "Mini-Boss-Leisten",
   "true_healthbar.config.miniBoss.tooltip": "Starke Mobs ohne Boss-Leiste (Liste darunter) bekommen im Kampf eine Boss-Leiste in deinem Stil; ihr Balken über dem Kopf verschwindet solange.",
   "true_healthbar.config.miniBossList": "Mini-Bosse",
-  "true_healthbar.config.miniBossList.tooltip": "Entity-IDs mit Komma getrennt, z. B. minecraft:warden, minecraft:ravager."
+  "true_healthbar.config.miniBossList.tooltip": "Entity-IDs mit Komma getrennt, z. B. minecraft:warden, minecraft:ravager.",
+  "true_healthbar.screen.row.number_font": "Schrift",
+  "true_healthbar.screen.decimals": "Nachkomma",
+  "true_healthbar.screen.font.vanilla": "Vanilla",
+  "true_healthbar.screen.font.blocky": "Blocky",
+  "true_healthbar.screen.font.outline": "Outline",
+  "true_healthbar.config.numberFont": "Schrift der Zahlen",
+  "true_healthbar.config.numberFont.vanilla": "Vanilla",
+  "true_healthbar.config.numberFont.blocky": "Blocky",
+  "true_healthbar.config.numberFont.outline": "Outline",
+  "true_healthbar.config.numberFont.tooltip": "Vanilla: die Minecraft-Schrift. Blocky: dicke Ziffern. Outline: schmale Ziffern mit dunklem Rand, überall gut lesbar.",
+  "true_healthbar.config.numberDecimals": "Nachkommastellen",
+  "true_healthbar.config.numberDecimals.tooltip": "An: „4.5“. Aus: ganze Zahlen („5“)."
 }

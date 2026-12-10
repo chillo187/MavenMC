@@ -3,6 +3,10 @@ package net.mavenmc.backpacks.client;
 import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.BackpackItem;
 import net.mavenmc.backpacks.BackpackSlots;
+import java.util.List;
+import java.util.function.Consumer;
+import net.mavenmc.backpacks.Quiver;
+import net.mavenmc.hud.api.AmmoSource;
 import net.mavenmc.hud.api.HudModule;
 import net.mavenmc.hud.api.HudModuleRegistrar;
 import net.mavenmc.hud.api.TrueHudPlugin;
@@ -17,8 +21,8 @@ import net.minecraft.world.item.component.ItemContainerContents;
 
 /**
  * Optional True HUD integration (entrypoint {@code true_hud}, spec section 3): the worn backpack's icon with its used
- * and total slots, e.g. "12/45". (The Quiver module becomes an ammunition source in package M2.) Fabric only loads this
- * class when True HUD is installed.
+ * and total slots, e.g. "12/45", plus the active quiver (worn or installed) as an extra source for True HUD's Ammo HUD.
+ * Fabric only loads this class when True HUD is installed.
  */
 public final class BackpackHudPlugin implements TrueHudPlugin {
     public static final String MODULE_ID = "true_backpacks:backpack";
@@ -26,7 +30,28 @@ public final class BackpackHudPlugin implements TrueHudPlugin {
     @Override
     public void registerModules(HudModuleRegistrar registrar) {
         registrar.register(new BackpackModule());
+        // M2: bows and crossbows shoot from the quiver, so the Ammo HUD counts its arrows too.
+        registrar.registerAmmoSource(new QuiverAmmo());
     }
+
+    /** Hands the active quiver's arrows to the Ammo HUD; copies are made only when the contents change. */
+    static final class QuiverAmmo implements AmmoSource {
+        private ItemContainerContents cachedContents;
+        private List<ItemStack> cachedStacks = List.of();
+
+        @Override
+        public void collect(Minecraft minecraft, Consumer<ItemStack> sink) {
+            Quiver.Ref quiver = minecraft.player == null ? null : Quiver.active(minecraft.player);
+            ItemContainerContents contents = quiver == null ? null : quiver.quiver().get(DataComponents.CONTAINER);
+            if (contents == null) {
+                return;
+            }
+            if (contents != cachedContents) {
+                cachedContents = contents;
+                cachedStacks = contents.nonEmptyItemCopyStream().toList();
+            }
+            cachedStacks.forEach(sink);
+        }
 
     static final class BackpackModule implements HudModule {
         /** Right of the hotbar, like True HUD's own modules beside the hotbar (owner preference). */

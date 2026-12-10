@@ -37,11 +37,14 @@ jobs:
           pp() { echo "===== FULL $1"; javap -cp "$ALL" -p "$1" || echo "MISSING $1"; }
           pc() { echo "===== CODE $1 $2"; javap -cp "$ALL" -p -c "$1" | awk -v m="$2" 'index($0, m"(")>0 {f=1} f {print} f && /^$/ {exit}'; }
           set +e
-          javap -cp "$ALL" -p -c net.minecraft.client.renderer.rendertype.RenderTypes | grep -E "^  (public|private).*\);$|String |RenderPipelines\." | cut -c1-200
-          echo "===== PIPE"
-          javap -cp "$ALL" -p -c net.minecraft.client.renderer.RenderPipelines | grep -E "String |BlendFunction|ColorTarget|withShaderDefine|DepthStencil|buildSnippet|putstatic" | grep -B14 -E "putstatic.*(ARMOR_TRIM|ENTITY_TRANSLUCENT_CULL|ENTITY_CUTOUT_CULL|ARMOR_CUTOUT_NO_CULL|ENTITY_TRANSLUCENT|ITEM_TRANSLUCENT|ENTITY_SNIPPET)[A-Z_]*:" | cut -c1-170
-          unzip -p "$CLIENT" assets/minecraft/shaders/core/entity.fsh 2>/dev/null | head -80
-          for j in $(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*'); do unzip -l "$j" 2>/dev/null | grep -q "shaders/core/entity.fsh" && { echo "===== FSH $j"; unzip -p "$j" assets/minecraft/shaders/core/entity.fsh; break; }; done
-          pc net.minecraft.client.renderer.SubmitNodeCollection submitModel
-          pc net.minecraft.client.renderer.entity.EntityRenderer createRenderState
+          for j in $(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*'); do unzip -l "$j" 2>/dev/null | grep -q "textures/item/ender_eye.png" && { for t in ender_eye spyglass; do echo "===== TEX $t $(unzip -p "$j" assets/minecraft/textures/item/$t.png | base64 -w0)"; done; break; }; done
+          echo "===== ELYTRA"
+          pc net.minecraft.client.Camera update
+          pp net.minecraft.client.Camera
+          pp net.minecraft.client.renderer.entity.player.AvatarRenderer
+          pc net.minecraft.client.renderer.entity.player.AvatarRenderer setupRotations
+          pc net.minecraft.world.entity.LivingEntity updateFallFlyingMovement
+          pc net.minecraft.world.entity.LivingEntity travelFallFlying
+          pc net.minecraft.client.Camera setRotation
+          pc net.minecraft.client.renderer.LevelRenderer render | grep -iE "camera|rotation|frustum"
           exit 0

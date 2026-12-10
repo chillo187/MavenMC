@@ -14,6 +14,9 @@ import net.mavenmc.backpacks.BackpackBlocks;
 import net.mavenmc.backpacks.BackpackBlockEntity;
 import net.mavenmc.backpacks.BackpackPickup;
 import net.mavenmc.backpacks.BackpackSlots;
+import net.mavenmc.backpacks.Quiver;
+import net.mavenmc.backpacks.QuiverMenu;
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -366,6 +369,85 @@ public final class TrueBackpacksGameTest {
         ItemStack bow = new ItemStack(Items.BOW);
         player.setItemInHand(InteractionHand.MAIN_HAND, bow);
         check(player.getProjectile(bow).isEmpty(), "the bow must not take arrows from the backpack contents");
+        helper.succeed();
+    }
+
+    private static ItemStack quiverWith(ItemStack... stacks) {
+        ItemStack quiver = new ItemStack(Quiver.item());
+        NonNullList<ItemStack> items = NonNullList.withSize(Quiver.SIZE, ItemStack.EMPTY);
+        for (int i = 0; i < stacks.length; i++) {
+            items.set(i, stacks[i]);
+        }
+        Quiver.store(quiver, items);
+        return quiver;
+    }
+
+    @GameTest
+    public void wornQuiverGivesSelectedArrowsAfterHandsBeforeInventory(GameTestHelper helper) {
+        // Spec section 13: off hand, then the selected quiver slot, then the other quiver slots, then the inventory.
+        ItemStack quiver = quiverWith(new ItemStack(Items.ARROW, 5), ItemStack.EMPTY, new ItemStack(Items.SPECTRAL_ARROW, 3));
+        ServerPlayer player = survivalWearing(helper, quiver);
+        ItemStack bow = new ItemStack(Items.BOW);
+        player.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        player.getInventory().add(new ItemStack(Items.TIPPED_ARROW, 10));
+        check(player.getProjectile(bow).is(Items.ARROW), "slot 0 is selected, so plain arrows must come first");
+        check(Quiver.select(player, 2), "selecting a quiver slot failed");
+        ItemStack ammo = player.getProjectile(bow);
+        check(ammo.is(Items.SPECTRAL_ARROW), "the selected spectral arrows must come first, got " + ammo);
+        ammo.shrink(1);
+        Quiver.afterAmmoUse(player, ammo);
+        check(Quiver.contents(BackSlot.worn(player)).get(2).getCount() == 2, "the shot arrow did not leave the quiver");
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ARROW, 1));
+        check(player.getProjectile(bow) == player.getOffhandItem(), "arrows in the off hand must come before the quiver");
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        Quiver.store(BackSlot.worn(player), NonNullList.withSize(Quiver.SIZE, ItemStack.EMPTY));
+        check(player.getProjectile(bow).is(Items.TIPPED_ARROW), "an empty quiver must fall back to the inventory");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void quiverInstalledInTheBackpackShoots(GameTestHelper helper) {
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+        BackpackModule.setBays(backpack, BackpackModule.unlock(0, BackpackModule.QUIVER));
+        BackpackModule.install(backpack, BackpackModule.QUIVER, quiverWith(new ItemStack(Items.ARROW, 4)));
+        ServerPlayer player = survivalWearing(helper, backpack);
+        ItemStack bow = new ItemStack(Items.BOW);
+        player.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        ItemStack ammo = player.getProjectile(bow);
+        check(ammo.is(Items.ARROW), "the quiver in the bay must give arrows");
+        ammo.shrink(1);
+        Quiver.afterAmmoUse(player, ammo);
+        ItemStack installed = BackpackModule.installed(BackSlot.worn(player), BackpackModule.QUIVER);
+        check(Quiver.contents(installed).get(0).getCount() == 3, "the shot arrow did not leave the installed quiver");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void quiverTakesOnlyArrowsAndOpensFromTheBay(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Quiver.item()));
+        Quiver.item().use(player.level(), player, InteractionHand.MAIN_HAND);
+        check(player.containerMenu instanceof QuiverMenu, "right-click did not open the quiver");
+        QuiverMenu menu = (QuiverMenu) player.containerMenu;
+        check(!menu.getSlot(0).mayPlace(new ItemStack(Items.STONE)), "stone fits into the quiver");
+        check(menu.getSlot(0).mayPlace(new ItemStack(Items.SPECTRAL_ARROW)), "spectral arrows do not fit into the quiver");
+        menu.getSlot(4).set(new ItemStack(Items.ARROW, 7));
+        check(Quiver.contents(player.getMainHandItem()).get(4).getCount() == 7, "quiver contents not saved in the item");
+        player.closeContainer();
+
+        // An installed quiver opens with a click on its bay; changes land in the backpack.
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+        BackpackModule.setBays(backpack, BackpackModule.unlock(0, BackpackModule.QUIVER));
+        BackpackModule.install(backpack, BackpackModule.QUIVER, quiverWith());
+        player.setItemSlot(EquipmentSlot.MAINHAND, backpack);
+        BackpackItem.open(player, InteractionHand.MAIN_HAND);
+        BackpackMenu backpackMenu = (BackpackMenu) player.containerMenu;
+        check(backpackMenu.clickMenuButton(player, BackpackMenu.USE_BAY + BackpackModule.QUIVER.bay()), "bay click did not open the quiver");
+        check(player.containerMenu instanceof QuiverMenu, "the installed quiver did not open");
+        player.containerMenu.getSlot(0).set(new ItemStack(Items.ARROW, 9));
+        ItemStack installed = BackpackModule.installed(player.getMainHandItem(), BackpackModule.QUIVER);
+        check(Quiver.contents(installed).get(0).getCount() == 9, "arrows put into the installed quiver were lost");
         helper.succeed();
     }
 

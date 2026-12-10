@@ -155,7 +155,7 @@ with True HealthBar), accessors for `RenderType`/`RenderSetup`, and the optional
 4. The risks (transparency of other mods' parts, True HealthBar target) are solved inside this mod.
 
 ## 10. Extension 0.2.0 – dynamic elytra flight and mount steering
-_Status: approved by the owner 2026-12-10 (answers in 10.6); F1 accepted 2026-12-10; F2 rebuilt after the owner's check (10.3), waiting for his check._
+_Status: approved by the owner 2026-12-10 (answers in 10.6); F1 accepted 2026-12-10; F2 (10.3) accepted except for the turning speed in view 4; faster there and extended to happy ghasts (10.8), waiting for his check._
 
 Owner decisions 2026-12-10: elytra flight after "Do a Barrel Roll", switchable, **without thrust – not even as a
 setting**; used in first person and in views 4 and 5. Order: finish 0.1.0, then flight, then mounts. The first version
@@ -191,8 +191,7 @@ Reference: the Better Horse mods. In first person and in views 4 and 5; the vani
 - Setting "Walk and sprint" (off by default): horses, relatives and camels walk at 33 %, full speed with the sprint key.
 - Client-only. The server turns a mount to the look it receives from the rider; therefore it receives the direction of the
   mount unless the rider attacks or uses something. Other players then see the rider looking ahead.
-- Not included: boats, nautilus, happy ghast. **Planned last: "Ghast rework"** (owner, 2026-12-10), after everything
-  else in this mod is accepted.
+- Not included: boats, nautilus.
 
 Places: `KeyboardInput.tick` (keys), `LivingEntity.travelRidden` (the rider looks ahead while the mount moves, so every
 mount keeps its own vanilla rules), `LocalPlayer.sendChanges` (look for the server), `Camera.alignWithEntity` (view).
@@ -206,7 +205,7 @@ mount keeps its own vanilla rules), `LocalPlayer.sendChanges` (look for the serv
 | Invert pitch; swap roll and yaw | off |
 | Level out automatically | off |
 | Steer mounts with the keys | on |
-| Turning speed of mounts | 100 % (5° per tick) |
+| Turning speed of mounts | 100 % (5° per tick, 10° in view 4) |
 | Walk and sprint | off |
 
 ### 10.5 Technical outline and risks
@@ -229,4 +228,14 @@ mount keeps its own vanilla rules), `LocalPlayer.sendChanges` (look for the serv
 | # | Content |
 |---|---------|
 | F1 | Elytra flight: orientation, controls, tilt, settings, tests |
-| F2 | Mount steering with the keys (10.3), fine tuning, benchmark, changelog, 0.2.0 |
+| F2 | Mount steering with the keys (10.3) |
+| F3 | Happy ghast (10.8), fine tuning, benchmark, changelog, 0.2.0 |
+
+### 10.8 Happy ghast (owner, 2026-12-10: "the same for ghasts")
+- Same keys, limits, turning speed and settings as in 10.3. "Walk and sprint" does not apply.
+- Height as in vanilla: W climbs or sinks with the look up and down (view 4: of the camera), the jump key climbs.
+- A and D no longer fly sideways; the setting "Steer mounts with the keys" brings vanilla steering back.
+- Vanilla turns a ghast only slowly after the look (a share per tick); with our steering it turns at once.
+- Views 4 and 5 keep the camera further away on big mounts, with vanilla's attribute `camera_distance`.
+- Other ghast mods (e.g. Better Happy Ghast Controls, Ghast Glide) also offer a descend key, keeping the height while
+  looking around and a sprint boost. Not built; only on the owner's wish.

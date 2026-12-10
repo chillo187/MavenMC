@@ -2,9 +2,8 @@
 _Owned by the True Perspective chat (handover name "True Third Person"). Only that chat edits this file._
 
 **Current (2026-12-10):** 0.1.0 complete and accepted by the owner, not released. 0.2.0: dynamic elytra
-flight (F1) accepted; mount steering with the keys (F2) rebuilt, waiting for the owner's check.
-
-**Later (owner, 2026-12-10): "Ghast rework"** – remind him once everything else in this mod is accepted.
+flight (F1) accepted; mount steering with the keys (F2) accepted except for the turning speed in Free Third Person;
+faster there and extended to happy ghasts (F3), waiting for the owner's check.
 
 Shared mixin targets: `Minecraft.startAttack`, `Minecraft.startUseItem` and `KeyboardInput.tick` with True Combat,
 `LivingEntityRenderer.submit` with True HealthBar. Optional hook into True HealthBar's `EntityTracker.pick` (method name
@@ -32,3 +31,5 @@ Not covered by automated tests: swimming, gliding, bow in the new views (checked
   looking around (client and server), turning, 90° limit, walk/sprint, pig. Not tested automatically: camel, strider,
   foreign servers. New mixin targets: `LivingEntity.travelRidden`, `LocalPlayer.sendChanges`.
 - 2026-12-10: owner decision: every mod chat maintains its own whiteboard card and ROADMAP line (rule in `README.md`).
+- 2026-12-10: owner: mount steering fine, only A/D in Free Third Person too slow; the same steering for ghasts. Turning
+  doubled in that view, happy ghast added (F3) with client game test in three views (direction, climbing, turning, server).

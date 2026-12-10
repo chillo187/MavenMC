@@ -10,8 +10,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   adjustable; can be switched off. Flight physics stay vanilla, there is no thrust.
 - Riding with the keys in first person, Free Third Person and Shoulder Surfing: W rides forward, A and D turn the mount,
   and the rider looks around freely (up to 90° to the side in first person and Shoulder Surfing) while the mount keeps
-  its direction. For horses and their relatives, camels, pigs and striders. Turning speed adjustable; optional walk and
+  its direction. For horses and their relatives, camels, pigs, striders and happy ghasts (these climb and
+  sink with the look as in vanilla). Turning speed adjustable; optional walk and
   sprint; can be switched off.
+- Free Third Person and Shoulder Surfing: the camera keeps more distance on big mounts, like vanilla.
 
 ## [0.1.0+mc26.3] – unreleased
 ### Added

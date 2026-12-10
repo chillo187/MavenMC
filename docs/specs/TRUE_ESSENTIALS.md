@@ -117,5 +117,7 @@ Fill (client mod). Ours runs on the client with one normal click (swap), so it w
 - An empty hand alone is no reason (hand swap, True Combat's sheath, commands). `AutoRefill` remembers the game's signals for
   one second: Fabric's use events, the break event of the server (mixin `LocalPlayer.handleEntityEvent`) and the drop key (mixin
   `MultiPlayerGameMode.dropItem`). Per tick only the two hand stacks are compared; the inventory is searched only after a signal.
+- After a refill the server may still send the old content of the hand once (more often with a slow connection). The old content
+  only counts as a new use when it stays for more than five ticks.
 - **Later step (owner 2026-12-10):** also refill from the worn backpack when the inventory has nothing. Needs support in True
   Backpacks (request in the status file).

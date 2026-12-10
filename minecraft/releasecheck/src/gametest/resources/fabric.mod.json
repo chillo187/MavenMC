@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "true_releasecheck_gametest",
+  "version": "1.0.0",
+  "name": "MavenMC Release Check",
+  "description": "Starts finished mod jars in a normal client. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["net.mavenmc.releasecheck.ReleaseCheck"]
+  }
+}

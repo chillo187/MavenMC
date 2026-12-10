@@ -1,0 +1,81 @@
+name: Release check
+
+# Builds finished mod jars and starts them in a normal Minecraft client (no development environment): alone with Fabric
+# API, with Sodium and Iris, and with an active shader pack. Publishes nothing; the jars are kept as a build artifact.
+# Guide: docs/guides/RELEASING_A_MOD.md. Runs on branches "release-check/**" or manually.
+on:
+  push:
+    branches: ["release-check/**"]
+  workflow_dispatch:
+    inputs:
+      mods:
+        description: "Mods to check, separated by spaces"
+        default: "modmenu perspective"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: minecraft
+    env:
+      MODS: ${{ inputs.mods || 'modmenu perspective' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Install virtual display and graphics drivers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers
+
+      - name: Build the jars
+        run: |
+          mkdir -p release-jars
+          for mod in $MODS; do
+            [[ "$mod" =~ ^[a-z0-9_]+$ ]] || { echo "::error::Invalid mod name"; exit 1; }
+            ./gradlew ":mods:$mod:build" --stacktrace
+            VERSION=$(sed -n 's/^mod_version=//p' "mods/$mod/gradle.properties")
+            MC=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+            JAR="mods/$mod/build/libs/true_$mod-$VERSION+mc$MC.jar"
+            unzip -l "$JAR" | grep -q "META-INF/jars/true_core-" || { echo "::error::true_core is not bundled in $JAR"; exit 1; }
+            cp "$JAR" release-jars/
+          done
+          for jar in release-jars/*.jar; do echo "== $jar"; unzip -l "$jar"; done
+          sha256sum release-jars/*.jar
+
+      - name: Upload the jars
+        uses: actions/upload-artifact@v5
+        with:
+          name: release-jars
+          path: minecraft/release-jars/*.jar
+          retention-days: 14
+
+      - name: Start with Fabric API only
+        run: ./gradlew :releasecheck:checkPlain "-PreleaseJars=$PWD/release-jars" --no-configuration-cache --stacktrace
+
+      - name: Start with Sodium and Iris
+        if: ${{ !cancelled() }}
+        run: ./gradlew :releasecheck:checkSodium "-PreleaseJars=$PWD/release-jars" --no-configuration-cache --stacktrace
+
+      - name: Start with an active shader pack
+        if: ${{ !cancelled() }}
+        run: ./gradlew :releasecheck:checkShaders "-PreleaseJars=$PWD/release-jars" --no-configuration-cache --stacktrace
+
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: release-check
+          path: |
+            minecraft/releasecheck/build/check*/screenshots/
+            minecraft/releasecheck/build/check*/logs/
+          retention-days: 14

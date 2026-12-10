@@ -27,6 +27,9 @@ fabricApi {
     }
 }
 
+/** Shader pack for the development run, see installShaderPack. */
+val shaderPack by configurations.creating
+
 dependencies {
     implementation(project(":core"))
     // Bundle true_core into the jar (jar-in-jar, ADR-0006).
@@ -43,7 +46,28 @@ dependencies {
     localRuntime(project(":mods:healthbar"))
     localRuntime(project(":mods:perspective"))
     localRuntime(project(":mods:essentials"))
+
+    // Development only (owner decision 2026-12-10): every combined run also has Sodium and Iris, like many players.
+    localRuntime("maven.modrinth:sodium:${providers.gradleProperty("sodium_version").get()}")
+    localRuntime("maven.modrinth:iris:${providers.gradleProperty("iris_version").get()}")
+    shaderPack("maven.modrinth:complementary-reimagined:${providers.gradleProperty("shader_pack_version").get()}@zip")
 }
+
+// The shader pack for the test runs: downloaded from Modrinth, never committed or redistributed. It is switched on the
+// first time; afterwards the choice made in the game stays (Iris: K toggles shaders, O opens the list).
+val installShaderPack by tasks.registering(Copy::class) {
+    from(shaderPack)
+    into(layout.projectDirectory.dir("run/shaderpacks"))
+    rename { "ComplementaryReimagined.zip" }
+    val irisSettings = layout.projectDirectory.file("run/config/iris.properties").asFile
+    doLast {
+        if (!irisSettings.exists()) {
+            irisSettings.parentFile.mkdirs()
+            irisSettings.writeText("enableShaders=true\nshaderPack=ComplementaryReimagined.zip\n")
+        }
+    }
+}
+tasks.matching { it.name == "runClient" }.configureEach { dependsOn(installShaderPack) }
 
 // Known GitHub Actions issue (Fabric docs): the test framework's network synchronizer can fail on CI runners.
 tasks.matching { it.name == "runClientGameTest" }.configureEach {

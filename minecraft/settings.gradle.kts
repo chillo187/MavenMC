@@ -22,6 +22,7 @@ rootProject.name = "mavenmc"
 
 include("core")
 include("testmod")
+include("releasecheck")
 include(":mods:modmenu")
 include(":mods:timber")
 include(":mods:hud")

@@ -1,6 +1,10 @@
 {
   "values": [
     {
+      "id": "true_accessories:universal_magnet",
+      "required": false
+    },
+    {
       "id": "true_accessories:universal_attractor",
       "required": false
     }

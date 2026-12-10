@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.mavenmc.perspective.config.PerspectiveConfig;
 import net.mavenmc.perspective.view.AimMath;
+import net.mavenmc.perspective.view.Orientation;
 import net.mavenmc.perspective.view.Side;
 import net.mavenmc.perspective.view.View;
 import net.mavenmc.perspective.view.ViewCycle;
@@ -101,6 +102,61 @@ class PerspectiveTest {
         assertEquals(0.5F, AimMath.characterAlpha(0.2, 1.5, 0.5F), EPS);
     }
 
+    private static void assertAttitude(float yaw, float pitch, float roll, Orientation actual) {
+        assertEquals(0.0F, AimMath.wrapDegrees(yaw - actual.yaw()), 0.01F, "yaw " + actual.yaw());
+        assertEquals(pitch, actual.pitch(), 0.01F);
+        assertEquals(0.0F, AimMath.wrapDegrees(roll - actual.roll()), 0.01F, "roll " + actual.roll());
+    }
+
+    @Test
+    void attitudeKeepsYawPitchAndRoll() {
+        for (float yaw = -170; yaw < 190; yaw += 40) {
+            for (float pitch = -80; pitch <= 80; pitch += 40) {
+                for (float roll = -170; roll < 180; roll += 35) {
+                    assertAttitude(yaw, pitch, roll, new Orientation(yaw, pitch, roll));
+                }
+            }
+        }
+    }
+
+    @Test
+    void flightAxesWorkLikeAPlane() {
+        Orientation level = new Orientation(30, 0, 0);
+        level.roll(40);
+        assertAttitude(30, 0, 40, level);
+        Orientation down = new Orientation(30, 0, 0);
+        down.pitch(25);
+        assertAttitude(30, 25, 0, down);
+        Orientation right = new Orientation(30, 0, 0);
+        right.yaw(20);
+        assertAttitude(50, 0, 0, right);
+        // Tilted 90 degrees to the right, pulling up turns to the right.
+        Orientation tilted = new Orientation(0, 0, 90);
+        tilted.pitch(-30);
+        assertAttitude(30, 0, 90, tilted);
+        Orientation curve = new Orientation(10, 20, 45);
+        curve.turn(15);
+        assertAttitude(25, 20, 45, curve);
+    }
+
+    @Test
+    void loopingAndFullRollComeBackWithoutDrift() {
+        Orientation loop = new Orientation(75, 0, 0);
+        for (int i = 0; i < 1800; i++) {
+            loop.pitch(-0.1);
+        }
+        // Half a looping: upside down and flying back.
+        assertAttitude(255, 0, 180, loop);
+        for (int i = 0; i < 1800 + 10 * 3600; i++) {
+            loop.pitch(-0.1);
+        }
+        assertAttitude(75, 0, 0, loop);
+        for (int i = 0; i < 10 * 3600; i++) {
+            loop.roll(0.1);
+        }
+        assertAttitude(75, 0, 0, loop);
+    }
+
     @Test
     void nameFadesOut() {
         assertEquals(255, AimMath.nameAlpha(0.0, 1.5, 0.4));
@@ -116,6 +172,9 @@ class PerspectiveTest {
             b.thirdPerson = false;
             b.distance = 250;
             b.lastView = View.SHOULDER;
+        }).withMotion(b -> {
+            b.levelOut = true;
+            b.mountTurnSpeed = 120;
         });
         JsonObject json = PerspectiveConfig.CODEC.encodeStart(JsonOps.INSTANCE, changed).getOrThrow().getAsJsonObject();
         assertEquals(changed, PerspectiveConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());

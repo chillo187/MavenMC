@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.perspective.client.Flight;
 import net.mavenmc.perspective.client.FrameTimer;
 import net.mavenmc.perspective.client.TruePerspectiveClient;
 import net.mavenmc.perspective.client.ViewName;
@@ -183,7 +184,8 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             });
             f5(context);
             expectView(context, View.SHOULDER, CameraType.THIRD_PERSON_BACK, "Shoulder Surfing Left");
-            LOGGER.info("[client-gametest] True Perspective: views, free and shoulder camera, aiming, walking, rolling, riding and fading OK");
+            flight(context, world);
+            LOGGER.info("[client-gametest] True Perspective: views, free and shoulder camera, aiming, walking, rolling, riding, fading and elytra flight OK");
         }
     }
 
@@ -341,6 +343,115 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
                     String.format(Locale.ROOT, "%.3f", nanos[nanos.length / 2] / 1.0e6),
                     String.format(Locale.ROOT, "%.3f", nanos[(int) (nanos.length * 0.95)] / 1.0e6), nanos.length);
         }
+    }
+
+    /** Elytra flight: roll, looping and level vanilla views, the character in our views, landing. */
+    private static void flight(ClientGameTestContext context, TestSingleplayerContext world) {
+        context.runOnClient(client -> {
+            var config = TruePerspectiveClient.managedConfig();
+            config.save(config.get().with(b -> {
+                b.thirdPerson = true;
+                b.thirdPersonFront = true;
+                b.free = true;
+            }));
+        });
+        world.getServer().runCommand("clear @p");
+        world.getServer().runCommand("item replace entity @p armor.chest with minecraft:elytra");
+        world.getServer().runCommand("weather clear");
+        goTo(context, View.FIRST_PERSON);
+        takeOff(context, world);
+
+        mouse(context, 100, 0, 4);
+        float roll = context.computeOnClient(client -> Flight.roll());
+        check(roll > 40.0F && roll < 80.0F, "the mouse should roll to the right, roll " + roll);
+        check(upY(context) < 0.8F, "the camera should tilt, up " + upY(context));
+        float yaw = context.computeOnClient(client -> client.player.getYRot());
+        check(yaw > 1.0F, "the tilt should pull into the curve to the right, yaw " + yaw);
+        dump(context, "flight-first-person");
+        mouse(context, -100, 0, 4);
+
+        // A looping: upside down in the middle, upright again at the end.
+        takeOff(context, world);
+        mouse(context, 0, -200, 6);
+        check(upY(context) < -0.5F, "the camera should be upside down in the looping, up " + upY(context));
+        dump(context, "flight-looping");
+        mouse(context, 0, -200, 6);
+        check(upY(context) > 0.8F, "the looping should end upright, up " + upY(context));
+        check(context.computeOnClient(client -> client.player.isFallFlying()), "the player should still glide");
+
+        for (View view : new View[] {View.FREE, View.SHOULDER}) {
+            takeOff(context, world);
+            goTo(context, view);
+            mouse(context, 100, 0, 3);
+            check(upY(context) < 0.9F, "the camera should tilt in " + view + ", up " + upY(context));
+            dump(context, "flight-" + view.name().toLowerCase(Locale.ROOT));
+            float apart = context.computeOnClient(client -> Math.abs(AimMath.wrapDegrees(
+                    client.player.getYRot() - client.gameRenderer.mainCamera().yRot())));
+            check(apart < 1.0F, "the character should fly where the camera looks, apart " + apart);
+        }
+        measure(context, "elytra flight in the shoulder view");
+
+        // Keys A and D steer, the vanilla views stay level.
+        takeOff(context, world);
+        float before = context.computeOnClient(client -> client.player.getYRot());
+        context.getInput().holdKey(options -> options.keyRight);
+        context.waitTicks(15);
+        context.getInput().releaseKey(options -> options.keyRight);
+        float after = context.computeOnClient(client -> client.player.getYRot());
+        check(AimMath.wrapDegrees(after - before) > 10.0F, "D should steer to the right, " + before + " -> " + after);
+        mouse(context, 100, 0, 3);
+        goTo(context, View.THIRD_PERSON);
+        check(upY(context) > 0.8F, "the vanilla view should stay level, up " + upY(context));
+        goTo(context, View.FIRST_PERSON);
+
+        // Landing with a tilt: the view levels out.
+        mouse(context, 100, 0, 3);
+        world.getServer().runCommand("execute as @p at @s positioned over world_surface run tp @s ~ ~1 ~");
+        for (int i = 0; i < 100 && context.computeOnClient(client -> client.player.isFallFlying()); i++) {
+            context.waitTicks(1);
+        }
+        context.waitTicks(20);
+        roll = context.computeOnClient(client -> Flight.roll());
+        check(roll == 0.0F, "the view should level out after the landing, roll " + roll);
+        dump(context, "flight-landed");
+    }
+
+    /** High in the air, gliding straight ahead (+z) and level. */
+    private static void takeOff(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("tp @p ~ 200 ~ 0 0");
+        context.waitTicks(10);
+        if (!context.computeOnClient(client -> client.player.isFallFlying())) {
+            context.getInput().pressKey(options -> options.keyJump);
+            context.waitTicks(15);
+        }
+        check(context.computeOnClient(client -> client.player.isFallFlying()), "the player should glide");
+        // Level out what an earlier manoeuvre left.
+        context.runOnClient(client -> TruePerspectiveClient.managedConfig().save(
+                TruePerspectiveClient.config().withMotion(b -> b.levelOut = true)));
+        context.waitTicks(80);
+        context.runOnClient(client -> TruePerspectiveClient.managedConfig().save(
+                TruePerspectiveClient.config().withMotion(b -> b.levelOut = false)));
+        world.getServer().runCommand("tp @p ~ 200 ~ 0 0");
+        context.waitTicks(5);
+    }
+
+    private static void mouse(ClientGameTestContext context, int dx, int dy, int steps) {
+        for (int i = 0; i < steps; i++) {
+            context.getInput().moveCursor(dx, dy);
+            context.waitTicks(1);
+        }
+        context.waitTicks(10);
+    }
+
+    private static float upY(ClientGameTestContext context) {
+        return context.computeOnClient(client -> client.gameRenderer.mainCamera().upVector().y());
+    }
+
+    private static void goTo(ClientGameTestContext context, View view) {
+        for (int i = 0; i < 5 && context.computeOnClient(Views::current) != view; i++) {
+            f5(context);
+        }
+        check(context.computeOnClient(Views::current) == view, "F5 should reach " + view);
     }
 
     private static KeyMapping combatKey(String field) {

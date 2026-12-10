@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
+## [0.2.0+mc26.3] – unreleased
+### Added
+- Dynamic elytra flight in first person, Free Third Person and Shoulder Surfing: the mouse rolls and pitches, A and D
+  yaw, loopings and full rolls are possible, a tilt pulls into the curve; camera and character tilt together and level
+  out after the flight. Sensitivity, smoothing, banking, inverted pitch, swapped controls and automatic levelling are
+  adjustable; can be switched off. Flight physics stay vanilla, there is no thrust.
+- Own turning speed for mounts in Free Third Person.
+
 ## [0.1.0+mc26.3] – unreleased
 ### Added
 - Client-only; works on vanilla servers. Settings in the True settings screen.

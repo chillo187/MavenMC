@@ -119,6 +119,13 @@ public final class OwnCamera {
         lastPitch = player.getXRot();
     }
 
+    /** Elytra flight: new direction of the camera; the player follows in {@link #pick}. */
+    static void look(LocalPlayer player, float newYaw, float newPitch) {
+        sync(player);
+        yaw += AimMath.wrapDegrees(newYaw - yaw);
+        pitch = Mth.clamp(newPitch, -90.0F, 90.0F);
+    }
+
     public static float yaw(LocalPlayer player) {
         sync(player);
         return yaw;
@@ -146,7 +153,11 @@ public final class OwnCamera {
         Vec3 back = Vec3.directionFromRotation(pitch, yaw).scale(-(free ? config.freeDistance() : config.distance()) * scale);
         double radians = Math.toRadians(yaw);
         double side = free ? 0.0 : config.sideways() * scale * sidePosition;
-        Vec3 beside = new Vec3(-Math.cos(radians) * side, free ? 0.0 : config.height() * scale, -Math.sin(radians) * side);
+        // While flying with roll, "beside" tilts with the camera.
+        double tilt = Math.toRadians(Flight.roll());
+        double level = side * Math.cos(tilt);
+        Vec3 beside = new Vec3(-Math.cos(radians) * level, free ? 0.0 : config.height() * scale, -Math.sin(radians) * level)
+                .add(Vec3.directionFromRotation(pitch - 90.0F, yaw).scale(-side * Math.sin(tilt)));
 
         // First to the side, then back: a wall behind the player only shortens the distance, so the head does not slide
         // in front of the crosshair. Walls pull the camera in at once; afterwards it glides back.
@@ -231,6 +242,8 @@ public final class OwnCamera {
         turnedAt = now;
         if (acting(player)) {
             rotate(player, exact[0], exact[1]);
+        } else if (Flight.active()) {
+            rotate(player, yaw, pitch);
         } else if (!free() || player.isFallFlying()) {
             float[] idle = free() ? new float[] {yaw, pitch} : aim(player, partialTick, MIN_IDLE_DISTANCE);
             rotate(player, AimMath.approach(player.getYRot(), idle[0], share),
@@ -321,7 +334,9 @@ public final class OwnCamera {
         boolean walking = left != 0.0F || forward != 0.0F;
         boolean turning = free() && !acting(player) && !player.isFallFlying();
         if (walking && turning && (player.getVehicle() == null || player.getVehicle() instanceof LivingEntity)) {
-            double speed = WALK_TURN_SPEED * TruePerspectiveClient.config().turnSpeed() / 100.0;
+            PerspectiveConfig config = TruePerspectiveClient.config();
+            double speed = WALK_TURN_SPEED / 100.0
+                    * (player.isPassenger() ? config.motion().mountTurnSpeed() : config.turnSpeed());
             float share = AimMath.ease(TICK_SECONDS, speed);
             // Under water the player also swims up and down with the camera; on land he looks straight ahead.
             float wantedPitch = player.isUnderWater() ? pitch * forward / (float) Math.hypot(left, forward) : 0.0F;

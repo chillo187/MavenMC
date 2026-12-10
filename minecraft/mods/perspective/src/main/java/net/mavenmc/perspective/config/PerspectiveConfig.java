@@ -1,5 +1,6 @@
 package net.mavenmc.perspective.config;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -30,11 +31,12 @@ import net.mavenmc.perspective.view.View;
  * @param fadeStrength     transparency in percent when the camera is very near
  * @param fadeDistance     distance from the camera at which it begins
  * @param lastView         last used view (not shown in the settings)
+ * @param motion           elytra flight and mounts
  */
 public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, boolean free, boolean shoulder, boolean showName,
                                 boolean rememberView, Side side, int distance, int sideways, int height,
                                 int freeDistance, int turnSpeed, boolean fade, int fadeStrength, int fadeDistance,
-                                View lastView) {
+                                View lastView, MotionConfig motion) {
     public static final String MOD_ID = "true_perspective";
     public static final int MIN_DISTANCE = 100;
     public static final int MAX_DISTANCE = 800;
@@ -50,7 +52,7 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
 
     /** Shoulder offsets like the reference: 4 blocks back, 0.75 blocks to the side. */
     public static final PerspectiveConfig DEFAULTS = new PerspectiveConfig(true, true, true, true, true, true, Side.RIGHT,
-            400, 75, 0, 400, 100, true, 50, 200, View.FIRST_PERSON);
+            400, 75, 0, 400, 100, true, 50, 200, View.FIRST_PERSON, MotionConfig.DEFAULTS);
 
     public static final Codec<PerspectiveConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "thirdPerson", DEFAULTS.thirdPerson()).forGetter(PerspectiveConfig::thirdPerson),
@@ -68,8 +70,13 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
             ConfigField.of(Codec.BOOL, "fade", DEFAULTS.fade()).forGetter(PerspectiveConfig::fade),
             ConfigField.of(Codec.intRange(MIN_FADE_STRENGTH, MAX_FADE_STRENGTH), "fadeStrength", DEFAULTS.fadeStrength()).forGetter(PerspectiveConfig::fadeStrength),
             ConfigField.of(Codec.intRange(MIN_FADE_DISTANCE, MAX_FADE_DISTANCE), "fadeDistance", DEFAULTS.fadeDistance()).forGetter(PerspectiveConfig::fadeDistance),
-            ConfigField.of(ConfigField.enumCodec(View.class), "lastView", DEFAULTS.lastView()).forGetter(PerspectiveConfig::lastView)
-    ).apply(instance, PerspectiveConfig::new));
+            // A record codec takes 16 fields at most, so the last one carries two parts; the file stays flat.
+            Codec.mapPair(ConfigField.of(ConfigField.enumCodec(View.class), "lastView", DEFAULTS.lastView()), MotionConfig.CODEC)
+                    .forGetter(c -> Pair.of(c.lastView(), c.motion()))
+    ).apply(instance, (thirdPerson, thirdPersonFront, free, shoulder, showName, rememberView, side, distance, sideways, height,
+                       freeDistance, turnSpeed, fade, fadeStrength, fadeDistance, rest) -> new PerspectiveConfig(thirdPerson,
+            thirdPersonFront, free, shoulder, showName, rememberView, side, distance, sideways, height, freeDistance, turnSpeed,
+            fade, fadeStrength, fadeDistance, rest.getFirst(), rest.getSecond())));
 
     public static final ConfigSpec<PerspectiveConfig> SPEC = new ConfigSpec<>(MOD_ID, 1, CODEC, DEFAULTS, List.of());
 
@@ -84,11 +91,22 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
             .category("free")
             .intRange("freeDistance", MIN_DISTANCE, MAX_DISTANCE, PerspectiveConfig::freeDistance, (c, v) -> c.with(b -> b.freeDistance = v))
             .intRange("turnSpeed", MIN_TURN_SPEED, MAX_TURN_SPEED, PerspectiveConfig::turnSpeed, (c, v) -> c.with(b -> b.turnSpeed = v))
+            .intRange("mountTurnSpeed", MIN_TURN_SPEED, MAX_TURN_SPEED, c -> c.motion().mountTurnSpeed(), (c, v) -> c.withMotion(b -> b.mountTurnSpeed = v))
             .category("shoulder")
             .choice("side", Side.class, PerspectiveConfig::side, (c, v) -> c.with(b -> b.side = v))
             .intRange("distance", MIN_DISTANCE, MAX_DISTANCE, PerspectiveConfig::distance, (c, v) -> c.with(b -> b.distance = v))
             .intRange("sideways", 0, MAX_SIDEWAYS, PerspectiveConfig::sideways, (c, v) -> c.with(b -> b.sideways = v))
             .intRange("height", -MAX_HEIGHT, MAX_HEIGHT, PerspectiveConfig::height, (c, v) -> c.with(b -> b.height = v))
+            .category("flight")
+            .toggle("elytraFlight", c -> c.motion().elytraFlight(), (c, v) -> c.withMotion(b -> b.elytraFlight = v))
+            .intRange("rollSensitivity", MotionConfig.MIN_SENSITIVITY, MotionConfig.MAX_SENSITIVITY, c -> c.motion().rollSensitivity(), (c, v) -> c.withMotion(b -> b.rollSensitivity = v))
+            .intRange("pitchSensitivity", MotionConfig.MIN_SENSITIVITY, MotionConfig.MAX_SENSITIVITY, c -> c.motion().pitchSensitivity(), (c, v) -> c.withMotion(b -> b.pitchSensitivity = v))
+            .intRange("yawSensitivity", MotionConfig.MIN_SENSITIVITY, MotionConfig.MAX_SENSITIVITY, c -> c.motion().yawSensitivity(), (c, v) -> c.withMotion(b -> b.yawSensitivity = v))
+            .intRange("smoothing", 0, 100, c -> c.motion().smoothing(), (c, v) -> c.withMotion(b -> b.smoothing = v))
+            .intRange("banking", 0, 100, c -> c.motion().banking(), (c, v) -> c.withMotion(b -> b.banking = v))
+            .toggle("invertPitch", c -> c.motion().invertPitch(), (c, v) -> c.withMotion(b -> b.invertPitch = v))
+            .toggle("swapRollAndYaw", c -> c.motion().swapRollAndYaw(), (c, v) -> c.withMotion(b -> b.swapRollAndYaw = v))
+            .toggle("levelOut", c -> c.motion().levelOut(), (c, v) -> c.withMotion(b -> b.levelOut = v))
             .category("fade")
             .toggle("fade", PerspectiveConfig::fade, (c, v) -> c.with(b -> b.fade = v))
             .intRange("fadeStrength", MIN_FADE_STRENGTH, MAX_FADE_STRENGTH, PerspectiveConfig::fadeStrength, (c, v) -> c.with(b -> b.fadeStrength = v))
@@ -104,6 +122,11 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
             case FREE -> free;
             case SHOULDER -> shoulder;
         };
+    }
+
+    /** Changed copy of the settings for elytra flight and mounts. */
+    public PerspectiveConfig withMotion(Consumer<MotionConfig.Builder> change) {
+        return with(b -> b.motion = motion.with(change));
     }
 
     /** Changed copy. */
@@ -131,6 +154,7 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
         public int fadeStrength;
         public int fadeDistance;
         public View lastView;
+        public MotionConfig motion;
 
         private Builder(PerspectiveConfig c) {
             thirdPerson = c.thirdPerson;
@@ -149,11 +173,13 @@ public record PerspectiveConfig(boolean thirdPerson, boolean thirdPersonFront, b
             fadeStrength = c.fadeStrength;
             fadeDistance = c.fadeDistance;
             lastView = c.lastView;
+            motion = c.motion;
         }
 
         private PerspectiveConfig build() {
             return new PerspectiveConfig(thirdPerson, thirdPersonFront, free, shoulder, showName, rememberView, side,
-                    distance, sideways, height, freeDistance, turnSpeed, fade, fadeStrength, fadeDistance, lastView);
+                    distance, sideways, height, freeDistance, turnSpeed, fade, fadeStrength, fadeDistance, lastView,
+                    motion);
         }
     }
 }

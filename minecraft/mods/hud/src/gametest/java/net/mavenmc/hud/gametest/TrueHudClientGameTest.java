@@ -88,10 +88,14 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("true_hud-inspector-chest");
             // I3b: a baby chicken with speed right in front of the player – server data (effect, growth time).
             world.getServer().runCommand("execute as @a at @s run setblock ~ ~-1 ~ minecraft:stone");
-            world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
-            world.getServer().runCommand("execute as @a at @s run summon minecraft:chicken ^ ^ ^1.5 {Age:-24000,NoAI:1b,Tags:[\"true_hud_test\"]}");
+            world.getServer().runCommand("execute as @a at @s run summon minecraft:chicken ~1.5 ~ ~ {Age:-24000,NoAI:1b,Tags:[\"true_hud_test\"]}");
             world.getServer().runCommand("effect give @e[tag=true_hud_test] minecraft:speed 60 1");
+            context.waitTicks(2);
+            world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ facing entity @e[tag=true_hud_test,limit=1] feet");
             context.waitTicks(15);
+            LOGGER.info("[client-gametest] Inspector target for entity data: {}", context.computeOnClient(client ->
+                    ((net.mavenmc.hud.client.modules.InspectorModule) net.mavenmc.hud.client.HudModules.find(HudConfig.INSPECTOR)
+                            .orElseThrow()).currentName()));
             String entityLines = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.InspectorModule)
                     net.mavenmc.hud.client.HudModules.find(HudConfig.INSPECTOR).orElseThrow()).serverLines());
             LOGGER.info("[client-gametest] Inspector entity data: {}", entityLines.replace('\n', '|'));

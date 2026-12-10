@@ -71,6 +71,16 @@ public final class HudRenderer implements HudElement {
     static void draw(GuiGraphicsExtractor graphics, Minecraft minecraft, HudModule module, ModuleLayout layout, int hudScale,
                      int screenWidth, int screenHeight) {
         LayoutMath.Rect rect = bounds(minecraft, module, layout, hudScale, screenWidth, screenHeight);
+        if (module instanceof net.mavenmc.hud.client.modules.InspectorModule && layout.anchor().row() == 0) {
+            // Like Jade's "push down": stay below the boss bars (vanilla: first bar at y 12, then every 19 px).
+            int bars = ((net.mavenmc.hud.client.mixin.BossHealthOverlayAccessor) minecraft.gui.hud.getBossOverlay()).trueHud$events().size();
+            if (bars > 0) {
+                int below = Math.min(12 + bars * 19, screenHeight / 3);
+                if (rect.y() < below) {
+                    rect = new LayoutMath.Rect(rect.x(), below, rect.width(), rect.height());
+                }
+            }
+        }
         float factor = LayoutMath.scaleFactor(hudScale, layout.scale());
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();

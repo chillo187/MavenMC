@@ -15,6 +15,12 @@
       "net.mavenmc.hud.client.TrueHudClient"
     ]
   },
+  "mixins": [
+    {
+      "config": "true_hud.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.3",

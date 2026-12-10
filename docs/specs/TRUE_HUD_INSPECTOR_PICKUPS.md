@@ -50,7 +50,7 @@
   We do exactly that (max. 4 requests/s, only for the current target, range and loaded check on the server).
 - **Mixins.** Jade uses 13 mixins (e.g. boss bar, fog, item rendering, key mappings, creative screen). **D4:** our
   plan needs none for the inspector (Fabric HUD API + `hitResult`); boss-bar push-down uses the public boss
-  bar list of the client.
+  bar count via one read-only accessor mixin (approved 2026-12-10).
 - **Extension point.** Jade has a plugin API (`IWailaPlugin`, providers per block/entity). We add the same idea to
   the existing True HUD API: `InspectorProvider` (block/entity → lines), registered in the `true_hud`
   entrypoint, so True mods can add lines (e.g. True Backpacks: backpack contents). EIGENER VORSCHLAG – the
@@ -121,6 +121,7 @@ Benchmark (inspector + pickups visible) like section 4 of `TRUE_HUD.md`; target 
 - **D1** No toggle key (Jade: key toggles, default shown) – owner decision 2.
 - **D2** Vanilla reach only, no own ray trace (Jade: own ray trace, extended reach up to 20) – performance.
 - **D3** Lines rebuilt only on change (Jade: every tick) – performance.
-- **D4** No mixins for the inspector (Jade: 13) – robustness, fewer conflicts.
+- **D4** Inspector without mixins except one read-only accessor for the number of boss bars (Jade: 13 mixins) –
+  robustness, fewer conflicts. The accessor was approved by the owner on 2026-12-10 (26.3 has no public way).
 - **D5** Pickups: icon slides out, text/background fade; no render mixins (Pick Up Notifier: 4 mixins for
   transparent icons) – performance and robustness.

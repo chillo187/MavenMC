@@ -56,7 +56,12 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
         /** Icon, name with level and remaining time. */
         ICON_NAME_TIME,
         /** Icon in a frame with the level, remaining time in a frame beside it. */
-        BOXED
+        BOXED,
+        /**
+         * Vanilla effect tiles with a small bar for the remaining time, coloured like the effect (like the mod
+         * Status Effect Bars, owner request 2026-12-10).
+         */
+        BARS
     }
 
     public static final String MOD_ID = "true_hud";

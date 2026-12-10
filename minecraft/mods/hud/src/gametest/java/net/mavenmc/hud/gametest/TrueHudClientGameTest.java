@@ -46,6 +46,13 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
             setVisible(context, true);
             context.waitTicks(10);
             context.takeScreenshot("true_hud-all-modules");
+            // Potion style like Status Effect Bars (2026-12-10): a harmful effect for the second row, then back.
+            world.getServer().runCommand("effect give @a minecraft:weakness 60 0");
+            setPotionStyle(context, HudConfig.PotionStyle.BARS);
+            context.waitTicks(3);
+            context.takeScreenshot("true_hud-potion-bars");
+            setPotionStyle(context, HudConfig.PotionStyle.ICON_TIME);
+            world.getServer().runCommand("effect clear @a minecraft:weakness");
             expectDrawn(context, 5, "inventory, armor, potion, inspector and the example module from another mod");
             if (context.computeOnClient(client -> net.mavenmc.hud.client.HudModules.find("someone_else:example").isPresent())) {
                 throw new AssertionError("a module with a foreign id must be rejected");
@@ -181,6 +188,16 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
         if (drawn != expected) {
             throw new AssertionError("expected " + expected + " drawn HUD modules (" + what + "), got " + drawn);
         }
+    }
+
+    private static void setPotionStyle(ClientGameTestContext context, HudConfig.PotionStyle style) {
+        Optional<String> error = context.computeOnClient(client -> {
+            var managed = TrueHudClient.managedConfig();
+            return managed.save(managed.get().withPotionStyle(style));
+        });
+        error.ifPresent(message -> {
+            throw new AssertionError("could not save the True HUD config: " + message);
+        });
     }
 
     private static void setVisible(ClientGameTestContext context, boolean visible) {

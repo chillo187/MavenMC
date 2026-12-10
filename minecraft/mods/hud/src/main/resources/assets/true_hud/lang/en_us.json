@@ -135,5 +135,6 @@
   "true_hud.config.pickupShortNumbers": "Short numbers",
   "true_hud.config.pickupShortNumbers.tooltip": "1000 is shown as 1K, 1500000 as 1.5M.",
   "true_hud.config.pickupHideCommon": "Hide common items",
-  "true_hud.config.pickupHideCommon.tooltip": "Items with the rarity \"common\" (white name) are not listed."
+  "true_hud.config.pickupHideCommon.tooltip": "Items with the rarity \"common\" (white name) are not listed.",
+  "true_hud.config.potionStyle.bars": "Tiles with bars (like Status Effect Bars)"
 }

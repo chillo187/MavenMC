@@ -135,5 +135,6 @@
   "true_hud.config.pickupShortNumbers": "Kurze Zahlen",
   "true_hud.config.pickupShortNumbers.tooltip": "1000 wird als 1K angezeigt, 1500000 als 1.5M.",
   "true_hud.config.pickupHideCommon": "Gewöhnliche ausblenden",
-  "true_hud.config.pickupHideCommon.tooltip": "Gegenstände mit der Seltenheit „gewöhnlich“ (weißer Name) werden nicht angezeigt."
+  "true_hud.config.pickupHideCommon.tooltip": "Gegenstände mit der Seltenheit „gewöhnlich“ (weißer Name) werden nicht angezeigt.",
+  "true_hud.config.potionStyle.bars": "Kacheln mit Balken (wie Status Effect Bars)"
 }

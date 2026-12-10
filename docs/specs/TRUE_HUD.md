@@ -113,3 +113,5 @@ HUD modules through a small API, so no mechanic needs its own hard-wired overlay
     settings screen with icon tabs (owner choice: HUD first, then the settings screen).
 10. After the 2.15 check (2026-12-03): Ping HUD removed (config v4); editor like the owner's mock-up: darkened
     game, dotted grid, coloured module boxes with name and an eye to show/hide, snapping to grid/edges/modules.
+
+- 2026-12-10 (owner request): fourth Potion HUD style "BARS" after the mod Status Effect Bars (A5b84, LGPL-3.0): vanilla effect tiles, beneficial row above harmful row, filled from the right; a 1 px bar in the effect colour shows the remaining time against the longest duration seen since the effect started (the client does not know the start duration – same as Status Effect Bars); no bar for infinite and beacon effects. Bars in the inventory effect list (also part of Status Effect Bars) not built – would need a screen mixin.

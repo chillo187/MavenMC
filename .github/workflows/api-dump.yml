@@ -31,11 +31,28 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           echo "JAR=$JAR"
           JAR="$JAR:$FAPI"
-          for c in 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' net.minecraft.world.level.block.state.BlockBehaviour net.minecraft.world.entity.player.Player net.minecraft.core.registries.BuiltInRegistries net.minecraft.core.Registry net.minecraft.core.DefaultedRegistry net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents net.minecraft.world.level.block.SaplingBlock net.minecraft.world.level.block.state.BlockState; do
-            echo "===== PUBLIC $c"
-            javap -cp "$JAR" -public "$c" | grep -E "class|interface|DestroyProgress|DestroySpeed|getDestroySpeed|hasCorrectToolForDrops| BLOCK;|getKey|getOptional|getValue|containsKey|KeyMapping\(|Category|register|consumeClick|isDown|END_CLIENT_TICK|canSurvive|KEYSYM|UNKNOWN|getId" || echo "MISSING $c"
-          done
-          find ~/.gradle/caches -name 'fabric-key*.jar' | head -3
+          CLIENT=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/Minecraft.class" && echo "{}"' | head -1)
+          ALL="$JAR:$CLIENT"
+          d() { echo "===== $1"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
+          d net.minecraft.client.gui.components.BossHealthOverlay "events|Map"
+          d net.minecraft.client.multiplayer.MultiPlayerGameMode "destroyBlockPos|destroyProgress|getDestroyStage|isDestroying"
+          d net.minecraft.world.level.block.CropBlock "getAge|getMaxAge|isMaxAge|AGE"
+          d net.minecraft.world.level.block.state.properties.BlockStateProperties "AGE_|POWER|DELAY|MODE_COMPARATOR|NOTE|NOTEBLOCK_INSTRUMENT|LEVEL_HONEY|HAS_RECORD|HAS_BOOK|CHISELED_BOOKSHELF"
+          d net.minecraft.world.level.block.state.StateHolder "hasProperty|getValue|getOptionalValue"
+          d net.minecraft.world.level.block.state.properties.IntegerProperty "getPossibleValues|min|max|public"
+          d net.minecraft.world.entity.player.Player "hasCorrectToolForDrops|blockInteractionRange|getMainHandItem"
+          d net.minecraft.world.item.ItemStack "isCorrectToolForDrops|getDestroySpeed"
+          d net.minecraft.tags.BlockTags "MINEABLE_WITH|NEEDS_"
+          d net.minecraft.world.entity.npc.villager.Villager "getVillagerData"
+          d net.minecraft.world.entity.npc.Villager "getVillagerData"
+          d net.minecraft.world.entity.npc.VillagerData "profession|level|public"
+          d net.minecraft.world.entity.npc.villager.VillagerData "profession|level|public"
+          d net.minecraft.world.entity.AgeableMob "getAge|isBaby"
+          d net.minecraft.world.level.block.state.properties.NoteBlockInstrument "public|getSerializedName"
+          d net.minecraft.world.level.block.EnchantingTableBlock "BOOKSHELF_OFFSETS|isValidBookShelf"
+          d net.minecraft.world.level.block.ChiseledBookShelfBlock "SLOT_OCCUPIED|getHitSlot"
+          d net.minecraft.world.level.block.state.properties.ComparatorMode "public"
+          d net.minecraft.world.level.Level "getSignal|getBestNeighborSignal|getDirectSignalTo"
           exit 0
           for c in \
             net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents \

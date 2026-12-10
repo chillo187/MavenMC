@@ -42,6 +42,7 @@ dependencies {
     localRuntime(project(":mods:accessories"))
     localRuntime(project(":mods:healthbar"))
     localRuntime(project(":mods:perspective"))
+    localRuntime(project(":mods:essentials"))
 }
 
 // Known GitHub Actions issue (Fabric docs): the test framework's network synchronizer can fail on CI runners.

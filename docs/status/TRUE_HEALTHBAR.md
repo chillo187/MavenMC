@@ -2,8 +2,8 @@
 
 _Owned by the True HealthBar chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** HB1–HB3f accepted 2026-12-09. HB4 (icon, CHANGELOG, benchmark, 0.1.0) and HB5 (mini-boss bars,
-spec 24) built, waiting for the owner's final check.
+**Current:** HB1–HB3f accepted 2026-12-09. HB4 (icon, CHANGELOG, benchmark) and HB5 (mini-boss bars, spec 24)
+accepted 2026-12-10 – **0.1.0 complete**, not released (release only with owner approval).
 
 ## Requests to other chats
 - (none)
@@ -40,3 +40,4 @@ spec 24) built, waiting for the owner's final check.
 - 2026-12-09: HB3f – Barebones removed, boss name gap/centring, no bars on armor stands (spec 22).
 - 2026-12-09: HB3 accepted (owner). HB4 – icon, CHANGELOG, benchmark (0.052 ms default, 0.287 ms heavy per frame), spec 23.
 - 2026-12-09: owner approved B6 → HB5 mini-boss bars (Warden, Elder Guardian, Ravager by default; spec 24).
+- 2026-12-10: owner final check passed – HB4 and HB5 accepted, True HealthBar 0.1.0 complete (not released).

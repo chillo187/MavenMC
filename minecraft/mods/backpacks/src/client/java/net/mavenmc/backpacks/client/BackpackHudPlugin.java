@@ -52,6 +52,7 @@ public final class BackpackHudPlugin implements TrueHudPlugin {
             }
             cachedStacks.forEach(sink);
         }
+    }
 
     static final class BackpackModule implements HudModule {
         /** Right of the hotbar, like True HUD's own modules beside the hotbar (owner preference). */

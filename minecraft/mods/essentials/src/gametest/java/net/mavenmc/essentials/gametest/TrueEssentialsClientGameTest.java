@@ -136,7 +136,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             fillInventory(world);
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = player(server);
-                BlockPos pos = player.blockPosition().above(3);
+                BlockPos pos = player.blockPosition().east(2); // on the ground, a falling anvil would close the screen
                 player.level().setBlockAndUpdate(pos, Blocks.ANVIL.defaultBlockState());
                 player.openMenu(Blocks.ANVIL.defaultBlockState().getMenuProvider(player.level(), pos));
                 player.containerMenu.getSlot(0).set(new ItemStack(Items.IRON_SWORD));
@@ -146,6 +146,8 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             context.waitTicks(5);
             context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
             context.waitTicks(5);
+            check(context.computeOnClient(client -> client.gui.screen() instanceof AnvilScreen screen && screen.isInputCaptured()),
+                    "the name field of the anvil does not take the key");
             checkInventoryUnsorted(world, "typing in the anvil sorted the inventory");
             close(context);
 

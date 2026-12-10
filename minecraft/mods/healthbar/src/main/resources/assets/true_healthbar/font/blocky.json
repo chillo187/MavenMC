@@ -1,0 +1,17 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "true_healthbar:font/blocky.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "0123456789.+-x\u0000\u0000"
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

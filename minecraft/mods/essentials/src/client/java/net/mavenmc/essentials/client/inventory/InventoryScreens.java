@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
-import net.mavenmc.essentials.config.EssentialsConfig;
+import net.mavenmc.essentials.config.InventorySettings;
 import net.mavenmc.essentials.inventory.InventoryAction;
 import net.mavenmc.essentials.inventory.MenuSlots;
 import net.minecraft.client.Minecraft;
@@ -91,7 +91,7 @@ public final class InventoryScreens {
     }
 
     private static List<ActionButton> createButtons(AbstractContainerMenu menu, LocalPlayer player, boolean storage) {
-        EssentialsConfig config = TrueEssentialsClient.CONFIG.get();
+        InventorySettings config = TrueEssentialsClient.CONFIG.get().inventory();
         List<ActionButton> buttons = new ArrayList<>();
         if (!config.sorting()) {
             return buttons;
@@ -116,7 +116,7 @@ public final class InventoryScreens {
         return slots.stream().mapToInt(slot -> slot.y).min().orElseThrow() - ABOVE_SLOTS;
     }
 
-    private static void addRow(List<ActionButton> buttons, EssentialsConfig config, int right, int y, boolean playerSide,
+    private static void addRow(List<ActionButton> buttons, InventorySettings config, int right, int y, boolean playerSide,
                                boolean transfers) {
         int x = right - ActionButton.SIZE;
         String direction = playerSide ? "to_container" : "to_player";
@@ -155,7 +155,7 @@ public final class InventoryScreens {
     private static boolean sortByKey(AbstractContainerScreen<?> screen) {
         Minecraft minecraft = Minecraft.getInstance();
         AbstractContainerMenu menu = screen.getMenu();
-        if (minecraft.player == null || !TrueEssentialsClient.CONFIG.get().sorting() || menu == foreignMenu) {
+        if (minecraft.player == null || !TrueEssentialsClient.CONFIG.get().inventory().sorting() || menu == foreignMenu) {
             return false;
         }
         if (isBackpack(menu)) {

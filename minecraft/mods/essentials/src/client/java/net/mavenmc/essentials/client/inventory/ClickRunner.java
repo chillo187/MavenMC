@@ -4,7 +4,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
-import net.mavenmc.essentials.config.EssentialsConfig;
+import net.mavenmc.essentials.config.InventorySettings;
 import net.mavenmc.essentials.inventory.InventoryAction;
 import net.mavenmc.essentials.inventory.InventoryActionPayload;
 import net.mavenmc.essentials.inventory.MenuClicker;
@@ -59,7 +59,7 @@ public final class ClickRunner {
         if (player == null || minecraft.gameMode == null || player.isSpectator() || isRunning()) {
             return false;
         }
-        EssentialsConfig config = TrueEssentialsClient.CONFIG.get();
+        InventorySettings config = TrueEssentialsClient.CONFIG.get().inventory();
         // The creative inventory only exists on the client; the server works on the normal inventory menu behind it.
         boolean creativeScreen = minecraft.gui.screen() instanceof CreativeModeInventoryScreen;
         AbstractContainerMenu menu = creativeScreen ? player.inventoryMenu : player.containerMenu;
@@ -109,7 +109,7 @@ public final class ClickRunner {
             return;
         }
         if (minecraft.player == null || minecraft.gameMode == null || minecraft.player.containerMenu.containerId != taskMenu
-                || minecraft.gui.screen() == null || task.run(TrueEssentialsClient.CONFIG.get().clicksPerTick())) {
+                || minecraft.gui.screen() == null || task.run(TrueEssentialsClient.CONFIG.get().inventory().clicksPerTick())) {
             task = null;
         }
     }

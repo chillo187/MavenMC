@@ -18,7 +18,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True Core | 0.3.0 | bundled in every mod; changes need a lock (see below) | – |
 | True ModMenu | 0.1.1 | released internally | `docs/status/TRUE_MODMENU.md` |
 | True Timber | 0.1.0 | released internally | `docs/status/TRUE_TIMBER.md` |
-| True HUD | 0.1.0 | released internally | `docs/status/TRUE_HUD.md` |
+| True HUD | 0.1.0 (0.2.0 in development: Inspector, Pick-up Notifier) | released internally | `docs/status/TRUE_HUD.md` |
 | True Combat | 0.8.0 | in development (own chat) | `docs/status/TRUE_COMBAT.md` |
 | True Weapons | 0.1.0 | 0.1.0 complete 2026-12-06 (W1–W5 checked by the owner); not released (own chat) | `docs/status/TRUE_WEAPONS.md` |
 | True Backpacks | 0.5.0 | 0.5.0 finished 2026-12-10; modules rework M1–M5 for 0.6.0 started (spec section 13); not released (own chat) | `docs/status/TRUE_BACKPACKS.md` |

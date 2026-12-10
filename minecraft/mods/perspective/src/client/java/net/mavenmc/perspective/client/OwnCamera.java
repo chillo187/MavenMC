@@ -12,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -150,7 +151,8 @@ public final class OwnCamera {
 
         double scale = player.getScale() / 100.0;
         boolean free = free();
-        Vec3 back = Vec3.directionFromRotation(pitch, yaw).scale(-(free ? config.freeDistance() : config.distance()) * scale);
+        Vec3 back = Vec3.directionFromRotation(pitch, yaw).scale(-(free ? config.freeDistance() : config.distance())
+                * Math.max(scale, mountScale(player)));
         double radians = Math.toRadians(yaw);
         double side = free ? 0.0 : config.sideways() * scale * sidePosition;
         // While flying with roll, "beside" tilts with the camera.
@@ -170,6 +172,12 @@ public final class OwnCamera {
         offset = position.subtract(player.getEyePosition(partialTick));
         FrameTimer.end(timer);
         return position;
+    }
+
+    /** Big mounts need a camera further away. Vanilla's own rule: the camera distance of the mount, 4 blocks is normal. */
+    private static double mountScale(LocalPlayer player) {
+        return player.getVehicle() instanceof LivingEntity mount
+                ? mount.getScale() * mount.getAttributeValue(Attributes.CAMERA_DISTANCE) / 4.0 / 100.0 : 0.0;
     }
 
     private static double glide(double current, double free, float share) {

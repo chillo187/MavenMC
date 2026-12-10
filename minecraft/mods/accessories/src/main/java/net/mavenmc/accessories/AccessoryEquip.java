@@ -80,8 +80,8 @@ public final class AccessoryEquip {
                     inventory.setItem(i, held.split(1));
                     if (held.isEmpty()) {
                         player.setItemInHand(hand, worn);
-                    } else if (!player.getInventory().add(worn)) {
-                        player.drop(worn, false);
+                    } else {
+                        player.getInventory().placeItemBackInInventory(worn);
                     }
                     equipSound(player);
                     return true;

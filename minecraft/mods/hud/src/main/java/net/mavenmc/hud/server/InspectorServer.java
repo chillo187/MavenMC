@@ -18,7 +18,11 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.mavenmc.hud.mixin.ArmadilloAccessor;
+import net.mavenmc.hud.mixin.ZombieVillagerAccessor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -117,7 +121,11 @@ public final class InspectorServer {
         }
         int age = entity instanceof AgeableMob ageable ? ageable.getAge() : 0;
         int eggTicks = entity instanceof Chicken chicken && !chicken.isBaby() ? Math.max(0, chicken.eggTime) : -1;
-        ServerPlayNetworking.send(player, new EntityDataPayload(entityId, effects, owner, age, eggTicks));
+        int dropTicks = entity instanceof Armadillo armadillo && !armadillo.isBaby()
+                ? Math.max(0, ((ArmadilloAccessor) armadillo).trueHud$scuteTime()) : -1;
+        int conversionTicks = entity instanceof ZombieVillager zombie && zombie.isConverting()
+                ? Math.max(0, ((ZombieVillagerAccessor) zombie).trueHud$conversionTime()) : -1;
+        ServerPlayNetworking.send(player, new EntityDataPayload(entityId, effects, owner, age, eggTicks, dropTicks, conversionTicks));
     }
 
     public static void forget(ServerPlayer player) {

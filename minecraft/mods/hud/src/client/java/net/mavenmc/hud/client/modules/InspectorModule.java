@@ -107,7 +107,7 @@ public final class InspectorModule implements HudModule {
     private List<net.minecraft.world.item.ItemStack> contents = List.of();
     private int requestCooldown;
     // I3b server lines for entities (effects, owner, timers).
-    private static final int MAX_SERVER_LINES = EntityDataPayload.MAX_EFFECTS + 3;
+    private static final int MAX_SERVER_LINES = EntityDataPayload.MAX_EFFECTS + 5;
     private final String[] serverLines = new String[MAX_SERVER_LINES];
     private final int[] serverColors = new int[MAX_SERVER_LINES];
     private int serverLineCount;
@@ -217,6 +217,12 @@ public final class InspectorModule implements HudModule {
         }
         if (payload.eggTicks() >= 0) {
             addServerLine(tr("true_hud.inspector.next_egg", time(payload.eggTicks())), GREY);
+        }
+        if (payload.dropTicks() >= 0) {
+            addServerLine(tr("true_hud.inspector.next_scute", time(payload.dropTicks())), GREY);
+        }
+        if (payload.conversionTicks() >= 0) {
+            addServerLine(tr("true_hud.inspector.conversion", time(payload.conversionTicks())), GREEN);
         }
         for (net.minecraft.world.effect.MobEffectInstance effect : payload.effects()) {
             String text = tr(effect.getDescriptionId());

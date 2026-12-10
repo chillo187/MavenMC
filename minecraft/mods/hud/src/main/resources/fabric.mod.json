@@ -19,6 +19,7 @@
     ]
   },
   "mixins": [
+    "true_hud.mixins.json",
     {
       "config": "true_hud.client.mixins.json",
       "environment": "client"

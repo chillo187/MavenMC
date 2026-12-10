@@ -16,8 +16,11 @@ import net.minecraft.world.effect.MobEffectInstance;
  * @param owner    name of the owner of a tamed animal, empty if none or the owner is not online
  * @param age      age of an ageable mob: below 0 ticks until grown up, above 0 breeding cooldown, 0 nothing
  * @param eggTicks ticks until a chicken lays its next egg, -1 if not a chicken
+ * @param dropTicks ticks until an armadillo drops its next scute, -1 if not an armadillo
+ * @param conversionTicks ticks until a zombie villager is cured, -1 if not curing
  */
-public record EntityDataPayload(int entityId, List<MobEffectInstance> effects, String owner, int age, int eggTicks)
+public record EntityDataPayload(int entityId, List<MobEffectInstance> effects, String owner, int age, int eggTicks,
+                                int dropTicks, int conversionTicks)
         implements CustomPacketPayload {
     public static final int MAX_EFFECTS = 8;
 
@@ -30,6 +33,8 @@ public record EntityDataPayload(int entityId, List<MobEffectInstance> effects, S
             ByteBufCodecs.stringUtf8(64), EntityDataPayload::owner,
             ByteBufCodecs.VAR_INT, EntityDataPayload::age,
             ByteBufCodecs.VAR_INT, EntityDataPayload::eggTicks,
+            ByteBufCodecs.VAR_INT, EntityDataPayload::dropTicks,
+            ByteBufCodecs.VAR_INT, EntityDataPayload::conversionTicks,
             EntityDataPayload::new);
 
     @Override

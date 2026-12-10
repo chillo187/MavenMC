@@ -58,6 +58,12 @@ public final class PickupModule implements HudModule {
     }
 
     private final Entry[] entries = new Entry[CAPACITY];
+    // Recent item pick-ups (entity id → entry and reported amount) for the server's exact amount (I3c).
+    private static final int RECENT = 8;
+    private final int[] recentIds = new int[RECENT];
+    private final Entry[] recentEntries = new Entry[RECENT];
+    private final int[] recentAmounts = new int[RECENT];
+    private int recentNext;
     /** Entries in use: index 0 is the oldest (top), size-1 the newest (bottom). */
     private int size;
     private int width;
@@ -101,7 +107,10 @@ public final class PickupModule implements HudModule {
         }
         Entity entity = minecraft.level.getEntity(entityId);
         if (entity instanceof ItemEntity item && settings.items()) {
-            module.add(settings, item.getItem(), Math.max(1, amount), false);
+            Entry entry = module.add(settings, item.getItem(), Math.max(1, amount), false);
+            if (entry != null) {
+                module.remember(entityId, entry, Math.max(1, amount));
+            }
         } else if (entity instanceof AbstractArrow arrow && settings.arrows()) {
             module.add(settings, arrow.getPickupItemStackOrigin(), Math.max(1, amount), false);
         } else if (entity instanceof ExperienceOrb orb && settings.experience()) {
@@ -109,9 +118,36 @@ public final class PickupModule implements HudModule {
         }
     }
 
-    private void add(PickupSettings settings, ItemStack stack, int count, boolean experience) {
-        if (!experience && (stack.isEmpty() || isHidden(settings, stack.getItem()))) {
+    private void remember(int entityId, Entry entry, int amount) {
+        recentIds[recentNext] = entityId;
+        recentEntries[recentNext] = entry;
+        recentAmounts[recentNext] = amount;
+        recentNext = (recentNext + 1) % RECENT;
+    }
+
+    /**
+     * Exact amount from the server part (I3c): the game reported the whole stack, but only {@code amount} fitted
+     * into the inventory. Corrects the entry that pick-up went into.
+     */
+    public static void onExactAmount(int entityId, int amount) {
+        PickupModule module = instance;
+        if (module == null) {
             return;
+        }
+        for (int i = 0; i < RECENT; i++) {
+            Entry entry = module.recentEntries[i];
+            if (entry != null && module.recentIds[i] == entityId) {
+                entry.count = Math.max(1, entry.count - module.recentAmounts[i] + amount);
+                module.recentEntries[i] = null;
+                module.dirty = true;
+                return;
+            }
+        }
+    }
+
+    private Entry add(PickupSettings settings, ItemStack stack, int count, boolean experience) {
+        if (!experience && (stack.isEmpty() || isHidden(settings, stack.getItem()))) {
+            return null;
         }
         boolean named = !experience && stack.has(DataComponents.CUSTOM_NAME);
         Entry target = experience ? findExperience() : findCombinable(settings, stack, named);
@@ -141,6 +177,12 @@ public final class PickupModule implements HudModule {
         target.count += count;
         target.age = 0; // more of the same item: the entry stays longer (like Pick Up Notifier)
         dirty = true;
+        return target;
+    }
+
+    /** Count of the newest entry (for the client game test). */
+    public int newestCount() {
+        return size == 0 ? 0 : entries[size - 1].count;
     }
 
     private Entry findExperience() {

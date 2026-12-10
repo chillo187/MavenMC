@@ -124,5 +124,7 @@
   "true_hud.inspector.owner": "Owner: %s",
   "true_hud.inspector.grows_up": "Grows up in: %s",
   "true_hud.inspector.breeding_cooldown": "Breeding cooldown: %s",
-  "true_hud.inspector.next_egg": "Next egg in: %s"
+  "true_hud.inspector.next_egg": "Next egg in: %s",
+  "true_hud.inspector.next_scute": "Next scute in: %s",
+  "true_hud.inspector.conversion": "Cured in: %s"
 }

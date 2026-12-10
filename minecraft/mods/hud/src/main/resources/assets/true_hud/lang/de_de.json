@@ -124,5 +124,7 @@
   "true_hud.inspector.owner": "Besitzer: %s",
   "true_hud.inspector.grows_up": "Erwachsen in: %s",
   "true_hud.inspector.breeding_cooldown": "Paarungspause: %s",
-  "true_hud.inspector.next_egg": "Nächstes Ei in: %s"
+  "true_hud.inspector.next_egg": "Nächstes Ei in: %s",
+  "true_hud.inspector.next_scute": "Nächste Hornschuppe in: %s",
+  "true_hud.inspector.conversion": "Geheilt in: %s"
 }

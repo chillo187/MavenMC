@@ -120,6 +120,24 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("the pick-up list should show 5 diamonds in one entry and +7 experience, got: " + pickups);
             }
             context.takeScreenshot("true_hud-pickups");
+            // I3c: inventory full except room for 4 dirt; a stack of 10 dirt is only partly picked up.
+            for (int slot = 0; slot < 9; slot++) {
+                world.getServer().runCommand("item replace entity @a hotbar." + slot + " with minecraft:stone 64");
+            }
+            for (int slot = 0; slot < 26; slot++) {
+                world.getServer().runCommand("item replace entity @a inventory." + slot + " with minecraft:stone 64");
+            }
+            world.getServer().runCommand("item replace entity @a inventory.26 with minecraft:dirt 60");
+            world.getServer().runCommand("execute as @a at @s run summon item ~ ~ ~ {Item:{id:\"minecraft:dirt\",count:10},PickupDelay:0,Tags:[\"true_hud_test\"]}");
+            context.waitTicks(10);
+            int partial = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.PickupModule)
+                    net.mavenmc.hud.client.HudModules.find(HudConfig.PICKUPS).orElseThrow()).newestCount());
+            if (partial != 4) {
+                throw new AssertionError("a partial pick-up should show the exact amount 4 from the server, got " + partial);
+            }
+            world.getServer().runCommand("kill @e[type=item,tag=true_hud_test]");
+            world.getServer().runCommand("clear @a minecraft:stone");
+            world.getServer().runCommand("clear @a minecraft:dirt");
 
             benchmark(context);
 

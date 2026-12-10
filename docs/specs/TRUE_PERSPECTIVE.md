@@ -233,9 +233,25 @@ mount keeps its own vanilla rules), `LocalPlayer.sendChanges` (look for the serv
 
 ### 10.8 Happy ghast (owner, 2026-12-10: "the same for ghasts")
 - Same keys, limits, turning speed and settings as in 10.3. "Walk and sprint" does not apply.
-- Height as in vanilla: W climbs or sinks with the look up and down (view 4: of the camera), the jump key climbs.
 - A and D no longer fly sideways; the setting "Steer mounts with the keys" brings vanilla steering back.
 - Vanilla turns a ghast only slowly after the look (a share per tick); with our steering it turns at once.
 - Views 4 and 5 keep the camera further away on big mounts, with vanilla's attribute `camera_distance`.
-- Other ghast mods (e.g. Better Happy Ghast Controls, Ghast Glide) also offer a descend key, keeping the height while
-  looking around and a sprint boost. Not built; only on the owner's wish.
+- Flight like the reference Better Happy Ghast Controls (public project page, checked 2026-12-10; All Rights Reserved, own code
+  only; owner request 2026-12-10). In **every** view, so that sneak never means "get off" in one view and "sink" in another:
+  - The ghast keeps its height, also when the rider looks up or down.
+  - Jump climbs, sneak sinks (both at half the forward speed, vanilla's rule for jump).
+  - Pressing sneak twice gets off (short first press, at most 5 ticks between). The keys are shown once after mounting.
+  - The sprint key or pressing W twice (vanilla's "sprint window" option) doubles the speed.
+  - The ghast starts and stops at once instead of gliding.
+
+| Setting | Default |
+|---------|---------|
+| Ghast: speed | 100 % (50–300) |
+| Ghast: sprint speed | 200 % (100–300) |
+| Ghast: height with the look | off |
+| Ghast: smooth glide | off |
+
+- Client-only: the server never hears of the sneak key while it only sinks. Places: `KeyboardInput.tick` (keys),
+  `HappyGhast.getRiddenInput` (movement). Foreign servers may limit the higher speed or have rules against it.
+- Not taken over from the reference: flying sideways (A and D turn), profiles, separate speeds per direction, and everything
+  that needs the mod on the server (size, reach, mining penalty, roaming, sounds).

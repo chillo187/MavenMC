@@ -67,7 +67,7 @@ public final class BackpackMenu extends ChestMenu {
 
     /** Menu button id: choose design ({@code SET_DESIGN + ordinal}). */
     public static final int SET_DESIGN = 30;
-    /** Data slots: 0 unlocked slots, 1 bays (bits 0–2 unlocked, 3–5 module installed), 2 design, 3 design changeable, 4.. progress per design. */
+    /** Data slots: 0 unlocked slots, 1 unlocked bays (bits 0–2), 2 design, 3 design changeable, 4.. progress per design. */
     private static final int DATA_DESIGN = 2;
     private static final int DATA_CUSTOMISABLE = 3;
     private static final int DATA_PROGRESS = 4;
@@ -80,6 +80,11 @@ public final class BackpackMenu extends ChestMenu {
     public static final int USE_BAY = 20;
     public static final int TAKE_OUT = 40;
 
+    /** Position of the module slots (inside the bays left of the backpack panel), relative to the screen's left/top. */
+    public static final int MODULE_SLOT_X = -35;
+    public static final int MODULE_SLOT_Y = 18;
+    public static final int MODULE_SLOT_STEP = 24;
+
     /** Longest backpack name (owner decision 2026-12-09: 20 characters). */
     public static final int MAX_NAME_LENGTH = 20;
 
@@ -90,6 +95,8 @@ public final class BackpackMenu extends ChestMenu {
     private final Player owner;
     /** Unlocked count as seen by this side (synced to the client through a data slot). */
     private final ContainerData data;
+    /** Menu index of the first module slot (after the backpack and player inventory slots). */
+    private int firstModuleSlot;
 
     public BackpackMenu(int containerId, Inventory inventory, Container container, Storage storage,
                         int lockedInventorySlot, Predicate<Player> stillThere) {
@@ -112,7 +119,7 @@ public final class BackpackMenu extends ChestMenu {
                 }
                 return switch (index) {
                     case 0 -> storage.unlocked();
-                    case 1 -> bayState(storage.moduleHolder());
+                    case 1 -> BackpackModule.bays(storage.moduleHolder());
                     case DATA_DESIGN -> storage.design().ordinal();
                     case DATA_CUSTOMISABLE -> storage.setDesignPossible() ? 1 : 0;
                     default -> owner instanceof ServerPlayer serverPlayer
@@ -146,6 +153,13 @@ public final class BackpackMenu extends ChestMenu {
             replacement.index = old.index;
             slots.set(i, replacement);
         }
+        // The installed modules lie in the bays like equipment (owner 2026-12-10). The slots only show them: putting a
+        // module in and taking it out go through menu buttons (USE_BAY, TAKE_OUT), so the slots refuse vanilla clicks.
+        firstModuleSlot = slots.size();
+        Container modules = storage == null ? new SimpleContainer(3) : new ModuleContainer(storage);
+        for (BackpackModule module : BackpackModule.values()) {
+            addSlot(new ModuleSlot(modules, module, MODULE_SLOT_X, MODULE_SLOT_Y + module.bay() * MODULE_SLOT_STEP));
+        }
     }
 
     /** Client side: contents and unlocks arrive from the server. */
@@ -158,7 +172,7 @@ public final class BackpackMenu extends ChestMenu {
         return data.get(0);
     }
 
-    /** Bay state of the open backpack: bits 0–2 unlocked, bits 3–5 a module installed. */
+    /** Unlocked bays of the open backpack (bits 0–2). */
     public int bays() {
         return data.get(1);
     }
@@ -168,19 +182,14 @@ public final class BackpackMenu extends ChestMenu {
         return BackpackModule.unlocked(bays(), module);
     }
 
-    /** Whether a module is installed in the bay (client and server). */
+    /** Whether a module is installed in the bay (client and server; the module slots are synced like any slot). */
     public boolean moduleInstalled(BackpackModule module) {
-        return (bays() & (1 << (module.bay() + 3))) != 0;
+        return !moduleSlot(module).getItem().isEmpty();
     }
 
-    private static int bayState(ItemStack holder) {
-        int state = BackpackModule.bays(holder);
-        for (BackpackModule module : BackpackModule.values()) {
-            if (!BackpackModule.installed(holder, module).isEmpty()) {
-                state |= 1 << (module.bay() + 3);
-            }
-        }
-        return state;
+    /** The slot that shows the module in a bay. */
+    public ModuleSlot moduleSlot(BackpackModule module) {
+        return (ModuleSlot) slots.get(firstModuleSlot + module.bay());
     }
 
     /** Current design of the open backpack. */
@@ -364,6 +373,51 @@ public final class BackpackMenu extends ChestMenu {
         @Override
         public boolean isHighlightable() {
             return !locked();
+        }
+    }
+
+    /** A bay's module, shown like equipment; vanilla clicks cannot put anything in or take it out. */
+    public static final class ModuleSlot extends Slot {
+        private final BackpackModule module;
+
+        ModuleSlot(Container container, BackpackModule module, int x, int y) {
+            super(container, module.bay(), x, y);
+            this.module = module;
+        }
+
+        public BackpackModule module() {
+            return module;
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return false;
+        }
+
+        @Override
+        public boolean mayPickup(Player player) {
+            return false;
+        }
+    }
+
+    /** Server side: the three module stacks of the backpack, read from and written to its item. */
+    private static final class ModuleContainer extends SimpleContainer {
+        private final Storage storage;
+
+        ModuleContainer(Storage storage) {
+            super(3);
+            this.storage = storage;
+        }
+
+        @Override
+        public ItemStack getItem(int slot) {
+            return BackpackModule.installed(storage.moduleHolder(), BackpackModule.values()[slot]);
+        }
+
+        @Override
+        public void setItem(int slot, ItemStack stack) {
+            BackpackModule.install(storage.moduleHolder(), BackpackModule.values()[slot], stack);
+            storage.modulesChanged();
         }
     }
 

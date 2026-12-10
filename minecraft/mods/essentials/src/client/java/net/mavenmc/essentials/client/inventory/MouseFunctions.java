@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
-import net.mavenmc.essentials.config.EssentialsConfig;
+import net.mavenmc.essentials.config.MouseSettings;
 import net.mavenmc.essentials.config.WheelDirection;
 import net.mavenmc.essentials.inventory.MenuSlots;
 import net.minecraft.client.Minecraft;
@@ -54,7 +54,7 @@ final class MouseFunctions {
         // Vanilla moves the first stack itself when the button goes down.
         lastSlot = slotAt(event.x(), event.y());
         dragging = event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.hasShiftDown() && lastSlot != null
-                && screen.getMenu().getCarried().isEmpty() && TrueEssentialsClient.CONFIG.get().shiftDrag();
+                && screen.getMenu().getCarried().isEmpty() && TrueEssentialsClient.CONFIG.get().mouse().shiftDrag();
     }
 
     private void dragged(MouseButtonEvent event, double dx, double dy) {
@@ -82,7 +82,7 @@ final class MouseFunctions {
 
     /** Returns whether the wheel was used here. */
     private boolean scrolled(double x, double y, double amount) {
-        EssentialsConfig config = TrueEssentialsClient.CONFIG.get();
+        MouseSettings config = TrueEssentialsClient.CONFIG.get().mouse();
         Slot slot = config.wheelMove() && amount != 0 ? slotAt(x, y) : null;
         if (slot == null || !slot.hasItem() || slot.getItem().getItem() instanceof BundleItem // the wheel selects its content
                 || !screen.getMenu().getCarried().isEmpty() || !slot.mayPickup(player()) || !slot.mayPlace(slot.getItem())) {

@@ -85,7 +85,7 @@
   "toast.true_backpacks.design": "%s Backpack",
   "module.true_backpacks.magnet": "Magnet Bay",
   "module.true_backpacks.magnet.description": "Pulls items within 5 blocks into the backpack",
-  "module.true_backpacks.magnet.item": "Universal Attractor",
+  "module.true_backpacks.magnet.item": "Universal Magnet",
   "module.true_backpacks.tool_belt": "Tool Belt Bay",
   "module.true_backpacks.tool_belt.description": "Switch tools with the tool wheel",
   "module.true_backpacks.tool_belt.item": "Tool Belt",

@@ -3,7 +3,9 @@
   "package": "net.mavenmc.essentials.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "AbstractContainerScreenMixin"
+    "AbstractContainerScreenMixin",
+    "LocalPlayerMixin",
+    "MultiPlayerGameModeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

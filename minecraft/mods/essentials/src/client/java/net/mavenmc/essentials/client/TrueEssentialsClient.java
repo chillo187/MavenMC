@@ -7,6 +7,7 @@ import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.essentials.TrueEssentials;
 import net.mavenmc.essentials.client.inventory.ClickRunner;
 import net.mavenmc.essentials.client.inventory.InventoryScreens;
+import net.mavenmc.essentials.client.refill.AutoRefill;
 import net.mavenmc.essentials.config.EssentialsConfig;
 import net.minecraft.client.KeyMapping;
 
@@ -25,5 +26,6 @@ public final class TrueEssentialsClient implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(SORT_KEY);
         InventoryScreens.register();
         ClickRunner.register();
+        AutoRefill.register();
     }
 }

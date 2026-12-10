@@ -2,111 +2,58 @@ package net.mavenmc.essentials.config;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.mavenmc.core.config.ConfigField;
 import net.mavenmc.core.config.ConfigSpec;
 import net.mavenmc.core.settings.SettingsSchema;
 
 /**
- * Client settings of True Essentials, stored in {@code config/true_essentials.json}.
- *
- * @param sorting        sorting and transferring is on (key and buttons)
- * @param sortOrder      order of the items
- * @param includeHotbar  the hotbar is sorted and transferred with the inventory
- * @param sortButton     show the sort button
- * @param matchingButton show the button that moves matching items
- * @param transferButton show the button that moves everything
- * @param clicksPerTick  clicks per tick on servers without True Essentials
- * @param shiftDrag      Shift and dragging with the left button moves every stack passed over
- * @param wheelMove      the mouse wheel moves single items
- * @param wheelDirection meaning of the wheel direction
+ * Client settings of True Essentials, stored in {@code config/true_essentials.json}. One record per group of features
+ * (a codec has at most 16 fields); in the file all options stand side by side.
  */
-public record EssentialsConfig(boolean sorting, SortOrder sortOrder, boolean includeHotbar, boolean sortButton,
-                               boolean matchingButton, boolean transferButton, int clicksPerTick,
-                               boolean shiftDrag, boolean wheelMove, WheelDirection wheelDirection) {
+public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse, RefillSettings refill) {
     public static final String MOD_ID = "true_essentials";
-    public static final int MIN_CLICKS = 1;
-    public static final int MAX_CLICKS = 20;
 
-    public static final EssentialsConfig DEFAULTS = new EssentialsConfig(true, SortOrder.CREATIVE, false, true, true, true, 3,
-            true, true, WheelDirection.NORMAL);
+    public static final EssentialsConfig DEFAULTS =
+            new EssentialsConfig(InventorySettings.DEFAULTS, MouseSettings.DEFAULTS, RefillSettings.DEFAULTS);
 
     public static final Codec<EssentialsConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            ConfigField.of(Codec.BOOL, "sorting", DEFAULTS.sorting()).forGetter(EssentialsConfig::sorting),
-            ConfigField.of(ConfigField.enumCodec(SortOrder.class), "sortOrder", DEFAULTS.sortOrder()).forGetter(EssentialsConfig::sortOrder),
-            ConfigField.of(Codec.BOOL, "includeHotbar", DEFAULTS.includeHotbar()).forGetter(EssentialsConfig::includeHotbar),
-            ConfigField.of(Codec.BOOL, "sortButton", DEFAULTS.sortButton()).forGetter(EssentialsConfig::sortButton),
-            ConfigField.of(Codec.BOOL, "matchingButton", DEFAULTS.matchingButton()).forGetter(EssentialsConfig::matchingButton),
-            ConfigField.of(Codec.BOOL, "transferButton", DEFAULTS.transferButton()).forGetter(EssentialsConfig::transferButton),
-            ConfigField.of(Codec.intRange(MIN_CLICKS, MAX_CLICKS), "clicksPerTick", DEFAULTS.clicksPerTick()).forGetter(EssentialsConfig::clicksPerTick),
-            ConfigField.of(Codec.BOOL, "shiftDrag", DEFAULTS.shiftDrag()).forGetter(EssentialsConfig::shiftDrag),
-            ConfigField.of(Codec.BOOL, "wheelMove", DEFAULTS.wheelMove()).forGetter(EssentialsConfig::wheelMove),
-            ConfigField.of(ConfigField.enumCodec(WheelDirection.class), "wheelDirection", DEFAULTS.wheelDirection()).forGetter(EssentialsConfig::wheelDirection)
+            InventorySettings.CODEC.forGetter(EssentialsConfig::inventory),
+            MouseSettings.CODEC.forGetter(EssentialsConfig::mouse),
+            RefillSettings.CODEC.forGetter(EssentialsConfig::refill)
     ).apply(instance, EssentialsConfig::new));
 
     public static final ConfigSpec<EssentialsConfig> SPEC = ConfigSpec.of(MOD_ID, CODEC, DEFAULTS);
 
     public static final SettingsSchema<EssentialsConfig> SETTINGS = SettingsSchema.builder(EssentialsConfig.class)
             .category("inventory")
-            .toggle("sorting", EssentialsConfig::sorting, EssentialsConfig::withSorting)
-            .choice("sortOrder", SortOrder.class, EssentialsConfig::sortOrder, EssentialsConfig::withSortOrder)
-            .toggle("includeHotbar", EssentialsConfig::includeHotbar, EssentialsConfig::withIncludeHotbar)
-            .toggle("sortButton", EssentialsConfig::sortButton, EssentialsConfig::withSortButton)
-            .toggle("matchingButton", EssentialsConfig::matchingButton, EssentialsConfig::withMatchingButton)
-            .toggle("transferButton", EssentialsConfig::transferButton, EssentialsConfig::withTransferButton)
-            .intRange("clicksPerTick", MIN_CLICKS, MAX_CLICKS, EssentialsConfig::clicksPerTick, EssentialsConfig::withClicksPerTick)
+            .toggle("sorting", c -> c.inventory().sorting(), (c, value) -> c.with(c.inventory().withSorting(value)))
+            .choice("sortOrder", SortOrder.class, c -> c.inventory().sortOrder(), (c, value) -> c.with(c.inventory().withSortOrder(value)))
+            .toggle("includeHotbar", c -> c.inventory().includeHotbar(), (c, value) -> c.with(c.inventory().withIncludeHotbar(value)))
+            .toggle("sortButton", c -> c.inventory().sortButton(), (c, value) -> c.with(c.inventory().withSortButton(value)))
+            .toggle("matchingButton", c -> c.inventory().matchingButton(), (c, value) -> c.with(c.inventory().withMatchingButton(value)))
+            .toggle("transferButton", c -> c.inventory().transferButton(), (c, value) -> c.with(c.inventory().withTransferButton(value)))
+            .intRange("clicksPerTick", InventorySettings.MIN_CLICKS, InventorySettings.MAX_CLICKS, c -> c.inventory().clicksPerTick(), (c, value) -> c.with(c.inventory().withClicksPerTick(value)))
             .category("mouse")
-            .toggle("shiftDrag", EssentialsConfig::shiftDrag, EssentialsConfig::withShiftDrag)
-            .toggle("wheelMove", EssentialsConfig::wheelMove, EssentialsConfig::withWheelMove)
-            .choice("wheelDirection", WheelDirection.class, EssentialsConfig::wheelDirection, EssentialsConfig::withWheelDirection)
+            .toggle("shiftDrag", c -> c.mouse().shiftDrag(), (c, value) -> c.with(c.mouse().withShiftDrag(value)))
+            .toggle("wheelMove", c -> c.mouse().wheelMove(), (c, value) -> c.with(c.mouse().withWheelMove(value)))
+            .choice("wheelDirection", WheelDirection.class, c -> c.mouse().wheelDirection(), (c, value) -> c.with(c.mouse().withWheelDirection(value)))
+            .category("refill")
+            .toggle("autoRefill", c -> c.refill().autoRefill(), (c, value) -> c.with(c.refill().withAutoRefill(value)))
+            .toggle("refillItems", c -> c.refill().refillItems(), (c, value) -> c.with(c.refill().withRefillItems(value)))
+            .toggle("refillTools", c -> c.refill().refillTools(), (c, value) -> c.with(c.refill().withRefillTools(value)))
+            .toggle("refillDropped", c -> c.refill().refillDropped(), (c, value) -> c.with(c.refill().withRefillDropped(value)))
+            .toggle("refillBuckets", c -> c.refill().refillBuckets(), (c, value) -> c.with(c.refill().withRefillBuckets(value)))
+            .toggle("refillFromHotbar", c -> c.refill().refillFromHotbar(), (c, value) -> c.with(c.refill().withRefillFromHotbar(value)))
             .build();
 
-    public EssentialsConfig withSorting(boolean value) {
-        return new EssentialsConfig(value, sortOrder, includeHotbar, sortButton, matchingButton, transferButton, clicksPerTick,
-                shiftDrag, wheelMove, wheelDirection);
+    private EssentialsConfig with(InventorySettings value) {
+        return new EssentialsConfig(value, mouse, refill);
     }
 
-    public EssentialsConfig withSortOrder(SortOrder value) {
-        return new EssentialsConfig(sorting, value, includeHotbar, sortButton, matchingButton, transferButton, clicksPerTick,
-                shiftDrag, wheelMove, wheelDirection);
+    private EssentialsConfig with(MouseSettings value) {
+        return new EssentialsConfig(inventory, value, refill);
     }
 
-    public EssentialsConfig withIncludeHotbar(boolean value) {
-        return new EssentialsConfig(sorting, sortOrder, value, sortButton, matchingButton, transferButton, clicksPerTick,
-                shiftDrag, wheelMove, wheelDirection);
-    }
-
-    public EssentialsConfig withSortButton(boolean value) {
-        return new EssentialsConfig(sorting, sortOrder, includeHotbar, value, matchingButton, transferButton, clicksPerTick,
-                shiftDrag, wheelMove, wheelDirection);
-    }
-
-    public EssentialsConfig withMatchingButton(boolean value) {
-        return new EssentialsConfig(sorting, sortOrder, includeHotbar, sortButton, value, transferButton, clicksPerTick,
-                shiftDrag, wheelMove, wheelDirection);
-    }
-
-    public EssentialsConfig withTransferButton(boolean value) {
-        return new EssentialsConfig(sorting, sortOrder, includeHotbar, sortButton, matchingButton, value, clicksPerTick,
-                shiftDrag, wheelMove, wheelDirection);
-    }
-
-    public EssentialsConfig withClicksPerTick(int value) {
-        return new EssentialsConfig(sorting, sortOrder, includeHotbar, sortButton, matchingButton, transferButton, value,
-                shiftDrag, wheelMove, wheelDirection);
-    }
-
-    public EssentialsConfig withShiftDrag(boolean value) {
-        return new EssentialsConfig(sorting, sortOrder, includeHotbar, sortButton, matchingButton, transferButton, clicksPerTick,
-                value, wheelMove, wheelDirection);
-    }
-
-    public EssentialsConfig withWheelMove(boolean value) {
-        return new EssentialsConfig(sorting, sortOrder, includeHotbar, sortButton, matchingButton, transferButton, clicksPerTick,
-                shiftDrag, value, wheelDirection);
-    }
-
-    public EssentialsConfig withWheelDirection(WheelDirection value) {
-        return new EssentialsConfig(sorting, sortOrder, includeHotbar, sortButton, matchingButton, transferButton, clicksPerTick,
-                shiftDrag, wheelMove, value);
+    private EssentialsConfig with(RefillSettings value) {
+        return new EssentialsConfig(inventory, mouse, value);
     }
 }

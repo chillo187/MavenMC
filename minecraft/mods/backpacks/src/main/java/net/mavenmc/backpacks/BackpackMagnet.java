@@ -7,12 +7,12 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Magnet module (modules rework, spec section 13): with a Universal Attractor (True Accessories) in the magnet bay of the
+ * Magnet module (modules rework, spec section 13): with a Universal Magnet (True Accessories) in the magnet bay of the
  * worn backpack, items within {@link #RANGE} blocks fly to the player – the same range as the Attractor worn on the
  * belt – and {@link BackpackPickup} puts them into the backpack first.
  */
 public final class BackpackMagnet {
-    /** Range in blocks, as the Universal Attractor worn in the belt slot (True Accessories). */
+    /** Range in blocks, as the Universal Magnet worn in the belt slot (True Accessories). */
     public static final double RANGE = 5.0;
     private static final double SPEED = 0.45;
     /** The magnet runs every second tick. */

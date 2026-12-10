@@ -59,14 +59,22 @@ jobs:
             net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking ; do
             echo "===== API $c"; javap -cp "$CP" -p "$c" || echo "MISSING $c"
           done
-          echo "===== CODE AbstractContainerScreen"
-          javap -cp "$CP" -c -p net.minecraft.client.gui.screens.inventory.AbstractContainerScreen > /tmp/acs.txt
-          for m in mouseClicked mouseDragged mouseScrolled mouseReleased keyPressed slotClicked recalculateQuickCraftRemaining isHovering getHoveredSlot; do
-            echo "--- $m"
-            awk -v m=" $m\\(" '$0 ~ m && /\);$|\) throws/ && !/invoke/ {p=1} p {print} p && /^$/ {p=0}' /tmp/acs.txt | cut -c1-150
-          done
-          echo "===== CODE CreativeModeTabs"
-          javap -cp "$CP" -c -p net.minecraft.world.item.CreativeModeTabs > /tmp/cmt.txt
-          for m in tryRebuildTabContents buildAllTabContents searchTab; do
-            awk -v m=" $m\\(" '$0 ~ m && /\);$/ && !/invoke/ {p=1} p {print} p && /^$/ {p=0}' /tmp/cmt.txt | cut -c1-150
-          done
+          cat > /tmp/x.py <<'PY'
+          import re,subprocess,sys
+          cp=sys.argv[1]
+          W={'net.minecraft.client.gui.screens.inventory.AbstractContainerScreen':['mouseClicked','mouseDragged','mouseScrolled','mouseReleased','keyPressed','slotClicked','onClose','removed'],
+             'net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen':['keyPressed','init'],
+             'net.minecraft.world.item.CreativeModeTabs':['tryRebuildTabContents','buildAllTabContents','searchTab'],
+             'net.minecraft.client.multiplayer.MultiPlayerGameMode':['handleContainerInput'],
+             'net.minecraft.world.inventory.AbstractContainerMenu':['doClick','moveItemStackTo','canDragTo','getQuickCraftPlaceCount']}
+          for c,ms in W.items():
+              t=subprocess.run(['javap','-cp',cp,'-c','-p',c],capture_output=True,text=True).stdout
+              for b in t.split('\n\n'):
+                  h=b.strip().split('\n')[0]
+                  m=re.search(r' (\w+)\(',h)
+                  if m and m.group(1) in ms:
+                      print('--- CODE',c.split('.')[-1],h)
+                      for l in b.split('\n')[2:]:
+                          print(re.sub(r'\s+',' ',l)[:170])
+          PY
+          python3 /tmp/x.py "$CP"

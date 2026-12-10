@@ -31,10 +31,14 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           echo "JAR=$JAR"
           JAR="$JAR:$FAPI"
-          for c in net.minecraft.server.level.ServerPlayer net.minecraft.world.entity.player.Player net.minecraft.world.level.Level net.minecraft.world.level.LevelReader net.minecraft.world.level.BlockGetter net.minecraft.world.RandomizableContainer net.minecraft.world.Container net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity net.minecraft.network.codec.ByteBufCodecs net.minecraft.world.level.block.entity.EnderChestBlockEntity; do
+          for c in net.minecraft.world.entity.LivingEntity net.minecraft.world.effect.MobEffectInstance net.minecraft.world.effect.MobEffect net.minecraft.world.entity.AgeableMob net.minecraft.world.entity.animal.chicken.Chicken net.minecraft.world.entity.animal.Chicken net.minecraft.world.entity.monster.zombie.ZombieVillager net.minecraft.world.entity.monster.ZombieVillager net.minecraft.world.entity.OwnableEntity net.minecraft.world.entity.animal.armadillo.Armadillo net.minecraft.world.entity.EntityReference net.minecraft.world.entity.player.Player net.minecraft.world.level.Level; do
             echo "===== PUBLIC $c"
-            javap -cp "$JAR" -public "$c" | grep -E "class |interface |isWithinBlockInteractionRange|canInteractWith|isLoaded|hasChunkAt|getLootTable|getContainerSize| getItem\(int|level\(\)|serverLevel|collection\(|list\(|blockInteractionRange|getBlockEntity\(" || echo "MISSING $c"
+            javap -cp "$JAR" -public "$c" | grep -E "class |interface |getActiveEffects|getEffect\(\)|getAmplifier|getDuration|isInfiniteDuration|STREAM_CODEC|getAge\(|eggTime|scuteTime|isConverting|conversion|getOwner|getOwnerReference|isWithinEntityInteractionRange|canInteractWithEntity|getEntity\(int|getDescriptionId|getDisplayName|getPlainTextName|getName\(|getUUID|getPlayerByUUID|getEntity\(" || echo "MISSING $c"
           done
+          echo "===== PRIVATE fields"
+          javap -cp "$JAR" -p net.minecraft.world.entity.monster.zombie.ZombieVillager | grep -iE "conversion" || true
+          javap -cp "$JAR" -p net.minecraft.world.entity.animal.chicken.Chicken | grep -iE "egg" || true
+          javap -cp "$JAR" -p net.minecraft.world.entity.animal.armadillo.Armadillo | grep -iE "scute" || true
           exit 0
           for c in 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' net.minecraft.world.level.block.state.BlockBehaviour net.minecraft.world.entity.player.Player net.minecraft.core.registries.BuiltInRegistries net.minecraft.core.Registry net.minecraft.core.DefaultedRegistry net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents net.minecraft.world.level.block.SaplingBlock net.minecraft.world.level.block.state.BlockState; do
             echo "===== PUBLIC $c"

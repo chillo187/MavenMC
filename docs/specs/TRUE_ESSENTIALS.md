@@ -1,6 +1,6 @@
 # Specification: True Essentials
 
-- **Status:** packages E1, E2 and E3 approved by the owner 2026-12-10 and built; the rest is a plan.
+- **Status:** packages E1 to E4 approved by the owner 2026-12-10 and built (E1 to E3 checked by the owner); the rest is a plan.
 - **Mod:** True Essentials, id `true_essentials`, package `net.mavenmc.essentials`, folder `minecraft/mods/essentials`.
 - **Chat:** True Essentials (own chat).
 
@@ -23,7 +23,7 @@ with friends, own servers and foreign servers (2026-12-09).
 | E1 | Sort, transfer matching, transfer all | ClientSort | yes, with clicks | built |
 | E2 | Mouse tweaks (only what vanilla lacks, section 4) | Mouse Tweaks | yes | built |
 | E3 | Auto refill | Stack Refill, Hotbar Auto Fill | yes | built; worn backpack as a source follows as a separate step |
-| E4 | Item highlighter | Item Highlighter | yes | planned; True HUD's pick-up list is a different display |
+| E4 | Item highlighter | Item Highlighter | yes | built; True HUD's pick-up list is a different display |
 | E5 | Easy shulker boxes | Easy Shulker Boxes | no | planned; shares the mouse wheel with E2 |
 | E6 | Potions, stews and soups stack to 16 | – | no | planned |
 | later | Inventory trash can | – | no | later (owner 2026-12-10) |
@@ -121,3 +121,24 @@ Fill (client mod). Ours runs on the client with one normal click (swap), so it w
   only counts as a new use when it stays for more than five ticks.
 - **Later step (owner 2026-12-10):** also refill from the worn backpack when the inventory has nothing. Needs support in True
   Backpacks (request in the status file).
+
+## 6. Package E4 – star on new items (approved 2026-12-10)
+A stack that was newly picked up from the ground gets an animated star in the inventory and on the hotbar. Reference: Item
+Highlighter. Client only, works on every server.
+
+| Setting | Default |
+|---|---|
+| `highlightNew` | on |
+| `markerColor`: gold, white, cyan, red, color of the item name | gold |
+| `markerCorner`: top left, top right (amount and durability bar are at the bottom) | top left |
+| `markerOnHotbar` | on |
+| `clearOnHover`: mouse over the item | on |
+| `clearOnSelect`: hotbar slot selected | on |
+| `clearOnClose`: inventory closed | off |
+
+- Only new stacks: a stack that merely grows gets no star. Items from chests, crafting, auto refill, commands get none either.
+- The star belongs to the item and moves along when the inventory is sorted or the item is moved by hand. It is gone once the
+  item goes into a container, and after leaving the world.
+- The sign is the game's own "item taken" packet (mixin `ClientPacketListener.handleTakeItemEntity`, read-only, the same place as
+  in True HUD). For one second after it the slots are watched for that item. Without stars or pick-ups nothing runs per tick.
+- The star is a white animated texture (`marker/star`) tinted with the color, so resource packs can replace it.

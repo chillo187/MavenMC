@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the two extra damage-number fonts of True HealthBar (own pixel art, HB6):
+"""Draws the Impact damage-number font of True HealthBar (own pixel art, HB6):
 
-  blocky.png   – 3x5 block digits shown at 2x, flat (owner reference screenshot 2026-12-10)
   impact.png   – bold italic 6x9 glyphs with a top-to-bottom shade, dark outline and drop shadow (RPG style)
 
 White glyphs, tinted by the number colour in the game. Characters missing here fall back to the vanilla font
@@ -15,25 +14,6 @@ from PIL import Image
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'minecraft', 'mods', 'healthbar', 'src', 'main',
                    'resources', 'assets', 'true_healthbar', 'textures', 'font')
 CHARS = '0123456789.+-x'
-
-# Blocky: the 3x5 block digits of the owner's reference screenshot (2026-12-10), drawn at 2x in the game
-# (font json height 10 over 5-pixel cells), so strokes and gaps are one block wide.
-BLOCKY = {
-    '0': ['###', '#.#', '#.#', '#.#', '###'],
-    '1': ['##.', '.#.', '.#.', '.#.', '###'],
-    '2': ['###', '..#', '###', '#..', '###'],
-    '3': ['###', '..#', '###', '..#', '###'],
-    '4': ['#.#', '#.#', '###', '..#', '..#'],
-    '5': ['###', '#..', '###', '..#', '###'],
-    '6': ['###', '#..', '###', '#.#', '###'],
-    '7': ['###', '..#', '..#', '..#', '..#'],
-    '8': ['###', '#.#', '###', '#.#', '###'],
-    '9': ['###', '#.#', '###', '..#', '###'],
-    '.': ['.', '.', '.', '.', '#'],
-    '+': ['...', '.#.', '###', '.#.', '...'],
-    '-': ['...', '...', '###', '...', '...'],
-    'x': ['...', '#.#', '.#.', '#.#', '...'],
-}
 
 IMPACT = {
     '0': ['.####.', '######', '##..##', '##..##', '##..##', '##..##', '##..##', '######', '.####.'],
@@ -110,6 +90,5 @@ def impact():
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    sheet(BLOCKY, 4, 5, False).save(os.path.join(OUT, 'blocky.png'))
     impact().save(os.path.join(OUT, 'impact.png'))
     print('chars:', CHARS)

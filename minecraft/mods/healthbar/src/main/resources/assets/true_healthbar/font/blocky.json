@@ -1,13 +1,14 @@
 {
   "providers": [
     {
-      "type": "bitmap",
-      "file": "true_healthbar:font/blocky.png",
-      "height": 10,
-      "ascent": 10,
-      "chars": [
-        "0123456789.+-x\u0000\u0000"
-      ]
+      "type": "ttf",
+      "file": "true_healthbar:minecrafter.ttf",
+      "shift": [
+        0,
+        0
+      ],
+      "size": 12,
+      "oversample": 8
     },
     {
       "type": "reference",

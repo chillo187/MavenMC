@@ -402,11 +402,10 @@ True Accessories `MimicHealthBarHider` (true while a Mimic rests as a chest).
   (B1). Entities hidden by the `true_healthbar:hide` hook are skipped.
 
 ## 25. HB6 – number fonts and decimals (owner request 2026-12-10)
-- Setting `numberFont` (H screen numbers tab "Font ◀ ▶"): `VANILLA` (default), `BLOCKY` (the 3x5 block digits of the owner's reference screenshot, drawn at 2x,
-  flat; redrawn 2026-12-10 after the first, thicker version did not match), `IMPACT` (Claude's choice: bold italic 6x9 digits with a light-to-dark
+- Setting `numberFont` (H screen numbers tab "Font ◀ ▶"): `VANILLA` (default), `BLOCKY` (the TrueType font "Minecrafter" 4.002 supplied by the owner 2026-12-10, used unchanged through a `ttf` font provider, size 12; only the missing `.`, `+`, `-` were added as rectangles with the font's own stroke widths; credits/licence handled by the owner), `IMPACT` (Claude's choice: bold italic 6x9 digits with a light-to-dark
   shade, a dark outline and a drop shadow – the punchy look of RPG damage numbers; replaced the first idea "Outline",
-  the plain thin digits with a dark edge, which the owner rejected on 2026-12-10; a saved `outline` loads as Impact). Both own fonts are bitmap fonts
-  (`tools/healthbar/make_number_fonts.py`, `assets/true_healthbar/font/*.json`) for `0-9 . + - x`; other characters
+  the plain thin digits with a dark edge, which the owner rejected on 2026-12-10; a saved `outline` loads as Impact). Impact is a bitmap font
+  (`tools/healthbar/make_number_fonts.py`, `assets/true_healthbar/font/impact.json`) for `0-9 . + - x`; other characters
   fall back to the vanilla font. White glyphs, tinted by the number colour.
 - Setting `numberDecimals` (toggle "Decimals", default on): off shows whole numbers (4.5 → 5, 4.05 → 4; a hit
   always shows at least 1).

@@ -45,3 +45,4 @@ decimals switch, spec 25) built, waiting for the owner's check.
 - 2026-12-10: HB6 – two own number fonts (Blocky, Outline) and a decimals switch for damage numbers (spec 25).
 - 2026-12-10: third number font redone – "Outline" (rejected by the owner) replaced by "Impact" (bold italic, shade, outline, shadow).
 - 2026-12-10: Blocky redrawn as the 3x5 block digits of the owner's reference (2x); Impact accepted by the owner.
+- 2026-12-10: Blocky now uses the owner's original font file "Minecrafter" (TTF) 1:1; owner adds credits/licence.

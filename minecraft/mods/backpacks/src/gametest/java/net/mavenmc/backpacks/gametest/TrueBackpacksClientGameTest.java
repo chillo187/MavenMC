@@ -136,14 +136,26 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("holding the mouse on the Magnet bay did not unlock it");
             }
             dump(context, "bay-empty", 900, 520);
+            // True Accessories is only on this test's class path in the combined run; otherwise a stand-in module is put
+            // in on the server and the rest (symbol, take-out button) is tested the same way.
+            boolean accessories = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("true_accessories");
+            LOGGER.info("[client-gametest] True Accessories loaded: {}", accessories);
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                player.containerMenu.setCarried(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
-                        net.minecraft.resources.Identifier.fromNamespaceAndPath("true_accessories", "universal_attractor"))));
+                ItemStack attractor = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath("true_accessories", "universal_attractor")));
+                if (accessories) {
+                    player.containerMenu.setCarried(attractor);
+                } else {
+                    net.mavenmc.backpacks.BackpackModule.install(player.getMainHandItem(),
+                            net.mavenmc.backpacks.BackpackModule.MAGNET, new ItemStack(net.minecraft.world.item.Items.COMPASS));
+                }
                 player.containerMenu.broadcastChanges();
             });
             context.waitTicks(3);
-            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            if (accessories) {
+                context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            }
             context.waitTicks(5);
             boolean installed = world.getServer().computeOnServer(server -> net.mavenmc.backpacks.BackpackModule.active(
                     server.getPlayerList().getPlayers().getFirst().getMainHandItem(), net.mavenmc.backpacks.BackpackModule.MAGNET));

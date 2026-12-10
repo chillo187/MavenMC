@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.mavenmc.perspective.config.PerspectiveConfig;
 import net.mavenmc.perspective.view.AimMath;
+import net.mavenmc.perspective.view.DoubleTap;
 import net.mavenmc.perspective.view.Orientation;
 import net.mavenmc.perspective.view.Side;
 import net.mavenmc.perspective.view.View;
@@ -15,6 +16,30 @@ import org.junit.jupiter.api.Test;
 
 class PerspectiveTest {
     private static final float EPS = 1.0e-3F;
+
+    @Test
+    void doubleTapNeedsAShortPressAndAShortPause() {
+        assertTrue(secondPress(2, 3, 5));
+        assertTrue(secondPress(5, 5, 5));
+        assertTrue(!secondPress(6, 2, 5), "held before: no tap");
+        assertTrue(!secondPress(2, 6, 5), "pause too long");
+        assertTrue(!secondPress(1, 1, 0), "switched off");
+    }
+
+    private static boolean secondPress(int firstPress, int pause, int window) {
+        DoubleTap keys = new DoubleTap();
+        keys.update(false, window);
+        for (int i = 0; i < firstPress; i++) {
+            assertTrue(!keys.update(true, window));
+        }
+        for (int i = 0; i < pause; i++) {
+            assertTrue(!keys.update(false, window));
+        }
+        boolean active = keys.update(true, window);
+        assertEquals(active, keys.update(true, window), "stays until the key is released");
+        assertTrue(!keys.update(false, window));
+        return active;
+    }
 
     @Test
     void cycleFollowsTheOwnersOrderAndSkipsDisabledViews() {
@@ -176,6 +201,8 @@ class PerspectiveTest {
             b.levelOut = true;
             b.mountSteerSpeed = 120;
             b.mountWalk = true;
+            b.ghastLook = true;
+            b.ghastBoost = 300;
         });
         JsonObject json = PerspectiveConfig.CODEC.encodeStart(JsonOps.INSTANCE, changed).getOrThrow().getAsJsonObject();
         assertEquals(changed, PerspectiveConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());

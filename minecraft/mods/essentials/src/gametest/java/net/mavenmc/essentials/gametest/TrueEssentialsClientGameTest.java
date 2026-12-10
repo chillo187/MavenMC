@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
 import net.mavenmc.essentials.client.inventory.ClickRunner;
+import net.mavenmc.essentials.client.inventory.ContainerScreenAccess;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
@@ -97,6 +98,18 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             click(context, "gui.true_essentials.matching.to_container");
             waitForClicks(context);
             check(count(world, true, Items.STONE) == 60, "matching items did not move with clicks");
+            click(context, "gui.true_essentials.all.to_player");
+            waitForClicks(context);
+            check(world.getServer().computeOnServer(server -> chest.isEmpty()), "the chest was not emptied with clicks");
+            check(world.getServer().computeOnServer(server -> {
+                for (int i = 0; i < 9; i++) {
+                    if (!player(server).getInventory().getItem(i).isEmpty()) {
+                        return false;
+                    }
+                }
+                return true;
+            }), "items went into the hotbar although the inventory had room");
+            world.getServer().runOnServer(server -> player(server).getInventory().clearContent());
             // Closing the screen in the middle of a sort must not lose anything.
             world.getServer().runOnServer(server -> fillChest());
             context.waitTicks(5);
@@ -110,6 +123,8 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
                 check(found == expected, item + ": " + found + " instead of " + expected + " after closing while sorting");
             }
             context.runOnClient(client -> ClickRunner.setIgnoreServer(false));
+
+            mouseFunctions(context, world);
 
             // 4. A chest screen that is a menu of the server (own title, not opened at a block) is left alone.
             openChest(context, world, Component.literal("Shop"));
@@ -190,6 +205,70 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
 
             LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, anvil, creative and backpack checked");
         }
+    }
+
+    /** Package E2 with the real wheel and a real drag; works with clicks only, so the server part does not matter. */
+    private void mouseFunctions(ClientGameTestContext context, TestSingleplayerContext world) {
+        fillInventory(world);
+        openChest(context, world, Component.translatable("container.chest"));
+        // Wheel down over the 10 stone in the inventory: three single stones go onto the first stone stack of the chest.
+        hoverSlot(context, 27 + 22 - 9);
+        for (int i = 0; i < 3; i++) {
+            context.getInput().scroll(-1);
+            context.waitTicks(2);
+        }
+        context.waitTicks(3);
+        check(count(world, false, Items.STONE) == 7 && count(world, true, Items.STONE) == 53, "wheel down did not move three items");
+        check(world.getServer().computeOnServer(server -> chest.getItem(8).getCount()) == 28, "the wheel did not fill the unfinished stack");
+        // Wheel up fetches one again, from the last stack of the chest.
+        context.getInput().scroll(1);
+        context.waitTicks(5);
+        check(count(world, false, Items.STONE) == 8, "wheel up did not fetch an item");
+        check(world.getServer().computeOnServer(server -> chest.getItem(26).getCount()) == 24, "wheel up took from the wrong stack");
+        check(context.computeOnClient(client -> client.player.containerMenu.getCarried().isEmpty()), "the wheel left an item on the cursor");
+
+        // Shift and one fast drag across a whole chest row: every stack of the row moves, others stay.
+        world.getServer().runOnServer(server -> {
+            chest.clearContent();
+            for (int i = 0; i < 9; i++) {
+                chest.setItem(i, new ItemStack(SORTED.get(i % SORTED.size()), 2));
+            }
+            chest.setItem(13, new ItemStack(Items.EGG, 2));
+        });
+        context.waitTicks(5);
+        hoverSlot(context, 0);
+        context.getInput().holdShift();
+        context.waitTicks(2);
+        context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
+        hoverSlot(context, 8);
+        context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.getInput().releaseShift();
+        context.waitTicks(5);
+        List<Integer> left = world.getServer().computeOnServer(server -> {
+            List<Integer> result = new ArrayList<>();
+            for (int i = 0; i < 27; i++) {
+                if (!chest.getItem(i).isEmpty()) {
+                    result.add(i);
+                }
+            }
+            return result;
+        });
+        check(left.equals(List.of(13)), "after the Shift-drag these chest slots are filled: " + left);
+        close(context);
+    }
+
+    /** Puts the mouse on a slot of the open menu. */
+    private static void hoverSlot(ClientGameTestContext context, int index) {
+        double[] point = context.computeOnClient(client -> {
+            var screen = (AbstractContainerScreen<?>) client.gui.screen();
+            var position = (ContainerScreenAccess) screen;
+            var slot = screen.getMenu().slots.get(index);
+            double scale = client.getWindow().getGuiScale();
+            return new double[] {(position.trueEssentials$left() + slot.x + 8) * scale, (position.trueEssentials$top() + slot.y + 8) * scale};
+        });
+        context.getInput().setCursorPos(point[0], point[1]);
+        context.waitTicks(3);
     }
 
     private static ServerPlayer player(net.minecraft.server.MinecraftServer server) {

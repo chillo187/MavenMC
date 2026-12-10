@@ -25,8 +25,12 @@ public final class InventoryActions {
         InventoryAction action = actions[payload.actionIndex()];
         if (action == InventoryAction.SORT) {
             sort(player, menu, payload);
+        } else if (!payload.playerSide()) {
+            List<Integer> sources = MenuSlots.transferSources(menu, player, false, false, action == InventoryAction.TRANSFER_MATCHING);
+            new TakeOut(menu, player, sources, MenuSlots.player(menu, player, false),
+                    (slot, button, input) -> menu.clicked(slot, button, input, player)).run(Integer.MAX_VALUE);
         } else {
-            for (int slot : MenuSlots.transferSources(menu, player, payload.playerSide(), payload.includeHotbar(),
+            for (int slot : MenuSlots.transferSources(menu, player, true, payload.includeHotbar(),
                     action == InventoryAction.TRANSFER_MATCHING)) {
                 menu.clicked(slot, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.QUICK_MOVE, player);
             }
@@ -41,6 +45,6 @@ public final class InventoryActions {
         List<Slot> slots = payload.playerSide()
                 ? MenuSlots.player(menu, player, payload.includeHotbar()) : MenuSlots.container(menu, player);
         new MenuSorter(menu, slots, payload.order(),
-                (slot, button) -> menu.clicked(slot, button, ContainerInput.PICKUP, player)).run(Integer.MAX_VALUE);
+                (slot, button, input) -> menu.clicked(slot, button, input, player)).run(Integer.MAX_VALUE);
     }
 }

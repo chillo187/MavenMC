@@ -7,8 +7,10 @@ import net.mavenmc.essentials.client.TrueEssentialsClient;
 import net.mavenmc.essentials.config.EssentialsConfig;
 import net.mavenmc.essentials.inventory.InventoryAction;
 import net.mavenmc.essentials.inventory.InventoryActionPayload;
+import net.mavenmc.essentials.inventory.MenuClicker;
 import net.mavenmc.essentials.inventory.MenuSlots;
 import net.mavenmc.essentials.inventory.MenuSorter;
+import net.mavenmc.essentials.inventory.TakeOut;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
@@ -78,21 +80,25 @@ public final class ClickRunner {
         if (creativeScreen) {
             return false;
         }
-        task = action == InventoryAction.SORT
-                ? new MenuSorter(menu, slots, order, (slot, button) -> minecraft.gameMode.handleContainerInput(
-                        menu.containerId, slot, button, ContainerInput.PICKUP, player))::run
-                : transfer(minecraft, menu, player, MenuSlots.transferSources(menu, player, playerSide,
-                        config.includeHotbar(), action == InventoryAction.TRANSFER_MATCHING));
+        MenuClicker clicker = (slot, button, input) ->
+                minecraft.gameMode.handleContainerInput(menu.containerId, slot, button, input, player);
+        if (action == InventoryAction.SORT) {
+            task = new MenuSorter(menu, slots, order, clicker)::run;
+        } else {
+            List<Integer> sources = MenuSlots.transferSources(menu, player, playerSide, config.includeHotbar(),
+                    action == InventoryAction.TRANSFER_MATCHING);
+            task = playerSide ? shiftClicks(sources, clicker)
+                    : new TakeOut(menu, player, sources, MenuSlots.player(menu, player, false), clicker)::run;
+        }
         taskMenu = menu.containerId;
         return true;
     }
 
-    private static Task transfer(Minecraft minecraft, AbstractContainerMenu menu, LocalPlayer player, List<Integer> sources) {
+    private static Task shiftClicks(List<Integer> sources, MenuClicker clicker) {
         int[] next = {0};
         return clicks -> {
             for (int done = 0; done < clicks && next[0] < sources.size(); done++) {
-                minecraft.gameMode.handleContainerInput(menu.containerId, sources.get(next[0]++),
-                        AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.QUICK_MOVE, player);
+                clicker.click(sources.get(next[0]++), AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.QUICK_MOVE);
             }
             return next[0] >= sources.size();
         };

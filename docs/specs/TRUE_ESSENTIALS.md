@@ -1,6 +1,6 @@
 # Specification: True Essentials
 
-- **Status:** package E1 approved by the owner 2026-12-10 and built; E2 waiting for his decision; the rest is a plan.
+- **Status:** packages E1 and E2 approved by the owner 2026-12-10 and built; the rest is a plan.
 - **Mod:** True Essentials, id `true_essentials`, package `net.mavenmc.essentials`, folder `minecraft/mods/essentials`.
 - **Chat:** True Essentials (own chat).
 
@@ -21,7 +21,7 @@ with friends, own servers and foreign servers (2026-12-09).
 |---|---|---|---|---|
 | **1.0** | **Inventory management** | | | |
 | E1 | Sort, transfer matching, transfer all | ClientSort | yes, with clicks | built |
-| E2 | Mouse tweaks (only what vanilla lacks, section 4) | Mouse Tweaks | yes | owner decision pending |
+| E2 | Mouse tweaks (only what vanilla lacks, section 4) | Mouse Tweaks | yes | built |
 | E3 | Auto refill | Stack Refill, Hotbar Auto Fill | yes | planned; worn backpack as a source: ask the True Backpacks chat |
 | E4 | Item highlighter | Item Highlighter | yes | planned; True HUD's pick-up list is a different display |
 | E5 | Easy shulker boxes | Easy Shulker Boxes | no | planned; shares the mouse wheel with E2 |
@@ -63,7 +63,8 @@ Decisions for later packages (owner 2026-12-10):
 - **Creative inventory:** only the key, only in the inventory tab, only with the mod on the server.
 - **True Backpacks:** R presses the sort button of the backpack screen (menu button id 1, no code dependency). No extra buttons
   there.
-- Containers fill the player inventory like a vanilla Shift-click, i.e. free hotbar slots first.
+- **Taking items out** (matching or all) fills the main inventory; the hotbar is only used when the inventory has no room
+  (owner 2026-12-10). Single Shift-clicks stay vanilla (hotbar first). Class `TakeOut`, same code on server and client.
 
 ### 3.2 Technique
 - `SortPlanner` (pure numbers, unit-tested with 20,000 random inventories) decides the next click; `MenuSorter` does it on a
@@ -79,7 +80,7 @@ Unit tests (planner), server game tests (order, bundles, hotbar/armor, transfers
 chest with time), client game test with real keys and clicks (chest, all buttons, click mode, closing while sorting, server
 menu, own inventory, anvil, creative, backpack; with True Backpacks, True Accessories and True Combat loaded).
 
-## 4. Package E2 – mouse tweaks (proposal)
+## 4. Package E2 – mouse functions (only what vanilla lacks, approved 2026-12-10)
 Checked in the 26.3 code of `AbstractContainerScreen` (2026-12-10):
 
 | Mouse Tweaks function | Vanilla 26.3 |
@@ -89,5 +90,12 @@ Checked in the 26.3 code of `AbstractContainerScreen` (2026-12-10):
 | Shift + left-drag moves every stack passed over | **missing** (vanilla: Shift-click single stacks, Shift + double click all equal ones) |
 | Mouse wheel moves single items between the inventories | **missing** (the wheel only selects bundle contents) |
 
-Proposal: build only the two missing functions, each with an on/off switch, the wheel direction adjustable; the wheel keeps
-selecting the content of bundles (and shulker boxes after E5).
+Built: only the two missing functions, each with an on/off switch, on every server (normal clicks, client only).
+
+- **Shift + left-drag:** every stack the mouse passes gets a Shift-click. The movement between two frames is checked every 6
+  pixels, so fast movements skip no slot. Crafting and trading results are left out (the reference includes them).
+- **Mouse wheel:** over a stack, one step moves one item. Down puts it on the other side, up fetches one of the same kind from
+  the last stack there; direction setting normal / inverted / by position (as in the reference). Between container and
+  inventory, in the own inventory between main inventory and hotbar. Items for the player go into the main inventory first.
+- Not while something is on the cursor (the reference swaps it out), not in the creative inventory, not in server menus,
+  not in machines (furnace, crafting). Over bundles the wheel keeps selecting the content; shulker boxes follow with E5.

@@ -1,9 +1,11 @@
 package net.mavenmc.essentials.client.mixin;
 
 import net.mavenmc.essentials.client.inventory.InventoryScreens;
-import net.mavenmc.essentials.client.inventory.ScreenPosition;
+import net.mavenmc.essentials.client.inventory.ContainerScreenAccess;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,15 +16,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Mixin justification: the sort key may only act when nothing else used the key press (text fields of the anvil, the
  * recipe book, the backpack name ...). Fabric's key events do not tell whether a press was used; the end of
  * {@code keyPressed} is only reached by unused ones. Also gives read access to the position of the screen, which moves
- * with the recipe book.
+ * with the recipe book, and to its click method (for the mouse functions).
  */
 @Mixin(AbstractContainerScreen.class)
-public abstract class AbstractContainerScreenMixin implements ScreenPosition {
+public abstract class AbstractContainerScreenMixin implements ContainerScreenAccess {
     @Shadow
     protected int leftPos;
 
     @Shadow
     protected int topPos;
+
+    @Shadow
+    protected abstract void slotClicked(Slot slot, int slotId, int button, ContainerInput input);
 
     @Inject(method = "keyPressed", at = @At("RETURN"), cancellable = true)
     private void trueEssentials$sortKey(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
@@ -39,5 +44,10 @@ public abstract class AbstractContainerScreenMixin implements ScreenPosition {
     @Override
     public int trueEssentials$top() {
         return topPos;
+    }
+
+    @Override
+    public void trueEssentials$click(Slot slot, int button, ContainerInput input) {
+        slotClicked(slot, slot.index, button, input);
     }
 }

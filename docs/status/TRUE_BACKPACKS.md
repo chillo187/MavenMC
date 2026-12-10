@@ -8,6 +8,7 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
 
 ## History
+- 2026-12-10: owner check OK – active-design tick and preview names (shrunk or split at spaces, never inside a word).
 - 2026-12-10: owner – the active design gets a green tick in the bottom-right corner of its icon in "Customise backpack" (where locked designs show the padlock).
 - 2026-12-10: owner check of D1/D2 OK (incl. Vintage condition). Unlock-check benchmark (`docs/benchmarks/2026-12-10-true-backpacks-0.5.0.md`), CHANGELOG, version 0.5.0.
 - 2026-12-09: D2 – designs centred at the back's height (scaling had moved them down), sheep ×0.8, animated End Crystal (own Trinkets render element: plate still, crystal bobs, tilted frame spins), unlock toast (`DesignNotifier` checks once per second, persistent `known_designs` so old unlocks raise no toast; `DesignUnlockedToast` in the vanilla advancement style).

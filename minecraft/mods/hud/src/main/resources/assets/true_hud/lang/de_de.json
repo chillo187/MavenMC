@@ -44,7 +44,7 @@
   "true_hud.editor.hint": "Ziehen: verschieben (rastet am Raster ein) · Shift: frei · Mausrad: Größe · Rechtsklick: zurücksetzen · Auge: ein/aus",
   "true_hud.editor.reset_all": "Alle zurücksetzen",
   "true_hud.config.module.inspector": "Inspektor",
-  "true_hud.config.module.inspector.tooltip": "Name, Mod und Leben des Blocks, der Flüssigkeit oder des Lebewesens, das du anschaust (wie Jade).",
+  "true_hud.config.module.inspector.tooltip": "Name, Mod und Leben des Blocks, der Flüssigkeit oder des Lebewesens, das du anschaust.",
   "true_hud.module.inspector": "Inspektor",
   "true_hud.inspector.power": "Stärke: %s",
   "true_hud.inspector.delay": "Verzögerung: %s",
@@ -89,7 +89,7 @@
   "true_hud.inspector.instrument.piglin": "Piglin",
   "true_hud.inspector.instrument.custom_head": "Eigen",
   "true_hud.config.module.pickups": "Aufsammel-Hinweis",
-  "true_hud.config.module.pickups.tooltip": "Zeigt Gegenstände, Erfahrung und Pfeile an, die du aufsammelst (wie Pick Up Notifier).",
+  "true_hud.config.module.pickups.tooltip": "Zeigt Gegenstände, Erfahrung und Pfeile an, die du aufsammelst.",
   "true_hud.module.pickups": "Aufgesammelt",
   "true_hud.pickups.experience": "Erfahrung",
   "true_hud.config.category.pickups": "Aufsammel-Hinweis",
@@ -129,12 +129,12 @@
   "true_hud.inspector.conversion": "Geheilt in: %s",
   "true_hud.pickups.various": "Verschiedenes",
   "true_hud.config.pickupPulse": "Pulsieren bei mehr",
-  "true_hud.config.pickupPulse.tooltip": "Ein Eintrag wird kurz größer, wenn er mehr wird (wie Loot Journal).",
+  "true_hud.config.pickupPulse.tooltip": "Ein Eintrag wird kurz größer, wenn er mehr wird.",
   "true_hud.config.pickupVariousLimit": "„Verschiedenes“ ab",
   "true_hud.config.pickupVariousLimit.tooltip": "Kommen mehr verschiedene Gegenstände auf einmal, werden die übrigen zu einem Eintrag zusammengefasst. 0 = aus.",
   "true_hud.config.pickupShortNumbers": "Kurze Zahlen",
   "true_hud.config.pickupShortNumbers.tooltip": "1000 wird als 1K angezeigt, 1500000 als 1.5M.",
   "true_hud.config.pickupHideCommon": "Gewöhnliche ausblenden",
   "true_hud.config.pickupHideCommon.tooltip": "Gegenstände mit der Seltenheit „gewöhnlich“ (weißer Name) werden nicht angezeigt.",
-  "true_hud.config.potionStyle.bars": "Kacheln mit Balken (wie Status Effect Bars)"
+  "true_hud.config.potionStyle.bars": "Kacheln mit Balken"
 }

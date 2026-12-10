@@ -44,7 +44,7 @@
   "true_hud.editor.hint": "Drag: move (snaps to the grid) · Shift: free · Wheel: size · Right click: reset · Eye: show/hide",
   "true_hud.editor.reset_all": "Reset all",
   "true_hud.config.module.inspector": "Inspector",
-  "true_hud.config.module.inspector.tooltip": "Name, mod and health of the block, fluid or creature you look at (like Jade).",
+  "true_hud.config.module.inspector.tooltip": "Name, mod and health of the block, fluid or creature you look at.",
   "true_hud.module.inspector": "Inspector",
   "true_hud.inspector.power": "Power: %s",
   "true_hud.inspector.delay": "Delay: %s",
@@ -89,7 +89,7 @@
   "true_hud.inspector.instrument.piglin": "Piglin",
   "true_hud.inspector.instrument.custom_head": "Custom",
   "true_hud.config.module.pickups": "Pick-up Notifier",
-  "true_hud.config.module.pickups.tooltip": "Lists the items, experience and arrows you pick up (like Pick Up Notifier).",
+  "true_hud.config.module.pickups.tooltip": "Lists the items, experience and arrows you pick up.",
   "true_hud.module.pickups": "Pick-ups",
   "true_hud.pickups.experience": "Experience",
   "true_hud.config.category.pickups": "Pick-up Notifier",
@@ -129,12 +129,12 @@
   "true_hud.inspector.conversion": "Cured in: %s",
   "true_hud.pickups.various": "Various items",
   "true_hud.config.pickupPulse": "Pulse on more",
-  "true_hud.config.pickupPulse.tooltip": "An entry briefly grows when it gets more (like Loot Journal).",
+  "true_hud.config.pickupPulse.tooltip": "An entry briefly grows when it gets more.",
   "true_hud.config.pickupVariousLimit": "\"Various items\" after",
   "true_hud.config.pickupVariousLimit.tooltip": "When more than this many different items arrive at once, the rest are combined into one entry. 0 = off.",
   "true_hud.config.pickupShortNumbers": "Short numbers",
   "true_hud.config.pickupShortNumbers.tooltip": "1000 is shown as 1K, 1500000 as 1.5M.",
   "true_hud.config.pickupHideCommon": "Hide common items",
   "true_hud.config.pickupHideCommon.tooltip": "Items with the rarity \"common\" (white name) are not listed.",
-  "true_hud.config.potionStyle.bars": "Tiles with bars (like Status Effect Bars)"
+  "true_hud.config.potionStyle.bars": "Tiles with bars"
 }

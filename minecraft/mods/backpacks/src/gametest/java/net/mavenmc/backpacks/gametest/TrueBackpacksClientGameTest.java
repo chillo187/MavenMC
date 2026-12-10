@@ -118,7 +118,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             dump(context, "sorted", 900, 520);
 
             // Module bays (spec section 13): hold the mouse on the locked Magnet bay to unlock it, click it with True
-            // Accessories' Universal Attractor on the cursor to install it, take it out with the button beside it.
+            // Accessories' Universal Magnet on the cursor to install it, take it out with the button beside it.
             world.getServer().runCommand("xp add @a 40 levels");
             context.waitTicks(3);
             int[] bay = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).bayPoint(0));
@@ -160,7 +160,7 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             boolean installed = world.getServer().computeOnServer(server -> net.mavenmc.backpacks.BackpackModule.active(
                     server.getPlayerList().getPlayers().getFirst().getMainHandItem(), net.mavenmc.backpacks.BackpackModule.MAGNET));
             if (!installed) {
-                throw new AssertionError("clicking the Magnet bay with the Universal Attractor did not install it");
+                throw new AssertionError("clicking the Magnet bay with the Universal Magnet did not install it");
             }
             context.getInput().setCursorPos(0, 0);
             context.waitTicks(3);

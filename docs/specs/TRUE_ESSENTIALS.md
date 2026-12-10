@@ -1,0 +1,93 @@
+# Specification: True Essentials
+
+- **Status:** package E1 approved by the owner 2026-12-10 and built; E2 waiting for his decision; the rest is a plan.
+- **Mod:** True Essentials, id `true_essentials`, package `net.mavenmc.essentials`, folder `minecraft/mods/essentials`.
+- **Chat:** True Essentials (own chat).
+
+## 1. Goal and owner rules
+A collection of quality-of-life features (Vanilla+ to Vanilla++) taken from several reference mods, for singleplayer, games
+with friends, own servers and foreign servers (2026-12-09).
+
+- Before every feature the owner gets: which function, how the reference does it, how we would do it. He decides, then it is
+  built (2026-12-10).
+- No 1:1 copies; better performance and code quality where possible. Many settings, on/off where useful. Compatible with
+  other mods and above all with every True mod.
+- Licence questions are handled by the owner. Missing reference files: ask him for the jar.
+
+## 2. Features and order
+"Foreign server" = works when the server does not have the mod.
+
+| # | Feature | Reference | Foreign server | State |
+|---|---|---|---|---|
+| **1.0** | **Inventory management** | | | |
+| E1 | Sort, transfer matching, transfer all | ClientSort | yes, with clicks | built |
+| E2 | Mouse tweaks (only what vanilla lacks, section 4) | Mouse Tweaks | yes | owner decision pending |
+| E3 | Auto refill | Stack Refill, Hotbar Auto Fill | yes | planned; worn backpack as a source: ask the True Backpacks chat |
+| E4 | Item highlighter | Item Highlighter | yes | planned; True HUD's pick-up list is a different display |
+| E5 | Easy shulker boxes | Easy Shulker Boxes | no | planned; shares the mouse wheel with E2 |
+| E6 | Potions, stews and soups stack to 16 | – | no | planned |
+| later | Inventory trash can | – | no | later (owner 2026-12-10) |
+| **2.0** | **Building and decoration** | | no, except display parts | |
+| | Invisible item frames, free-standing ladders, climbable chains, walls and fences connect, armor stands with arms and poses, chiseled bookshelf contents, bookshelves of every wood, glint for enchanted books in shelves | Better Walls / Wallfences, Better Armorstands, Chiseled Bookshelf Visualizer, Enchanted Bookshelves and others | | planned |
+| **3.0** | **Gameplay** | | mostly yes | |
+| | Loot beams by rarity, food values (AppleSkin, includes the owner's "overeat"), golden armor bar above 20 | Loot Beams (several), AppleSkin | | planned |
+
+Decisions for later packages (owner 2026-12-10):
+- **Armor stands:** no turning at all for now (the reference turns them with R, which is True Combat's sheath key). A stand
+  keeps the direction it was placed in.
+- **Golden armor bar:** the vanilla armor limit of 30 is raised to **40**, so all ten icons can turn gold.
+- **Free ladders** and **ArmorBarCap** are names by the owner for the function, not existing mods.
+- **Durability tooltip and tooltip overhaul** are not part of these packages: the owner plans a separate tooltip rework.
+  **Remind him at the end.**
+- Bookshelf contents: True HUD's inspector also lists shelves – coordinate before building it twice.
+
+## 3. Package E1 – sort and transfer
+### 3.1 Behaviour
+| Function | Reference (ClientSort) | True Essentials |
+|---|---|---|
+| Sort key | middle mouse button, acts on the inventory under the mouse | **R**; sorts the open container, otherwise the player inventory, wherever the mouse is |
+| Buttons | one per operation, right-click opens an editor | sort, transfer matching, transfer all, for both sides; each can be switched off |
+| Order | creative search tab; Shift/Ctrl/Alt = amount / name / id | same four orders as a setting, creative by default |
+| Hotbar | scope setting | not sorted and not moved out by default, setting |
+| Transfer matching | moves items whose type lies on the other side | same (same item with the same data) |
+| Transfer all | moves as much as fits | same |
+| Server with the mod | client sends a slot mapping, server checks and applies it | client sends only the wish and the item order, the server does all moves itself |
+| Server without the mod | timer thread sends one click after the other | clicks in the game tick (default 3 per tick, setting 1–20) |
+
+- R works only when nothing else used the key press, so typing in the anvil, the recipe book or the backpack name is safe. In
+  the world R stays True Combat's sheath key. The key can be changed, also to a mouse button.
+- **Storage** is the largest group of at least nine slots of one container (or a hopper). Crafting grids, furnaces and similar
+  are never sorted.
+- **Server menus:** chest screens with their own title that were not opened at a block or entity are left alone (shops and
+  warp menus of foreign servers); the mod Sorted has the same protection.
+- **Creative inventory:** only the key, only in the inventory tab, only with the mod on the server.
+- **True Backpacks:** R presses the sort button of the backpack screen (menu button id 1, no code dependency). No extra buttons
+  there.
+- Containers fill the player inventory like a vanilla Shift-click, i.e. free hotbar slots first.
+
+### 3.2 Technique
+- `SortPlanner` (pure numbers, unit-tested with 20,000 random inventories) decides the next click; `MenuSorter` does it on a
+  menu. Server and client use the same code; the server runs it in one go and sends only the result.
+- Every move is a normal menu click, so rules of the menu apply (locked slots, refused items, other mods) and items can't be
+  lost or duplicated. Swaps with bundles use the right button, otherwise items would end up in the bundle.
+- One client mixin: `AbstractContainerScreen.keyPressed` (return) and its position. Shared target with the read-only accessors
+  of True Accessories and True Backpacks.
+- While clicks are running, mouse clicks in the screen are ignored; closing the screen ends the action.
+
+### 3.3 Tests
+Unit tests (planner), server game tests (order, bundles, hotbar/armor, transfers, bad requests, crafting grid, full double
+chest with time), client game test with real keys and clicks (chest, all buttons, click mode, closing while sorting, server
+menu, own inventory, anvil, creative, backpack; with True Backpacks, True Accessories and True Combat loaded).
+
+## 4. Package E2 – mouse tweaks (proposal)
+Checked in the 26.3 code of `AbstractContainerScreen` (2026-12-10):
+
+| Mouse Tweaks function | Vanilla 26.3 |
+|---|---|
+| Right-drag places one item per slot | **has it**; only the second pass over the same slot is missing |
+| Left-drag with an item collects equal items | **nearly**: double click collects all equal items |
+| Shift + left-drag moves every stack passed over | **missing** (vanilla: Shift-click single stacks, Shift + double click all equal ones) |
+| Mouse wheel moves single items between the inventories | **missing** (the wheel only selects bundle contents) |
+
+Proposal: build only the two missing functions, each with an on/off switch, the wheel direction adjustable; the wheel keeps
+selecting the content of bundles (and shulker boxes after E5).

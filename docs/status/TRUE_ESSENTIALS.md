@@ -1,0 +1,19 @@
+# True Essentials – status
+_Owned by the True Essentials chat. Only that chat edits this file._
+
+**Current (2026-12-10):** 0.1.0 in development. Package E1 (sort and transfer) built, waiting for the owner's check.
+Next: owner decision on E2 (mouse tweaks), spec `docs/specs/TRUE_ESSENTIALS.md`.
+
+Shared mixin target: `AbstractContainerScreen` (key press and position) with the read-only accessors of True Accessories and
+True Backpacks. Key R is also True Combat's sheath key: ours works only inside inventory screens, but the vanilla controls
+screen marks both as a conflict.
+
+Open: icon (before 0.1.0 is finished).
+
+## Requests to other chats
+- **Main chat:** please add True Essentials to ROADMAP and whiteboard (in development; 1.0 inventory, 2.0 building, 3.0 gameplay).
+- **True Backpacks chat:** R in the backpack screen uses `BackpackMenu.SORT` (menu button id 1); please keep the id.
+
+## History
+- 2026-12-09: chat started, scope: quality-of-life features from several reference mods.
+- 2026-12-10: feature list by the owner, spec, E1 approved as recommended and built.

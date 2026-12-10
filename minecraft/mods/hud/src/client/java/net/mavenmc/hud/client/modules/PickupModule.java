@@ -133,8 +133,9 @@ public final class PickupModule implements HudModule {
                 target.color = XP_COLOR;
             } else {
                 target.name = stack.getHoverName().getString();
-                Integer rarity = stack.getRarity().color().getColor();
-                target.color = settings.rarityColor() && rarity != null ? 0xFF000000 | rarity : 0xFFFFFFFF;
+                // The styled name carries the rarity colour (as in tooltips).
+                net.minecraft.network.chat.TextColor rarity = stack.getStyledHoverName().getStyle().getColor();
+                target.color = settings.rarityColor() && rarity != null ? 0xFF000000 | rarity.getValue() : 0xFFFFFFFF;
             }
         }
         target.count += count;

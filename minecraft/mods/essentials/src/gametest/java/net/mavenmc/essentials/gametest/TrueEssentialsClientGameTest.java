@@ -307,7 +307,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             context.waitTicks(8);
         }
         String backpack = world.getServer().computeOnServer(server -> BackSlot.worn(player(server))
-                .get(DataComponents.CONTAINER).stream().map(ItemStack::toString).toList().toString());
+                .get(DataComponents.CONTAINER).nonEmptyItemCopyStream().map(ItemStack::toString).toList().toString());
         check(backpack.contains("8 minecraft:apple") && backpack.contains("2 minecraft:diamond"), "backpack contents: " + backpack);
         int diamonds = NewItemMarks.BACKPACK_START + 1;
         check(marked(context).equals(List.of(diamonds)), "stars after picking up into the backpack: " + marked(context));

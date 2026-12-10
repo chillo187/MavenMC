@@ -133,7 +133,7 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
             int partial = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.PickupModule)
                     net.mavenmc.hud.client.HudModules.find(HudConfig.PICKUPS).orElseThrow()).newestCount());
             if (partial != 4) {
-                throw new AssertionError("a partial pick-up should show the exact amount 4 from the server, got " + partial);
+                throw new AssertionError("a partial pick-up should be listed with the amount 4 from the server, got " + partial);
             }
             world.getServer().runCommand("kill @e[type=item,tag=true_hud_test]");
             world.getServer().runCommand("clear @a minecraft:stone");

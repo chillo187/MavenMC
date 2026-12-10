@@ -12,10 +12,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Exact amount for partial pick-ups (Pick-up Notifier, package I3c, like Pick Up Notifier's server part): when
- * the inventory is nearly full the game still reports the whole stack as picked up. We compare the stack size
- * before and after and send the real amount to the picking player. Read-only, the pick-up itself is unchanged.
- * Why a mixin: Fabric API has no pick-up event with the amount.
+ * Partial pick-ups for the Pick-up Notifier (package I3c, like Pick Up Notifier's server part): when only part
+ * of a stack fits into the inventory, the game moves those items but sends no pick-up packet. We compare the
+ * stack size before and after and tell the picking player the amount. Read-only, the pick-up is unchanged.
+ * Why a mixin: Fabric API has no pick-up event.
  */
 @Mixin(ItemEntity.class)
 abstract class ItemEntityMixin {
@@ -34,7 +34,7 @@ abstract class ItemEntityMixin {
     private void trueHud$afterTouch(Player player, CallbackInfo ci) {
         if (player instanceof ServerPlayer serverPlayer) {
             ItemEntity self = (ItemEntity) (Object) this;
-            // Fully picked up: the entity is gone and the game's amount is right. Partial: it stays, smaller.
+            // Fully picked up: the entity is gone and the game sent its packet. Partial: it stays, smaller, no packet.
             if (!self.isRemoved()) {
                 int after = getItem().getCount();
                 if (after > 0 && after < trueHud$countBefore) {

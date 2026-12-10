@@ -115,7 +115,7 @@ public final class TrueHudClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(net.mavenmc.hud.network.EntityDataPayload.TYPE,
                 (payload, context) -> inspector.acceptEntityData(context.client(), payload));
         ClientPlayNetworking.registerGlobalReceiver(net.mavenmc.hud.network.ExactPickupPayload.TYPE,
-                (payload, context) -> PickupModule.onExactAmount(payload.itemEntityId(), payload.amount()));
+                (payload, context) -> PickupModule.onPartialPickup(context.client(), payload.itemEntityId(), payload.amount()));
         HudModules.register(new PickupModule());
 
         loadPlugins();

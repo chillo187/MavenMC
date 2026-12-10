@@ -8,8 +8,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * Server → client, right after the game's own pick-up packet: the amount really picked up from this item entity
- * (the game reports the whole stack also when only a part fitted into the inventory).
+ * Server → client: the player picked up {@code amount} items from this item entity, but only part of the stack
+ * fitted into the inventory – the game sends no pick-up packet in that case.
  */
 public record ExactPickupPayload(int itemEntityId, int amount) implements CustomPacketPayload {
     public static final Type<ExactPickupPayload> TYPE =

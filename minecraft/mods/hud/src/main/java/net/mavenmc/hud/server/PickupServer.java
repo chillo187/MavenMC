@@ -4,7 +4,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.hud.network.ExactPickupPayload;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Server part of the Pick-up Notifier (I3c): sends the exact amount of a partial pick-up. */
+/** Server part of the Pick-up Notifier (I3c): reports partial pick-ups (the game sends nothing for them). */
 public final class PickupServer {
     private PickupServer() {
     }

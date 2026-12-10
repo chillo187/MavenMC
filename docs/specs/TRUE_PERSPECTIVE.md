@@ -155,7 +155,7 @@ with True HealthBar), accessors for `RenderType`/`RenderSetup`, and the optional
 4. The risks (transparency of other mods' parts, True HealthBar target) are solved inside this mod.
 
 ## 10. Extension 0.2.0 – dynamic elytra flight and mount steering
-_Status: approved by the owner 2026-12-10 (answers in 10.6); F1 accepted 2026-12-10; F2 (10.3) accepted except for the turning speed in view 4; faster there and extended to happy ghasts (10.8), waiting for his check._
+_Status: approved by the owner 2026-12-10 (answers in 10.6); F1–F3 built, checked and accepted by the owner 2026-12-10. 0.2.0 complete, not released._
 
 Owner decisions 2026-12-10: elytra flight after "Do a Barrel Roll", switchable, **without thrust – not even as a
 setting**; used in first person and in views 4 and 5. Order: finish 0.1.0, then flight, then mounts. The first version

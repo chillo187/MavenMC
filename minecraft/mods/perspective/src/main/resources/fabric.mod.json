@@ -3,7 +3,7 @@
   "id": "true_perspective",
   "version": "${version}",
   "name": "True Perspective",
-  "description": "More views on F5: a free camera and an over-the-shoulder camera beside the vanilla views. The own character becomes semi-transparent when the camera is near. Elytra flight with roll and loopings.",
+  "description": "More views on F5: a free camera and an over-the-shoulder camera beside the vanilla views. The own character becomes semi-transparent when the camera is near. Elytra flight with roll and loopings, riding with the keys and creative-like flight on happy ghasts.",
   "authors": [
     "MavenMC"
   ],

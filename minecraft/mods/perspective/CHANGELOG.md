@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
-## [0.2.0+mc26.3] – unreleased
+## [0.2.0+mc26.3] – complete 2026-12-10, not released
 ### Added
 - Dynamic elytra flight in first person, Free Third Person and Shoulder Surfing: the mouse rolls and pitches, A and D
   yaw, loopings and full rolls are possible, a tilt pulls into the curve; camera and character tilt together and level
@@ -17,7 +17,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - Free Third Person and Shoulder Surfing: the camera keeps more distance on big mounts, like vanilla.
 - The view name is shown in the cyan of the True mod icons.
 
-## [0.1.0+mc26.3] – unreleased
+## [0.1.0+mc26.3] – complete 2026-12-10, not released
 ### Added
 - Client-only; works on vanilla servers. Settings in the True settings screen.
 - F5 cycles through five views: first person, the two vanilla third-person views, Free Third Person and Shoulder

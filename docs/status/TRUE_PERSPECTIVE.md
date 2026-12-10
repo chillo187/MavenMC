@@ -1,9 +1,8 @@
 # True Perspective – status
 _Owned by the True Perspective chat (handover name "True Third Person"). Only that chat edits this file._
 
-**Current (2026-12-10):** 0.1.0 complete and accepted by the owner, not released. 0.2.0: dynamic elytra
-flight (F1) accepted; mount steering with the keys (F2) and happy ghast flight (F3) built and measured, waiting for
-the owner's check. After his OK 0.2.0 is complete; nothing else is planned.
+**Current (2026-12-10):** 0.1.0 and 0.2.0 complete and accepted by the owner, not released (releases only when all
+mods and the launcher are done). Nothing is in progress or planned.
 
 Shared mixin targets: `Minecraft.startAttack`, `Minecraft.startUseItem` and `KeyboardInput.tick` with True Combat,
 `LivingEntityRenderer.submit` with True HealthBar. Optional hook into True HealthBar's `EntityTracker.pick` (method name
@@ -37,3 +36,4 @@ Not covered by automated tests: swimming, gliding, bow in the new views (checked
 - 2026-12-10: owner: ghast controls like Better Happy Ghast Controls. Built: keeps its height, jump climbs, sneak sinks, twice
   sneak gets off, sprint, stops at once; four settings. Client game test in four views with real keys; riding added to the
   benchmark. Not tested automatically: several riders on one ghast, foreign servers. New mixin target: `HappyGhast.getRiddenInput`.
+- 2026-12-10: owner accepted mount steering and ghast flight ("check"). 0.2.0 closed.

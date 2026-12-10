@@ -256,7 +256,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
                     graphics.fill(sx + 1, sy + 1, sx + 17, sy + 17, next ? 0x14000000 : 0x30000000);
                     graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK, sx + 1, sy + 1, 16, 16, next ? 0.85F : 0.35F);
                 }
-            } else {
+            } else if (!(slot instanceof BackpackMenu.ModuleSlot)) {
                 BackpackStyle.vanillaSlot(graphics, sx, sy);
             }
         }
@@ -275,8 +275,9 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     }
 
     /**
-     * The three bays (Magnet, Tool belt, Quiver): locked – padlock (hold to unlock); unlocked and empty – the module's
-     * symbol faded; installed – the symbol in full and a take-out button beside it.
+     * The three bays (Magnet, Tool belt, Quiver): locked – padlock (hold to unlock); unlocked and empty – the module
+     * item's texture faded (Universal Attractor, Tool Belt, Quiver); installed – the module item itself lies in the bay
+     * (drawn by its slot, like equipment) with a take-out button beside it.
      */
     private void extractBays(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int hovered = bayAt(mouseX, mouseY);
@@ -293,7 +294,6 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
                     BackpackStyle.holdFill(graphics, x + 1, y + BAY - 1 - h, x + BAY - 1, y + BAY - 1);
                 }
             } else if (menu.moduleInstalled(module)) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x + 2, y + 2, 16, 16);
                 int bx = x + BAY + 2;
                 int by = y + 5;
                 if (hoveredTakeOut == module.bay()) {
@@ -360,6 +360,9 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         if (customising && mouseY < topPos + BACKPACK_H) {
             return;
         }
+        if (hoveredSlot instanceof BackpackMenu.ModuleSlot) {
+            return; // the bay tooltip (with the module's name) is set in extractRenderState
+        }
         if (hoveredSlot instanceof BackpackMenu.BackpackSlot slot && slot.locked() && menu.getCarried().isEmpty()) {
             graphics.setTooltipForNextFrame(font, lockTooltip(slot), Optional.empty(), mouseX, mouseY);
             return;
@@ -369,27 +372,27 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
 
     private List<Component> bayTooltip(BackpackModule module) {
         Component title = Component.translatable("module.true_backpacks." + module.id()).withStyle(ChatFormatting.YELLOW);
-        Component description = Component.translatable("module.true_backpacks." + module.id() + ".description")
-                .withStyle(ChatFormatting.GRAY);
+        Component item = Component.translatable("module.true_backpacks." + module.id() + ".item");
         if (!menu.bayUnlocked(module)) {
             boolean affordable = minecraft.player != null && (minecraft.player.hasInfiniteMaterials()
                     || minecraft.player.experienceLevel >= BackpackModule.COST);
-            return List.of(title, description,
+            return List.of(title,
+                    Component.translatable("gui.true_backpacks.module.unlock", item).withStyle(ChatFormatting.GRAY),
                     Component.translatable("gui.true_backpacks.unlock_cost", BackpackModule.COST)
                             .withStyle(affordable ? ChatFormatting.GREEN : ChatFormatting.RED),
                     Component.translatable(affordable ? "gui.true_backpacks.hold_to_unlock" : "gui.true_backpacks.not_enough_levels")
                             .withStyle(ChatFormatting.GRAY));
         }
         if (menu.moduleInstalled(module)) {
-            return List.of(title, description,
+            return List.of(title, menu.moduleSlot(module).getItem().getHoverName().copy().withStyle(ChatFormatting.WHITE),
+                    Component.translatable("module.true_backpacks." + module.id() + ".description").withStyle(ChatFormatting.GRAY),
                     Component.translatable("gui.true_backpacks.module.installed").withStyle(ChatFormatting.GREEN));
         }
         if (module == BackpackModule.MAGNET && !ACCESSORIES) {
-            return List.of(title, description,
+            return List.of(title,
                     Component.translatable("gui.true_backpacks.module.requires_accessories").withStyle(ChatFormatting.RED));
         }
-        return List.of(title, description, Component.translatable("gui.true_backpacks.module.empty",
-                Component.translatable("module.true_backpacks." + module.id() + ".item")).withStyle(ChatFormatting.DARK_GRAY));
+        return List.of(title, Component.translatable("gui.true_backpacks.module.empty", item).withStyle(ChatFormatting.GRAY));
     }
 
     private List<Component> lockTooltip(BackpackMenu.BackpackSlot slot) {

@@ -33,7 +33,8 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 |-------------|-----------|-------|
 | True Core (`minecraft/core`) | – | – |
 
-**Phase 4 – MavenMC Launcher: started 2026-12-03** (owner approval). 4.1 plan + ADR-0013 (Tauri 2) written;
+**Phase 4 – MavenMC Launcher: paused 2026-12-10** (owner decision; resumes with the owner's go – open: owner checks of 4.4
+and 4.6, then 4.8). Started 2026-12-03 (owner approval). 4.1 plan + ADR-0013 (Tauri 2) written;
 owner decisions 2026-12-03: Windows first, scope 4.2–4.8, no code signing for now. 2026-12-04: Microsoft login
 (4.7) deferred – the owner does not want to give private data for an Azure account; 4.3–4.6 continue without it. 4.2 launcher skeleton done (workflow "Launcher" builds the Windows installer; versions pinned via
 the "Launcher bootstrap" workflow because this environment cannot download packages) – owner check OK 2026-12-04.

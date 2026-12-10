@@ -1,6 +1,8 @@
 # Phase 4 – MavenMC Launcher
 
-- **Status:** Started 2026-12-03 (owner: "Phase 4 kann beginnen"; this also approves the Phase 3 report).
+- **Status:** **Paused 2026-12-10 (owner decision)** after 4.6. Done: 4.1–4.6 (4.4 and 4.6 still wait for the owner's
+  check); open: 4.8; 4.7 deferred. Resumes only with the owner's go.
+  Started 2026-12-03 (owner: "Phase 4 kann beginnen"; this also approves the Phase 3 report).
   Owner decisions taken 2026-12-03 (all four as recommended).
 - **Goal:** a desktop app that signs in with the official Microsoft account, installs Minecraft 26.3 + Fabric
   + selected True mods into isolated instances (verified against the signed catalog) and starts the original

@@ -43,6 +43,6 @@ Design: owner's design board (private)
 
 ## Phase 3 – see [phases/PHASE_03.md](phases/PHASE_03.md) (started 2026-12-02, owner approval; local only, no Docker yet; completed and approved 2026-12-03)
 
-## Phase 4 – see [phases/PHASE_04.md](phases/PHASE_04.md) (started 2026-12-03, owner approval)
+## Phase 4 – see [phases/PHASE_04.md](phases/PHASE_04.md) (started 2026-12-03, owner approval; **paused 2026-12-10** after 4.6, owner decision)
 
 Phases 2–9 are specified when their predecessor is completed.

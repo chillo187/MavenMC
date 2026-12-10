@@ -14,6 +14,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   sink with the look as in vanilla). Turning speed adjustable; optional walk and
   sprint; can be switched off.
 - Free Third Person and Shoulder Surfing: the camera keeps more distance on big mounts, like vanilla.
+- The view name is shown in the cyan of the True mod icons.
 
 ## [0.1.0+mc26.3] – unreleased
 ### Added

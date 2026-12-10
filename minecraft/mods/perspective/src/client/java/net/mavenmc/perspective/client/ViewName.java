@@ -8,6 +8,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Short name of the view above the hotbar after every change (owner decision 2026-12-09: white with shadow, no box). */
 public final class ViewName {
+    /** The cyan of the True mod icons. */
+    private static final int COLOR = 0x22D3EE;
     private static final double SECONDS = 1.5;
     private static final double FADE = 0.4;
     /** One line above the place of vanilla's short messages, so both stay readable. */
@@ -44,6 +46,6 @@ public final class ViewName {
         }
         var font = Minecraft.getInstance().font;
         graphics.text(font, text, (graphics.guiWidth() - font.width(text)) / 2, graphics.guiHeight() - BOTTOM_OFFSET,
-                alpha << 24 | 0xFFFFFF, true);
+                alpha << 24 | COLOR, true);
     }
 }

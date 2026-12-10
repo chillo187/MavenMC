@@ -164,7 +164,8 @@ public final class AttackClient {
         if (!minecraft.level.getBlockState(pos).getCollisionShape(minecraft.level, pos).isEmpty()) {
             return false;
         }
-        Optional<WeaponType> type = WeaponTypes.of(minecraft.level.registryAccess(), player.getMainHandItem(), rules.weaponTypesByName());
+        Optional<WeaponType> type = WeaponTypes.of(minecraft.level.registryAccess(), player.getMainHandItem(), rules.weaponTypesByName())
+                .map(net.minecraft.core.Holder::value);
         double reach = Math.max(player.entityInteractionRange(), type.map(WeaponType::reach).orElse(0.0F))
                 + type.map(t -> (double) t.impact().reach()).orElse(0.0);
         return enemyBehind(player, reach) != null;

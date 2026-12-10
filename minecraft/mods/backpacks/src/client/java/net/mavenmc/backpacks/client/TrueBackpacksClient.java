@@ -75,7 +75,7 @@ public final class TrueBackpacksClient implements ClientModInitializer {
             }
         }
         while (WHEEL_KEY.consumeClick()) {
-            if (minecraft.player != null && minecraft.screen == null && !minecraft.isPaused()) {
+            if (minecraft.player != null && minecraft.gui.screen() == null && !minecraft.isPaused()) {
                 WheelScreen.open(minecraft);
             }
         }

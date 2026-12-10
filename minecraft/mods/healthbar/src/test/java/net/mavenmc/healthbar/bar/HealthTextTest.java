@@ -18,6 +18,10 @@ class HealthTextTest {
     void percentNeverShowsZeroOrFullWhileHurt() {
         assertEquals("70%", HealthText.format(14.0F, 20.0F, HealthText.Mode.PERCENT));
         assertEquals("40x", HealthText.format(40.0F, 40.0F, HealthText.Mode.COUNT));
+        assertEquals("4.5", HealthText.damage(4.5F, true));
+        assertEquals("5", HealthText.damage(4.5F, false));
+        assertEquals("4", HealthText.damage(4.05F, false));
+        assertEquals("1", HealthText.damage(0.3F, false));
         assertTrue(HealthText.allowed(HealthText.Mode.COUNT, BarType.TYPE_9));
         assertFalse(HealthText.allowed(HealthText.Mode.COUNT, BarType.TYPE_1));
         assertEquals(1, HealthText.percent(0.01F, 100.0F));

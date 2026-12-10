@@ -6,6 +6,7 @@ import java.util.ArrayDeque;
 import java.util.Iterator;
 import java.util.random.RandomGenerator;
 import net.mavenmc.healthbar.bar.HealthText;
+import net.mavenmc.healthbar.bar.NumberFont;
 import net.mavenmc.healthbar.config.DamageColors;
 import net.mavenmc.healthbar.config.HealthBarConfig;
 import net.mavenmc.healthbar.numbers.FloatingNumber;
@@ -17,7 +18,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -139,7 +142,8 @@ public final class DamageNumbers {
                 continue;
             }
             float damage = Math.abs(before - health);
-            String text = heal ? "+" + HealthText.number(damage) : HealthText.number(damage);
+            String number = HealthText.damage(damage, config.numberDecimals());
+            String text = heal ? "+" + number : number;
             int color = heal ? 0xFF000000 | Math.max(0, DamageColors.parse(config.colorHeal())) : DamageColors.forDamage(damage, config);
             spawn(minecraft, living, text, color, limit);
         }
@@ -166,7 +170,8 @@ public final class DamageNumbers {
             }
             // /kill and the void deal "infinite" damage: show what was left instead of a huge number.
             float damage = hit.damage() > 1_000_000.0F ? living.getHealth() : hit.damage();
-            spawn(minecraft, living, HealthText.number(damage), DamageColors.forDamage(damage, config), limit);
+            spawn(minecraft, living, HealthText.damage(damage, config.numberDecimals()), DamageColors.forDamage(damage, config),
+                    limit);
         }
     }
 
@@ -253,6 +258,7 @@ public final class DamageNumbers {
         float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Font font = minecraft.font;
         PoseStack poseStack = new PoseStack();
+        Style style = style(TrueHealthBarClient.config().numberFont());
         for (FloatingNumber number : NUMBERS) {
             double x = number.xo + (number.x - number.xo) * partial - cam.x;
             double y = number.yo + (number.y - number.yo) * partial - cam.y;
@@ -262,10 +268,27 @@ public final class DamageNumbers {
             poseStack.rotate(camera.rotation());
             float scale = SCALE * TrueHealthBarClient.config().numberScale() / 100.0F;
             poseStack.scale(scale, -scale, scale);
-            FormattedCharSequence text = FormattedCharSequence.forward(number.text, Style.EMPTY);
-            collector.order(10).submitText(poseStack, -font.width(number.text) / 2.0F, 0.0F, text, false,
+            FormattedCharSequence text = FormattedCharSequence.forward(number.text, style);
+            collector.order(10).submitText(poseStack, -font.width(text) / 2.0F, 0.0F, text, false,
                     Font.DisplayMode.NORMAL, FULL_BRIGHT, number.color, 0, 0);
             poseStack.popPose();
         }
+    }
+
+    private static final Style BLOCKY = font(NumberFont.BLOCKY);
+    private static final Style OUTLINE = font(NumberFont.OUTLINE);
+
+    /** Text style for the chosen number font (HB6). */
+    static Style style(NumberFont font) {
+        return switch (font) {
+            case VANILLA -> Style.EMPTY;
+            case BLOCKY -> BLOCKY;
+            case OUTLINE -> OUTLINE;
+        };
+    }
+
+    private static Style font(NumberFont font) {
+        return Style.EMPTY.withFont(new FontDescription.Resource(
+                Identifier.fromNamespaceAndPath(HealthBarConfig.MOD_ID, font.id())));
     }
 }

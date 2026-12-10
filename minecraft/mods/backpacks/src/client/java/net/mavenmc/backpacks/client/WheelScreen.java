@@ -62,7 +62,7 @@ public final class WheelScreen extends Screen {
             }
             return;
         }
-        minecraft.setScreen(new WheelScreen(kinds));
+        minecraft.gui.setScreen(new WheelScreen(kinds));
     }
 
     private Kind kind() {
@@ -108,7 +108,7 @@ public final class WheelScreen extends Screen {
     public void tick() {
         // KeyMapping states are not updated while a screen is open, so the key itself is asked directly.
         InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(TrueBackpacksClient.WHEEL_KEY);
-        if (key.getType() == InputConstants.Type.KEYSYM && !InputConstants.isKeyDown(key.getValue())) {
+        if (key.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(key.getValue())) {
             confirm();
         }
         if (minecraft.player == null || Quiver.active(minecraft.player) == null) {

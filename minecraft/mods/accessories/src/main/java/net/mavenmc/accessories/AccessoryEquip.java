@@ -80,8 +80,9 @@ public final class AccessoryEquip {
                     inventory.setItem(i, held.split(1));
                     if (held.isEmpty()) {
                         player.setItemInHand(hand, worn);
-                    } else {
-                        player.getInventory().placeItemBackInInventory(worn);
+                    } else if (!player.getInventory().add(worn) && !worn.isEmpty()) {
+                        net.minecraft.world.Containers.dropItemStack(player.level(), player.getX(), player.getY(),
+                                player.getZ(), worn);
                     }
                     equipSound(player);
                     return true;

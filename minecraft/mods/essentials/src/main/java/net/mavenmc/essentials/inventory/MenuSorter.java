@@ -3,6 +3,7 @@ package net.mavenmc.essentials.inventory;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
@@ -12,15 +13,9 @@ import net.minecraft.world.item.ItemStack;
  * client (servers without True Essentials) runs a few clicks per tick.
  */
 public final class MenuSorter {
-    /** Performs a left or right click on a menu slot. */
-    @FunctionalInterface
-    public interface Clicker {
-        void click(int menuSlot, int button);
-    }
-
     private final AbstractContainerMenu menu;
     private final List<Slot> slots;
-    private final Clicker clicker;
+    private final MenuClicker clicker;
     private final SortPlanner planner;
     private final List<ItemStack> kinds = new ArrayList<>();
     /** Safety net: a sort needs about two clicks per slot, so this is only reached if clicks have no effect. */
@@ -30,7 +25,7 @@ public final class MenuSorter {
      * @param slots slots to sort, in reading order (from {@link MenuSlots})
      * @param order menu slots in the wanted order of their items; items that are missing here follow at the end
      */
-    public MenuSorter(AbstractContainerMenu menu, List<Slot> slots, List<Integer> order, Clicker clicker) {
+    public MenuSorter(AbstractContainerMenu menu, List<Slot> slots, List<Integer> order, MenuClicker clicker) {
         this.menu = menu;
         this.slots = List.copyOf(slots);
         this.clicker = clicker;
@@ -62,7 +57,7 @@ public final class MenuSorter {
                 return true;
             }
             Slot slot = slots.get(next);
-            clicker.click(slot.index, button(menu.getCarried(), slot.getItem()));
+            clicker.click(slot.index, button(menu.getCarried(), slot.getItem()), ContainerInput.PICKUP);
             refresh(next);
             refreshCarried();
         }

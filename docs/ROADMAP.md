@@ -9,7 +9,7 @@ dependencies, acceptance criteria, tests, documentation, completion report.
 - **True Weapons** (mod track): 0.1.0 complete 2026-12-06 (`docs/specs/TRUE_WEAPONS.md`, packages W1–W5, status `docs/status/TRUE_WEAPONS.md`); not released.
 - **True HealthBar** (mod track): 0.1.0 complete 2026-12-10 (packages HB1–HB5: world health bars in 14 looks, damage numbers, boss bars in 12 styles with boss head, mini-boss bars); HB6 number fonts (Vanilla, Blocky, Impact) and decimals switch in owner check (`docs/specs/TRUE_HEALTHBAR.md`, status `docs/status/TRUE_HEALTHBAR.md`); not released.
 - **True Perspective** (mod track): 0.1.0 complete 2026-12-10 (packages P1–P5: five F5 views); 0.2.0 in progress (F1 elytra flight done, F2 mount steering in owner check); later a "Ghast rework" (`docs/specs/TRUE_PERSPECTIVE.md`, status `docs/status/TRUE_PERSPECTIVE.md`); not released.
-- **True Essentials** (mod track): 0.1.0 in development since 2026-12-10 – quality-of-life features in three steps: 1.0 inventory (E1 sort and transfer in owner check), 2.0 building and decoration, 3.0 gameplay (`docs/specs/TRUE_ESSENTIALS.md`, status `docs/status/TRUE_ESSENTIALS.md`); not released.
+- **True Essentials** (mod track): 0.1.0 in development since 2026-12-10 – quality-of-life features in three steps: 1.0 inventory (E1 sort and transfer, E2 mouse functions in owner check), 2.0 building and decoration, 3.0 gameplay (`docs/specs/TRUE_ESSENTIALS.md`, status `docs/status/TRUE_ESSENTIALS.md`); not released.
 
 | Phase | Name | Main outcome | Depends on |
 |-------|------|--------------|-----------|

@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
+import net.mavenmc.essentials.client.shulker.BoxMouse;
 import net.mavenmc.essentials.config.InventorySettings;
 import net.mavenmc.essentials.inventory.InventoryAction;
 import net.mavenmc.essentials.inventory.MenuSlots;
@@ -67,6 +68,7 @@ public final class InventoryScreens {
 
         if (foreignMenu == null && !(screen instanceof CreativeModeInventoryScreen)) {
             MouseFunctions.register(screen);
+            BoxMouse.register(screen);
         }
 
         if (foreignMenu != null || isBackpack(menu) || screen instanceof CreativeModeInventoryScreen) {

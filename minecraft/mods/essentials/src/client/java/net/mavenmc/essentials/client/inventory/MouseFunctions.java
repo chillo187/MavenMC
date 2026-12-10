@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
+import net.mavenmc.essentials.client.shulker.BoxClient;
 import net.mavenmc.essentials.config.MouseSettings;
 import net.mavenmc.essentials.config.WheelDirection;
 import net.mavenmc.essentials.inventory.MenuSlots;
@@ -85,6 +86,7 @@ final class MouseFunctions {
         MouseSettings config = TrueEssentialsClient.CONFIG.get().mouse();
         Slot slot = config.wheelMove() && amount != 0 ? slotAt(x, y) : null;
         if (slot == null || !slot.hasItem() || slot.getItem().getItem() instanceof BundleItem // the wheel selects its content
+                || BoxClient.handlesWheel(slot.getItem()) // the same for boxes (package E5)
                 || !screen.getMenu().getCarried().isEmpty() || !slot.mayPickup(player()) || !slot.mayPlace(slot.getItem())) {
             return false;
         }
@@ -179,17 +181,8 @@ final class MouseFunctions {
         ((ContainerScreenAccess) screen).trueEssentials$click(slot, button, input);
     }
 
-    /** The slot at a screen position, with the same one-pixel border as in vanilla. */
     private Slot slotAt(double x, double y) {
-        ContainerScreenAccess position = (ContainerScreenAccess) screen;
-        double inX = x - position.trueEssentials$left();
-        double inY = y - position.trueEssentials$top();
-        for (Slot slot : screen.getMenu().slots) {
-            if (slot.isActive() && inX >= slot.x - 1 && inX < slot.x + 17 && inY >= slot.y - 1 && inY < slot.y + 17) {
-                return slot;
-            }
-        }
-        return null;
+        return ContainerScreenAccess.slotAt(screen, x, y);
     }
 
     private static LocalPlayer player() {

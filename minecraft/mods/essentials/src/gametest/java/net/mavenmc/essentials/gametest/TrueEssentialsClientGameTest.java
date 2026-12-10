@@ -163,6 +163,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             autoRefill(context, world);
 
             newItems(context, world);
+            shulkerBoxes(context, world);
 
             // 6. Typing an "r" in the anvil writes it and sorts nothing.
             fillInventory(world);
@@ -221,7 +222,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             close(context);
             newItemsInBackpack(context, world);
 
-            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, new items (also in the backpack), anvil, creative and backpack checked");
+            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, new items (also in the backpack), shulker boxes, anvil, creative and backpack checked");
         }
     }
 
@@ -280,6 +281,131 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         check(marked(context).isEmpty(), "stars after selecting: " + marked(context));
         context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
         context.waitTicks(3);
+    }
+
+    /** Package E5 with real clicks: a shulker box used from the inventory. */
+    private static void shulkerBoxes(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> {
+            var inventory = player(server).getInventory();
+            inventory.clearContent();
+            ItemStack box = new ItemStack(Items.SHULKER_BOX);
+            box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.STONE, 10))));
+            inventory.setItem(9, box);
+            inventory.setItem(10, new ItemStack(Items.DIAMOND, 5));
+            inventory.setItem(11, new ItemStack(Items.APPLE, 3));
+            inventory.setItem(12, new ItemStack(Items.GOLD_INGOT, 4));
+            inventory.setItem(13, new ItemStack(Items.IRON_INGOT, 6));
+        });
+        context.getInput().setCursorPos(2, 2);
+        context.getInput().pressKey(options -> options.keyInventory);
+        context.waitFor(client -> client.gui.screen() instanceof InventoryScreen);
+        context.waitTicks(5);
+        // In the inventory screen menu slots 9 to 35 are the inventory slots of the same number.
+
+        // Left click with diamonds on the box: they go in.
+        clickSlot(context, 10, InputConstants.MOUSE_BUTTON_LEFT);
+        clickSlot(context, 9, InputConstants.MOUSE_BUTTON_LEFT);
+        check(boxContents(world, 9).equals("[10 minecraft:stone, 5 minecraft:diamond]"), "after putting in: " + boxContents(world, 9));
+        check(carried(context).isEmpty() && slotEmpty(world, 10), "the diamonds were not put in");
+
+        // Holding the box and dragging over apples and gold puts both in.
+        clickSlot(context, 9, InputConstants.MOUSE_BUTTON_LEFT);
+        context.runOnClient(client -> boxDrag((AbstractContainerScreen<?>) client.gui.screen(), 11, 12));
+        context.waitTicks(5);
+        check(slotEmpty(world, 11) && slotEmpty(world, 12), "dragging the box did not put both stacks in");
+        clickSlot(context, 9, InputConstants.MOUSE_BUTTON_LEFT);
+        check(boxContents(world, 9).equals("[10 minecraft:stone, 5 minecraft:diamond, 3 minecraft:apple, 4 minecraft:gold_ingot]"),
+                "after dragging: " + boxContents(world, 9));
+
+        // Right click with an empty hand takes out the last stack.
+        clickSlot(context, 9, InputConstants.MOUSE_BUTTON_RIGHT);
+        check(carried(context).equals("4 minecraft:gold_ingot"), "right click took out " + carried(context));
+        clickSlot(context, 20, InputConstants.MOUSE_BUTTON_LEFT);
+
+        // The wheel selects another stack, which comes out next; the tooltip shows the grid.
+        hoverSlot(context, 9);
+        context.getInput().scroll(-1);
+        context.waitTicks(3);
+        dump(context, "shulker-tooltip");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        String selected = carried(context);
+        check(!selected.isEmpty() && !selected.contains("apple"), "the wheel did not choose another stack: " + selected);
+        clickSlot(context, 21, InputConstants.MOUSE_BUTTON_LEFT);
+
+        // With Ctrl only one item goes in.
+        clickSlot(context, 13, InputConstants.MOUSE_BUTTON_LEFT);
+        context.runOnClient(client -> controlClick((AbstractContainerScreen<?>) client.gui.screen(), 9));
+        context.waitTicks(5);
+        check(carried(context).equals("5 minecraft:iron_ingot"), "Ctrl click left " + carried(context) + " on the cursor");
+        check(boxContents(world, 9).contains("1 minecraft:iron_ingot"), "Ctrl click put in: " + boxContents(world, 9));
+        clickSlot(context, 13, InputConstants.MOUSE_BUTTON_LEFT);
+        context.getInput().setCursorPos(2, 2);
+        close(context);
+    }
+
+    private static void clickSlot(ClientGameTestContext context, int index, int button) {
+        hoverSlot(context, index);
+        context.getInput().pressMouse(button);
+        context.waitTicks(5);
+    }
+
+    private static String carried(ClientGameTestContext context) {
+        return context.computeOnClient(client -> {
+            ItemStack stack = client.player.containerMenu.getCarried();
+            return stack.isEmpty() ? "" : stack.toString();
+        });
+    }
+
+    private static boolean slotEmpty(TestSingleplayerContext world, int slot) {
+        return world.getServer().computeOnServer(server -> player(server).getInventory().getItem(slot).isEmpty());
+    }
+
+    private static String boxContents(TestSingleplayerContext world, int slot) {
+        return world.getServer().computeOnServer(server -> player(server).getInventory().getItem(slot)
+                .getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream()
+                .map(ItemStack::toString).toList().toString());
+    }
+
+    private static double[] slotCenter(AbstractContainerScreen<?> screen, int index) {
+        var position = (ContainerScreenAccess) screen;
+        var slot = screen.getMenu().slots.get(index);
+        return new double[] {position.trueEssentials$left() + slot.x + 8, position.trueEssentials$top() + slot.y + 8};
+    }
+
+    /** Press on one slot, move to another, release – through Fabric's events, in the order of the game's mouse handler. */
+    private static void boxDrag(AbstractContainerScreen<?> screen, int fromSlot, int toSlot) {
+        double[] from = slotCenter(screen, fromSlot);
+        double[] to = slotCenter(screen, toSlot);
+        MouseButtonInfo button = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0);
+        MouseButtonEvent press = new MouseButtonEvent(from[0], from[1], button);
+        if (ScreenMouseEvents.allowMouseClick(screen).invoker().allowMouseClick(screen, press)) {
+            screen.mouseClicked(press, false);
+        }
+        MouseButtonEvent moved = new MouseButtonEvent(to[0], to[1], button);
+        if (ScreenMouseEvents.allowMouseDrag(screen).invoker().allowMouseDrag(screen, moved, to[0] - from[0], to[1] - from[1])) {
+            screen.mouseDragged(moved, to[0] - from[0], to[1] - from[1]);
+        }
+        if (ScreenMouseEvents.allowMouseRelease(screen).invoker().allowMouseRelease(screen, moved)) {
+            screen.mouseReleased(moved);
+        }
+    }
+
+    /** A left click with Ctrl; the test input of Fabric reports no modifier keys for the mouse. */
+    private static void controlClick(AbstractContainerScreen<?> screen, int slot) {
+        double[] at = slotCenter(screen, slot);
+        MouseButtonInfo button = null;
+        for (int bit = 0; bit < 16 && (button == null || !new MouseButtonEvent(at[0], at[1], button).hasControlDownWithQuirk()); bit++) {
+            button = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 1 << bit);
+        }
+        MouseButtonEvent press = new MouseButtonEvent(at[0], at[1], button);
+        check(press.hasControlDownWithQuirk(), "no modifier stands for Ctrl");
+        if (ScreenMouseEvents.allowMouseClick(screen).invoker().allowMouseClick(screen, press)) {
+            screen.mouseClicked(press, false);
+        }
+        if (ScreenMouseEvents.allowMouseRelease(screen).invoker().allowMouseRelease(screen, press)) {
+            screen.mouseReleased(press);
+        }
     }
 
     /** Package E4 with True Backpacks: with a full inventory picked-up items go into the worn backpack. */
@@ -431,7 +557,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
     private static void setRefill(ClientGameTestContext context, RefillSettings refill) {
         context.runOnClient(client -> {
             EssentialsConfig config = TrueEssentialsClient.CONFIG.get();
-            TrueEssentialsClient.CONFIG.save(new EssentialsConfig(config.inventory(), config.mouse(), refill, config.marker()));
+            TrueEssentialsClient.CONFIG.save(new EssentialsConfig(config.inventory(), config.mouse(), refill, config.marker(), config.box()));
         });
     }
 

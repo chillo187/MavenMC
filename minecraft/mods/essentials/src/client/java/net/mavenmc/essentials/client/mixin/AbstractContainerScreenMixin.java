@@ -2,8 +2,11 @@ package net.mavenmc.essentials.client.mixin;
 
 import net.mavenmc.essentials.client.inventory.InventoryScreens;
 import net.mavenmc.essentials.client.marker.MarkRenderer;
+import net.mavenmc.essentials.client.shulker.BoxHint;
+import net.mavenmc.essentials.client.shulker.BoxWheel;
 import net.mavenmc.essentials.client.inventory.ContainerScreenAccess;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.ItemSlotMouseAction;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.world.inventory.ContainerInput;
@@ -34,6 +37,9 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenAcc
     protected Slot hoveredSlot;
 
     @Shadow
+    protected abstract void addItemSlotMouseAction(ItemSlotMouseAction action);
+
+    @Shadow
     protected abstract void slotClicked(Slot slot, int slotId, int button, ContainerInput input);
 
     @Inject(method = "keyPressed", at = @At("RETURN"), cancellable = true)
@@ -46,6 +52,13 @@ public abstract class AbstractContainerScreenMixin implements ContainerScreenAcc
     @Inject(method = "extractSlot", at = @At("RETURN"))
     private void trueEssentials$newItemMark(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         MarkRenderer.drawSlot(graphics, slot, slot == hoveredSlot);
+        BoxHint.draw(graphics, slot);
+    }
+
+    /** The wheel over a shulker box selects its contents, as vanilla's own action does for bundles. */
+    @Inject(method = "init", at = @At("TAIL"))
+    private void trueEssentials$boxWheel(CallbackInfo ci) {
+        addItemSlotMouseAction(new BoxWheel());
     }
 
     @Override

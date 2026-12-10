@@ -1,6 +1,6 @@
 # Specification: True Essentials
 
-- **Status:** packages E1 to E4 approved by the owner 2026-12-10 and built (E1 to E3 checked by the owner); the rest is a plan.
+- **Status:** packages E1 to E5 approved by the owner 2026-12-10/11 and built (E1 to E4 checked by the owner); the rest is a plan.
 - **Mod:** True Essentials, id `true_essentials`, package `net.mavenmc.essentials`, folder `minecraft/mods/essentials`.
 - **Chat:** True Essentials (own chat).
 
@@ -24,7 +24,7 @@ with friends, own servers and foreign servers (2026-12-09).
 | E2 | Mouse tweaks (only what vanilla lacks, section 4) | Mouse Tweaks | yes | built |
 | E3 | Auto refill | Stack Refill, Hotbar Auto Fill | yes | built; worn backpack as a source follows as a separate step |
 | E4 | Item highlighter | Item Highlighter | yes | built; True HUD's pick-up list is a different display |
-| E5 | Easy shulker boxes | Easy Shulker Boxes | no | planned; shares the mouse wheel with E2 |
+| E5 | Easy shulker boxes | Easy Shulker Boxes | partly (preview client only) | built; shares the mouse wheel with E2 |
 | E6 | Potions, stews and soups stack to 16 | – | no | planned |
 | later | Inventory trash can | – | no | later (owner 2026-12-10) |
 | **2.0** | **Building and decoration** | | no, except display parts | |
@@ -146,3 +146,28 @@ Highlighter. Client only, works on every server.
   the True Backpacks jar, used only when it is installed. Backpacks opened from the hand show no stars.
 - The star is drawn at 90 % of its 9-pixel texture (owner request 2026-12-10).
 - The star is a white animated texture (`marker/star`) tinted with the color, so resource packs can replace it.
+
+## 7. Package E5 – shulker boxes from the inventory (approved 2026-12-11)
+Reference: Easy Shulker Boxes (needs the mod on client and server). Shulker boxes are used like vanilla bundles, the ender
+chest item optionally too.
+
+| Setting | Default | Needs the server mod |
+|---|---|---|
+| `boxClicks`: left click puts the held item in, right click takes the selected stack out; also with the box held | on | yes |
+| `boxPreview`: contents as a 9 × 3 slot grid in the box's color, the vanilla text list left out | on | no |
+| `boxWheel`: the wheel over a box selects the stack that comes out next (instead of E2's wheel) | on | no |
+| `boxDrag`: hold a box and drag it over slots, all of them go in | on | yes |
+| `singleWithControl`: with Ctrl (Cmd on Mac) one item instead of the stack | on | yes |
+| `boxFillBar`: bar under shulker boxes, blue, red when full | on | no |
+| `boxInsertHint`: plus on boxes the held item fits into, gold if that item is already inside | on | yes |
+| `enderChest`: any ender chest item gives access to the own ender chest | **off** (owner decision) | yes |
+
+- Clicks with boxes are sent to the server (`BoxActionPayload`), which checks the menu, the slot and the box again and moves
+  the items; the game's own click is cancelled (Fabric's screen mouse events). Vanilla clients and servers without the mod
+  keep the vanilla clicks. Two of the same item still stack as usual; a box that does not take the item swaps as usual.
+- No shulker box into a shulker box (vanilla rule `canFitInsideContainerItems`); the ender chest takes everything.
+- The client does not know the ender chest contents: players who switch the option on tell the server, which sends the
+  contents once and then whenever they change (checked once a second, only for these players).
+- Sounds of the bundle (insert, remove, fail).
+- Mixins: `ItemStack` (tooltip image and fill bar, client only), `AbstractContainerScreen.init` (wheel action, as vanilla adds
+  the bundle one) and `extractSlot` (hint).

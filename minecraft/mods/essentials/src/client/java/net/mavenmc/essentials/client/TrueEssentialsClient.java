@@ -10,6 +10,8 @@ import net.mavenmc.essentials.client.inventory.InventoryScreens;
 import net.mavenmc.essentials.client.marker.MarkRenderer;
 import net.mavenmc.essentials.client.marker.NewItemMarks;
 import net.mavenmc.essentials.client.refill.AutoRefill;
+import net.mavenmc.essentials.client.shulker.BoxClient;
+import net.mavenmc.essentials.client.shulker.BoxTooltips;
 import net.mavenmc.essentials.config.EssentialsConfig;
 import net.minecraft.client.KeyMapping;
 
@@ -31,5 +33,7 @@ public final class TrueEssentialsClient implements ClientModInitializer {
         AutoRefill.register();
         NewItemMarks.register();
         MarkRenderer.register();
+        BoxClient.register();
+        BoxTooltips.register();
     }
 }

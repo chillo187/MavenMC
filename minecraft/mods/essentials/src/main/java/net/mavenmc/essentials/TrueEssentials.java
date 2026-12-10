@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.essentials.inventory.InventoryActionPayload;
 import net.mavenmc.essentials.inventory.InventoryActions;
+import net.mavenmc.essentials.shulker.BoxActions;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -23,5 +24,6 @@ public final class TrueEssentials implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(InventoryActionPayload.TYPE, InventoryActionPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(InventoryActionPayload.TYPE, (payload, context) ->
                 InventoryActions.perform(context.player(), payload));
+        BoxActions.register();
     }
 }

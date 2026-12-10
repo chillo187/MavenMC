@@ -9,17 +9,20 @@ import net.mavenmc.core.settings.SettingsSchema;
  * Client settings of True Essentials, stored in {@code config/true_essentials.json}. One record per group of features
  * (a codec has at most 16 fields); in the file all options stand side by side.
  */
-public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse, RefillSettings refill, MarkerSettings marker) {
+public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse, RefillSettings refill, MarkerSettings marker,
+                               BoxSettings box) {
     public static final String MOD_ID = "true_essentials";
 
     public static final EssentialsConfig DEFAULTS =
-            new EssentialsConfig(InventorySettings.DEFAULTS, MouseSettings.DEFAULTS, RefillSettings.DEFAULTS, MarkerSettings.DEFAULTS);
+            new EssentialsConfig(InventorySettings.DEFAULTS, MouseSettings.DEFAULTS, RefillSettings.DEFAULTS, MarkerSettings.DEFAULTS,
+            BoxSettings.DEFAULTS);
 
     public static final Codec<EssentialsConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             InventorySettings.CODEC.forGetter(EssentialsConfig::inventory),
             MouseSettings.CODEC.forGetter(EssentialsConfig::mouse),
             RefillSettings.CODEC.forGetter(EssentialsConfig::refill),
-            MarkerSettings.CODEC.forGetter(EssentialsConfig::marker)
+            MarkerSettings.CODEC.forGetter(EssentialsConfig::marker),
+            BoxSettings.CODEC.forGetter(EssentialsConfig::box)
     ).apply(instance, EssentialsConfig::new));
 
     public static final ConfigSpec<EssentialsConfig> SPEC = ConfigSpec.of(MOD_ID, CODEC, DEFAULTS);
@@ -52,21 +55,34 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             .toggle("clearOnHover", c -> c.marker().clearOnHover(), (c, value) -> c.with(c.marker().withClearOnHover(value)))
             .toggle("clearOnSelect", c -> c.marker().clearOnSelect(), (c, value) -> c.with(c.marker().withClearOnSelect(value)))
             .toggle("clearOnClose", c -> c.marker().clearOnClose(), (c, value) -> c.with(c.marker().withClearOnClose(value)))
+            .category("shulker")
+            .toggle("boxClicks", c -> c.box().boxClicks(), (c, value) -> c.with(c.box().withBoxClicks(value)))
+            .toggle("boxPreview", c -> c.box().boxPreview(), (c, value) -> c.with(c.box().withBoxPreview(value)))
+            .toggle("boxWheel", c -> c.box().boxWheel(), (c, value) -> c.with(c.box().withBoxWheel(value)))
+            .toggle("boxDrag", c -> c.box().boxDrag(), (c, value) -> c.with(c.box().withBoxDrag(value)))
+            .toggle("singleWithControl", c -> c.box().singleWithControl(), (c, value) -> c.with(c.box().withSingleWithControl(value)))
+            .toggle("boxFillBar", c -> c.box().boxFillBar(), (c, value) -> c.with(c.box().withBoxFillBar(value)))
+            .toggle("boxInsertHint", c -> c.box().boxInsertHint(), (c, value) -> c.with(c.box().withBoxInsertHint(value)))
+            .toggle("enderChest", c -> c.box().enderChest(), (c, value) -> c.with(c.box().withEnderChest(value)))
             .build();
 
     private EssentialsConfig with(InventorySettings value) {
-        return new EssentialsConfig(value, mouse, refill, marker);
+        return new EssentialsConfig(value, mouse, refill, marker, box);
     }
 
     private EssentialsConfig with(MouseSettings value) {
-        return new EssentialsConfig(inventory, value, refill, marker);
+        return new EssentialsConfig(inventory, value, refill, marker, box);
     }
 
     private EssentialsConfig with(RefillSettings value) {
-        return new EssentialsConfig(inventory, mouse, value, marker);
+        return new EssentialsConfig(inventory, mouse, value, marker, box);
     }
 
     private EssentialsConfig with(MarkerSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, value);
+        return new EssentialsConfig(inventory, mouse, refill, value, box);
+    }
+
+    private EssentialsConfig with(BoxSettings value) {
+        return new EssentialsConfig(inventory, mouse, refill, marker, value);
     }
 }

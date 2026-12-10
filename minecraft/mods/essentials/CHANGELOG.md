@@ -16,4 +16,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - Newly picked-up items get an animated star in the inventory and on the hotbar (gold, white, cyan, red or the color of the
   item name). It moves along with the item and disappears on hover or when the slot is selected. Items that go into the
   worn backpack of True Backpacks (full inventory, magnet module) get the star there.
+- Shulker boxes from the inventory, like bundles: left click puts the held item in, right click takes a stack out, the
+  mouse wheel chooses which one, Ctrl moves single items, dragging a held box over slots puts them all in. Contents as
+  slots in the tooltip, a fill bar and a hint on boxes the held item fits into. Optionally the ender chest item too.
+  Moving items needs True Essentials on the server; the preview works everywhere.
 - The hotbar is left out (can be changed). Every button can be switched off.

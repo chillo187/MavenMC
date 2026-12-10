@@ -27,6 +27,7 @@ public final class TrueBackpacks implements ModInitializer {
     public void onInitialize() {
         BackpackSlots.register();
         BackpackItems.register();
+        Quiver.register();
         BackpackMagnet.register();
         PandaFeeding.register();
         DesignChallenges.register();
@@ -37,11 +38,17 @@ public final class TrueBackpacks implements ModInitializer {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + MOD_ID))
                 .icon(() -> new ItemStack(BackpackItems.get(BackpackDesign.LEATHER)))
-                .displayItems((parameters, output) -> BackpackItems.creativeTabItems().forEach(output::accept))
+                .displayItems((parameters, output) -> {
+                    BackpackItems.creativeTabItems().forEach(output::accept);
+                    output.accept(Quiver.item());
+                })
                 .build());
         PayloadTypeRegistry.serverboundPlay().register(OpenBackpackPayload.TYPE, OpenBackpackPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(OpenBackpackPayload.TYPE, (payload, context) ->
                 BackpackItem.openWorn(context.player()));
+        PayloadTypeRegistry.serverboundPlay().register(SelectQuiverSlotPayload.TYPE, SelectQuiverSlotPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SelectQuiverSlotPayload.TYPE, (payload, context) ->
+                Quiver.select(context.player(), payload.slot()));
         PayloadTypeRegistry.serverboundPlay().register(RenameBackpackPayload.TYPE, RenameBackpackPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(RenameBackpackPayload.TYPE, (payload, context) -> {
             if (context.player().containerMenu instanceof BackpackMenu menu) {

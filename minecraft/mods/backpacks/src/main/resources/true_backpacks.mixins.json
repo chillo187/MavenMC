@@ -6,6 +6,8 @@
     "InventoryMixin",
     "ItemEntityMixin",
     "LootTableTriggerMixin",
+    "PlayerMixin",
+    "ProjectileWeaponItemMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerPlaceRecipeMixin",
     "TradeTriggerMixin"

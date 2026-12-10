@@ -10,18 +10,21 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ItemSteerable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Riding with the keys: W forward, A and D turn the mount, and the rider looks around without changing its direction.
- * Used in first person and in our own views for horses and their relatives, camels, pigs and striders. Vanilla turns a
+ * Used in first person and in our own views for horses and their relatives, camels, pigs, striders and happy ghasts. Vanilla turns a
  * mount to where the rider looks; while the mount moves, the rider therefore looks ahead for it for a moment.
  */
 public final class Mounts {
-    /** Degrees per tick at 100 %. */
+    /** Degrees per tick at 100 %. The free camera is further away, there the same turn looks slower (owner's check). */
     private static final float TURN_PER_TICK = 5.0F;
+    private static final float TURN_PER_TICK_FREE = 10.0F;
     /** How quickly turning starts and stops, share per tick. */
     private static final float TURN_EASE = 0.35F;
+    private static final float TURN_EASE_FREE = 0.6F;
     /** Walking speed of the reference: a third of the full speed. */
     private static final float WALK_SHARE = 0.33F;
     /** In first person and in the shoulder view the rider looks at most this far to the side. */
@@ -42,7 +45,7 @@ public final class Mounts {
     private static @Nullable LivingEntity steered(LocalPlayer player) {
         Minecraft minecraft = Minecraft.getInstance();
         if (!(player.getVehicle() instanceof LivingEntity vehicle) || vehicle.getControllingPassenger() != player
-                || !(vehicle instanceof AbstractHorse || vehicle instanceof ItemSteerable)
+                || !(vehicle instanceof AbstractHorse || vehicle instanceof ItemSteerable || vehicle instanceof HappyGhast)
                 || !TruePerspectiveClient.config().motion().mountSteering() || minecraft.getCameraEntity() != player) {
             return null;
         }
@@ -72,8 +75,9 @@ public final class Mounts {
         }
         follow(vehicle);
         MotionConfig config = TruePerspectiveClient.config().motion();
-        float wanted = -Math.signum(left) * TURN_PER_TICK * config.mountSteerSpeed() / 100.0F;
-        turning += (wanted - turning) * TURN_EASE;
+        boolean free = Views.current(Minecraft.getInstance()) == View.FREE;
+        float wanted = -Math.signum(left) * (free ? TURN_PER_TICK_FREE : TURN_PER_TICK) * config.mountSteerSpeed() / 100.0F;
+        turning += (wanted - turning) * (free ? TURN_EASE_FREE : TURN_EASE);
         if (Math.abs(turning) < 0.01F) {
             turning = 0.0F;
         }
@@ -92,7 +96,14 @@ public final class Mounts {
         }
         follow(vehicle);
         float before = vehicle.getYRot();
-        OwnCamera.withRotation(player, before + turning, player.getXRot(), () -> {
+        float pitch = player.getXRot();
+        if (vehicle instanceof HappyGhast) {
+            // Vanilla lets a ghast follow the look only slowly. With the direction set here nothing is left to follow.
+            vehicle.setYRot(before + turning);
+            // Like in vanilla the ghast climbs and sinks with the look; in the free view that is the camera.
+            pitch = OwnCamera.active() ? OwnCamera.pitch(player) : pitch;
+        }
+        OwnCamera.withRotation(player, before + turning, pitch, () -> {
             vanillaTravel.run();
             return null;
         });

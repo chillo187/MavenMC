@@ -363,7 +363,9 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             context.getInput().releaseKey(options -> options.keyRight);
             context.waitTicks(10);
             float horse = context.computeOnClient(client -> client.player.getVehicle().getYRot());
-            check(horse > 40.0F && horse < 100.0F, "D should turn the horse to the right, yaw " + horse);
+            boolean quick = view == View.FREE; // turns twice as fast
+            check(horse > (quick ? 110.0F : 40.0F) && horse < (quick ? 179.0F : 100.0F),
+                    "D should turn the horse to the right in " + view + ", yaw " + horse);
             float carried = AimMath.wrapDegrees(context.computeOnClient(client -> client.gameRenderer.mainCamera().yRot()) - camera);
             check(Math.abs(AimMath.wrapDegrees(carried - horse)) < 4.0F, "the view should turn along with the horse in " + view
                     + ", horse " + horse + ", view " + carried);
@@ -398,13 +400,43 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
         float pig = context.computeOnClient(client -> client.player.getVehicle().getYRot());
         check(pig < -40.0F, "A should turn the pig to the left, yaw " + pig);
         unmount(context, world);
+
+        // A happy ghast: the same keys; looking up climbs like in vanilla.
+        for (View view : new View[] {View.FREE, View.SHOULDER, View.FIRST_PERSON}) {
+            goTo(context, view);
+            mount(context, world, "happy_ghast", "");
+            context.waitTicks(40); // a ghast stands still for a moment after someone got on
+            start = context.computeOnClient(client -> client.player.position());
+            context.getInput().holdKey(options -> options.keyUp);
+            mouse(context, 150, 0, 4);
+            context.waitTicks(30);
+            way = context.computeOnClient(client -> client.player.position()).subtract(start);
+            check(way.z > 1.0 && Math.abs(way.x) < 0.3, "looking around must not turn the ghast in " + view + ", went " + way);
+            dump(context, "ghast-" + view.name().toLowerCase(Locale.ROOT));
+            mouse(context, 0, -100, 3);
+            context.waitTicks(20);
+            double climbed = context.computeOnClient(client -> client.player.getY()) - start.y;
+            check(climbed > 0.5, "the ghast should climb with the look up in " + view + ", climbed " + climbed);
+            context.getInput().holdKey(options -> options.keyRight);
+            context.waitTicks(16);
+            context.getInput().releaseKey(options -> options.keyRight);
+            context.waitTicks(10);
+            float ghast = context.computeOnClient(client -> client.player.getVehicle().getYRot());
+            check(ghast > (view == View.FREE ? 110.0F : 40.0F), "D should turn the ghast to the right in " + view + ", yaw " + ghast);
+            float server = world.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getVehicle().getYRot());
+            check(Math.abs(AimMath.wrapDegrees(server - ghast)) < 5.0F, "the server should know the direction of the ghast, client "
+                    + ghast + ", server " + server);
+            context.getInput().releaseKey(options -> options.keyUp);
+            unmount(context, world);
+        }
     }
 
     private static void mount(ClientGameTestContext context, TestSingleplayerContext world, String type, String data) {
         world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 0");
         context.waitTicks(5);
         world.getServer().runCommand("execute as @p at @s run summon minecraft:" + type + " ~ ~ ~ {" + data
-                + "Rotation:[0.0f,0.0f],equipment:{saddle:{id:\"minecraft:saddle\"}},Tags:[\"ride\"]}");
+                + "Rotation:[0.0f,0.0f],equipment:{" + (type.equals("happy_ghast")
+                ? "body:{id:\"minecraft:white_harness\"}" : "saddle:{id:\"minecraft:saddle\"}") + "},Tags:[\"ride\"]}");
         world.getServer().runCommand("ride @p mount @e[tag=ride,limit=1]");
         context.waitTicks(10);
         check(context.computeOnClient(client -> client.player.isPassenger()), "the player should ride the " + type);

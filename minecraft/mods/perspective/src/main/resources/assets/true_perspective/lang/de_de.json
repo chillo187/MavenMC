@@ -58,7 +58,7 @@
   "true_perspective.config.levelOut.tooltip": "Richtet dich langsam gerade, wenn du nicht rollst.",
   "true_perspective.config.category.mounts": "Reittiere",
   "true_perspective.config.mountSteering": "Mit den Tasten lenken",
-  "true_perspective.config.mountSteering.tooltip": "W reitet vorwärts, A und D drehen das Tier, und du kannst dich frei umschauen. Gilt in der Ego-Ansicht, Free Third Person und Shoulder Surfing.",
+  "true_perspective.config.mountSteering.tooltip": "W reitet vorwärts, A und D drehen das Tier, und du kannst dich frei umschauen. Ein Ghast steigt und sinkt wie gewohnt mit dem Blick nach oben und unten. Gilt in der Ego-Ansicht, Free Third Person und Shoulder Surfing.",
   "true_perspective.config.mountSteerSpeed": "Drehtempo (%)",
   "true_perspective.config.mountSteerSpeed.tooltip": "Wie schnell A und D das Tier drehen.",
   "true_perspective.config.mountWalk": "Schritt und Sprint",

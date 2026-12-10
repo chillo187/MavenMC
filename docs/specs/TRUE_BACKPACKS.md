@@ -151,3 +151,43 @@ Orientation: MrCrayfish's **Backpacked** (LGPL-2.1 – ideas only, no code or te
    unlock · **R2** rename and sort · **R3** augments · **R4** designs and "Customise backpack" · **R5** polish,
    tests, benchmark, version.
 
+
+## 13. Modules rework – owner decisions 2026-12-10 (supersedes the augments of section 12)
+References (public information): Tool Belt by gigaherz (radial menu, any non-stackable item, first two slots shown
+on the player), Archery Things (quiver with several arrow types, selected type is shot automatically, hotkey menu),
+Quivers (worn in its own Trinkets slot, bows draw from it first), Simple Quiver (renders arrows by fill level).
+
+1. **Bays hold module items.** The three bays (Magnet, Quiver, Tool belt) are still unlocked with 30 levels each, but
+   unlocking only opens the bay. The function comes from the item placed in it: Magnet – True Accessories' Universal
+   Attractor; Quiver – the Quiver item; Tool belt – the Tool Belt item. No on/off switch any more: clicking a bay
+   opens the module's inventory; a button next to it takes the module out (with its contents; to the cursor, dropped
+   if the inventory is full). Already unlocked bays of existing backpacks stay unlocked.
+2. **Quiver** (item of True Backpacks): 3 x 3 inventory for arrows only (tag `#arrows`). Right-click in the hand opens
+   it; worn alone in the back slot (instead of a backpack) or installed in the backpack. Ammunition order: off hand
+   (vanilla), selected quiver slot, other quiver slots, inventory. Backpack contents are no longer ammunition.
+   Quiver wheel (hotkey, default C, configurable) selects the arrow type. Rendered on the back with the current
+   arrows and their fill level (like Simple Quiver).
+3. **Tool Belt** (item of True Backpacks): 3 x 3 inventory for non-stackable items. Right-click in the hand opens it;
+   worn in the belt slot (`legs/belt`, shared with True Accessories' belts – one or the other) or installed in the
+   backpack. Tool wheel (same hotkey) swaps the held item with a belt slot. The first two slots are shown, scaled
+   down: on the belt when worn, left and right on the backpack when installed (positions per design from the model
+   bounds).
+4. **Wheels:** holding the hotkey opens the last used wheel; scrolling while it is held switches between quiver and
+   tool wheel (the scroll does not move the hotbar meanwhile). Only wheels whose module is worn or installed appear.
+   The default key C overlaps vanilla's "save toolbar" in creative mode; it stays C and can be changed (owner).
+5. **Visibility:** an eye button per module shows or hides its displayed items **for all players** (stored on the
+   module item, so every client sees the owner's choice).
+6. **Magnet:** the Universal Attractor in the magnet bay pulls items within 5 blocks (as worn) and the pickup puts them
+   into the backpack first. Without True Accessories the magnet bay is greyed out with "requires True Accessories";
+   True Backpacks has no compile dependency on it (checks the item id). The Attractor's tooltip gets a line
+   "also fits the backpack's magnet bay" from True Backpacks (tooltip event, no change in True Accessories).
+7. **Removed:** on/off bits and lamps, "On/Off/Click to switch" texts, the tool-belt auto swap when mining, ammunition
+   from the whole backpack, the backpack's own item-less magnet. Texts and tooltips rewritten (EN/DE).
+8. **Models:** belt and quiver models come from existing mods (owner: nothing self-made), only recoloured or lightly
+   adapted; the quiver follows our quiver icon (traced vanilla quiver). Candidates are shown to the owner first.
+9. Crafting recipes for Quiver and Tool Belt: decided later (owner).
+10. Packages: **M1** bays take modules, take-out button, magnet via Universal Attractor, old code removed · **M2**
+    Quiver item, inventory, back slot, ammunition order, quiver wheel, True HUD ammo source · **M3** Tool Belt item,
+    inventory, belt slot, tool wheel · **M4** rendering (quiver on the back with arrows and fill level, belt with two
+    tools, tools at the backpack's sides, eye button) – after the owner chose the models · **M5** polish, tooltips,
+    tests, benchmark, version 0.6.0.

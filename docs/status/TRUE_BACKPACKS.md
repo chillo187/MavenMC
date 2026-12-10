@@ -2,12 +2,13 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** True Backpacks 0.5.0 finished 2026-12-10 (rework 2.0 plus designs D1/D2, all owner-checked); not published (owner decision).
+**Current:** 0.5.0 finished; modules rework M1–M5 (spec section 13, owner decision 2026-12-10) – M1 in progress; models for belt and quiver to be chosen by the owner.
 
 ## Requests to other chats
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
 
 ## History
+- 2026-12-10: owner decided the modules rework (spec section 13): bays (30 levels) hold Universal Attractor / Quiver / Tool Belt items, wheels on C, eye button visible to all players, models from existing mods, recipes later.
 - 2026-12-10: owner check OK – active-design tick and preview names (shrunk or split at spaces, never inside a word).
 - 2026-12-10: owner – the active design gets a green tick in the bottom-right corner of its icon in "Customise backpack" (where locked designs show the padlock).
 - 2026-12-10: owner check of D1/D2 OK (incl. Vintage condition). Unlock-check benchmark (`docs/benchmarks/2026-12-10-true-backpacks-0.5.0.md`), CHANGELOG, version 0.5.0.

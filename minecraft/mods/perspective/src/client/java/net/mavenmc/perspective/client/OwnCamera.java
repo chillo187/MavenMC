@@ -253,7 +253,7 @@ public final class OwnCamera {
         return result;
     }
 
-    private static boolean acting(LocalPlayer player) {
+    static boolean acting(LocalPlayer player) {
         var options = Minecraft.getInstance().options;
         if (player.isUsingItem() || options.keyAttack.isDown() || options.keyUse.isDown()) {
             facingUntil = System.nanoTime() + FACING_NANOS;
@@ -298,7 +298,7 @@ public final class OwnCamera {
         lastPitch = player.getXRot();
     }
 
-    private static <T> T withRotation(LocalPlayer player, float newYaw, float newPitch, Supplier<T> action) {
+    static <T> T withRotation(LocalPlayer player, float newYaw, float newPitch, Supplier<T> action) {
         float oldYaw = player.getYRot();
         float oldPitch = player.getXRot();
         float oldYawO = player.yRotO;
@@ -334,9 +334,7 @@ public final class OwnCamera {
         boolean walking = left != 0.0F || forward != 0.0F;
         boolean turning = free() && !acting(player) && !player.isFallFlying();
         if (walking && turning && (player.getVehicle() == null || player.getVehicle() instanceof LivingEntity)) {
-            PerspectiveConfig config = TruePerspectiveClient.config();
-            double speed = WALK_TURN_SPEED / 100.0
-                    * (player.isPassenger() ? config.motion().mountTurnSpeed() : config.turnSpeed());
+            double speed = WALK_TURN_SPEED * TruePerspectiveClient.config().turnSpeed() / 100.0;
             float share = AimMath.ease(TICK_SECONDS, speed);
             // Under water the player also swims up and down with the camera; on land he looks straight ahead.
             float wantedPitch = player.isUnderWater() ? pitch * forward / (float) Math.hypot(left, forward) : 0.0F;
@@ -345,6 +343,23 @@ public final class OwnCamera {
         }
         sprintInput = turning ? walking : forward > 1.0E-5F;
         return AimMath.rotateInput(left, forward, yaw - player.getYRot());
+    }
+
+    /** Steering a mount with the keys: in the free view the rider looks ahead unless he attacks or uses something. */
+    static void riding(LocalPlayer player, float heading, boolean forward) {
+        sprintInput = forward;
+        if (active() && free() && !acting(player)) {
+            sync(player);
+            float share = AimMath.ease(TICK_SECONDS, WALK_TURN_SPEED);
+            rotate(player, AimMath.approach(player.getYRot(), heading, share), player.getXRot() * (1.0F - share));
+        }
+    }
+
+    /** Turns camera and player by the same amount (the mount turned below them). */
+    static void carry(LocalPlayer player, float degrees) {
+        sync(player);
+        rotate(player, player.getYRot() + degrees, player.getXRot());
+        yaw += degrees;
     }
 
     /**

@@ -185,7 +185,8 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             f5(context);
             expectView(context, View.SHOULDER, CameraType.THIRD_PERSON_BACK, "Shoulder Surfing Left");
             flight(context, world);
-            LOGGER.info("[client-gametest] True Perspective: views, free and shoulder camera, aiming, walking, rolling, riding, fading and elytra flight OK");
+            riding(context, world);
+            LOGGER.info("[client-gametest] True Perspective: views, free and shoulder camera, aiming, walking, rolling, fading, elytra flight and riding OK");
         }
     }
 
@@ -246,16 +247,6 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
         world.getServer().runCommand("kill @e[type=minecraft:husk]");
         context.waitTicks(40);
 
-        // Riding: the horse goes where the keys point.
-        world.getServer().runCommand("execute as @p at @s run summon minecraft:horse ~ ~ ~ {Tame:1b,equipment:{saddle:{id:\"minecraft:saddle\"}},Tags:[\"ride\"]}");
-        world.getServer().runCommand("ride @p mount @e[tag=ride,limit=1]");
-        context.waitTicks(10);
-        check(context.computeOnClient(client -> client.player.isPassenger()), "the player should ride the horse");
-        walk(context, options -> options.keyDown, 0.0, -1.0, 180.0F);
-        dump(context, "free-ride");
-        world.getServer().runCommand("ride @p dismount");
-        world.getServer().runCommand("kill @e[tag=ride]");
-        context.waitTicks(25);
         look(context, 0.0F, 0.0F);
     }
 
@@ -343,6 +334,105 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
                     String.format(Locale.ROOT, "%.3f", nanos[nanos.length / 2] / 1.0e6),
                     String.format(Locale.ROOT, "%.3f", nanos[(int) (nanos.length * 0.95)] / 1.0e6), nanos.length);
         }
+    }
+
+    /** Mounts: W keeps the direction while the rider looks around, A and D turn, the server knows the real direction. */
+    private static void riding(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("clear @p");
+        for (View view : new View[] {View.FREE, View.SHOULDER, View.FIRST_PERSON}) {
+            goTo(context, view);
+            mount(context, world, "horse", "Tame:1b,");
+            Vec3 start = context.computeOnClient(client -> client.player.position());
+            context.getInput().holdKey(options -> options.keyUp);
+            mouse(context, 150, 0, 6);
+            context.waitTicks(10);
+            Vec3 way = context.computeOnClient(client -> client.player.position()).subtract(start);
+            check(way.z > 2.0 && Math.abs(way.x) < 0.3, "looking around must not turn the horse in " + view + ", went " + way);
+            float camera = AimMath.wrapDegrees(context.computeOnClient(client -> client.gameRenderer.mainCamera().yRot()));
+            if (view == View.FREE) {
+                check(Math.abs(camera) > 95.0F, "the free camera should look around without a limit, yaw " + camera);
+            } else {
+                check(camera > 80.0F && camera < 91.0F, "the rider should look up to 90 degrees aside in " + view + ", yaw " + camera);
+            }
+            float server = world.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().getVehicle().getYRot());
+            check(Math.abs(AimMath.wrapDegrees(server)) < 3.0F, "the server should know the direction of the horse, yaw " + server);
+            dump(context, "ride-" + view.name().toLowerCase(Locale.ROOT));
+
+            context.getInput().holdKey(options -> options.keyRight);
+            context.waitTicks(16);
+            context.getInput().releaseKey(options -> options.keyRight);
+            context.waitTicks(10);
+            float horse = context.computeOnClient(client -> client.player.getVehicle().getYRot());
+            check(horse > 40.0F && horse < 100.0F, "D should turn the horse to the right, yaw " + horse);
+            float carried = AimMath.wrapDegrees(context.computeOnClient(client -> client.gameRenderer.mainCamera().yRot()) - camera);
+            check(Math.abs(AimMath.wrapDegrees(carried - horse)) < 4.0F, "the view should turn along with the horse in " + view
+                    + ", horse " + horse + ", view " + carried);
+            context.getInput().releaseKey(options -> options.keyUp);
+            unmount(context, world);
+        }
+
+        // Walk and sprint (setting).
+        goTo(context, View.FREE);
+        mount(context, world, "horse", "Tame:1b,");
+        double full = ride(context, false);
+        context.runOnClient(client -> TruePerspectiveClient.managedConfig().save(
+                TruePerspectiveClient.config().withMotion(b -> b.mountWalk = true)));
+        double walk = ride(context, false);
+        double sprint = ride(context, true);
+        check(walk < full * 0.5 && sprint > full * 0.8, "walk and sprint: full " + full + ", walk " + walk + ", sprint " + sprint);
+        context.runOnClient(client -> TruePerspectiveClient.managedConfig().save(
+                TruePerspectiveClient.config().withMotion(b -> b.mountWalk = false)));
+        unmount(context, world);
+
+        // A pig runs by itself while the rider holds the rod; A and D steer it, looking around does not.
+        world.getServer().runCommand("item replace entity @p weapon.mainhand with minecraft:carrot_on_a_stick");
+        mount(context, world, "pig", "");
+        Vec3 start = context.computeOnClient(client -> client.player.position());
+        mouse(context, 150, 0, 6);
+        context.waitTicks(20);
+        Vec3 way = context.computeOnClient(client -> client.player.position()).subtract(start);
+        check(way.z > 1.0 && Math.abs(way.x) < 0.3, "looking around must not turn the pig, went " + way);
+        context.getInput().holdKey(options -> options.keyLeft);
+        context.waitTicks(16);
+        context.getInput().releaseKey(options -> options.keyLeft);
+        float pig = context.computeOnClient(client -> client.player.getVehicle().getYRot());
+        check(pig < -40.0F, "A should turn the pig to the left, yaw " + pig);
+        unmount(context, world);
+    }
+
+    private static void mount(ClientGameTestContext context, TestSingleplayerContext world, String type, String data) {
+        world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 0");
+        context.waitTicks(5);
+        world.getServer().runCommand("execute as @p at @s run summon minecraft:" + type + " ~ ~ ~ {" + data
+                + "Rotation:[0.0f,0.0f],equipment:{saddle:{id:\"minecraft:saddle\"}},Tags:[\"ride\"]}");
+        world.getServer().runCommand("ride @p mount @e[tag=ride,limit=1]");
+        context.waitTicks(10);
+        check(context.computeOnClient(client -> client.player.isPassenger()), "the player should ride the " + type);
+        context.waitTicks(10);
+    }
+
+    private static void unmount(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("ride @p dismount");
+        world.getServer().runCommand("kill @e[tag=ride]");
+        context.waitTicks(25);
+    }
+
+    /** Distance a horse covers in one and a half seconds. */
+    private static double ride(ClientGameTestContext context, boolean sprint) {
+        if (sprint) {
+            context.getInput().holdKey(options -> options.keySprint);
+        }
+        context.getInput().holdKey(options -> options.keyUp);
+        context.waitTicks(15);
+        Vec3 start = context.computeOnClient(client -> client.player.position());
+        context.waitTicks(30);
+        double way = context.computeOnClient(client -> client.player.position()).distanceTo(start);
+        context.getInput().releaseKey(options -> options.keyUp);
+        if (sprint) {
+            context.getInput().releaseKey(options -> options.keySprint);
+        }
+        context.waitTicks(15);
+        return way;
     }
 
     /** Elytra flight: roll, looping and level vanilla views, the character in our views, landing. */

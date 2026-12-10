@@ -56,6 +56,11 @@
   "true_perspective.config.swapRollAndYaw.tooltip": "Die Maus lenkt, A und D rollen.",
   "true_perspective.config.levelOut": "Automatisch gerade richten",
   "true_perspective.config.levelOut.tooltip": "Richtet dich langsam gerade, wenn du nicht rollst.",
-  "true_perspective.config.mountTurnSpeed": "Drehtempo von Reittieren (%)",
-  "true_perspective.config.mountTurnSpeed.tooltip": "Wie schnell sich Reittiere in die Laufrichtung drehen."
+  "true_perspective.config.category.mounts": "Reittiere",
+  "true_perspective.config.mountSteering": "Mit den Tasten lenken",
+  "true_perspective.config.mountSteering.tooltip": "W reitet vorwärts, A und D drehen das Tier, und du kannst dich frei umschauen. Gilt in der Ego-Ansicht, Free Third Person und Shoulder Surfing.",
+  "true_perspective.config.mountSteerSpeed": "Drehtempo (%)",
+  "true_perspective.config.mountSteerSpeed.tooltip": "Wie schnell A und D das Tier drehen.",
+  "true_perspective.config.mountWalk": "Schritt und Sprint",
+  "true_perspective.config.mountWalk.tooltip": "Pferde, ihre Verwandten und Kamele gehen im Schritt (33 %). Volles Tempo nur mit gedrückter Sprint-Taste."
 }

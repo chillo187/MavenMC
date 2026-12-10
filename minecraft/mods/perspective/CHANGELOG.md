@@ -8,7 +8,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   yaw, loopings and full rolls are possible, a tilt pulls into the curve; camera and character tilt together and level
   out after the flight. Sensitivity, smoothing, banking, inverted pitch, swapped controls and automatic levelling are
   adjustable; can be switched off. Flight physics stay vanilla, there is no thrust.
-- Own turning speed for mounts in Free Third Person.
+- Riding with the keys in first person, Free Third Person and Shoulder Surfing: W rides forward, A and D turn the mount,
+  and the rider looks around freely (up to 90° to the side in first person and Shoulder Surfing) while the mount keeps
+  its direction. For horses and their relatives, camels, pigs and striders. Turning speed adjustable; optional walk and
+  sprint; can be switched off.
 
 ## [0.1.0+mc26.3] – unreleased
 ### Added

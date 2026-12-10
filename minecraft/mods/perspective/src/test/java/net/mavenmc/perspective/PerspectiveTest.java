@@ -174,7 +174,8 @@ class PerspectiveTest {
             b.lastView = View.SHOULDER;
         }).withMotion(b -> {
             b.levelOut = true;
-            b.mountTurnSpeed = 120;
+            b.mountSteerSpeed = 120;
+            b.mountWalk = true;
         });
         JsonObject json = PerspectiveConfig.CODEC.encodeStart(JsonOps.INSTANCE, changed).getOrThrow().getAsJsonObject();
         assertEquals(changed, PerspectiveConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow());

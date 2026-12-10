@@ -18,15 +18,18 @@ import net.mavenmc.core.config.ConfigField;
  * @param invertPitch      mouse up = nose down
  * @param swapRollAndYaw   the mouse yaws, the keys roll
  * @param levelOut         the view levels out by itself when nothing is steered
- * @param mountTurnSpeed   free camera: how fast mounts turn, in percent of the normal turning speed of the character
+ * @param mountSteering    W rides forward, A and D turn the mount, the rider looks around freely
+ * @param mountSteerSpeed  how fast A and D turn the mount, percent
+ * @param mountWalk        mounts walk and only run at full speed while the sprint key is held
  */
 public record MotionConfig(boolean elytraFlight, int rollSensitivity, int pitchSensitivity, int yawSensitivity, int smoothing,
-                           int banking, boolean invertPitch, boolean swapRollAndYaw, boolean levelOut, int mountTurnSpeed) {
+                           int banking, boolean invertPitch, boolean swapRollAndYaw, boolean levelOut, boolean mountSteering,
+                           int mountSteerSpeed, boolean mountWalk) {
     public static final int MIN_SENSITIVITY = 10;
     public static final int MAX_SENSITIVITY = 300;
 
-    /** Mounts: 50 % is about a quarter of the remaining turn per tick, like the reference. */
-    public static final MotionConfig DEFAULTS = new MotionConfig(true, 100, 100, 100, 50, 50, false, false, false, 50);
+    public static final MotionConfig DEFAULTS = new MotionConfig(true, 100, 100, 100, 50, 50, false, false, false, true, 100,
+            false);
 
     public static final MapCodec<MotionConfig> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "elytraFlight", DEFAULTS.elytraFlight()).forGetter(MotionConfig::elytraFlight),
@@ -38,7 +41,9 @@ public record MotionConfig(boolean elytraFlight, int rollSensitivity, int pitchS
             ConfigField.of(Codec.BOOL, "invertPitch", DEFAULTS.invertPitch()).forGetter(MotionConfig::invertPitch),
             ConfigField.of(Codec.BOOL, "swapRollAndYaw", DEFAULTS.swapRollAndYaw()).forGetter(MotionConfig::swapRollAndYaw),
             ConfigField.of(Codec.BOOL, "levelOut", DEFAULTS.levelOut()).forGetter(MotionConfig::levelOut),
-            ConfigField.of(Codec.intRange(PerspectiveConfig.MIN_TURN_SPEED, PerspectiveConfig.MAX_TURN_SPEED), "mountTurnSpeed", DEFAULTS.mountTurnSpeed()).forGetter(MotionConfig::mountTurnSpeed)
+            ConfigField.of(Codec.BOOL, "mountSteering", DEFAULTS.mountSteering()).forGetter(MotionConfig::mountSteering),
+            ConfigField.of(Codec.intRange(PerspectiveConfig.MIN_TURN_SPEED, PerspectiveConfig.MAX_TURN_SPEED), "mountSteerSpeed", DEFAULTS.mountSteerSpeed()).forGetter(MotionConfig::mountSteerSpeed),
+            ConfigField.of(Codec.BOOL, "mountWalk", DEFAULTS.mountWalk()).forGetter(MotionConfig::mountWalk)
     ).apply(instance, MotionConfig::new));
 
     /** Changed copy. */
@@ -47,7 +52,7 @@ public record MotionConfig(boolean elytraFlight, int rollSensitivity, int pitchS
         change.accept(builder);
         return new MotionConfig(builder.elytraFlight, builder.rollSensitivity, builder.pitchSensitivity, builder.yawSensitivity,
                 builder.smoothing, builder.banking, builder.invertPitch, builder.swapRollAndYaw, builder.levelOut,
-                builder.mountTurnSpeed);
+                builder.mountSteering, builder.mountSteerSpeed, builder.mountWalk);
     }
 
     /** Mutable copy for changing single fields. */
@@ -61,7 +66,9 @@ public record MotionConfig(boolean elytraFlight, int rollSensitivity, int pitchS
         public boolean invertPitch;
         public boolean swapRollAndYaw;
         public boolean levelOut;
-        public int mountTurnSpeed;
+        public boolean mountSteering;
+        public int mountSteerSpeed;
+        public boolean mountWalk;
 
         private Builder(MotionConfig c) {
             elytraFlight = c.elytraFlight;
@@ -73,7 +80,9 @@ public record MotionConfig(boolean elytraFlight, int rollSensitivity, int pitchS
             invertPitch = c.invertPitch;
             swapRollAndYaw = c.swapRollAndYaw;
             levelOut = c.levelOut;
-            mountTurnSpeed = c.mountTurnSpeed;
+            mountSteering = c.mountSteering;
+            mountSteerSpeed = c.mountSteerSpeed;
+            mountWalk = c.mountWalk;
         }
     }
 }

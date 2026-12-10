@@ -56,6 +56,11 @@
   "true_perspective.config.swapRollAndYaw.tooltip": "The mouse yaws, A and D roll.",
   "true_perspective.config.levelOut": "Level out automatically",
   "true_perspective.config.levelOut.tooltip": "Levels you out slowly while you do not roll.",
-  "true_perspective.config.mountTurnSpeed": "Turning speed of mounts (%)",
-  "true_perspective.config.mountTurnSpeed.tooltip": "How fast mounts turn into the walking direction."
+  "true_perspective.config.category.mounts": "Mounts",
+  "true_perspective.config.mountSteering": "Steer with the keys",
+  "true_perspective.config.mountSteering.tooltip": "W rides forward, A and D turn the mount, and you can look around freely. In first person, Free Third Person and Shoulder Surfing.",
+  "true_perspective.config.mountSteerSpeed": "Turning speed (%)",
+  "true_perspective.config.mountSteerSpeed.tooltip": "How fast A and D turn the mount.",
+  "true_perspective.config.mountWalk": "Walk and sprint",
+  "true_perspective.config.mountWalk.tooltip": "Horses, their relatives and camels walk (33 %). Full speed only while the sprint key is held."
 }

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.mavenmc.perspective.client.Flight;
+import net.mavenmc.perspective.client.Mounts;
 import net.mavenmc.perspective.client.OwnCamera;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -35,6 +36,7 @@ public abstract class CameraMixin {
     @Inject(method = "alignWithEntity", at = @At("HEAD"))
     private void truePerspective$steerFlight(float partialTick, CallbackInfo info) {
         Flight.frame();
+        Mounts.frame(partialTick);
     }
 
     /** Vanilla builds the rotation from yaw, pitch and a constant roll of 0. */

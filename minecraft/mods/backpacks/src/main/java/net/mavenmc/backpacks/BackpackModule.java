@@ -15,7 +15,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 /**
  * The three module bays of a backpack (modules rework, owner decision 2026-12-10, spec section 13): bay 1 Magnet, bay 2
  * Tool belt, bay 3 Quiver. A bay is unlocked once for {@link #COST} levels; the function comes from the module item put
- * into it (Magnet – True Accessories' Universal Attractor; Tool belt and Quiver – their items). Which items fit a bay is
+ * into it (Magnet – True Accessories' Universal Magnet; Tool belt and Quiver – their items). Which items fit a bay is
  * data: the item tag {@code true_backpacks:modules/<id>}. Modules work while the backpack is worn.
  *
  * <p>State per backpack item: {@link Components#BAYS} (bits 0–2: unlocked bays; the component id {@code augments} is

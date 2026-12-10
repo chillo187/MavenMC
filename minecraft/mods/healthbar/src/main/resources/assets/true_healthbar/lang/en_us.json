@@ -217,5 +217,17 @@
   "true_healthbar.config.miniBoss": "Mini-boss bars",
   "true_healthbar.config.miniBoss.tooltip": "Strong mobs without a boss bar (list below) get one in your boss bar style while you fight them; their head bar is hidden meanwhile.",
   "true_healthbar.config.miniBossList": "Mini-bosses",
-  "true_healthbar.config.miniBossList.tooltip": "Entity ids separated by commas, e.g. minecraft:warden, minecraft:ravager."
+  "true_healthbar.config.miniBossList.tooltip": "Entity ids separated by commas, e.g. minecraft:warden, minecraft:ravager.",
+  "true_healthbar.screen.row.number_font": "Font",
+  "true_healthbar.screen.decimals": "Decimals",
+  "true_healthbar.screen.font.vanilla": "Vanilla",
+  "true_healthbar.screen.font.blocky": "Blocky",
+  "true_healthbar.screen.font.outline": "Outline",
+  "true_healthbar.config.numberFont": "Number font",
+  "true_healthbar.config.numberFont.vanilla": "Vanilla",
+  "true_healthbar.config.numberFont.blocky": "Blocky",
+  "true_healthbar.config.numberFont.outline": "Outline",
+  "true_healthbar.config.numberFont.tooltip": "Vanilla: the Minecraft font. Blocky: thick digits. Outline: thin digits with a dark edge, readable everywhere.",
+  "true_healthbar.config.numberDecimals": "Decimals",
+  "true_healthbar.config.numberDecimals.tooltip": "On: \"4.5\". Off: whole numbers (\"5\")."
 }

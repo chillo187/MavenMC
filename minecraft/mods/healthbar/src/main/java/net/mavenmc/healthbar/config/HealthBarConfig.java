@@ -16,6 +16,7 @@ import net.mavenmc.healthbar.bar.BossColor;
 import net.mavenmc.healthbar.bar.BossStyle;
 import net.mavenmc.healthbar.bar.HealthText;
 import net.mavenmc.healthbar.bar.NameColor;
+import net.mavenmc.healthbar.bar.NumberFont;
 
 /**
  * Client settings of True HealthBar, stored in {@code config/true_healthbar.json}. Defaults follow the owner's
@@ -63,6 +64,8 @@ import net.mavenmc.healthbar.bar.NameColor;
  * @param bossNameColor  colour of the boss name (AUTO = the colour of the style)
  * @param miniBoss       strong mobs without a boss bar get one while you fight them (HB5)
  * @param miniBossList   entity ids of those mini-bosses, separated by commas
+ * @param numberFont     font of the damage numbers (vanilla, blocky, outline)
+ * @param numberDecimals damage numbers with one decimal ("4.5") or whole numbers ("5")
  */
 public record HealthBarConfig(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, int range,
                               boolean showHovered, boolean showDamaged, boolean showAggressive, boolean showAlways,
@@ -73,7 +76,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
                               boolean healingSelf, boolean healingOthers, String colorHeal, int numberScale,
                               int bossScale, int bossOffsetY, HealthText.Mode bossText, boolean bossName,
                               BossStyle bossStyle, boolean bossHead, BossColor bossColor, NameColor bossNameColor,
-                              boolean miniBoss, String miniBossList) {
+                              boolean miniBoss, String miniBossList, NumberFont numberFont,
+                              boolean numberDecimals) {
     public static final String MOD_ID = "true_healthbar";
     public static final int DAMAGED_SECONDS = 10;
     public static final int MIN_SCALE = 25;
@@ -97,7 +101,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             true, true, false, false, true, true, true, false, false, HealthText.Mode.VALUE, true, true, true,
             DEFAULT_BLACKLIST, true, false, "#FFAA00", "#FF0000", "#AA0000", true, false, false, false, "#55FF55", 100,
             100, 0, HealthText.Mode.NONE, true, BossStyle.VANILLA, false, BossColor.AUTO,
-            NameColor.AUTO, false, "minecraft:warden, minecraft:elder_guardian, minecraft:ravager");
+            NameColor.AUTO, false, "minecraft:warden, minecraft:elder_guardian, minecraft:ravager",
+            NumberFont.VANILLA, true);
 
     /** First half of the fields (a codec group takes at most 16 fields; the JSON stays flat). */
     private record Look(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, HealthText.Mode healthText,
@@ -112,7 +117,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
     /** Damage number fields (third group). */
     private record Numbers(boolean damageNumbers, boolean playerDamage, String colorSmall, String colorMedium,
                            String colorLarge, boolean numbersOwn, boolean numbersOthers, boolean healingSelf,
-                           boolean healingOthers, String colorHeal, int numberScale) {
+                           boolean healingOthers, String colorHeal, int numberScale, NumberFont numberFont,
+                           boolean numberDecimals) {
     }
 
     private static final Codec<String> COLOR = Codec.STRING.validate(s -> DamageColors.parse(s) >= 0
@@ -130,7 +136,9 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             ConfigField.of(Codec.BOOL, "healingSelf", DEFAULTS.healingSelf()).forGetter(Numbers::healingSelf),
             ConfigField.of(Codec.BOOL, "healingOthers", DEFAULTS.healingOthers()).forGetter(Numbers::healingOthers),
             ConfigField.of(COLOR, "colorHeal", DEFAULTS.colorHeal()).forGetter(Numbers::colorHeal),
-            ConfigField.of(Codec.intRange(MIN_NUMBER_SCALE, MAX_NUMBER_SCALE), "numberScale", DEFAULTS.numberScale()).forGetter(Numbers::numberScale)
+            ConfigField.of(Codec.intRange(MIN_NUMBER_SCALE, MAX_NUMBER_SCALE), "numberScale", DEFAULTS.numberScale()).forGetter(Numbers::numberScale),
+            ConfigField.of(ConfigField.enumCodec(NumberFont.class), "numberFont", DEFAULTS.numberFont()).forGetter(Numbers::numberFont),
+            ConfigField.of(Codec.BOOL, "numberDecimals", DEFAULTS.numberDecimals()).forGetter(Numbers::numberDecimals)
     ).apply(instance, Numbers::new));
 
     /** Boss bar fields (fourth group). */
@@ -207,7 +215,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             RULES.forGetter(c -> new Rules(c.showHovered, c.showDamaged, c.showAggressive, c.showAlways, c.hostile,
                     c.passive, c.pets, c.players, c.self, c.blacklist)),
             NUMBERS.forGetter(c -> new Numbers(c.damageNumbers, c.playerDamage, c.colorSmall, c.colorMedium, c.colorLarge,
-                    c.numbersOwn, c.numbersOthers, c.healingSelf, c.healingOthers, c.colorHeal, c.numberScale)),
+                    c.numbersOwn, c.numbersOthers, c.healingSelf, c.healingOthers, c.colorHeal, c.numberScale,
+                    c.numberFont, c.numberDecimals)),
             BOSS.forGetter(c -> new Boss(c.bossScale, c.bossOffsetY, c.bossText, c.bossName, c.bossStyle,
                     c.bossHead, c.bossColor, c.bossNameColor, c.miniBoss,
                     c.miniBossList))
@@ -217,7 +226,7 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             n.damageNumbers(), n.playerDamage(), n.colorSmall(), n.colorMedium(), n.colorLarge(), n.numbersOwn(),
             n.numbersOthers(), n.healingSelf(), n.healingOthers(), n.colorHeal(), n.numberScale(), x.bossScale(),
             x.bossOffsetY(), x.bossText(), x.bossName(), x.bossStyle(), x.bossHead(), x.bossColor(),
-            x.bossNameColor(), x.miniBoss(), x.miniBossList())));
+            x.bossNameColor(), x.miniBoss(), x.miniBossList(), n.numberFont(), n.numberDecimals())));
 
     public static final ConfigSpec<HealthBarConfig> SPEC = new ConfigSpec<>(MOD_ID, 1, CODEC, DEFAULTS, List.of());
 
@@ -263,6 +272,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             .toggle("healingSelf", HealthBarConfig::healingSelf, (c, v) -> c.with(b -> b.healingSelf = v))
             .toggle("healingOthers", HealthBarConfig::healingOthers, (c, v) -> c.with(b -> b.healingOthers = v))
             .intRange("numberScale", MIN_NUMBER_SCALE, MAX_NUMBER_SCALE, HealthBarConfig::numberScale, (c, v) -> c.with(b -> b.numberScale = v))
+            .choice("numberFont", NumberFont.class, HealthBarConfig::numberFont, (c, v) -> c.with(b -> b.numberFont = v))
+            .toggle("numberDecimals", HealthBarConfig::numberDecimals, (c, v) -> c.with(b -> b.numberDecimals = v))
             .text("colorSmall", 7, HealthBarConfig::colorSmall, (c, v) -> c.with(b -> b.colorSmall = v))
             .text("colorMedium", 7, HealthBarConfig::colorMedium, (c, v) -> c.with(b -> b.colorMedium = v))
             .text("colorLarge", 7, HealthBarConfig::colorLarge, (c, v) -> c.with(b -> b.colorLarge = v))
@@ -341,6 +352,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
         public NameColor bossNameColor;
         public boolean miniBoss;
         public String miniBossList;
+        public NumberFont numberFont;
+        public boolean numberDecimals;
 
         Builder(HealthBarConfig c) {
             enabled = c.enabled;
@@ -384,6 +397,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             bossNameColor = c.bossNameColor;
             miniBoss = c.miniBoss;
             miniBossList = c.miniBossList;
+            numberFont = c.numberFont;
+            numberDecimals = c.numberDecimals;
         }
 
         HealthBarConfig build() {
@@ -400,7 +415,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
                     bossStyle == null ? DEFAULTS.bossStyle : bossStyle, bossHead,
                     bossColor == null ? DEFAULTS.bossColor : bossColor,
                     bossNameColor == null ? DEFAULTS.bossNameColor : bossNameColor, miniBoss,
-                    miniBossList == null ? DEFAULTS.miniBossList : miniBossList);
+                    miniBossList == null ? DEFAULTS.miniBossList : miniBossList,
+                    numberFont == null ? DEFAULTS.numberFont : numberFont, numberDecimals);
         }
 
         /** A typed colour that is not {@code #RRGGBB} keeps the default. */
@@ -469,6 +485,8 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             b.healingOthers = d.healingOthers;
             b.colorHeal = d.colorHeal;
             b.numberScale = d.numberScale;
+            b.numberFont = d.numberFont;
+            b.numberDecimals = d.numberDecimals;
         });
     }
 

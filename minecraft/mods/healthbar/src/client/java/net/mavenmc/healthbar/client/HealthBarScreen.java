@@ -12,6 +12,7 @@ import net.mavenmc.healthbar.bar.BossColor;
 import net.mavenmc.healthbar.bar.BossStyle;
 import net.mavenmc.healthbar.bar.HealthText;
 import net.mavenmc.healthbar.bar.NameColor;
+import net.mavenmc.healthbar.bar.NumberFont;
 import net.mavenmc.healthbar.config.DamageColors;
 import net.mavenmc.healthbar.config.HealthBarConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -185,13 +186,16 @@ public final class HealthBarScreen extends Screen {
 
     private void initNumbers(HealthBarConfig c, int y) {
         valueRow(column(0), y, "number_scale", c.numberScale() + "%", b -> b.numberScale -= 10, b -> b.numberScale += 10);
+        valueRow(column(1), y, "number_font", fontLabel(c.numberFont()), b -> b.numberFont = b.numberFont.next(-1),
+                b -> b.numberFont = b.numberFont.next(1));
         y += ROW + SECTION;
         y = toggles(y, new Toggle("own_hits", c.numbersOwn(), b -> b.numbersOwn = !b.numbersOwn),
                 new Toggle("other_hits", c.numbersOthers(), b -> b.numbersOthers = !b.numbersOthers),
                 new Toggle("damage_taken", c.playerDamage(), b -> b.playerDamage = !b.playerDamage));
         y += SECTION;
         y = toggles(y, new Toggle("heal_self", c.healingSelf(), b -> b.healingSelf = !b.healingSelf),
-                new Toggle("heal_others", c.healingOthers(), b -> b.healingOthers = !b.healingOthers));
+                new Toggle("heal_others", c.healingOthers(), b -> b.healingOthers = !b.healingOthers),
+                new Toggle("decimals", c.numberDecimals(), b -> b.numberDecimals = !b.numberDecimals));
         y += SECTION;
         int quarter = (this.inner - 6) / 4;
         colorBox(this.left + PAD, y, quarter, c.colorSmall(), (b, v) -> b.colorSmall = v);
@@ -284,6 +288,10 @@ public final class HealthBarScreen extends Screen {
 
     private static String styleLabel(BossStyle style) {
         return Component.translatable("true_healthbar.screen.style." + style.name().toLowerCase(Locale.ROOT)).getString();
+    }
+
+    private static String fontLabel(NumberFont font) {
+        return Component.translatable("true_healthbar.screen.font." + font.name().toLowerCase(Locale.ROOT)).getString();
     }
 
     private static String nameColorLabel(NameColor color) {
@@ -454,7 +462,9 @@ public final class HealthBarScreen extends Screen {
     /** Sample numbers: small, medium, big hit and healing (when on) – in the chosen size and colours. */
     private void previewNumbers(GuiGraphicsExtractor graphics, HealthBarConfig c) {
         boolean healing = c.healingSelf() || c.healingOthers();
-        String[] texts = healing ? new String[]{"1.5", "7", "18", "+2"} : new String[]{"1.5", "7", "18"};
+        String small = HealthText.damage(1.5F, c.numberDecimals());
+        String[] texts = healing ? new String[]{small, "7", "18", "+2"} : new String[]{small, "7", "18"};
+        net.minecraft.network.chat.Style style = DamageNumbers.style(c.numberFont());
         int[] colors = {DamageColors.forDamage(1.5F, c), DamageColors.forDamage(7.0F, c), DamageColors.forDamage(18.0F, c),
                 0xFF000000 | Math.max(0, DamageColors.parse(c.colorHeal()))};
         float scale = 2.0F * c.numberScale() / 100.0F;
@@ -463,7 +473,8 @@ public final class HealthBarScreen extends Screen {
             graphics.pose().pushMatrix();
             graphics.pose().translate(this.left + PAD + 4 + slot * i + slot / 2.0F, this.previewTop + PREVIEW_HEIGHT / 2.0F + 4);
             graphics.pose().scale(scale, scale);
-            graphics.text(this.font, texts[i], -this.font.width(texts[i]) / 2, -4, colors[i], false);
+            Component text = Component.literal(texts[i]).withStyle(style);
+            graphics.text(this.font, text, -this.font.width(text) / 2, -4, colors[i], false);
             graphics.pose().popMatrix();
         }
     }

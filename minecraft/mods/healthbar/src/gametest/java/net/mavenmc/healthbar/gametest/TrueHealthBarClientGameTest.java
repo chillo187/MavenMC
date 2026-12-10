@@ -85,6 +85,15 @@ public final class TrueHealthBarClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("one damage number expected for one hit with 'others' on, got " + numbers);
             }
             dump(context, "numbers", 360, 200);
+            // HB6: the two own number fonts.
+            for (net.mavenmc.healthbar.bar.NumberFont font : new net.mavenmc.healthbar.bar.NumberFont[]{
+                    net.mavenmc.healthbar.bar.NumberFont.BLOCKY, net.mavenmc.healthbar.bar.NumberFont.OUTLINE}) {
+                set(context, b -> b.numberFont = font);
+                world.getServer().runCommand("damage @e[type=minecraft:zombie,limit=1] 1.5");
+                context.waitTicks(4);
+                dump(context, "numbers-" + font.name().toLowerCase(java.util.Locale.ROOT), 360, 200);
+            }
+            set(context, b -> b.numberFont = net.mavenmc.healthbar.bar.NumberFont.VANILLA);
             for (BarType type : BarType.values()) {
                 set(context, b -> b.barType = type);
                 context.waitTicks(3);

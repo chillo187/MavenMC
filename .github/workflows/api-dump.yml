@@ -31,14 +31,10 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           echo "JAR=$JAR"
           JAR="$JAR:$FAPI"
-          for c in net.minecraft.world.entity.ExperienceOrb net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket; do
-            echo "===== FULL $c"; javap -cp "$JAR" -public "$c"
+          for c in net.minecraft.server.level.ServerPlayer net.minecraft.world.entity.player.Player net.minecraft.world.level.Level net.minecraft.world.level.LevelReader net.minecraft.world.level.BlockGetter net.minecraft.world.RandomizableContainer net.minecraft.world.Container net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity net.minecraft.network.codec.ByteBufCodecs net.minecraft.world.level.block.entity.EnderChestBlockEntity; do
+            echo "===== PUBLIC $c"
+            javap -cp "$JAR" -public "$c" | grep -E "class |interface |isWithinBlockInteractionRange|canInteractWith|isLoaded|hasChunkAt|getLootTable|getContainerSize| getItem\(int|level\(\)|serverLevel|collection\(|list\(|blockInteractionRange|getBlockEntity\(" || echo "MISSING $c"
           done
-          javap -cp "$JAR" -public net.minecraft.client.Minecraft | grep -iE "SameThread|isLocalServer| player;" || true
-          javap -cp "$JAR" -public net.minecraft.util.thread.BlockableEventLoop | grep -iE "SameThread" || true
-          echo "===== CODE"
-          javap -cp "$JAR" -c -p net.minecraft.client.multiplayer.ClientPacketListener > /tmp/cpl.txt; grep -n "handleTakeItemEntity" /tmp/cpl.txt
-          L=$(grep -n "void handleTakeItemEntity" /tmp/cpl.txt | head -1 | cut -d: -f1); sed -n "${L},$((L+110))p" /tmp/cpl.txt | grep -E "invoke|getstatic|instanceof|handleTake"
           exit 0
           for c in 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' net.minecraft.world.level.block.state.BlockBehaviour net.minecraft.world.entity.player.Player net.minecraft.core.registries.BuiltInRegistries net.minecraft.core.Registry net.minecraft.core.DefaultedRegistry net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents net.minecraft.world.level.block.SaplingBlock net.minecraft.world.level.block.state.BlockState; do
             echo "===== PUBLIC $c"

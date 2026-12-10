@@ -421,7 +421,9 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
         world.getServer().runCommand("tp @p ~ 200 ~ 0 0");
         context.waitTicks(10);
         if (!context.computeOnClient(client -> client.player.isFallFlying())) {
-            context.getInput().pressKey(options -> options.keyJump);
+            context.getInput().holdKey(options -> options.keyJump);
+            context.waitTicks(2);
+            context.getInput().releaseKey(options -> options.keyJump);
             context.waitTicks(15);
         }
         check(context.computeOnClient(client -> client.player.isFallFlying()), "the player should glide");

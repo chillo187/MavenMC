@@ -15,6 +15,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 ### Added
 - Module API: `AmmoSource` via `HudModuleRegistrar.registerAmmoSource` – other mods add stacks that the Ammo
   HUD counts (request of True Backpacks: arrows and rockets in the worn backpack).
+- Inspector after Jade: block / fluid / entity under the crosshair with icon, name, mod, health and armor;
+  breaking progress, harvest tool, growth, redstone, note block, honey, jukebox, lectern, chiseled bookshelf,
+  enchanting power, baby, villager profession, body armor; moves below boss bars.
+- Pick-up Notifier after Pick Up Notifier: own pick-ups of items, experience and arrows bottom right with
+  combine modes, display time, slide out and fade, background styles, rarity colour, amount styles, inventory
+  total, hidden items, creative switch; Loot Journal ideas: pulse, "Various items", short numbers, tag and mod
+  filters, hide common items.
+- Optional server part (True HUD is now installed on both sides, still works on vanilla servers): container
+  contents, entity effects, owner, growth / breeding time, next egg / scute, zombie villager cure time, and
+  partial pick-ups the game does not report.
+- Potion HUD style "Tiles with bars" after Status Effect Bars.
+- API: `InspectorProvider` via `HudModuleRegistrar.registerInspectorProvider` – own Inspector lines.
 
 ## [0.1.0+mc26.3] – 2026-12-04 (internal)
 ### Added

@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class TrueHudClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("true_hud/client_gametest");
-    private static final String[] MODULES = {HudConfig.INVENTORY, HudConfig.ARMOR, HudConfig.POTION};
+    private static final String[] MODULES = {HudConfig.INVENTORY, HudConfig.ARMOR, HudConfig.POTION, HudConfig.INSPECTOR};
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -40,10 +40,13 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand("effect give @a minecraft:speed 120 1");
             world.getServer().runCommand("effect give @a minecraft:night_vision infinite");
 
+            // Inspector (I1): look straight down at a stone block under the player.
+            world.getServer().runCommand("execute as @a at @s run setblock ~ ~-1 ~ minecraft:stone");
+            world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 90");
             setVisible(context, true);
             context.waitTicks(10);
             context.takeScreenshot("true_hud-all-modules");
-            expectDrawn(context, 4, "inventory, armor, potion and the example module from another mod");
+            expectDrawn(context, 5, "inventory, armor, potion, inspector and the example module from another mod");
             if (context.computeOnClient(client -> net.mavenmc.hud.client.HudModules.find("someone_else:example").isPresent())) {
                 throw new AssertionError("a module with a foreign id must be rejected");
             }
@@ -58,6 +61,14 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
             if (!context.computeOnClient(client -> TrueHudClient.hidesVanillaEffects())) {
                 throw new AssertionError("vanilla effect icons should be hidden while the Potion HUD is shown");
             }
+
+            String target = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.InspectorModule)
+                    net.mavenmc.hud.client.HudModules.find(HudConfig.INSPECTOR).orElseThrow()).currentName());
+            if (target.isEmpty()) {
+                throw new AssertionError("the inspector should show the block below the player");
+            }
+            LOGGER.info("[client-gametest] Inspector shows '{}'", target);
+            context.takeScreenshot("true_hud-inspector");
 
             benchmark(context);
 

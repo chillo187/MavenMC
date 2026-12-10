@@ -42,5 +42,8 @@
   "true_hud.config.openEditor.tooltip": "Move and resize the modules with the mouse. Also: chat command /truehud edit",
   "true_hud.editor.title": "HUD editor",
   "true_hud.editor.hint": "Drag: move (snaps to the grid) · Shift: free · Wheel: size · Right click: reset · Eye: show/hide",
-  "true_hud.editor.reset_all": "Reset all"
+  "true_hud.editor.reset_all": "Reset all",
+  "true_hud.config.module.inspector": "Inspector",
+  "true_hud.config.module.inspector.tooltip": "Name, mod and health of the block, fluid or creature you look at (like Jade).",
+  "true_hud.module.inspector": "Inspector"
 }

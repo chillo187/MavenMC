@@ -63,6 +63,7 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
     public static final String INVENTORY = "true_hud:inventory";
     public static final String ARMOR = "true_hud:armor";
     public static final String POTION = "true_hud:potion";
+    public static final String INSPECTOR = "true_hud:inspector";
     /**
      * Default layouts. Owner decisions: Armor and Potion HUD on at first, Inventory HUD off (2026-12-03); no
      * background except for the Inventory HUD; Armor HUD beside the hotbar like the reference.
@@ -70,7 +71,9 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
     public static final Map<String, ModuleLayout> BUILT_IN_DEFAULTS = Map.of(
             INVENTORY, ModuleLayout.at(false, Anchor.BOTTOM_RIGHT, 4, 4).withBackgroundOpacity(50),
             ARMOR, ModuleLayout.at(true, Anchor.BOTTOM_CENTER, 0, 3),
-            POTION, ModuleLayout.at(true, Anchor.TOP_RIGHT, 4, 4));
+            POTION, ModuleLayout.at(true, Anchor.TOP_RIGHT, 4, 4),
+            // Like Jade: top centre, dark background (Jade overlay alpha 0.7), shown by default (owner decision).
+            INSPECTOR, ModuleLayout.at(true, Anchor.TOP_CENTER, 0, 2).withBackgroundOpacity(70));
 
     public static final HudConfig DEFAULTS = new HudConfig(true, 100, InventoryLayout.HORIZONTAL, false,
             DurabilityStyle.PERCENT, 10, true, true, PotionStyle.ICON_TIME, true, Map.of());
@@ -186,6 +189,7 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             .toggle("module.inventory", c -> c.visible(INVENTORY), (c, v) -> c.withVisible(INVENTORY, v))
             .toggle("module.armor", c -> c.visible(ARMOR), (c, v) -> c.withVisible(ARMOR, v))
             .toggle("module.potion", c -> c.visible(POTION), (c, v) -> c.withVisible(POTION, v))
+            .toggle("module.inspector", c -> c.visible(INSPECTOR), (c, v) -> c.withVisible(INSPECTOR, v))
             .category("effects")
             .choice("potionStyle", PotionStyle.class, HudConfig::potionStyle, HudConfig::withPotionStyle)
             .toggle("hideVanillaEffects", HudConfig::hideVanillaEffects, HudConfig::withHideVanillaEffects)

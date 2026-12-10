@@ -42,5 +42,8 @@
   "true_hud.config.openEditor.tooltip": "Module mit der Maus verschieben und skalieren. Auch per Chat-Befehl /truehud edit",
   "true_hud.editor.title": "HUD-Editor",
   "true_hud.editor.hint": "Ziehen: verschieben (rastet am Raster ein) · Shift: frei · Mausrad: Größe · Rechtsklick: zurücksetzen · Auge: ein/aus",
-  "true_hud.editor.reset_all": "Alle zurücksetzen"
+  "true_hud.editor.reset_all": "Alle zurücksetzen",
+  "true_hud.config.module.inspector": "Inspektor",
+  "true_hud.config.module.inspector.tooltip": "Name, Mod und Leben des Blocks, der Flüssigkeit oder des Lebewesens, das du anschaust (wie Jade).",
+  "true_hud.module.inspector": "Inspektor"
 }

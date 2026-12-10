@@ -1,6 +1,6 @@
 # Specification: True HUD – Inspector and Pick-up Notifier
 
-- **Status:** Draft – waiting for owner approval. Owner decisions 1–6 taken on 2026-12-09 (section 6).
+- **Status:** Approved by the owner on 2026-12-10 with deviations D1–D5 and the InspectorProvider proposal; decisions in section 6.
 - **Part of:** True HUD (`true_hud`), spec `docs/specs/TRUE_HUD.md`; new modules in the same editor/settings.
 - **References (owner rule 2026-12-09: follow them closely; every deviation is listed with the original
   behaviour, our proposal and the reason – only for performance or a clearly better solution):**
@@ -19,8 +19,7 @@
 | Display mode | `TOGGLE` default (always shown, a key switches it off/on), also `HOLD`, `LITE` | always shown, switch off with the eye in the HUD editor; no key (owner decision 2) – **deviation D1** |
 | Place | top centre (x 0.5), scale setting, background alpha 0.7 | top centre, movable/scalable in the HUD editor like every module |
 | Header | icon (pick-block item), target name, mod name | same |
-| Registry id, coordinates, distance, block face | optional, off by default | same, off by default |
-| Block states / properties | optional | optional, off by default |
+| Registry id, coordinates, distance, block face, block states | optional, off by default | not taken over (owner decision 7: tools for modders, no use for Vanilla++) |
 | Breaking progress | bar while mining | same |
 | Harvest tool | tool icon + ✔/✘ "can harvest" | same |
 | Crop growth, stems, saplings | "Growth: x %" / "Mature" | same |
@@ -102,7 +101,7 @@ MavenMC; the item requirement is not taken over (owner decision 3). Nothing else
 | # | Package |
 |---|---|
 | I1 | Inspector module: target from `hitResult` + fluid trace, header (icon, name, mod), health/armor for entities, boss-bar push-down, editor/settings integration, client game test |
-| I2 | Client-known details: breaking progress, harvest tool, growth, redstone, note block, beehive, jukebox, lectern, shelf, enchantment power, profession, pet armor, optional id/coordinates/distance/face/states |
+| I2 | Client-known details: breaking progress, harvest tool, growth, redstone, note block, beehive, jukebox, lectern, shelf, enchantment power, profession, pet armor |
 | P1 | Pick-up module: packet mixin, items/XP/arrows, combine, display time, slide out + fade, background styles, rarity colour, hidden items, creative switch, client game test |
 | I3 | Optional server part: container contents, effects, owner, timers – request max. 4/s, range + loaded check |
 | P2 | Loot Journal ideas (section 3) |
@@ -116,6 +115,7 @@ Benchmark (inspector + pickups visible) like section 4 of `TRUE_HUD.md`; target 
 4. Pickups bottom right above the hotbar area.
 5. No pickups of other players.
 6. Themes and sounds (Loot Journal) later.
+7. (2026-12-10) No registry id, coordinates, distance, block face or block states in the inspector.
 
 ## 7. Deviations summary (for approval)
 - **D1** No toggle key (Jade: key toggles, default shown) – owner decision 2.

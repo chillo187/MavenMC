@@ -3,7 +3,7 @@
 _Owned by the True Accessories chat. Only that chat edits this file (see `docs/status/README.md`)._
 
 **Current:** 2026-12-10 – True Accessories 0.3.1 ready (not published): right click puts an accessory on (decision
-47, waiting for the owner's check); 0.3.0 = 0.2.0 plus S5 (decision 46: Vampire Fangs,
+47, owner-checked); 0.3.0 = 0.2.0 plus S5 (decision 46: Vampire Fangs,
 Lucky Charm, Crystal Heart, Snowshoes), owner-checked. True HealthBar built the hide hook, so resting Mimics show no
 health bar. Overview of all pieces: Sheet "True Accessories – Übersicht aller Teile".
 Next: owner's next wishes.

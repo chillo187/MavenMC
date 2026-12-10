@@ -164,6 +164,19 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             context.getInput().setCursorPos(netheriteRow[0] * scale, netheriteRow[1] * scale);
             context.waitTicks(5);
             dump(context, "customise", 900, 520);
+            // Long design names in the preview (shrunk instead of broken inside a word).
+            for (BackpackDesign longName : new BackpackDesign[] {BackpackDesign.WANDERING_BAG, BackpackDesign.CARDBOARD_BOX}) {
+                int[] cell = context.computeOnClient(client -> {
+                    var screen = (BackpackScreen) client.gui.screen();
+                    return new int[] {net.mavenmc.backpacks.client.CustomiseView.cellX(screen, longName) + 10,
+                            net.mavenmc.backpacks.client.CustomiseView.cellY(screen, longName) + 10};
+                });
+                context.getInput().setCursorPos(cell[0] * scale, cell[1] * scale);
+                context.waitTicks(3);
+                dump(context, "preview-" + longName.id().replace('_', '-'), 900, 520);
+            }
+            context.getInput().setCursorPos(netheriteRow[0] * scale, netheriteRow[1] * scale);
+            context.waitTicks(3);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
             boolean netherite = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst()

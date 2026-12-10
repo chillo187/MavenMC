@@ -92,12 +92,8 @@ public final class CustomiseView {
         pose.scale(3.0F, 3.0F);
         graphics.item(new ItemStack(BackpackItems.get(shown)), 0, 0);
         pose.popMatrix();
-        Component name = Component.translatable("design.true_backpacks." + shown.id());
-        int nameY = y + PREVIEW_Y + 66;
-        for (var line : font.split(name, PREVIEW_W - 6)) {
-            graphics.text(font, line, x + PREVIEW_X + (PREVIEW_W - font.width(line)) / 2, nameY, BackpackStyle.INK, false);
-            nameY += 10;
-        }
+        extractPreviewName(graphics, font, Component.translatable("design.true_backpacks." + shown.id()),
+                x + PREVIEW_X + PREVIEW_W / 2, y + PREVIEW_Y + 66);
 
         for (BackpackDesign design : BackpackDesign.values()) {
             extractCell(screen, graphics, menu, design, design == hovered);
@@ -110,6 +106,34 @@ public final class CustomiseView {
         } else if (hovered != null) {
             graphics.setTooltipForNextFrame(font, tooltip(menu, hovered), Optional.empty(), mouseX, mouseY);
         }
+    }
+
+    /**
+     * Name under the preview, never broken inside a word (owner 2026-12-10): one line if it fits, else shrunk to fit
+     * (down to 2/3 size); longer names are split at spaces and each line is shrunk the same way.
+     */
+    private static void extractPreviewName(GuiGraphicsExtractor graphics, Font font, Component name, int centreX, int y) {
+        int room = PREVIEW_W - 6;
+        float scale = Math.min(1.0F, room / (float) font.width(name));
+        if (scale >= 2.0F / 3.0F) {
+            drawScaled(graphics, font, name, centreX, y, scale);
+            return;
+        }
+        String[] words = name.getString().split(" ");
+        for (String word : words) {
+            Component line = Component.literal(word);
+            drawScaled(graphics, font, line, centreX, y, Math.min(1.0F, room / (float) font.width(line)));
+            y += 10;
+        }
+    }
+
+    private static void drawScaled(GuiGraphicsExtractor graphics, Font font, Component text, int centreX, int y, float scale) {
+        var pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(centreX - font.width(text) * scale / 2.0F, y + (1.0F - scale) * 4.0F);
+        pose.scale(scale, scale);
+        graphics.text(font, text, 0, 0, BackpackStyle.INK, false);
+        pose.popMatrix();
     }
 
     private static void extractCell(BackpackScreen screen, GuiGraphicsExtractor graphics, BackpackMenu menu,

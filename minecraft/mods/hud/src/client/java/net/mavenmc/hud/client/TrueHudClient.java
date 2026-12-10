@@ -18,6 +18,7 @@ import net.mavenmc.hud.client.modules.ArmorModule;
 import net.mavenmc.hud.client.modules.InventoryModule;
 import net.mavenmc.hud.client.modules.PotionModule;
 import net.mavenmc.hud.client.modules.InspectorModule;
+import net.mavenmc.hud.client.modules.PickupModule;
 import net.mavenmc.hud.config.HudConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -107,6 +108,7 @@ public final class TrueHudClient implements ClientModInitializer {
         HudModules.register(new ArmorModule());
         HudModules.register(new PotionModule());
         HudModules.register(new InspectorModule());
+        HudModules.register(new PickupModule());
 
         loadPlugins();
         HudConfig.setEditorOpener(TrueHudClient::openEditor);

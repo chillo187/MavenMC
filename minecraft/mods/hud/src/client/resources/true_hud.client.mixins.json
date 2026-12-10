@@ -3,7 +3,8 @@
   "package": "net.mavenmc.hud.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "BossHealthOverlayAccessor"
+    "BossHealthOverlayAccessor",
+    "ClientPacketListenerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

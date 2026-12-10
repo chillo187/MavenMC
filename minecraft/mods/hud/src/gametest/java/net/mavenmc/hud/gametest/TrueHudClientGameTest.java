@@ -21,7 +21,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class TrueHudClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("true_hud/client_gametest");
-    private static final String[] MODULES = {HudConfig.INVENTORY, HudConfig.ARMOR, HudConfig.POTION, HudConfig.INSPECTOR};
+    private static final String[] MODULES = {HudConfig.INVENTORY, HudConfig.ARMOR, HudConfig.POTION, HudConfig.INSPECTOR, HudConfig.PICKUPS};
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -77,6 +77,20 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("the inspector should show the note of the note block, got: " + details);
             }
             context.takeScreenshot("true_hud-inspector");
+
+            // Pick-up Notifier (P1): two pick-ups of diamonds become one entry, experience gets its own entry.
+            world.getServer().runCommand("execute as @a at @s run summon item ~ ~ ~ {Item:{id:\"minecraft:diamond\",count:3},PickupDelay:0}");
+            context.waitTicks(10);
+            world.getServer().runCommand("execute as @a at @s run summon item ~ ~ ~ {Item:{id:\"minecraft:diamond\",count:2},PickupDelay:0}");
+            world.getServer().runCommand("execute as @a at @s run summon experience_orb ~ ~ ~ {Value:7}");
+            context.waitTicks(10);
+            String pickups = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.PickupModule)
+                    net.mavenmc.hud.client.HudModules.find(HudConfig.PICKUPS).orElseThrow()).entriesText());
+            LOGGER.info("[client-gametest] Pick-ups: {}", pickups.replace('\n', '|'));
+            if (!pickups.contains("x5") || !pickups.contains("+7")) {
+                throw new AssertionError("the pick-up list should show 5 diamonds in one entry and +7 experience, got: " + pickups);
+            }
+            context.takeScreenshot("true_hud-pickups");
 
             benchmark(context);
 

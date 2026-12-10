@@ -27,11 +27,13 @@ import net.mavenmc.hud.layout.ModuleLayout;
  * @param potionStyle        look of the Potion HUD
  * @param totemCountInOffhand the number of totems is shown on the off-hand slot while a totem is held there
  * @param modules            layout per module id (built-in and from other mods); missing entries use the default
+ * @param pickups            settings of the Pick-up Notifier
  */
 public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventoryLayout, boolean inventoryCompact,
                         DurabilityStyle durabilityStyle, int warnPercent,
                         boolean armorBesideHotbar, boolean hideVanillaEffects, PotionStyle potionStyle,
-                        boolean totemCountInOffhand, Map<String, ModuleLayout> modules) {
+                        boolean totemCountInOffhand, Map<String, ModuleLayout> modules,
+                        PickupSettings pickups) {
     public enum InventoryLayout {
         /** 9 columns, 3 rows (like the inventory screen). */
         HORIZONTAL,
@@ -64,6 +66,7 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
     public static final String ARMOR = "true_hud:armor";
     public static final String POTION = "true_hud:potion";
     public static final String INSPECTOR = "true_hud:inspector";
+    public static final String PICKUPS = "true_hud:pickups";
     /**
      * Default layouts. Owner decisions: Armor and Potion HUD on at first, Inventory HUD off (2026-12-03); no
      * background except for the Inventory HUD; Armor HUD beside the hotbar like the reference.
@@ -73,10 +76,12 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             ARMOR, ModuleLayout.at(true, Anchor.BOTTOM_CENTER, 0, 3),
             POTION, ModuleLayout.at(true, Anchor.TOP_RIGHT, 4, 4),
             // Like Jade: top centre, dark background (Jade overlay alpha 0.7), shown by default (owner decision).
-            INSPECTOR, ModuleLayout.at(true, Anchor.TOP_CENTER, 0, 2).withBackgroundOpacity(70));
+            INSPECTOR, ModuleLayout.at(true, Anchor.TOP_CENTER, 0, 2).withBackgroundOpacity(70),
+            // Bottom right above the hotbar area (owner decision 4); each entry has its own background.
+            PICKUPS, ModuleLayout.at(true, Anchor.BOTTOM_RIGHT, 8, 24));
 
     public static final HudConfig DEFAULTS = new HudConfig(true, 100, InventoryLayout.HORIZONTAL, false,
-            DurabilityStyle.PERCENT, 10, true, true, PotionStyle.ICON_TIME, true, Map.of());
+            DurabilityStyle.PERCENT, 10, true, true, PotionStyle.ICON_TIME, true, Map.of(), PickupSettings.DEFAULTS);
 
     public static final Codec<HudConfig> CODEC = RecordCodecBuilder.<HudConfig>create(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "enabled", DEFAULTS.enabled()).forGetter(HudConfig::enabled),
@@ -93,7 +98,8 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             ConfigField.of(ConfigField.enumCodec(PotionStyle.class), "potionStyle", DEFAULTS.potionStyle()).forGetter(HudConfig::potionStyle),
             ConfigField.of(Codec.BOOL, "totemCountInOffhand", DEFAULTS.totemCountInOffhand()).forGetter(HudConfig::totemCountInOffhand),
             ConfigField.of(Codec.unboundedMap(Codec.STRING, ModuleLayout.CODEC), "modules", DEFAULTS.modules())
-                    .forGetter(HudConfig::modules)
+                    .forGetter(HudConfig::modules),
+            ConfigField.of(PickupSettings.CODEC, "pickups", DEFAULTS.pickups()).forGetter(HudConfig::pickups)
     ).apply(instance, HudConfig::new));
 
     /** Module entries whose saved values are reset by the version 1 → 2 migration. */
@@ -190,6 +196,7 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             .toggle("module.armor", c -> c.visible(ARMOR), (c, v) -> c.withVisible(ARMOR, v))
             .toggle("module.potion", c -> c.visible(POTION), (c, v) -> c.withVisible(POTION, v))
             .toggle("module.inspector", c -> c.visible(INSPECTOR), (c, v) -> c.withVisible(INSPECTOR, v))
+            .toggle("module.pickups", c -> c.visible(PICKUPS), (c, v) -> c.withVisible(PICKUPS, v))
             .category("effects")
             .choice("potionStyle", PotionStyle.class, HudConfig::potionStyle, HudConfig::withPotionStyle)
             .toggle("hideVanillaEffects", HudConfig::hideVanillaEffects, HudConfig::withHideVanillaEffects)
@@ -201,6 +208,22 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             .intRange("warnPercent", 0, 50, HudConfig::warnPercent, HudConfig::withWarnPercent)
             .toggle("armorBesideHotbar", HudConfig::armorBesideHotbar, HudConfig::withArmorBesideHotbar)
             .toggle("totemCountInOffhand", HudConfig::totemCountInOffhand, HudConfig::withTotemCountInOffhand)
+            .category("pickups")
+            .toggle("pickups.items", c -> c.pickups().items(), (c, v) -> c.withPickups(c.pickups().withItems(v)))
+            .toggle("pickups.experience", c -> c.pickups().experience(), (c, v) -> c.withPickups(c.pickups().withExperience(v)))
+            .toggle("pickups.arrows", c -> c.pickups().arrows(), (c, v) -> c.withPickups(c.pickups().withArrows(v)))
+            .toggle("pickups.disableInCreative", c -> c.pickups().disableInCreative(), (c, v) -> c.withPickups(c.pickups().withDisableInCreative(v)))
+            .text("pickups.hiddenItems", PickupSettings.MAX_HIDDEN_LENGTH, c -> c.pickups().hiddenItems(), (c, v) -> c.withPickups(c.pickups().withHiddenItems(v)))
+            .toggle("pickups.showIcon", c -> c.pickups().showIcon(), (c, v) -> c.withPickups(c.pickups().withShowIcon(v)))
+            .toggle("pickups.showName", c -> c.pickups().showName(), (c, v) -> c.withPickups(c.pickups().withShowName(v)))
+            .choice("pickups.amount", PickupSettings.AmountStyle.class, c -> c.pickups().amount(), (c, v) -> c.withPickups(c.pickups().withAmount(v)))
+            .toggle("pickups.showSingleCount", c -> c.pickups().showSingleCount(), (c, v) -> c.withPickups(c.pickups().withShowSingleCount(v)))
+            .toggle("pickups.inventoryTotal", c -> c.pickups().inventoryTotal(), (c, v) -> c.withPickups(c.pickups().withInventoryTotal(v)))
+            .toggle("pickups.rarityColor", c -> c.pickups().rarityColor(), (c, v) -> c.withPickups(c.pickups().withRarityColor(v)))
+            .choice("pickups.background", PickupSettings.Background.class, c -> c.pickups().background(), (c, v) -> c.withPickups(c.pickups().withBackground(v)))
+            .choice("pickups.combine", PickupSettings.Combine.class, c -> c.pickups().combine(), (c, v) -> c.withPickups(c.pickups().withCombine(v)))
+            .intRange("pickups.displayTicks", PickupSettings.MIN_TICKS, PickupSettings.MAX_TICKS, c -> c.pickups().displayTicks(), (c, v) -> c.withPickups(c.pickups().withDisplayTicks(v)))
+            .toggle("pickups.fadeOut", c -> c.pickups().fadeOut(), (c, v) -> c.withPickups(c.pickups().withFadeOut(v)))
             .build();
 
     public HudConfig {
@@ -225,51 +248,55 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
         return layout(builtInModuleId).visible();
     }
 
+    public HudConfig withPickups(PickupSettings v) {
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules, v);
+    }
+
     public HudConfig withEnabled(boolean v) {
-        return new HudConfig(v, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(v, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules, pickups);
     }
 
     public HudConfig withHudScale(int v) {
-        return new HudConfig(enabled, v, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, v, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules, pickups);
     }
 
     public HudConfig withInventoryLayout(InventoryLayout v) {
-        return new HudConfig(enabled, hudScale, v, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, v, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules, pickups);
     }
 
     public HudConfig withInventoryCompact(boolean v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, v, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, v, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules, pickups);
     }
 
     public HudConfig withDurabilityStyle(DurabilityStyle v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, v, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, v, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules, pickups);
     }
 
     public HudConfig withWarnPercent(int v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, v, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, v, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, modules, pickups);
     }
 
 
     public HudConfig withArmorBesideHotbar(boolean v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, v, hideVanillaEffects, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, v, hideVanillaEffects, potionStyle, totemCountInOffhand, modules, pickups);
     }
 
     public HudConfig withHideVanillaEffects(boolean v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, v, potionStyle, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, v, potionStyle, totemCountInOffhand, modules, pickups);
     }
 
     public HudConfig withPotionStyle(PotionStyle v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, v, totemCountInOffhand, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, v, totemCountInOffhand, modules, pickups);
     }
 
     public HudConfig withTotemCountInOffhand(boolean v) {
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, v, modules);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, v, modules, pickups);
     }
 
     public HudConfig withLayout(String moduleId, ModuleLayout layout) {
         Map<String, ModuleLayout> changed = new HashMap<>(modules);
         changed.put(moduleId, layout);
-        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, changed);
+        return new HudConfig(enabled, hudScale, inventoryLayout, inventoryCompact, durabilityStyle, warnPercent, armorBesideHotbar, hideVanillaEffects, potionStyle, totemCountInOffhand, changed, pickups);
     }
 
     public HudConfig withVisible(String builtInModuleId, boolean value) {

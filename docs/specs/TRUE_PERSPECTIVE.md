@@ -75,7 +75,7 @@ The texts are the owner's wording and the same in every game language.
 ### 4.5 View name on the HUD
 - Appears on every F5 press and on every side switch, stays about 1.5 s and fades out. Pressing again replaces it.
 - Hidden with F1. One line above the place of vanilla's short messages (so both stay readable),
-  white text with shadow, no box.
+  cyan text (`#22D3EE` as in the True mod icons; owner 2026-12-10, before: white) with shadow, no box.
 
 ### 4.6 Settings (True settings screen)
 | Setting | Default |

@@ -33,3 +33,4 @@ Not covered by automated tests: swimming, gliding, bow in the new views (checked
 - 2026-12-10: owner decision: every mod chat maintains its own whiteboard card and ROADMAP line (rule in `README.md`).
 - 2026-12-10: owner: mount steering fine, only A/D in Free Third Person too slow; the same steering for ghasts. Turning
   doubled in that view, happy ghast added (F3) with client game test in three views (direction, climbing, turning, server).
+- 2026-12-10: owner: view name in the cyan of the True mod icons (`#22D3EE`) instead of white.

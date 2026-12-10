@@ -153,3 +153,65 @@ with True HealthBar), accessors for `RenderType`/`RenderSetup`, and the optional
 2. Views can be removed from the F5 cycle in the settings; first person always stays.
 3. The game starts in the view used last.
 4. The risks (transparency of other mods' parts, True HealthBar target) are solved inside this mod.
+
+## 10. Extension 0.2.0 – dynamic elytra flight and mount steering
+_Status: draft 2026-12-10, waiting for the owner's approval (questions in 10.6). Starts after 0.1.0._
+
+Owner decisions 2026-12-10: elytra flight after "Do a Barrel Roll", switchable, **without thrust – not even as a
+setting**; used in first person and in views 4 and 5. Mounts keep going where the keys point from the camera; they get
+their own turning speed. Order: finish 0.1.0, then flight, then mounts.
+
+### 10.1 References (checked 2026-12-10 on their public project pages)
+| Mod | Licence | Used for |
+|-----|---------|----------|
+| Do a Barrel Roll (enjarai) | GPL-3.0 | controls, banking, smoothing, rolling character in third person |
+| Better Mount Steering (Seramicx) | MIT | own turning speed for mounts (its default: 0.25 of the way per tick) |
+
+Own code only; GPL code must not be copied, because True Perspective is not GPL. The pages do not list the default
+values of Do a Barrel Roll; ours are tuned in the owner's check.
+
+### 10.2 Elytra flight
+- Only while gliding, in first person and in views 4 and 5. The vanilla views 2 and 3 keep vanilla controls.
+- Mouse left/right rolls, mouse up/down pitches, A and D yaw. Pitch does not stop at straight up or down, so loops and
+  barrel rolls are possible.
+- Banking: a tilted character also turns a little into the curve. Smoothing softens all three movements.
+- Camera and character tilt together (question 1). On landing or when gliding ends the view levels out smoothly.
+- Flight physics and fireworks stay vanilla. There is no thrust.
+- Client-only: other players do not see the roll.
+
+### 10.3 Mount steering
+- View 4: own turning speed for living mounts, separate from walking. Everything else stays as accepted in 0.1.0.
+
+### 10.4 New settings
+| Setting | Default |
+|---------|---------|
+| Dynamic elytra flight | on |
+| Sensitivity of roll, pitch and yaw | 100 % each, tuned in the check |
+| Smoothing, banking strength | tuned in the check |
+| Invert pitch | off |
+| Level out automatically | off (question 3) |
+| Turning speed of mounts | about half of walking (close to the reference) |
+
+### 10.5 Technical outline and risks
+- The flight keeps its own orientation (three axes). The player's yaw and pitch are derived from its forward direction,
+  so vanilla's flight physics, `hitResult` and the server see a normal look direction; the roll exists only on screen.
+- Places: `MouseHandler.turnPlayer` (already ours), `Camera.setRotation` (roll), `AvatarRenderer.setupRotations`
+  (character).
+- **Flying through straight up or down** flips yaw by 180° in one step. The server accepts it, but the reference warns that
+  loops and fast camera movement can look like cheating to a server's anti-cheat. The settings text mentions it.
+- A tilting picture can cause motion sickness; hence the switch and the banking strength.
+- Tests: unit tests for the orientation (loop, full roll, no drift, levelling), client game test with a real glide in
+  first person and views 4 and 5, including landing.
+
+### 10.6 Open questions
+1. **Views 4 and 5:** does the camera tilt with the character, or does the horizon stay level and only the character
+   tilts? Recommendation: the camera tilts too, like in first person.
+2. **Controls:** mouse rolls and A/D yaw like the reference? Recommendation: yes, with a setting to swap them (Cool
+   Elytra Roll, on which the reference is based, has such an option).
+3. **Level out automatically** when the mouse is still? Recommendation: available as a setting, off by default.
+
+### 10.7 Packages
+| # | Content |
+|---|---------|
+| F1 | Elytra flight: orientation, controls, tilt, settings, tests |
+| F2 | Turning speed of mounts, fine tuning, benchmark, changelog, 0.2.0 |

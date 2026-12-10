@@ -24,7 +24,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True Backpacks | 0.5.0 | rework 2.0 (R1–R5) and 15 designs with unlock toast (D1/D2) finished 2026-12-10, owner-checked; not released (own chat) | `docs/status/TRUE_BACKPACKS.md` |
 | True Accessories | 0.3.0 ready (not published) | A1–A5 (0.1.0), special abilities S1–S4 and Mimic (0.2.0), 4 new pieces S5 (0.3.0) done (own chat) | `docs/status/TRUE_ACCESSORIES.md` |
 | True HealthBar | 0.1.0 (in development) | HB1–HB3 accepted 2026-12-09; HB4 (icon, changelog, benchmark) and HB5 (mini-boss bars) built, waiting for the owner's final check (own chat) | `docs/status/TRUE_HEALTHBAR.md` |
-| True Perspective | 0.1.0 (in development) | P1–P2 (F5 view cycle, shoulder view) accepted 2026-12-10; P3–P4 (free view, semi-transparent character) built, waiting for owner check (own chat) | `docs/status/TRUE_PERSPECTIVE.md` |
+| True Perspective | 0.1.0 | 0.1.0 complete 2026-12-10 (P1–P5: five F5 views, free and shoulder camera, semi-transparent character), owner-checked; not released; 0.2.0 (elytra flight, mount steering) in specification (own chat) | `docs/status/TRUE_PERSPECTIVE.md` |
 
 **Parallel-chat locks** (one owner at a time; set and clear the entry in the same push as the work):
 

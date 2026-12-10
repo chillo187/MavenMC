@@ -21,7 +21,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True HUD | 0.1.0 (0.2.0 in development: Inspector, Pick-up Notifier) | released internally | `docs/status/TRUE_HUD.md` |
 | True Combat | 0.8.0 | in development (own chat) | `docs/status/TRUE_COMBAT.md` |
 | True Weapons | 0.1.0 | 0.1.0 complete 2026-12-06 (W1–W5 checked by the owner); not released (own chat) | `docs/status/TRUE_WEAPONS.md` |
-| True Backpacks | 0.5.0 | 0.5.0 finished 2026-12-10; modules rework M1–M5 for 0.6.0 started (spec section 13); not released (own chat) | `docs/status/TRUE_BACKPACKS.md` |
+| True Backpacks | 0.5.0 | 0.5.0 finished 2026-12-10; modules rework M1–M5 for 0.6.0: M1–M2 done (spec section 13); not released (own chat) | `docs/status/TRUE_BACKPACKS.md` |
 | True Accessories | 0.3.1 ready (not published) | A1–A5 (0.1.0), special abilities S1–S4 and Mimic (0.2.0), 4 new pieces S5 (0.3.0) done (own chat) | `docs/status/TRUE_ACCESSORIES.md` |
 | True HealthBar | 0.1.0 | 0.1.0 complete 2026-12-10 (HB1–HB5 checked by the owner); HB6 number fonts built, waiting for owner check; not released (own chat) | `docs/status/TRUE_HEALTHBAR.md` |
 | True Perspective | 0.2.0 (in development) | 0.1.0 complete 2026-12-10 (five F5 views, free and shoulder camera, semi-transparent character), owner-checked; 0.2.0: dynamic elytra flight accepted, mount steering with the keys and happy ghast flight waiting for owner check; not released (own chat) | `docs/status/TRUE_PERSPECTIVE.md` |

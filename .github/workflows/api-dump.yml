@@ -31,17 +31,11 @@ jobs:
           CLIENT=$(find_jar net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$COMMON:$CLIENT:$FAPI"
-          for c in net.minecraft.world.item.SolidBucketItem net.minecraft.world.item.BucketItem net.minecraft.world.item.TridentItem net.minecraft.client.input.InputQuirks ; do
-            echo "===== API $c"; javap -cp "$CP" -public "$c" | head -25 || echo "MISSING $c"
-          done
-          echo "===== who"
-          for c in net.minecraft.client.player.LocalPlayer net.minecraft.client.player.AbstractClientPlayer net.minecraft.world.entity.player.Player net.minecraft.world.entity.LivingEntity net.minecraft.client.multiplayer.MultiPlayerGameMode net.minecraft.world.entity.player.Inventory net.minecraft.client.Minecraft; do
-            echo "# $c"; { javap -cp "$CP" -p $c | grep -iE "drop|handleEntityEvent|breakItem|EquippedItemBroken|equipmentBreak|completeUsingItem|hasInfiniteMaterials|isUsingItem"; } || true
-          done
+          { javap -cp "$CP" -p net.minecraft.client.gui.screens.inventory.AbstractContainerScreen | grep -iE "extract|hoveredSlot"; javap -cp "$CP" -p net.minecraft.client.gui.GuiGraphicsExtractor | grep -iE "blitSprite|pose|nextStratum|guiWidth"; javap -cp "$CP" -p net.minecraft.client.multiplayer.ClientPacketListener | grep -i TakeItem; javap -cp "$CP" -p net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket; javap -cp "$CP" -p net.minecraft.world.item.ItemStack | grep -iE "getRarity|HoverName|getDisplayName"; javap -cp "$CP" -p net.minecraft.client.gui.Hud | grep -iE "slot|hotbar"; javap -cp "$CP" -p net.minecraft.world.item.Rarity; } || true
           cat > /tmp/x.py <<'PY'
           import re,subprocess,sys
           cp=sys.argv[1]
-          W={'net.minecraft.client.Minecraft':['handleKeybinds'],'net.minecraft.client.player.LocalPlayer':['drop','handleEntityEvent'],'net.minecraft.world.entity.LivingEntity':['handleEntityEvent','completeUsingItem','entityEventForEquipmentBreak','breakItem','onEquippedItemBroken'],'net.minecraft.world.item.TridentItem':['releaseUsing'],'net.minecraft.world.item.ItemStack':['hurtAndBreak','applyDamage','consume']}
+          W={'net.minecraft.client.multiplayer.ClientPacketListener':['handleTakeItemEntity'],'net.minecraft.client.gui.Hud':['extractItemHotbar'],'net.minecraft.client.gui.screens.inventory.AbstractContainerScreen':['extractSlots','extractSlot','extractContents']}
           for c,ms in W.items():
               t=subprocess.run(['javap','-cp',cp,'-c','-p',c],capture_output=True,text=True).stdout
               for b in t.split('\n\n'):

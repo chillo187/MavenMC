@@ -1,9 +1,7 @@
 package net.mavenmc.backpacks.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.backpacks.Quiver;
 import net.mavenmc.backpacks.SelectQuiverSlotPayload;
@@ -51,7 +49,7 @@ public final class WheelScreen extends Screen {
     }
 
     /** Opens the wheel if the player has something to choose from; otherwise shows a short hint. */
-    static void open(Minecraft minecraft) {
+    public static void open(Minecraft minecraft) {
         List<Kind> kinds = new ArrayList<>();
         if (minecraft.player != null && Quiver.active(minecraft.player) != null) {
             kinds.add(Kind.QUIVER);
@@ -106,11 +104,6 @@ public final class WheelScreen extends Screen {
 
     @Override
     public void tick() {
-        // KeyMapping states are not updated while a screen is open, so the key itself is asked directly.
-        InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(TrueBackpacksClient.WHEEL_KEY);
-        if (key.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(key.getValue())) {
-            confirm();
-        }
         if (minecraft.player == null || Quiver.active(minecraft.player) == null) {
             onClose();
         }

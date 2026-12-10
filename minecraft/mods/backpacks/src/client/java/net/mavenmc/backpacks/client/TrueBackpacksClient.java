@@ -74,10 +74,14 @@ public final class TrueBackpacksClient implements ClientModInitializer {
                 minecraft.player.getInventory().setChanged();
             }
         }
+        // The wheel opens while C is held and chooses on release (WheelScreen#keyReleased).
+        boolean wheelClicked = false;
         while (WHEEL_KEY.consumeClick()) {
-            if (minecraft.player != null && minecraft.gui.screen() == null && !minecraft.isPaused()) {
-                WheelScreen.open(minecraft);
-            }
+            wheelClicked = true;
+        }
+        if (wheelClicked && WHEEL_KEY.isDown() && minecraft.player != null && minecraft.gui.screen() == null
+                && !minecraft.isPaused()) {
+            WheelScreen.open(minecraft);
         }
         while (OPEN_KEY.consumeClick()) {
             if (minecraft.player != null && !minecraft.isPaused()) {

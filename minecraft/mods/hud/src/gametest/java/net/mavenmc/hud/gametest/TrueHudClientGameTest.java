@@ -68,12 +68,12 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("the inspector should show the block below the player");
             }
             LOGGER.info("[client-gametest] Inspector shows '{}'", target);
-            // I2: details of a note block (note 5 = A#, harp).
+            // I2: details of a note block (note 5 = B, harp).
             world.getServer().runCommand("execute as @a at @s run setblock ~ ~-1 ~ minecraft:note_block[note=5]");
             context.waitTicks(5);
             String details = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.InspectorModule)
                     net.mavenmc.hud.client.HudModules.find(HudConfig.INSPECTOR).orElseThrow()).detailLines());
-            if (!details.contains("A#")) {
+            if (!details.contains("B (5)")) {
                 throw new AssertionError("the inspector should show the note of the note block, got: " + details);
             }
             context.takeScreenshot("true_hud-inspector");

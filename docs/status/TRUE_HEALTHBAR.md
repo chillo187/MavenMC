@@ -44,3 +44,4 @@ decimals switch, spec 25) built, waiting for the owner's check.
 - 2026-12-10: owner final check passed – HB4 and HB5 accepted, True HealthBar 0.1.0 complete (not released).
 - 2026-12-10: HB6 – two own number fonts (Blocky, Outline) and a decimals switch for damage numbers (spec 25).
 - 2026-12-10: third number font redone – "Outline" (rejected by the owner) replaced by "Impact" (bold italic, shade, outline, shadow).
+- 2026-12-10: Blocky redrawn as the 3x5 block digits of the owner's reference (2x); Impact accepted by the owner.

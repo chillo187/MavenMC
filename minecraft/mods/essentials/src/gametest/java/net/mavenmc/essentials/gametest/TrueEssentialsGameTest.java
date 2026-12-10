@@ -129,6 +129,43 @@ public final class TrueEssentialsGameTest {
         perform(player, InventoryAction.TRANSFER_ALL, false, false, List.of());
         check(chest.isEmpty(), "chest not emptied");
         check(player.getInventory().countItem(Items.DIAMOND) == 3, "diamonds lost");
+        expect(player.getInventory().getItem(0), Items.STONE, 1, "the hotbar although the inventory had room");
+        for (int i = 1; i < 9; i++) {
+            check(player.getInventory().getItem(i).isEmpty(), "something moved into the hotbar");
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void takingUsesTheHotbarOnlyWhenTheInventoryIsFull(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SimpleContainer chest = openChest(player);
+        for (int i = 9; i < 35; i++) {
+            player.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
+        }
+        player.getInventory().setItem(35, new ItemStack(Items.STONE, 60));
+        chest.setItem(0, new ItemStack(Items.STONE, 20));
+        chest.setItem(1, new ItemStack(Items.DIAMOND, 3));
+        perform(player, InventoryAction.TRANSFER_ALL, false, false, List.of());
+        check(chest.isEmpty(), "chest not emptied");
+        expect(player.getInventory().getItem(35), Items.STONE, 64, "the last free place of the inventory");
+        int stone = 0;
+        int diamonds = 0;
+        for (int i = 0; i < 9; i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            stone += stack.is(Items.STONE) ? stack.getCount() : 0;
+            diamonds += stack.is(Items.DIAMOND) ? stack.getCount() : 0;
+        }
+        check(stone == 16 && diamonds == 3, "hotbar holds " + stone + " stone and " + diamonds + " diamonds");
+
+        // Everything full: the rest stays in the chest, nothing on the cursor.
+        for (int i = 0; i < 36; i++) {
+            player.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
+        }
+        chest.setItem(4, new ItemStack(Items.APPLE, 5));
+        perform(player, InventoryAction.TRANSFER_ALL, false, false, List.of());
+        expect(chest.getItem(4), Items.APPLE, 5, "chest slot 4");
+        check(player.containerMenu.getCarried().isEmpty(), "item left on the cursor");
         helper.succeed();
     }
 

@@ -45,6 +45,30 @@ public final class MenuSlots {
         return movable(main, player);
     }
 
+    /** The hotbar slots of the menu that can be rearranged. */
+    public static List<Slot> hotbar(AbstractContainerMenu menu, Player player) {
+        List<Slot> hotbar = new ArrayList<>(player(menu, player, true));
+        hotbar.removeIf(slot -> slot.getContainerSlot() >= HOTBAR_SIZE);
+        return hotbar;
+    }
+
+    /** The slot where the stack should go: an unfinished stack of the same item first, then an empty slot, or null. */
+    public static Slot roomFor(List<Slot> slots, ItemStack stack) {
+        Slot empty = null;
+        for (Slot slot : slots) {
+            ItemStack present = slot.getItem();
+            if (present.isEmpty()) {
+                if (empty == null && slot.mayPlace(stack)) {
+                    empty = slot;
+                }
+            } else if (ItemStack.isSameItemSameComponents(present, stack)
+                    && present.getCount() < slot.getMaxStackSize(present) && slot.mayPlace(stack)) {
+                return slot;
+            }
+        }
+        return empty;
+    }
+
     /** Storage slots of the open container, or an empty list if it is no storage (crafting table, furnace, ...). */
     public static List<Slot> container(AbstractContainerMenu menu, Player player) {
         return movable(storage(menu, player), player);

@@ -8,4 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   creative inventory, or name, item id or amount. With an open container the key sorts only the container.
 - Buttons that move matching items or everything between the inventory and the open container.
 - Instant with True Essentials on the server; works with normal clicks on servers without it (speed adjustable).
+- Taking items out of a container fills the hotbar only when the inventory has no room.
+- Hold Shift and drag with the left button to move every stack you pass over.
+- Mouse wheel over a stack moves single items to the other inventory or fetches them (direction adjustable).
 - The hotbar is left out (can be changed). Every button can be switched off.

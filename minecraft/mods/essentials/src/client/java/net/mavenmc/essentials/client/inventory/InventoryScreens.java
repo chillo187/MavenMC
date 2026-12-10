@@ -65,6 +65,10 @@ public final class InventoryScreens {
             return !TrueEssentialsClient.SORT_KEY.matchesMouse(event) || !sortByKey(screen);
         });
 
+        if (foreignMenu == null && !(screen instanceof CreativeModeInventoryScreen)) {
+            MouseFunctions.register(screen);
+        }
+
         if (foreignMenu != null || isBackpack(menu) || screen instanceof CreativeModeInventoryScreen) {
             return;
         }
@@ -79,7 +83,7 @@ public final class InventoryScreens {
 
     /** The panel moves when the recipe book opens, so the buttons follow it. */
     private static void place(AbstractContainerScreen<?> screen, List<ActionButton> buttons) {
-        ScreenPosition position = (ScreenPosition) screen;
+        ContainerScreenAccess position = (ContainerScreenAccess) screen;
         for (ActionButton button : buttons) {
             button.setX(position.trueEssentials$left() + button.offsetX);
             button.setY(position.trueEssentials$top() + button.offsetY);

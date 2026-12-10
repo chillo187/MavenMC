@@ -54,7 +54,9 @@ final class ClientBoxTooltip implements ClientTooltipComponent {
             graphics.fill(sx + 1, sy + 1, sx + SLOT, sy + SLOT, 0xFFFFFFFF);
             graphics.fill(sx + 1, sy + 1, sx + SLOT - 1, sy + SLOT - 1, inside);
             if (i == data.selected()) {
-                graphics.fill(sx + 1, sy + 1, sx + SLOT - 1, sy + SLOT - 1, 0x80FFFFFF);
+                // White frame and a lighter inside, like the selected slot of a bundle.
+                graphics.fill(sx, sy, sx + SLOT, sy + SLOT, 0xFFFFFFFF);
+                graphics.fill(sx + 1, sy + 1, sx + SLOT - 1, sy + SLOT - 1, 0xFFC6C6C6);
             }
             ItemStack stack = data.items().get(i);
             if (!stack.isEmpty()) {

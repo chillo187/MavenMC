@@ -27,13 +27,13 @@ final class BoxSelection {
         return slot == menuSlot ? selected : -1;
     }
 
-    /** The chosen box slot if this very stack is the one under the mouse, or -1. */
+    /** The chosen box slot if the stack is the one under the mouse (tooltips may show a copy), or -1. */
     static int of(ItemStack stack) {
         var player = Minecraft.getInstance().player;
         if (player == null || menuSlot < 0) {
             return -1;
         }
         AbstractContainerMenu menu = player.containerMenu;
-        return menuSlot < menu.slots.size() && menu.slots.get(menuSlot).getItem() == stack ? selected : -1;
+        return menuSlot < menu.slots.size() && ItemStack.matches(menu.slots.get(menuSlot).getItem(), stack) ? selected : -1;
     }
 }

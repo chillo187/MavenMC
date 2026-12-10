@@ -103,7 +103,7 @@ MavenMC; the item requirement is not taken over (owner decision 3). Nothing else
 | I1 | Inspector module: target from `hitResult` + fluid trace, header (icon, name, mod), health/armor for entities, boss-bar push-down, editor/settings integration, client game test |
 | I2 | Client-known details: breaking progress, harvest tool, growth, redstone, note block, beehive, jukebox, lectern, shelf, enchantment power, profession, pet armor |
 | P1 | Pick-up module: packet mixin, items/XP/arrows, combine, display time, slide out + fade, background styles, rarity colour, hidden items, creative switch, client game test |
-| I3 | Optional server part: container contents, effects, owner, timers – request max. 4/s, range + loaded check |
+| I3 | Optional server part, split into small steps (2026-12-10): **I3a** container contents (done: request max. 4/s, range + loaded check, unopened loot hidden); **I3b** entity data (effects, owner, timers); **I3c** exact partial pick-up amounts |
 | P2 | Loot Journal ideas (section 3) |
 | API | `InspectorProvider` in the True HUD API + guide |
 Benchmark (inspector + pickups visible) like section 4 of `TRUE_HUD.md`; target below 0.1 ms per frame each.

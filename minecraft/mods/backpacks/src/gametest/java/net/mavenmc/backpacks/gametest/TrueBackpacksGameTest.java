@@ -386,7 +386,7 @@ public final class TrueBackpacksGameTest {
         check(menu.bayUnlocked(BackpackModule.MAGNET) && !menu.bayUnlocked(BackpackModule.QUIVER), "wrong bays unlocked");
         check(!BackpackModule.active(backpack, BackpackModule.MAGNET), "an unlocked but empty bay must do nothing");
 
-        // Only module items fit (the magnet bay takes True Accessories' Universal Attractor, tag modules/magnet).
+        // Only module items fit (the magnet bay takes True Accessories' Universal Magnet, tag modules/magnet).
         menu.setCarried(new ItemStack(Items.COMPASS));
         check(!menu.clickMenuButton(player, BackpackMenu.USE_BAY + BackpackModule.MAGNET.bay()), "a compass was installed");
         check(menu.getCarried().is(Items.COMPASS), "the rejected item left the cursor");
@@ -424,7 +424,7 @@ public final class TrueBackpacksGameTest {
         ItemStack worn = BackSlot.worn(player);
         BackpackModule.setBays(worn, BackpackModule.unlock(0, BackpackModule.MAGNET));
         check(BackpackMagnet.pullItems(player) == 0, "magnet must do nothing without a module");
-        // The Universal Attractor comes from True Accessories (not loaded in this test run); the bay logic only needs an
+        // The Universal Magnet comes from True Accessories (not loaded in this test run); the bay logic only needs an
         // installed stack, so any item stands in for it here.
         BackpackModule.install(worn, BackpackModule.MAGNET, new ItemStack(Items.COMPASS));
         check(BackpackMagnet.pullItems(player) >= 1, "magnet did not pull the item");

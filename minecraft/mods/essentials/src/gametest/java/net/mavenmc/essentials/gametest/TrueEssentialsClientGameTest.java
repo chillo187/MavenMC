@@ -62,6 +62,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
 
             // 1. Sort key with an open chest: only the chest is sorted.
             fillInventory(world);
+            context.waitTicks(140); // the advancement toasts would cover the buttons in the screenshots
             openChest(context, world, Component.translatable("container.chest"));
             dump(context, "chest-before");
             context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
@@ -90,6 +91,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             fillInventory(world);
             openChest(context, world, Component.translatable("container.chest"));
             context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
+            check(context.computeOnClient(client -> ClickRunner.isRunning()), "the server was asked instead of clicking");
             waitForClicks(context);
             checkSortedChest(world);
             click(context, "gui.true_essentials.matching.to_container");
@@ -228,7 +230,6 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
     }
 
     private static void waitForClicks(ClientGameTestContext context) {
-        check(context.computeOnClient(client -> ClickRunner.isRunning()), "no clicks are running");
         context.waitFor(client -> !ClickRunner.isRunning());
         context.waitTicks(5);
     }

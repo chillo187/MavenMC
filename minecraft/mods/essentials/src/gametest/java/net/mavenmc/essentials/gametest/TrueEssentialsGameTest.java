@@ -1,6 +1,7 @@
 package net.mavenmc.essentials.gametest;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.mavenmc.essentials.inventory.InventoryAction;
@@ -19,6 +20,7 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.slf4j.LoggerFactory;
 
 /** Server game tests for sorting and transferring (package E1). */
 public final class TrueEssentialsGameTest {
@@ -166,18 +168,27 @@ public final class TrueEssentialsGameTest {
                 Component.translatable("container.chestDouble")));
         List<Item> items = List.of(Items.STONE, Items.DIRT, Items.APPLE, Items.DIAMOND, Items.EGG, Items.IRON_SWORD, Items.OAK_LOG);
         List<Integer> order = new ArrayList<>();
-        int total = 0;
         for (int i = 0; i < 54; i++) {
-            ItemStack stack = new ItemStack(items.get(i * 5 % items.size()));
-            stack.setCount(1 + i * 7 % stack.getMaxStackSize());
-            total += stack.getCount();
-            chest.setItem(i, stack);
             order.add(i);
         }
-        long start = System.nanoTime();
-        perform(player, InventoryAction.SORT, false, false, order);
-        long micros = (System.nanoTime() - start) / 1000;
-        org.slf4j.LoggerFactory.getLogger("true_essentials/gametest").info("[benchmark] sorting a full double chest took {} us", micros);
+        int total = 0;
+        long[] micros = new long[50];
+        for (int round = 0; round < micros.length; round++) {
+            total = 0;
+            for (int i = 0; i < 54; i++) {
+                ItemStack stack = new ItemStack(items.get(i * 5 % items.size()));
+                stack.setCount(1 + i * 7 % stack.getMaxStackSize());
+                total += stack.getCount();
+                chest.setItem(i, stack);
+            }
+            long start = System.nanoTime();
+            perform(player, InventoryAction.SORT, false, false, order);
+            micros[round] = (System.nanoTime() - start) / 1000;
+        }
+        long first = micros[0];
+        Arrays.sort(micros);
+        LoggerFactory.getLogger("true_essentials/gametest").info(
+                "[benchmark] sorting a full double chest: first {} us, median of {} rounds {} us", first, micros.length, micros[micros.length / 2]);
         int after = 0;
         List<Item> seen = new ArrayList<>();
         for (int i = 0; i < 54; i++) {

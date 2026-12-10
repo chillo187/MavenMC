@@ -93,9 +93,9 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
             context.waitTicks(2);
             world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ facing entity @e[tag=true_hud_test,limit=1] feet");
             context.waitTicks(15);
-            LOGGER.info("[client-gametest] Inspector target for entity data: {}", context.computeOnClient(client ->
-                    ((net.mavenmc.hud.client.modules.InspectorModule) net.mavenmc.hud.client.HudModules.find(HudConfig.INSPECTOR)
-                            .orElseThrow()).currentName()));
+            String entityTarget = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.InspectorModule)
+                    net.mavenmc.hud.client.HudModules.find(HudConfig.INSPECTOR).orElseThrow()).currentName());
+            LOGGER.info("[client-gametest] Inspector target for entity data: {}", entityTarget);
             String entityLines = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.InspectorModule)
                     net.mavenmc.hud.client.HudModules.find(HudConfig.INSPECTOR).orElseThrow()).serverLines());
             LOGGER.info("[client-gametest] Inspector entity data: {}", entityLines.replace('\n', '|'));

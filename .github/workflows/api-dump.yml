@@ -31,6 +31,13 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           echo "JAR=$JAR"
           JAR="$JAR:$FAPI"
+          for c in net.minecraft.world.entity.ExperienceOrb net.minecraft.world.entity.projectile.arrow.AbstractArrow net.minecraft.world.entity.projectile.AbstractArrow net.minecraft.world.item.Rarity net.minecraft.world.item.ItemStack net.minecraft.world.entity.item.ItemEntity net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket net.minecraft.client.Minecraft net.minecraft.world.entity.player.Inventory; do
+            echo "===== PUBLIC $c"
+            javap -cp "$JAR" -public "$c" | grep -E "class |getValue|PickupItem|getPickup|color|getRarity|Rarity|getHoverName|getStyledHoverName|getItem\(|getAmount|getItemId|getPlayerId|isSameThread|countItem|count\(|getCustomName|has\(|DataComponentType|isCreative|isSpectator| player;|getName" || echo "MISSING $c"
+          done
+          echo "===== CODE handleTakeItemEntity"
+          javap -cp "$JAR" -c -p net.minecraft.client.multiplayer.ClientPacketListener | sed -n '/void handleTakeItemEntity(/,/^$/p' | head -80
+          exit 0
           for c in 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' net.minecraft.world.level.block.state.BlockBehaviour net.minecraft.world.entity.player.Player net.minecraft.core.registries.BuiltInRegistries net.minecraft.core.Registry net.minecraft.core.DefaultedRegistry net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents net.minecraft.world.level.block.SaplingBlock net.minecraft.world.level.block.state.BlockState; do
             echo "===== PUBLIC $c"
             javap -cp "$JAR" -public "$c" | grep -E "class|interface|DestroyProgress|DestroySpeed|getDestroySpeed|hasCorrectToolForDrops| BLOCK;|getKey|getOptional|getValue|containsKey|KeyMapping\(|Category|register|consumeClick|isDown|END_CLIENT_TICK|canSurvive|KEYSYM|UNKNOWN|getId" || echo "MISSING $c"

@@ -20,6 +20,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
 import net.mavenmc.essentials.client.inventory.ClickRunner;
 import net.mavenmc.essentials.client.inventory.ContainerScreenAccess;
+import net.mavenmc.essentials.client.marker.NewItemMarks;
 import net.mavenmc.essentials.config.EssentialsConfig;
 import net.mavenmc.essentials.config.RefillSettings;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -40,6 +41,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -156,6 +158,8 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
 
             autoRefill(context, world);
 
+            newItems(context, world);
+
             // 6. Typing an "r" in the anvil writes it and sorts nothing.
             fillInventory(world);
             world.getServer().runOnServer(server -> {
@@ -212,8 +216,77 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             check(first.contains("apple"), "the key did not sort the backpack: " + first);
             close(context);
 
-            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, anvil, creative and backpack checked");
+            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, new items, anvil, creative and backpack checked");
         }
+    }
+
+    /** Package E4: items that really lie on the ground and are picked up. */
+    private static void newItems(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> {
+            var inventory = player(server).getInventory();
+            inventory.clearContent();
+            for (int slot = 0; slot < 9; slot++) {
+                if (slot != 3) {
+                    inventory.setItem(slot, new ItemStack(Items.BOWL, 64));
+                }
+            }
+            inventory.setItem(20, new ItemStack(Items.STONE, 10));
+        });
+        context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+        context.waitTicks(30);
+        check(marked(context).isEmpty(), "items that were not picked up have a star: " + marked(context));
+
+        // The first one lands in the free hotbar slot, the second in the inventory, the third on an existing stack.
+        for (ItemStack stack : List.of(new ItemStack(Items.GOLDEN_APPLE), new ItemStack(Items.DIAMOND, 3), new ItemStack(Items.STONE, 5))) {
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = player(server);
+                ItemEntity item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack.copy());
+                item.setNoPickUpDelay();
+                player.level().addFreshEntity(item);
+            });
+            context.waitTicks(8);
+        }
+        expectSlot(world, 3, "1 minecraft:golden_apple", "free hotbar slot");
+        expectSlot(world, 9, "3 minecraft:diamond", "first inventory slot");
+        expectSlot(world, 20, "15 minecraft:stone", "existing stack");
+        check(marked(context).equals(List.of(3, 9)), "stars after picking up: " + marked(context));
+        dump(context, "marks-hotbar", true);
+
+        // Sorting puts the stone first; the star goes with the diamonds.
+        context.getInput().setCursorPos(2, 2);
+        context.getInput().pressKey(options -> options.keyInventory);
+        context.waitFor(client -> client.gui.screen() instanceof InventoryScreen);
+        context.getInput().setCursorPos(2, 2);
+        context.waitTicks(3);
+        context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
+        context.waitTicks(6);
+        expectSlot(world, 10, "3 minecraft:diamond", "diamonds after sorting");
+        check(marked(context).equals(List.of(3, 10)), "stars after sorting: " + marked(context));
+        dump(context, "marks-inventory");
+
+        // Moving the mouse over the item removes its star, selecting the hotbar slot the other one.
+        hoverSlot(context, 10);
+        check(marked(context).equals(List.of(3)), "stars after hovering: " + marked(context));
+        context.getInput().setCursorPos(2, 2);
+        close(context);
+        check(marked(context).equals(List.of(3)), "stars after closing: " + marked(context));
+        context.runOnClient(client -> client.player.getInventory().setSelectedSlot(3));
+        context.waitTicks(3);
+        check(marked(context).isEmpty(), "stars after selecting: " + marked(context));
+        context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+        context.waitTicks(3);
+    }
+
+    private static List<Integer> marked(ClientGameTestContext context) {
+        return context.computeOnClient(client -> {
+            List<Integer> slots = new ArrayList<>();
+            for (int slot = 0; slot < 41; slot++) {
+                if (NewItemMarks.isMarked(slot)) {
+                    slots.add(slot);
+                }
+            }
+            return slots;
+        });
     }
 
     /** Package E3 with real keys. Slot 0 is the hand. */
@@ -306,7 +379,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
     private static void setRefill(ClientGameTestContext context, RefillSettings refill) {
         context.runOnClient(client -> {
             EssentialsConfig config = TrueEssentialsClient.CONFIG.get();
-            TrueEssentialsClient.CONFIG.save(new EssentialsConfig(config.inventory(), config.mouse(), refill));
+            TrueEssentialsClient.CONFIG.save(new EssentialsConfig(config.inventory(), config.mouse(), refill, config.marker()));
         });
     }
 
@@ -533,6 +606,11 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
 
     /** Screenshot, also written to the log as base64, so it can be checked without downloading CI artifacts. */
     private static void dump(ClientGameTestContext context, String name) {
+        dump(context, name, false);
+    }
+
+    /** @param bottom the lower part of the window (hotbar) instead of the middle */
+    private static void dump(ClientGameTestContext context, String name, boolean bottom) {
         context.takeScreenshot("essentials-" + name);
         try (Stream<Path> files = Files.list(FabricLoader.getInstance().getGameDir().resolve("screenshots"))) {
             Path file = files.filter(p -> p.getFileName().toString().contains("essentials-" + name))
@@ -545,7 +623,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             int w = Math.min(image.getWidth(), 900);
             int h = Math.min(image.getHeight(), 520);
             ByteArrayOutputStream out = new ByteArrayOutputStream();
-            ImageIO.write(image.getSubimage((image.getWidth() - w) / 2, (image.getHeight() - h) / 2, w, h), "png", out);
+            ImageIO.write(image.getSubimage((image.getWidth() - w) / 2, bottom ? image.getHeight() - h : (image.getHeight() - h) / 2, w, h), "png", out);
             String data = Base64.getEncoder().encodeToString(out.toByteArray());
             int parts = (data.length() + 3999) / 4000;
             for (int i = 0; i < parts; i++) {

@@ -1,8 +1,8 @@
 # True Essentials – status
 _Owned by the True Essentials chat. Only that chat edits this file._
 
-**Current (2026-12-10):** 0.1.0 in development. E1 (sort and transfer), E2 (Shift-drag, mouse wheel) and E3 (auto refill) built;
-E2 and E3 wait for the owner's check. Next: proposal for E4 (item highlighter), spec `docs/specs/TRUE_ESSENTIALS.md`.
+**Current (2026-12-10):** 0.1.0 in development. E1 (sort and transfer), E2 (Shift-drag, mouse wheel) and E3 (auto refill) checked by the owner;
+E4 (star on new items) built, waits for the owner's check. Next: proposal for E5 (shulker boxes), spec `docs/specs/TRUE_ESSENTIALS.md`.
 
 Shared mixin target: `AbstractContainerScreen` (key press, position, click) with the read-only accessors of True Accessories and
 True Backpacks. Key R is also True Combat's sheath key: ours works only inside inventory screens, but the vanilla controls
@@ -23,3 +23,4 @@ Open: icon (before 0.1.0 is finished).
 - 2026-12-10: feature list by the owner, spec, E1 approved as recommended and built.
 - 2026-12-10: owner feedback on E1 (hotbar) done; E2 approved as recommended and built.
 - 2026-12-10: E3 approved (refill after dropping on by default, backpack as a later step) and built.
+- 2026-12-10: E1 to E3 checked by the owner. E4 approved (gold by default; white, cyan, red, color of the item name) and built.

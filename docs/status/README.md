@@ -15,7 +15,9 @@ main chat for roadmap phases and cross-mod topics). These rules keep them from o
   holds the lock, wait. Clear the entry with the push that brings the Core change into `main`. Core changes stay
   backward compatible and raise the Core version.
 - The **main chat** owns `docs/PROJECT_STATUS.md` (apart from the lock table and one row per mod in the mod
-  table), `docs/ROADMAP.md`, the phase files, CI workflows and the roadmap whiteboard.
+  table), `docs/ROADMAP.md`, the phase files, CI workflows and the roadmap whiteboard –
+  except that **each mod chat maintains its own mod's card on the whiteboard and its own line in the ROADMAP** (owner
+  decision 2026-12-10). Read the board fresh before writing and never touch other cards.
 
 ## Shared files – small, additive edits only
 `minecraft/settings.gradle.kts` (`include` lines), `minecraft/mods/modmenu/build.gradle.kts` (`localRuntime`

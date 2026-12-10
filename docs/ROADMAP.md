@@ -7,6 +7,7 @@ system in phases C1–C6 (`docs/specs/TRUE_COMBAT_SYSTEM_PLAN.md`); weapons foll
 dependencies, acceptance criteria, tests, documentation, completion report.
 
 - **True Weapons** (mod track): 0.1.0 complete 2026-12-06 (`docs/specs/TRUE_WEAPONS.md`, packages W1–W5, status `docs/status/TRUE_WEAPONS.md`); not released.
+- **True Perspective** (mod track): 0.1.0 complete 2026-12-10 (packages P1–P5: five F5 views); 0.2.0 in progress (F1 elytra flight done, F2 mount steering in owner check); later a "Ghast rework" (`docs/specs/TRUE_PERSPECTIVE.md`, status `docs/status/TRUE_PERSPECTIVE.md`); not released.
 
 | Phase | Name | Main outcome | Depends on |
 |-------|------|--------------|-----------|

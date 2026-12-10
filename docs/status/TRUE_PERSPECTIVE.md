@@ -1,8 +1,10 @@
 # True Perspective – status
 _Owned by the True Perspective chat (handover name "True Third Person"). Only that chat edits this file._
 
-**Current (2026-12-10):** 0.1.0 complete and accepted by the owner, not released. 0.2.0 built: dynamic elytra flight (F1)
-and turning speed of mounts (F2), waiting for the owner's check.
+**Current (2026-12-10):** 0.1.0 complete and accepted by the owner, not released. 0.2.0: dynamic elytra
+flight (F1) accepted; mount steering with the keys (F2) rebuilt, waiting for the owner's check.
+
+**Later (owner, 2026-12-10): "Ghast rework"** – remind him once everything else in this mod is accepted.
 
 Shared mixin targets: `Minecraft.startAttack`, `Minecraft.startUseItem` and `KeyboardInput.tick` with True Combat,
 `LivingEntityRenderer.submit` with True HealthBar. Optional hook into True HealthBar's `EntityTracker.pick` (method name
@@ -11,8 +13,7 @@ and parameters must stay; the client game test notices a change).
 Not covered by automated tests: swimming, gliding, bow in the new views (checked by the owner 2026-12-10).
 
 ## Requests to other chats
-- **Main chat:** please add True Perspective to ROADMAP and whiteboard: 0.1.0 complete (P1–P5), 0.2.0 with elytra
-  flight and mount steering (F1, F2), spec `docs/specs/TRUE_PERSPECTIVE.md`.
+- (none)
 
 ## History
 - 2026-12-09: chat started. Owner: five views on F5 (vanilla three, free camera like Better Third Person, shoulder
@@ -26,3 +27,8 @@ Not covered by automated tests: swimming, gliding, bow in the new views (checked
   benchmark (up to about 0.04 ms per frame). Owner wants elytra flight without any thrust and a turning speed for mounts as 0.2.0.
 - 2026-12-10: spec for 0.2.0 approved, F1 + F2 built. Client game test with a real glide: roll, looping, curve, keys, views
   4 and 5, level vanilla views, landing. Not tested automatically: fireworks during a manoeuvre, foreign servers.
+- 2026-12-10: owner: elytra flight accepted. Mount steering rebuilt after his check: W forward, A/D turn, free look, also
+  in first person and Shoulder Surfing, pigs and striders included. Client game test with real keys: direction while
+  looking around (client and server), turning, 90° limit, walk/sprint, pig. Not tested automatically: camel, strider,
+  foreign servers. New mixin targets: `LivingEntity.travelRidden`, `LocalPlayer.sendChanges`.
+- 2026-12-10: owner decision: every mod chat maintains its own whiteboard card and ROADMAP line (rule in `README.md`).

@@ -155,11 +155,12 @@ with True HealthBar), accessors for `RenderType`/`RenderSetup`, and the optional
 4. The risks (transparency of other mods' parts, True HealthBar target) are solved inside this mod.
 
 ## 10. Extension 0.2.0 – dynamic elytra flight and mount steering
-_Status: approved by the owner 2026-12-10 (answers in 10.6); F1 and F2 built, waiting for the owner's check._
+_Status: approved by the owner 2026-12-10 (answers in 10.6); F1 accepted 2026-12-10; F2 rebuilt after the owner's check (10.3), waiting for his check._
 
 Owner decisions 2026-12-10: elytra flight after "Do a Barrel Roll", switchable, **without thrust – not even as a
-setting**; used in first person and in views 4 and 5. Mounts keep going where the keys point from the camera; they get
-their own turning speed. Order: finish 0.1.0, then flight, then mounts.
+setting**; used in first person and in views 4 and 5. Order: finish 0.1.0, then flight, then mounts. The first version
+of the mount steering (own turning speed only) did not meet the expectation, because looking around still turned the
+horse; the owner chose the steering in 10.3 instead.
 
 ### 10.1 References (checked 2026-12-10 on their public project pages)
 | Mod | Licence | Used for |
@@ -180,7 +181,21 @@ values of Do a Barrel Roll; ours are tuned in the owner's check.
 - Client-only: other players do not see the roll.
 
 ### 10.3 Mount steering
-- View 4: own turning speed for living mounts, separate from walking. Everything else stays as accepted in 0.1.0.
+Reference: the Better Horse mods. In first person and in views 4 and 5; the vanilla views 2 and 3 keep vanilla steering.
+
+- W rides forward, S backward, A and D turn the mount, also on the spot. The mount keeps its direction while the rider
+  looks around. The view turns along with the mount.
+- View 4: looking around is unlimited and the rider looks ahead. First person and view 5: at most 90° to each side.
+- Attacking or using something turns the rider to the crosshair, not the mount.
+- Horses and their relatives, camels, pigs and striders (these two run by themselves while the rod is held, as in vanilla).
+- Setting "Walk and sprint" (off by default): horses, relatives and camels walk at 33 %, full speed with the sprint key.
+- Client-only. The server turns a mount to the look it receives from the rider; therefore it receives the direction of the
+  mount unless the rider attacks or uses something. Other players then see the rider looking ahead.
+- Not included: boats, nautilus, happy ghast. **Planned last: "Ghast rework"** (owner, 2026-12-10), after everything
+  else in this mod is accepted.
+
+Places: `KeyboardInput.tick` (keys), `LivingEntity.travelRidden` (the rider looks ahead while the mount moves, so every
+mount keeps its own vanilla rules), `LocalPlayer.sendChanges` (look for the server), `Camera.alignWithEntity` (view).
 
 ### 10.4 New settings
 | Setting | Default |
@@ -190,7 +205,9 @@ values of Do a Barrel Roll; ours are tuned in the owner's check.
 | Smoothing, banking strength | 50 %, 50 % |
 | Invert pitch; swap roll and yaw | off |
 | Level out automatically | off |
-| Turning speed of mounts | 50 % of the normal walking speed setting (about 0.26 of the way per tick, close to the reference) |
+| Steer mounts with the keys | on |
+| Turning speed of mounts | 100 % (5° per tick) |
+| Walk and sprint | off |
 
 ### 10.5 Technical outline and risks
 - The flight keeps its own orientation (three axes, `Orientation`, steered in `Flight`). The player's yaw and pitch are derived from its forward direction,
@@ -212,4 +229,4 @@ values of Do a Barrel Roll; ours are tuned in the owner's check.
 | # | Content |
 |---|---------|
 | F1 | Elytra flight: orientation, controls, tilt, settings, tests |
-| F2 | Turning speed of mounts, fine tuning, benchmark, changelog, 0.2.0 |
+| F2 | Mount steering with the keys (10.3), fine tuning, benchmark, changelog, 0.2.0 |

@@ -86,6 +86,7 @@ in the same change (short – details belong in `docs/`).
 - **Whenever the plan changes** (owner decision, new/changed phase or package), update in the same session:
   `docs/ROADMAP.md`, the affected `docs/phases/PHASE_XX.md`, `docs/PROJECT_STATUS.md` and the owner's roadmap
   whiteboard (claude.ai artifact "MavenMC – Ökosystem & Fahrplan"). Tell the owner in one line that it was updated.
+  Mod chats update only their own mod: its ROADMAP line and its whiteboard card (owner decision 2026-12-10).
 - Larger technical decisions → new ADR in `docs/decisions/` (template `0000-template.md`).
 - Update your status at the end of every work session: mod chats their `docs/status/TRUE_<NAME>.md` (and their
   row in the PROJECT_STATUS mod table), the main chat `docs/PROJECT_STATUS.md`.

@@ -105,7 +105,7 @@ MavenMC; the item requirement is not taken over (owner decision 3). Nothing else
 | P1 | Pick-up module: packet mixin, items/XP/arrows, combine, display time, slide out + fade, background styles, rarity colour, hidden items, creative switch, client game test |
 | I3 | Optional server part, split into small steps (2026-12-10): **I3a** container contents (done: request max. 4/s, range + loaded check, unopened loot hidden); **I3b** entity data (done: effects, owner if online, growth / breeding time, next chicken egg; zombie villager cure time and armadillo scute time via two read-only accessors, approved 2026-12-10); **I3c** exact partial pick-up amounts (done: the game sends no pick-up packet when only part of a stack fits; one read-only mixin on `ItemEntity.playerTouch` reports it, like Pick Up Notifier) |
 | P2 | Loot Journal ideas (section 3) – done 2026-12-10: pulse, "Various items" (default after 6 new entries at once), short numbers, filters by tag (#) and mod (@), hide common items |
-| API | `InspectorProvider` in the True HUD API + guide |
+| API | `InspectorProvider` in the True HUD API + guide – done 2026-12-10 (`registerInspectorProvider`, lines for blocks and entities, called on target change and once per second, failing providers switched off) |
 Benchmark (inspector + pickups visible) like section 4 of `TRUE_HUD.md`; target below 0.1 ms per frame each.
 
 ## 6. Owner decisions (2026-12-09)

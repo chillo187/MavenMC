@@ -92,7 +92,7 @@ public final class InspectorModule implements HudModule {
     private int height;
 
     // I2 details: up to MAX_LINES extra text lines, harvest tool icon, breaking progress.
-    private static final int MAX_LINES = 4;
+    private static final int MAX_LINES = 8;
     private final String[] lines = new String[MAX_LINES];
     private final int[] lineColors = new int[MAX_LINES];
     private int lineCount;
@@ -100,6 +100,18 @@ public final class InspectorModule implements HudModule {
     private boolean canHarvest;
     private int destroyStage = -1;
     private int detailTicks;
+    /** Lines of other mods' {@link net.mavenmc.hud.api.InspectorProvider}s go into the same detail lines. */
+    private final net.mavenmc.hud.api.InspectorLines providerLines = new net.mavenmc.hud.api.InspectorLines() {
+        @Override
+        public void add(Component text) {
+            addLine(text.getString(), GREY);
+        }
+
+        @Override
+        public void add(Component text, int argb) {
+            addLine(text.getString(), argb);
+        }
+    };
 
     // I3 server part: container contents (only when the server has True HUD).
     private static final int SLOT = 18;
@@ -146,6 +158,10 @@ public final class InspectorModule implements HudModule {
         }
         HitResult hit = minecraft.hitResult;
         if (hit instanceof EntityHitResult entityHit) {
+            if (++detailTicks >= 20) {
+                detailTicks = 0;
+                lastHealth = Float.NaN; // rebuild once per second (other mods' lines may change)
+            }
             showEntity(minecraft, entityHit.getEntity());
             requestEntityData(entityHit.getEntity());
             return;
@@ -168,8 +184,8 @@ public final class InspectorModule implements HudModule {
             // Breaking progress (Jade shows it as a bar): the block the player mines is the one he looks at.
             destroyStage = minecraft.gameMode != null && minecraft.gameMode.isDestroying() ? minecraft.gameMode.getDestroyStage() : -1;
             requestContents(minecraft, pos);
-            // Enchanting power can change while looking (bookshelves placed): recount once per second.
-            if (++detailTicks >= 20 && lastState != null && lastState.getBlock() instanceof EnchantingTableBlock) {
+            // Details can change while looking (bookshelves placed, other mods' data): rebuild once per second.
+            if (++detailTicks >= 20 && lastState != null) {
                 detailTicks = 0;
                 blockDetails(minecraft, lastPos, lastState);
                 layout(minecraft);
@@ -387,6 +403,7 @@ public final class InspectorModule implements HudModule {
             }
             addLine(tr("true_hud.inspector.enchanting_power", shelves), GREY);
         }
+        InspectorProviders.appendBlock(minecraft.level, pos, state, providerLines);
     }
 
     /** Combined amounts can exceed 999; shortened so they fit on the slot (like Jade). */
@@ -466,6 +483,7 @@ public final class InspectorModule implements HudModule {
         if (entity instanceof LivingEntity alive && !alive.getItemBySlot(EquipmentSlot.BODY).isEmpty()) {
             addLine(alive.getItemBySlot(EquipmentSlot.BODY).getHoverName().getString(), GREY);
         }
+        InspectorProviders.appendEntity(entity, providerLines);
         if (living) {
             maxHalfHearts = (int) Math.ceil(maxHealth);
             halfHearts = (int) Math.ceil(health);

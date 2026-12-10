@@ -81,6 +81,12 @@ public final class TrueHudClient implements ClientModInitializer {
                         AmmoCounter.addSource(provider, source);
                         LOGGER.info("[{}] Ammo source registered by mod '{}'.", MOD_ID, provider);
                     }
+
+                    @Override
+                    public void registerInspectorProvider(net.mavenmc.hud.api.InspectorProvider inspectorProvider) {
+                        net.mavenmc.hud.client.modules.InspectorProviders.add(provider, inspectorProvider);
+                        LOGGER.info("[{}] Inspector provider registered by mod '{}'.", MOD_ID, provider);
+                    }
                 });
             } catch (RuntimeException | LinkageError e) {
                 LOGGER.error("[{}] HUD plugin of mod '{}' failed and was skipped.", MOD_ID, provider, e);

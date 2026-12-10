@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 public final class ExampleHudPlugin implements TrueHudPlugin {
     public static final String MODULE_ID = "true_hud_gametest:example";
     public static final int EXTRA_ARROW_COUNT = 7;
+    public static final String INSPECTOR_LINE = "Example provider line";
     /** Created on first use: item stacks cannot be built while mods are initialised. */
     private static net.minecraft.world.item.ItemStack extraArrows;
 
@@ -27,6 +28,24 @@ public final class ExampleHudPlugin implements TrueHudPlugin {
                 extraArrows = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW, EXTRA_ARROW_COUNT);
             }
             sink.accept(extraArrows);
+        });
+        // Inspector provider (API 0.2.0): one own line for note blocks.
+        registrar.registerInspectorProvider(new net.mavenmc.hud.api.InspectorProvider() {
+            @Override
+            public void appendBlock(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos,
+                                    net.minecraft.world.level.block.state.BlockState state, net.mavenmc.hud.api.InspectorLines lines) {
+                if (state.is(net.minecraft.world.level.block.Blocks.NOTE_BLOCK)) {
+                    lines.add(Component.literal(INSPECTOR_LINE), 0xFF55FFFF);
+                }
+            }
+        });
+        // A failing provider must be switched off without crashing the game.
+        registrar.registerInspectorProvider(new net.mavenmc.hud.api.InspectorProvider() {
+            @Override
+            public void appendBlock(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos,
+                                    net.minecraft.world.level.block.state.BlockState state, net.mavenmc.hud.api.InspectorLines lines) {
+                throw new IllegalStateException("example of a broken provider");
+            }
         });
         // Must be rejected (wrong namespace) without crashing.
         registrar.register(new ExampleModule() {

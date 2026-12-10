@@ -80,6 +80,9 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             String details = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.InspectorModule)
                     net.mavenmc.hud.client.HudModules.find(HudConfig.INSPECTOR).orElseThrow()).detailLines());
+            if (!details.contains(ExampleHudPlugin.INSPECTOR_LINE)) {
+                throw new AssertionError("the inspector should show the line of the example provider (API), got: " + details);
+            }
             if (!details.contains("B (5)")) {
                 throw new AssertionError("the inspector should show the note of the note block, got: " + details);
             }

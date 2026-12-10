@@ -101,3 +101,34 @@ static fields of the plugin class – they cannot be built while mods are initia
 
 Working example: `minecraft/mods/hud/src/gametest/java/net/mavenmc/hud/gametest/ExampleHudPlugin.java`
 (checked by the client game test).
+
+## Own lines in the Inspector (since True HUD 0.2.0)
+The Inspector (like Jade) shows the block or entity under the crosshair. A mod can add its own lines for its own
+blocks or entities with an `InspectorProvider`, registered in the same plugin:
+
+```java
+@Override
+public void registerModules(HudModuleRegistrar registrar) {
+    registrar.registerInspectorProvider(new InspectorProvider() {
+        @Override
+        public void appendBlock(Level level, BlockPos pos, BlockState state, InspectorLines lines) {
+            if (state.is(MyBlocks.BACKPACK) && level.getBlockEntity(pos) instanceof BackpackBlockEntity backpack) {
+                lines.add(Component.translatable("my_mod.inspector.slots", backpack.usedSlots()));
+            }
+        }
+
+        @Override
+        public void appendEntity(Entity entity, InspectorLines lines) {
+            // lines for own entities
+        }
+    });
+}
+```
+
+Rules:
+- Called on the client thread when the target changes and then once per second – never per frame.
+- Only client-side data: what the client world knows. Server data needs your own packet.
+- Add lines only for your own blocks/entities. At most 8 detail lines are shown in total.
+- `lines.add(text)` is grey like the Inspector's own lines; `lines.add(text, 0xFF55FF55)` sets a colour.
+- A provider that throws is switched off with a log message; the game keeps running.
+- Requires True HUD 0.2.0 – declare `"breaks": {"true_hud": "<0.2.0"}` (see the ammo section).

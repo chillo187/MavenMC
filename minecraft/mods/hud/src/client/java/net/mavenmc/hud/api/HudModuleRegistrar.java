@@ -18,4 +18,12 @@ public interface HudModuleRegistrar {
      * @since True HUD 0.2.0
      */
     void registerAmmoSource(AmmoSource source);
+
+    /**
+     * Adds own lines to the Inspector for blocks or entities of the calling mod. Requires True HUD 0.2.0 or newer
+     * (see {@link #registerAmmoSource}).
+     *
+     * @since True HUD 0.2.0
+     */
+    void registerInspectorProvider(InspectorProvider provider);
 }

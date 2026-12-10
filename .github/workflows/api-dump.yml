@@ -31,11 +31,11 @@ jobs:
           CLIENT=$(find_jar net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$COMMON:$CLIENT:$FAPI"
-          { javap -cp "$CP" -p net.minecraft.client.gui.ItemSlotMouseAction; javap -cp "$CP" -p net.minecraft.world.item.ItemStack | grep -iE "Tooltip|Bar|overrideStacked"; javap -cp "$CP" -p net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback; javap -cp "$CP" -p net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback; javap -cp "$CP" -p net.minecraft.world.entity.player.Player | grep -iE "EnderChest"; javap -cp "$CP" -p net.minecraft.world.inventory.AbstractContainerMenu | grep -iE "carried|broadcast|getSlot\b|slots"; javap -cp "$CP" -p net.minecraft.client.gui.screens.inventory.AbstractContainerScreen | grep -iE "init|slotClicked|mouseClicked|mouseDragged|mouseReleased|isQuickCrafting|getHoveredSlot|hoveredSlot"; javap -cp "$CP" -p net.minecraft.world.level.block.ShulkerBoxBlock | grep -i static; javap -cp "$CP" -p net.minecraft.client.gui.GuiGraphicsExtractor | grep -iE "tooltip|item\(|itemDecorations|fill\("; javap -cp "$CP" -p net.minecraft.world.inventory.Slot | grep -iE "public"; } || true
+          { javap -cp "$CP" -p net.minecraft.client.input.InputWithModifiers; javap -cp "$CP" -p net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents | grep -iE "allow|before"; javap -cp "$CP" -p 'net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents$AllowMouseClick' 'net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents$AllowMouseRelease' 'net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents$AllowMouseDrag'; javap -cp "$CP" -p net.minecraft.sounds.SoundEvents | grep -iE "BUNDLE"; javap -cp "$CP" -p net.minecraft.client.Minecraft | grep -iE "Down\("; javap -cp "$CP" -p net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents; javap -cp "$CP" -p net.minecraft.world.item.ItemStack | grep -iE "hash|isSameItemSameComponents|matches\("; javap -cp "$CP" -p net.minecraft.world.item.DyeColor | grep -iE "Color|public int"; } || true
           cat > /tmp/x.py <<'PY'
           import re,subprocess,sys
           cp=sys.argv[1]
-          W={'net.minecraft.client.gui.screens.inventory.AbstractContainerScreen':['init','mouseScrolled','slotClicked','mouseClicked'],'net.minecraft.world.item.ItemStack':['getTooltipImage','getTooltipLines']}
+          W={'net.minecraft.client.gui.screens.inventory.AbstractContainerScreen':['mouseReleased']}
           for c,ms in W.items():
               t=subprocess.run(['javap','-cp',cp,'-c','-p',c],capture_output=True,text=True).stdout
               for b in t.split('\n\n'):

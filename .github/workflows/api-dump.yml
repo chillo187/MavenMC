@@ -37,14 +37,9 @@ jobs:
           pp() { echo "===== FULL $1"; javap -cp "$ALL" -p "$1" || echo "MISSING $1"; }
           pc() { echo "===== CODE $1 $2"; javap -cp "$ALL" -p -c "$1" | awk -v m="$2" 'index($0, m"(")>0 {f=1} f {print} f && /^$/ {exit}'; }
           set +e
-          pc net.minecraft.world.entity.LivingEntity travelRidden
-          pp net.minecraft.world.entity.LivingEntity | grep -i "ridden\|controlling"
-          H=net.minecraft.world.entity.animal
-          for c in equine.AbstractHorse camel.Camel pig.Pig; do for m in tickRidden getRiddenInput getRiddenRotation getRiddenSpeed; do echo "== $c"; pc $H.$c $m; done; done
-          for m in tickRidden getRiddenInput getRiddenSpeed; do pc net.minecraft.world.entity.monster.Strider $m; done
-          pp net.minecraft.world.entity.ItemSteerable
-          pp net.minecraft.world.entity.animal.happyghast.HappyGhast | grep -iE "ridden|rotat|class"
-          pc net.minecraft.client.player.LocalPlayer tick
-          pc net.minecraft.client.player.LocalPlayer rideTick
-          pp net.minecraft.client.player.LocalPlayer | grep -iE "bob|applyInput|sendPos"
+          mkdir -p /tmp/c; for j in $(echo "$ALL" | tr ':' ' '); do case "$j" in *minecraft*) unzip -qo "$j" 'net/minecraft/client/*' -d /tmp/c 2>/dev/null;; esac; done
+          echo "===== ROTUSERS"; grep -rlF 'ServerboundMovePlayerPacket$Rot' /tmp/c | sed 's#/tmp/c/##;s#/#.#g;s#.class##'
+          for c in $(grep -rlF 'ServerboundMovePlayerPacket$Rot' /tmp/c | sed 's#/tmp/c/##;s#/#.#g;s#.class##'); do echo "===== ROT $c"; javap -cp "$ALL" -p -c "$c" | grep -E "^  [a-z].*\);$|MovePlayerPacket|MoveVehicle|getYRot|getXRot|isPassenger|yRotLast"; done
+          pc net.minecraft.client.player.LocalPlayer applyInput
+          pc net.minecraft.world.entity.Entity onPassengerTurned
           exit 0

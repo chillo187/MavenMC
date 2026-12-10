@@ -6,7 +6,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** Short name of the view above the hotbar after every change (owner decision 2026-12-09: white with shadow, no box). */
+/** Short name of the view above the hotbar after every change (owner decisions: shadow, no box; cyan since 2026-12-10).
+ * Shown for 1.5 s real time, so on a very slow machine (software rendering with shaders) a screenshot may miss it. */
 public final class ViewName {
     /** The cyan of the True mod icons. */
     private static final int COLOR = 0x22D3EE;

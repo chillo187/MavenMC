@@ -37,3 +37,5 @@ Single source of truth (`minecraft/gradle.properties` / version catalog):
 ## Third-party mods
 - We do not ship third-party mods. Popular performance mods (e.g. Sodium, Lithium) are tested
   on a best-effort basis; incompatibilities are documented.
+- Since 2026-12-10 (owner decision) the combined development run (`:mods:modmenu:runClient`) always loads Sodium and
+  Iris with a shader pack, and the release check starts finished jars with them (versions in `gradle.properties`).

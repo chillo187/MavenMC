@@ -1,8 +1,9 @@
 # True Perspective – status
 _Owned by the True Perspective chat (handover name "True Third Person"). Only that chat edits this file._
 
-**Current (2026-12-10):** 0.1.0 and 0.2.0 complete and accepted by the owner, not released (releases only when all
-mods and the launcher are done). Nothing is in progress or planned.
+**Current (2026-12-10):** 0.1.0 and 0.2.0 complete and accepted by the owner. 0.2.0 is prepared as a CurseForge
+**beta** (owner uploads it, exception to "releases only when all mods and the launcher are done"; page in
+`docs/curseforge/`). Release check green: alone, with Sodium + Iris, with a shader pack.
 
 Shared mixin targets: `Minecraft.startAttack`, `Minecraft.startUseItem` and `KeyboardInput.tick` with True Combat,
 `LivingEntityRenderer.submit` with True HealthBar. Optional hook into True HealthBar's `EntityTracker.pick` (method name
@@ -37,3 +38,4 @@ Not covered by automated tests: swimming, gliding, bow in the new views (checked
   sneak gets off, sprint, stops at once; four settings. Client game test in four views with real keys; riding added to the
   benchmark. Not tested automatically: several riders on one ghast, foreign servers. New mixin target: `HappyGhast.getRiddenInput`.
 - 2026-12-10: owner accepted mount steering and ghast flight ("check"). 0.2.0 closed.
+- 2026-12-10: owner: CurseForge beta for True Perspective and True ModMenu; Sodium, Iris and a shader pack always in the combined run. Release check (`minecraft/releasecheck`) added and green; CurseForge texts and logos in `docs/curseforge/`.

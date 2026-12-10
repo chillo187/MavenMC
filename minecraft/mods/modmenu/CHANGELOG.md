@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
-## [0.1.1+mc26.3] – 2026-12-04 (internal)
+## [0.1.1+mc26.3] – 2026-12-04 (internal); beta on CurseForge from 2026-12-10 (uploaded by the owner)
 ### Added
 - Action buttons in the True settings screen (`Setting.Action` from True Core 0.2.0), e.g. "Open HUD editor"
   of True HUD.

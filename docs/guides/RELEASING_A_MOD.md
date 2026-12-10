@@ -20,6 +20,16 @@ via jar-in-jar). The `-sources.jar` is for internal debugging only and is never 
 - Manual check on a fresh client and a dedicated server with only Fabric API + the jar.
 - Check the jar: `META-INF/jars/true_core-*.jar` is present, no `.cache` files.
 
+### Release check (since 2026-12-10)
+Workflow "Release check" (`.github/workflows/release-check.yml`, branches `release-check/**` or started by hand with a
+list of mods): builds the jars and starts them in a normal Minecraft (`minecraft/releasecheck`, Loom production run)
+three times – with Fabric API only, with Sodium and Iris, and with an active shader pack. Screenshots and logs are
+kept as artifact `release-check`, the tested jars as artifact `release-jars`. Only these jars are handed out.
+
+### CurseForge beta (owner decision 2026-12-10)
+True Perspective and True ModMenu: the owner uploads them himself as **beta**. Page texts and 400 × 400 logos are in
+`docs/curseforge/`. Mod ids are permanent from then on.
+
 ## 4. Tag and store
 - Git tag `true_<name>-v<mod_version>+mc<minecraft_version>` on the release commit, e.g.
   `git tag true_modmenu-v0.1.0+mc26.3 && git push origin true_modmenu-v0.1.0+mc26.3`, or start the

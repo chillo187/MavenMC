@@ -21,6 +21,8 @@ in the same change (short – details belong in `docs/`).
   2026-12-05, owner decision); mod releases/downloads stay unpublished until all mods and the launcher are done. **True Combat is GPL-3.0-or-later** (ADR-0015, to port Epic Fight code); Epic Fight *assets* are
   "All rights reserved" and may only be used with the Epic Fight team's written permission.
   Never publish releases, push to other remotes or change repo visibility without owner approval.
+  Exception (owner 2026-12-10): the owner uploads True Perspective and True ModMenu himself to CurseForge as **beta**;
+  texts and logos in `docs/curseforge/`, jars only from the workflow "Release check".
 - Work **only** in the repository `chillo187/MavenMC`. The owner's GitHub account can reach other, unrelated
   repositories: **never** read, clone, push to or otherwise touch any repository other than MavenMC.
   Public open-source references (e.g. Mod Menu, MIT) may be read via the web per `docs/phases/PHASE_02.md`.

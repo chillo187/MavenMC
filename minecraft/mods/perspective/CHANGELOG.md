@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
-## [0.2.0+mc26.3] – complete 2026-12-10, not released
+## [0.2.0+mc26.3] – 2026-12-10, beta on CurseForge (uploaded by the owner)
 ### Added
 - Dynamic elytra flight in first person, Free Third Person and Shoulder Surfing: the mouse rolls and pitches, A and D
   yaw, loopings and full rolls are possible, a tilt pulls into the curve; camera and character tilt together and level

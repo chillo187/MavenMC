@@ -26,6 +26,9 @@ public final class TrueBackpacksClient implements ClientModInitializer {
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(TrueBackpacks.id("backpacks"));
     public static final KeyMapping OPEN_KEY = new KeyMapping("key.true_backpacks.open", InputConstants.Type.KEYBOARD,
             InputConstants.KEY_B, CATEGORY);
+    /** Hold to open the quiver / tool wheel (spec section 13). C stays the default although creative uses it too. */
+    public static final KeyMapping WHEEL_KEY = new KeyMapping("key.true_backpacks.wheel", InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_C, CATEGORY);
     /**
      * Body and pocket tints of the vanilla-texture tiers, the same values as the item models' constant tints
      * (tools/backpacks/recolor_enderpack.py, TINTS): pockets are tinted less, so they stand out lighter.
@@ -41,6 +44,7 @@ public final class TrueBackpacksClient implements ClientModInitializer {
         eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElements.ID_MAPPER.put(
                 TrueBackpacks.id("spinning_crystal"), SpinningCrystalElement.CODEC);
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
+        KeyMappingHelper.registerKeyMapping(WHEEL_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(TrueBackpacksClient::tick);
         MenuScreens.register(BackpackMenu.TYPE, BackpackScreen::new);
         ClientPlayNetworking.registerGlobalReceiver(net.mavenmc.backpacks.DesignUnlockedPayload.TYPE, (payload, context) -> {
@@ -68,6 +72,11 @@ public final class TrueBackpacksClient implements ClientModInitializer {
             if (contents != lastWornContents) {
                 lastWornContents = contents;
                 minecraft.player.getInventory().setChanged();
+            }
+        }
+        while (WHEEL_KEY.consumeClick()) {
+            if (minecraft.player != null && minecraft.screen == null && !minecraft.isPaused()) {
+                WheelScreen.open(minecraft);
             }
         }
         while (OPEN_KEY.consumeClick()) {

@@ -97,5 +97,11 @@
   "gui.true_backpacks.module.take_out": "Take out",
   "gui.true_backpacks.module.requires_accessories": "Requires True Accessories",
   "tooltip.true_backpacks.attractor": "Also fits the backpack's magnet bay",
-  "gui.true_backpacks.module.unlock": "Unlocks a bay for a %s"
+  "gui.true_backpacks.module.unlock": "Unlocks a bay for a %s",
+  "item.true_backpacks.quiver": "Quiver",
+  "key.true_backpacks.wheel": "Quiver / tool wheel (hold)",
+  "gui.true_backpacks.wheel.quiver": "Quiver",
+  "gui.true_backpacks.wheel.empty": "No quiver worn or installed",
+  "gui.true_backpacks.wheel.hint": "Release to choose · scroll to switch wheel",
+  "tooltip.true_backpacks.quiver": "Arrows only · bows take the chosen arrows first"
 }

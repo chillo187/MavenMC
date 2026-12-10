@@ -142,8 +142,13 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             LOGGER.info("[client-gametest] True Accessories loaded: {}", accessories);
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                // True Accessories renames Universal Attractor to Universal Magnet; the bay accepts both ids.
                 ItemStack attractor = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
-                        net.minecraft.resources.Identifier.fromNamespaceAndPath("true_accessories", "universal_attractor")));
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath("true_accessories", "universal_magnet")));
+                if (attractor.isEmpty()) {
+                    attractor = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath("true_accessories", "universal_attractor")));
+                }
                 if (accessories) {
                     player.containerMenu.setCarried(attractor);
                 } else {
@@ -436,6 +441,37 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             }
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
+            // Quiver wheel (M2): hold C, point at a slot, let go – that arrow type is chosen.
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                ItemStack quiver = new ItemStack(net.mavenmc.backpacks.Quiver.item());
+                net.minecraft.core.NonNullList<ItemStack> arrows = net.minecraft.core.NonNullList.withSize(9, ItemStack.EMPTY);
+                arrows.set(0, new ItemStack(net.minecraft.world.item.Items.ARROW, 32));
+                arrows.set(2, new ItemStack(net.minecraft.world.item.Items.SPECTRAL_ARROW, 12));
+                arrows.set(5, new ItemStack(net.minecraft.world.item.Items.TIPPED_ARROW, 5));
+                net.mavenmc.backpacks.Quiver.store(quiver, arrows);
+                BackSlot.inventory(player).setItem(0, quiver);
+            });
+            context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+            context.waitTicks(5);
+            context.getInput().holdKey(options -> TrueBackpacksClient.WHEEL_KEY);
+            context.waitTicks(5);
+            if (!context.computeOnClient(client -> client.gui.screen() instanceof net.mavenmc.backpacks.client.WheelScreen)) {
+                throw new AssertionError("holding C did not open the quiver wheel");
+            }
+            int[] towardsSlot2 = context.computeOnClient(client -> new int[] {
+                    client.gui.screen().width / 2 + (int) Math.round(Math.cos(Math.toRadians(-10)) * 46),
+                    client.gui.screen().height / 2 + (int) Math.round(Math.sin(Math.toRadians(-10)) * 46)});
+            context.getInput().setCursorPos(towardsSlot2[0] * scale, towardsSlot2[1] * scale);
+            context.waitTicks(3);
+            dump(context, "quiver-wheel", 900, 520);
+            context.getInput().releaseKey(options -> TrueBackpacksClient.WHEEL_KEY);
+            context.waitTicks(5);
+            int chosen = world.getServer().computeOnServer(server -> net.mavenmc.backpacks.Quiver.selected(
+                    BackSlot.worn(server.getPlayerList().getPlayers().getFirst())));
+            if (chosen != 2 || context.computeOnClient(client -> client.gui.screen() != null)) {
+                throw new AssertionError("letting go of C did not choose quiver slot 2 (chosen " + chosen + ")");
+            }
             LOGGER.info("[client-gametest] True Backpacks: opened by right-click and key B, placed, opened and picked up again");
         }
     }

@@ -85,6 +85,9 @@ public final class BackpackBlock extends BaseEntityBlock {
     public static void open(ServerPlayer player, BackpackBlockEntity backpack) {
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BackpackMenu(id, inventory, backpack, backpack, -1,
                 p2 -> backpack.stillValid(p2)), backpack.displayName()));
+        if (player.containerMenu instanceof BackpackMenu menu) {
+            menu.setReopen(() -> open(player, backpack));
+        }
     }
 
     /** Sneak + right-click with an empty hand: the backpack with its contents goes into the main hand. */

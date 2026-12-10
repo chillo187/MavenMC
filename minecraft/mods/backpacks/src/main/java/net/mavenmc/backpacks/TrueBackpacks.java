@@ -34,6 +34,7 @@ public final class TrueBackpacks implements ModInitializer {
         DesignNotifier.register();
         PayloadTypeRegistry.clientboundPlay().register(DesignUnlockedPayload.TYPE, DesignUnlockedPayload.CODEC);
         Registry.register(BuiltInRegistries.MENU, id("backpack"), BackpackMenu.TYPE);
+        Registry.register(BuiltInRegistries.MENU, id("quiver"), QuiverMenu.TYPE);
         BackpackBlocks.register();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + MOD_ID))

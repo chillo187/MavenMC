@@ -126,6 +126,9 @@ public class BackpackItem extends Item {
             return new BackpackMenu(id, inventory, container, container, lockedSlot,
                     p2 -> !container.backpack().isEmpty() && where.apply(p2) == container.backpack());
         }, stack.getHoverName()));
+        if (player.containerMenu instanceof BackpackMenu menu) {
+            menu.setReopen(() -> open(player, where.apply(player), lockedSlot, where, replacer));
+        }
     }
 
     /** Hovering shows the contents as a slot grid, like the Shulker Box Tooltip mod (owner request 2026-12-07). */

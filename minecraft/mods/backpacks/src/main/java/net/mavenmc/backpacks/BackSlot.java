@@ -38,7 +38,7 @@ public final class BackSlot {
     public static boolean equipFromHand(Player player, InteractionHand hand) {
         TrinketInventory inventory = inventory(player);
         ItemStack held = player.getItemInHand(hand);
-        if (inventory == null || !(held.getItem() instanceof BackpackItem)) {
+        if (inventory == null || !(held.getItem() instanceof BackpackItem || held.getItem() instanceof QuiverItem)) {
             return false;
         }
         ItemStack previous = inventory.getItem(0);

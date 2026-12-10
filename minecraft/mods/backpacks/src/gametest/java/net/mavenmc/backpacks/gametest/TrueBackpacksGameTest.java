@@ -437,18 +437,58 @@ public final class TrueBackpacksGameTest {
         check(Quiver.contents(player.getMainHandItem()).get(4).getCount() == 7, "quiver contents not saved in the item");
         player.closeContainer();
 
-        // An installed quiver opens with a click on its bay; changes land in the backpack.
+        // An installed quiver opens with the open button beside its bay; changes land in the backpack; back returns.
         ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
         BackpackModule.setBays(backpack, BackpackModule.unlock(0, BackpackModule.QUIVER));
         BackpackModule.install(backpack, BackpackModule.QUIVER, quiverWith());
         player.setItemSlot(EquipmentSlot.MAINHAND, backpack);
         BackpackItem.open(player, InteractionHand.MAIN_HAND);
         BackpackMenu backpackMenu = (BackpackMenu) player.containerMenu;
-        check(backpackMenu.clickMenuButton(player, BackpackMenu.USE_BAY + BackpackModule.QUIVER.bay()), "bay click did not open the quiver");
+        check(backpackMenu.clickMenuButton(player, BackpackMenu.OPEN_MODULE + BackpackModule.QUIVER.bay()), "open button did not open the quiver");
         check(player.containerMenu instanceof QuiverMenu, "the installed quiver did not open");
         player.containerMenu.getSlot(0).set(new ItemStack(Items.ARROW, 9));
         ItemStack installed = BackpackModule.installed(player.getMainHandItem(), BackpackModule.QUIVER);
         check(Quiver.contents(installed).get(0).getCount() == 9, "arrows put into the installed quiver were lost");
+        check(((QuiverMenu) player.containerMenu).fromBackpack(), "the back arrow is missing");
+        check(player.containerMenu.clickMenuButton(player, QuiverMenu.BACK), "back failed");
+        check(player.containerMenu instanceof BackpackMenu, "back did not reopen the backpack");
+
+        // Like a bundle: arrows on the cursor clicked onto the installed quiver go in.
+        BackpackMenu reopened = (BackpackMenu) player.containerMenu;
+        reopened.setCarried(new ItemStack(Items.SPECTRAL_ARROW, 10));
+        reopened.clicked(reopened.moduleSlot(BackpackModule.QUIVER).index, 0, ContainerInput.PICKUP, player);
+        check(reopened.getCarried().isEmpty(), "the arrows stayed on the cursor");
+        installed = BackpackModule.installed(player.getMainHandItem(), BackpackModule.QUIVER);
+        check(Quiver.count(installed) == 19, "arrows clicked onto the installed quiver were lost: " + Quiver.count(installed));
+        helper.succeed();
+    }
+
+    @GameTest
+    public void quiverFillsLikeABundle(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.getInventory().setItem(9, new ItemStack(Items.ARROW, 40));
+        player.getInventory().setItem(10, new ItemStack(Quiver.item()));
+        var menu = player.inventoryMenu;
+        int arrowsIndex = -1;
+        int quiverIndex = -1;
+        for (Slot slot : menu.slots) {
+            if (slot.container == player.getInventory() && slot.getContainerSlot() == 9) arrowsIndex = slot.index;
+            if (slot.container == player.getInventory() && slot.getContainerSlot() == 10) quiverIndex = slot.index;
+        }
+        // Quiver on the cursor, clicked on the arrows: they go in.
+        menu.clicked(quiverIndex, 0, ContainerInput.PICKUP, player);
+        menu.clicked(arrowsIndex, 0, ContainerInput.PICKUP, player);
+        check(player.getInventory().getItem(9).isEmpty(), "the arrows were not taken into the quiver");
+        check(Quiver.count(menu.getCarried()) == 40, "quiver on the cursor holds " + Quiver.count(menu.getCarried()));
+        // Right-click on an empty slot puts the last stack back out.
+        menu.clicked(arrowsIndex, 1, ContainerInput.PICKUP, player);
+        check(player.getInventory().getItem(9).getCount() == 40, "right-click did not take the arrows out");
+        // Arrows on the cursor clicked on the quiver in a slot: they go in; stone does not.
+        menu.clicked(quiverIndex, 0, ContainerInput.PICKUP, player);
+        menu.clicked(arrowsIndex, 0, ContainerInput.PICKUP, player);
+        menu.clicked(quiverIndex, 0, ContainerInput.PICKUP, player);
+        check(menu.getCarried().isEmpty() && Quiver.count(player.getInventory().getItem(10)) == 40, "arrows not put into the quiver");
         helper.succeed();
     }
 
@@ -490,22 +530,18 @@ public final class TrueBackpacksGameTest {
         check(!BackpackModule.active(backpack, BackpackModule.MAGNET), "an unlocked but empty bay must do nothing");
 
         // Only module items fit (the magnet bay takes True Accessories' Universal Magnet, tag modules/magnet).
-        menu.setCarried(new ItemStack(Items.COMPASS));
-        check(!menu.clickMenuButton(player, BackpackMenu.USE_BAY + BackpackModule.MAGNET.bay()), "a compass was installed");
-        check(menu.getCarried().is(Items.COMPASS), "the rejected item left the cursor");
+        check(!menu.moduleSlot(BackpackModule.MAGNET).mayPlace(new ItemStack(Items.COMPASS)), "a compass fits into the magnet bay");
+        check(!menu.moduleSlot(BackpackModule.QUIVER).mayPlace(new ItemStack(Quiver.item())), "a quiver fits into a locked bay");
 
-        // An installed module comes out with the take-out button: onto the empty cursor, else into the inventory.
-        menu.setCarried(ItemStack.EMPTY);
-        BackpackModule.install(backpack, BackpackModule.MAGNET, new ItemStack(Items.COMPASS));
+        // Modules go in and out by drag and drop; shift-click puts an installed module into the inventory.
+        menu.moduleSlot(BackpackModule.MAGNET).set(new ItemStack(Items.COMPASS));
         check(BackpackModule.active(backpack, BackpackModule.MAGNET), "installed module not active");
-        check(menu.clickMenuButton(player, BackpackMenu.TAKE_OUT + BackpackModule.MAGNET.bay()), "take out failed");
-        check(menu.getCarried().is(Items.COMPASS), "module not on the cursor after taking it out");
+        menu.quickMoveStack(player, menu.moduleSlot(BackpackModule.MAGNET).index);
+        check(player.getInventory().contains(new ItemStack(Items.COMPASS)), "module did not go into the inventory");
         check(!BackpackModule.active(backpack, BackpackModule.MAGNET), "bay still holds the module");
         check(BackpackModule.unlocked(BackpackModule.bays(backpack), BackpackModule.MAGNET), "taking out must keep the bay unlocked");
-        BackpackModule.install(backpack, BackpackModule.MAGNET, new ItemStack(Items.CLOCK));
-        check(menu.clickMenuButton(player, BackpackMenu.TAKE_OUT + BackpackModule.MAGNET.bay()), "take out with full cursor failed");
-        check(player.getInventory().contains(new ItemStack(Items.CLOCK)), "module did not go into the inventory");
-        check(!menu.clickMenuButton(player, BackpackMenu.TAKE_OUT + BackpackModule.QUIVER.bay()), "empty bay gave something out");
+        check(menu.quickMoveStack(player, menu.moduleSlot(BackpackModule.QUIVER).index).isEmpty(), "empty bay gave something out");
+        check(!menu.clickMenuButton(player, BackpackMenu.OPEN_MODULE + BackpackModule.MAGNET.bay()), "the magnet has no inventory to open");
 
         // Bays unlocked before the rework stored on/off bits above bit 2: they are ignored.
         ItemStack old = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));

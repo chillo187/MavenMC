@@ -81,6 +81,11 @@ public enum BackpackModule {
         backpack.set(Components.MODULES, ItemContainerContents.fromItems(modules));
     }
 
+    /** Whether the module has an inventory of its own (open button beside the bay). The tool belt follows in M3. */
+    public boolean hasInventory() {
+        return this == QUIVER;
+    }
+
     /** Whether the bay is unlocked and holds a module, so the module works (while the backpack is worn). */
     public static boolean active(ItemStack backpack, BackpackModule module) {
         return !backpack.isEmpty() && unlocked(bays(backpack), module) && !contents(backpack).get(module.bay()).isEmpty();

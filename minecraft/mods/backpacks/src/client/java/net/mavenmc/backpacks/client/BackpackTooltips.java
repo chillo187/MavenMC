@@ -25,6 +25,8 @@ final class BackpackTooltips {
     static void register() {
         ClientTooltipComponentCallback.EVENT.register(data ->
                 data instanceof BackpackTooltip tooltip ? new ClientBackpackTooltip(tooltip) : null);
+        ClientTooltipComponentCallback.EVENT.register(data ->
+                data instanceof net.mavenmc.backpacks.QuiverTooltip tooltip ? new ClientQuiverTooltip(tooltip) : null);
         ItemTooltipCallback.EVENT.register(BackpackTooltips::append);
     }
 

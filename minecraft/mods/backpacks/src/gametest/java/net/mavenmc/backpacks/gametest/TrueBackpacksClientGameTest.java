@@ -152,8 +152,8 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 if (accessories) {
                     player.containerMenu.setCarried(attractor);
                 } else {
-                    net.mavenmc.backpacks.BackpackModule.install(player.getMainHandItem(),
-                            net.mavenmc.backpacks.BackpackModule.MAGNET, new ItemStack(net.minecraft.world.item.Items.COMPASS));
+                    ((net.mavenmc.backpacks.BackpackMenu) player.containerMenu).moduleSlot(net.mavenmc.backpacks.BackpackModule.MAGNET)
+                            .set(new ItemStack(net.minecraft.world.item.Items.COMPASS));
                 }
                 player.containerMenu.broadcastChanges();
             });
@@ -170,22 +170,55 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             context.getInput().setCursorPos(0, 0);
             context.waitTicks(3);
             dump(context, "bay-installed", 900, 520);
-            int[] takeOut = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).takeOutPoint(0));
-            context.getInput().setCursorPos(takeOut[0] * scale, takeOut[1] * scale);
+            // Drag and drop: clicking the bay picks the module up onto the cursor.
+            int[] magnetBay = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).bayPoint(0));
+            context.getInput().setCursorPos(magnetBay[0] * scale, magnetBay[1] * scale);
             context.waitTicks(3);
-            dump(context, "bay-take-out", 900, 520);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
             boolean onCursor = world.getServer().computeOnServer(server -> !server.getPlayerList().getPlayers().getFirst()
                     .containerMenu.getCarried().isEmpty());
             if (!onCursor) {
-                throw new AssertionError("the take-out button did not put the module on the cursor");
+                throw new AssertionError("clicking the installed module did not pick it up");
             }
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                 player.containerMenu.setCarried(ItemStack.EMPTY);
+                // Quiver bay (M2): unlock all bays and put a quiver with arrows in.
+                net.mavenmc.backpacks.BackpackModule.setBays(player.getMainHandItem(), 0b111);
+                ItemStack quiver = new ItemStack(net.mavenmc.backpacks.Quiver.item());
+                net.minecraft.core.NonNullList<ItemStack> arrows = net.minecraft.core.NonNullList.withSize(9, ItemStack.EMPTY);
+                arrows.set(0, new ItemStack(net.minecraft.world.item.Items.ARROW, 61));
+                arrows.set(1, new ItemStack(net.minecraft.world.item.Items.SPECTRAL_ARROW, 64));
+                net.mavenmc.backpacks.Quiver.store(quiver, arrows);
+                ((net.mavenmc.backpacks.BackpackMenu) player.containerMenu).moduleSlot(net.mavenmc.backpacks.BackpackModule.QUIVER)
+                        .set(quiver);
                 player.containerMenu.broadcastChanges();
             });
+            context.waitTicks(5);
+            int[] quiverBay = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).bayPoint(2));
+            context.getInput().setCursorPos(quiverBay[0] * scale, quiverBay[1] * scale);
+            context.waitTicks(3);
+            dump(context, "bay-quiver-tooltip", 900, 520);
+            int[] openButton = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).openPoint(2));
+            context.getInput().setCursorPos(openButton[0] * scale, openButton[1] * scale);
+            context.waitTicks(3);
+            dump(context, "bay-open-button", 900, 520);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(10);
+            if (!context.computeOnClient(client -> client.gui.screen() instanceof net.mavenmc.backpacks.client.QuiverScreen)) {
+                throw new AssertionError("the open button did not open the installed quiver");
+            }
+            dump(context, "quiver-screen", 900, 520);
+            int[] back = context.computeOnClient(client -> ((net.mavenmc.backpacks.client.QuiverScreen) client.gui.screen()).backPoint());
+            context.getInput().setCursorPos(back[0] * scale, back[1] * scale);
+            context.waitTicks(3);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(10);
+            if (!context.computeOnClient(client -> client.gui.screen() instanceof BackpackScreen)) {
+                throw new AssertionError("the back arrow did not return to the backpack");
+            }
+            context.getInput().setCursorPos(0, 0);
             context.waitTicks(3);
 
             // Customise backpack (R4): open with the brush button, choose the netherite design once unlocked.

@@ -73,12 +73,11 @@ public final class BackpackMenu extends ChestMenu {
     private static final int DATA_PROGRESS = 4;
 
     /**
-     * Menu button ids per bay 0..2: unlock it ({@code UNLOCK_BAY + bay}); use it ({@code USE_BAY + bay}: put the
-     * module on the cursor in, or open the installed module); take the module out ({@code TAKE_OUT + bay}).
+     * Menu button ids per bay 0..2: unlock it ({@code UNLOCK_BAY + bay}); open the installed module's inventory
+     * ({@code OPEN_MODULE + bay}, quiver and tool belt). Modules go in and out of the bays by drag and drop.
      */
     public static final int UNLOCK_BAY = 10;
-    public static final int USE_BAY = 20;
-    public static final int TAKE_OUT = 40;
+    public static final int OPEN_MODULE = 40;
 
     /** Position of the module slots (inside the bays left of the backpack panel), relative to the screen's left/top. */
     public static final int MODULE_SLOT_X = -35;
@@ -90,6 +89,10 @@ public final class BackpackMenu extends ChestMenu {
 
     private final int lockedInventorySlot;
     private final Predicate<Player> stillThere;
+    /** Opens this backpack again (server side; set by whoever opened it): the module screens' back button. */
+    private Runnable reopen;
+    /** Client side: the screen hides the module slots while "Customise backpack" covers the bays. */
+    public boolean modulesHidden;
     private final Storage storage;
     /** The player who opened the menu (design progress is theirs). */
     private final Player owner;
@@ -153,12 +156,11 @@ public final class BackpackMenu extends ChestMenu {
             replacement.index = old.index;
             slots.set(i, replacement);
         }
-        // The installed modules lie in the bays like equipment (owner 2026-12-10). The slots only show them: putting a
-        // module in and taking it out go through menu buttons (USE_BAY, TAKE_OUT), so the slots refuse vanilla clicks.
+        // The installed modules lie in the bays like equipment (owner 2026-12-10) and go in and out by drag and drop.
         firstModuleSlot = slots.size();
         Container modules = storage == null ? new SimpleContainer(3) : new ModuleContainer(storage);
         for (BackpackModule module : BackpackModule.values()) {
-            addSlot(new ModuleSlot(modules, module, MODULE_SLOT_X, MODULE_SLOT_Y + module.bay() * MODULE_SLOT_STEP));
+            addSlot(new ModuleSlot(this, modules, module, MODULE_SLOT_X, MODULE_SLOT_Y + module.bay() * MODULE_SLOT_STEP));
         }
     }
 
@@ -220,11 +222,8 @@ public final class BackpackMenu extends ChestMenu {
         if (id >= UNLOCK_BAY && id < UNLOCK_BAY + 3) {
             return unlockBay(player, BackpackModule.values()[id - UNLOCK_BAY]);
         }
-        if (id >= USE_BAY && id < USE_BAY + 3) {
-            return useBay(player, BackpackModule.values()[id - USE_BAY]);
-        }
-        if (id >= TAKE_OUT && id < TAKE_OUT + 3) {
-            return takeOut(player, BackpackModule.values()[id - TAKE_OUT]);
+        if (id >= OPEN_MODULE && id < OPEN_MODULE + 3) {
+            return openModule(player, BackpackModule.values()[id - OPEN_MODULE]);
         }
         if (id >= SET_DESIGN && id < SET_DESIGN + BackpackDesign.values().length) {
             BackpackDesign design = BackpackDesign.values()[id - SET_DESIGN];
@@ -283,28 +282,8 @@ public final class BackpackMenu extends ChestMenu {
         return true;
     }
 
-    /** Puts the module on the cursor into an unlocked, empty bay. (Opening module inventories comes with M2/M3.) */
-    private boolean useBay(Player player, BackpackModule module) {
-        ItemStack holder = storage.moduleHolder();
-        ItemStack carried = getCarried();
-        if (carried.isEmpty() && !BackpackModule.installed(holder, module).isEmpty()) {
-            return openModule(player, module);
-        }
-        if (!BackpackModule.unlocked(BackpackModule.bays(holder), module) || !module.accepts(carried)
-                || !BackpackModule.installed(holder, module).isEmpty()) {
-            return false;
-        }
-        BackpackModule.install(holder, module, carried.split(1));
-        setCarried(carried);
-        storage.modulesChanged();
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
-                SoundSource.PLAYERS, 0.8F, 1.2F);
-        broadcastChanges();
-        return true;
-    }
-
     /**
-     * Clicking an installed module opens its inventory (spec section 13): the quiver's 3 x 3 arrow slots. Every change
+     * The open button beside an installed module opens its inventory (spec section 13): the quiver's 3 x 3 arrow slots. Every change
      * is written into the backpack's bay; the backpack slot stays locked while it is open.
      */
     private boolean openModule(Player player, BackpackModule module) {
@@ -312,33 +291,54 @@ public final class BackpackMenu extends ChestMenu {
             return false;
         }
         Storage backpack = storage;
+        if (BackpackModule.installed(backpack.moduleHolder(), module).isEmpty()) {
+            return false;
+        }
         QuiverMenu.open(serverPlayer, BackpackModule.installed(backpack.moduleHolder(), module), changed -> {
             BackpackModule.install(backpack.moduleHolder(), module, changed);
             backpack.modulesChanged();
-        }, lockedInventorySlot, stillThere);
+        }, lockedInventorySlot, stillThere, reopen);
         return true;
     }
 
-    /** Takes the module out of a bay, with its contents: onto the empty cursor, else into the inventory (or dropped). */
-    private boolean takeOut(Player player, BackpackModule module) {
-        ItemStack holder = storage.moduleHolder();
-        ItemStack installed = BackpackModule.installed(holder, module);
-        if (installed.isEmpty()) {
-            return false;
+    /** Sets how this backpack is opened again (the back button of a module screen). */
+    public void setReopen(Runnable reopen) {
+        this.reopen = reopen;
+    }
+
+    /**
+     * Shift-click: a module from a bay goes into the player inventory; a module item from the inventory goes into its
+     * free, unlocked bay; everything else moves as in a chest.
+     */
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = slots.get(index);
+        if (slot instanceof ModuleSlot) {
+            ItemStack stack = slot.getItem();
+            if (stack.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack copy = stack.copy();
+            int inventoryStart = BackpackSlots.ROWS * 9;
+            if (!moveItemStackTo(stack, inventoryStart, firstModuleSlot, true)) {
+                return ItemStack.EMPTY;
+            }
+            slot.setByPlayer(ItemStack.EMPTY);
+            return copy;
         }
-        BackpackModule.install(holder, module, ItemStack.EMPTY);
-        storage.modulesChanged();
-        if (getCarried().isEmpty()) {
-            setCarried(installed);
-        } else {
-            if (!player.getInventory().add(installed)) {
-                net.minecraft.world.Containers.dropItemStack(player.level(), player.getX(), player.getY(), player.getZ(), installed);
+        if (index >= BackpackSlots.ROWS * 9 && index < firstModuleSlot) {
+            ItemStack stack = slot.getItem();
+            for (BackpackModule module : BackpackModule.values()) {
+                ModuleSlot bay = moduleSlot(module);
+                if (!stack.isEmpty() && !bay.hasItem() && bay.mayPlace(stack)) {
+                    ItemStack copy = stack.copy();
+                    bay.setByPlayer(stack.split(1));
+                    slot.setChanged();
+                    return copy;
+                }
             }
         }
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
-                SoundSource.PLAYERS, 0.8F, 0.9F);
-        broadcastChanges();
-        return true;
+        return super.quickMoveStack(player, index);
     }
 
     /** Renames the backpack (server side, from {@link RenameBackpackPayload}); a blank name removes the custom name. */
@@ -397,10 +397,12 @@ public final class BackpackMenu extends ChestMenu {
 
     /** A bay's module, shown like equipment; vanilla clicks cannot put anything in or take it out. */
     public static final class ModuleSlot extends Slot {
+        private final BackpackMenu menu;
         private final BackpackModule module;
 
-        ModuleSlot(Container container, BackpackModule module, int x, int y) {
+        ModuleSlot(BackpackMenu menu, Container container, BackpackModule module, int x, int y) {
             super(container, module.bay(), x, y);
+            this.menu = menu;
             this.module = module;
         }
 
@@ -408,34 +410,49 @@ public final class BackpackMenu extends ChestMenu {
             return module;
         }
 
+        /** Only the bay's own module item, and only into an unlocked bay. */
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return false;
+            return module.accepts(stack) && menu.bayUnlocked(module);
         }
 
         @Override
-        public boolean mayPickup(Player player) {
-            return false;
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        @Override
+        public boolean isActive() {
+            return !menu.modulesHidden;
         }
     }
 
-    /** Server side: the three module stacks of the backpack, read from and written to its item. */
+    /**
+     * Server side: the three module stacks of the backpack. The stacks stay live while the menu is open (a quiver in a
+     * bay can be filled like a bundle), and every change is written back into the backpack item.
+     */
     private static final class ModuleContainer extends SimpleContainer {
         private final Storage storage;
 
         ModuleContainer(Storage storage) {
             super(3);
             this.storage = storage;
+            for (BackpackModule module : BackpackModule.values()) {
+                getItems().set(module.bay(), BackpackModule.installed(storage.moduleHolder(), module));
+            }
         }
 
         @Override
-        public ItemStack getItem(int slot) {
-            return BackpackModule.installed(storage.moduleHolder(), BackpackModule.values()[slot]);
+        public int getMaxStackSize() {
+            return 1;
         }
 
         @Override
-        public void setItem(int slot, ItemStack stack) {
-            BackpackModule.install(storage.moduleHolder(), BackpackModule.values()[slot], stack);
+        public void setChanged() {
+            super.setChanged();
+            for (BackpackModule module : BackpackModule.values()) {
+                BackpackModule.install(storage.moduleHolder(), module, getItems().get(module.bay()));
+            }
             storage.modulesChanged();
         }
     }

@@ -1,7 +1,6 @@
 name: API dump (diagnostic)
 
-# Prints public/protected signatures of Minecraft client classes from the exact jar our build uses,
-# so new code can be written against the real 26.3 API instead of guesses. Runs only on tools/** branches.
+# Prints signatures and selected bytecode of the real 26.3 classes. Runs only on tools/** branches.
 on:
   push:
     branches: ["tools/**"]
@@ -25,51 +24,49 @@ jobs:
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew :mods:modmenu:compileClientJava --console=plain
-      - name: Dump signatures
+      - name: Dump
         run: |
-          JAR=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/world/level/block/Block.class" && echo "{}"' | head -1)
+          find_jar() { find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | while read -r f; do unzip -l "$f" 2>/dev/null | grep -q "$1" && echo "$f"; done | head -1; }
+          COMMON=$(find_jar net/minecraft/world/level/block/Block.class)
+          CLIENT=$(find_jar net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
-          echo "JAR=$JAR"
-          JAR="$JAR:$FAPI"
-          for c in 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' net.minecraft.world.level.block.state.BlockBehaviour net.minecraft.world.entity.player.Player net.minecraft.core.registries.BuiltInRegistries net.minecraft.core.Registry net.minecraft.core.DefaultedRegistry net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents net.minecraft.world.level.block.SaplingBlock net.minecraft.world.level.block.state.BlockState; do
-            echo "===== PUBLIC $c"
-            javap -cp "$JAR" -public "$c" | grep -E "class|interface|DestroyProgress|DestroySpeed|getDestroySpeed|hasCorrectToolForDrops| BLOCK;|getKey|getOptional|getValue|containsKey|KeyMapping\(|Category|register|consumeClick|isDown|END_CLIENT_TICK|canSurvive|KEYSYM|UNKNOWN|getId" || echo "MISSING $c"
-          done
-          find ~/.gradle/caches -name 'fabric-key*.jar' | head -3
-          exit 0
+          CP="$COMMON:$CLIENT:$FAPI"
           for c in \
-            net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$Before' \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$After' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry \
-            'net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry$Builder' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentTarget \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentType \
-            net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback \
-            net.minecraft.tags.BlockTags \
-            net.minecraft.tags.ItemTags \
-            net.minecraft.world.level.block.LeavesBlock \
-            net.minecraft.world.level.block.Block \
-            net.minecraft.world.level.block.state.BlockBehaviour \
-            'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' \
-            net.minecraft.world.level.Level \
-            net.minecraft.server.level.ServerLevel \
+            net.minecraft.client.gui.screens.inventory.AbstractContainerScreen \
+            net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen \
+            net.minecraft.client.multiplayer.MultiPlayerGameMode \
+            net.minecraft.world.inventory.AbstractContainerMenu \
+            net.minecraft.world.inventory.Slot \
+            net.minecraft.world.inventory.ContainerInput \
+            net.minecraft.world.inventory.InventoryMenu \
+            net.minecraft.world.Container \
+            net.minecraft.world.item.CreativeModeTabs \
+            net.minecraft.world.item.CreativeModeTab \
+            net.minecraft.client.gui.components.AbstractWidget \
+            net.minecraft.client.gui.components.AbstractButton \
+            net.minecraft.client.gui.components.Button \
+            net.minecraft.client.gui.components.Tooltip \
+            net.minecraft.client.gui.GuiGraphicsExtractor \
+            net.minecraft.client.input.KeyEvent \
+            net.minecraft.client.input.MouseButtonEvent \
+            net.minecraft.client.KeyMapping \
             net.minecraft.world.item.ItemStack \
-            net.minecraft.world.item.BlockItem \
-            net.minecraft.world.item.context.BlockPlaceContext \
-            net.minecraft.world.entity.Display \
-            'net.minecraft.world.entity.Display$BlockDisplay' \
-            com.mojang.math.Transformation \
-            net.minecraft.world.entity.Entity \
-            net.minecraft.world.entity.player.Player \
-            net.minecraft.server.level.ServerPlayer \
-            net.minecraft.world.level.chunk.ChunkAccess \
-            net.minecraft.world.level.chunk.LevelChunk \
-            net.minecraft.world.item.enchantment.EnchantmentHelper \
-            net.minecraft.world.entity.EntityType \
-            net.minecraft.sounds.SoundEvents \
-            net.minecraft.core.particles.BlockParticleOption \
-            net.minecraft.core.BlockPos ; do
-          echo "===== $c"
-            javap -cp "$JAR" -protected "$c" || echo "MISSING $c"
+            net.fabricmc.fabric.api.client.screen.v1.Screens \
+            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents \
+            net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents \
+            'net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents$AllowKeyPress' \
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking \
+            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking ; do
+            echo "===== API $c"; javap -cp "$CP" -p "$c" || echo "MISSING $c"
+          done
+          echo "===== CODE AbstractContainerScreen"
+          javap -cp "$CP" -c -p net.minecraft.client.gui.screens.inventory.AbstractContainerScreen > /tmp/acs.txt
+          for m in mouseClicked mouseDragged mouseScrolled mouseReleased keyPressed slotClicked recalculateQuickCraftRemaining isHovering getHoveredSlot; do
+            echo "--- $m"
+            awk -v m=" $m\\(" '$0 ~ m && /\);$|\) throws/ && !/invoke/ {p=1} p {print} p && /^$/ {p=0}' /tmp/acs.txt | cut -c1-150
+          done
+          echo "===== CODE CreativeModeTabs"
+          javap -cp "$CP" -c -p net.minecraft.world.item.CreativeModeTabs > /tmp/cmt.txt
+          for m in tryRebuildTabContents buildAllTabContents searchTab; do
+            awk -v m=" $m\\(" '$0 ~ m && /\);$/ && !/invoke/ {p=1} p {print} p && /^$/ {p=0}' /tmp/cmt.txt | cut -c1-150
           done

@@ -1,6 +1,6 @@
 # Specification: True Essentials
 
-- **Status:** packages E1 and E2 approved by the owner 2026-12-10 and built; the rest is a plan.
+- **Status:** packages E1, E2 and E3 approved by the owner 2026-12-10 and built; the rest is a plan.
 - **Mod:** True Essentials, id `true_essentials`, package `net.mavenmc.essentials`, folder `minecraft/mods/essentials`.
 - **Chat:** True Essentials (own chat).
 
@@ -22,7 +22,7 @@ with friends, own servers and foreign servers (2026-12-09).
 | **1.0** | **Inventory management** | | | |
 | E1 | Sort, transfer matching, transfer all | ClientSort | yes, with clicks | built |
 | E2 | Mouse tweaks (only what vanilla lacks, section 4) | Mouse Tweaks | yes | built |
-| E3 | Auto refill | Stack Refill, Hotbar Auto Fill | yes | planned; worn backpack as a source: ask the True Backpacks chat |
+| E3 | Auto refill | Stack Refill, Hotbar Auto Fill | yes | built; worn backpack as a source follows as a separate step |
 | E4 | Item highlighter | Item Highlighter | yes | planned; True HUD's pick-up list is a different display |
 | E5 | Easy shulker boxes | Easy Shulker Boxes | no | planned; shares the mouse wheel with E2 |
 | E6 | Potions, stews and soups stack to 16 | – | no | planned |
@@ -99,3 +99,23 @@ Built: only the two missing functions, each with an on/off switch, on every serv
   inventory, in the own inventory between main inventory and hotbar. Items for the player go into the main inventory first.
 - Not while something is on the cursor (the reference swaps it out), not in the creative inventory, not in server menus,
   not in machines (furnace, crafting). Over bundles the wheel keeps selecting the content; shulker boxes follow with E5.
+
+## 5. Package E3 – auto refill (approved 2026-12-10)
+When the last item of a hand is gone, the next one comes from the inventory. References: Stack Refill (server mod), Hotbar Auto
+Fill (client mod). Ours runs on the client with one normal click (swap), so it works on every server; not in creative mode.
+
+| Case | Setting (default) |
+|---|---|
+| last block or item placed, used, eaten, thrown; last empty bottle filled | `refillItems` (on) |
+| tool, weapon or shield broke; trident thrown | `refillTools` (on) |
+| last item dropped with the drop key | `refillDropped` (**on**, owner decision, as in Stack Refill) |
+| bucket filled or emptied | `refillBuckets` (on) |
+| also search the other hotbar slots | `refillFromHotbar` (**off**, owner decision) |
+
+- Both hands. Source: exactly the same item (with the same data). Tools: the same item, preferably with the same enchantments.
+- Bowls, bottles and buckets left in the hand go to the place of the new item, or onto others of their kind.
+- An empty hand alone is no reason (hand swap, True Combat's sheath, commands). `AutoRefill` remembers the game's signals for
+  one second: Fabric's use events, the break event of the server (mixin `LocalPlayer.handleEntityEvent`) and the drop key (mixin
+  `MultiPlayerGameMode.dropItem`). Per tick only the two hand stacks are compared; the inventory is searched only after a signal.
+- **Later step (owner 2026-12-10):** also refill from the worn backpack when the inventory has nothing. Needs support in True
+  Backpacks (request in the status file).

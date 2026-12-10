@@ -20,6 +20,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
 import net.mavenmc.essentials.client.inventory.ClickRunner;
 import net.mavenmc.essentials.client.inventory.ContainerScreenAccess;
+import net.mavenmc.essentials.config.EssentialsConfig;
+import net.mavenmc.essentials.config.RefillSettings;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
@@ -29,6 +31,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
@@ -41,6 +44,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -150,6 +154,8 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             dump(context, "inventory-sorted");
             close(context);
 
+            autoRefill(context, world);
+
             // 6. Typing an "r" in the anvil writes it and sorts nothing.
             fillInventory(world);
             world.getServer().runOnServer(server -> {
@@ -206,8 +212,123 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             check(first.contains("apple"), "the key did not sort the backpack: " + first);
             close(context);
 
-            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, anvil, creative and backpack checked");
+            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, anvil, creative and backpack checked");
         }
+    }
+
+    /** Package E3 with real keys. Slot 0 is the hand. */
+    private static void autoRefill(ClientGameTestContext context, TestSingleplayerContext world) {
+        context.runOnClient(client -> {
+            client.player.getInventory().setSelectedSlot(0);
+            client.player.setYRot(0.0F);
+            client.player.setXRot(45.0F);
+        });
+        context.waitTicks(5);
+
+        // Placing the last block; the search starts in the main inventory although the hotbar also has some.
+        give(context, world, new ItemStack(Items.STONE), 4, new ItemStack(Items.STONE, 7), 20, new ItemStack(Items.STONE, 30));
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitTicks(10);
+        expectHand(world, "30 minecraft:stone", "placing the last block");
+        expectSlot(world, 4, "7 minecraft:stone", "hotbar after placing");
+
+        // Right after using: swapping the hands empties the main hand, but nothing was used up.
+        context.getInput().pressKey(options -> options.keySwapOffhand);
+        context.waitTicks(10);
+        expectHand(world, "0 minecraft:air", "swapping the hands");
+        world.getServer().runCommand("item replace entity @p weapon.offhand with minecraft:air");
+
+        // Only the hotbar has more: nothing happens by default, with the setting it is used.
+        give(context, world, new ItemStack(Items.DIRT), 4, new ItemStack(Items.DIRT, 7), 20, ItemStack.EMPTY);
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitTicks(10);
+        expectHand(world, "0 minecraft:air", "only the hotbar has more");
+        setRefill(context, RefillSettings.DEFAULTS.withRefillFromHotbar(true));
+        give(context, world, new ItemStack(Items.DIRT), 4, new ItemStack(Items.DIRT, 7), 20, ItemStack.EMPTY);
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitTicks(10);
+        expectHand(world, "7 minecraft:dirt", "refilling from the hotbar");
+        setRefill(context, RefillSettings.DEFAULTS);
+
+        // Eating the last stew: the next one comes, the empty bowl goes onto the other bowls.
+        context.runOnClient(client -> client.player.setXRot(-90.0F));
+        give(context, world, new ItemStack(Items.MUSHROOM_STEW), 12, new ItemStack(Items.BOWL, 3), 20, new ItemStack(Items.MUSHROOM_STEW));
+        world.getServer().runOnServer(server -> player(server).getFoodData().setFoodLevel(6));
+        context.waitTicks(5);
+        context.getInput().holdKeyFor(options -> options.keyUse, 36);
+        context.waitTicks(10);
+        expectHand(world, "1 minecraft:mushroom_stew", "eating the last stew");
+        expectSlot(world, 12, "4 minecraft:bowl", "bowls after eating");
+        expectSlot(world, 20, "0 minecraft:air", "place of the second stew");
+
+        // A broken tool; the one with the same enchantments (none) is better than the first one found.
+        ItemStack enchanted = world.getServer().computeOnServer(server -> {
+            ItemStack stack = new ItemStack(Items.IRON_PICKAXE);
+            stack.enchant(server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY), 2);
+            return stack;
+        });
+        give(context, world, new ItemStack(Items.IRON_PICKAXE), 12, enchanted, 20, new ItemStack(Items.IRON_PICKAXE));
+        breakHand(context, world);
+        expectSlot(world, 20, "0 minecraft:air", "place of the plain pickaxe");
+        expectHand(world, "1 minecraft:iron_pickaxe", "breaking a pickaxe");
+        breakHand(context, world);
+        expectHand(world, "1 minecraft:iron_pickaxe", "breaking the second pickaxe");
+        expectSlot(world, 12, "0 minecraft:air", "place of the enchanted pickaxe");
+
+        // Dropping: refilled by default, not with the setting off.
+        give(context, world, new ItemStack(Items.EGG), 12, new ItemStack(Items.EGG, 5), 20, ItemStack.EMPTY);
+        context.getInput().pressKey(options -> options.keyDrop);
+        context.waitTicks(5);
+        expectHand(world, "5 minecraft:egg", "dropping the last item");
+        setRefill(context, RefillSettings.DEFAULTS.withRefillDropped(false));
+        give(context, world, new ItemStack(Items.EGG), 12, new ItemStack(Items.EGG, 5), 20, ItemStack.EMPTY);
+        context.getInput().pressKey(options -> options.keyDrop);
+        context.waitTicks(5);
+        expectHand(world, "0 minecraft:air", "dropping with the setting off");
+        setRefill(context, RefillSettings.DEFAULTS);
+
+        // Something else takes the item away (command, sheathing a weapon): no refill.
+        give(context, world, new ItemStack(Items.IRON_SWORD), 12, new ItemStack(Items.IRON_SWORD), 20, ItemStack.EMPTY);
+        world.getServer().runOnServer(server -> player(server).getInventory().setItem(0, ItemStack.EMPTY));
+        context.waitTicks(10);
+        expectHand(world, "0 minecraft:air", "an item taken away");
+    }
+
+    private static void setRefill(ClientGameTestContext context, RefillSettings refill) {
+        context.runOnClient(client -> {
+            EssentialsConfig config = TrueEssentialsClient.CONFIG.get();
+            TrueEssentialsClient.CONFIG.save(new EssentialsConfig(config.inventory(), config.mouse(), refill));
+        });
+    }
+
+    /** Clears the inventory and fills the hand and two other slots; waits until old use signals are forgotten. */
+    private static void give(ClientGameTestContext context, TestSingleplayerContext world, ItemStack hand, int slotA, ItemStack a,
+                             int slotB, ItemStack b) {
+        // No dropped items that could be picked up, no block from the last step in the way.
+        world.getServer().runCommand("kill @e[type=item]");
+        world.getServer().runCommand("execute at @p run fill ~-3 ~ ~-3 ~3 ~1 ~3 minecraft:air");
+        world.getServer().runOnServer(server -> {
+            var inventory = player(server).getInventory();
+            inventory.clearContent();
+            inventory.setItem(0, hand.copy());
+            inventory.setItem(slotA, a.copy());
+            inventory.setItem(slotB, b.copy());
+        });
+        context.waitTicks(30);
+    }
+
+    private static void breakHand(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> player(server).getMainHandItem().hurtAndBreak(100_000, player(server), EquipmentSlot.MAINHAND));
+        context.waitTicks(10);
+    }
+
+    private static void expectHand(TestSingleplayerContext world, String expected, String when) {
+        expectSlot(world, 0, expected, "hand after " + when);
+    }
+
+    private static void expectSlot(TestSingleplayerContext world, int slot, String expected, String what) {
+        String found = world.getServer().computeOnServer(server -> player(server).getInventory().getItem(slot).toString());
+        check(found.equals(expected), what + ": " + found + " instead of " + expected);
     }
 
     /** Package E2 with the real wheel and a drag; works with clicks only, so the server part does not matter. */

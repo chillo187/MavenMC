@@ -11,4 +11,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - Taking items out of a container fills the hotbar only when the inventory has no room.
 - Hold Shift and drag with the left button to move every stack you pass over.
 - Mouse wheel over a stack moves single items to the other inventory or fetches them (direction adjustable).
+- Auto refill: when the last item in the hand is placed, eaten, thrown, dropped or a tool breaks, the next one comes from
+  the inventory. Every case can be switched off; the rest of the hotbar is only used if wanted.
 - The hotbar is left out (can be changed). Every button can be switched off.

@@ -48,6 +48,10 @@ public final class PickupModule implements HudModule {
     private static final class Entry {
         ItemStack stack = ItemStack.EMPTY;
         boolean experience;
+        /** The combined "Various items" entry (Loot Journal). */
+        boolean various;
+        /** Ticks left of the pulse animation. */
+        int pulse;
         boolean named;
         int count;
         int age;
@@ -63,8 +67,15 @@ public final class PickupModule implements HudModule {
     private int width;
     private boolean dirty;
 
+    private static final int PULSE_TICKS = 6;
+    /** New entries created in the current tick, for the "Various items" limit. */
+    private int newThisTick;
+    private ItemStack variousIcon;
+
     private String hiddenSource;
     private final Set<Item> hidden = new HashSet<>();
+    private final java.util.List<net.minecraft.tags.TagKey<Item>> hiddenTags = new java.util.ArrayList<>();
+    private final Set<String> hiddenMods = new HashSet<>();
 
     public PickupModule() {
         for (int i = 0; i < CAPACITY; i++) {
@@ -121,20 +132,31 @@ public final class PickupModule implements HudModule {
     }
 
     private Entry add(PickupSettings settings, ItemStack stack, int count, boolean experience) {
-        if (!experience && (stack.isEmpty() || isHidden(settings, stack.getItem()))) {
+        if (!experience && (stack.isEmpty() || isHidden(settings, stack)
+                || (settings.journal().hideCommon() && stack.getRarity() == net.minecraft.world.item.Rarity.COMMON))) {
             return null;
         }
         boolean named = !experience && stack.has(DataComponents.CUSTOM_NAME);
         Entry target = experience ? findExperience() : findCombinable(settings, stack, named);
-        if (target == null) {
-            if (size == CAPACITY) {
-                // Drop the oldest entry; reuse its object.
-                Entry oldest = entries[0];
-                System.arraycopy(entries, 1, entries, 0, CAPACITY - 1);
-                entries[CAPACITY - 1] = oldest;
-                size--;
+        int limit = settings.journal().variousLimit();
+        if (target == null && !experience && limit > 0 && newThisTick >= limit) {
+            // Too many different items at once (Loot Journal): the rest go into one "Various items" entry.
+            target = findVarious();
+            if (target == null) {
+                target = newEntry();
+                target.stack = ItemStack.EMPTY;
+                target.experience = false;
+                target.various = true;
+                target.named = false;
+                target.count = 0;
+                target.name = Component.translatable("true_hud.pickups.various").getString();
+                target.color = 0xFFFFFFFF;
             }
-            target = entries[size++];
+        }
+        if (target == null) {
+            newThisTick++;
+            target = newEntry();
+            target.various = false;
             target.stack = experience ? ItemStack.EMPTY : stack.copyWithCount(1);
             target.experience = experience;
             target.named = named;
@@ -149,10 +171,35 @@ public final class PickupModule implements HudModule {
                 target.color = settings.rarityColor() && rarity != null ? 0xFF000000 | rarity.getValue() : 0xFFFFFFFF;
             }
         }
+        if (target.count > 0 && settings.journal().pulse()) {
+            target.pulse = PULSE_TICKS; // the entry got more (Loot Journal)
+        }
         target.count += count;
         target.age = 0; // more of the same item: the entry stays longer (like Pick Up Notifier)
         dirty = true;
         return target;
+    }
+
+    private Entry newEntry() {
+        if (size == CAPACITY) {
+            // Drop the oldest entry; reuse its object.
+            Entry oldest = entries[0];
+            System.arraycopy(entries, 1, entries, 0, CAPACITY - 1);
+            entries[CAPACITY - 1] = oldest;
+            size--;
+        }
+        Entry entry = entries[size++];
+        entry.pulse = 0;
+        return entry;
+    }
+
+    private Entry findVarious() {
+        for (int i = 0; i < size; i++) {
+            if (entries[i].various) {
+                return entries[i];
+            }
+        }
+        return null;
     }
 
     /** Count of the newest entry (for the client game test). */
@@ -176,7 +223,7 @@ public final class PickupModule implements HudModule {
         }
         for (int i = 0; i < size; i++) {
             Entry entry = entries[i];
-            if (entry.experience || entry.age >= settings.displayTicks()) {
+            if (entry.experience || entry.various || entry.age >= settings.displayTicks()) {
                 continue; // an entry already leaving is not reused
             }
             boolean same = settings.combine() == PickupSettings.Combine.ALWAYS
@@ -189,19 +236,40 @@ public final class PickupModule implements HudModule {
         return null;
     }
 
-    private boolean isHidden(PickupSettings settings, Item item) {
+    /** Hidden items, item tags ("#…") and mods ("@…"); the list is parsed again only when the setting changes. */
+    private boolean isHidden(PickupSettings settings, ItemStack stack) {
         String source = settings.hiddenItems();
         if (!source.equals(hiddenSource)) {
             hiddenSource = source;
             hidden.clear();
-            for (String part : source.split(",")) {
-                Identifier id = Identifier.tryParse(part.trim());
-                if (id != null && !part.isBlank()) {
-                    BuiltInRegistries.ITEM.getOptional(id).ifPresent(hidden::add);
+            hiddenTags.clear();
+            hiddenMods.clear();
+            for (String raw : source.split(",")) {
+                String part = raw.trim();
+                if (part.startsWith("@") && part.length() > 1) {
+                    hiddenMods.add(part.substring(1));
+                } else if (part.startsWith("#")) {
+                    Identifier id = Identifier.tryParse(part.substring(1));
+                    if (id != null) {
+                        hiddenTags.add(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, id));
+                    }
+                } else if (!part.isEmpty()) {
+                    Identifier id = Identifier.tryParse(part);
+                    if (id != null) {
+                        BuiltInRegistries.ITEM.getOptional(id).ifPresent(hidden::add);
+                    }
                 }
             }
         }
-        return hidden.contains(item);
+        if (hidden.contains(stack.getItem())) {
+            return true;
+        }
+        for (int i = 0; i < hiddenTags.size(); i++) {
+            if (stack.is(hiddenTags.get(i))) {
+                return true;
+            }
+        }
+        return !hiddenMods.isEmpty() && hiddenMods.contains(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace());
     }
 
     @Override
@@ -210,11 +278,15 @@ public final class PickupModule implements HudModule {
             size = 0;
             return;
         }
+        newThisTick = 0;
         PickupSettings settings = TrueHudClient.config().pickups();
         int end = settings.displayTicks() + (settings.fadeOut() ? SLIDE_TICKS : 0);
         int kept = 0;
         for (int i = 0; i < size; i++) {
             Entry entry = entries[i];
+            if (entry.pulse > 0) {
+                entry.pulse--;
+            }
             if (++entry.age < end) {
                 entries[i] = entries[kept];
                 entries[kept++] = entry;
@@ -243,12 +315,13 @@ public final class PickupModule implements HudModule {
             boolean amountText = settings.amount() == PickupSettings.AmountStyle.TEXT
                     || settings.amount() == PickupSettings.AmountStyle.BOTH || entry.experience;
             if (amountText && (entry.count > 1 || settings.showSingleCount() || entry.experience)) {
-                text.insert(0, entry.experience ? "+" + entry.count + " " : "");
+                String number = number(settings, entry.count);
+                text.insert(0, entry.experience ? "+" + number + " " : "");
                 if (!entry.experience) {
-                    text.append(text.isEmpty() ? "" : " ").append('x').append(entry.count);
+                    text.append(text.isEmpty() ? "" : " ").append('x').append(number);
                 }
             }
-            if (settings.inventoryTotal() && !entry.experience) {
+            if (settings.inventoryTotal() && !entry.experience && !entry.various) {
                 text.append(" (").append(total(minecraft.player.getInventory(), entry.stack.getItem())).append(')');
             }
             entry.text = text.toString().strip();
@@ -257,6 +330,19 @@ public final class PickupModule implements HudModule {
             max = Math.max(max, row);
         }
         width = max;
+    }
+
+    /** Amount as text; with short numbers 1000 → 1K, 12500 → 12K, 1500000 → 1.5M (Loot Journal). */
+    static String number(PickupSettings settings, int count) {
+        if (!settings.journal().shortNumbers() || count < 1000) {
+            return Integer.toString(count);
+        }
+        if (count < 1_000_000) {
+            return count < 10_000 && count % 1000 >= 100
+                    ? (count / 1000) + "." + (count % 1000 / 100) + "K" : (count / 1000) + "K";
+        }
+        return count < 10_000_000 && count % 1_000_000 >= 100_000
+                ? (count / 1_000_000) + "." + (count % 1_000_000 / 100_000) + "M" : (count / 1_000_000) + "M";
     }
 
     private static int total(Inventory inventory, Item item) {
@@ -318,13 +404,27 @@ public final class PickupModule implements HudModule {
                 if (experienceIcon == null) {
                     experienceIcon = Items.EXPERIENCE_BOTTLE.getDefaultInstance();
                 }
-                ItemStack icon = entry.experience ? experienceIcon : entry.stack;
+                if (variousIcon == null) {
+                    variousIcon = Items.BUNDLE.getDefaultInstance();
+                }
+                ItemStack icon = entry.experience ? experienceIcon : entry.various ? variousIcon : entry.stack;
+                org.joml.Matrix3x2fStack pose = graphics.pose();
+                pose.pushMatrix();
+                if (entry.pulse > 0) {
+                    // Pulse: grows by up to 25 % and back (Loot Journal), around the icon centre.
+                    float t = entry.pulse / (float) PULSE_TICKS;
+                    float scale = 1f + 0.25f * (float) Math.sin(Math.PI * t);
+                    pose.translate(x + ICON / 2f, y + ICON / 2f);
+                    pose.scale(scale, scale);
+                    pose.translate(-(x + ICON / 2f), -(y + ICON / 2f));
+                }
                 graphics.item(icon, x, y);
                 if (!entry.experience && (settings.amount() == PickupSettings.AmountStyle.SPRITE
                         || settings.amount() == PickupSettings.AmountStyle.BOTH)) {
                     graphics.itemDecorations(minecraft.font, icon, x, y, entry.count > 1 || settings.showSingleCount()
-                            ? String.valueOf(entry.count) : "");
+                            ? number(settings, entry.count) : "");
                 }
+                pose.popMatrix();
                 textX += ICON + GAP;
             }
             if (entry.textWidth > 0) {

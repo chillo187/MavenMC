@@ -98,7 +98,7 @@
   "true_hud.config.pickupArrows": "Show arrows",
   "true_hud.config.pickupDisableInCreative": "Off in creative mode",
   "true_hud.config.pickupHiddenItems": "Hidden items",
-  "true_hud.config.pickupHiddenItems.tooltip": "Item ids that are never listed, separated by commas, e.g. minecraft:dirt, minecraft:cobblestone",
+  "true_hud.config.pickupHiddenItems.tooltip": "Never listed, separated by commas: item ids (minecraft:dirt), item tags (#minecraft:logs) or whole mods (@create).",
   "true_hud.config.pickupShowIcon": "Show icon",
   "true_hud.config.pickupShowName": "Show name",
   "true_hud.config.pickupAmount": "Amount",
@@ -126,5 +126,14 @@
   "true_hud.inspector.breeding_cooldown": "Breeding cooldown: %s",
   "true_hud.inspector.next_egg": "Next egg in: %s",
   "true_hud.inspector.next_scute": "Next scute in: %s",
-  "true_hud.inspector.conversion": "Cured in: %s"
+  "true_hud.inspector.conversion": "Cured in: %s",
+  "true_hud.pickups.various": "Various items",
+  "true_hud.config.pickupPulse": "Pulse on more",
+  "true_hud.config.pickupPulse.tooltip": "An entry briefly grows when it gets more (like Loot Journal).",
+  "true_hud.config.pickupVariousLimit": "\"Various items\" after",
+  "true_hud.config.pickupVariousLimit.tooltip": "When more than this many different items arrive at once, the rest are combined into one entry. 0 = off.",
+  "true_hud.config.pickupShortNumbers": "Short numbers",
+  "true_hud.config.pickupShortNumbers.tooltip": "1000 is shown as 1K, 1500000 as 1.5M.",
+  "true_hud.config.pickupHideCommon": "Hide common items",
+  "true_hud.config.pickupHideCommon.tooltip": "Items with the rarity \"common\" (white name) are not listed."
 }

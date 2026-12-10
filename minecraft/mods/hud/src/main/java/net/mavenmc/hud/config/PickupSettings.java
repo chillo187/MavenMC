@@ -12,7 +12,8 @@ import net.mavenmc.core.config.ConfigField;
  * @param experience        picked-up experience is listed (as value)
  * @param arrows            picked-up arrows and tridents are listed
  * @param disableInCreative nothing is listed in creative mode
- * @param hiddenItems       item ids that are never listed, separated by commas (e.g. "minecraft:dirt, minecraft:cobblestone")
+ * @param hiddenItems       items never listed, separated by commas: item ids ("minecraft:dirt"), item tags
+ *                          ("#minecraft:logs") or whole mods ("@create") – tag and mod filters from Loot Journal
  * @param showIcon          the item icon is shown
  * @param showName          the item name is shown
  * @param amount            how the amount is shown
@@ -23,11 +24,13 @@ import net.mavenmc.core.config.ConfigField;
  * @param combine           when two pick-ups of the same item become one entry
  * @param displayTicks      how long an entry stays (ticks, 20 = 1 s)
  * @param fadeOut           entries slide out and fade instead of vanishing
+ * @param journal           extra options taken from Loot Journal (package P2)
  */
 public record PickupSettings(boolean items, boolean experience, boolean arrows, boolean disableInCreative,
                              String hiddenItems, boolean showIcon, boolean showName, AmountStyle amount,
                              boolean showSingleCount, boolean inventoryTotal, boolean rarityColor,
-                             Background background, Combine combine, int displayTicks, boolean fadeOut) {
+                             Background background, Combine combine, int displayTicks, boolean fadeOut,
+                             JournalOptions journal) {
     public enum AmountStyle {
         /** Amount as text after the name, e.g. "Oak Log x5" (Pick Up Notifier default). */
         TEXT,
@@ -56,12 +59,39 @@ public record PickupSettings(boolean items, boolean experience, boolean arrows, 
         NEVER
     }
 
+    /**
+     * Options from Loot Journal (spec section 3). In their own record because a config record holds at most 16
+     * fields.
+     *
+     * @param pulse        an entry briefly grows when it gets more
+     * @param variousLimit when more than this many new entries arrive at once, the rest go into one "Various items"
+     *                     entry (0 = off)
+     * @param shortNumbers 1000 is shown as 1K, 1500000 as 1.5M
+     * @param hideCommon   items of the rarity "common" are not listed
+     */
+    public record JournalOptions(boolean pulse, int variousLimit, boolean shortNumbers, boolean hideCommon) {
+        public static final int MAX_VARIOUS = 16;
+        public static final JournalOptions DEFAULTS = new JournalOptions(true, 6, true, false);
+
+        public static final Codec<JournalOptions> CODEC = RecordCodecBuilder.<JournalOptions>create(instance -> instance.group(
+                ConfigField.of(Codec.BOOL, "pulse", DEFAULTS.pulse()).forGetter(JournalOptions::pulse),
+                ConfigField.of(Codec.intRange(0, MAX_VARIOUS), "variousLimit", DEFAULTS.variousLimit()).forGetter(JournalOptions::variousLimit),
+                ConfigField.of(Codec.BOOL, "shortNumbers", DEFAULTS.shortNumbers()).forGetter(JournalOptions::shortNumbers),
+                ConfigField.of(Codec.BOOL, "hideCommon", DEFAULTS.hideCommon()).forGetter(JournalOptions::hideCommon)
+        ).apply(instance, JournalOptions::new));
+
+        public JournalOptions withPulse(boolean v) { return new JournalOptions(v, variousLimit, shortNumbers, hideCommon); }
+        public JournalOptions withVariousLimit(int v) { return new JournalOptions(pulse, v, shortNumbers, hideCommon); }
+        public JournalOptions withShortNumbers(boolean v) { return new JournalOptions(pulse, variousLimit, v, hideCommon); }
+        public JournalOptions withHideCommon(boolean v) { return new JournalOptions(pulse, variousLimit, shortNumbers, v); }
+    }
+
     public static final int MIN_TICKS = 20;
     public static final int MAX_TICKS = 600;
     public static final int MAX_HIDDEN_LENGTH = 1000;
 
     public static final PickupSettings DEFAULTS = new PickupSettings(true, true, true, false, "", true, true,
-            AmountStyle.TEXT, true, false, true, Background.CHAT, Combine.EXCLUDE_NAMED, 80, true);
+            AmountStyle.TEXT, true, false, true, Background.CHAT, Combine.EXCLUDE_NAMED, 80, true, JournalOptions.DEFAULTS);
 
     public static final Codec<PickupSettings> CODEC = RecordCodecBuilder.<PickupSettings>create(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "items", DEFAULTS.items()).forGetter(PickupSettings::items),
@@ -78,22 +108,24 @@ public record PickupSettings(boolean items, boolean experience, boolean arrows, 
             ConfigField.of(ConfigField.enumCodec(Background.class), "background", DEFAULTS.background()).forGetter(PickupSettings::background),
             ConfigField.of(ConfigField.enumCodec(Combine.class), "combine", DEFAULTS.combine()).forGetter(PickupSettings::combine),
             ConfigField.of(Codec.intRange(MIN_TICKS, MAX_TICKS), "displayTicks", DEFAULTS.displayTicks()).forGetter(PickupSettings::displayTicks),
-            ConfigField.of(Codec.BOOL, "fadeOut", DEFAULTS.fadeOut()).forGetter(PickupSettings::fadeOut)
+            ConfigField.of(Codec.BOOL, "fadeOut", DEFAULTS.fadeOut()).forGetter(PickupSettings::fadeOut),
+            ConfigField.of(JournalOptions.CODEC, "journal", DEFAULTS.journal()).forGetter(PickupSettings::journal)
     ).apply(instance, PickupSettings::new));
 
-    public PickupSettings withItems(boolean v) { return new PickupSettings(v, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut); }
-    public PickupSettings withExperience(boolean v) { return new PickupSettings(items, v, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut); }
-    public PickupSettings withArrows(boolean v) { return new PickupSettings(items, experience, v, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut); }
-    public PickupSettings withDisableInCreative(boolean v) { return new PickupSettings(items, experience, arrows, v, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut); }
-    public PickupSettings withHiddenItems(String v) { return new PickupSettings(items, experience, arrows, disableInCreative, v, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut); }
-    public PickupSettings withShowIcon(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, v, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut); }
-    public PickupSettings withShowName(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, v, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut); }
-    public PickupSettings withAmount(AmountStyle v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, v, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut); }
-    public PickupSettings withShowSingleCount(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, v, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut); }
-    public PickupSettings withInventoryTotal(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, v, rarityColor, background, combine, displayTicks, fadeOut); }
-    public PickupSettings withRarityColor(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, v, background, combine, displayTicks, fadeOut); }
-    public PickupSettings withBackground(Background v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, v, combine, displayTicks, fadeOut); }
-    public PickupSettings withCombine(Combine v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, v, displayTicks, fadeOut); }
-    public PickupSettings withDisplayTicks(int v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, v, fadeOut); }
-    public PickupSettings withFadeOut(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, v); }
+    public PickupSettings withItems(boolean v) { return new PickupSettings(v, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withExperience(boolean v) { return new PickupSettings(items, v, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withArrows(boolean v) { return new PickupSettings(items, experience, v, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withDisableInCreative(boolean v) { return new PickupSettings(items, experience, arrows, v, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withHiddenItems(String v) { return new PickupSettings(items, experience, arrows, disableInCreative, v, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withShowIcon(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, v, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withShowName(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, v, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withAmount(AmountStyle v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, v, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withShowSingleCount(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, v, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withInventoryTotal(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, v, rarityColor, background, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withRarityColor(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, v, background, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withBackground(Background v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, v, combine, displayTicks, fadeOut, journal); }
+    public PickupSettings withCombine(Combine v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, v, displayTicks, fadeOut, journal); }
+    public PickupSettings withDisplayTicks(int v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, v, fadeOut, journal); }
+    public PickupSettings withJournal(JournalOptions v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, fadeOut, v); }
+    public PickupSettings withFadeOut(boolean v) { return new PickupSettings(items, experience, arrows, disableInCreative, hiddenItems, showIcon, showName, amount, showSingleCount, inventoryTotal, rarityColor, background, combine, displayTicks, v, journal); }
 }

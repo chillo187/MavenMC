@@ -98,7 +98,7 @@
   "true_hud.config.pickupArrows": "Pfeile anzeigen",
   "true_hud.config.pickupDisableInCreative": "Im Kreativmodus aus",
   "true_hud.config.pickupHiddenItems": "Ausgeblendete Gegenstände",
-  "true_hud.config.pickupHiddenItems.tooltip": "Gegenstands-IDs, die nie angezeigt werden, mit Komma getrennt, z. B. minecraft:dirt, minecraft:cobblestone",
+  "true_hud.config.pickupHiddenItems.tooltip": "Werden nie angezeigt, mit Komma getrennt: Gegenstands-IDs (minecraft:dirt), Tags (#minecraft:logs) oder ganze Mods (@create).",
   "true_hud.config.pickupShowIcon": "Symbol anzeigen",
   "true_hud.config.pickupShowName": "Name anzeigen",
   "true_hud.config.pickupAmount": "Anzahl",
@@ -126,5 +126,14 @@
   "true_hud.inspector.breeding_cooldown": "Paarungspause: %s",
   "true_hud.inspector.next_egg": "Nächstes Ei in: %s",
   "true_hud.inspector.next_scute": "Nächste Hornschuppe in: %s",
-  "true_hud.inspector.conversion": "Geheilt in: %s"
+  "true_hud.inspector.conversion": "Geheilt in: %s",
+  "true_hud.pickups.various": "Verschiedenes",
+  "true_hud.config.pickupPulse": "Pulsieren bei mehr",
+  "true_hud.config.pickupPulse.tooltip": "Ein Eintrag wird kurz größer, wenn er mehr wird (wie Loot Journal).",
+  "true_hud.config.pickupVariousLimit": "„Verschiedenes“ ab",
+  "true_hud.config.pickupVariousLimit.tooltip": "Kommen mehr verschiedene Gegenstände auf einmal, werden die übrigen zu einem Eintrag zusammengefasst. 0 = aus.",
+  "true_hud.config.pickupShortNumbers": "Kurze Zahlen",
+  "true_hud.config.pickupShortNumbers.tooltip": "1000 wird als 1K angezeigt, 1500000 als 1.5M.",
+  "true_hud.config.pickupHideCommon": "Gewöhnliche ausblenden",
+  "true_hud.config.pickupHideCommon.tooltip": "Gegenstände mit der Seltenheit „gewöhnlich“ (weißer Name) werden nicht angezeigt."
 }

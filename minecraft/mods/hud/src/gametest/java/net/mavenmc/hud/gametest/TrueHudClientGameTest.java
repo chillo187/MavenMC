@@ -138,6 +138,18 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand("kill @e[type=item,tag=true_hud_test]");
             world.getServer().runCommand("clear @a minecraft:stone");
             world.getServer().runCommand("clear @a minecraft:dirt");
+            // P2 (Loot Journal): ten different items at once – after six, the rest become one "Various items" entry.
+            String[] many = {"apple", "bread", "carrot", "potato", "beetroot", "melon_slice", "cookie", "pumpkin_pie", "baked_potato", "dried_kelp"};
+            for (String item : many) {
+                world.getServer().runCommand("execute as @a at @s run summon item ~ ~ ~ {Item:{id:\"minecraft:" + item + "\",count:1},PickupDelay:5}");
+            }
+            context.waitTicks(15);
+            String journal = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.PickupModule)
+                    net.mavenmc.hud.client.HudModules.find(HudConfig.PICKUPS).orElseThrow()).entriesText());
+            LOGGER.info("[client-gametest] Pick-ups after ten items: {}", journal.replace('\n', '|'));
+            if (!journal.contains("Various items")) {
+                throw new AssertionError("ten items at once should end in a \"Various items\" entry, got: " + journal);
+            }
 
             benchmark(context);
 

@@ -241,6 +241,10 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             .choice("pickupBackground", PickupSettings.Background.class, c -> c.pickups().background(), (c, v) -> c.withPickups(c.pickups().withBackground(v)))
             .choice("pickupCombine", PickupSettings.Combine.class, c -> c.pickups().combine(), (c, v) -> c.withPickups(c.pickups().withCombine(v)))
             .intRange("pickupDisplayTicks", PickupSettings.MIN_TICKS, PickupSettings.MAX_TICKS, c -> c.pickups().displayTicks(), (c, v) -> c.withPickups(c.pickups().withDisplayTicks(v)))
+.toggle("pickupPulse", c -> c.pickups().journal().pulse(), (c, v) -> c.withPickups(c.pickups().withJournal(c.pickups().journal().withPulse(v))))
+            .intRange("pickupVariousLimit", 0, PickupSettings.JournalOptions.MAX_VARIOUS, c -> c.pickups().journal().variousLimit(), (c, v) -> c.withPickups(c.pickups().withJournal(c.pickups().journal().withVariousLimit(v))))
+            .toggle("pickupShortNumbers", c -> c.pickups().journal().shortNumbers(), (c, v) -> c.withPickups(c.pickups().withJournal(c.pickups().journal().withShortNumbers(v))))
+            .toggle("pickupHideCommon", c -> c.pickups().journal().hideCommon(), (c, v) -> c.withPickups(c.pickups().withJournal(c.pickups().journal().withHideCommon(v))))
             .toggle("pickupFadeOut", c -> c.pickups().fadeOut(), (c, v) -> c.withPickups(c.pickups().withFadeOut(v)))
             .build();
 

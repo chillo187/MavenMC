@@ -177,7 +177,7 @@ Quivers (worn in its own Trinkets slot, bows draw from it first), Simple Quiver 
    The default key C overlaps vanilla's "save toolbar" in creative mode; it stays C and can be changed (owner).
 5. **Visibility:** an eye button per module shows or hides its displayed items **for all players** (stored on the
    module item, so every client sees the owner's choice).
-6. **Magnet:** the Universal Attractor in the magnet bay pulls items within 5 blocks (as worn) and the pickup puts them
+6. **Magnet:** the Universal Magnet in the magnet bay pulls items within 5 blocks (as worn) and the pickup puts them
    into the backpack first. Without True Accessories the magnet bay is greyed out with "requires True Accessories";
    True Backpacks has no compile dependency on it (checks the item id). The Attractor's tooltip gets a line
    "also fits the backpack's magnet bay" from True Backpacks (tooltip event, no change in True Accessories).
@@ -186,7 +186,7 @@ Quivers (worn in its own Trinkets slot, bows draw from it first), Simple Quiver 
 8. **Models:** belt and quiver models come from existing mods (owner: nothing self-made), only recoloured or lightly
    adapted; the quiver follows our quiver icon (traced vanilla quiver). Candidates are shown to the owner first.
 9. Crafting recipes for Quiver and Tool Belt: decided later (owner).
-10. Packages: **M1** bays take modules, take-out button, magnet via Universal Attractor, old code removed · **M2**
+10. Packages: **M1** bays take modules, take-out button, magnet via Universal Magnet, old code removed · **M2**
     Quiver item, inventory, back slot, ammunition order, quiver wheel, True HUD ammo source · **M3** Tool Belt item,
     inventory, belt slot, tool wheel · **M4** rendering (quiver on the back with arrows and fill level, belt with two
     tools, tools at the backpack's sides, eye button) – after the owner chose the models · **M5** polish, tooltips,

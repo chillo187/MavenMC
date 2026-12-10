@@ -97,5 +97,11 @@
   "gui.true_backpacks.module.take_out": "Herausnehmen",
   "gui.true_backpacks.module.requires_accessories": "Benötigt True Accessories",
   "tooltip.true_backpacks.attractor": "Passt auch in den Magnet-Platz des Rucksacks",
-  "gui.true_backpacks.module.unlock": "Schaltet einen Platz für einen %s frei"
+  "gui.true_backpacks.module.unlock": "Schaltet einen Platz für einen %s frei",
+  "item.true_backpacks.quiver": "Köcher",
+  "key.true_backpacks.wheel": "Köcher-/Werkzeug-Rad (halten)",
+  "gui.true_backpacks.wheel.quiver": "Köcher",
+  "gui.true_backpacks.wheel.empty": "Kein Köcher getragen oder eingebaut",
+  "gui.true_backpacks.wheel.hint": "Loslassen zum Wählen · Scrollen wechselt das Rad",
+  "tooltip.true_backpacks.quiver": "Nur Pfeile · Bögen nehmen zuerst die gewählten Pfeile"
 }

@@ -287,6 +287,9 @@ public final class BackpackMenu extends ChestMenu {
     private boolean useBay(Player player, BackpackModule module) {
         ItemStack holder = storage.moduleHolder();
         ItemStack carried = getCarried();
+        if (carried.isEmpty() && !BackpackModule.installed(holder, module).isEmpty()) {
+            return openModule(player, module);
+        }
         if (!BackpackModule.unlocked(BackpackModule.bays(holder), module) || !module.accepts(carried)
                 || !BackpackModule.installed(holder, module).isEmpty()) {
             return false;
@@ -297,6 +300,22 @@ public final class BackpackMenu extends ChestMenu {
         player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
                 SoundSource.PLAYERS, 0.8F, 1.2F);
         broadcastChanges();
+        return true;
+    }
+
+    /**
+     * Clicking an installed module opens its inventory (spec section 13): the quiver's 3 x 3 arrow slots. Every change
+     * is written into the backpack's bay; the backpack slot stays locked while it is open.
+     */
+    private boolean openModule(Player player, BackpackModule module) {
+        if (module != BackpackModule.QUIVER || !(player instanceof ServerPlayer serverPlayer)) {
+            return false;
+        }
+        Storage backpack = storage;
+        QuiverMenu.open(serverPlayer, BackpackModule.installed(backpack.moduleHolder(), module), changed -> {
+            BackpackModule.install(backpack.moduleHolder(), module, changed);
+            backpack.modulesChanged();
+        }, lockedInventorySlot, stillThere);
         return true;
     }
 
@@ -422,8 +441,8 @@ public final class BackpackMenu extends ChestMenu {
     }
 
     /** The inventory slot that holds the open backpack: nothing goes in or out while the backpack is open. */
-    static final class LockedSlot extends Slot {
-        LockedSlot(Container container, int slot, int x, int y) {
+    public static final class LockedSlot extends Slot {
+        public LockedSlot(Container container, int slot, int x, int y) {
             super(container, slot, x, y);
         }
 

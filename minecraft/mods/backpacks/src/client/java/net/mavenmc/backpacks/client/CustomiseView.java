@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
  * progress bar; the condition and numbers are in the tooltip. Placed backpacks keep their design.
  */
 public final class CustomiseView {
+    static final net.minecraft.resources.Identifier CHECK = net.mavenmc.backpacks.TrueBackpacks.id("container/check");
     static final int BACK_X = 8;
     static final int BACK_Y = 7;
     static final int PREVIEW_X = 8;
@@ -122,6 +123,10 @@ public final class CustomiseView {
         if (!unlocked) {
             graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, 0x6CC6C6C6);
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BackpackScreen.LOCK, x + CELL - 10, y + CELL - 11, 9, 9);
+        }
+        if (current) {
+            // The active design: a green tick in the corner where locked designs show the padlock (owner 2026-12-10).
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CHECK, x + CELL - 10, y + CELL - 11, 9, 9);
         }
     }
 

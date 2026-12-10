@@ -58,9 +58,18 @@
   "true_perspective.config.levelOut.tooltip": "Levels you out slowly while you do not roll.",
   "true_perspective.config.category.mounts": "Mounts",
   "true_perspective.config.mountSteering": "Steer with the keys",
-  "true_perspective.config.mountSteering.tooltip": "W rides forward, A and D turn the mount, and you can look around freely. A ghast still climbs and sinks when you look up and down. In first person, Free Third Person and Shoulder Surfing.",
+  "true_perspective.config.mountSteering.tooltip": "W rides forward, A and D turn the mount, and you can look around freely. In first person, Free Third Person and Shoulder Surfing. A ghast also keeps its height in every view: jump climbs, sneak sinks, sneaking twice gets off.",
   "true_perspective.config.mountSteerSpeed": "Turning speed (%)",
   "true_perspective.config.mountSteerSpeed.tooltip": "How fast A and D turn the mount.",
   "true_perspective.config.mountWalk": "Walk and sprint",
-  "true_perspective.config.mountWalk.tooltip": "Horses, their relatives and camels walk (33 %). Full speed only while the sprint key is held."
+  "true_perspective.config.mountWalk.tooltip": "Horses, their relatives and camels walk (33 %). Full speed only while the sprint key is held.",
+  "true_perspective.config.ghastSpeed": "Ghast: speed (%)",
+  "true_perspective.config.ghastSpeed.tooltip": "How fast a ridden ghast flies. 100 % is the normal speed.",
+  "true_perspective.config.ghastBoost": "Ghast: sprint speed (%)",
+  "true_perspective.config.ghastBoost.tooltip": "Speed with the sprint key or after pressing W twice. 200 % is twice as fast.",
+  "true_perspective.config.ghastLook": "Ghast: height with the look",
+  "true_perspective.config.ghastLook.tooltip": "With W the ghast climbs and sinks to where you look. Off: it keeps its height while flying.",
+  "true_perspective.config.ghastGlide": "Ghast: smooth glide",
+  "true_perspective.config.ghastGlide.tooltip": "The ghast speeds up and stops slowly like in the original game. Off: it reacts at once.",
+  "true_perspective.ghast.keys": "%1$s: climb · %2$s: sink · 2× %2$s: get off"
 }

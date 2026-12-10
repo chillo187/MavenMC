@@ -37,14 +37,14 @@ jobs:
           pp() { echo "===== FULL $1"; javap -cp "$ALL" -p "$1" || echo "MISSING $1"; }
           pc() { echo "===== CODE $1 $2"; javap -cp "$ALL" -p -c "$1" | awk -v m="$2" 'index($0, m"(")>0 {f=1} f {print} f && /^$/ {exit}'; }
           set +e
-          for j in $(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*'); do unzip -l "$j" 2>/dev/null | grep -q "textures/item/ender_eye.png" && { for t in ender_eye spyglass; do echo "===== TEX $t $(unzip -p "$j" assets/minecraft/textures/item/$t.png | base64 -w0)"; done; break; }; done
-          echo "===== ELYTRA"
-          pc net.minecraft.client.Camera update
-          pp net.minecraft.client.Camera
-          pp net.minecraft.client.renderer.entity.player.AvatarRenderer
-          pc net.minecraft.client.renderer.entity.player.AvatarRenderer setupRotations
-          pc net.minecraft.world.entity.LivingEntity updateFallFlyingMovement
-          pc net.minecraft.world.entity.LivingEntity travelFallFlying
-          pc net.minecraft.client.Camera setRotation
-          pc net.minecraft.client.renderer.LevelRenderer render | grep -iE "camera|rotation|frustum"
+          pc net.minecraft.world.entity.LivingEntity travelRidden
+          pp net.minecraft.world.entity.LivingEntity | grep -i "ridden\|controlling"
+          H=net.minecraft.world.entity.animal
+          for c in equine.AbstractHorse camel.Camel pig.Pig; do for m in tickRidden getRiddenInput getRiddenRotation getRiddenSpeed; do echo "== $c"; pc $H.$c $m; done; done
+          for m in tickRidden getRiddenInput getRiddenSpeed; do pc net.minecraft.world.entity.monster.Strider $m; done
+          pp net.minecraft.world.entity.ItemSteerable
+          pp net.minecraft.world.entity.animal.happyghast.HappyGhast | grep -iE "ridden|rotat|class"
+          pc net.minecraft.client.player.LocalPlayer tick
+          pc net.minecraft.client.player.LocalPlayer rideTick
+          pp net.minecraft.client.player.LocalPlayer | grep -iE "bob|applyInput|sendPos"
           exit 0

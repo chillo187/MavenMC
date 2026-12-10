@@ -6,6 +6,11 @@ plugins {
 }
 
 loom {
+    // Trinkets (compile only, for the optional True Backpacks integration) would add its interfaces to Minecraft classes
+    // in the whole compile classpath; True Essentials uses none of them.
+    interfaceInjection {
+        enableDependencyInterfaceInjection.set(false)
+    }
     mods {
         // Load true_core as its own mod in the development environment.
         register("true_core") {

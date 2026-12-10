@@ -7,8 +7,8 @@ import net.mavenmc.backpacks.BackpackItems;
 import net.mavenmc.backpacks.BackpackMenu;
 import net.mavenmc.backpacks.BackpackDesign;
 import net.mavenmc.backpacks.BackSlot;
-import net.mavenmc.backpacks.BackpackAugment;
-import net.mavenmc.backpacks.BackpackAugmentEffects;
+import net.mavenmc.backpacks.BackpackMagnet;
+import net.mavenmc.backpacks.BackpackModule;
 import net.mavenmc.backpacks.BackpackBlock;
 import net.mavenmc.backpacks.BackpackBlocks;
 import net.mavenmc.backpacks.BackpackBlockEntity;
@@ -357,25 +357,20 @@ public final class TrueBackpacksGameTest {
     }
 
     @GameTest
-    public void bowUsesArrowsFromTheWornBackpack(GameTestHelper helper) {
+    public void bowNoLongerUsesArrowsFromTheBackpackItself(GameTestHelper helper) {
+        // Modules rework (spec section 13): ammunition comes from the Quiver module, not from the backpack contents.
         ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
         new BackpackContainer(backpack).setItem(5, new ItemStack(Items.ARROW, 5));
+        BackpackModule.setBays(backpack, BackpackModule.unlock(0, BackpackModule.QUIVER));
         ServerPlayer player = survivalWearing(helper, backpack);
         ItemStack bow = new ItemStack(Items.BOW);
         player.setItemInHand(InteractionHand.MAIN_HAND, bow);
-        check(player.getProjectile(bow).isEmpty(), "without the Quiver augment the bow must not use backpack arrows");
-        BackSlot.worn(player).set(BackpackAugment.Components.AUGMENTS, BackpackAugment.unlock(0, BackpackAugment.QUIVER));
-        check(player.getProjectile(bow).is(Items.ARROW), "bow does not see the arrows in the backpack");
-        Items.BOW.releaseUsing(bow, helper.getLevel(), player, bow.getUseDuration(player) - 20);
-        ItemStack left = new BackpackContainer(BackSlot.worn(player)).getItem(5);
-        check(left.is(Items.ARROW) && left.getCount() == 4, "arrow was not taken from the backpack: " + left);
-        player.getInventory().setItem(9, new ItemStack(Items.SPECTRAL_ARROW, 1));
-        check(player.getProjectile(bow).is(Items.SPECTRAL_ARROW), "inventory arrows must come first");
+        check(player.getProjectile(bow).isEmpty(), "the bow must not take arrows from the backpack contents");
         helper.succeed();
     }
 
     @GameTest
-    public void augmentsUnlockFor30LevelsAndToggle(GameTestHelper helper) {
+    public void baysUnlockFor30LevelsAndTakeModules(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         player.giveExperienceLevels(29);
@@ -383,22 +378,41 @@ public final class TrueBackpacksGameTest {
         player.setItemSlot(EquipmentSlot.MAINHAND, backpack);
         BackpackItem.open(player, InteractionHand.MAIN_HAND);
         BackpackMenu menu = (BackpackMenu) player.containerMenu;
-        int magnet = BackpackMenu.UNLOCK_AUGMENT + BackpackAugment.MAGNET.bay();
-        check(!menu.clickMenuButton(player, magnet), "augment unlocked with 29 levels");
-        check(!menu.clickMenuButton(player, BackpackMenu.TOGGLE_AUGMENT), "locked augment could be toggled");
+        int unlockMagnet = BackpackMenu.UNLOCK_BAY + BackpackModule.MAGNET.bay();
+        check(!menu.clickMenuButton(player, unlockMagnet), "bay unlocked with 29 levels");
         player.giveExperienceLevels(1);
-        check(menu.clickMenuButton(player, magnet), "augment unlock with 30 levels failed");
-        check(player.experienceLevel == 0, "augment must cost 30 levels");
-        check(BackpackAugment.active(backpack, BackpackAugment.MAGNET), "unlocked magnet must start switched on");
-        check(!BackpackAugment.active(backpack, BackpackAugment.QUIVER), "other augments must stay locked");
-        check(menu.clickMenuButton(player, BackpackMenu.TOGGLE_AUGMENT + BackpackAugment.MAGNET.bay()), "toggle failed");
-        check(!BackpackAugment.active(backpack, BackpackAugment.MAGNET), "magnet not switched off");
-        check(BackpackAugment.unlocked(BackpackAugment.bits(backpack), BackpackAugment.MAGNET), "switching off must keep the unlock");
+        check(menu.clickMenuButton(player, unlockMagnet), "bay unlock with 30 levels failed");
+        check(player.experienceLevel == 0, "a bay must cost 30 levels");
+        check(menu.bayUnlocked(BackpackModule.MAGNET) && !menu.bayUnlocked(BackpackModule.QUIVER), "wrong bays unlocked");
+        check(!BackpackModule.active(backpack, BackpackModule.MAGNET), "an unlocked but empty bay must do nothing");
+
+        // Only module items fit (the magnet bay takes True Accessories' Universal Attractor, tag modules/magnet).
+        menu.setCarried(new ItemStack(Items.COMPASS));
+        check(!menu.clickMenuButton(player, BackpackMenu.USE_BAY + BackpackModule.MAGNET.bay()), "a compass was installed");
+        check(menu.getCarried().is(Items.COMPASS), "the rejected item left the cursor");
+
+        // An installed module comes out with the take-out button: onto the empty cursor, else into the inventory.
+        menu.setCarried(ItemStack.EMPTY);
+        BackpackModule.install(backpack, BackpackModule.MAGNET, new ItemStack(Items.COMPASS));
+        check(BackpackModule.active(backpack, BackpackModule.MAGNET), "installed module not active");
+        check(menu.clickMenuButton(player, BackpackMenu.TAKE_OUT + BackpackModule.MAGNET.bay()), "take out failed");
+        check(menu.getCarried().is(Items.COMPASS), "module not on the cursor after taking it out");
+        check(!BackpackModule.active(backpack, BackpackModule.MAGNET), "bay still holds the module");
+        check(BackpackModule.unlocked(BackpackModule.bays(backpack), BackpackModule.MAGNET), "taking out must keep the bay unlocked");
+        BackpackModule.install(backpack, BackpackModule.MAGNET, new ItemStack(Items.CLOCK));
+        check(menu.clickMenuButton(player, BackpackMenu.TAKE_OUT + BackpackModule.MAGNET.bay()), "take out with full cursor failed");
+        check(player.getInventory().contains(new ItemStack(Items.CLOCK)), "module did not go into the inventory");
+        check(!menu.clickMenuButton(player, BackpackMenu.TAKE_OUT + BackpackModule.QUIVER.bay()), "empty bay gave something out");
+
+        // Bays unlocked before the rework stored on/off bits above bit 2: they are ignored.
+        ItemStack old = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+        old.set(BackpackModule.Components.BAYS, 0b001001);
+        check(BackpackModule.bays(old) == 0b001, "old on/off bits not ignored");
         helper.succeed();
     }
 
     @GameTest
-    public void magnetPullsItemsIntoTheBackpack(GameTestHelper helper) {
+    public void magnetModulePullsItemsIntoTheBackpack(GameTestHelper helper) {
         ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
         ServerPlayer player = survivalWearing(helper, backpack);
         player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5)));
@@ -406,36 +420,19 @@ public final class TrueBackpacksGameTest {
                 player.getX() + 4, player.getY() + 0.5, player.getZ(), new ItemStack(Items.DIRT, 5));
         item.setNoPickUpDelay();
         helper.getLevel().addFreshEntity(item);
-        check(BackpackAugmentEffects.pullItems(player) == 0, "magnet must do nothing while locked");
-        BackSlot.worn(player).set(BackpackAugment.Components.AUGMENTS, BackpackAugment.unlock(0, BackpackAugment.MAGNET));
-        check(BackpackAugmentEffects.pullItems(player) >= 1, "magnet did not pull the item");
+        check(BackpackMagnet.pullItems(player) == 0, "magnet must do nothing while the bay is locked");
+        ItemStack worn = BackSlot.worn(player);
+        BackpackModule.setBays(worn, BackpackModule.unlock(0, BackpackModule.MAGNET));
+        check(BackpackMagnet.pullItems(player) == 0, "magnet must do nothing without a module");
+        // The Universal Attractor comes from True Accessories (not loaded in this test run); the bay logic only needs an
+        // installed stack, so any item stands in for it here.
+        BackpackModule.install(worn, BackpackModule.MAGNET, new ItemStack(Items.COMPASS));
+        check(BackpackMagnet.pullItems(player) >= 1, "magnet did not pull the item");
         check(item.getDeltaMovement().x < 0, "item does not fly towards the player");
         ItemStack dirt = new ItemStack(Items.DIRT, 5);
         BackpackPickup.insert(player, dirt);
         check(dirt.isEmpty(), "with the magnet, collected items must go into the backpack first");
         check(new BackpackContainer(BackSlot.worn(player)).getItem(0).is(Items.DIRT), "dirt not in the backpack");
-        helper.succeed();
-    }
-
-    @GameTest
-    public void toolBeltTakesTheBestToolFromTheBackpack(GameTestHelper helper) {
-        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
-        BackpackContainer fill = new BackpackContainer(backpack);
-        fill.setItem(2, new ItemStack(Items.DIAMOND_PICKAXE));
-        fill.setItem(3, new ItemStack(Items.IRON_AXE));
-        ServerPlayer player = survivalWearing(helper, backpack);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
-        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
-        helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
-        check(!BackpackAugmentEffects.equipBestTool(player, Blocks.STONE.defaultBlockState(), pos), "tool belt worked while locked");
-        BackSlot.worn(player).set(BackpackAugment.Components.AUGMENTS, BackpackAugment.unlock(0, BackpackAugment.TOOL_BELT));
-        check(BackpackAugmentEffects.equipBestTool(player, Blocks.STONE.defaultBlockState(), pos), "no tool swapped in for stone");
-        check(player.getMainHandItem().is(Items.DIAMOND_PICKAXE), "pickaxe not in hand: " + player.getMainHandItem());
-        check(new BackpackContainer(BackSlot.worn(player)).getItem(2).is(Items.STICK), "held item did not go into the backpack");
-        helper.getLevel().setBlockAndUpdate(pos, Blocks.OAK_LOG.defaultBlockState());
-        check(BackpackAugmentEffects.equipBestTool(player, Blocks.OAK_LOG.defaultBlockState(), pos), "no axe swapped in for wood");
-        check(player.getMainHandItem().is(Items.IRON_AXE), "axe not in hand: " + player.getMainHandItem());
-        check(!BackpackAugmentEffects.equipBestTool(player, Blocks.OAK_LOG.defaultBlockState(), pos), "swapped although the axe is best");
         helper.succeed();
     }
 
@@ -692,14 +689,14 @@ public final class TrueBackpacksGameTest {
         }
         double pickupMicros = (System.nanoTime() - start) / 1000.0 / rounds;
 
-        // Magnet, switched off: the per-tick check every wearer pays (worn backpack + augment bits).
+        // Magnet without a module: the per-tick check every wearer pays (worn backpack + bays bits).
         int magnetRounds = 20_000;
         for (int i = 0; i < 2_000; i++) {
-            BackpackAugmentEffects.pullItems(player);
+            BackpackMagnet.pullItems(player);
         }
         start = System.nanoTime();
         for (int i = 0; i < magnetRounds; i++) {
-            BackpackAugmentEffects.pullItems(player);
+            BackpackMagnet.pullItems(player);
         }
         double magnetOffMicros = (System.nanoTime() - start) / 1000.0 / magnetRounds;
 
@@ -712,17 +709,18 @@ public final class TrueBackpacksGameTest {
             item.setNoPickUpDelay();
             helper.getLevel().addFreshEntity(item);
         }
-        BackSlot.worn(player).set(BackpackAugment.Components.AUGMENTS, BackpackAugment.unlock(0, BackpackAugment.MAGNET));
-        int pulled = BackpackAugmentEffects.pullItems(player);
+        BackpackModule.setBays(BackSlot.worn(player), BackpackModule.unlock(0, BackpackModule.MAGNET));
+        BackpackModule.install(BackSlot.worn(player), BackpackModule.MAGNET, new ItemStack(Items.COMPASS));
+        int pulled = BackpackMagnet.pullItems(player);
         // Item entities of one kind may merge on spawn, so the count can be a little below 64; it is logged.
         check(pulled >= 48, "magnet benchmark expected about 64 items in range, got " + pulled);
         int busyRounds = 2_000;
         for (int i = 0; i < 200; i++) {
-            BackpackAugmentEffects.pullItems(player);
+            BackpackMagnet.pullItems(player);
         }
         start = System.nanoTime();
         for (int i = 0; i < busyRounds; i++) {
-            BackpackAugmentEffects.pullItems(player);
+            BackpackMagnet.pullItems(player);
         }
         double magnetBusyMicros = (System.nanoTime() - start) / 1000.0 / busyRounds;
 

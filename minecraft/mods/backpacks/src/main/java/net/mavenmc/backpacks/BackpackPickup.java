@@ -8,7 +8,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 
 /**
  * Picking up items while a backpack is worn (owner decision 2026-12-05): an item that already has a stack in the
- * backpack goes into the backpack first; when the inventory is full – or always with the Magnet augment (R3) – free
+ * backpack goes into the backpack first; when the inventory is full – or always with a magnet module (spec section 13) – free
  * backpack slots take anything else too.
  */
 public final class BackpackPickup {
@@ -38,8 +38,8 @@ public final class BackpackPickup {
         }
         boolean inventoryFull = player.getInventory().getSlotWithRemainingSpace(stack) == -1
                 && player.getInventory().getFreeSlot() == -1;
-        // With the Magnet augment (R3) collected items go into the backpack first, otherwise only when the inventory is full.
-        if (!stack.isEmpty() && (inventoryFull || BackpackAugment.active(worn, BackpackAugment.MAGNET))) {
+        // With a magnet module collected items go into the backpack first, otherwise only when the inventory is full.
+        if (!stack.isEmpty() && (inventoryFull || BackpackModule.active(worn, BackpackModule.MAGNET))) {
             for (int i = 0; i < size && !stack.isEmpty(); i++) {
                 if (items.get(i).isEmpty()) {
                     items.set(i, stack.split(stack.getMaxStackSize()));

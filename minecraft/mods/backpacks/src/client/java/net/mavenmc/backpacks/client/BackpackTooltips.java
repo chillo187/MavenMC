@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
 import net.mavenmc.backpacks.BackpackItem;
+import net.mavenmc.backpacks.BackpackModule;
 import net.mavenmc.backpacks.BackpackSlots;
 import net.mavenmc.backpacks.BackpackTooltip;
 import net.minecraft.ChatFormatting;
@@ -14,7 +15,8 @@ import net.minecraft.world.item.TooltipFlag;
 
 /**
  * Backpack tooltips (owner request 2026-12-07): the contents as a slot grid and, like True Accessories,
- * "Slot: Back" in gold and the mod name in blue italics.
+ * "Slot: Back" in gold and the mod name in blue italics; magnet modules (True Accessories' Universal Attractor) get a line
+ * that they fit the backpack's magnet bay.
  */
 final class BackpackTooltips {
     private BackpackTooltips() {
@@ -27,6 +29,13 @@ final class BackpackTooltips {
     }
 
     static void append(ItemStack stack, Item.TooltipContext context, TooltipFlag flag, List<Component> lines) {
+        if (BackpackModule.MAGNET.accepts(stack)) {
+            // True Accessories' Universal Attractor also works in the magnet bay (spec section 13); the line goes above
+            // the mod name, which True Accessories puts last.
+            lines.add(Math.max(1, lines.size() - 1), Component.translatable("tooltip.true_backpacks.attractor")
+                    .withStyle(ChatFormatting.DARK_GREEN));
+            return;
+        }
         if (!(stack.getItem() instanceof BackpackItem item)) {
             return;
         }

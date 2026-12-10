@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.mavenmc.backpacks.BackpackAugment;
+import net.mavenmc.backpacks.BackpackModule;
 import net.mavenmc.backpacks.BackpackDesign;
 import net.mavenmc.backpacks.BackpackMenu;
 import net.mavenmc.backpacks.BackpackSlots;
@@ -26,7 +26,8 @@ import net.minecraft.world.inventory.Slot;
 /**
  * The backpack screen (rework 2.0; R5 UI overhaul after the owner's reference, Backpacked, in vanilla greys). Panels drawn
  * by {@link BackpackStyle}: the backpack panel with the name in a tab above it (pencil to rename), a toolbar on the
- * right (sort, customise), the three augment bays on the left (lamp = on/off) and the vanilla player inventory below.
+ * right (sort, customise), the three module bays on the left (spec section 13: a click puts the module on the cursor in,
+ * the small button beside an installed module takes it out) and the vanilla player inventory below.
  * Locked slots show a lock; holding the left mouse button on the next one (or on a locked bay) for
  * {@link #HOLD_TICKS} ticks unlocks it – the server checks and pays the levels.
  */
@@ -36,6 +37,9 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     private static final Identifier SORT = TrueBackpacks.id("container/sort");
     private static final Identifier CUSTOMISE = TrueBackpacks.id("container/customise");
     static final Identifier BACK = TrueBackpacks.id("container/back");
+    private static final Identifier TAKE_OUT = TrueBackpacks.id("container/take_out");
+    /** True Accessories provides the Universal Attractor for the magnet bay (optional integration, spec section 13). */
+    private static final boolean ACCESSORIES = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("true_accessories");
     static final int HOLD_TICKS = 20;
 
     // Layout (relative to leftPos/topPos).
@@ -56,10 +60,10 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     static final int TOOLBAR_X = 180;
     static final int SORT_Y = 16;
     static final int CUSTOMISE_Y = 34;
-    static final int AUGMENT_PANEL_X = -45;
-    static final int AUGMENT_PANEL_Y = 8;
-    static final int AUGMENT_PANEL_W = 49;
-    static final int AUGMENT_PANEL_H = 84;
+    static final int MODULE_PANEL_X = -45;
+    static final int MODULE_PANEL_Y = 8;
+    static final int MODULE_PANEL_W = 49;
+    static final int MODULE_PANEL_H = 84;
     static final int BAY = 20;
     static final int BAY_STEP = 24;
     static final int BAY_X = -37;
@@ -67,7 +71,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
 
     private boolean customising;
     private Slot holding;
-    /** Augment bay being held to unlock, or -1. */
+    /** Module bay being held to unlock, or -1. */
     private int holdingBay = -1;
     private int heldTicks;
     private int lastMouseX;
@@ -154,9 +158,25 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
     }
 
+    /** The take-out button beside an installed module, or -1. */
+    private int takeOutAt(double mouseX, double mouseY) {
+        for (BackpackModule module : BackpackModule.values()) {
+            if (menu.moduleInstalled(module)
+                    && inside(mouseX, mouseY, bayX(leftPos) + BAY + 2, bayY(topPos, module.bay()) + 5, 9, 9)) {
+                return module.bay();
+            }
+        }
+        return -1;
+    }
+
+    /** Screen point of a take-out button (for tests). */
+    public int[] takeOutPoint(int bay) {
+        return new int[] {bayX(leftPos) + BAY + 6, bayY(topPos, bay) + 9};
+    }
+
     private int bayAt(double mouseX, double mouseY) {
         for (int bay = 0; bay < 3; bay++) {
-            if (inside(mouseX, mouseY, bayX(leftPos), bayY(topPos, bay), BAY + 9, BAY)) {
+            if (inside(mouseX, mouseY, bayX(leftPos), bayY(topPos, bay), BAY, BAY)) {
                 return bay;
             }
         }
@@ -219,8 +239,8 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         BackpackStyle.panel(graphics, x + TOOLBAR_PANEL_X, y + TOOLBAR_PANEL_Y, TOOLBAR_PANEL_W, TOOLBAR_PANEL_H,
                 x + TOOLBAR_PANEL_X + 5, y + TOOLBAR_PANEL_Y + 5, TOOLBAR_PANEL_W - 10, TOOLBAR_PANEL_H - 10);
         if (!customising) {
-            BackpackStyle.panel(graphics, x + AUGMENT_PANEL_X, y + AUGMENT_PANEL_Y, AUGMENT_PANEL_W, AUGMENT_PANEL_H,
-                    x + AUGMENT_PANEL_X + 5, y + AUGMENT_PANEL_Y + 5, -6 - (AUGMENT_PANEL_X + 5) + 1, AUGMENT_PANEL_H - 10);
+            BackpackStyle.panel(graphics, x + MODULE_PANEL_X, y + MODULE_PANEL_Y, MODULE_PANEL_W, MODULE_PANEL_H,
+                    x + MODULE_PANEL_X + 5, y + MODULE_PANEL_Y + 5, -6 - (MODULE_PANEL_X + 5) + 1, MODULE_PANEL_H - 10);
         }
         BackpackStyle.panel(graphics, x, y, WIDTH, BACKPACK_H, false);
         BackpackStyle.vanillaPanel(graphics, x, y + INVENTORY_Y, WIDTH, INVENTORY_H);
@@ -242,7 +262,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         }
         extractToolbar(graphics, customising ? -1 : mouseX, customising ? -1 : mouseY);
         if (!customising) {
-            extractAugments(graphics, mouseX, mouseY);
+            extractBays(graphics, mouseX, mouseY);
         }
     }
 
@@ -254,24 +274,35 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CUSTOMISE, bx + 3, topPos + CUSTOMISE_Y + 2, 11, 11);
     }
 
-    /** The three fixed bays (Magnet, Tool belt, Quiver): icon in a tan bay, lamp beside it once unlocked. */
-    private void extractAugments(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        int bits = menu.augments();
+    /**
+     * The three bays (Magnet, Tool belt, Quiver): locked – padlock (hold to unlock); unlocked and empty – the module's
+     * symbol faded; installed – the symbol in full and a take-out button beside it.
+     */
+    private void extractBays(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int hovered = bayAt(mouseX, mouseY);
-        for (BackpackAugment augment : BackpackAugment.values()) {
+        int hoveredTakeOut = takeOutAt(mouseX, mouseY);
+        for (BackpackModule module : BackpackModule.values()) {
             int x = bayX(leftPos);
-            int y = bayY(topPos, augment.bay());
-            boolean unlocked = BackpackAugment.unlocked(bits, augment);
-            BackpackStyle.slot(graphics, x, y, BAY, hovered == augment.bay());
-            if (unlocked) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TrueBackpacks.id("container/" + augment.id()), x + 2, y + 2, 16, 16);
-                BackpackStyle.lamp(graphics, x + BAY + 3, y + 7, BackpackAugment.enabled(bits, augment));
-            } else {
+            int y = bayY(topPos, module.bay());
+            BackpackStyle.slot(graphics, x, y, BAY, hovered == module.bay());
+            Identifier icon = TrueBackpacks.id("container/" + module.id());
+            if (!menu.bayUnlocked(module)) {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK, x + 2, y + 2, 16, 16, 0.55F);
-                if (holdingBay == augment.bay() && heldTicks > 0) {
+                if (holdingBay == module.bay() && heldTicks > 0) {
                     int h = Math.min(BAY - 2, heldTicks * (BAY - 2) / HOLD_TICKS);
                     BackpackStyle.holdFill(graphics, x + 1, y + BAY - 1 - h, x + BAY - 1, y + BAY - 1);
                 }
+            } else if (menu.moduleInstalled(module)) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x + 2, y + 2, 16, 16);
+                int bx = x + BAY + 2;
+                int by = y + 5;
+                if (hoveredTakeOut == module.bay()) {
+                    graphics.fill(bx - 1, by - 1, bx + 10, by + 10, 0x30FFFFFF);
+                }
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TAKE_OUT, bx, by, 9, 9);
+            } else {
+                boolean usable = module != BackpackModule.MAGNET || ACCESSORIES;
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x + 2, y + 2, 16, 16, usable ? 0.3F : 0.12F);
             }
         }
     }
@@ -317,7 +348,10 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         }
         int bay = bayAt(mouseX, mouseY);
         if (bay >= 0 && menu.getCarried().isEmpty()) {
-            graphics.setTooltipForNextFrame(font, augmentTooltip(BackpackAugment.values()[bay]), Optional.empty(), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, bayTooltip(BackpackModule.values()[bay]), Optional.empty(), mouseX, mouseY);
+        } else if (takeOutAt(mouseX, mouseY) >= 0) {
+            graphics.setTooltipForNextFrame(font, List.of(Component.translatable("gui.true_backpacks.module.take_out")),
+                    Optional.empty(), mouseX, mouseY);
         }
     }
 
@@ -333,25 +367,29 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         super.extractTooltip(graphics, mouseX, mouseY);
     }
 
-    private List<Component> augmentTooltip(BackpackAugment augment) {
-        int bits = menu.augments();
-        Component title = Component.translatable("augment.true_backpacks." + augment.id()).withStyle(ChatFormatting.YELLOW);
-        Component description = Component.translatable("augment.true_backpacks." + augment.id() + ".description")
+    private List<Component> bayTooltip(BackpackModule module) {
+        Component title = Component.translatable("module.true_backpacks." + module.id()).withStyle(ChatFormatting.YELLOW);
+        Component description = Component.translatable("module.true_backpacks." + module.id() + ".description")
                 .withStyle(ChatFormatting.GRAY);
-        if (!BackpackAugment.unlocked(bits, augment)) {
+        if (!menu.bayUnlocked(module)) {
             boolean affordable = minecraft.player != null && (minecraft.player.hasInfiniteMaterials()
-                    || minecraft.player.experienceLevel >= BackpackAugment.COST);
+                    || minecraft.player.experienceLevel >= BackpackModule.COST);
             return List.of(title, description,
-                    Component.translatable("gui.true_backpacks.unlock_cost", BackpackAugment.COST)
+                    Component.translatable("gui.true_backpacks.unlock_cost", BackpackModule.COST)
                             .withStyle(affordable ? ChatFormatting.GREEN : ChatFormatting.RED),
                     Component.translatable(affordable ? "gui.true_backpacks.hold_to_unlock" : "gui.true_backpacks.not_enough_levels")
                             .withStyle(ChatFormatting.GRAY));
         }
-        boolean on = BackpackAugment.enabled(bits, augment);
-        return List.of(title, description,
-                Component.translatable(on ? "gui.true_backpacks.augment.on" : "gui.true_backpacks.augment.off")
-                        .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED),
-                Component.translatable("gui.true_backpacks.augment.toggle").withStyle(ChatFormatting.DARK_GRAY));
+        if (menu.moduleInstalled(module)) {
+            return List.of(title, description,
+                    Component.translatable("gui.true_backpacks.module.installed").withStyle(ChatFormatting.GREEN));
+        }
+        if (module == BackpackModule.MAGNET && !ACCESSORIES) {
+            return List.of(title, description,
+                    Component.translatable("gui.true_backpacks.module.requires_accessories").withStyle(ChatFormatting.RED));
+        }
+        return List.of(title, description, Component.translatable("gui.true_backpacks.module.empty",
+                Component.translatable("module.true_backpacks." + module.id() + ".item")).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private List<Component> lockTooltip(BackpackMenu.BackpackSlot slot) {
@@ -407,11 +445,15 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BackpackMenu.SORT);
                 return true;
             }
+            int takeOut = takeOutAt(event.x(), event.y());
+            if (takeOut >= 0) {
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BackpackMenu.TAKE_OUT + takeOut);
+                return true;
+            }
             int bay = bayAt(event.x(), event.y());
             if (bay >= 0) {
-                BackpackAugment augment = BackpackAugment.values()[bay];
-                if (BackpackAugment.unlocked(menu.augments(), augment)) {
-                    minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BackpackMenu.TOGGLE_AUGMENT + bay);
+                if (menu.bayUnlocked(BackpackModule.values()[bay])) {
+                    minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BackpackMenu.USE_BAY + bay);
                 } else {
                     holdingBay = bay;
                     heldTicks = 0;
@@ -463,7 +505,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
         return super.hasClickedOutside(mouseX, mouseY, left, top)
-                && !inside(mouseX, mouseY, leftPos + AUGMENT_PANEL_X, topPos + AUGMENT_PANEL_Y, AUGMENT_PANEL_W, AUGMENT_PANEL_H)
+                && !inside(mouseX, mouseY, leftPos + MODULE_PANEL_X, topPos + MODULE_PANEL_Y, MODULE_PANEL_W, MODULE_PANEL_H)
                 && !inside(mouseX, mouseY, leftPos + TOOLBAR_PANEL_X, topPos + TOOLBAR_PANEL_Y, TOOLBAR_PANEL_W, TOOLBAR_PANEL_H)
                 && !inside(mouseX, mouseY, tabX(), topPos + TAB_Y, tabWidth(), TAB_H);
     }
@@ -473,11 +515,11 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         super.containerTick();
         if (holdingBay >= 0) {
             if (bayAt(lastMouseX, lastMouseY) != holdingBay
-                    || BackpackAugment.unlocked(menu.augments(), BackpackAugment.values()[holdingBay])) {
+                    || menu.bayUnlocked(BackpackModule.values()[holdingBay])) {
                 holdingBay = -1;
                 heldTicks = 0;
             } else if (++heldTicks >= HOLD_TICKS) {
-                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BackpackMenu.UNLOCK_AUGMENT + holdingBay);
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BackpackMenu.UNLOCK_BAY + holdingBay);
                 holdingBay = -1;
                 heldTicks = 0;
             }

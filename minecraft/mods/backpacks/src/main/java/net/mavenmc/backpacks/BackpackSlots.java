@@ -38,7 +38,7 @@ public final class BackpackSlots {
 
         static void register() {
             // Class loading registers the component type.
-            BackpackAugment.Components.register();
+            BackpackModule.Components.register();
         }
     }
 

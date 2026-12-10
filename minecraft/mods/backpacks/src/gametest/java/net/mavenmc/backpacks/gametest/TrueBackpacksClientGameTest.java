@@ -117,33 +117,59 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             }
             dump(context, "sorted", 900, 520);
 
-            // Augments (R3): hold the mouse on the locked Magnet bay to unlock it, then click it to switch it off.
+            // Module bays (spec section 13): hold the mouse on the locked Magnet bay to unlock it, click it with True
+            // Accessories' Universal Attractor on the cursor to install it, take it out with the button beside it.
             world.getServer().runCommand("xp add @a 40 levels");
             context.waitTicks(3);
             int[] bay = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).bayPoint(0));
             context.getInput().setCursorPos(bay[0] * scale, bay[1] * scale);
             context.waitTicks(3);
-            dump(context, "augment-locked", 900, 520);
+            dump(context, "bay-locked", 900, 520);
             context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(30);
             context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
-            boolean magnetOn = world.getServer().computeOnServer(server -> net.mavenmc.backpacks.BackpackAugment.active(
-                    server.getPlayerList().getPlayers().getFirst().getMainHandItem(), net.mavenmc.backpacks.BackpackAugment.MAGNET));
-            if (!magnetOn) {
+            boolean bayOpen = world.getServer().computeOnServer(server -> net.mavenmc.backpacks.BackpackModule.unlocked(
+                    net.mavenmc.backpacks.BackpackModule.bays(server.getPlayerList().getPlayers().getFirst().getMainHandItem()),
+                    net.mavenmc.backpacks.BackpackModule.MAGNET));
+            if (!bayOpen) {
                 throw new AssertionError("holding the mouse on the Magnet bay did not unlock it");
             }
-            dump(context, "augment-on", 900, 520);
+            dump(context, "bay-empty", 900, 520);
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                player.containerMenu.setCarried(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath("true_accessories", "universal_attractor"))));
+                player.containerMenu.broadcastChanges();
+            });
+            context.waitTicks(3);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
-            boolean magnetStillOn = world.getServer().computeOnServer(server -> net.mavenmc.backpacks.BackpackAugment.active(
-                    server.getPlayerList().getPlayers().getFirst().getMainHandItem(), net.mavenmc.backpacks.BackpackAugment.MAGNET));
-            if (magnetStillOn) {
-                throw new AssertionError("clicking the unlocked Magnet bay did not switch it off");
+            boolean installed = world.getServer().computeOnServer(server -> net.mavenmc.backpacks.BackpackModule.active(
+                    server.getPlayerList().getPlayers().getFirst().getMainHandItem(), net.mavenmc.backpacks.BackpackModule.MAGNET));
+            if (!installed) {
+                throw new AssertionError("clicking the Magnet bay with the Universal Attractor did not install it");
             }
             context.getInput().setCursorPos(0, 0);
             context.waitTicks(3);
-            dump(context, "augments", 900, 520);
+            dump(context, "bay-installed", 900, 520);
+            int[] takeOut = context.computeOnClient(client -> ((BackpackScreen) client.gui.screen()).takeOutPoint(0));
+            context.getInput().setCursorPos(takeOut[0] * scale, takeOut[1] * scale);
+            context.waitTicks(3);
+            dump(context, "bay-take-out", 900, 520);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            boolean onCursor = world.getServer().computeOnServer(server -> !server.getPlayerList().getPlayers().getFirst()
+                    .containerMenu.getCarried().isEmpty());
+            if (!onCursor) {
+                throw new AssertionError("the take-out button did not put the module on the cursor");
+            }
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                player.containerMenu.setCarried(ItemStack.EMPTY);
+                player.containerMenu.broadcastChanges();
+            });
+            context.waitTicks(3);
 
             // Customise backpack (R4): open with the brush button, choose the netherite design once unlocked.
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst()

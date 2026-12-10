@@ -45,10 +45,14 @@ public final class BackpackMenu extends ChestMenu {
         /** Sets the custom name, or removes it for {@code null}. */
         void setName(Component name);
 
-        /** Augment bits (see {@link BackpackAugment}). */
-        int augments();
+        /**
+         * The backpack item that carries the unlocked bays and installed modules ({@link BackpackModule}); for a
+         * placed backpack its stored item. Changes are made on this stack, then {@link #modulesChanged} is called.
+         */
+        ItemStack moduleHolder();
 
-        void setAugments(int bits);
+        default void modulesChanged() {
+        }
 
         BackpackDesign design();
 
@@ -63,14 +67,18 @@ public final class BackpackMenu extends ChestMenu {
 
     /** Menu button id: choose design ({@code SET_DESIGN + ordinal}). */
     public static final int SET_DESIGN = 30;
-    /** Data slots: 0 unlocked slots, 1 augments, 2 design, 3 design changeable, 4.. progress per design. */
+    /** Data slots: 0 unlocked slots, 1 bays (bits 0–2 unlocked, 3–5 module installed), 2 design, 3 design changeable, 4.. progress per design. */
     private static final int DATA_DESIGN = 2;
     private static final int DATA_CUSTOMISABLE = 3;
     private static final int DATA_PROGRESS = 4;
 
-    /** Menu button ids: unlock augment bay 0..2 ({@code UNLOCK_AUGMENT + bay}) and toggle it ({@code TOGGLE_AUGMENT + bay}). */
-    public static final int UNLOCK_AUGMENT = 10;
-    public static final int TOGGLE_AUGMENT = 20;
+    /**
+     * Menu button ids per bay 0..2: unlock it ({@code UNLOCK_BAY + bay}); use it ({@code USE_BAY + bay}: put the
+     * module on the cursor in, or open the installed module); take the module out ({@code TAKE_OUT + bay}).
+     */
+    public static final int UNLOCK_BAY = 10;
+    public static final int USE_BAY = 20;
+    public static final int TAKE_OUT = 40;
 
     /** Longest backpack name (owner decision 2026-12-09: 20 characters). */
     public static final int MAX_NAME_LENGTH = 20;
@@ -104,7 +112,7 @@ public final class BackpackMenu extends ChestMenu {
                 }
                 return switch (index) {
                     case 0 -> storage.unlocked();
-                    case 1 -> storage.augments();
+                    case 1 -> bayState(storage.moduleHolder());
                     case DATA_DESIGN -> storage.design().ordinal();
                     case DATA_CUSTOMISABLE -> storage.setDesignPossible() ? 1 : 0;
                     default -> owner instanceof ServerPlayer serverPlayer
@@ -150,9 +158,29 @@ public final class BackpackMenu extends ChestMenu {
         return data.get(0);
     }
 
-    /** Augment bits of the open backpack. */
-    public int augments() {
+    /** Bay state of the open backpack: bits 0–2 unlocked, bits 3–5 a module installed. */
+    public int bays() {
         return data.get(1);
+    }
+
+    /** Whether a bay of the open backpack is unlocked (client and server). */
+    public boolean bayUnlocked(BackpackModule module) {
+        return BackpackModule.unlocked(bays(), module);
+    }
+
+    /** Whether a module is installed in the bay (client and server). */
+    public boolean moduleInstalled(BackpackModule module) {
+        return (bays() & (1 << (module.bay() + 3))) != 0;
+    }
+
+    private static int bayState(ItemStack holder) {
+        int state = BackpackModule.bays(holder);
+        for (BackpackModule module : BackpackModule.values()) {
+            if (!BackpackModule.installed(holder, module).isEmpty()) {
+                state |= 1 << (module.bay() + 3);
+            }
+        }
+        return state;
     }
 
     /** Current design of the open backpack. */
@@ -180,17 +208,14 @@ public final class BackpackMenu extends ChestMenu {
             broadcastChanges();
             return true;
         }
-        if (id >= UNLOCK_AUGMENT && id < UNLOCK_AUGMENT + 3) {
-            return unlockAugment(player, BackpackAugment.values()[id - UNLOCK_AUGMENT]);
+        if (id >= UNLOCK_BAY && id < UNLOCK_BAY + 3) {
+            return unlockBay(player, BackpackModule.values()[id - UNLOCK_BAY]);
         }
-        if (id >= TOGGLE_AUGMENT && id < TOGGLE_AUGMENT + 3) {
-            BackpackAugment augment = BackpackAugment.values()[id - TOGGLE_AUGMENT];
-            if (!BackpackAugment.unlocked(storage.augments(), augment)) {
-                return false;
-            }
-            storage.setAugments(BackpackAugment.toggle(storage.augments(), augment));
-            broadcastChanges();
-            return true;
+        if (id >= USE_BAY && id < USE_BAY + 3) {
+            return useBay(player, BackpackModule.values()[id - USE_BAY]);
+        }
+        if (id >= TAKE_OUT && id < TAKE_OUT + 3) {
+            return takeOut(player, BackpackModule.values()[id - TAKE_OUT]);
         }
         if (id >= SET_DESIGN && id < SET_DESIGN + BackpackDesign.values().length) {
             BackpackDesign design = BackpackDesign.values()[id - SET_DESIGN];
@@ -227,22 +252,61 @@ public final class BackpackMenu extends ChestMenu {
         return true;
     }
 
-    private boolean unlockAugment(Player player, BackpackAugment augment) {
-        int bits = storage.augments();
-        if (BackpackAugment.unlocked(bits, augment)) {
+    private boolean unlockBay(Player player, BackpackModule module) {
+        ItemStack holder = storage.moduleHolder();
+        int bays = BackpackModule.bays(holder);
+        if (BackpackModule.unlocked(bays, module)) {
             return false;
         }
         if (!player.hasInfiniteMaterials()) {
-            if (player.experienceLevel < BackpackAugment.COST) {
+            if (player.experienceLevel < BackpackModule.COST) {
                 return false;
             }
-            player.giveExperienceLevels(-BackpackAugment.COST);
+            player.giveExperienceLevels(-BackpackModule.COST);
         }
-        storage.setAugments(BackpackAugment.unlock(bits, augment));
+        BackpackModule.setBays(holder, BackpackModule.unlock(bays, module));
+        storage.modulesChanged();
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.level().playSound(null, serverPlayer.blockPosition(), SoundEvents.PLAYER_LEVELUP,
                     SoundSource.PLAYERS, 0.6F, 1.0F);
         }
+        broadcastChanges();
+        return true;
+    }
+
+    /** Puts the module on the cursor into an unlocked, empty bay. (Opening module inventories comes with M2/M3.) */
+    private boolean useBay(Player player, BackpackModule module) {
+        ItemStack holder = storage.moduleHolder();
+        ItemStack carried = getCarried();
+        if (!BackpackModule.unlocked(BackpackModule.bays(holder), module) || !module.accepts(carried)
+                || !BackpackModule.installed(holder, module).isEmpty()) {
+            return false;
+        }
+        BackpackModule.install(holder, module, carried.split(1));
+        setCarried(carried);
+        storage.modulesChanged();
+        player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+                SoundSource.PLAYERS, 0.8F, 1.2F);
+        broadcastChanges();
+        return true;
+    }
+
+    /** Takes the module out of a bay, with its contents: onto the empty cursor, else into the inventory (or dropped). */
+    private boolean takeOut(Player player, BackpackModule module) {
+        ItemStack holder = storage.moduleHolder();
+        ItemStack installed = BackpackModule.installed(holder, module);
+        if (installed.isEmpty()) {
+            return false;
+        }
+        BackpackModule.install(holder, module, ItemStack.EMPTY);
+        storage.modulesChanged();
+        if (getCarried().isEmpty()) {
+            setCarried(installed);
+        } else {
+            player.getInventory().placeItemBackInInventory(installed);
+        }
+        player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+                SoundSource.PLAYERS, 0.8F, 0.9F);
         broadcastChanges();
         return true;
     }

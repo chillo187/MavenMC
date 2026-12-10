@@ -27,7 +27,7 @@ public final class TrueBackpacks implements ModInitializer {
     public void onInitialize() {
         BackpackSlots.register();
         BackpackItems.register();
-        BackpackAugmentEffects.register();
+        BackpackMagnet.register();
         PandaFeeding.register();
         DesignChallenges.register();
         DesignNotifier.register();

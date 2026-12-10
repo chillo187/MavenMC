@@ -74,13 +74,8 @@ public final class BackpackContainer extends SimpleContainer implements Backpack
     }
 
     @Override
-    public int augments() {
-        return BackpackAugment.bits(backpack);
-    }
-
-    @Override
-    public void setAugments(int bits) {
-        backpack.set(BackpackAugment.Components.AUGMENTS, bits);
+    public ItemStack moduleHolder() {
+        return backpack;
     }
 
     @Override

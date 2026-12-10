@@ -188,16 +188,15 @@ public final class BackpackBlockEntity extends BlockEntity implements Container,
     }
 
     @Override
-    public int augments() {
-        return backpack.isEmpty() ? 0 : BackpackAugment.bits(backpack);
-    }
-
-    @Override
-    public void setAugments(int bits) {
+    public ItemStack moduleHolder() {
         if (backpack.isEmpty()) {
             setUnlocked(BackpackSlots.START);
         }
-        backpack.set(BackpackAugment.Components.AUGMENTS, bits);
+        return backpack;
+    }
+
+    @Override
+    public void modulesChanged() {
         setChanged();
     }
 

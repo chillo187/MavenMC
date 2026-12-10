@@ -1,4 +1,4 @@
-// true_hud – True HUD: universal, freely arrangeable HUD made of modules (client-only).
+// true_hud – True HUD: universal, freely arrangeable HUD made of modules (client modules; optional server part for the Inspector).
 // Spec: docs/specs/TRUE_HUD.md
 
 plugins {

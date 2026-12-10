@@ -1,6 +1,10 @@
 package net.mavenmc.hud.client.modules;
 
 import java.util.HashMap;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.mavenmc.hud.network.InspectBlockPayload;
+import net.mavenmc.hud.network.InspectContentsPayload;
+import net.mavenmc.hud.server.InspectorServer;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
@@ -95,6 +99,12 @@ public final class InspectorModule implements HudModule {
     private int destroyStage = -1;
     private int detailTicks;
 
+    // I3 server part: container contents (only when the server has True HUD).
+    private static final int SLOT = 18;
+    private static final int ITEMS_PER_ROW = 9;
+    private List<net.minecraft.world.item.ItemStack> contents = List.of();
+    private int requestCooldown;
+
     private static final int GREY = 0xFFAAAAAA;
     private static final int GREEN = 0xFF55FF55;
     private static final int RED = 0xFFFF5555;
@@ -149,6 +159,7 @@ public final class InspectorModule implements HudModule {
             showBlock(minecraft, pos, minecraft.level.getBlockState(pos), false);
             // Breaking progress (Jade shows it as a bar): the block the player mines is the one he looks at.
             destroyStage = minecraft.gameMode != null && minecraft.gameMode.isDestroying() ? minecraft.gameMode.getDestroyStage() : -1;
+            requestContents(minecraft, pos);
             // Enchanting power can change while looking (bookshelves placed): recount once per second.
             if (++detailTicks >= 20 && lastState != null && lastState.getBlock() instanceof EnchantingTableBlock) {
                 detailTicks = 0;
@@ -160,8 +171,36 @@ public final class InspectorModule implements HudModule {
         clear();
     }
 
+    /**
+     * Asks the server for the contents of a block with a block entity, at most every 250 ms (like Jade), so the
+     * list stays current while looking. Nothing is sent when the server does not have True HUD.
+     */
+    private void requestContents(Minecraft minecraft, BlockPos pos) {
+        if (--requestCooldown > 0 || kind != Kind.BLOCK || minecraft.level.getBlockEntity(pos) == null
+                || !ClientPlayNetworking.canSend(InspectBlockPayload.TYPE)) {
+            return;
+        }
+        requestCooldown = InspectorServer.MIN_TICKS_BETWEEN_REQUESTS;
+        ClientPlayNetworking.send(new InspectBlockPayload(pos.immutable()));
+    }
+
+    /** Answer of the server part (game thread). */
+    public void acceptContents(Minecraft minecraft, InspectContentsPayload payload) {
+        if (kind != Kind.BLOCK || !payload.pos().equals(lastPos) || payload.items().equals(contents)) {
+            return;
+        }
+        contents = payload.items();
+        layout(minecraft);
+    }
+
+    /** Number of container entries shown (for the client game test). */
+    public int contentCount() {
+        return contents.size();
+    }
+
     private void clear() {
         kind = Kind.NONE;
+        contents = List.of();
         destroyStage = -1;
         lastPos = null;
         lastState = null;
@@ -172,6 +211,10 @@ public final class InspectorModule implements HudModule {
         Kind newKind = fluid ? Kind.FLUID : Kind.BLOCK;
         if (kind == newKind && state == lastState && pos.equals(lastPos)) {
             return;
+        }
+        if (!pos.equals(lastPos)) {
+            contents = List.of();
+            requestCooldown = 0; // ask at once for a new block
         }
         kind = newKind;
         lastPos = pos.immutable();
@@ -266,6 +309,11 @@ public final class InspectorModule implements HudModule {
             }
             addLine(tr("true_hud.inspector.enchanting_power", shelves), GREY);
         }
+    }
+
+    /** Combined amounts can exceed 999; shortened so they fit on the slot (like Jade). */
+    private static String shortCount(int count) {
+        return count < 1000 ? Integer.toString(count) : (count / 1000) + "k";
     }
 
     private void growth(int age, int maxAge) {
@@ -369,6 +417,10 @@ public final class InspectorModule implements HudModule {
             w = Math.max(w, minecraft.font.width(lines[i]));
             h += minecraft.font.lineHeight + 1;
         }
+        if (!contents.isEmpty()) {
+            w = Math.max(w, Math.min(contents.size(), ITEMS_PER_ROW) * SLOT);
+            h += 1 + ((contents.size() + ITEMS_PER_ROW - 1) / ITEMS_PER_ROW) * SLOT;
+        }
         if (living) {
             int healthWidth = healthText.isEmpty() ? heartsWidth() : 10 + minecraft.font.width(healthText);
             int armorWidth = armorText.isEmpty() ? 0 : 6 + 10 + minecraft.font.width(armorText);
@@ -431,6 +483,17 @@ public final class InspectorModule implements HudModule {
         for (int i = 0; i < lineCount; i++) {
             graphics.text(minecraft.font, lines[i], 0, y, lineColors[i], true);
             y += minecraft.font.lineHeight + 1;
+        }
+        if (!contents.isEmpty()) {
+            y += 1;
+            for (int i = 0; i < contents.size(); i++) {
+                net.minecraft.world.item.ItemStack stack = contents.get(i);
+                int x = (i % ITEMS_PER_ROW) * SLOT;
+                int itemY = y + (i / ITEMS_PER_ROW) * SLOT;
+                graphics.item(stack, x, itemY);
+                graphics.itemDecorations(minecraft.font, stack, x, itemY, stack.getCount() > 1 ? shortCount(stack.getCount()) : null);
+            }
+            y += ((contents.size() + ITEMS_PER_ROW - 1) / ITEMS_PER_ROW) * SLOT;
         }
         if (destroyStage >= 0) {
             int bar = width * (destroyStage + 1) / 10;

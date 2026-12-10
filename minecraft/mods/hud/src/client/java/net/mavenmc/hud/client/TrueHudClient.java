@@ -1,5 +1,6 @@
 package net.mavenmc.hud.client;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
@@ -107,7 +108,10 @@ public final class TrueHudClient implements ClientModInitializer {
         HudModules.register(new InventoryModule());
         HudModules.register(new ArmorModule());
         HudModules.register(new PotionModule());
-        HudModules.register(new InspectorModule());
+        InspectorModule inspector = new InspectorModule();
+        HudModules.register(inspector);
+        ClientPlayNetworking.registerGlobalReceiver(net.mavenmc.hud.network.InspectContentsPayload.TYPE,
+                (payload, context) -> inspector.acceptContents(context.client(), payload));
         HudModules.register(new PickupModule());
 
         loadPlugins();

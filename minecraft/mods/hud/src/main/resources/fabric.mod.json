@@ -9,8 +9,11 @@
   ],
   "license": "All-Rights-Reserved",
   "icon": "assets/true_hud/icon.png",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
+    "main": [
+      "net.mavenmc.hud.TrueHud"
+    ],
     "client": [
       "net.mavenmc.hud.client.TrueHudClient"
     ]

@@ -77,6 +77,15 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("the inspector should show the note of the note block, got: " + details);
             }
             context.takeScreenshot("true_hud-inspector");
+            // I3: contents of a chest from the server part (3 + 2 apples combine into one entry, plus a stick).
+            world.getServer().runCommand("execute as @a at @s run setblock ~ ~-1 ~ minecraft:chest{Items:[{Slot:0b,id:\"minecraft:apple\",count:3},{Slot:5b,id:\"minecraft:apple\",count:2},{Slot:9b,id:\"minecraft:stick\",count:1}]}");
+            context.waitTicks(15);
+            int chestEntries = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.InspectorModule)
+                    net.mavenmc.hud.client.HudModules.find(HudConfig.INSPECTOR).orElseThrow()).contentCount());
+            if (chestEntries != 2) {
+                throw new AssertionError("the inspector should show 2 combined chest entries from the server, got " + chestEntries);
+            }
+            context.takeScreenshot("true_hud-inspector-chest");
 
             // Pick-up Notifier (P1): two pick-ups of diamonds become one entry, experience gets its own entry.
             world.getServer().runCommand("execute as @a at @s run summon item ~ ~ ~ {Item:{id:\"minecraft:diamond\",count:3},PickupDelay:0}");

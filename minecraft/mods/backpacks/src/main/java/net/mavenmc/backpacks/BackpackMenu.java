@@ -303,7 +303,9 @@ public final class BackpackMenu extends ChestMenu {
         if (getCarried().isEmpty()) {
             setCarried(installed);
         } else {
-            player.getInventory().placeItemBackInInventory(installed);
+            if (!player.getInventory().add(installed)) {
+                player.drop(installed, false);
+            }
         }
         player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),
                 SoundSource.PLAYERS, 0.8F, 0.9F);

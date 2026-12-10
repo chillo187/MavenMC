@@ -17,6 +17,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.backpacks.BackSlot;
+import net.mavenmc.backpacks.client.TrueBackpacksClient;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
 import net.mavenmc.essentials.client.inventory.ClickRunner;
 import net.mavenmc.essentials.client.inventory.ContainerScreenAccess;
@@ -31,6 +33,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -46,6 +49,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
@@ -215,8 +219,9 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             String first = world.getServer().computeOnServer(server -> player(server).containerMenu.getSlot(0).getItem().toString());
             check(first.contains("apple"), "the key did not sort the backpack: " + first);
             close(context);
+            newItemsInBackpack(context, world);
 
-            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, new items, anvil, creative and backpack checked");
+            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, new items (also in the backpack), anvil, creative and backpack checked");
         }
     }
 
@@ -277,10 +282,57 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         context.waitTicks(3);
     }
 
+    /** Package E4 with True Backpacks: with a full inventory picked-up items go into the worn backpack. */
+    private static void newItemsInBackpack(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            player.getInventory().clearContent();
+            for (int slot = 0; slot < 36; slot++) {
+                player.getInventory().setItem(slot, new ItemStack(Items.BOWL, 64));
+            }
+            ItemStack backpack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("true_backpacks", "leather_backpack")));
+            backpack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.APPLE, 5))));
+            BackSlot.inventory(player).setItem(0, backpack);
+        });
+        context.waitTicks(30);
+        check(marked(context).isEmpty(), "stars before picking up into the backpack: " + marked(context));
+        // Apples join the apples in the backpack (no new stack), diamonds take the next free backpack slot.
+        for (ItemStack stack : List.of(new ItemStack(Items.APPLE, 3), new ItemStack(Items.DIAMOND, 2))) {
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = player(server);
+                ItemEntity item = new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(), stack.copy());
+                item.setNoPickUpDelay();
+                player.level().addFreshEntity(item);
+            });
+            context.waitTicks(8);
+        }
+        String backpack = world.getServer().computeOnServer(server -> BackSlot.worn(player(server))
+                .get(DataComponents.CONTAINER).stream().map(ItemStack::toString).toList().toString());
+        check(backpack.contains("8 minecraft:apple") && backpack.contains("2 minecraft:diamond"), "backpack contents: " + backpack);
+        int diamonds = NewItemMarks.BACKPACK_START + 1;
+        check(marked(context).equals(List.of(diamonds)), "stars after picking up into the backpack: " + marked(context));
+
+        context.getInput().setCursorPos(2, 2);
+        context.getInput().pressKey(TrueBackpacksClient.OPEN_KEY);
+        context.waitFor(client -> client.gui.screen() instanceof AbstractContainerScreen<?>);
+        context.waitTicks(5);
+        check(marked(context).equals(List.of(diamonds)), "stars in the open backpack: " + marked(context));
+        dump(context, "marks-backpack");
+        hoverSlot(context, 1);
+        check(marked(context).isEmpty(), "stars after hovering in the backpack: " + marked(context));
+        context.getInput().setCursorPos(2, 2);
+        close(context);
+        world.getServer().runOnServer(server -> {
+            BackSlot.inventory(player(server)).setItem(0, ItemStack.EMPTY);
+            player(server).getInventory().clearContent();
+        });
+        context.waitTicks(5);
+    }
+
     private static List<Integer> marked(ClientGameTestContext context) {
         return context.computeOnClient(client -> {
             List<Integer> slots = new ArrayList<>();
-            for (int slot = 0; slot < 41; slot++) {
+            for (int slot = 0; slot < NewItemMarks.SLOTS; slot++) {
                 if (NewItemMarks.isMarked(slot)) {
                     slots.add(slot);
                 }

@@ -19,6 +19,8 @@ public final class MarkRenderer {
     /** White and grey with a dark outline, so it can be tinted; the shine is a texture animation. */
     private static final Identifier STAR = TrueEssentials.id("marker/star");
     private static final int STAR_SIZE = 9;
+    /** The star is drawn a little smaller than its texture (owner request 2026-12-10). */
+    private static final float STAR_SCALE = 0.9F;
     private static final int HOTBAR_SLOTS = 9;
 
     private MarkRenderer() {
@@ -32,14 +34,27 @@ public final class MarkRenderer {
     /** Called for every drawn slot of a container screen; the position is relative to the panel like the slot's own. */
     public static void drawSlot(GuiGraphicsExtractor graphics, Slot slot, boolean hovered) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || slot.container != player.getInventory() || !NewItemMarks.isMarked(slot.getContainerSlot())) {
+        if (player == null) {
+            return;
+        }
+        int mark;
+        if (slot.container == player.getInventory()) {
+            mark = slot.getContainerSlot();
+        } else if (NewItemMarks.showsWornBackpack(player.containerMenu) && slot.index == slot.getContainerSlot()
+                && slot.index < NewItemMarks.SLOTS - NewItemMarks.BACKPACK_START) {
+            // The first slots of the backpack screen are the backpack's own, in order.
+            mark = NewItemMarks.BACKPACK_START + slot.getContainerSlot();
+        } else {
+            return;
+        }
+        if (!NewItemMarks.isMarked(mark)) {
             return;
         }
         MarkerSettings settings = TrueEssentialsClient.CONFIG.get().marker();
         if (hovered && settings.clearOnHover()) {
-            NewItemMarks.clear(slot.getContainerSlot());
+            NewItemMarks.clear(mark);
         } else if (slot.hasItem()) {
-            draw(graphics, settings, slot.getContainerSlot(), slot.x, slot.y);
+            draw(graphics, settings, mark, slot.x, slot.y);
         }
     }
 
@@ -62,7 +77,12 @@ public final class MarkRenderer {
 
     private static void draw(GuiGraphicsExtractor graphics, MarkerSettings settings, int slot, int x, int y) {
         int color = settings.markerColor() == MarkerColor.ITEM_NAME ? NewItemMarks.nameColor(slot) : settings.markerColor().argb();
-        int starX = settings.markerCorner() == MarkerCorner.TOP_LEFT ? x - 1 : x + 17 - STAR_SIZE;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, STAR, starX, y - 1, STAR_SIZE, STAR_SIZE, color);
+        float size = STAR_SIZE * STAR_SCALE;
+        float starX = settings.markerCorner() == MarkerCorner.TOP_LEFT ? x - 1 : x + 17 - size;
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(starX, y - 1);
+        graphics.pose().scale(STAR_SCALE, STAR_SCALE);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, STAR, 0, 0, STAR_SIZE, STAR_SIZE, color);
+        graphics.pose().popMatrix();
     }
 }

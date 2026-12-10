@@ -168,7 +168,8 @@ public final class InventoryScreens {
         return ClickRunner.start(InventoryAction.SORT, !MenuSlots.hasStorage(menu, minecraft.player));
     }
 
-    private static boolean isBackpack(AbstractContainerMenu menu) {
+    /** Whether the menu is the screen of a True Backpacks backpack. */
+    public static boolean isBackpack(AbstractContainerMenu menu) {
         // Asked only for chest-like menus: some vanilla menus (inventory, horse) have no type and would throw.
         return menu instanceof ChestMenu && BACKPACK_MENU.equals(BuiltInRegistries.MENU.getKey(menu.getType()));
     }

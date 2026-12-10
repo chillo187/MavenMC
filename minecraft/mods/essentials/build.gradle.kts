@@ -36,6 +36,15 @@ dependencies {
     localRuntime(project(":mods:backpacks"))
     localRuntime(project(":mods:accessories"))
     localRuntime(project(":mods:combat"))
+
+    // Optional True Backpacks integration (star on new items in the worn backpack): compile against its jar and the
+    // Trinkets API it uses, never bundle them. The code runs only when True Backpacks is installed.
+    val backpacksJar = files(rootProject.project(":mods:backpacks").tasks.named("jar"))
+    val trinkets = "maven.modrinth:trinkets-updated:${providers.gradleProperty("trinkets_version").get()}"
+    "clientCompileOnly"(backpacksJar)
+    "clientCompileOnly"(trinkets)
+    "gametestCompileOnly"(backpacksJar)
+    "gametestCompileOnly"(trinkets)
 }
 
 // Known GitHub Actions issue (Fabric docs): the test framework's network synchronizer can fail on CI runners.

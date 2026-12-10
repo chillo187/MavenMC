@@ -141,4 +141,8 @@ Highlighter. Client only, works on every server.
   item goes into a container, and after leaving the world.
 - The sign is the game's own "item taken" packet (mixin `ClientPacketListener.handleTakeItemEntity`, read-only, the same place as
   in True HUD). For one second after it the slots are watched for that item. Without stars or pick-ups nothing runs per tick.
+- **True Backpacks (owner request 2026-12-10):** items picked up into the worn backpack (full inventory, magnet module) get the
+  star in the backpack screen; it moves between backpack and inventory like elsewhere. Optional integration: compiled against
+  the True Backpacks jar, used only when it is installed. Backpacks opened from the hand show no stars.
+- The star is drawn at 90 % of its 9-pixel texture (owner request 2026-12-10).
 - The star is a white animated texture (`marker/star`) tinted with the color, so resource packs can replace it.

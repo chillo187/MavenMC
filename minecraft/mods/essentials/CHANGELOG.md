@@ -14,5 +14,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - Auto refill: when the last item in the hand is placed, eaten, thrown, dropped or a tool breaks, the next one comes from
   the inventory. Every case can be switched off; the rest of the hotbar is only used if wanted.
 - Newly picked-up items get an animated star in the inventory and on the hotbar (gold, white, cyan, red or the color of the
-  item name). It moves along with the item and disappears on hover or when the slot is selected.
+  item name). It moves along with the item and disappears on hover or when the slot is selected. Items that go into the
+  worn backpack of True Backpacks (full inventory, magnet module) get the star there.
 - The hotbar is left out (can be changed). Every button can be switched off.

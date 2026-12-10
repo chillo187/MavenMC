@@ -24,3 +24,4 @@ Open: icon (before 0.1.0 is finished).
 - 2026-12-10: owner feedback on E1 (hotbar) done; E2 approved as recommended and built.
 - 2026-12-10: E3 approved (refill after dropping on by default, backpack as a later step) and built.
 - 2026-12-10: E1 to E3 checked by the owner. E4 approved (gold by default; white, cyan, red, color of the item name) and built.
+- 2026-12-10: E4 checked; star 10 % smaller and also in the worn backpack (pick-up, magnet). E5 approved as recommended.

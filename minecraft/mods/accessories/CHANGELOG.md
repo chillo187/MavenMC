@@ -1,5 +1,8 @@
 # Changelog – True Accessories
 
+## 0.3.1 – 2026-12-10 (ready, not published)
+- Right click with an accessory in the hand puts it on (like armor); a worn piece is swapped into the hand.
+
 ## 0.3.0 – 2026-12-09 (ready, not published – owner decision: no public releases before all mods and the launcher are done)
 - S5: Vampire Fangs (heal 20 % of melee damage dealt, up to 3 hearts), Lucky Charm (clover necklace, +1 Fortune),
   Crystal Heart (necklace, +5 hearts), Snowshoes (walk on powder snow, 30 % faster on snow) – effects from Artifacts,

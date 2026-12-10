@@ -286,6 +286,31 @@ public final class TrueAccessoriesGameTest {
         helper.succeed();
     }
 
+    /** Right click puts an accessory on like armor (owner request 2026-12-10): free slot first, else swap. */
+    @GameTest
+    public void rightClickEquips(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        net.minecraft.world.InteractionHand main = net.minecraft.world.InteractionHand.MAIN_HAND;
+        player.setItemInHand(main, stack(Accessory.DIAMOND_RING));
+        check(net.mavenmc.accessories.AccessoryEquip.equip(player, main, Accessory.DIAMOND_RING)
+                && slot(player, "hand/ring").getItem(0).is(AccessoryItems.get(Accessory.DIAMOND_RING))
+                && player.getItemInHand(main).isEmpty(), "first ring not put on");
+        player.setItemInHand(main, stack(Accessory.EMERALD_RING));
+        net.mavenmc.accessories.AccessoryEquip.equip(player, main, Accessory.EMERALD_RING);
+        check(slot(player, "offhand/ring").getItem(0).is(AccessoryItems.get(Accessory.EMERALD_RING)),
+                "second ring not in the other hand's slot");
+        player.setItemInHand(main, stack(Accessory.AMETHYST_RING));
+        net.mavenmc.accessories.AccessoryEquip.equip(player, main, Accessory.AMETHYST_RING);
+        check(slot(player, "hand/ring").getItem(0).is(AccessoryItems.get(Accessory.AMETHYST_RING))
+                && player.getItemInHand(main).is(AccessoryItems.get(Accessory.DIAMOND_RING)), "third ring did not swap");
+        player.setItemInHand(main, stack(Accessory.COWBOY_HAT));
+        net.mavenmc.accessories.AccessoryEquip.equip(player, main, Accessory.COWBOY_HAT);
+        player.setItemInHand(main, stack(Accessory.COWBOY_HAT));
+        check(!net.mavenmc.accessories.AccessoryEquip.equip(player, main, Accessory.COWBOY_HAT)
+                && player.getItemInHand(main).getCount() == 1, "the same hat was swapped with itself");
+        helper.succeed();
+    }
+
     /** S5 (owner decision 2026-12-09): vampire fangs, lucky charm, crystal heart, snowshoes. */
     @GameTest
     public void s5AbilitiesWork(GameTestHelper helper) {

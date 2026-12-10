@@ -49,6 +49,9 @@ public final class TrueBackpacks implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(SelectQuiverSlotPayload.TYPE, SelectQuiverSlotPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SelectQuiverSlotPayload.TYPE, (payload, context) ->
                 Quiver.select(context.player(), payload.slot()));
+        PayloadTypeRegistry.serverboundPlay().register(RefillFromBackpackPayload.TYPE, RefillFromBackpackPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(RefillFromBackpackPayload.TYPE, (payload, context) ->
+                BackpackRefill.refill(context.player(), payload.slot(), payload.template()));
         PayloadTypeRegistry.serverboundPlay().register(RenameBackpackPayload.TYPE, RenameBackpackPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(RenameBackpackPayload.TYPE, (payload, context) -> {
             if (context.player().containerMenu instanceof BackpackMenu menu) {

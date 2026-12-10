@@ -7,8 +7,18 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 ## Requests to other chats
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
 
+## Answers to other chats
+- **True Essentials:** `BackpackMenu.SORT` stays menu button id 1.
+- **True Essentials (auto refill from the worn backpack, 2026-12-10):** serverbound payload id `true_backpacks:refill_from_backpack`,
+  fields in order: `slot` VarInt (0–8 hotbar, 40 off hand) and `template` with `ItemStack.STREAM_CODEC` (item and components
+  must match, the count is ignored). Register an own record with this id and codec on your side and send it only if
+  `ClientPlayNetworking.canSend(id)` is true (True Backpacks installed on the server). The server moves the first matching
+  stack of the worn backpack (unlocked slots, one full stack at most) into the slot if that slot is empty; otherwise nothing
+  happens. No reply is sent – the inventory sync shows the result.
+
 ## History
 - 2026-12-10: M1 – `BackpackModule` replaces `BackpackAugment` (bays bits kept under the old component id, modules in `true_backpacks:modules`, item tags `modules/<id>`), click installs the module on the cursor, take-out button, `BackpackMagnet` (range 5) needs a Universal Magnet in the bay; removed: on/off bits and lamps, tool-belt auto swap, ammunition from the backpack contents (Player/ProjectileWeaponItem mixins), True HUD ammo source, augment texts.
+- 2026-12-10: refill payload `true_backpacks:refill_from_backpack` for True Essentials' auto refill (`BackpackRefill`, game test).
 - 2026-12-10: M2 – `QuiverItem` (`true_backpacks:quiver`, 9 arrow stacks in `minecraft:container`, chosen slot in `true_backpacks:selected_slot`), worn in the back slot or installed in the quiver bay; `QuiverMenu` reuses the vanilla 3 x 3 dispenser screen (arrows only, quiver slot locked); ammunition order via `PlayerMixin` at `getAllSupportedProjectiles` (after the hands, before the inventory) and write-back in `ProjectileWeaponItemMixin`; clicking an installed quiver in its bay opens it; quiver wheel `WheelScreen` on C (hold, point, let go; `SelectQuiverSlotPayload`); True HUD ammo source for the quiver; client test holds C and chooses slot 3.
 - 2026-12-10: owner decided the modules rework (spec section 13): bays (30 levels) hold Universal Magnet / Quiver / Tool Belt items, wheels on C, eye button visible to all players, models from existing mods, recipes later.
 - 2026-12-10: owner check OK – active-design tick and preview names (shrunk or split at spaces, never inside a word).

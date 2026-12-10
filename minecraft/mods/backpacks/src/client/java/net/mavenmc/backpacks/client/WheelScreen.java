@@ -167,12 +167,13 @@ public final class WheelScreen extends Screen {
                 graphics.itemDecorations(font, stack, x + 2, y + 2);
             }
         }
-        graphics.centeredText(font, kind().title(), cx, cy - 4, 0xFFFFFFFF);
+        // Title and hint above the ring, the pointed arrow's name below it: nothing covers the crosshair or the hotbar.
+        graphics.centeredText(font, kind().title(), cx, cy - RADIUS - 34, 0xFFFFFFFF);
+        graphics.centeredText(font, Component.translatable("gui.true_backpacks.wheel.hint"), cx, cy - RADIUS - 22, 0xFFAAAAAA);
         ItemStack hovered = pointed >= 0 ? stacks.get(pointed) : ItemStack.EMPTY;
         if (!hovered.isEmpty()) {
-            graphics.centeredText(font, hovered.getHoverName(), cx, cy + RADIUS + 18, 0xFFFFFFFF);
+            graphics.centeredText(font, hovered.getHoverName(), cx, cy + RADIUS + 16, 0xFFFFFFFF);
         }
-        graphics.centeredText(font, Component.translatable("gui.true_backpacks.wheel.hint"), cx, cy + RADIUS + 30, 0xFFAAAAAA);
     }
 
     @Override

@@ -88,7 +88,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
                     + context.computeOnClient(client -> String.valueOf(client.hitResult == null ? null : client.hitResult.getType())));
             float yaw = context.computeOnClient(client -> client.player.getYRot());
             check(yaw > 8.0F && yaw < 30.0F, "the player should look to the zombie on the right, yaw " + yaw);
-            float cameraYaw = context.computeOnClient(client -> client.gameRenderer.mainCamera().yRot());
+            float cameraYaw = AimMath.wrapDegrees(context.computeOnClient(client -> client.gameRenderer.mainCamera().yRot()));
             check(Math.abs(cameraYaw) < 0.5F, "the camera itself must not turn, yaw " + cameraYaw);
             dump(context, "shoulder-target");
             float before = health(context, zombie);

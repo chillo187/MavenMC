@@ -43,3 +43,4 @@ decimals switch, spec 25) built, waiting for the owner's check.
 - 2026-12-09: owner approved B6 → HB5 mini-boss bars (Warden, Elder Guardian, Ravager by default; spec 24).
 - 2026-12-10: owner final check passed – HB4 and HB5 accepted, True HealthBar 0.1.0 complete (not released).
 - 2026-12-10: HB6 – two own number fonts (Blocky, Outline) and a decimals switch for damage numbers (spec 25).
+- 2026-12-10: third number font redone – "Outline" (rejected by the owner) replaced by "Impact" (bold italic, shade, outline, shadow).

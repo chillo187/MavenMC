@@ -222,12 +222,12 @@
   "true_healthbar.screen.decimals": "Decimals",
   "true_healthbar.screen.font.vanilla": "Vanilla",
   "true_healthbar.screen.font.blocky": "Blocky",
-  "true_healthbar.screen.font.outline": "Outline",
   "true_healthbar.config.numberFont": "Number font",
   "true_healthbar.config.numberFont.vanilla": "Vanilla",
   "true_healthbar.config.numberFont.blocky": "Blocky",
-  "true_healthbar.config.numberFont.outline": "Outline",
-  "true_healthbar.config.numberFont.tooltip": "Vanilla: the Minecraft font. Blocky: thick digits. Outline: thin digits with a dark edge, readable everywhere.",
+  "true_healthbar.config.numberFont.tooltip": "Vanilla: the Minecraft font. Blocky: thick flat digits. Impact: bold italic digits with shade, outline and shadow.",
   "true_healthbar.config.numberDecimals": "Decimals",
-  "true_healthbar.config.numberDecimals.tooltip": "On: \"4.5\". Off: whole numbers (\"5\")."
+  "true_healthbar.config.numberDecimals.tooltip": "On: \"4.5\". Off: whole numbers (\"5\").",
+  "true_healthbar.screen.font.impact": "Impact",
+  "true_healthbar.config.numberFont.impact": "Impact"
 }

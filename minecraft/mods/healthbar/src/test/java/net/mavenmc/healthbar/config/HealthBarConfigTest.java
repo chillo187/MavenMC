@@ -35,7 +35,7 @@ class HealthBarConfigTest {
             b.bossHead = true;
             b.bossColor = BossColor.RED;
             b.bossNameColor = NameColor.GOLD;
-            b.numberFont = NumberFont.OUTLINE;
+            b.numberFont = NumberFont.IMPACT;
             b.numberDecimals = false;
         });
         JsonObject json = HealthBarConfig.CODEC.encodeStart(JsonOps.INSTANCE, changed).getOrThrow().getAsJsonObject();
@@ -58,6 +58,8 @@ class HealthBarConfigTest {
         json.addProperty("bossStyle", "frost");
         assertEquals(BossStyle.VANILLA, HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().bossStyle());
         assertEquals(BossColor.AUTO, HealthBarConfig.DEFAULTS.bossColor());
+        json.addProperty("numberFont", "outline");
+        assertEquals(NumberFont.IMPACT, HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().numberFont());
         json.addProperty("barType", "type_15");
         assertEquals(BarType.TYPE_8, HealthBarConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().barType());
         assertEquals(NameColor.AUTO, HealthBarConfig.DEFAULTS.bossNameColor());

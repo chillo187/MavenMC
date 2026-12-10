@@ -14,7 +14,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   block list (Ender Dragon, Wither and the True Weapons training dummy by default). Armor stands never get a bar.
 - Damage numbers like luavixen's Damage Numbers: own hits by default, optionally others' hits, damage on you,
   healing on you and on others; size and colours for small, medium, big hits and healing. In singleplayer the real
-  damage of a hit is shown, also beyond the remaining health. Three number fonts (Vanilla, Blocky, Outline);
+  damage of a hit is shown, also beyond the remaining health. Three number fonts (Vanilla, Blocky, Impact);
   decimals can be switched off.
 - Boss bars: size, height, health text, name on/off and name colour, bar colour (Auto keeps the vanilla colour of
   each bar). Styles: Vanilla, Immortal and Nameless Guardian (EEEAB's Mobs: Custom Bossbars), and nine own frames –

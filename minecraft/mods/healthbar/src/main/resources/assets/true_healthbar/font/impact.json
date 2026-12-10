@@ -2,9 +2,9 @@
   "providers": [
     {
       "type": "bitmap",
-      "file": "true_healthbar:font/outline.png",
-      "height": 10,
-      "ascent": 8,
+      "file": "true_healthbar:font/impact.png",
+      "height": 12,
+      "ascent": 10,
       "chars": [
         "0123456789.+-x\u0000\u0000"
       ]

@@ -403,8 +403,9 @@ True Accessories `MimicHealthBarHider` (true while a Mimic rests as a chest).
 
 ## 25. HB6 – number fonts and decimals (owner request 2026-12-10)
 - Setting `numberFont` (H screen numbers tab "Font ◀ ▶"): `VANILLA` (default), `BLOCKY` (thick 2-pixel digits,
-  flat, after the owner's screenshot), `OUTLINE` (Claude's recommendation: thin classic digits with a dark
-  1-pixel outline, readable on bright sky, snow and in caves). Both own fonts are bitmap fonts
+  flat, after the owner's screenshot), `IMPACT` (Claude's choice: bold italic 6x9 digits with a light-to-dark
+  shade, a dark outline and a drop shadow – the punchy look of RPG damage numbers; replaced the first idea "Outline",
+  the plain thin digits with a dark edge, which the owner rejected on 2026-12-10; a saved `outline` loads as Impact). Both own fonts are bitmap fonts
   (`tools/healthbar/make_number_fonts.py`, `assets/true_healthbar/font/*.json`) for `0-9 . + - x`; other characters
   fall back to the vanilla font. White glyphs, tinted by the number colour.
 - Setting `numberDecimals` (toggle "Decimals", default on): off shows whole numbers (4.5 → 5, 4.05 → 4; a hit

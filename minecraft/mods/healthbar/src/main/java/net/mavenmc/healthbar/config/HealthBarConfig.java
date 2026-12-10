@@ -64,7 +64,7 @@ import net.mavenmc.healthbar.bar.NumberFont;
  * @param bossNameColor  colour of the boss name (AUTO = the colour of the style)
  * @param miniBoss       strong mobs without a boss bar get one while you fight them (HB5)
  * @param miniBossList   entity ids of those mini-bosses, separated by commas
- * @param numberFont     font of the damage numbers (vanilla, blocky, outline)
+ * @param numberFont     font of the damage numbers (vanilla, blocky, impact)
  * @param numberDecimals damage numbers with one decimal ("4.5") or whole numbers ("5")
  */
 public record HealthBarConfig(boolean enabled, BarType barType, int scale, int offsetX, int offsetY, int range,
@@ -125,6 +125,16 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             ? com.mojang.serialization.DataResult.success(s)
             : com.mojang.serialization.DataResult.error(() -> "not a colour #RRGGBB: " + s));
 
+    /** Number font by name; the removed "outline" font loads as Impact, unknown names as Vanilla. */
+    private static final Codec<NumberFont> FONT_CODEC = Codec.STRING.xmap(name -> {
+        for (NumberFont font : NumberFont.values()) {
+            if (font.name().equalsIgnoreCase(name)) {
+                return font;
+            }
+        }
+        return "outline".equalsIgnoreCase(name) ? NumberFont.IMPACT : NumberFont.VANILLA;
+    }, font -> font.name().toLowerCase(java.util.Locale.ROOT));
+
     private static final MapCodec<Numbers> NUMBERS = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "damageNumbers", DEFAULTS.damageNumbers()).forGetter(Numbers::damageNumbers),
             ConfigField.of(Codec.BOOL, "playerDamage", DEFAULTS.playerDamage()).forGetter(Numbers::playerDamage),
@@ -137,7 +147,7 @@ public record HealthBarConfig(boolean enabled, BarType barType, int scale, int o
             ConfigField.of(Codec.BOOL, "healingOthers", DEFAULTS.healingOthers()).forGetter(Numbers::healingOthers),
             ConfigField.of(COLOR, "colorHeal", DEFAULTS.colorHeal()).forGetter(Numbers::colorHeal),
             ConfigField.of(Codec.intRange(MIN_NUMBER_SCALE, MAX_NUMBER_SCALE), "numberScale", DEFAULTS.numberScale()).forGetter(Numbers::numberScale),
-            ConfigField.of(ConfigField.enumCodec(NumberFont.class), "numberFont", DEFAULTS.numberFont()).forGetter(Numbers::numberFont),
+            ConfigField.of(FONT_CODEC, "numberFont", DEFAULTS.numberFont()).forGetter(Numbers::numberFont),
             ConfigField.of(Codec.BOOL, "numberDecimals", DEFAULTS.numberDecimals()).forGetter(Numbers::numberDecimals)
     ).apply(instance, Numbers::new));
 

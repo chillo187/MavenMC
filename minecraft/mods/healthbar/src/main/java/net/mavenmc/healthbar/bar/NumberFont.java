@@ -10,8 +10,11 @@ public enum NumberFont {
     VANILLA(null),
     /** Thick 2-pixel strokes, flat (owner screenshot 2026-12-10). */
     BLOCKY("blocky"),
-    /** Thin classic digits with a dark outline, readable on bright and dark backgrounds. */
-    OUTLINE("outline");
+    /**
+     * Bold italic digits with a light-to-dark shade, a dark outline and a drop shadow – the punchy look of RPG damage
+     * numbers, readable on any background (replaced the plain "Outline" font, owner feedback 2026-12-10).
+     */
+    IMPACT("impact");
 
     private final String id;
 

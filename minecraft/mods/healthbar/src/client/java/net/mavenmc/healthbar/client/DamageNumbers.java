@@ -276,14 +276,14 @@ public final class DamageNumbers {
     }
 
     private static final Style BLOCKY = font(NumberFont.BLOCKY);
-    private static final Style OUTLINE = font(NumberFont.OUTLINE);
+    private static final Style IMPACT = font(NumberFont.IMPACT);
 
     /** Text style for the chosen number font (HB6). */
     static Style style(NumberFont font) {
         return switch (font) {
             case VANILLA -> Style.EMPTY;
             case BLOCKY -> BLOCKY;
-            case OUTLINE -> OUTLINE;
+            case IMPACT -> IMPACT;
         };
     }
 

@@ -110,6 +110,20 @@ class HudConfigTest {
     }
 
     @Test
+    void version6PickupsAtTheOldDefaultPlaceMoveIntoTheCorner() throws IOException {
+        Path file = dir.resolve("true_hud.json");
+        Files.writeString(file, """
+                {"schemaVersion": 6, "modules": {
+                  "true_hud:pickups": {"visible": true, "anchor": "BOTTOM_RIGHT", "offsetX": 8, "offsetY": 24}
+                }}""", StandardCharsets.UTF_8);
+
+        HudConfig config = ConfigLoader.load(file, HudConfig.SPEC).value();
+
+        assertEquals(0, config.layout(HudConfig.PICKUPS).offsetX());
+        assertEquals(0, config.layout(HudConfig.PICKUPS).offsetY());
+    }
+
+    @Test
     void version4ArmorAtTheOldDefaultPlaceMovesToTheReferenceLayout() throws IOException {
         Path file = dir.resolve("true_hud.json");
         Files.writeString(file, """

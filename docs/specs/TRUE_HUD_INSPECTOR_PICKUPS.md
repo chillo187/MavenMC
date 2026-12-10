@@ -64,7 +64,7 @@
 | What is shown | items (on), experience (on, as value), picked-up arrows (on) | same |
 | Disable in creative | option (off) | same |
 | Hidden items list | option (empty) | same, edited in the settings |
-| Place | bottom right, offset 8/4, list up to half the screen height | bottom right above the hotbar area (owner decision 4), movable in the editor |
+| Place | bottom right, offset 8/4, list up to half the screen height | flush in the bottom right corner (owner decision 4, changed 2026-12-10), movable in the editor |
 | Entry | icon (on), item name (on), amount as text (`TEXT`; also sprite/both/off), single count shown (on), inventory total (off), rarity colour (on) | same |
 | Background | `CHAT` (also none / tooltip) | same three styles |
 | Combine entries | `EXCLUDE_NAMED` (also always / never) | same |
@@ -112,7 +112,7 @@ Benchmark (inspector + pickups visible) like section 4 of `TRUE_HUD.md`; target 
 1. Inspector and pickups first without a server part; container contents etc. later as package I3.
 2. Inspector always shown, switch off in the editor, no key binding.
 3. No "only with a certain item" requirement (Jade Addons option).
-4. Pickups bottom right above the hotbar area.
+4. Pickups bottom right above the hotbar area; changed 2026-12-10 (owner check): flush in the bottom right corner.
 5. No pickups of other players.
 6. Themes and sounds (Loot Journal) later.
 7. (2026-12-10) No registry id, coordinates, distance, block face or block states in the inspector.

@@ -77,8 +77,8 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
             POTION, ModuleLayout.at(true, Anchor.TOP_RIGHT, 4, 4),
             // Like Jade: top centre, dark background (Jade overlay alpha 0.7), shown by default (owner decision).
             INSPECTOR, ModuleLayout.at(true, Anchor.TOP_CENTER, 0, 2).withBackgroundOpacity(70),
-            // Bottom right above the hotbar area (owner decision 4); each entry has its own background.
-            PICKUPS, ModuleLayout.at(true, Anchor.BOTTOM_RIGHT, 8, 24));
+            // Flush in the bottom right corner (owner check 2026-12-10); each entry has its own background.
+            PICKUPS, ModuleLayout.at(true, Anchor.BOTTOM_RIGHT, 0, 0));
 
     public static final HudConfig DEFAULTS = new HudConfig(true, 100, InventoryLayout.HORIZONTAL, false,
             DurabilityStyle.PERCENT, 10, true, true, PotionStyle.ICON_TIME, true, Map.of(), PickupSettings.DEFAULTS);
@@ -110,7 +110,7 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
      * the HUD size to 100 %, drops entries of removed modules and of modules with new default places, and removes
      * the saved background so the new default (none) applies.
      */
-    public static final ConfigSpec<HudConfig> SPEC = new ConfigSpec<>(MOD_ID, 6, CODEC, DEFAULTS, List.of(
+    public static final ConfigSpec<HudConfig> SPEC = new ConfigSpec<>(MOD_ID, 7, CODEC, DEFAULTS, List.of(
             new ConfigMigration(1, json -> {
                 json.addProperty("hudScale", 100);
                 if (json.has("modules") && json.get("modules").isJsonObject()) {
@@ -175,6 +175,24 @@ public record HudConfig(boolean enabled, int hudScale, InventoryLayout inventory
                     modules.remove("true_hud:durability");
                 }
                 json.remove("ammoOnlyWithWeapon");
+                return json;
+            }),
+            // Version 7 (2026-12-10, owner check): the Pick-up Notifier sits flush in the bottom right corner. A saved
+            // entry still at the old default place (8/24) moves there; a place the player chose is kept.
+            new ConfigMigration(6, json -> {
+                if (json.has("modules") && json.get("modules").isJsonObject()) {
+                    JsonObject modules = json.getAsJsonObject("modules");
+                    if (modules.has(PICKUPS) && modules.get(PICKUPS).isJsonObject()) {
+                        JsonObject pickups = modules.getAsJsonObject(PICKUPS);
+                        boolean oldPlace = "BOTTOM_RIGHT".equals(pickups.has("anchor") ? pickups.get("anchor").getAsString() : "")
+                                && pickups.has("offsetX") && pickups.get("offsetX").getAsInt() == 8
+                                && pickups.has("offsetY") && pickups.get("offsetY").getAsInt() == 24;
+                        if (oldPlace) {
+                            pickups.addProperty("offsetX", 0);
+                            pickups.addProperty("offsetY", 0);
+                        }
+                    }
+                }
                 return json;
             })));
 

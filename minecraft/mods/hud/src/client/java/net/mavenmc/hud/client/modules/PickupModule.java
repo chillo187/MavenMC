@@ -272,7 +272,9 @@ public final class PickupModule implements HudModule {
     @Override
     public int height(Minecraft minecraft) {
         int rows = visibleRows(minecraft);
-        return rows == 0 ? 0 : rows * ROW - 2;
+        // The entry backgrounds reach the outer edge of the module box (2 px padding), so with offset 0 they sit
+        // flush in the screen corner.
+        return rows == 0 ? 0 : rows * ROW - 3;
     }
 
     @Override
@@ -293,7 +295,7 @@ public final class PickupModule implements HudModule {
             int x = width - rowWidth + slide; // right-aligned rows, leaving to the right (screen edge)
             int y = row * ROW;
             int textY = y + (ICON - minecraft.font.lineHeight) / 2 + 1;
-            drawBackground(graphics, settings.background(), x - 2, y - 1, rowWidth + 4, ROW - 2 + 2, alpha);
+            drawBackground(graphics, settings.background(), x - 2, y - 1, rowWidth + 4, ROW, alpha);
             int textX = x;
             if (settings.showIcon()) {
                 if (experienceIcon == null) {

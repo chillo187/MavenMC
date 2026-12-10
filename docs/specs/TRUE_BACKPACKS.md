@@ -186,7 +186,13 @@ Quivers (worn in its own Trinkets slot, bows draw from it first), Simple Quiver 
 8. **Models:** belt and quiver models come from existing mods (owner: nothing self-made), only recoloured or lightly
    adapted; the quiver follows our quiver icon (traced vanilla quiver). Candidates are shown to the owner first.
 9. Crafting recipes for Quiver and Tool Belt: decided later (owner).
-10. Packages: **M1** bays take modules, take-out button, magnet via Universal Magnet, old code removed · **M2**
+11. **Handling (owner feedback 2026-12-10):** modules go in and out of the bays by drag and drop (shift-click works
+    too); an open button beside the quiver and tool belt bays opens their inventory (none for the magnet); a module
+    screen opened from a bay has a back arrow to the backpack, like "Customise backpack". Quiver and tool belt fill
+    like a bundle: drag the module onto items or the items onto the module (also onto a module installed in a bay);
+    right-click takes the last stack out. Their tooltip looks like the bundle's (items, or "Empty" with a description,
+    and the fill bar). Sneak + right-click puts the quiver on the back.
+10. Packages: **M1** bays take modules (drag and drop since 2026-12-10), magnet via Universal Magnet, old code removed · **M2**
     Quiver item, inventory, back slot, ammunition order, quiver wheel, True HUD ammo source · **M3** Tool Belt item,
     inventory, belt slot, tool wheel · **M4** rendering (quiver on the back with arrows and fill level, belt with two
     tools, tools at the backpack's sides, eye button) – after the owner chose the models · **M5** polish, tooltips,

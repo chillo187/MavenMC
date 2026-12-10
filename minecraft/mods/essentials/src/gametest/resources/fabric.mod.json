@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "true_essentials_gametest",
+  "version": "1.0.0",
+  "name": "True Essentials - Game Tests",
+  "description": "Automated in-world tests for True Essentials. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.mavenmc.essentials.gametest.TrueEssentialsGameTest"
+    ],
+    "fabric-client-gametest": [
+      "net.mavenmc.essentials.gametest.TrueEssentialsClientGameTest"
+    ]
+  },
+  "depends": {
+    "true_essentials": "*"
+  }
+}

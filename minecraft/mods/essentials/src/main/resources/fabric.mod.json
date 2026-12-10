@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "true_essentials",
+  "version": "${version}",
+  "name": "True Essentials",
+  "description": "Quality-of-life features for Minecraft: sort inventories and chests and move items with one key or button.",
+  "authors": [
+    "MavenMC"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.mavenmc.essentials.TrueEssentials"
+    ],
+    "client": [
+      "net.mavenmc.essentials.client.TrueEssentialsClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "true_essentials.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "true_core": ">=0.3.0"
+  }
+}

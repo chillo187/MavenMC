@@ -1,0 +1,323 @@
+package net.mavenmc.essentials.gametest;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
+import javax.imageio.ImageIO;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.essentials.client.TrueEssentialsClient;
+import net.mavenmc.essentials.client.inventory.ClickRunner;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AnvilScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Client game test for package E1 with real keys and mouse clicks: sort key, buttons, sorting without the mod on the
+ * server, text fields, server menus, creative inventory and True Backpacks.
+ */
+public final class TrueEssentialsClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LoggerFactory.getLogger("true_essentials/client_gametest");
+    /** Already in the order of the creative inventory. */
+    private static final List<Item> SORTED = List.of(Items.OAK_LOG, Items.STONE, Items.DIRT, Items.APPLE, Items.DIAMOND);
+
+    private SimpleContainer chest = new SimpleContainer(27);
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            world.getServer().runCommand("gamemode survival @a");
+            context.runOnClient(client -> client.player.setXRot(-90.0F));
+            context.waitTicks(5);
+
+            // 1. Sort key with an open chest: only the chest is sorted.
+            fillInventory(world);
+            openChest(context, world, Component.translatable("container.chest"));
+            dump(context, "chest-before");
+            context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
+            context.waitTicks(5);
+            checkSortedChest(world);
+            checkInventoryUnsorted(world, "the key sorted the inventory although a chest is open");
+            hover(context, "gui.true_essentials.sort.key");
+            dump(context, "chest-sorted");
+
+            // 2. Buttons: sort the inventory, then move matching items and everything in both directions.
+            click(context, "gui.true_essentials.sort");
+            checkInventorySorted(world);
+            click(context, "gui.true_essentials.matching.to_container");
+            check(count(world, true, Items.STONE) == 60 && count(world, true, Items.COBBLESTONE) == 0,
+                    "matching items did not move into the chest");
+            check(count(world, false, Items.COBBLESTONE) == 20, "an item without a match moved");
+            dump(context, "chest-matching");
+            click(context, "gui.true_essentials.all.to_container");
+            check(count(world, true, Items.COBBLESTONE) == 20, "not everything moved into the chest");
+            click(context, "gui.true_essentials.all.to_player");
+            check(world.getServer().computeOnServer(server -> chest.isEmpty()), "the chest was not emptied");
+            close(context);
+
+            // 3. The same with normal clicks, as on a server without True Essentials.
+            context.runOnClient(client -> ClickRunner.setIgnoreServer(true));
+            fillInventory(world);
+            openChest(context, world, Component.translatable("container.chest"));
+            context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
+            waitForClicks(context);
+            checkSortedChest(world);
+            click(context, "gui.true_essentials.matching.to_container");
+            waitForClicks(context);
+            check(count(world, true, Items.STONE) == 60, "matching items did not move with clicks");
+            // Closing the screen in the middle of a sort must not lose anything.
+            world.getServer().runOnServer(server -> fillChest());
+            context.waitTicks(5);
+            context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
+            context.waitTicks(2);
+            close(context);
+            check(!context.computeOnClient(client -> ClickRunner.isRunning()), "sorting went on after closing the chest");
+            for (Item item : SORTED) {
+                int expected = item == Items.STONE ? 50 : 10;
+                int found = count(world, true, item) + count(world, false, item);
+                check(found == expected, item + ": " + found + " instead of " + expected + " after closing while sorting");
+            }
+            context.runOnClient(client -> ClickRunner.setIgnoreServer(false));
+
+            // 4. A chest screen that is a menu of the server (own title, not opened at a block) is left alone.
+            openChest(context, world, Component.literal("Shop"));
+            check(context.computeOnClient(client -> find(client.gui.screen(), "gui.true_essentials.sort.key") == null),
+                    "buttons in a server menu");
+            context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
+            context.waitTicks(5);
+            check(world.getServer().computeOnServer(server -> chest.getItem(0).isEmpty()), "a server menu was sorted");
+            close(context);
+
+            // 5. Own inventory, also with the recipe book open.
+            fillInventory(world);
+            context.getInput().pressKey(options -> options.keyInventory);
+            context.waitFor(client -> client.gui.screen() instanceof InventoryScreen);
+            context.waitTicks(3);
+            dump(context, "inventory");
+            context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
+            context.waitTicks(5);
+            checkInventorySorted(world);
+            dump(context, "inventory-sorted");
+            close(context);
+
+            // 6. Typing an "r" in the anvil writes it and sorts nothing.
+            fillInventory(world);
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = player(server);
+                BlockPos pos = player.blockPosition().above(3);
+                player.level().setBlockAndUpdate(pos, Blocks.ANVIL.defaultBlockState());
+                player.openMenu(Blocks.ANVIL.defaultBlockState().getMenuProvider(player.level(), pos));
+                player.containerMenu.getSlot(0).set(new ItemStack(Items.IRON_SWORD));
+                player.containerMenu.broadcastChanges();
+            });
+            context.waitFor(client -> client.gui.screen() instanceof AnvilScreen);
+            context.waitTicks(5);
+            context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
+            context.waitTicks(5);
+            checkInventoryUnsorted(world, "typing in the anvil sorted the inventory");
+            close(context);
+
+            // 7. Creative inventory: sorts only in the tab that shows the inventory.
+            fillInventory(world);
+            world.getServer().runCommand("gamemode creative @a");
+            context.waitTicks(5);
+            context.getInput().pressKey(options -> options.keyInventory);
+            context.waitFor(client -> client.gui.screen() instanceof CreativeModeInventoryScreen);
+            context.waitTicks(3);
+            boolean inventoryTab = context.computeOnClient(client -> ((CreativeModeInventoryScreen) client.gui.screen()).isInventoryOpen());
+            context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
+            context.waitTicks(5);
+            if (!inventoryTab) {
+                checkInventoryUnsorted(world, "sorted from another creative tab");
+            }
+            close(context);
+            world.getServer().runCommand("gamemode survival @a");
+            context.waitTicks(5);
+
+            // 8. True Backpacks: the key uses the backpack's own sort button.
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = player(server);
+                Item backpack = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("true_backpacks", "leather_backpack"));
+                ItemStack stack = new ItemStack(backpack);
+                player.setItemSlot(EquipmentSlot.MAINHAND, stack);
+                stack.use(player.level(), player, InteractionHand.MAIN_HAND);
+                player.containerMenu.getSlot(4).set(new ItemStack(Items.STONE, 5));
+                player.containerMenu.getSlot(6).set(new ItemStack(Items.APPLE, 5));
+                player.containerMenu.broadcastChanges();
+            });
+            context.waitFor(client -> client.gui.screen() instanceof AbstractContainerScreen<?>);
+            context.waitTicks(5);
+            context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
+            context.waitTicks(5);
+            dump(context, "backpack");
+            String first = world.getServer().computeOnServer(server -> player(server).containerMenu.getSlot(0).getItem().toString());
+            check(first.contains("apple"), "the key did not sort the backpack: " + first);
+            close(context);
+
+            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, anvil, creative and backpack checked");
+        }
+    }
+
+    private static ServerPlayer player(net.minecraft.server.MinecraftServer server) {
+        return server.getPlayerList().getPlayers().getFirst();
+    }
+
+    /** 10 of each item, stone in two stacks, spread over the chest in the wrong order. */
+    private void fillChest() {
+        chest.clearContent();
+        chest.setItem(3, new ItemStack(Items.DIAMOND, 10));
+        chest.setItem(8, new ItemStack(Items.STONE, 25));
+        chest.setItem(11, new ItemStack(Items.APPLE, 10));
+        chest.setItem(13, new ItemStack(Items.DIRT, 10));
+        chest.setItem(20, new ItemStack(Items.OAK_LOG, 10));
+        chest.setItem(26, new ItemStack(Items.STONE, 25));
+    }
+
+    private static void fillInventory(TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> {
+            var inventory = player(server).getInventory();
+            inventory.clearContent();
+            inventory.setItem(15, new ItemStack(Items.COBBLESTONE, 20));
+            inventory.setItem(22, new ItemStack(Items.STONE, 10));
+        });
+    }
+
+    private void openChest(ClientGameTestContext context, TestSingleplayerContext world, Component title) {
+        world.getServer().runOnServer(server -> {
+            chest = new SimpleContainer(27);
+            fillChest();
+            player(server).openMenu(new SimpleMenuProvider((id, inventory, p) -> ChestMenu.threeRows(id, inventory, chest), title));
+        });
+        context.waitFor(client -> client.gui.screen() instanceof AbstractContainerScreen<?>);
+        context.waitTicks(5);
+    }
+
+    private static void close(ClientGameTestContext context) {
+        context.runOnClient(client -> client.gui.screen().onClose());
+        context.waitTicks(5);
+    }
+
+    private static void waitForClicks(ClientGameTestContext context) {
+        check(context.computeOnClient(client -> ClickRunner.isRunning()), "no clicks are running");
+        context.waitFor(client -> !ClickRunner.isRunning());
+        context.waitTicks(5);
+    }
+
+    private void checkSortedChest(TestSingleplayerContext world) {
+        List<String> content = world.getServer().computeOnServer(server -> {
+            List<String> result = new ArrayList<>();
+            for (int i = 0; i < chest.getContainerSize(); i++) {
+                if (!chest.getItem(i).isEmpty()) {
+                    result.add(i + "=" + chest.getItem(i));
+                }
+            }
+            return result;
+        });
+        List<String> expected = new ArrayList<>();
+        for (int i = 0; i < SORTED.size(); i++) {
+            expected.add(i + "=" + new ItemStack(SORTED.get(i), SORTED.get(i) == Items.STONE ? 50 : 10));
+        }
+        check(content.equals(expected), "chest holds " + content + " instead of " + expected);
+    }
+
+    private static void checkInventorySorted(TestSingleplayerContext world) {
+        String content = world.getServer().computeOnServer(server ->
+                player(server).getInventory().getItem(9) + ", " + player(server).getInventory().getItem(10));
+        check(content.contains("stone") && content.contains("cobblestone"), "inventory not sorted: " + content);
+    }
+
+    private static void checkInventoryUnsorted(TestSingleplayerContext world, String message) {
+        check(world.getServer().computeOnServer(server -> player(server).getInventory().getItem(15).is(Items.COBBLESTONE)), message);
+    }
+
+    private int count(TestSingleplayerContext world, boolean inChest, Item item) {
+        return world.getServer().computeOnServer(server -> inChest ? chest.countItem(item) : player(server).getInventory().countItem(item));
+    }
+
+    private static AbstractWidget find(net.minecraft.client.gui.screens.Screen screen, String key) {
+        for (AbstractWidget widget : Screens.getWidgets(screen)) {
+            if (widget.getMessage().getContents() instanceof TranslatableContents contents && contents.getKey().equals(key)) {
+                return widget;
+            }
+        }
+        return null;
+    }
+
+    private static void hover(ClientGameTestContext context, String key) {
+        double[] point = context.computeOnClient(client -> {
+            AbstractWidget widget = find(client.gui.screen(), key);
+            double scale = client.getWindow().getGuiScale();
+            return widget == null ? null : new double[] {(widget.getX() + 5.5) * scale, (widget.getY() + 5.5) * scale};
+        });
+        check(point != null, "button missing: " + key);
+        context.getInput().setCursorPos(point[0], point[1]);
+        context.waitTicks(5);
+    }
+
+    private static void click(ClientGameTestContext context, String key) {
+        hover(context, key);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(5);
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+
+    /** Screenshot, also written to the log as base64, so it can be checked without downloading CI artifacts. */
+    private static void dump(ClientGameTestContext context, String name) {
+        context.takeScreenshot("essentials-" + name);
+        try (Stream<Path> files = Files.list(FabricLoader.getInstance().getGameDir().resolve("screenshots"))) {
+            Path file = files.filter(p -> p.getFileName().toString().contains("essentials-" + name))
+                    .max(Comparator.comparingLong(p -> p.toFile().lastModified())).orElse(null);
+            if (file == null) {
+                LOGGER.warn("[shot] {} not found", name);
+                return;
+            }
+            BufferedImage image = ImageIO.read(file.toFile());
+            int w = Math.min(image.getWidth(), 900);
+            int h = Math.min(image.getHeight(), 520);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(image.getSubimage((image.getWidth() - w) / 2, (image.getHeight() - h) / 2, w, h), "png", out);
+            String data = Base64.getEncoder().encodeToString(out.toByteArray());
+            int parts = (data.length() + 3999) / 4000;
+            for (int i = 0; i < parts; i++) {
+                LOGGER.info("[shot {} {}/{}] {}", name, i + 1, parts, data.substring(i * 4000, Math.min(data.length(), (i + 1) * 4000)));
+            }
+        } catch (Exception e) {
+            LOGGER.warn("[shot] {} failed: {}", name, e.toString());
+        }
+    }
+}

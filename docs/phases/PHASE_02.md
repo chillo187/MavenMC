@@ -189,7 +189,7 @@ Spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05; status in `docs/status/
 | D1 | Twelve Backpacked designs (owner decision 2026-12-09): models converted to our layout, unlock challenges as in Backpacked (Vintage: all 54 slots, EIGENER VORSCHLAG), Bamboo/Turtle Shell get the new models, 5 x 3 design grid; game tests for all challenges | done 2026-12-09, owner-checked 2026-12-10 |
 | D2 | Owner feedback on D1: designs centred on the back (were too low), sheep 20 % smaller, animated End Crystal on the back, "Backpack unlocked!" toast like a vanilla advancement; benchmark, CHANGELOG, version 0.5.0 | done 2026-12-10, owner-checked |
 | M1 | Modules rework (spec section 13, owner decision 2026-12-10): bays hold module items, take-out button, magnet via Universal Magnet, on/off and old augment code removed | done 2026-12-10, owner check pending |
-| M2 | Quiver item: 3 x 3 arrows, back slot or bay, ammunition order, quiver wheel (C), True HUD ammo source | planned |
+| M2 | Quiver item: 3 x 3 arrows, back slot or bay, ammunition order, quiver wheel (C), True HUD ammo source | done 2026-12-10 (owner check pending) |
 | M3 | Tool Belt item: 3 x 3 non-stackables, belt slot or bay, tool wheel (C) | planned |
 | M4 | Rendering: quiver with arrows/fill level, belt with two tools, tools at the backpack's sides, eye button (visible to all) – models from existing mods, owner picks | planned |
 | M5 | Polish, tooltips, tests, benchmark, version 0.6.0 | planned |

@@ -10,11 +10,13 @@ Three runs of two seconds per setup.
 | Free view | 0.027 / 0.023 / 0.022 ms | 0.034 / 0.034 / 0.030 ms | 168–175 |
 | Shoulder view | 0.024 / 0.035 / 0.035 ms | 0.051 / 0.046 / 0.046 ms | 171–178 |
 | Shoulder view at a wall, character fading with armor, backpack and sword | 0.039 / 0.036 / 0.026 ms | 0.089 / 0.058 / 0.052 ms | 138–152 |
+| Elytra flight in the shoulder view (0.2.0) | 0.026 / 0.023 / 0.018 ms | 0.043 / 0.040 / 0.031 ms | 218–228 |
 
 Measured: time True Perspective spends per frame (`FrameTimer`: camera position with wall check, finding the point
 under the crosshair, turning the character, converting models and items while fading), without vanilla's own crosshair
 pick. Client game test on GitHub-hosted `ubuntu-latest`, xvfb with software rendering. Source: CI run
-[48521572836](https://github.com/chillo187/MavenMC/actions/runs/48521572836), log lines
+[48521572836](https://github.com/chillo187/MavenMC/actions/runs/48521572836), the elytra flight from run
+[48554331004](https://github.com/chillo187/MavenMC/actions/runs/48554331004); log lines
 `[benchmark] True Perspective per frame`.
 
 ## Interpretation

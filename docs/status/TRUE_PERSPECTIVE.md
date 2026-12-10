@@ -1,9 +1,8 @@
 # True Perspective – status
 _Owned by the True Perspective chat (handover name "True Third Person"). Only that chat edits this file._
 
-**Current (2026-12-10):** 0.1.0 complete (P1–P5), views and fading accepted by the owner; not released (owner decision:
-no releases before all mods are done). Next: 0.2.0 – dynamic elytra flight (F1) and turning speed of mounts (F2), draft in
-section 10 of the spec, waiting for the owner's approval.
+**Current (2026-12-10):** 0.1.0 complete and accepted by the owner, not released. 0.2.0 built: dynamic elytra flight (F1)
+and turning speed of mounts (F2), waiting for the owner's check.
 
 Shared mixin targets: `Minecraft.startAttack`, `Minecraft.startUseItem` and `KeyboardInput.tick` with True Combat,
 `LivingEntityRenderer.submit` with True HealthBar. Optional hook into True HealthBar's `EntityTracker.pick` (method name
@@ -12,7 +11,7 @@ and parameters must stay; the client game test notices a change).
 Not covered by automated tests: swimming, gliding, bow in the new views (checked by the owner 2026-12-10).
 
 ## Requests to other chats
-- **Main chat:** please add True Perspective to ROADMAP and whiteboard: 0.1.0 complete (P1–P5), 0.2.0 planned with elytra
+- **Main chat:** please add True Perspective to ROADMAP and whiteboard: 0.1.0 complete (P1–P5), 0.2.0 with elytra
   flight and mount steering (F1, F2), spec `docs/specs/TRUE_PERSPECTIVE.md`.
 
 ## History
@@ -25,3 +24,5 @@ Not covered by automated tests: swimming, gliding, bow in the new views (checked
   orbit, walking, roll, attack, riding, health bar target, fading with equipment.
 - 2026-12-10: owner: "Funktioniert perfekt" for P3 + P4. P5 done: icon (traced from the vanilla ender eye), changelog,
   benchmark (up to about 0.04 ms per frame). Owner wants elytra flight without any thrust and a turning speed for mounts as 0.2.0.
+- 2026-12-10: spec for 0.2.0 approved, F1 + F2 built. Client game test with a real glide: roll, looping, curve, keys, views
+  4 and 5, level vanilla views, landing. Not tested automatically: fireworks during a manoeuvre, foreign servers.

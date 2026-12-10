@@ -155,7 +155,7 @@ with True HealthBar), accessors for `RenderType`/`RenderSetup`, and the optional
 4. The risks (transparency of other mods' parts, True HealthBar target) are solved inside this mod.
 
 ## 10. Extension 0.2.0 – dynamic elytra flight and mount steering
-_Status: draft 2026-12-10, waiting for the owner's approval (questions in 10.6). Starts after 0.1.0._
+_Status: approved by the owner 2026-12-10 (answers in 10.6); F1 and F2 built, waiting for the owner's check._
 
 Owner decisions 2026-12-10: elytra flight after "Do a Barrel Roll", switchable, **without thrust – not even as a
 setting**; used in first person and in views 4 and 5. Mounts keep going where the keys point from the camera; they get
@@ -175,7 +175,7 @@ values of Do a Barrel Roll; ours are tuned in the owner's check.
 - Mouse left/right rolls, mouse up/down pitches, A and D yaw. Pitch does not stop at straight up or down, so loops and
   barrel rolls are possible.
 - Banking: a tilted character also turns a little into the curve. Smoothing softens all three movements.
-- Camera and character tilt together (question 1). On landing or when gliding ends the view levels out smoothly.
+- Camera and character tilt together. On landing or when gliding ends the view levels out smoothly.
 - Flight physics and fireworks stay vanilla. There is no thrust.
 - Client-only: other players do not see the roll.
 
@@ -186,29 +186,27 @@ values of Do a Barrel Roll; ours are tuned in the owner's check.
 | Setting | Default |
 |---------|---------|
 | Dynamic elytra flight | on |
-| Sensitivity of roll, pitch and yaw | 100 % each, tuned in the check |
-| Smoothing, banking strength | tuned in the check |
-| Invert pitch | off |
-| Level out automatically | off (question 3) |
-| Turning speed of mounts | about half of walking (close to the reference) |
+| Sensitivity of roll, pitch and yaw | 100 % each |
+| Smoothing, banking strength | 50 %, 50 % |
+| Invert pitch; swap roll and yaw | off |
+| Level out automatically | off |
+| Turning speed of mounts | 50 % of the normal walking speed setting (about 0.26 of the way per tick, close to the reference) |
 
 ### 10.5 Technical outline and risks
-- The flight keeps its own orientation (three axes). The player's yaw and pitch are derived from its forward direction,
+- The flight keeps its own orientation (three axes, `Orientation`, steered in `Flight`). The player's yaw and pitch are derived from its forward direction,
   so vanilla's flight physics, `hitResult` and the server see a normal look direction; the roll exists only on screen.
-- Places: `MouseHandler.turnPlayer` (already ours), `Camera.setRotation` (roll), `AvatarRenderer.setupRotations`
-  (character).
+- Places: `MouseHandler.turnPlayer` (already ours), `Camera.setRotation` (roll). The character needs no own mixin:
+  `LevelExtractor.extractEntity` (already ours) puts the attitude into the render state, where vanilla keeps its tilt.
 - **Flying through straight up or down** flips yaw by 180° in one step. The server accepts it, but the reference warns that
   loops and fast camera movement can look like cheating to a server's anti-cheat. The settings text mentions it.
 - A tilting picture can cause motion sickness; hence the switch and the banking strength.
 - Tests: unit tests for the orientation (loop, full roll, no drift, levelling), client game test with a real glide in
   first person and views 4 and 5, including landing.
 
-### 10.6 Open questions
-1. **Views 4 and 5:** does the camera tilt with the character, or does the horizon stay level and only the character
-   tilts? Recommendation: the camera tilts too, like in first person.
-2. **Controls:** mouse rolls and A/D yaw like the reference? Recommendation: yes, with a setting to swap them (Cool
-   Elytra Roll, on which the reference is based, has such an option).
-3. **Level out automatically** when the mouse is still? Recommendation: available as a setting, off by default.
+### 10.6 Owner answers (2026-12-10, all as recommended)
+1. Views 4 and 5: the camera tilts with the character.
+2. The mouse rolls, A/D yaw; a setting swaps them.
+3. Automatic levelling is a setting, off by default.
 
 ### 10.7 Packages
 | # | Content |

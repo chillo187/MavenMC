@@ -14,6 +14,7 @@ import net.mavenmc.backpacks.BackpackBlocks;
 import net.mavenmc.backpacks.BackpackBlockEntity;
 import net.mavenmc.backpacks.BackpackPickup;
 import net.mavenmc.backpacks.BackpackSlots;
+import net.mavenmc.backpacks.BackpackRefill;
 import net.mavenmc.backpacks.Quiver;
 import net.mavenmc.backpacks.QuiverMenu;
 import net.minecraft.core.NonNullList;
@@ -448,6 +449,26 @@ public final class TrueBackpacksGameTest {
         player.containerMenu.getSlot(0).set(new ItemStack(Items.ARROW, 9));
         ItemStack installed = BackpackModule.installed(player.getMainHandItem(), BackpackModule.QUIVER);
         check(Quiver.contents(installed).get(0).getCount() == 9, "arrows put into the installed quiver were lost");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void refillTakesOneStackFromTheWornBackpack(GameTestHelper helper) {
+        // Request of True Essentials (auto refill, 2026-12-10): payload true_backpacks:refill_from_backpack.
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+        BackpackContainer contents = new BackpackContainer(backpack);
+        contents.setItem(1, new ItemStack(Items.COBBLESTONE, 64));
+        contents.setItem(2, new ItemStack(Items.COBBLESTONE, 20));
+        ServerPlayer player = survivalWearing(helper, backpack);
+        player.getInventory().setItem(3, new ItemStack(Items.DIRT));
+        check(!BackpackRefill.refill(player, 3, new ItemStack(Items.COBBLESTONE)), "an occupied slot was refilled");
+        check(!BackpackRefill.refill(player, 20, new ItemStack(Items.COBBLESTONE)), "a non-hand slot was refilled");
+        check(!BackpackRefill.refill(player, 0, new ItemStack(Items.STONE)), "an item not in the backpack was refilled");
+        check(BackpackRefill.refill(player, 0, new ItemStack(Items.COBBLESTONE)), "refill failed");
+        check(player.getInventory().getItem(0).getCount() == 64, "not one full stack moved");
+        check(new BackpackContainer(BackSlot.worn(player)).getItem(1).isEmpty(), "the stack stayed in the backpack");
+        check(BackpackRefill.refill(player, 40, new ItemStack(Items.COBBLESTONE)), "off hand refill failed");
+        check(player.getOffhandItem().getCount() == 20, "off hand got the wrong stack");
         helper.succeed();
     }
 

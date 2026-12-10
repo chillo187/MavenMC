@@ -304,7 +304,7 @@ public final class BackpackMenu extends ChestMenu {
             setCarried(installed);
         } else {
             if (!player.getInventory().add(installed)) {
-                player.drop(installed, false);
+                net.minecraft.world.Containers.dropItemStack(player.level(), player.getX(), player.getY(), player.getZ(), installed);
             }
         }
         player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(),

@@ -1,6 +1,7 @@
 # Changelog – True Accessories
 
 ## 0.3.1 – 2026-12-10 (ready, not published)
+- The Universal Attractor is now called Universal Magnet (owner request; item id `universal_attractor` unchanged).
 - Right click with an accessory in the hand puts it on (like armor); a worn piece is swapped into the hand.
 
 ## 0.3.0 – 2026-12-09 (ready, not published – owner decision: no public releases before all mods and the launcher are done)

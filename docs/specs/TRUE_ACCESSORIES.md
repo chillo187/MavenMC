@@ -278,5 +278,7 @@ Artifacts (MIT) – ideas and code may be read, own textures; Jewelry (RPG Serie
 47. (2026-12-10, owner) Right click with an accessory in the hand puts it on like vanilla armor: first free slot of its
     kind (rings: right, then left hand), otherwise it swaps with the first slot holding a different item; nothing
     happens when the same item is already worn there.
+48. (2026-12-10, owner) The Universal Attractor is named Universal Magnet (German already "Universalmagnet"); the item
+    id `universal_attractor` stays so worn and stored pieces are kept.
 38. (2026-12-07) Own slot `chest/elytra` named "Elytra" / "Elytren" with an elytra outline icon instead of Trinkets'
     `chest/cape` ("Cape" did not fit; owner feedback). Trinkets' cape slot is left to other mods.

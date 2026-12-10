@@ -80,7 +80,10 @@ step (no root trace – the trailing blade never reached a close target) and sta
 server's view of a runner lags; accepted within 2.5 blocks). Jump attack fix 2026-12-09/10 (owner OK 2026-12-10):
 the greatsword's air window runs to 0.7 s (the slam lands after the reference's contact 0.5;
 `weapon_types.py` CONTACT_FIXES); the client also sends its height, and a jump attack right after jumping counts
-when the client already stands higher than the server's view.
+when the client already stands higher than the server's view. Swing through (2026-12-10, owner, like the
+reference Cut Through): a weapon swings through a block without collision only when a living entity stands behind
+it within reach (max(entity interaction range, weapon reach) + impact reach); otherwise the block is mined as in
+vanilla (a sword cuts cobwebs) – waiting for the owner's check.
 
 ## Replies to other chats
 - **To True HUD (2026-12-08): dodge module removed** – the roll charge bars (`true_combat:dodge`, `DodgeIndicator`) are

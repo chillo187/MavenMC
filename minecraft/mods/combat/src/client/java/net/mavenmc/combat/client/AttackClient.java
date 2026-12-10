@@ -88,8 +88,8 @@ public final class AttackClient {
         if (wielding.isEmpty() || maceSmash(player)) {
             return false;
         }
-        // Looking at a block: vanilla mining stays – except for blocks without collision (grass, flowers, …), which
-        // weapons swing through. The empty hand still picks them.
+        // Looking at a block: vanilla mining stays – except for blocks without collision (grass, flowers, cobwebs, …)
+        // with an enemy behind them, which weapons swing through. The empty hand still picks them.
         if (minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK
                 && !swingsThrough(minecraft, player)) {
             return false;
@@ -149,13 +149,41 @@ public final class AttackClient {
         return Moveset.Kind.COMBO;
     }
 
-    /** Whether the targeted block has no collision (grass, flowers, …): a weapon swings through it. */
+    /**
+     * Whether the weapon swings through the targeted block: it has no collision (grass, flowers, cobwebs, …) and a
+     * living entity stands behind it within the weapon's reach – like the reference mod Cut Through. Without an
+     * enemy behind it the block is mined as in vanilla (a sword cuts cobwebs, grass breaks; owner decision
+     * 2026-12-10).
+     */
     static boolean swingsThrough(Minecraft minecraft, LocalPlayer player) {
-        if (!(minecraft.hitResult instanceof BlockHitResult block) || minecraft.level == null || player.getMainHandItem().isEmpty()) {
+        if (!(minecraft.hitResult instanceof BlockHitResult block) || minecraft.level == null || player.getMainHandItem().isEmpty()
+                || rules == null) {
             return false;
         }
         BlockPos pos = block.getBlockPos();
-        return minecraft.level.getBlockState(pos).getCollisionShape(minecraft.level, pos).isEmpty();
+        if (!minecraft.level.getBlockState(pos).getCollisionShape(minecraft.level, pos).isEmpty()) {
+            return false;
+        }
+        Optional<WeaponType> type = WeaponTypes.of(minecraft.level.registryAccess(), player.getMainHandItem(), rules.weaponTypesByName());
+        double reach = Math.max(player.entityInteractionRange(), type.map(WeaponType::reach).orElse(0.0F))
+                + type.map(t -> (double) t.impact().reach()).orElse(0.0);
+        return enemyBehind(player, reach) != null;
+    }
+
+    /** The living entity on the view line within {@code reach}, looking through blocks without collision. */
+    static net.minecraft.world.entity.LivingEntity enemyBehind(LocalPlayer player, double reach) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getViewVector(1.0F).scale(reach));
+        HitResult wall = player.level().clip(new net.minecraft.world.level.ClipContext(eye, end,
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+        if (wall.getType() != HitResult.Type.MISS) {
+            end = wall.getLocation();
+        }
+        net.minecraft.world.phys.EntityHitResult entity = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(
+                player, eye, end, player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0),
+                candidate -> candidate instanceof net.minecraft.world.entity.LivingEntity living && living.isAlive()
+                        && !candidate.isSpectator() && candidate.isPickable(), eye.distanceToSqr(end));
+        return entity != null && entity.getEntity() instanceof net.minecraft.world.entity.LivingEntity living ? living : null;
     }
 
     /**

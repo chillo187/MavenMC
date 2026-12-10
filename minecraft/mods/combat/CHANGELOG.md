@@ -2,6 +2,11 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
+## [Unreleased]
+### Changed
+- Weapons swing through grass, flowers and cobwebs only when an enemy stands behind them; otherwise these blocks
+  are mined as in vanilla (a sword cuts cobwebs again).
+
 ## [0.8.0+mc26.3] – 2026-12-09 (internal)
 ### Changed
 - **Stamina and dodge roll rework** (owner decision 2026-12-08): a roll always costs 20 stamina (one arrow; five on a

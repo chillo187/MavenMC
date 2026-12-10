@@ -97,6 +97,7 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             weaponTrail(context, world);
             maceSmash(context, world);
             combatStance(context, world);
+            cutThrough(context, world);
         }
     }
 
@@ -222,6 +223,46 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
             throw new AssertionError("the mace smash did not deal its extra damage (husk health " + health + ", " + state + ")");
         }
         world.getServer().runCommand("kill @e[tag=tc_target]");
+    }
+
+    /**
+     * Like Cut Through (owner decision 2026-12-10): with a weapon, a block without collision is swung through only
+     * when an enemy stands behind it; otherwise it is mined as in vanilla (a sword cuts a cobweb).
+     */
+    private static void cutThrough(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("kill @e[tag=tc_target]");
+        world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:iron_sword");
+        world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
+        world.getServer().runCommand("execute at @a run setblock ~ ~1 ~1 minecraft:cobweb");
+        context.waitTicks(10);
+        // No enemy behind the cobweb: holding the attack key cuts it.
+        context.getInput().holdKeyFor(options -> options.keyAttack, 40);
+        context.waitTicks(5);
+        boolean cut = world.getServer().computeOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            return player.level().getBlockState(player.blockPosition().offset(0, 1, 1)).isAir();
+        });
+        if (!cut) {
+            throw new AssertionError("a sword must cut a cobweb when no enemy stands behind it");
+        }
+        // An enemy behind the cobweb: the click attacks it and the cobweb stays.
+        world.getServer().runCommand("execute at @a run setblock ~ ~1 ~1 minecraft:cobweb");
+        world.getServer().runCommand("execute at @a run summon minecraft:husk ~ ~ ~2.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"tc_target\"]}");
+        context.waitTicks(30);
+        int before = context.computeOnClient(client -> AttackClient.attacksStarted());
+        context.getInput().pressKey(options -> options.keyAttack);
+        context.waitTicks(20);
+        int started = context.computeOnClient(client -> AttackClient.attacksStarted()) - before;
+        boolean kept = world.getServer().computeOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            return player.level().getBlockState(player.blockPosition().offset(0, 1, 1)).is(net.minecraft.world.level.block.Blocks.COBWEB);
+        });
+        if (started != 1 || !kept) {
+            throw new AssertionError("with an enemy behind the cobweb the sword must attack through it (attacks " + started
+                    + ", cobweb kept " + kept + ")");
+        }
+        world.getServer().runCommand("kill @e[tag=tc_target]");
+        world.getServer().runCommand("execute at @a run setblock ~ ~1 ~1 minecraft:air");
     }
 
     /** Combat stance: a weapon with the greatsword type shows the greatsword idle stance. */

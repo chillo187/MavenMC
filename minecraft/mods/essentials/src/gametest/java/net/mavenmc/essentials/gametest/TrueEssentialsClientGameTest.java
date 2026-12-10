@@ -14,6 +14,7 @@ import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
@@ -24,6 +25,8 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -207,7 +210,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         }
     }
 
-    /** Package E2 with the real wheel and a real drag; works with clicks only, so the server part does not matter. */
+    /** Package E2 with the real wheel and a drag; works with clicks only, so the server part does not matter. */
     private void mouseFunctions(ClientGameTestContext context, TestSingleplayerContext world) {
         fillInventory(world);
         openChest(context, world, Component.translatable("container.chest"));
@@ -236,14 +239,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             chest.setItem(13, new ItemStack(Items.EGG, 2));
         });
         context.waitTicks(5);
-        hoverSlot(context, 0);
-        context.getInput().holdShift();
-        context.waitTicks(2);
-        context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
-        context.waitTicks(2);
-        hoverSlot(context, 8);
-        context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
-        context.getInput().releaseShift();
+        context.runOnClient(client -> shiftDrag((AbstractContainerScreen<?>) client.gui.screen(), 0, 8));
         context.waitTicks(5);
         List<Integer> left = world.getServer().computeOnServer(server -> {
             List<Integer> result = new ArrayList<>();
@@ -256,6 +252,33 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         });
         check(left.equals(List.of(13)), "after the Shift-drag these chest slots are filled: " + left);
         close(context);
+    }
+
+    /**
+     * Press, one movement and release with Shift, in the order of the game's mouse handler. The test input of Fabric
+     * reports no modifier keys for the mouse, so the events are made here.
+     */
+    private static void shiftDrag(AbstractContainerScreen<?> screen, int fromSlot, int toSlot) {
+        var position = (ContainerScreenAccess) screen;
+        var from = screen.getMenu().slots.get(fromSlot);
+        var to = screen.getMenu().slots.get(toSlot);
+        double x = position.trueEssentials$left() + from.x + 8;
+        double y = position.trueEssentials$top() + from.y + 8;
+        double dx = to.x - from.x;
+        double dy = to.y - from.y;
+        MouseButtonInfo button = null;
+        for (int bit = 0; bit < 16 && (button == null || !new MouseButtonEvent(x, y, button).hasShiftDown()); bit++) {
+            button = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 1 << bit);
+        }
+        MouseButtonEvent press = new MouseButtonEvent(x, y, button);
+        check(press.hasShiftDown(), "no modifier stands for Shift");
+        ScreenMouseEvents.beforeMouseClick(screen).invoker().beforeMouseClick(screen, press);
+        screen.mouseClicked(press, false);
+        MouseButtonEvent moved = new MouseButtonEvent(x + dx, y + dy, button);
+        if (ScreenMouseEvents.allowMouseDrag(screen).invoker().allowMouseDrag(screen, moved, dx, dy)) {
+            screen.mouseDragged(moved, dx, dy);
+        }
+        screen.mouseReleased(moved);
     }
 
     /** Puts the mouse on a slot of the open menu. */

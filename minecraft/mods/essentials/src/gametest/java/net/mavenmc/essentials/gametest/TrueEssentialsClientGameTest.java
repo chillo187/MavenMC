@@ -261,6 +261,15 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         expectSlot(world, 12, "4 minecraft:bowl", "bowls after eating");
         expectSlot(world, 20, "0 minecraft:air", "place of the second stew");
 
+        // Emptying the last water bucket: the next one comes; the empty bucket must not call for more empty ones.
+        context.runOnClient(client -> client.player.setXRot(45.0F));
+        give(context, world, new ItemStack(Items.WATER_BUCKET), 12, new ItemStack(Items.BUCKET, 3), 20, new ItemStack(Items.WATER_BUCKET));
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitTicks(30);
+        expectHand(world, "1 minecraft:water_bucket", "emptying a bucket");
+        expectSlot(world, 12, "4 minecraft:bucket", "empty buckets");
+        context.runOnClient(client -> client.player.setXRot(-90.0F));
+
         // A broken tool; the one with the same enchantments (none) is better than the first one found.
         ItemStack enchanted = world.getServer().computeOnServer(server -> {
             ItemStack stack = new ItemStack(Items.IRON_PICKAXE);

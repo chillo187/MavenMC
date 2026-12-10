@@ -37,6 +37,10 @@ import net.minecraft.world.item.TridentItem;
 public final class AutoRefill {
     /** How long a signal counts; the server may empty the hand a little later. */
     private static final int MEMORY_TICKS = 20;
+    /** So long after a refill the old content of the hand may show up again (see {@link Hand#isEcho}). */
+    private static final int ECHO_TICKS = 20;
+    /** The old content is taken seriously once it stays longer than this; an echo is corrected sooner. */
+    private static final int MAX_ECHO_LENGTH = 5;
 
     /** What is known about one hand. */
     private static final class Hand {
@@ -44,14 +48,34 @@ public final class AutoRefill {
         ItemStack last = ItemStack.EMPTY;
         int broken;
         boolean dropped;
+        /** What the last refill replaced (empty, or a bowl, bottle or bucket). */
+        ItemStack replaced = ItemStack.EMPTY;
+        int echoPossible;
+        int echoLength;
 
         Hand(InteractionHand hand) {
             this.hand = hand;
         }
 
-        void forgetSignals() {
+        void reset() {
+            last = ItemStack.EMPTY;
             broken = 0;
             dropped = false;
+            echoPossible = 0;
+        }
+
+        /**
+         * The server reports the used-up item a moment after the client has already refilled. The hand then shows its
+         * old content again until the server has handled the refill; that must not count as another used-up item.
+         */
+        boolean isEcho(ItemStack now) {
+            if (echoPossible > 0) {
+                echoPossible--;
+                boolean old = replaced.isEmpty() ? now.isEmpty() : now.is(replaced.getItem());
+                echoLength = old && !ItemStack.matches(last, now) ? echoLength + 1 : 0;
+                return echoLength > 0 && echoLength <= MAX_ECHO_LENGTH;
+            }
+            return false;
         }
     }
 
@@ -98,13 +122,11 @@ public final class AutoRefill {
         }
         int slot = player.getInventory().getSelectedSlot();
         if (player != knownPlayer) {
-            OFF.last = ItemStack.EMPTY;
-            OFF.forgetSignals();
+            OFF.reset();
         }
         if (player != knownPlayer || slot != knownSlot) {
             // Another slot is selected: its content has nothing to do with the last one.
-            MAIN.last = ItemStack.EMPTY;
-            MAIN.forgetSignals();
+            MAIN.reset();
             knownPlayer = player;
             knownSlot = slot;
         }
@@ -129,13 +151,21 @@ public final class AutoRefill {
                               ItemStack otherHandBefore, boolean allowed) {
         ItemStack before = hand.last;
         ItemStack now = player.getItemInHand(hand.hand);
+        if (hand.isEcho(now)) {
+            return;
+        }
         if (!ItemStack.matches(before, now)) {
             hand.last = now.copy();
             if (allowed && !before.isEmpty() && isReason(settings, hand, before, now)
                     && !movedToOtherHand(player, hand, before, otherHandBefore)) {
-                refill(minecraft, player, settings, hand, before);
-                hand.last = player.getItemInHand(hand.hand).copy();
-                hand.broken = 0;
+                ItemStack replaced = now.copy();
+                if (refill(minecraft, player, settings, hand, before)) {
+                    hand.last = player.getItemInHand(hand.hand).copy();
+                    hand.replaced = replaced;
+                    hand.echoPossible = ECHO_TICKS;
+                    hand.echoLength = 0;
+                    hand.broken = 0;
+                }
             }
         }
         hand.dropped = false;
@@ -183,10 +213,10 @@ public final class AutoRefill {
         return ItemStack.isSameItemSameComponents(other, before) && !ItemStack.isSameItemSameComponents(otherBefore, before);
     }
 
-    private static void refill(Minecraft minecraft, LocalPlayer player, RefillSettings settings, Hand hand, ItemStack wanted) {
+    private static boolean refill(Minecraft minecraft, LocalPlayer player, RefillSettings settings, Hand hand, ItemStack wanted) {
         Slot source = find(player, settings, wanted);
         if (source == null) {
-            return;
+            return false;
         }
         int target = hand == MAIN ? player.getInventory().getSelectedSlot() : Inventory.SLOT_OFFHAND;
         click(minecraft, player, source, target, ContainerInput.SWAP);
@@ -201,6 +231,7 @@ public final class AutoRefill {
                 click(minecraft, player, room, AbstractContainerMenu.CONTAINER_CLICK_PRIMARY, ContainerInput.PICKUP);
             }
         }
+        return true;
     }
 
     private static void click(Minecraft minecraft, LocalPlayer player, Slot slot, int button, ContainerInput input) {

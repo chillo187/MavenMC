@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
-## [0.1.0+mc26.3] – unreleased
+## [0.1.0+mc26.3] – complete 2026-12-10, not released
 ### Added
 - Client-only; works on vanilla servers. Settings in the True settings screen and on key H (three tabs with live
   preview: Health bars, Damage numbers, Boss bars; the screen pauses the game), command `/truehealthbar`.

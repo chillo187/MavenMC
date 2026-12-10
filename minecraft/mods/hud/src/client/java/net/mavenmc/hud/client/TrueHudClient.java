@@ -112,6 +112,8 @@ public final class TrueHudClient implements ClientModInitializer {
         HudModules.register(inspector);
         ClientPlayNetworking.registerGlobalReceiver(net.mavenmc.hud.network.InspectContentsPayload.TYPE,
                 (payload, context) -> inspector.acceptContents(context.client(), payload));
+        ClientPlayNetworking.registerGlobalReceiver(net.mavenmc.hud.network.EntityDataPayload.TYPE,
+                (payload, context) -> inspector.acceptEntityData(context.client(), payload));
         HudModules.register(new PickupModule());
 
         loadPlugins();

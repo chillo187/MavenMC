@@ -86,6 +86,21 @@ public final class TrueHudClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("the inspector should show 2 combined chest entries from the server, got " + chestEntries);
             }
             context.takeScreenshot("true_hud-inspector-chest");
+            // I3b: a baby chicken with speed right in front of the player – server data (effect, growth time).
+            world.getServer().runCommand("execute as @a at @s run setblock ~ ~-1 ~ minecraft:stone");
+            world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
+            world.getServer().runCommand("execute as @a at @s run summon minecraft:chicken ^ ^ ^1.5 {Age:-24000,NoAI:1b,Tags:[\"true_hud_test\"]}");
+            world.getServer().runCommand("effect give @e[tag=true_hud_test] minecraft:speed 60 1");
+            context.waitTicks(15);
+            String entityLines = context.computeOnClient(client -> ((net.mavenmc.hud.client.modules.InspectorModule)
+                    net.mavenmc.hud.client.HudModules.find(HudConfig.INSPECTOR).orElseThrow()).serverLines());
+            LOGGER.info("[client-gametest] Inspector entity data: {}", entityLines.replace('\n', '|'));
+            if (!entityLines.contains("Speed") || !entityLines.contains("Grows up")) {
+                throw new AssertionError("the inspector should show the effect and growth time from the server, got: " + entityLines);
+            }
+            context.takeScreenshot("true_hud-inspector-entity");
+            world.getServer().runCommand("kill @e[tag=true_hud_test]");
+            world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 90");
 
             // Pick-up Notifier (P1): two pick-ups of diamonds become one entry, experience gets its own entry.
             world.getServer().runCommand("execute as @a at @s run summon item ~ ~ ~ {Item:{id:\"minecraft:diamond\",count:3},PickupDelay:0}");

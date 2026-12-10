@@ -4,7 +4,9 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.mavenmc.hud.network.EntityDataPayload;
 import net.mavenmc.hud.network.InspectBlockPayload;
+import net.mavenmc.hud.network.InspectEntityPayload;
 import net.mavenmc.hud.network.InspectContentsPayload;
 import net.mavenmc.hud.server.InspectorServer;
 
@@ -19,6 +21,10 @@ public final class TrueHud implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(InspectContentsPayload.TYPE, InspectContentsPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(InspectBlockPayload.TYPE, (payload, context) ->
                 InspectorServer.handleBlockRequest(context.player(), payload.pos()));
+        PayloadTypeRegistry.serverboundPlay().register(InspectEntityPayload.TYPE, InspectEntityPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(EntityDataPayload.TYPE, EntityDataPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(InspectEntityPayload.TYPE, (payload, context) ->
+                InspectorServer.handleEntityRequest(context.player(), payload.entityId()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> InspectorServer.forget(handler.getPlayer()));
     }
 }

@@ -120,5 +120,9 @@
   "true_hud.config.pickupCombine.never": "Never",
   "true_hud.config.pickupDisplayTicks": "Display time (ticks)",
   "true_hud.config.pickupDisplayTicks.tooltip": "20 ticks = 1 second. Default 80 (4 seconds).",
-  "true_hud.config.pickupFadeOut": "Slide out and fade"
+  "true_hud.config.pickupFadeOut": "Slide out and fade",
+  "true_hud.inspector.owner": "Owner: %s",
+  "true_hud.inspector.grows_up": "Grows up in: %s",
+  "true_hud.inspector.breeding_cooldown": "Breeding cooldown: %s",
+  "true_hud.inspector.next_egg": "Next egg in: %s"
 }

@@ -2,7 +2,9 @@ package net.mavenmc.hud.client.modules;
 
 import java.util.HashMap;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.mavenmc.hud.network.EntityDataPayload;
 import net.mavenmc.hud.network.InspectBlockPayload;
+import net.mavenmc.hud.network.InspectEntityPayload;
 import net.mavenmc.hud.network.InspectContentsPayload;
 import net.mavenmc.hud.server.InspectorServer;
 import java.util.List;
@@ -104,6 +106,11 @@ public final class InspectorModule implements HudModule {
     private static final int ITEMS_PER_ROW = 9;
     private List<net.minecraft.world.item.ItemStack> contents = List.of();
     private int requestCooldown;
+    // I3b server lines for entities (effects, owner, timers).
+    private static final int MAX_SERVER_LINES = EntityDataPayload.MAX_EFFECTS + 3;
+    private final String[] serverLines = new String[MAX_SERVER_LINES];
+    private final int[] serverColors = new int[MAX_SERVER_LINES];
+    private int serverLineCount;
 
     private static final int GREY = 0xFFAAAAAA;
     private static final int GREEN = 0xFF55FF55;
@@ -140,6 +147,7 @@ public final class InspectorModule implements HudModule {
         HitResult hit = minecraft.hitResult;
         if (hit instanceof EntityHitResult entityHit) {
             showEntity(minecraft, entityHit.getEntity());
+            requestEntityData(entityHit.getEntity());
             return;
         }
         // Fluids (Jade default "any"): the game's own target ignores them, so one extra pick per tick.
@@ -184,6 +192,69 @@ public final class InspectorModule implements HudModule {
         ClientPlayNetworking.send(new InspectBlockPayload(pos.immutable()));
     }
 
+    private void requestEntityData(Entity entity) {
+        if (--requestCooldown > 0 || kind != Kind.ENTITY || !living
+                || !ClientPlayNetworking.canSend(InspectEntityPayload.TYPE)) {
+            return;
+        }
+        requestCooldown = InspectorServer.MIN_TICKS_BETWEEN_REQUESTS;
+        ClientPlayNetworking.send(new InspectEntityPayload(entity.getId()));
+    }
+
+    /** Entity answer of the server part (game thread): builds the extra lines like Jade. */
+    public void acceptEntityData(Minecraft minecraft, EntityDataPayload payload) {
+        if (kind != Kind.ENTITY || payload.entityId() != lastEntityId) {
+            return;
+        }
+        serverLineCount = 0;
+        if (!payload.owner().isEmpty()) {
+            addServerLine(tr("true_hud.inspector.owner", payload.owner()), GREY);
+        }
+        if (payload.age() < 0) {
+            addServerLine(tr("true_hud.inspector.grows_up", time(-payload.age())), GREY);
+        } else if (payload.age() > 0) {
+            addServerLine(tr("true_hud.inspector.breeding_cooldown", time(payload.age())), GREY);
+        }
+        if (payload.eggTicks() >= 0) {
+            addServerLine(tr("true_hud.inspector.next_egg", time(payload.eggTicks())), GREY);
+        }
+        for (net.minecraft.world.effect.MobEffectInstance effect : payload.effects()) {
+            String text = tr(effect.getDescriptionId());
+            if (effect.getAmplifier() > 0) {
+                text += " " + tr("potion.potency." + effect.getAmplifier());
+            }
+            text += " " + (effect.isInfiniteDuration() ? "∞" : time(effect.getDuration()));
+            addServerLine(text, effect.getEffect().value().isBeneficial() ? GREEN : RED);
+        }
+        layout(minecraft);
+    }
+
+    private void addServerLine(String text, int color) {
+        if (serverLineCount < MAX_SERVER_LINES) {
+            serverLines[serverLineCount] = text;
+            serverColors[serverLineCount] = color;
+            serverLineCount++;
+        }
+    }
+
+    /** Ticks as m:ss (h:mm:ss above an hour). */
+    private static String time(int ticks) {
+        int seconds = ticks / 20;
+        int hours = seconds / 3600;
+        int minutes = seconds / 60 % 60;
+        int secs = seconds % 60;
+        return hours > 0 ? String.format("%d:%02d:%02d", hours, minutes, secs) : String.format("%d:%02d", minutes, secs);
+    }
+
+    /** Server lines of the current entity (for the client game test). */
+    public String serverLines() {
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < serverLineCount; i++) {
+            text.append(serverLines[i]).append('\n');
+        }
+        return text.toString();
+    }
+
     /** Answer of the server part (game thread). */
     public void acceptContents(Minecraft minecraft, InspectContentsPayload payload) {
         if (kind != Kind.BLOCK || !payload.pos().equals(lastPos) || payload.items().equals(contents)) {
@@ -201,6 +272,7 @@ public final class InspectorModule implements HudModule {
     private void clear() {
         kind = Kind.NONE;
         contents = List.of();
+        serverLineCount = 0;
         destroyStage = -1;
         lastPos = null;
         lastState = null;
@@ -353,6 +425,10 @@ public final class InspectorModule implements HudModule {
                 && armor == lastArmor) {
             return;
         }
+        if (entity.getId() != lastEntityId) {
+            serverLineCount = 0;
+            requestCooldown = 0; // ask at once for a new entity
+        }
         kind = Kind.ENTITY;
         lastEntityId = entity.getId();
         lastHealth = health;
@@ -415,6 +491,10 @@ public final class InspectorModule implements HudModule {
         int h = Math.max(icon.isEmpty() ? 0 : ICON, 2 * minecraft.font.lineHeight - 1);
         for (int i = 0; i < lineCount; i++) {
             w = Math.max(w, minecraft.font.width(lines[i]));
+            h += minecraft.font.lineHeight + 1;
+        }
+        for (int i = 0; i < serverLineCount; i++) {
+            w = Math.max(w, minecraft.font.width(serverLines[i]));
             h += minecraft.font.lineHeight + 1;
         }
         if (!contents.isEmpty()) {
@@ -482,6 +562,10 @@ public final class InspectorModule implements HudModule {
         int y = Math.max(icon.isEmpty() ? 0 : ICON, 2 * minecraft.font.lineHeight - 1) + 1;
         for (int i = 0; i < lineCount; i++) {
             graphics.text(minecraft.font, lines[i], 0, y, lineColors[i], true);
+            y += minecraft.font.lineHeight + 1;
+        }
+        for (int i = 0; i < serverLineCount; i++) {
+            graphics.text(minecraft.font, serverLines[i], 0, y, serverColors[i], true);
             y += minecraft.font.lineHeight + 1;
         }
         if (!contents.isEmpty()) {

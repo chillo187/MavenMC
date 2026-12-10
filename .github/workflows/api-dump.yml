@@ -32,41 +32,30 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$COMMON:$CLIENT:$FAPI"
           for c in \
-            net.minecraft.client.gui.screens.inventory.AbstractContainerScreen \
-            net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen \
-            net.minecraft.client.multiplayer.MultiPlayerGameMode \
-            net.minecraft.world.inventory.AbstractContainerMenu \
-            net.minecraft.world.inventory.Slot \
-            net.minecraft.world.inventory.ContainerInput \
-            net.minecraft.world.inventory.InventoryMenu \
-            net.minecraft.world.Container \
-            net.minecraft.world.item.CreativeModeTabs \
-            net.minecraft.world.item.CreativeModeTab \
-            net.minecraft.client.gui.components.AbstractWidget \
-            net.minecraft.client.gui.components.AbstractButton \
-            net.minecraft.client.gui.components.Button \
-            net.minecraft.client.gui.components.Tooltip \
-            net.minecraft.client.gui.GuiGraphicsExtractor \
-            net.minecraft.client.input.KeyEvent \
-            net.minecraft.client.input.MouseButtonEvent \
-            net.minecraft.client.KeyMapping \
-            net.minecraft.world.item.ItemStack \
-            net.fabricmc.fabric.api.client.screen.v1.Screens \
-            net.fabricmc.fabric.api.client.screen.v1.ScreenEvents \
-            net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents \
-            'net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents$AllowKeyPress' \
-            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking \
-            net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking ; do
-            echo "===== API $c"; javap -cp "$CP" -p "$c" || echo "MISSING $c"
+            net.minecraft.client.gui.screens.Screen \
+            'net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents$AfterKeyPress' \
+            net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents \
+            'net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents$AllowMouseClick' \
+            net.minecraft.client.multiplayer.SessionSearchTrees \
+            net.minecraft.world.item.BundleItem \
+            net.minecraft.world.inventory.ChestMenu \
+            net.minecraft.world.inventory.ShulkerBoxMenu \
+            net.minecraft.world.inventory.CraftingContainer \
+            net.minecraft.client.gui.components.EditBox \
+            net.fabricmc.fabric.api.client.gametest.v1.TestInput \
+            net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen ; do
+            echo "===== API $c"; javap -cp "$CP" -public "$c" || echo "MISSING $c"
           done
           cat > /tmp/x.py <<'PY'
           import re,subprocess,sys
           cp=sys.argv[1]
-          W={'net.minecraft.client.gui.screens.inventory.AbstractContainerScreen':['mouseClicked','mouseDragged','mouseScrolled','mouseReleased','keyPressed','slotClicked','onClose','removed'],
-             'net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen':['keyPressed','init'],
-             'net.minecraft.world.item.CreativeModeTabs':['tryRebuildTabContents','buildAllTabContents','searchTab'],
-             'net.minecraft.client.multiplayer.MultiPlayerGameMode':['handleContainerInput'],
-             'net.minecraft.world.inventory.AbstractContainerMenu':['doClick','moveItemStackTo','canDragTo','getQuickCraftPlaceCount']}
+          W={'net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen':['tryRebuildTabContents','tryRefreshInvalidatedTabs','hasPermissions','isInputCaptured'],
+             'net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen':['keyPressed'],
+             'net.minecraft.client.gui.screens.inventory.AnvilScreen':['keyPressed'],
+             'net.minecraft.client.gui.screens.Screen':['isInputCaptured'],
+             'net.minecraft.client.gui.screens.inventory.InventoryScreen':['init','containerTick'],
+             'net.minecraft.world.item.BundleItem':['overrideStackedOnOther','overrideOtherStackedOnMe'],
+             'net.minecraft.client.gui.screens.inventory.AbstractContainerScreen':['shouldAddSlotToQuickCraft','quickCraftToSlots']}
           for c,ms in W.items():
               t=subprocess.run(['javap','-cp',cp,'-c','-p',c],capture_output=True,text=True).stdout
               for b in t.split('\n\n'):

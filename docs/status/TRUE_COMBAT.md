@@ -77,7 +77,10 @@ Owner check 2026-12-08 found a second arrow (own arrow removed – the bow sprit
 pointing at the target (first person showed the stance model: bows/crossbows keep vanilla first person; third person:
 the body turns with the view while aiming). Sprint attack fix 2026-12-09 (owner OK): dash attacks run their full
 step (no root trace – the trailing blade never reached a close target) and start at the client's tap position (the
-server's view of a runner lags; accepted within 2.5 blocks).
+server's view of a runner lags; accepted within 2.5 blocks). Jump attack fix 2026-12-09/10 (owner OK 2026-12-10):
+the greatsword's air window runs to 0.7 s (the slam lands after the reference's contact 0.5;
+`weapon_types.py` CONTACT_FIXES); the client also sends its height, and a jump attack right after jumping counts
+when the client already stands higher than the server's view.
 
 ## Replies to other chats
 - **To True HUD (2026-12-08): dodge module removed** – the roll charge bars (`true_combat:dodge`, `DodgeIndicator`) are

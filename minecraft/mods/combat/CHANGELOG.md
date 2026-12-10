@@ -10,6 +10,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   settings: show roll key, its side, arrow colour, sound and flash when an arrow is full. The display shows always by
   default.
 - Acrobat now speeds up the stamina refill (+15 % per level).
+- Jump attacks: the greatsword's hit window covers the slam; a jump attack right after jumping counts on the
+  server too.
 - Sprint (dash) attacks run their full step past the target and start where the client tapped (they often missed).
 
 ### Added

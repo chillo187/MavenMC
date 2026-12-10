@@ -86,7 +86,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
                     ? hit.getEntity().getId() : -1);
             check(zombie >= 0, "the crosshair should hit the zombie in front of the camera, hits "
                     + context.computeOnClient(client -> String.valueOf(client.hitResult == null ? null : client.hitResult.getType())));
-            float yaw = context.computeOnClient(client -> client.player.getYRot());
+            float yaw = AimMath.wrapDegrees(context.computeOnClient(client -> client.player.getYRot()));
             check(yaw > 8.0F && yaw < 30.0F, "the player should look to the zombie on the right, yaw " + yaw);
             float cameraYaw = AimMath.wrapDegrees(context.computeOnClient(client -> client.gameRenderer.mainCamera().yRot()));
             check(Math.abs(cameraYaw) < 0.5F, "the camera itself must not turn, yaw " + cameraYaw);
@@ -168,7 +168,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             // Back to first person: the player looks where the camera looked.
             f5(context);
             expectView(context, View.FIRST_PERSON, CameraType.FIRST_PERSON, "First-Person");
-            yaw = context.computeOnClient(client -> client.player.getYRot());
+            yaw = AimMath.wrapDegrees(context.computeOnClient(client -> client.player.getYRot()));
             check(Math.abs(yaw) < 1.0F, "first person should keep the camera's direction, yaw " + yaw);
 
             // The name disappears by itself; a disabled view is skipped.
@@ -241,7 +241,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
         context.getInput().pressKey(options -> options.keyAttack);
         context.waitTicks(20);
         check(health(context, husk) < before, "the attack in the free view should hit the husk under the crosshair");
-        float yaw = context.computeOnClient(client -> client.player.getYRot());
+        float yaw = AimMath.wrapDegrees(context.computeOnClient(client -> client.player.getYRot()));
         check(Math.abs(AimMath.wrapDegrees(yaw)) < 5.0F, "the character should face the husk, yaw " + yaw);
         dump(context, "free-attack");
         world.getServer().runCommand("kill @e[type=minecraft:husk]");
@@ -255,7 +255,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
         Vec3 start = context.computeOnClient(client -> client.player.position());
         context.getInput().holdKey(key);
         context.waitTicks(25);
-        float walkingYaw = context.computeOnClient(client -> client.player.getYRot());
+        float walkingYaw = AimMath.wrapDegrees(context.computeOnClient(client -> client.player.getYRot()));
         context.getInput().releaseKey(key);
         context.waitTicks(8);
         Vec3 way = context.computeOnClient(client -> client.player.position()).subtract(start);
@@ -455,7 +455,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
         float roll = context.computeOnClient(client -> Flight.roll());
         check(roll > 40.0F && roll < 80.0F, "the mouse should roll to the right, roll " + roll);
         check(upY(context) < 0.8F, "the camera should tilt, up " + upY(context));
-        float yaw = context.computeOnClient(client -> client.player.getYRot());
+        float yaw = AimMath.wrapDegrees(context.computeOnClient(client -> client.player.getYRot()));
         check(yaw > 1.0F, "the tilt should pull into the curve to the right, yaw " + yaw);
         dump(context, "flight-first-person");
         mouse(context, -100, 0, 4);

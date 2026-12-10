@@ -15,8 +15,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Riding with the keys: W forward, A and D turn the mount, and the rider looks around without changing its direction.
- * Used in first person and in our own views for horses and their relatives, camels, pigs, striders and happy ghasts. Vanilla turns a
- * mount to where the rider looks; while the mount moves, the rider therefore looks ahead for it for a moment.
+ * Used in first person and in our own views for horses and their relatives, camels, pigs, striders and happy ghasts.
+ * Vanilla turns a mount to where the rider looks; while the mount moves, the rider therefore looks ahead for a moment.
  */
 public final class Mounts {
     /** Degrees per tick at 100 %. The free camera is further away, there the same turn looks slower (owner's check). */
@@ -100,7 +100,7 @@ public final class Mounts {
         if (vehicle instanceof HappyGhast) {
             // Vanilla lets a ghast follow the look only slowly. With the direction set here nothing is left to follow.
             vehicle.setYRot(before + turning);
-            // Like in vanilla the ghast climbs and sinks with the look; in the free view that is the camera.
+            // For climbing with the look (setting); in the free view that is the camera.
             pitch = OwnCamera.active() ? OwnCamera.pitch(player) : pitch;
         }
         OwnCamera.withRotation(player, before + turning, pitch, () -> {
@@ -114,6 +114,12 @@ public final class Mounts {
 
     /** Once per frame: the view turns along with the mount and stays within the limit. */
     public static void frame(float partialTick) {
+        long timer = FrameTimer.begin();
+        carryView(partialTick);
+        FrameTimer.end(timer);
+    }
+
+    private static void carryView(float partialTick) {
         LocalPlayer player = Minecraft.getInstance().player;
         LivingEntity vehicle = player == null ? null : steered(player);
         if (vehicle == null) {

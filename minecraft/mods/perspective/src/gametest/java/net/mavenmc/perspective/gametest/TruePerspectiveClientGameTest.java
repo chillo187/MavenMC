@@ -381,6 +381,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
                 TruePerspectiveClient.config().withMotion(b -> b.mountWalk = true)));
         double walk = ride(context, false);
         double sprint = ride(context, true);
+        measure(context, "riding a horse in the free view");
         check(walk < full * 0.5 && sprint > full * 0.8, "walk and sprint: full " + full + ", walk " + walk + ", sprint " + sprint);
         context.runOnClient(client -> TruePerspectiveClient.managedConfig().save(
                 TruePerspectiveClient.config().withMotion(b -> b.mountWalk = false)));
@@ -401,7 +402,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
         check(pig < -40.0F, "A should turn the pig to the left, yaw " + pig);
         unmount(context, world);
 
-        // A happy ghast: the same keys; looking up climbs like in vanilla.
+        // A happy ghast: the same keys. It keeps its height, jump climbs, sneak sinks, sneaking twice gets off.
         for (View view : new View[] {View.FREE, View.SHOULDER, View.FIRST_PERSON}) {
             goTo(context, view);
             mount(context, world, "happy_ghast", "");
@@ -415,8 +416,9 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             dump(context, "ghast-" + view.name().toLowerCase(Locale.ROOT));
             mouse(context, 0, -100, 3);
             context.waitTicks(20);
-            double climbed = context.computeOnClient(client -> client.player.getY()) - start.y;
-            check(climbed > 0.5, "the ghast should climb with the look up in " + view + ", climbed " + climbed);
+            double height = height(context);
+            check(Math.abs(height - start.y) < 0.1, "the ghast should keep its height in " + view + ", changed " + (height - start.y));
+            climbAndSink(context, view);
             context.getInput().holdKey(options -> options.keyRight);
             context.waitTicks(16);
             context.getInput().releaseKey(options -> options.keyRight);
@@ -427,8 +429,66 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             check(Math.abs(AimMath.wrapDegrees(server - ghast)) < 5.0F, "the server should know the direction of the ghast, client "
                     + ghast + ", server " + server);
             context.getInput().releaseKey(options -> options.keyUp);
-            unmount(context, world);
+            context.waitTicks(3);
+            Vec3 stop = context.computeOnClient(client -> client.player.position());
+            context.waitTicks(10);
+            double drift = context.computeOnClient(client -> client.player.position()).distanceTo(stop);
+            check(drift < 0.05, "the ghast should stop at once in " + view + ", drifted " + drift);
+            if (view == View.FREE) {
+                double normal = ride(context, false);
+                double fast = ride(context, true);
+                check(fast > normal * 1.8 && fast < normal * 2.2, "sprint should double the speed of the ghast: " + normal + ", " + fast);
+                context.getInput().holdKey(options -> options.keyUp);
+                context.waitTicks(2);
+                context.getInput().releaseKey(options -> options.keyUp);
+                context.waitTicks(2);
+                double tapped = ride(context, false);
+                check(tapped > normal * 1.8, "pressing W twice should do the same: " + normal + ", " + tapped);
+                context.runOnClient(client -> TruePerspectiveClient.managedConfig().save(
+                        TruePerspectiveClient.config().withMotion(b -> b.ghastLook = true)));
+                height = height(context);
+                ride(context, false);
+                check(height(context) - height > 1.0, "the ghast should climb with the look (setting), climbed " + (height(context) - height));
+                context.runOnClient(client -> TruePerspectiveClient.managedConfig().save(
+                        TruePerspectiveClient.config().withMotion(b -> b.ghastLook = false)));
+                goTo(context, View.THIRD_PERSON);
+                climbAndSink(context, View.THIRD_PERSON);
+                goTo(context, View.FREE);
+                measure(context, "riding a ghast in the free view");
+            }
+            context.getInput().holdKey(options -> options.keyShift);
+            context.waitTicks(2);
+            context.getInput().releaseKey(options -> options.keyShift);
+            context.waitTicks(2);
+            check(context.computeOnClient(client -> client.player.isPassenger()), "sneaking once must not get off in " + view);
+            context.getInput().holdKey(options -> options.keyShift);
+            context.waitTicks(5);
+            context.getInput().releaseKey(options -> options.keyShift);
+            check(!context.computeOnClient(client -> client.player.isPassenger()), "sneaking twice should get off in " + view);
+            world.getServer().runCommand("kill @e[tag=ride]");
+            context.waitTicks(40);
         }
+    }
+
+    private static double height(ClientGameTestContext context) {
+        return context.computeOnClient(client -> client.player.getY());
+    }
+
+    private static void climbAndSink(ClientGameTestContext context, View view) {
+        double before = height(context);
+        context.getInput().holdKey(options -> options.keyJump);
+        context.waitTicks(30);
+        context.getInput().releaseKey(options -> options.keyJump);
+        context.waitTicks(3);
+        double top = height(context);
+        check(top - before > 2.0, "jump should climb in " + view + ", climbed " + (top - before));
+        context.getInput().holdKey(options -> options.keyShift);
+        context.waitTicks(15);
+        context.getInput().releaseKey(options -> options.keyShift);
+        context.waitTicks(10);
+        check(context.computeOnClient(client -> client.player.isPassenger()), "sinking must not get off in " + view);
+        double sunk = top - height(context);
+        check(sunk > 0.8, "sneak should sink in " + view + ", sunk " + sunk);
     }
 
     private static void mount(ClientGameTestContext context, TestSingleplayerContext world, String type, String data) {

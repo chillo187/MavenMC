@@ -38,7 +38,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     private static final Identifier CUSTOMISE = TrueBackpacks.id("container/customise");
     static final Identifier BACK = TrueBackpacks.id("container/back");
     private static final Identifier TAKE_OUT = TrueBackpacks.id("container/take_out");
-    /** True Accessories provides the Universal Attractor for the magnet bay (optional integration, spec section 13). */
+    /** True Accessories provides the Universal Magnet for the magnet bay (optional integration, spec section 13). */
     private static final boolean ACCESSORIES = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("true_accessories");
     static final int HOLD_TICKS = 20;
 
@@ -276,7 +276,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
 
     /**
      * The three bays (Magnet, Tool belt, Quiver): locked – padlock (hold to unlock); unlocked and empty – the module
-     * item's texture faded (Universal Attractor, Tool Belt, Quiver); installed – the module item itself lies in the bay
+     * item's texture faded (Universal Magnet, Tool Belt, Quiver); installed – the module item itself lies in the bay
      * (drawn by its slot, like equipment) with a take-out button beside it.
      */
     private void extractBays(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {

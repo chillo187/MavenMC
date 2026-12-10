@@ -13,7 +13,7 @@ mods add stacks to the Ammo HUD count. Internal release together with the next T
 layout, quiver, black outlines; in CI/owner check), step 2 own settings screen with icon tabs.
 
 **In progress (2026-12-10):** Inspector (Jade) and Pick-up Notifier – spec `docs/specs/TRUE_HUD_INSPECTOR_PICKUPS.md`
-approved; I1 (inspector basics) in `main`, waiting for the owner's check; I2, P1 and I3a (container contents, server part; True HUD now environment '*') in main (2026-12-10), I3b and I3c (partial pick-ups, cure / scute timers) in main (2026-12-10), next P2 (Loot Journal ideas).
+approved; I1 (inspector basics) in `main`, waiting for the owner's check; I2, P1 and I3a (container contents, server part; True HUD now environment '*') in main (2026-12-10), I3b and I3c (partial pick-ups, cure / scute timers) in main (2026-12-10), P2 (Loot Journal ideas) in main (2026-12-10), next API (InspectorProvider).
 
 ## Requests to other chats
 - **To True Backpacks (2026-12-06):** `HudModuleRegistrar.registerAmmoSource(AmmoSource)` is available from

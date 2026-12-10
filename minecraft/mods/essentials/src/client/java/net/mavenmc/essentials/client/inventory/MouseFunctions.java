@@ -55,9 +55,13 @@ final class MouseFunctions {
         lastSlot = slotAt(event.x(), event.y());
         dragging = event.button() == InputConstants.MOUSE_BUTTON_LEFT && event.hasShiftDown() && lastSlot != null
                 && screen.getMenu().getCarried().isEmpty() && TrueEssentialsClient.CONFIG.get().shiftDrag();
+        LOG.info("[diag] press button {} modifiers {} shift {} slot {} carried {} -> {}", event.button(), event.modifiers(), event.hasShiftDown(),
+                lastSlot == null ? -1 : lastSlot.index, screen.getMenu().getCarried(), dragging);
     }
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("diag");
 
     private void dragged(MouseButtonEvent event, double dx, double dy) {
+        LOG.info("[diag] drag to {} {} by {} {} dragging {} carried {}", event.x(), event.y(), dx, dy, dragging, screen.getMenu().getCarried());
         if (!dragging || ClickRunner.isRunning() || !screen.getMenu().getCarried().isEmpty()) {
             return;
         }

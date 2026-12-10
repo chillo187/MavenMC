@@ -1,18 +1,12 @@
 name: API dump (diagnostic)
-
-# Prints public/protected signatures of Minecraft client classes from the exact jar our build uses,
-# so new code can be written against the real 26.3 API instead of guesses. Runs only on tools/** branches.
 on:
   push:
     branches: ["tools/**"]
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   dump:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -24,52 +18,11 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :mods:modmenu:compileClientJava --console=plain
-      - name: Dump signatures
-        run: |
-          JAR=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/world/level/block/Block.class" && echo "{}"' | head -1)
-          FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
-          echo "JAR=$JAR"
-          JAR="$JAR:$FAPI"
-          for c in 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' net.minecraft.world.level.block.state.BlockBehaviour net.minecraft.world.entity.player.Player net.minecraft.core.registries.BuiltInRegistries net.minecraft.core.Registry net.minecraft.core.DefaultedRegistry net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents net.minecraft.world.level.block.SaplingBlock net.minecraft.world.level.block.state.BlockState; do
-            echo "===== PUBLIC $c"
-            javap -cp "$JAR" -public "$c" | grep -E "class|interface|DestroyProgress|DestroySpeed|getDestroySpeed|hasCorrectToolForDrops| BLOCK;|getKey|getOptional|getValue|containsKey|KeyMapping\(|Category|register|consumeClick|isDown|END_CLIENT_TICK|canSurvive|KEYSYM|UNKNOWN|getId" || echo "MISSING $c"
-          done
-          find ~/.gradle/caches -name 'fabric-key*.jar' | head -3
-          exit 0
-          for c in \
-            net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$Before' \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$After' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry \
-            'net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry$Builder' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentTarget \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentType \
-            net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback \
-            net.minecraft.tags.BlockTags \
-            net.minecraft.tags.ItemTags \
-            net.minecraft.world.level.block.LeavesBlock \
-            net.minecraft.world.level.block.Block \
-            net.minecraft.world.level.block.state.BlockBehaviour \
-            'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' \
-            net.minecraft.world.level.Level \
-            net.minecraft.server.level.ServerLevel \
-            net.minecraft.world.item.ItemStack \
-            net.minecraft.world.item.BlockItem \
-            net.minecraft.world.item.context.BlockPlaceContext \
-            net.minecraft.world.entity.Display \
-            'net.minecraft.world.entity.Display$BlockDisplay' \
-            com.mojang.math.Transformation \
-            net.minecraft.world.entity.Entity \
-            net.minecraft.world.entity.player.Player \
-            net.minecraft.server.level.ServerPlayer \
-            net.minecraft.world.level.chunk.ChunkAccess \
-            net.minecraft.world.level.chunk.LevelChunk \
-            net.minecraft.world.item.enchantment.EnchantmentHelper \
-            net.minecraft.world.entity.EntityType \
-            net.minecraft.sounds.SoundEvents \
-            net.minecraft.core.particles.BlockParticleOption \
-            net.minecraft.core.BlockPos ; do
-          echo "===== $c"
-            javap -cp "$JAR" -protected "$c" || echo "MISSING $c"
-          done
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers
+      - run: |
+          xvfb-run -a ./gradlew :mods:essentials:runClientGameTest --stacktrace 2>&1 || true
+          F=$(find ~/.gradle/caches -name 'fabric-client-gametest-api*.jar' | grep -v sources | head -1)
+          unzip -l "$F" | grep -i input
+          for c in $(unzip -l "$F" | grep -oE 'net/\S*TestInputImpl\S*\.class' | sed 's/.class$//'); do javap -c -p -cp "$F" "$c" | grep -E "^  [a-z].*\(|invoke|getfield" | cut -c1-170; done

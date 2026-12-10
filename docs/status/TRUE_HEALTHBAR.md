@@ -4,7 +4,7 @@ _Owned by the True HealthBar chat. Only that chat edits this file (see `docs/sta
 
 **Current:** HB1–HB3f accepted 2026-12-09. HB4 (icon, CHANGELOG, benchmark) and HB5 (mini-boss bars, spec 24)
 accepted 2026-12-10 – **0.1.0 complete**, not released (release only with owner approval). HB6 (number fonts,
-decimals switch, spec 25) built, waiting for the owner's check.
+decimals switch, spec 25) accepted 2026-12-10.
 
 ## Requests to other chats
 - (none)
@@ -46,3 +46,4 @@ decimals switch, spec 25) built, waiting for the owner's check.
 - 2026-12-10: third number font redone – "Outline" (rejected by the owner) replaced by "Impact" (bold italic, shade, outline, shadow).
 - 2026-12-10: Blocky redrawn as the 3x5 block digits of the owner's reference (2x); Impact accepted by the owner.
 - 2026-12-10: Blocky now uses the owner's original font file "Minecrafter" (TTF) 1:1; owner adds credits/licence.
+- 2026-12-10: owner check passed – HB6 accepted (fonts Vanilla, Blocky = Minecrafter, Impact; decimals switch).

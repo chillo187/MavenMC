@@ -37,6 +37,7 @@ public final class ViewName {
     }
 
     static void extract(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        FrameTimer.frame();
         int alpha = alpha();
         if (alpha < MIN_ALPHA) {
             return;

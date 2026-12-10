@@ -133,6 +133,7 @@ public final class OwnCamera {
 
     /** Camera position beside and behind the player; blocks push it towards the eye. */
     public static Vec3 place(LocalPlayer player, Vec3 eye, float partialTick) {
+        long timer = FrameTimer.begin();
         PerspectiveConfig config = TruePerspectiveClient.config();
         long now = System.nanoTime();
         double seconds = (now - placedAt) / 1.0e9;
@@ -156,6 +157,7 @@ public final class OwnCamera {
         placed = true;
         Vec3 position = shoulder.add(back.scale(backReach));
         offset = position.subtract(player.getEyePosition(partialTick));
+        FrameTimer.end(timer);
         return position;
     }
 
@@ -217,9 +219,12 @@ public final class OwnCamera {
      * held; otherwise smoothly, in the shoulder view to that point, in the free view only while gliding.
      */
     public static HitResult pick(LocalPlayer player, float partialTick, Supplier<HitResult> vanillaPick) {
+        long timer = FrameTimer.begin();
         sync(player);
         float[] exact = aim(player, partialTick, 0.0);
+        FrameTimer.end(timer);
         HitResult result = withRotation(player, exact[0], exact[1], vanillaPick);
+        timer = FrameTimer.begin();
 
         long now = System.nanoTime();
         float share = AimMath.ease((now - turnedAt) / 1.0e9, TURN_SPEED);
@@ -231,6 +236,7 @@ public final class OwnCamera {
             rotate(player, AimMath.approach(player.getYRot(), idle[0], share),
                     player.getXRot() + (idle[1] - player.getXRot()) * share);
         }
+        FrameTimer.end(timer);
         return result;
     }
 

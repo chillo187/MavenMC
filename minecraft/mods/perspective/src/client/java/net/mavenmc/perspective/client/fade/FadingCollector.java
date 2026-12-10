@@ -2,6 +2,7 @@ package net.mavenmc.perspective.client.fade;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import net.mavenmc.perspective.client.FrameTimer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
@@ -42,15 +43,21 @@ final class FadingCollector implements SubmitNodeCollector {
     @Override
     public <S> void submitModel(Model<? super S> model, S state, PoseStack poseStack, RenderType type, int light, int overlay,
                                 int color, UvMapping uvMapping, int outlineColor) {
-        target.submitModel(model, state, poseStack, FadedMaterials.type(type), light, overlay, FadedMaterials.fade(color, alpha),
+        long timer = FrameTimer.begin();
+        RenderType faded = FadedMaterials.type(type);
+        FrameTimer.end(timer);
+        target.submitModel(model, state, poseStack, faded, light, overlay, FadedMaterials.fade(color, alpha),
                 uvMapping, outlineColor);
     }
 
     @Override
     public void submitItem(PoseStack poseStack, ItemDisplayContext context, int light, int overlay, int outlineColor, int[] tints,
                            ItemQuads quads, ItemStackRenderState.FoilType foil) {
-        target.submitItem(poseStack, context, light, overlay, outlineColor, FadedMaterials.tints(tints, quads, alpha),
-                FadedMaterials.quads(quads), foil);
+        long timer = FrameTimer.begin();
+        int[] fadedTints = FadedMaterials.tints(tints, quads, alpha);
+        ItemQuads fadedQuads = FadedMaterials.quads(quads);
+        FrameTimer.end(timer);
+        target.submitItem(poseStack, context, light, overlay, outlineColor, fadedTints, fadedQuads, foil);
     }
 
     @Override

@@ -4,8 +4,10 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Comparator;
+import java.util.Locale;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
@@ -13,6 +15,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.perspective.client.FrameTimer;
 import net.mavenmc.perspective.client.TruePerspectiveClient;
 import net.mavenmc.perspective.client.ViewName;
 import net.mavenmc.perspective.client.Views;
@@ -61,11 +64,13 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
             f5(context);
             expectView(context, View.FREE, CameraType.THIRD_PERSON_BACK, "Free Third Person");
             freeView(context, world);
+            measure(context, "free view");
             f5(context);
             expectView(context, View.SHOULDER, CameraType.THIRD_PERSON_BACK, "Shoulder Surfing Right");
             look(context, 0.0F, 0.0F);
             context.waitTicks(5);
             dump(context, "shoulder-right");
+            measure(context, "shoulder view");
 
             double side = side(context);
             check(side > 0.6 && side < 0.9, "camera should be 0.75 to the right, is " + side);
@@ -293,6 +298,7 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
         context.getInput().pressKey(combatKey("SHEATH_KEY"));
         context.waitTicks(30);
         dump(context, "fade-sheathed");
+        measure(context, "shoulder view, character fading with armor, backpack and sword");
         context.getInput().pressKey(options -> options.keyInventory);
         context.waitTicks(10);
         dump(context, "fade-inventory");
@@ -321,6 +327,20 @@ public final class TruePerspectiveClientGameTest implements FabricClientGameTest
     /** Camera position to the right (positive) of the player, for a camera looking along +z. */
     private static double side(ClientGameTestContext context) {
         return context.computeOnClient(client -> -toCamera(client).x);
+    }
+
+    /** Benchmark (docs/benchmarks): time True Perspective spends per frame, three runs of two seconds. */
+    private static void measure(ClientGameTestContext context, String setup) {
+        for (int run = 1; run <= 3; run++) {
+            context.runOnClient(client -> FrameTimer.start(4000));
+            context.waitTicks(40);
+            long[] nanos = context.computeOnClient(client -> FrameTimer.stop());
+            check(nanos.length >= 20, "too few frames recorded for the benchmark: " + nanos.length);
+            Arrays.sort(nanos);
+            LOGGER.info("[benchmark] True Perspective per frame, {}, run {}: median {} ms, p95 {} ms ({} frames)", setup, run,
+                    String.format(Locale.ROOT, "%.3f", nanos[nanos.length / 2] / 1.0e6),
+                    String.format(Locale.ROOT, "%.3f", nanos[(int) (nanos.length * 0.95)] / 1.0e6), nanos.length);
+        }
     }
 
     private static KeyMapping combatKey(String field) {

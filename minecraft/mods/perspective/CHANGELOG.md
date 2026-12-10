@@ -1,0 +1,17 @@
+# Changelog – True Perspective
+
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
+
+## [0.1.0+mc26.3] – unreleased
+### Added
+- Client-only; works on vanilla servers. Settings in the True settings screen.
+- F5 cycles through five views: first person, the two vanilla third-person views, Free Third Person and Shoulder
+  Surfing. Each view except first person can be removed from the cycle; the game starts in the view used last.
+- The name of the view appears briefly above the hotbar on every change (can be switched off).
+- Free Third Person: the mouse turns only the camera, the character turns into the walking direction (speed adjustable)
+  and faces the crosshair for attacks, mining, placing and using items; also on horses, under water and while gliding.
+- Shoulder Surfing: camera beside the character, key U switches the shoulder; distance, sideways offset and height are
+  adjustable. Attacks, arrows and blocks go to the point under the crosshair.
+- The own character with armor, held items and parts of other mods becomes semi-transparent when the camera is near
+  (strength and distance adjustable); only on the own screen.
+- Optional: True HealthBar shows the mob under the crosshair of the new views.

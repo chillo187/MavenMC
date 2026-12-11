@@ -5,10 +5,9 @@ _No active chat; changes come from the main chat or a mod chat that needs one (t
 **Current:** True ModMenu 0.1.1 released internally 2026-12-04; prepared as a CurseForge beta 2026-12-10 (built
 with True Core 0.3.0, page in `docs/curseforge/TRUE_MODMENU.md`). Its combined run loads Sodium, Iris and a shader pack.
 
-**0.2.0 (in development, main chat, 2026-12-11):** compatibility with the original Mod Menu (ADR-0019) – the True
+**0.2.0 (done 2026-12-11, owner check passed, CurseForge beta prepared – owner uploads; jar from "Release check"):** compatibility with the original Mod Menu (ADR-0019) – the True
 settings screen moved to True Core 0.4.0, True Core provides Mod Menu's config buttons for every True mod, True
 ModMenu hides its own Mods buttons when Mod Menu is installed (owner: variant b). CI checks it with `-PwithModMenu`.
-Waiting for the owner's in-game check.
 Also in 0.2.0 (owner request 2026-12-11, A+B+C): transparent details area, Mod Menu-style header with Website/Issues,
 clickable blue "Links:", "License:" and "Credits:" with e-mail envelope.
 

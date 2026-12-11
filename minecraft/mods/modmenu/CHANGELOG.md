@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
-## [0.2.0+mc26.3] – 2026-12-11 (in development)
+## [0.2.0+mc26.3] – 2026-12-11 (owner check passed; CurseForge beta prepared)
 ### Added
 - Compatibility with the original Mod Menu: when it is installed, its list opens the settings of every True mod
   (provided by True Core 0.4.0), and True ModMenu adds no Mods buttons of its own (owner decision, variant b).
@@ -14,7 +14,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - The details area has the same faint list background and separators as the mod list instead of a black box, so
   the blurred world or panorama shows through. The "Source" button moved into the "Links:" list.
 
-### Changed
 - The True settings screen moved to True Core 0.4.0 (bundled); it looks and works as before. Requires True Core 0.4.0.
 
 ## [0.1.1+mc26.3] – 2026-12-04 (internal); beta on CurseForge from 2026-12-10 (uploaded by the owner)

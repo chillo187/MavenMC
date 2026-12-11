@@ -64,3 +64,9 @@ checklist.
   the same push that brings the Core change into `main`. A lock older than 24 h without a matching open branch may be
   cleared by the main chat. Never wait for a lock – do other work meanwhile.
 - A chat that needs another chat's change writes a request into its status file instead of waiting.
+
+## Branch hygiene
+- The Claude workspace cannot delete branches on GitHub (the proxy blocks it). Every chat creates many branches,
+  so the owner runs `tools/git/cleanup-branches.ps1` now and then: it deletes only branches whose work is already in
+  `main` and diagnostic branches older than one day, never branches younger than two hours, and asks first.
+- Prefer reusing one branch per package (new commits on top) over a new `-r2`, `-r3` branch per attempt.

@@ -1,7 +1,7 @@
 # True ModMenu – CurseForge page
 
-Owner upload as **Beta** (owner decision 2026-12-10). File: `true_modmenu-0.1.1+mc26.3.jar` from the workflow
-"Release check" (artifact `release-jars`). Logo: `true_modmenu_logo.png` (400 × 400).
+Owner upload as **Beta** (owner decision 2026-12-10). Current file: `true_modmenu-0.2.0+mc26.3.jar` from the workflow
+"Release check" (artifact `release-jars`). Logo: `true_modmenu_logo.png` (400 × 400). The file changelog for the upload is at the end of this page.
 
 | Field | Value |
 |---|---|
@@ -27,21 +27,22 @@ Owner upload as **Beta** (owner decision 2026-12-10). File: `true_modmenu-0.1.1+
   shown.
 - **Badges:** True, Client, Library, System and Deprecated.
 - **Grouping:** modules (for example the parts of Fabric API) are listed under their parent mod.
-- **Details:** version, authors, contributors, license, description and links (website, source, issues).
+- **Details:** icon, name, version and authors on top; Website and Issues buttons; description, clickable links,
+  license and credits (authors and contributors, with an envelope when they published an e-mail address).
 - **Dependencies:** what each mod requires, recommends or conflicts with, and whether it is installed in the right
   version.
 - **Settings:** one settings screen for every True mod, with switches, sliders, choices and text fields, a reset button
   per setting, "reset all" with confirmation, checks for invalid values and a note when a restart is needed.
-- **Settings of other mods:** opens the settings of other mods that offer them for Mod Menu, when Mod Menu is
-  installed as well.
+- **Settings of other mods:** opens the settings of other mods that offer them for Mod Menu.
 - **Own settings:** buttons, list width, default filter and sorting, libraries, other mods' settings.
 - **Languages:** English and German.
-- **Fast:** the list opens in about 1 ms with 55 mods.
+- **Fast:** the list opens in about 1 ms with 80 mods.
 
 ### Compatibility
 - Minecraft: Java Edition 26.3, Fabric. No Forge or NeoForge version.
 - Client-side only: not needed on the server.
-- Can be installed together with Mod Menu: both buttons are then shown.
+- Works with Mod Menu: when Mod Menu is installed, True ModMenu steps back and adds no Mods button of its own;
+  the settings of every True mod then open from Mod Menu's list.
 - Tested with Sodium and Iris, also with an active shader pack.
 - Works together with all True mods.
 
@@ -52,4 +53,12 @@ Owner upload as **Beta** (owner decision 2026-12-10). File: `true_modmenu-0.1.1+
 | Java | 25 or newer | required |
 | Fabric Loader | 0.20.1 or newer | required |
 | Fabric API | for 26.3 | required, separate download |
-| True Core | 0.3.0 or newer | required, **already included** in the mod file |
+| True Core | 0.4.0 or newer | required, **already included** in the mod file |
+
+## File changelog (paste into the upload form of 0.2.0)
+- Works with Mod Menu: the settings of every True mod open from Mod Menu's list; with Mod Menu installed, True ModMenu
+  adds no Mods button of its own.
+- New details layout: header with icon, version and authors, Website and Issues buttons, clickable links, license
+  and credits.
+- The details area has the same translucent background as the mod list.
+- Requires True Core 0.4.0 (included in the file).

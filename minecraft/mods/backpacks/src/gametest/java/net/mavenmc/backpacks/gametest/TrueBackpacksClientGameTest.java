@@ -350,9 +350,41 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                     dump(context, "module-" + fill + "-" + (view == 0 ? "back" : view == 1 ? "side" : "front"), 200, 240);
                 }
             }
+            // Quiver and tool belt installed in backpacks (two designs), from behind, the side and the front.
+            for (BackpackDesign design : new BackpackDesign[] {BackpackDesign.LEATHER, BackpackDesign.TURTLE_SHELL}) {
+                world.getServer().runOnServer(server -> {
+                    ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                    ItemStack backpack = new ItemStack(BackpackItems.get(design));
+                    net.mavenmc.backpacks.BackpackModule.setBays(backpack, 0b111);
+                    ItemStack quiver = new ItemStack(net.mavenmc.backpacks.Quiver.item());
+                    net.mavenmc.backpacks.ModuleItem.insert(quiver, new ItemStack(net.minecraft.world.item.Items.ARROW, 400));
+                    net.mavenmc.backpacks.BackpackModule.install(backpack, net.mavenmc.backpacks.BackpackModule.QUIVER, quiver);
+                    ItemStack belt = new ItemStack(net.mavenmc.backpacks.ToolBelt.item());
+                    net.mavenmc.backpacks.ModuleItem.insert(belt, new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+                    net.mavenmc.backpacks.ModuleItem.insert(belt, new ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+                    net.mavenmc.backpacks.BackpackModule.install(backpack, net.mavenmc.backpacks.BackpackModule.TOOL_BELT, belt);
+                    BackSlot.inventory(player).setItem(0, backpack);
+                    net.mavenmc.backpacks.BeltSlot.inventory(player).setItem(0, ItemStack.EMPTY);
+                });
+                for (int view = 0; view < 3; view++) {
+                    float yaw = view == 0 ? 0.0F : view == 1 ? 90.0F : 180.0F;
+                    context.waitTicks(3);
+                    context.runOnClient(client -> {
+                        client.player.setYRot(0.0F);
+                        client.player.yRotO = 0.0F;
+                        client.player.setXRot(0.0F);
+                        client.player.xRotO = 0.0F;
+                        client.player.setYHeadRot(yaw);
+                        client.player.yHeadRotO = yaw;
+                        client.player.setYBodyRot(yaw);
+                        client.player.yBodyRotO = yaw;
+                    });
+                    dump(context, "installed-" + design.id().replace('_', '-') + "-" + (view == 0 ? "back" : view == 1 ? "side" : "front"), 200, 240);
+                }
+            }
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                BackSlot.inventory(player).setItem(0, ItemStack.EMPTY);
+                BackSlot.inventory(player).setItem(0, new ItemStack(BackpackItems.get(BackpackDesign.NETHERITE)));
                 net.mavenmc.backpacks.BeltSlot.inventory(player).setItem(0, ItemStack.EMPTY);
             });
             context.runOnClient(client -> {

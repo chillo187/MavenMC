@@ -83,7 +83,6 @@ public final class PortalEditorScreen extends Screen {
         int fy = this.frequencyTop + SECTION;
         this.frequencyBox = new EditBox(this.font, fx, fy, 44, 18, Component.translatable("true_portals.editor.section.frequency"));
         this.frequencyBox.setMaxLength(4);
-        this.frequencyBox.setFilter(text -> text.chars().allMatch(Character::isDigit));
         this.frequencyBox.setValue(info.hasFrequency() ? FrequencyEntry.format(info.frequency()) : "");
         this.addRenderableWidget(this.frequencyBox);
         this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frequency.set"), button -> setFrequency())
@@ -113,7 +112,8 @@ public final class PortalEditorScreen extends Screen {
     }
 
     private void setFrequency() {
-        String text = this.frequencyBox.getValue();
+        // EditBox has no input filter in 26.3: only the digits count.
+        String text = this.frequencyBox.getValue().replaceAll("[^0-9]", "");
         if (!text.isEmpty()) {
             ClientPlayNetworking.send(new SetFrequencyPayload(info.pos(), Integer.parseInt(text)));
         }

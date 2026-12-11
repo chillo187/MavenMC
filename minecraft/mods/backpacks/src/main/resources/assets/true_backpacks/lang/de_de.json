@@ -101,10 +101,13 @@
   "key.true_backpacks.wheel": "Köcher-/Werkzeug-Rad (halten)",
   "gui.true_backpacks.wheel.quiver": "Köcher",
   "gui.true_backpacks.wheel.empty": "Kein Köcher oder Werkzeuggürtel getragen oder eingebaut",
-  "gui.true_backpacks.wheel.hint": "Loslassen zum Wählen · Scrollen wechselt das Rad",
+  "gui.true_backpacks.wheel.hint": "Scrollen wechselt das Rad",
   "gui.true_backpacks.module.open": "Öffnen",
   "item.true_backpacks.quiver.empty.description": "Fasst bis zu 9 Stapel Pfeile",
   "item.true_backpacks.tool_belt": "Werkzeuggürtel",
   "item.true_backpacks.tool_belt.empty.description": "Fasst bis zu 9 Werkzeuge",
-  "gui.true_backpacks.wheel.tool_belt": "Werkzeuggürtel"
+  "gui.true_backpacks.wheel.tool_belt": "Werkzeuggürtel",
+  "gui.true_backpacks.module.on": "An",
+  "gui.true_backpacks.module.off": "Aus",
+  "gui.true_backpacks.module.switch": "Klicken zum Umschalten"
 }

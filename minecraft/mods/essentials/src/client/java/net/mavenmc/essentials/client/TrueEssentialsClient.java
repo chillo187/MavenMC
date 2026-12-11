@@ -24,7 +24,10 @@ import net.mavenmc.essentials.inventory.InventoryActionPayload;
 import net.mavenmc.essentials.stacking.StackSizes;
 import net.mavenmc.essentials.stacking.StackSizesPayload;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 
 /** Client side of True Essentials. */
 public final class TrueEssentialsClient implements ClientModInitializer {
@@ -47,7 +50,7 @@ public final class TrueEssentialsClient implements ClientModInitializer {
         BoxClient.register();
         BoxTooltips.register();
         ShelfNames.register();
-        BlockEntityRendererRegistry.register(BlockEntityType.CHISELED_BOOKSHELF, context -> new ShelfGlintRenderer());
+        BlockEntityRendererRegistry.register(chiseledBookshelf(), context -> new ShelfGlintRenderer());
         ClientPlayNetworking.registerGlobalReceiver(BuildRulesPayload.TYPE, (payload, context) -> BuildRules.set(payload.rules()));
         ClientPlayNetworking.registerGlobalReceiver(StackSizesPayload.TYPE, (payload, context) ->
                 StackSizes.set(new StackSizes.Values(payload.potions(), payload.stews(), payload.throwCooldown())));
@@ -58,5 +61,12 @@ public final class TrueEssentialsClient implements ClientModInitializer {
                 BuildRules.set(BuildRules.VANILLA);
             }
         });
+    }
+
+    /** Looked up by id; the type has no field of its own in 26.3. */
+    @SuppressWarnings("unchecked")
+    private static BlockEntityType<ChiseledBookShelfBlockEntity> chiseledBookshelf() {
+        return (BlockEntityType<ChiseledBookShelfBlockEntity>) BuiltInRegistries.BLOCK_ENTITY_TYPE
+                .getValue(Identifier.withDefaultNamespace("chiseled_bookshelf"));
     }
 }

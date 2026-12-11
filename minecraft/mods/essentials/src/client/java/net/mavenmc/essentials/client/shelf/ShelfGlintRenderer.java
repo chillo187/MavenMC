@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -15,6 +14,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
 import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
@@ -58,7 +58,7 @@ public final class ShelfGlintRenderer implements BlockEntityRenderer<ChiseledBoo
         Direction facing = shelf.getBlockState().getValue(ChiseledBookShelfBlock.FACING);
         // The shelf is a full block: the light inside it is dark, the face is lit from the block in front.
         if (state.any && shelf.getLevel() != null) {
-            state.light = LevelRenderer.getLightCoords(shelf.getLevel(), shelf.getBlockPos().relative(facing));
+            state.light = LightCoordsUtil.getLightCoords(shelf.getLevel(), shelf.getBlockPos().relative(facing));
         }
         state.turn = switch (facing) {
             case EAST -> -90.0F;

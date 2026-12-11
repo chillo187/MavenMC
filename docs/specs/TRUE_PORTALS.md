@@ -142,6 +142,9 @@ blocks, default 441 = vanilla's 21 × 21).
   bottom like a vanilla portal (fire needs a block below).
 - Staying open: vanilla closes a portal after a neighbour change unless it finds an obsidian rectangle; with free shapes
   on, a portal stays open while its real frame is still closed (`NetherPortalBlock.updateShape`, RETURN).
+  Owner rule 2026-12-11: destroyed frame = destroyed portal. In the game a frame block can only be replaced by breaking
+  it first, which closes the portal at once. The "frame still closed" check is what the later editor (Portal Stick →
+  GUI) needs to change the frame of an existing portal without closing it; there are no commands for it.
 - Detection `shape/FrameShape`: flood fill in the plane over four neighbours, no corners needed, fails on a wrong block
   or above the size limit. Reference: Custom Nether Portals (`PortalShapeDetector`, obsidian only, 256 blocks, shape
   cache, keeps portals when a neighbour is obsidian) – improved: frame list and size as settings, validation with the

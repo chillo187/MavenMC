@@ -3,7 +3,7 @@ package net.mavenmc.essentials.building;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.mavenmc.essentials.TrueEssentials;
 import net.minecraft.core.Registry;
@@ -13,7 +13,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -41,13 +40,8 @@ public final class Bookshelves {
         register("bamboo", Blocks.BAMBOO_PLANKS, true);
         register("crimson", Blocks.CRIMSON_PLANKS, false);
         register("warped", Blocks.WARPED_PLANKS, false);
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
-            List<ItemStack> stacks = new ArrayList<>();
-            for (Block block : BLOCKS) {
-                stacks.add(new ItemStack(block));
-            }
-            entries.addAfter(Items.BOOKSHELF, stacks);
-        });
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output ->
+                output.insertAfter(Items.BOOKSHELF, BLOCKS.toArray(new Block[0])));
     }
 
     private static void register(String wood, Block planks, boolean burns) {

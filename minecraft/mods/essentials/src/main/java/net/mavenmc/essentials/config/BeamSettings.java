@@ -117,3 +117,4 @@ public record BeamSettings(boolean enabled,
     public BeamSettings withDropSound(boolean value) {
         return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, value);
     }
+}

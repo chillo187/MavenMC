@@ -64,3 +64,4 @@ public record BeamItems(String usefulColor,
     public BeamItems withNever(List<String> value) {
         return new BeamItems(usefulColor, rareColor, epicColor, legendaryColor, items, prefixes, value);
     }
+}

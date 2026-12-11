@@ -29,8 +29,10 @@ jobs:
         run: |
           JAR=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/world/level/block/Block.class" && echo "{}"' | head -1)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
-          JAR="$JAR:$FAPI"
-          for c in net.minecraft.client.gui.components.AbstractTextAreaWidget net.minecraft.client.gui.components.AbstractScrollArea net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.screens.ConfirmLinkScreen net.fabricmc.loader.api.metadata.Person net.fabricmc.loader.api.metadata.ContactInformation net.minecraft.client.input.MouseButtonEvent; do
+          CLIENT=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/components/AbstractWidget.class" && echo "{}"' | head -1)
+          echo "CLIENT=$CLIENT"
+          JAR="$JAR:$CLIENT:$FAPI"
+          for c in net.minecraft.client.gui.components.AbstractTextAreaWidget net.minecraft.client.gui.components.AbstractScrollArea net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.screens.ConfirmLinkScreen net.minecraft.client.input.MouseButtonEvent; do
             echo "===== $c"
             javap -cp "$JAR" -protected "$c" || echo "MISSING $c"
           done

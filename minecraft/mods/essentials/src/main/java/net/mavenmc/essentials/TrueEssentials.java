@@ -4,6 +4,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.core.settings.ManagedConfig;
+import net.mavenmc.essentials.building.Climbing;
+import net.mavenmc.essentials.building.ItemFrames;
 import net.mavenmc.essentials.config.EssentialsConfig;
 import net.mavenmc.essentials.inventory.InventoryActionPayload;
 import net.mavenmc.essentials.inventory.InventoryActions;
@@ -32,5 +34,7 @@ public final class TrueEssentials implements ModInitializer {
                 InventoryActions.perform(context.player(), payload));
         BoxActions.register();
         Stacking.register(CONFIG);
+        ItemFrames.register();
+        Climbing.register();
     }
 }

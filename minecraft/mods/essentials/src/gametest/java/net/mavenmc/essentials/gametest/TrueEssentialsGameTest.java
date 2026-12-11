@@ -4,27 +4,43 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.mavenmc.essentials.building.Climbing;
+import net.mavenmc.essentials.building.ItemFrames;
 import net.mavenmc.essentials.inventory.InventoryAction;
 import net.mavenmc.essentials.inventory.InventoryActionPayload;
 import net.mavenmc.essentials.inventory.InventoryActions;
 import net.mavenmc.essentials.inventory.MenuSlots;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.WallSide;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.LoggerFactory;
 
 /** Server game tests for sorting and transferring (package E1). */
@@ -283,6 +299,93 @@ public final class TrueEssentialsGameTest {
         BrewingStandBlockEntity stand = new BrewingStandBlockEntity(BlockPos.ZERO, Blocks.BREWING_STAND.defaultBlockState());
         check(stand.getMaxStackSize(new ItemStack(Items.POTION)) == 1, "the brewing stand takes stacks of potions");
         check(stand.getMaxStackSize(new ItemStack(Items.BLAZE_POWDER)) == 64, "the brewing stand fuel is limited");
+        helper.succeed();
+    }
+
+    /** Package B1: hide, show, empty and lock item frames. */
+    @GameTest
+    public void itemFramesHideAndLock(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos wall = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.getLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+        ItemFrame frame = new ItemFrame(helper.getLevel(), wall.north(), Direction.NORTH);
+        helper.getLevel().addFreshEntity(frame);
+        frame.setItem(new ItemStack(Items.DIAMOND));
+
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLASS_PANE, 2));
+        check(ItemFrames.use(player, helper.getLevel(), InteractionHand.MAIN_HAND, frame).consumesAction(), "the glass pane was not used");
+        check(frame.isInvisible() && player.getMainHandItem().getCount() == 1, "the frame is not hidden or the pane not used up");
+        frame.setItem(ItemStack.EMPTY);
+        check(!frame.isInvisible(), "an empty hidden frame stays invisible");
+        frame.setItem(new ItemStack(Items.EMERALD));
+        check(frame.isInvisible(), "the frame does not hide again with an item");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        ItemFrames.attack(player, helper.getLevel(), frame);
+        check(!frame.isInvisible() && player.getInventory().contains(new ItemStack(Items.GLASS_PANE)), "Shift + left click did not show the frame");
+        expect(frame.getItem(), Items.EMERALD, 1, "the frame after showing it");
+
+        player.setShiftKeyDown(false);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.HONEYCOMB));
+        ItemFrames.use(player, helper.getLevel(), InteractionHand.MAIN_HAND, frame);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        check(ItemFrames.use(player, helper.getLevel(), InteractionHand.MAIN_HAND, frame) == InteractionResult.FAIL, "a locked frame can be turned");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+        ItemFrames.use(player, helper.getLevel(), InteractionHand.MAIN_HAND, frame);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        check(ItemFrames.use(player, helper.getLevel(), InteractionHand.MAIN_HAND, frame) == InteractionResult.PASS, "shears did not unlock");
+        frame.discard();
+        helper.succeed();
+    }
+
+    /** Package B2: free ladders, extending downwards, climbable upright chains. */
+    @GameTest
+    public void laddersAndChains(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(ground, Blocks.STONE.defaultBlockState());
+        BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH);
+        check(ladder.canSurvive(level, ground.above()), "a ladder cannot stand on a block");
+        check(!ladder.canSurvive(level, ground.above(3)), "a ladder floats in the air");
+        level.setBlockAndUpdate(ground.above(3), ladder);
+        check(ladder.canSurvive(level, ground.above(2)), "a ladder cannot hang under a ladder");
+
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LADDER, 4));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(ground.above(3)), Direction.NORTH, ground.above(3), false);
+        check(Climbing.use(player, level, InteractionHand.MAIN_HAND, hit).consumesAction(), "extending the ladder failed");
+        check(level.getBlockState(ground.above(2)).is(Blocks.LADDER) && player.getMainHandItem().getCount() == 3, "no ladder below");
+        // The block below goes: a free ladder standing on it falls, the hanging one stays.
+        level.setBlockAndUpdate(ground.above(3), Blocks.AIR.defaultBlockState());
+        check(level.getBlockState(ground.above(2)).isAir(), "a free ladder stays without anything holding it");
+
+        BlockPos chain = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlockAndUpdate(chain, Blocks.IRON_CHAIN.defaultBlockState());
+        player.setShiftKeyDown(false);
+        player.teleportTo(chain.getX() + 0.5, chain.getY(), chain.getZ() + 0.5);
+        check(player.onClimbable(), "an upright chain cannot be climbed");
+        level.setBlockAndUpdate(chain, Blocks.IRON_CHAIN.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        check(!player.onClimbable(), "a lying chain can be climbed");
+        helper.succeed();
+    }
+
+    /** Package B3: fences join walls, other fences and panes. */
+    @GameTest
+    public void fencesConnect(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos fence = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(fence.east(), Blocks.COBBLESTONE_WALL.defaultBlockState());
+        level.setBlockAndUpdate(fence.west(), Blocks.NETHER_BRICK_FENCE.defaultBlockState());
+        level.setBlockAndUpdate(fence.north(), Blocks.GLASS_PANE.defaultBlockState());
+        level.setBlockAndUpdate(fence, Blocks.OAK_FENCE.defaultBlockState());
+        BlockState shaped = Block.updateFromNeighbourShapes(Blocks.OAK_FENCE.defaultBlockState(), level, fence);
+        check(shaped.getValue(FenceBlock.EAST) && shaped.getValue(FenceBlock.WEST) && shaped.getValue(FenceBlock.NORTH),
+                "the fence does not join wall, nether fence and pane: " + shaped);
+        check(level.getBlockState(fence.east()).getValue(WallBlock.WEST_WALL) != WallSide.NONE, "the wall does not join the fence");
+        check(level.getBlockState(fence.north()).getValue(IronBarsBlock.SOUTH), "the pane does not join the fence");
         helper.succeed();
     }
 }

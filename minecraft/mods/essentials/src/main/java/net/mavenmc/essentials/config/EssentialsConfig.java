@@ -10,12 +10,13 @@ import net.mavenmc.core.settings.SettingsSchema;
  * (a codec has at most 16 fields); in the file all options stand side by side.
  */
 public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse, RefillSettings refill, MarkerSettings marker,
-                               BoxSettings box, StackSettings stacks) {
+                               BoxSettings box, StackSettings stacks,
+                               BuildSettings build) {
     public static final String MOD_ID = "true_essentials";
 
     public static final EssentialsConfig DEFAULTS =
             new EssentialsConfig(InventorySettings.DEFAULTS, MouseSettings.DEFAULTS, RefillSettings.DEFAULTS, MarkerSettings.DEFAULTS,
-            BoxSettings.DEFAULTS, StackSettings.DEFAULTS);
+            BoxSettings.DEFAULTS, StackSettings.DEFAULTS, BuildSettings.DEFAULTS);
 
     public static final Codec<EssentialsConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             InventorySettings.CODEC.forGetter(EssentialsConfig::inventory),
@@ -23,7 +24,8 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             RefillSettings.CODEC.forGetter(EssentialsConfig::refill),
             MarkerSettings.CODEC.forGetter(EssentialsConfig::marker),
             BoxSettings.CODEC.forGetter(EssentialsConfig::box),
-            StackSettings.CODEC.forGetter(EssentialsConfig::stacks)
+            StackSettings.CODEC.forGetter(EssentialsConfig::stacks),
+            BuildSettings.CODEC.forGetter(EssentialsConfig::build)
     ).apply(instance, EssentialsConfig::new));
 
     public static final ConfigSpec<EssentialsConfig> SPEC = ConfigSpec.of(MOD_ID, CODEC, DEFAULTS);
@@ -70,29 +72,40 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             .intRange("potionStackSize", 1, StackSettings.MAX_STACK, c -> c.stacks().potionStackSize(), (c, value) -> c.with(c.stacks().withPotionStackSize(value)))
             .intRange("stewStackSize", 1, StackSettings.MAX_STACK, c -> c.stacks().stewStackSize(), (c, value) -> c.with(c.stacks().withStewStackSize(value)))
             .intRange("throwCooldown", 0, StackSettings.MAX_COOLDOWN, c -> c.stacks().throwCooldown(), (c, value) -> c.with(c.stacks().withThrowCooldown(value)))
+            .category("building")
+            .toggle("invisibleFrames", c -> c.build().invisibleFrames(), (c, value) -> c.with(c.build().withInvisibleFrames(value)))
+            .toggle("lockFrames", c -> c.build().lockFrames(), (c, value) -> c.with(c.build().withLockFrames(value)))
+            .toggle("freeLadders", c -> c.build().freeLadders(), (c, value) -> c.with(c.build().withFreeLadders(value)))
+            .toggle("climbableChains", c -> c.build().climbableChains(), (c, value) -> c.with(c.build().withClimbableChains(value)))
+            .toggle("extendDownward", c -> c.build().extendDownward(), (c, value) -> c.with(c.build().withExtendDownward(value)))
+            .toggle("connectFences", c -> c.build().connectFences(), (c, value) -> c.with(c.build().withConnectFences(value)))
             .build();
 
     private EssentialsConfig with(InventorySettings value) {
-        return new EssentialsConfig(value, mouse, refill, marker, box, stacks);
+        return new EssentialsConfig(value, mouse, refill, marker, box, stacks, build);
     }
 
     private EssentialsConfig with(MouseSettings value) {
-        return new EssentialsConfig(inventory, value, refill, marker, box, stacks);
+        return new EssentialsConfig(inventory, value, refill, marker, box, stacks, build);
     }
 
     private EssentialsConfig with(RefillSettings value) {
-        return new EssentialsConfig(inventory, mouse, value, marker, box, stacks);
+        return new EssentialsConfig(inventory, mouse, value, marker, box, stacks, build);
     }
 
     private EssentialsConfig with(MarkerSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, value, box, stacks);
+        return new EssentialsConfig(inventory, mouse, refill, value, box, stacks, build);
     }
 
     private EssentialsConfig with(BoxSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, marker, value, stacks);
+        return new EssentialsConfig(inventory, mouse, refill, marker, value, stacks, build);
+    }
+
+    private EssentialsConfig with(BuildSettings value) {
+        return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, value);
     }
 
     private EssentialsConfig with(StackSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, marker, box, value);
+        return new EssentialsConfig(inventory, mouse, refill, marker, box, value, build);
     }
 }

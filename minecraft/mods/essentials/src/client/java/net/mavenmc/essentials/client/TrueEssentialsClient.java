@@ -14,6 +14,8 @@ import net.mavenmc.essentials.client.marker.NewItemMarks;
 import net.mavenmc.essentials.client.refill.AutoRefill;
 import net.mavenmc.essentials.client.shulker.BoxClient;
 import net.mavenmc.essentials.client.shulker.BoxTooltips;
+import net.mavenmc.essentials.building.BuildRules;
+import net.mavenmc.essentials.building.BuildRulesPayload;
 import net.mavenmc.essentials.config.EssentialsConfig;
 import net.mavenmc.essentials.inventory.InventoryActionPayload;
 import net.mavenmc.essentials.stacking.StackSizes;
@@ -40,12 +42,14 @@ public final class TrueEssentialsClient implements ClientModInitializer {
         MarkRenderer.register();
         BoxClient.register();
         BoxTooltips.register();
+        ClientPlayNetworking.registerGlobalReceiver(BuildRulesPayload.TYPE, (payload, context) -> BuildRules.set(payload.rules()));
         ClientPlayNetworking.registerGlobalReceiver(StackSizesPayload.TYPE, (payload, context) ->
                 StackSizes.set(new StackSizes.Values(payload.potions(), payload.stews(), payload.throwCooldown())));
         // A server without True Essentials keeps vanilla's sizes; one with it sends its own right after joining.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             if (!ClientPlayNetworking.canSend(InventoryActionPayload.TYPE)) {
                 StackSizes.set(StackSizes.VANILLA);
+                BuildRules.set(BuildRules.VANILLA);
             }
         });
     }

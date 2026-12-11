@@ -7,7 +7,13 @@
   },
   "mixins": [
     "BrewingStandBlockEntityMixin",
+    "FenceBlockMixin",
+    "IronBarsBlockMixin",
+    "ItemFrameMixin",
     "ItemStackMixin",
-    "ThrowablePotionItemMixin"
+    "LadderBlockMixin",
+    "LivingEntityMixin",
+    "ThrowablePotionItemMixin",
+    "WallBlockMixin"
   ]
 }

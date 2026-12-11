@@ -31,11 +31,11 @@ jobs:
           CLIENT=$(find_jar net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$COMMON:$CLIENT:$FAPI"
-          { javap -cp "$CP" -p net.minecraft.util.LightCoordsUtil | grep -iE "public static"; javap -cp "$CP" -p net.minecraft.client.renderer.LevelRenderer | grep -iE "light" | grep static; } || true
+          { javap -cp "$CP" -p net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements | grep static; javap -cp "$CP" -p net.minecraft.client.gui.Hud | grep -iE "food|armor|health|heart|vehicle|rows|getVisibleVehicle|PlayerHealth"; javap -cp "$CP" -p net.minecraft.world.food.FoodData | grep -iE "public"; javap -cp "$CP" -p net.minecraft.world.food.FoodProperties | grep -iE "public"; javap -cp "$CP" -p net.minecraft.client.renderer.blockentity.BeaconRenderer | grep -iE "static|submit"; javap -cp "$CP" -p net.minecraft.client.renderer.entity.ItemEntityRenderer | grep -vE lambda; javap -cp "$CP" -p net.minecraft.client.renderer.entity.state.ItemEntityRenderState; javap -cp "$CP" -p net.minecraft.world.entity.ai.attributes.RangedAttribute; javap -cp "$CP" -p net.minecraft.world.item.Rarity | grep -iE "color|public"; javap -cp "$CP" -p net.minecraft.world.entity.player.Player | grep -iE "getFoodData|getArmorValue|canEat"; javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -iE "getArmorValue|getAbsorption|getMaxHealth"; } || true
           cat > /tmp/x.py <<'PY'
           import re,subprocess,sys
           cp=sys.argv[1]
-          W={'net.minecraft.world.level.block.SelectableSlotContainer':['getHitSlot','getSection']}
+          W={'net.minecraft.client.gui.Hud':['extractArmor','extractFood','extractPlayerHealth']}
           for c,ms in W.items():
               t=subprocess.run(['javap','-cp',cp,'-c','-p',c],capture_output=True,text=True).stdout
               for b in t.split('\n\n'):

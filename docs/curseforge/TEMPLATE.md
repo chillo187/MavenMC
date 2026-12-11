@@ -35,30 +35,45 @@ The owner copies the texts unchanged into CurseForge.
    True Core is bundled in every True mod jar and is therefore not a requirement.
    If no additional mods are needed, write: `No additional mods required.`
 
-## Output format (English)
+## Output format (English, Markdown)
+The owner pastes the texts into CurseForge with the description editor set to **Markdown**. Every text that is pasted
+goes into its own fenced block, so GitHub shows a copy button for it; nothing outside the blocks is pasted.
+Inside the description block: no triple backticks; inline `key` names are fine.
+
+````
+# True <Name> – CurseForge page
+
+## Mod Name
+```text
+[Official mod name]
 ```
-Mod Name: [Official mod name]
 
-Short Description: [One concise sentence]
+## Short Description
+```text
+[One concise sentence]
+```
 
-Full Description:
+## Full Description
+Paste with the editor set to Markdown:
+```markdown
 [Introduction in two to three sentences.]
 
-Features
-[Feature Name]
+### Features
+#### [Feature Name]
 [One concise explanatory sentence.]
 
-[Feature Name]
+#### [Feature Name]
 [One concise explanatory sentence.]
 
 [Repeat for all relevant features.]
 
-Compatibility
-- [Relevant mod or integration – concise compatibility information.]
+### Compatibility
+- **[Relevant mod or integration]** – [concise compatibility information, confirmed or untested].
 
-Requirements
-- [Required API or library mod – official link and version requirement if applicable.]
+### Requirements
+- **[Required API or library mod](official CurseForge link)** – [version requirement if applicable].
 ```
+````
 
 ## Appendix in every `TRUE_<NAME>.md` (not part of the page text)
 After the page text, keep two short sections for the upload form:

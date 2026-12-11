@@ -22,7 +22,8 @@ Option 2. The settings screen (`TrueSettingsScreen`, `SettingsList`, `SettingTex
 True Core declares the `modmenu` entrypoint `net.mavenmc.core.client.compat.ModMenuSettings`, compiled against Mod
 Menu's API as `clientCompileOnly` (Modrinth maven, version pinned in `minecraft/gradle.properties`); nothing is
 bundled and nothing changes for players without Mod Menu (the entrypoint is only loaded by Mod Menu).
-When Mod Menu is installed, True ModMenu adds no Mods buttons (owner decision 2026-12-11, variant b).
+When Mod Menu is installed, True ModMenu adds no Mods buttons (owner decision 2026-12-11, variant b). **Superseded by
+ADR-0020:** the owner meant the opposite – True ModMenu takes Mod Menu's place.
 
 ## Consequences
 - True Core 0.4.0, True ModMenu 0.2.0 (requires Core 0.4.0). The old class

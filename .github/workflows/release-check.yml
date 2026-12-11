@@ -70,6 +70,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./gradlew :releasecheck:checkShaders "-PreleaseJars=$PWD/release-jars" --no-configuration-cache --stacktrace
 
+      - name: Start with the original Mod Menu
+        if: ${{ !cancelled() && contains(env.MODS, 'modmenu') }}
+        run: ./gradlew :releasecheck:checkModMenu "-PreleaseJars=$PWD/release-jars" --no-configuration-cache --stacktrace
+
       - name: Upload screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v5

@@ -23,4 +23,5 @@ never rewrite accepted ADRs – supersede them with a new one.
 | [0016](0016-bendable-cuboids.md) | Bendable Cuboids for bending arms and legs | Accepted |
 | [0017](0017-true-combat-swing-data.md) | True Combat hit detection and root motion from recorded Epic Fight swings | Accepted |
 | [0018](0018-true-backpacks-trinkets.md) | True Backpacks: Trinkets Updated (MIT) for the back slot, bundled | Accepted |
-| [0019](0019-settings-screen-in-core-mod-menu.md) | True settings screen in True Core; Mod Menu entrypoint (compile-only) | Accepted |
+| [0019](0019-settings-screen-in-core-mod-menu.md) | True settings screen in True Core; Mod Menu entrypoint (compile-only) | Accepted (button part superseded by 0020) |
+| [0020](0020-true-modmenu-standalone.md) | True ModMenu without Mod Menu for every mod (bundled Mod Menu API); takes Mod Menu's place next to it | Accepted |

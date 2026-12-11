@@ -1,6 +1,6 @@
 // Release check – starts the finished jars in a normal Minecraft (no development environment). Never published.
 // Guide: docs/guides/RELEASING_A_MOD.md. Runs in CI (.github/workflows/release-check.yml):
-//   ./gradlew :releasecheck:checkPlain :releasecheck:checkSodium :releasecheck:checkShaders -PreleaseJars=<folder>
+//   ./gradlew :releasecheck:checkPlain :releasecheck:checkSodium :releasecheck:checkShaders :releasecheck:checkModMenu -PreleaseJars=<folder>
 
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
 
@@ -21,6 +21,7 @@ fabricApi {
 val fabricApiVersion = providers.gradleProperty("fabric_api_version").get()
 val runtimeMods by configurations.creating { isTransitive = false }
 val shaderMods by configurations.creating { isTransitive = false }
+val modMenuMods by configurations.creating { isTransitive = false }
 val shaderPack by configurations.creating
 
 dependencies {
@@ -29,6 +30,9 @@ dependencies {
     runtimeMods(fabricApi.module("fabric-client-gametest-api-v1", fabricApiVersion))
     shaderMods("maven.modrinth:sodium:${providers.gradleProperty("sodium_version").get()}")
     shaderMods("maven.modrinth:iris:${providers.gradleProperty("iris_version").get()}")
+    // The original Mod Menu next to True ModMenu (ADR-0020): True ModMenu must take its place.
+    modMenuMods("maven.modrinth:modmenu:${providers.gradleProperty("modmenu_version").get()}")
+    modMenuMods("maven.modrinth:placeholder-api:${providers.gradleProperty("placeholder_api_version").get()}")
     shaderPack("maven.modrinth:complementary-reimagined:${providers.gradleProperty("shader_pack_version").get()}@zip")
 }
 
@@ -39,13 +43,16 @@ val checkMod by tasks.registering(Jar::class) {
 
 val releaseJars = providers.gradleProperty("releaseJars").map { fileTree(it) { include("*.jar") } }
 
-fun check(name: String, shaders: Boolean) = tasks.register<ClientProductionRunTask>("check$name") {
+fun check(name: String, shaders: Boolean, modMenu: Boolean = false) = tasks.register<ClientProductionRunTask>("check$name") {
     mods.setFrom(checkMod, runtimeMods)
     if (releaseJars.isPresent) {
         mods.from(releaseJars)
     }
     if (shaders) {
         mods.from(shaderMods)
+    }
+    if (modMenu) {
+        mods.from(modMenuMods)
     }
     jvmArgs.add("-Dfabric.client.gametest")
     // Known GitHub Actions issue (Fabric docs): the network synchronizer can fail on CI runners.
@@ -55,6 +62,7 @@ fun check(name: String, shaders: Boolean) = tasks.register<ClientProductionRunTa
 
 check("Plain", false)
 check("Sodium", true)
+check("ModMenu", false, modMenu = true)
 
 val preparePack by tasks.registering(Copy::class) {
     from(shaderPack)

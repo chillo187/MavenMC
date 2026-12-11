@@ -424,6 +424,24 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(10);
             dump(context, "placed-all", 900, 440);
+            // A placed backpack with an installed tool belt shows its first two tools at the sides (owner 2026-12-11).
+            world.getServer().runOnServer(server -> {
+                var level = server.overworld();
+                BlockPos pos = at.offset(-5, 1, 4);
+                level.setBlockAndUpdate(pos, net.mavenmc.backpacks.BackpackBlocks.get(BackpackDesign.LEATHER).defaultBlockState());
+                ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+                net.mavenmc.backpacks.BackpackModule.setBays(backpack, 0b111);
+                ItemStack belt = new ItemStack(net.mavenmc.backpacks.ToolBelt.item());
+                net.mavenmc.backpacks.ModuleItem.insert(belt, new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+                net.mavenmc.backpacks.ModuleItem.insert(belt, new ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+                net.mavenmc.backpacks.BackpackModule.install(backpack, net.mavenmc.backpacks.BackpackModule.TOOL_BELT, belt);
+                if (level.getBlockEntity(pos) instanceof net.mavenmc.backpacks.BackpackBlockEntity entity) {
+                    entity.fromItem(backpack);
+                    entity.modulesChanged();
+                }
+            });
+            context.waitTicks(10);
+            dump(context, "placed-tools", 900, 440);
             world.getServer().runCommand("fill " + (at.getX() - 6) + " " + at.getY() + " " + (at.getZ() + 3) + " "
                     + (at.getX() + 6) + " " + at.getY() + " " + (at.getZ() + 7) + " minecraft:air");
 
@@ -541,7 +559,8 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             }
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
-            // Quiver wheel (M2): hold C, point at a slot, let go – that arrow type is chosen.
+            // Quiver wheel: hold C, point at a segment, let go – that arrow type is chosen. Segments are grouped by type
+            // (arrows, spectral, tipped), so segment 1 (40 degrees clockwise from the top) is the spectral arrows in slot 2.
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                 ItemStack quiver = new ItemStack(net.mavenmc.backpacks.Quiver.item());
@@ -560,8 +579,8 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("holding C did not open the quiver wheel");
             }
             int[] towardsSlot2 = context.computeOnClient(client -> new int[] {
-                    client.gui.screen().width / 2 + (int) Math.round(Math.cos(Math.toRadians(-10)) * 46),
-                    client.gui.screen().height / 2 + (int) Math.round(Math.sin(Math.toRadians(-10)) * 46)});
+                    client.gui.screen().width / 2 + (int) Math.round(Math.cos(Math.toRadians(-50)) * 43),
+                    client.gui.screen().height / 2 + (int) Math.round(Math.sin(Math.toRadians(-50)) * 43)});
             context.getInput().setCursorPos(towardsSlot2[0] * scale, towardsSlot2[1] * scale);
             context.waitTicks(3);
             dump(context, "quiver-wheel", 900, 520);

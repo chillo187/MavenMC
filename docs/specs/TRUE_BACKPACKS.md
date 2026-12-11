@@ -172,7 +172,11 @@ Quivers (worn in its own Trinkets slot, bows draw from it first), Simple Quiver 
    backpack. Tool wheel (same hotkey) swaps the held item with a belt slot. The first two slots are shown, scaled
    down: on the belt when worn, left and right on the backpack when installed (positions per design from the model
    bounds).
-4. **Wheels:** holding the hotkey opens the last used wheel; scrolling while it is held switches between quiver and
+4. **Wheels** (design owner-approved 2026-12-11, like "Screw it! Too many keybinds"): nine ring segments with small gaps,
+   green for the pointed one, gold rim for the chosen arrow type, the pointed item in the centre (no count), its name
+   below, counts small at the icons, Minecraft font without shadow. The quiver wheel groups stacks of one arrow type
+   into one segment with the total; segments without room left in the quiver are greyed; bows take the chosen type
+   first. Holding the hotkey opens the last used wheel; scrolling while it is held switches between quiver and
    tool wheel (the scroll does not move the hotbar meanwhile). Only wheels whose module is worn or installed appear.
    The default key C overlaps vanilla's "save toolbar" in creative mode; it stays C and can be changed (owner).
 5. **Visibility:** an eye button per module shows or hides its displayed items **for all players** (stored on the
@@ -188,7 +192,7 @@ Quivers (worn in its own Trinkets slot, bows draw from it first), Simple Quiver 
    (2026-12-11): quiver from Simple Quiver (Strubbelkopp, MIT), recoloured, 2 px higher, 0–3 arrows by fill level;
    belt from gigaherz's Tool Belt (BSD-3), first two tools at the hips. **Quiver and tool belt are only visible when worn
    without a backpack**; an installed tool belt shows only its first two tools left and right of the backpack, an
-   installed quiver shows nothing (owner 2026-12-11).
+   installed quiver shows nothing (owner 2026-12-11). Placed backpacks show the installed tool belt's first two tools too.
 9. Crafting recipes for Quiver and Tool Belt: decided later (owner).
 11. **Handling (owner feedback 2026-12-10):** modules go in and out of the bays by drag and drop (shift-click works
     too); an open button beside the quiver and tool belt bays opens their inventory (none for the magnet); a module

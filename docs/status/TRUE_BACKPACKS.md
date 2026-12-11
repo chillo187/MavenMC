@@ -2,7 +2,7 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** 0.5.0 finished; modules rework M1–M5 (spec section 13, owner decision 2026-12-10) – M1–M4 done and owner-checked, wheel redesign and quiver pickup owner-checked (2026-12-11); next M5 (polish, benchmark, 0.6.0).
+**Current:** 0.5.0 finished; modules rework M1–M5 (spec section 13, owner decision 2026-12-10) – M1–M4 done and owner-checked, wheel redesign and quiver pickup owner-checked (2026-12-11); M5 done: recipes, tests, benchmark, version 0.6.0 (owner check pending).
 
 ## Requests to other chats
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
@@ -22,6 +22,7 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 
 ## History
 - 2026-12-10: M1 – `BackpackModule` replaces `BackpackAugment` (bays bits kept under the old component id, modules in `true_backpacks:modules`, item tags `modules/<id>`), click installs the module on the cursor, take-out button, `BackpackMagnet` (range 5) needs a Universal Magnet in the bay; removed: on/off bits and lamps, tool-belt auto swap, ammunition from the backpack contents (Player/ProjectileWeaponItem mixins), True HUD ammo source, augment texts.
+- 2026-12-11: M5 – recipes for Quiver (Simple Quiver) and Tool Belt (gigaherz) from the owner's screenshots, game tests for recipes and shot arrows, `benchmarkQuiver` (`docs/benchmarks/2026-12-11-true-backpacks-0.6.0.md`), version 0.6.0 with CHANGELOG.
 - 2026-12-11: picked-up arrows (items and shot arrows, `AbstractArrowMixin`) go into the active quiver if it already holds that type, before backpack and inventory (`Quiver#pickUp`), no magnet needed.
 - 2026-12-11: wheel in the owner-approved design (`WheelLayout`: arrow types grouped, greyed segments without room; textures `gui/wheel/*` with blur, drawn turned per segment; Minecraft font without shadow, counts and hint at 2/3 size); `Quiver#findAmmo` takes the chosen type first, from its last stack; placed backpacks draw an installed tool belt's first two tools (`BackpackBlockEntity` syncs them, `BackpackNameTagRenderer`).
 - 2026-12-11: owner feedback – magnet pickups show at once in the open backpack (`BackpackContainer#reload`), the mouse stays where it was when switching between backpack and module screens (`CursorKeeper`), "Slot: Back"/"Slot: Belt" tooltip lines for quiver and tool belt; R-sort of renamed backpacks requested from True Essentials.

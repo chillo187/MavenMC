@@ -26,6 +26,7 @@ class PortalsConfigTest {
         assertFalse(PortalsConfig.DEFAULTS.freeShapes(), "free shapes change vanilla and are off by default");
         assertEquals("minecraft:obsidian", PortalsConfig.DEFAULTS.frameBlocks());
         assertEquals(441, PortalsConfig.DEFAULTS.maxPortalSize(), "vanilla's largest portal is 21 x 21");
+        assertFalse(PortalsConfig.DEFAULTS.lyingPortals(), "lying portals add a block and are off by default");
     }
 
     @Test

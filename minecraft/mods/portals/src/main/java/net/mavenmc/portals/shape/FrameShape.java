@@ -6,7 +6,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 
 /**
- * Free portal shapes (TP3): the inside of a closed frame of any form in one vertical plane. A flood fill over the four
+ * Free portal shapes (TP3): the inside of a closed frame of any form in one plane (upright or lying). A flood fill over the four
  * neighbours in the plane collects the inside blocks; it fails as soon as it touches a block that is neither inside nor
  * frame, or grows past the size limit (an open frame leaks into the surroundings and hits the limit or a wrong block).
  * Corners are not needed, as in vanilla.
@@ -16,8 +16,11 @@ import net.minecraft.core.BlockPos;
  * portal of any shape survives neighbour updates that vanilla's rectangle check would reject.
  */
 public final class FrameShape {
-    /** The plane of a portal, named like the vanilla portal block's {@code axis}: X spans x and y, Z spans z and y. */
-    public enum Axis { X, Z }
+    /**
+     * The plane of a portal, named like the vanilla portal block's {@code axis}: X spans x and y, Z spans z and y; Y is a
+     * lying portal (spans x and z).
+     */
+    public enum Axis { X, Z, Y }
 
     /** What a block means for the shape. */
     public enum Kind { INSIDE, FRAME, OTHER }
@@ -31,14 +34,42 @@ public final class FrameShape {
     private FrameShape() {
     }
 
+    private static int[][] directions(Axis axis) {
+        return switch (axis) {
+            case X -> new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}};
+            case Z -> new int[][] {{0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}};
+            case Y -> new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}};
+        };
+    }
+
+    /**
+     * Quick check before {@link #detect}: looking straight along each of the four directions of the plane, a frame block
+     * must come within {@code maxDistance} blocks with only inside blocks before it. Costs at most four short lines of
+     * block reads, so fire that is not inside a frame (e.g. a forest fire) is rejected cheaply.
+     */
+    public static boolean framedInAllDirections(Classifier classifier, int x, int y, int z, Axis axis, int maxDistance) {
+        for (int[] d : directions(axis)) {
+            boolean framed = false;
+            for (int i = 1; i <= maxDistance && !framed; i++) {
+                Kind kind = classifier.at(x + d[0] * i, y + d[1] * i, z + d[2] * i);
+                if (kind == Kind.OTHER) {
+                    return false;
+                }
+                framed = kind == Kind.FRAME;
+            }
+            if (!framed) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** The inside blocks (packed positions) of the closed frame around the start block, or empty if there is none. */
     public static Optional<LongOpenHashSet> detect(Classifier classifier, int startX, int startY, int startZ, Axis axis, int maxBlocks) {
         if (classifier.at(startX, startY, startZ) != Kind.INSIDE) {
             return Optional.empty();
         }
-        int[][] directions = axis == Axis.X
-                ? new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}}
-                : new int[][] {{0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}};
+        int[][] directions = directions(axis);
         LongOpenHashSet inside = new LongOpenHashSet();
         LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
         long start = BlockPos.asLong(startX, startY, startZ);

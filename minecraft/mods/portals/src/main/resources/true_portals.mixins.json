@@ -2,7 +2,7 @@
   "required": true,
   "package": "net.mavenmc.portals.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["BaseFireBlockMixin", "NetherPortalBlockMixin"],
+  "mixins": ["BaseFireBlockMixin", "NetherPortalBlockMixin", "PoiTypesMixin"],
   "injectors": {
     "defaultRequire": 1
   }

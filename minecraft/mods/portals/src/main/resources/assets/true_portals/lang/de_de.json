@@ -12,5 +12,8 @@
   "true_portals.config.frameBlocks": "Rahmenblöcke",
   "true_portals.config.frameBlocks.tooltip": "Block-IDs, die bei freien Formen als Rahmen zählen, durch Kommas getrennt, z. B. minecraft:obsidian, minecraft:crying_obsidian. Unbekannte IDs werden ignoriert; eine leere Liste bedeutet Obsidian.",
   "true_portals.config.maxPortalSize": "Größtes Portal (Blöcke innen)",
-  "true_portals.config.maxPortalSize.tooltip": "Höchstzahl der Blöcke innerhalb eines Portals mit freier Form. 441 ist das größte Vanilla-Portal (21 × 21)."
+  "true_portals.config.maxPortalSize.tooltip": "Höchstzahl der Blöcke innerhalb eines Portals mit freier Form. 441 ist das größte Vanilla-Portal (21 × 21).",
+  "block.true_portals.lying_nether_portal": "Liegendes Netherportal",
+  "true_portals.config.lyingPortals": "Liegende Portale",
+  "true_portals.config.lyingPortals.tooltip": "Netherportale lassen sich auch in geschlossenen Rahmen anzünden, die flach auf dem Boden liegen; hineinfallen oder hineintreten zum Reisen. Fügt einen Block hinzu: braucht einen Neustart, und auf einem Server braucht jeder Spieler True Portals."
 }

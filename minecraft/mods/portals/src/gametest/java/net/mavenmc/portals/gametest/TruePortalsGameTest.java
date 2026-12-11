@@ -7,7 +7,10 @@ import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.link.ReturnLink;
 import net.mavenmc.portals.link.ReturnLinks;
 import net.mavenmc.portals.link.SmartReturn;
+import net.mavenmc.portals.lying.LyingPortals;
 import net.mavenmc.portals.shape.FreeShapes;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.block.Portal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -223,6 +226,46 @@ public final class TruePortalsGameTest {
         helper.assertTrue(FreeShapes.closedFrame(helper.getLevel(), inside, portal, 441), "frame closed");
         helper.getLevel().setBlock(helper.absolutePos(new BlockPos(2, 4, 2)), Blocks.AIR.defaultBlockState(), 2);
         helper.assertTrue(!FreeShapes.closedFrame(helper.getLevel(), inside, portal, 441), "frame broken");
+        helper.succeed();
+    }
+
+    /** Obsidian ring at relative y 1 around the 2 x 2 inside (x 2..3, z 2..3), no corners. */
+    private static void buildRing(GameTestHelper helper) {
+        for (int i = 2; i <= 3; i++) {
+            helper.setBlock(i, 1, 1, Blocks.OBSIDIAN);
+            helper.setBlock(i, 1, 4, Blocks.OBSIDIAN);
+            helper.setBlock(1, 1, i, Blocks.OBSIDIAN);
+            helper.setBlock(4, 1, i, Blocks.OBSIDIAN);
+        }
+    }
+
+    @GameTest
+    public void aLyingFrameOpensALyingPortal(GameTestHelper helper) {
+        helper.assertTrue(LyingPortals.enabled(), "lying portals are switched on for the tests");
+        buildRing(helper);
+        BlockPos inside = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.assertTrue(FreeShapes.open(helper.getLevel(), inside, 441, false, true), "lying portal opened");
+        for (int x = 2; x <= 3; x++) {
+            for (int z = 2; z <= 3; z++) {
+                helper.assertBlockPresent(LyingPortals.block(), x, 1, z);
+            }
+        }
+        var state = helper.getLevel().getBlockState(inside);
+        helper.assertTrue(FreeShapes.closedLying(helper.getLevel(), inside, state), "ring closed");
+        helper.getLevel().setBlock(helper.absolutePos(new BlockPos(1, 1, 2)), Blocks.AIR.defaultBlockState(), 2);
+        helper.assertTrue(!FreeShapes.closedLying(helper.getLevel(), inside, state), "ring broken");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 200)
+    public void aLyingPortalLeadsIntoTheNether(GameTestHelper helper) {
+        buildRing(helper);
+        BlockPos inside = helper.absolutePos(new BlockPos(2, 1, 2));
+        FreeShapes.open(helper.getLevel(), inside, 441, false, true);
+        ServerPlayer player = playerIn(helper, inside);
+        TeleportTransition transition = ((Portal) LyingPortals.block()).getPortalDestination(helper.getLevel(), player, inside);
+        helper.assertTrue(transition != null, "a destination was found or built");
+        helper.assertValueEqual(Level.NETHER, transition.newLevel().dimension(), "destination dimension");
         helper.succeed();
     }
 }

@@ -8,3 +8,4 @@
   players, mobs and items, even if another portal is built closer (TP2).
 - Free portal shapes (setting, off by default): nether portals in closed frames of any form, frame blocks and largest
   size in the settings (TP3a).
+- Lying portals (setting, off by default, needs a restart): nether portals in closed frames on the floor (TP3b).

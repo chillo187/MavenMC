@@ -1,6 +1,6 @@
 # Specification: True Portals
 
-- **Status:** P0 analysis 2026-12-11; all recommendations in section 7 approved by the owner 2026-12-11. TP1 built and checked; TP2 and TP3a built (owner checks later in one go).
+- **Status:** P0 analysis 2026-12-11; all recommendations in section 7 approved by the owner 2026-12-11. TP1 built and checked; TP2, TP3a and TP3b built (owner checks later in one go).
 - **Mod:** True Portals, id `true_portals`, package `net.mavenmc.portals`, folder `minecraft/mods/portals`.
 - **Chat:** True Portals (own chat).
 
@@ -149,5 +149,17 @@ blocks, default 441 = vanilla's 21 × 21).
 - Tests: unit tests (rectangle, any form, single block, open frame, wrong block, size limit, other plane); server game
   tests; client game test (arch lit with fire, survives a frame swap, carries the player, closes when broken).
 
-**TP3b (next):** horizontal (lying) nether portals – needs one own portal block (as in Custom Nether Portals), so this
-part needs True Portals on the client as well.
+**TP3b (built):** lying nether portals (reference: Custom Nether Portals' horizontal nether portal).
+- Setting "Lying portals" (default off, needs a restart). Only when it is on at start-up, the block
+  `true_portals:lying_nether_portal` and its point-of-interest type are registered – an extra block means every client
+  needs True Portals, so with the setting off vanilla clients can still join (Smart Return and fixed links stay
+  server-only). Automated tests switch it on with `-Dtrue_portals.lyingPortals=true`.
+- Lighting: fire inside a closed frame lying on the floor (same frame list and size limit as free shapes; works even
+  with free shapes off). Before the full search a quick check needs a frame block within 64 blocks straight along every
+  direction of the plane, so fire outside frames (forest fires) costs only a few block reads.
+- The block: thin plate in the middle of the block (vanilla nether portal texture by id; 26.3 picks the translucent layer
+  from the texture, no client code), no collision, light 11, unbreakable like a portal, closes when its ring breaks.
+- Travel: to the closest lying portal near the scaled position (radius 16 in the nether, 128 in the overworld), else the
+  closest upright portal, else a new vanilla portal is built; arrival on the frame next to a lying portal. Upright
+  portals keep leading to upright portals only. Lying portals do not take part in Smart Return or fixed links yet.
+- Point of interest: `PoiTypes.forState/hasPoi` mixin, as in the reference (vanilla maps only its own types).

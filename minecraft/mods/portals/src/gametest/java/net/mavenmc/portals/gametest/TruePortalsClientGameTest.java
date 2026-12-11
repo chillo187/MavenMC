@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.mavenmc.portals.TruePortals;
+import net.mavenmc.portals.lying.LyingPortals;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -32,6 +33,7 @@ import org.slf4j.LoggerFactory;
  *   <li>Passengers: a boat with a pig travels together.</li>
  *   <li>Riding: a player on a horse goes through a portal and still rides it in the nether.</li>
  *   <li>Free shapes: an arch-shaped frame lights, survives a frame block swap, carries the player, closes when broken.</li>
+ *   <li>Lying portal: fire in an obsidian ring on the ground opens it, stepping in leads to the nether.</li>
  * </ol>
  */
 public final class TruePortalsClientGameTest implements FabricClientGameTest {
@@ -174,7 +176,30 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             assertArch(world, fx, y, fz, false, "free shape closed after its frame broke");
             context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withFreeShapes(false)
                     .withFrameBlocks("minecraft:obsidian")));
-            LOGGER.info("[client-gametest] True Portals: smart return, fixed links, free shapes, vanilla fallback and riding through portals work");
+
+            // 6. Lying portal: fire inside an obsidian ring on the ground opens a lying portal; stepping in leads to the nether.
+            int lx = spawn.getX() + 12;
+            int lz = spawn.getZ() + 12;
+            world.getServer().runCommand("execute in " + OVERWORLD + " run forceload add " + lx + " " + lz);
+            world.getServer().runCommand("execute in " + OVERWORLD + " run tp @a " + (lx - 3) + " " + y + " " + lz);
+            context.waitTicks(80);
+            for (int i = 1; i <= 2; i++) {
+                world.getServer().runCommand("setblock " + (lx + i) + " " + y + " " + lz + " minecraft:obsidian");
+                world.getServer().runCommand("setblock " + (lx + i) + " " + y + " " + (lz + 3) + " minecraft:obsidian");
+                world.getServer().runCommand("setblock " + lx + " " + y + " " + (lz + i) + " minecraft:obsidian");
+                world.getServer().runCommand("setblock " + (lx + 3) + " " + y + " " + (lz + i) + " minecraft:obsidian");
+            }
+            world.getServer().runCommand("setblock " + (lx + 1) + " " + y + " " + (lz + 1) + " minecraft:fire");
+            context.waitTicks(5);
+            boolean lying = world.getServer().computeOnServer(server ->
+                    LyingPortals.is(server.overworld().getBlockState(new BlockPos(lx + 2, y, lz + 2))));
+            if (!lying) {
+                throw new AssertionError("Fire inside the ring did not open a lying portal");
+            }
+            context.takeScreenshot("true_portals-lying-portal");
+            world.getServer().runCommand("execute in " + OVERWORLD + " run tp @a " + (lx + 2.0) + " " + y + " " + (lz + 2.0));
+            waitForDimension(context, world, NETHER);
+            LOGGER.info("[client-gametest] True Portals: smart return, fixed links, free and lying shapes, vanilla fallback and riding through portals work");
         }
     }
 

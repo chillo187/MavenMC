@@ -107,4 +107,30 @@ class FrameShapeTest {
                 "####");
         assertTrue(FrameShape.detect(world, 1, 1, 0, Axis.Z, 441).isEmpty(), "in the z plane the neighbours are 'other'");
     }
+
+    @Test
+    void aLyingFrameIsFoundInTheFloorPlane() {
+        // Ring of frame blocks around (1..2, y 5, 1..2); everything above and below is 'other'.
+        FrameShape.Classifier floor = (x, y, z) -> {
+            if (y != 5) {
+                return Kind.OTHER;
+            }
+            boolean inside = x >= 1 && x <= 2 && z >= 1 && z <= 2;
+            return inside ? Kind.INSIDE : Kind.FRAME;
+        };
+        assertEquals(4, FrameShape.detect(floor, 1, 5, 1, Axis.Y, 441).orElseThrow().size());
+        assertTrue(FrameShape.detect(floor, 1, 5, 1, Axis.X, 441).isEmpty(), "not an upright portal");
+    }
+
+    @Test
+    void theQuickCheckRejectsFireOutsideAFrame() {
+        FrameShape.Classifier world = plane(
+                "####",
+                "#..#",
+                "####");
+        assertTrue(FrameShape.framedInAllDirections(world, 1, 1, 0, Axis.X, 64), "inside a frame");
+        FrameShape.Classifier open = (x, y, z) -> Kind.INSIDE;
+        assertTrue(!FrameShape.framedInAllDirections(open, 0, 0, 0, Axis.X, 64), "open air");
+        assertTrue(!FrameShape.framedInAllDirections(world, 1, 1, 0, Axis.X, 1), "frame further than allowed");
+    }
 }

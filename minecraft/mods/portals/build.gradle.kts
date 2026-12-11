@@ -37,3 +37,8 @@ dependencies {
 tasks.matching { it.name == "runClientGameTest" }.configureEach {
     (this as JavaExec).jvmArgs("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
 }
+
+// Lying portals register a block only when switched on; the automated tests always switch them on.
+tasks.matching { it.name == "runGameTest" || it.name == "runClientGameTest" }.configureEach {
+    (this as JavaExec).jvmArgs("-Dtrue_portals.lyingPortals=true")
+}

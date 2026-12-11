@@ -215,10 +215,11 @@ public final class AutoRefill {
 
     private static boolean refill(Minecraft minecraft, LocalPlayer player, RefillSettings settings, Hand hand, ItemStack wanted) {
         Slot source = find(player, settings, wanted);
-        if (source == null) {
-            return false;
-        }
         int target = hand == MAIN ? player.getInventory().getSelectedSlot() : Inventory.SLOT_OFFHAND;
+        if (source == null) {
+            // The worn backpack is asked last; the server moves the stack (True Backpacks).
+            return settings.refillFromBackpack() && BackpackRefill.request(player, target, wanted);
+        }
         click(minecraft, player, source, target, ContainerInput.SWAP);
         // An empty bowl, bottle or bucket is now in the inventory: put it onto others of its kind.
         ItemStack leftover = source.getItem();

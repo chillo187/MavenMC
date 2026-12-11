@@ -37,6 +37,8 @@
   "true_essentials.config.refillBuckets.tooltip": "The next bucket of the same kind after one was filled or emptied.",
   "true_essentials.config.refillFromHotbar": "Use other hotbar slots",
   "true_essentials.config.refillFromHotbar.tooltip": "Also take items from the rest of the hotbar if the inventory has none.",
+  "true_essentials.config.refillFromBackpack": "Use the worn backpack",
+  "true_essentials.config.refillFromBackpack.tooltip": "Then take from the worn backpack too (needs True Backpacks on the server).",
   "true_essentials.config.category.marker": "New items",
   "true_essentials.config.highlightNew": "Star on new items",
   "true_essentials.config.highlightNew.tooltip": "Items you just picked up get a star in the inventory. It moves along when the item changes its place.",

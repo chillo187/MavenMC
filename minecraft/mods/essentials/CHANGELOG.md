@@ -23,4 +23,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - Potions (also splash, lingering, water bottles) and stews stack to 16 (adjustable up to 64), with a one-second cooldown
   after throwing a splash or lingering potion. The server decides and tells the client; on servers without True
   Essentials nothing changes. The brewing stand still takes one potion per slot.
+- The sort key also sorts renamed backpacks (True Backpacks).
+- Auto refill takes the next stack from the worn backpack when the inventory has none (True Backpacks on the server).
 - The hotbar is left out (can be changed). Every button can be switched off.

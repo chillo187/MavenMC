@@ -56,7 +56,8 @@ public final class InventoryScreens {
         AbstractContainerMenu menu = screen.getMenu();
         LocalPlayer player = minecraft.player;
         boolean storage = MenuSlots.hasStorage(menu, player);
-        foreignMenu = storage && !isRealContainer(minecraft, screen) ? menu : null;
+        // A backpack is always a real container, also when renamed (its title is then no translation).
+        foreignMenu = storage && !isBackpack(menu) && !isRealContainer(minecraft, screen) ? menu : null;
 
         // The key can also be put on a mouse button. Clicks by hand wait while a sort with clicks is running.
         ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {

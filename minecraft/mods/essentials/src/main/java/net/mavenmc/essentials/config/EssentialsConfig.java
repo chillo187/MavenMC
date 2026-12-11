@@ -48,6 +48,7 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             .toggle("refillDropped", c -> c.refill().refillDropped(), (c, value) -> c.with(c.refill().withRefillDropped(value)))
             .toggle("refillBuckets", c -> c.refill().refillBuckets(), (c, value) -> c.with(c.refill().withRefillBuckets(value)))
             .toggle("refillFromHotbar", c -> c.refill().refillFromHotbar(), (c, value) -> c.with(c.refill().withRefillFromHotbar(value)))
+            .toggle("refillFromBackpack", c -> c.refill().refillFromBackpack(), (c, value) -> c.with(c.refill().withRefillFromBackpack(value)))
             .category("marker")
             .toggle("highlightNew", c -> c.marker().highlightNew(), (c, value) -> c.with(c.marker().withHighlightNew(value)))
             .choice("markerColor", MarkerColor.class, c -> c.marker().markerColor(), (c, value) -> c.with(c.marker().withMarkerColor(value)))

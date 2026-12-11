@@ -57,7 +57,7 @@ public final class LootBeams {
 
     /** Whether the view ray passes the item closely. */
     private static boolean lookedAt(ItemEntity entity, float partialTick) {
-        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
         Vec3 eye = camera.position();
         Vec3 centre = entity.getPosition(partialTick).add(0, entity.getBbHeight() / 2.0, 0);
         Vec3 toItem = centre.subtract(eye);

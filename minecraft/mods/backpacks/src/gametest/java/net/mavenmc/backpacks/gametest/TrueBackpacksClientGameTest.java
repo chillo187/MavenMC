@@ -320,6 +320,41 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 });
                 dump(context, "profile-" + design.id().replace('_', '-'), 200, 240);
             }
+            // M4 previews: worn quiver (empty, a third, full) and tool belt with two tools, from behind, the side and the
+            // front.
+            int[] fills = {0, 200, 576};
+            for (int fill : fills) {
+                world.getServer().runOnServer(server -> {
+                    ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                    ItemStack quiver = new ItemStack(net.mavenmc.backpacks.Quiver.item());
+                    net.mavenmc.backpacks.ModuleItem.insert(quiver, new ItemStack(net.minecraft.world.item.Items.ARROW, fill));
+                    BackSlot.inventory(player).setItem(0, quiver);
+                    ItemStack belt = new ItemStack(net.mavenmc.backpacks.ToolBelt.item());
+                    net.mavenmc.backpacks.ModuleItem.insert(belt, new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+                    net.mavenmc.backpacks.ModuleItem.insert(belt, new ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+                    net.mavenmc.backpacks.BeltSlot.inventory(player).setItem(0, belt);
+                });
+                for (int view = 0; view < 3; view++) {
+                    float yaw = view == 0 ? 0.0F : view == 1 ? 90.0F : 180.0F;
+                    context.waitTicks(3);
+                    context.runOnClient(client -> {
+                        client.player.setYRot(0.0F);
+                        client.player.yRotO = 0.0F;
+                        client.player.setXRot(0.0F);
+                        client.player.xRotO = 0.0F;
+                        client.player.setYHeadRot(yaw);
+                        client.player.yHeadRotO = yaw;
+                        client.player.setYBodyRot(yaw);
+                        client.player.yBodyRotO = yaw;
+                    });
+                    dump(context, "module-" + fill + "-" + (view == 0 ? "back" : view == 1 ? "side" : "front"), 200, 240);
+                }
+            }
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BackSlot.inventory(player).setItem(0, ItemStack.EMPTY);
+                net.mavenmc.backpacks.BeltSlot.inventory(player).setItem(0, ItemStack.EMPTY);
+            });
             context.runOnClient(client -> {
                 client.player.setYHeadRot(0.0F);
                 client.player.setYBodyRot(0.0F);

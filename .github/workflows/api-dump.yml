@@ -31,11 +31,11 @@ jobs:
           CLIENT=$(find_jar net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$COMMON:$CLIENT:$FAPI"
-          { javap -cp "$CP" -p net.minecraft.world.item.ItemStack | grep -iE "MaxStack|isStackable|implements|class"; for c in net.minecraft.world.item.ItemInstance net.minecraft.core.component.DataComponentHolder; do javap -cp "$CP" -p $c | grep -iE "MaxStack|interface|class"; done; javap -cp "$CP" -p net.minecraft.world.item.ThrowablePotionItem; javap -cp "$CP" -p net.minecraft.world.item.ItemCooldowns | grep -i addCooldown; } || true
+          { for c in net.minecraft.world.entity.decoration.ItemFrame net.minecraft.world.entity.decoration.GlowItemFrame net.minecraft.world.level.block.ChainBlock net.minecraft.world.level.block.IronBarsBlock net.minecraft.world.level.block.LadderBlock net.minecraft.world.level.block.FenceBlock net.minecraft.world.level.block.WallBlock; do echo "== $c"; javap -cp "$CP" -p $c | grep -vE "lambda" | head -60; done; javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -iE "climb"; javap -cp "$CP" -p net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags | grep -i GLASS_PANE; javap -cp "$CP" -p net.fabricmc.fabric.api.event.player.UseEntityCallback net.fabricmc.fabric.api.event.player.AttackEntityCallback net.fabricmc.fabric.api.event.player.UseBlockCallback net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents 'net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents$Unload'; javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -iE "addTag|entityTags|removeTag|getRemovalReason|isInvisible|setInvisible"; javap -cp "$CP" -p net.minecraft.gametest.framework.GameTestHelper | grep -iE "setBlock|absolutePos|getBlockState|spawn\(" | head; javap -cp "$CP" -p net.minecraft.world.level.block.Block | grep -i updateFromNeighbourShapes; } || true
           cat > /tmp/x.py <<'PY'
           import re,subprocess,sys
           cp=sys.argv[1]
-          W={'net.minecraft.world.item.ItemInstance':['getMaxStackSize']}
+          W={'net.minecraft.world.level.block.LadderBlock':['canSurvive'],'net.minecraft.world.level.block.WallBlock':['connectsTo']}
           for c,ms in W.items():
               t=subprocess.run(['javap','-cp',cp,'-c','-p',c],capture_output=True,text=True).stdout
               for b in t.split('\n\n'):

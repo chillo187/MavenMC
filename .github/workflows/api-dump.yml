@@ -31,11 +31,11 @@ jobs:
           CLIENT=$(find_jar net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$COMMON:$CLIENT:$FAPI"
-          { javap -cp "$CP" -p net.minecraft.world.entity.decoration.ArmorStand | grep -iE "Pose|Arms|BasePlate|Rotations|interact|class |isMarker|isSmall"; javap -cp "$CP" -p net.minecraft.world.item.ArmorStandItem; javap -cp "$CP" -p net.minecraft.core.Rotations | head -12; javap -cp "$CP" -p net.minecraft.server.level.ServerPlayer | grep -iE "sendSystemMessage|displayClientMessage|sendOverlay"; javap -cp "$CP" -p net.minecraft.world.entity.player.Player | grep -iE "displayClientMessage"; } || true
+          { javap -cp "$CP" -p net.minecraft.client.renderer.SubmitNodeCollector | grep -vE "lambda"; for c in net.minecraft.client.renderer.rendertype.RenderTypes net.minecraft.client.renderer.RenderTypes net.minecraft.client.renderer.RenderType; do javap -cp "$CP" -p $c 2>/dev/null | grep -iE "glint|class |cutout\(|translucent\(" ; done; javap -cp "$CP" -p net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity | grep -vE "lambda"; javap -cp "$CP" -p net.minecraft.world.level.block.ChiseledBookShelfBlock | grep -iE "slot|hit|static"; javap -cp "$CP" -p net.minecraft.world.level.block.entity.BlockEntity | grep -iE "getUpdate|saveCustom|saveWithout|loadAdditional|setChanged"; javap -cp "$CP" -p net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap 2>/dev/null; javap -cp "$CP" -p net.minecraft.client.renderer.chunk.ChunkSectionLayer 2>/dev/null | head -12; javap -cp "$CP" -p net.minecraft.world.level.block.Blocks | grep -iE "BOOKSHELF"; javap -cp "$CP" -p net.minecraft.tags.BlockTags | grep -iE "ENCHANTMENT_POWER|MINEABLE_WITH_AXE"; javap -cp "$CP" -p 'net.minecraft.client.renderer.SubmitNodeCollector$CustomGeometryRenderer' 2>/dev/null; } || true
           cat > /tmp/x.py <<'PY'
           import re,subprocess,sys
           cp=sys.argv[1]
-          W={'net.minecraft.world.item.ArmorStandItem':['useOn']}
+          W={'net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity':['setItem','updateState'],'net.minecraft.world.level.block.ChiseledBookShelfBlock':['getHitSlot','getSection']}
           for c,ms in W.items():
               t=subprocess.run(['javap','-cp',cp,'-c','-p',c],capture_output=True,text=True).stdout
               for b in t.split('\n\n'):

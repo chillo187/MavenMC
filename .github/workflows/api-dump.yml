@@ -31,9 +31,15 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$JAR:$FAPI"
           echo "JAR=$JAR"
-          for c in net.minecraft.world.level.block.BaseFireBlock net.minecraft.world.level.portal.PortalShape; do echo "===== $c"; javap -cp "$CP" -p "$c" || true; done
-          echo "===== BLOCK"; javap -cp "$CP" -public net.minecraft.world.level.block.Block | grep -E "UPDATE_|dropResources|getId" || true
-          echo "===== BBP"; javap -cp "$CP" -public 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' | grep -E "isPortalFrame|isAir|canBeReplaced" || true
+          CJAR=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/renderer/ItemBlockRenderTypes.class" && echo "{}"' | head -1)
+          CP="$CP:$CJAR"
+          for f in $(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources); do unzip -l "$f" | grep -oE 'net/fabricmc/fabric/api/client/rendering/v1/[A-Za-z]*(Layer|RenderType)[A-Za-z]*\.class'; done | sort -u
+          for c in net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap net.minecraft.client.renderer.chunk.ChunkSectionLayer net.minecraft.world.entity.ai.village.poi.PoiType net.minecraft.world.entity.ai.village.poi.PoiTypes 'net.minecraft.world.level.portal.TeleportTransition$PostTeleportTransition' 'net.minecraft.world.level.block.Portal$Transition' 'net.minecraft.util.BlockUtil$FoundRectangle'; do echo "===== $c"; javap -cp "$CP" -public "$c" || true; done
+          echo "===== IBRT"; javap -cp "$CP" -public net.minecraft.client.renderer.ItemBlockRenderTypes | grep -E "static" || true
+          echo "===== POIM"; javap -cp "$CP" -public net.minecraft.world.entity.ai.village.poi.PoiManager | grep -E "findClosest|getInSquare|ensureLoadedAndValid|getInRange" || true
+          echo "===== PROPS"; javap -cp "$CP" -public 'net.minecraft.world.level.block.state.BlockBehaviour$Properties' | grep -E "noCollision|noCollission|lightLevel|pushReaction|noLootTable|strength|sound|replaceable|noOcclusion" || true
+          echo "===== SL2"; javap -cp "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "getPoiManager" || true
+          echo "===== ENTP"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -E "getYRot|getXRot|getDeltaMovement|getBoundingBox" || true
           echo "===== SL"; javap -cp "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "class |getDataStorage|getServer\(" || true
           echo "===== MS"; javap -cp "$CP" -public net.minecraft.server.MinecraftServer | grep -E "overworld\(|getLevel\(|getAllLevels|levelKeys" || true
           echo "===== ENT"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -E " pick\(|getEyePosition|getViewVector|level\(\)" || true

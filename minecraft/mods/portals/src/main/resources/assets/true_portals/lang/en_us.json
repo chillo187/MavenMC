@@ -1,0 +1,7 @@
+{
+  "true_portals.config.category.nether_portals": "Nether portals",
+  "true_portals.config.smartReturn": "Return to your own portal",
+  "true_portals.config.smartReturn.tooltip": "Walking back through a nether portal takes you to the portal you came from, even if another portal is closer. If that portal was destroyed, the normal search is used.",
+  "true_portals.config.piglinSpawning": "Piglins spawn from portals",
+  "true_portals.config.piglinSpawning.tooltip": "On: zombified piglins spawn from nether portals in the overworld like in vanilla. Off: nether portals spawn no piglins (portal-based farms stop working)."
+}

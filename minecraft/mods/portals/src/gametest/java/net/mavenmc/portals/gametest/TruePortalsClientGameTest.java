@@ -1,0 +1,160 @@
+package net.mavenmc.portals.gametest;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.mavenmc.portals.TruePortals;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.equine.Horse;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Client game test: a real player travels through real nether portals in a singleplayer world.
+ *
+ * <ol>
+ *   <li>Setup: portal A next to the spawn, a prepared nether portal N (12 blocks off A's nether position, so vanilla
+ *       links A to N) and a decoy portal B in the overworld exactly where N leads back to (about 96 blocks from A).</li>
+ *   <li>Smart Return off: A → N → back = B (proves vanilla really prefers the decoy).</li>
+ *   <li>Smart Return on: A → N → back = A.</li>
+ *   <li>Riding: a player on a horse goes through a portal and still rides it in the nether.</li>
+ * </ol>
+ */
+public final class TruePortalsClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LoggerFactory.getLogger("true_portals/client_gametest");
+    private static final String NETHER = "minecraft:the_nether";
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            world.getServer().runCommand("gamemode creative @a");
+            world.getServer().runCommand("difficulty peaceful");
+
+            BlockPos spawn = world.getServer().computeOnServer(server -> player(server.getPlayerList().getPlayers()).blockPosition());
+            int y = spawn.getY();
+            // Portal A: frame x+4..x+7, z+4; inner blocks x+5..x+6, y+1..y+3.
+            int ax = spawn.getX() + 4;
+            int az = spawn.getZ() + 4;
+            // Nether portal N: 12 blocks east of A's nether position, inside an obsidian box against lava and rock.
+            int nx = Math.floorDiv(ax, 8) + 12;
+            int nz = Math.floorDiv(az, 8);
+            // Decoy B: where vanilla looks when walking back through N.
+            int bx = (nx + 1) * 8;
+            int bz = nz * 8;
+
+            world.getServer().runCommand("execute in " + NETHER + " run forceload add " + nx + " " + nz);
+            world.getServer().runCommand("forceload add " + bx + " " + bz);
+            context.waitTicks(40);
+            world.getServer().runCommand("execute in " + NETHER + " run fill " + (nx - 3) + " " + (y - 1) + " " + (nz - 3) + " "
+                    + (nx + 6) + " " + (y + 5) + " " + (nz + 3) + " minecraft:obsidian hollow");
+            world.getServer().runCommand("execute in " + NETHER + " run " + frame(nx, y, nz));
+            world.getServer().runCommand("execute in " + NETHER + " run " + light(nx, y, nz));
+            world.getServer().runCommand(frame(ax, y, az));
+            world.getServer().runCommand(light(ax, y, az));
+            world.getServer().runCommand(frame(bx, y, bz));
+            world.getServer().runCommand(light(bx, y, bz));
+            context.waitTicks(10);
+            context.takeScreenshot("true_portals-portals-built");
+
+            // 1. Smart Return off: vanilla takes the closer decoy B on the way back.
+            setSmartReturn(context, false);
+            travel(context, world, ax, y, az, NETHER);
+            leavePortal(context, world, NETHER, nx, y, nz);
+            Vec3 back = travel(context, world, nx, y, nz, "minecraft:overworld");
+            assertNear(back, bx, bz, "Smart Return off: back at the decoy portal B");
+            context.takeScreenshot("true_portals-vanilla-decoy");
+
+            // 2. Smart Return on: back at A although B is closer.
+            setSmartReturn(context, true);
+            leavePortal(context, world, "minecraft:overworld", bx, y, bz);
+            travel(context, world, ax, y, az, NETHER);
+            leavePortal(context, world, NETHER, nx, y, nz);
+            back = travel(context, world, nx, y, nz, "minecraft:overworld");
+            assertNear(back, ax, az, "Smart Return on: back at the origin portal A");
+            context.takeScreenshot("true_portals-smart-return");
+
+            // 3. Riding: player on a horse in an unlit frame; lighting it sends both to the nether together.
+            int hx = spawn.getX() - 8;
+            int hz = spawn.getZ() - 8;
+            leavePortal(context, world, "minecraft:overworld", ax, y, az);
+            world.getServer().runCommand(frame(hx, y, hz));
+            world.getServer().runCommand("tp @a " + (hx + 2) + " " + (y + 1) + " " + (hz + 0.5));
+            world.getServer().runCommand("summon minecraft:horse " + (hx + 2) + " " + (y + 1) + " " + (hz + 0.5) + " {Tame:1b,NoAI:1b}");
+            context.waitTicks(5);
+            world.getServer().runCommand("ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]");
+            context.waitTicks(5);
+            world.getServer().runCommand(light(hx, y, hz));
+            waitForDimension(context, world, NETHER);
+            boolean riding = world.getServer().computeOnServer(server -> {
+                Entity vehicle = player(server.getPlayerList().getPlayers()).getVehicle();
+                return vehicle instanceof Horse;
+            });
+            if (!riding) {
+                throw new AssertionError("The player no longer rides the horse after the nether portal");
+            }
+            context.takeScreenshot("true_portals-horse-in-nether");
+            LOGGER.info("[client-gametest] True Portals: smart return, vanilla fallback and riding through portals work");
+        }
+    }
+
+    private static ServerPlayer player(java.util.List<ServerPlayer> players) {
+        return players.getFirst();
+    }
+
+    /** Obsidian frame 4 wide, 5 high along x with its lower-left corner at (x, y, z). */
+    private static String frame(int x, int y, int z) {
+        return "fill " + x + " " + y + " " + z + " " + (x + 3) + " " + (y + 4) + " " + z + " minecraft:obsidian";
+    }
+
+    /** Fills the inside of {@link #frame} with portal blocks. */
+    private static String light(int x, int y, int z) {
+        return "fill " + (x + 1) + " " + (y + 1) + " " + z + " " + (x + 2) + " " + (y + 3) + " " + z + " minecraft:nether_portal[axis=x]";
+    }
+
+    private static void setSmartReturn(ClientGameTestContext context, boolean on) {
+        context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withSmartReturn(on)));
+    }
+
+    /** Steps into the portal whose frame starts at (x, y, z) and waits until the player is in {@code target}. */
+    private static Vec3 travel(ClientGameTestContext context, TestSingleplayerContext world, int x, int y, int z, String target) {
+        world.getServer().runCommand("tp @a " + (x + 2) + " " + (y + 1) + " " + (z + 0.5));
+        waitForDimension(context, world, target);
+        context.waitTicks(20);
+        return world.getServer().computeOnServer(server -> player(server.getPlayerList().getPlayers()).position());
+    }
+
+    /** Moves the player out of the portal and waits until the portal cooldown is over. */
+    private static void leavePortal(ClientGameTestContext context, TestSingleplayerContext world, String dimension, int x, int y, int z) {
+        world.getServer().runCommand("execute in " + dimension + " run tp @a " + (x + 2) + " " + (y + 1) + " " + (z + 2.5));
+        context.waitTicks(80);
+    }
+
+    private static void waitForDimension(ClientGameTestContext context, TestSingleplayerContext world, String target) {
+        for (int i = 0; i < 60; i++) {
+            context.waitTicks(10);
+            String current = world.getServer().computeOnServer(server -> {
+                ResourceKey<Level> dimension = player(server.getPlayerList().getPlayers()).level().dimension();
+                return dimension.identifier().toString();
+            });
+            if (current.equals(target)) {
+                return;
+            }
+        }
+        throw new AssertionError("The player did not reach " + target + " within 30 seconds");
+    }
+
+    private static void assertNear(Vec3 position, int frameX, int frameZ, String what) {
+        double dx = position.x - (frameX + 2);
+        double dz = position.z - (frameZ + 0.5);
+        LOGGER.info("[client-gametest] {}: player at {} (portal at {}, {})", what, position, frameX + 2, frameZ);
+        if (dx * dx + dz * dz > 9) {
+            throw new AssertionError(what + " – but the player is at " + position);
+        }
+    }
+}

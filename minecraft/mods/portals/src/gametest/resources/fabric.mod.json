@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "true_portals_gametest",
+  "version": "1.0.0",
+  "name": "True Portals - Game Tests",
+  "description": "Automated in-world tests for True Portals. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.mavenmc.portals.gametest.TruePortalsGameTest"
+    ],
+    "fabric-client-gametest": [
+      "net.mavenmc.portals.gametest.TruePortalsClientGameTest"
+    ]
+  },
+  "depends": {
+    "true_portals": "*"
+  }
+}

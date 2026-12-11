@@ -1,0 +1,39 @@
+package net.mavenmc.portals;
+
+import net.fabricmc.api.ModInitializer;
+import net.mavenmc.core.settings.ManagedConfig;
+import net.mavenmc.portals.config.PortalsConfig;
+import net.mavenmc.portals.link.SmartReturn;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Common entrypoint of True Portals. All portal logic runs on the server (integrated or dedicated). */
+public final class TruePortals implements ModInitializer {
+    public static final String MOD_ID = PortalsConfig.MOD_ID;
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    private static ManagedConfig<PortalsConfig> config;
+
+    /** Current settings (editable in game via the True settings screen). */
+    public static PortalsConfig config() {
+        return config == null ? PortalsConfig.DEFAULTS : config.get();
+    }
+
+    /** The managed config (for saving changes, e.g. from game tests). */
+    public static ManagedConfig<PortalsConfig> managedConfig() {
+        return config;
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
+
+    @Override
+    public void onInitialize() {
+        config = ManagedConfig.register(MOD_ID, PortalsConfig.SPEC, PortalsConfig.SETTINGS);
+        SmartReturn.register();
+        LOGGER.info("[{}] Initialized (smart return {}, piglin spawning {}).", MOD_ID,
+                config.get().smartReturn() ? "on" : "off", config.get().piglinSpawning() ? "on" : "off");
+    }
+}

@@ -8,6 +8,7 @@
   "mixins": [
     "ArmorStandItemMixin",
     "BrewingStandBlockEntityMixin",
+    "ChiseledBookShelfBlockEntityMixin",
     "FenceBlockMixin",
     "IronBarsBlockMixin",
     "ItemFrameMixin",

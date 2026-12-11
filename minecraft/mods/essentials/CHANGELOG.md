@@ -27,6 +27,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   vanilla), free ladders (on a block or a ladder, or hanging under one),
   climbable upright chains, Shift + right click extends ladders and chains downwards, fences connect to walls, other
   fences, panes and bars.
+- Bookshelves: a bookshelf for every wood (enchanting power, recipe from its planks), enchanted books in chiseled
+  bookshelves shimmer, the book under the crosshair is named. The vanilla bookshelf recipe takes oak planks only.
 - Armor stands: new stands have arms; Shift + right click with an empty hand switches through the 13 Bedrock poses.
 - The sort key also sorts renamed backpacks (True Backpacks).
 - Auto refill takes the next stack from the worn backpack when the inventory has none (True Backpacks on the server).

@@ -1,6 +1,5 @@
 package net.mavenmc.essentials.gametest;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
@@ -11,6 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -20,6 +20,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.client.TrueBackpacksClient;
 import net.mavenmc.essentials.building.ArmorStands;
+import net.mavenmc.essentials.building.Bookshelves;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
 import net.mavenmc.essentials.client.inventory.ClickRunner;
 import net.mavenmc.essentials.client.inventory.ContainerScreenAccess;
@@ -34,8 +35,9 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -54,7 +56,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -226,8 +231,9 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             newItemsInBackpack(context, world);
 
             armorStandPoses(context, world);
+            bookshelves(context, world);
 
-            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, new items (also in the backpack), shulker boxes, armor stand poses, anvil, creative and backpack checked");
+            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, new items (also in the backpack), shulker boxes, armor stand poses, bookshelves, anvil, creative and backpack checked");
         }
     }
 
@@ -286,6 +292,46 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         check(marked(context).isEmpty(), "stars after selecting: " + marked(context));
         context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
         context.waitTicks(3);
+    }
+
+    private static ItemStack mendingBook(net.minecraft.server.MinecraftServer server) {
+        var mending = server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING);
+        return net.minecraft.world.item.enchantment.EnchantmentHelper.createBook(
+                new net.minecraft.world.item.enchantment.EnchantmentInstance(mending, 1));
+    }
+
+    /** Package B5: the new bookshelves in a row and a chiseled shelf with an enchanted book under the crosshair. */
+    private static void bookshelves(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
+        context.waitTicks(5);
+        BlockPos chiseled = world.getServer().computeOnServer(server -> {
+            ServerPlayer player = player(server);
+            BlockPos front = player.blockPosition().offset(0, 1, 3);
+            var level = player.level();
+            List<Block> shelves = new ArrayList<>(Bookshelves.all());
+            shelves.add(Blocks.BOOKSHELF);
+            for (int i = 0; i < shelves.size(); i++) {
+                int x = i < 6 ? i - 6 : i - 5;
+                level.setBlockAndUpdate(front.offset(x, 0, 0), shelves.get(i).defaultBlockState());
+                level.setBlockAndUpdate(front.offset(x, 1, 0), shelves.get(i).defaultBlockState());
+            }
+            level.setBlockAndUpdate(front, Blocks.CHISELED_BOOKSHELF.defaultBlockState()
+                    .setValue(ChiseledBookShelfBlock.FACING, Direction.NORTH));
+            var shelf = (ChiseledBookShelfBlockEntity) level.getBlockEntity(front);
+            shelf.setItem(0, new ItemStack(Items.BOOK));
+            shelf.setItem(1, mendingBook(server));
+            shelf.setItem(3, mendingBook(server));
+            shelf.setItem(5, new ItemStack(Items.WRITABLE_BOOK));
+            return front;
+        });
+        context.waitTicks(20);
+        boolean synced = context.computeOnClient(client -> client.level.getBlockEntity(chiseled) instanceof ChiseledBookShelfBlockEntity shelf
+                && shelf.getItem(1).is(Items.ENCHANTED_BOOK));
+        check(synced, "the client does not know the books of a chiseled bookshelf");
+        dump(context, "bookshelves");
+        world.getServer().runCommand("execute as @a at @s run fill ~-7 ~1 ~3 ~7 ~2 ~3 minecraft:air");
+        context.waitTicks(5);
     }
 
     /** Package B4: all 13 poses in a row in front of the player, for the screenshot. */

@@ -15,11 +15,13 @@ import net.mavenmc.core.config.ConfigField;
  * @param connectFences    fences, walls, panes and bars connect to each other
  * @param armorStandArms   newly placed armor stands have arms
  * @param armorStandPoses  Shift + right click with an empty hand switches through the 13 Bedrock poses
+ * @param shelfGlint       enchanted books in chiseled bookshelves shimmer
+ * @param shelfNames       the book under the crosshair in a chiseled bookshelf is named below it
  */
 public record BuildSettings(boolean invisibleFrames, boolean freeLadders,
                             boolean climbableChains, boolean extendDownward, boolean connectFences,
-                            boolean armorStandArms, boolean armorStandPoses) {
-    public static final BuildSettings DEFAULTS = new BuildSettings(true, true, true, true, true, true, true);
+                            boolean armorStandArms, boolean armorStandPoses, boolean shelfGlint, boolean shelfNames) {
+    public static final BuildSettings DEFAULTS = new BuildSettings(true, true, true, true, true, true, true, true, true);
 
     static final MapCodec<BuildSettings> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "invisibleFrames", DEFAULTS.invisibleFrames).forGetter(BuildSettings::invisibleFrames),
@@ -28,34 +30,44 @@ public record BuildSettings(boolean invisibleFrames, boolean freeLadders,
             ConfigField.of(Codec.BOOL, "extendDownward", DEFAULTS.extendDownward).forGetter(BuildSettings::extendDownward),
             ConfigField.of(Codec.BOOL, "connectFences", DEFAULTS.connectFences).forGetter(BuildSettings::connectFences),
             ConfigField.of(Codec.BOOL, "armorStandArms", DEFAULTS.armorStandArms).forGetter(BuildSettings::armorStandArms),
-            ConfigField.of(Codec.BOOL, "armorStandPoses", DEFAULTS.armorStandPoses).forGetter(BuildSettings::armorStandPoses)
+            ConfigField.of(Codec.BOOL, "armorStandPoses", DEFAULTS.armorStandPoses).forGetter(BuildSettings::armorStandPoses),
+            ConfigField.of(Codec.BOOL, "shelfGlint", DEFAULTS.shelfGlint).forGetter(BuildSettings::shelfGlint),
+            ConfigField.of(Codec.BOOL, "shelfNames", DEFAULTS.shelfNames).forGetter(BuildSettings::shelfNames)
     ).apply(instance, BuildSettings::new));
 
     public BuildSettings withInvisibleFrames(boolean value) {
-        return new BuildSettings(value, freeLadders, climbableChains, extendDownward, connectFences, armorStandArms, armorStandPoses);
+        return new BuildSettings(value, freeLadders, climbableChains, extendDownward, connectFences, armorStandArms, armorStandPoses, shelfGlint, shelfNames);
     }
 
     public BuildSettings withFreeLadders(boolean value) {
-        return new BuildSettings(invisibleFrames, value, climbableChains, extendDownward, connectFences, armorStandArms, armorStandPoses);
+        return new BuildSettings(invisibleFrames, value, climbableChains, extendDownward, connectFences, armorStandArms, armorStandPoses, shelfGlint, shelfNames);
     }
 
     public BuildSettings withClimbableChains(boolean value) {
-        return new BuildSettings(invisibleFrames, freeLadders, value, extendDownward, connectFences, armorStandArms, armorStandPoses);
+        return new BuildSettings(invisibleFrames, freeLadders, value, extendDownward, connectFences, armorStandArms, armorStandPoses, shelfGlint, shelfNames);
     }
 
     public BuildSettings withExtendDownward(boolean value) {
-        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, value, connectFences, armorStandArms, armorStandPoses);
+        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, value, connectFences, armorStandArms, armorStandPoses, shelfGlint, shelfNames);
     }
 
     public BuildSettings withConnectFences(boolean value) {
-        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, value, armorStandArms, armorStandPoses);
+        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, value, armorStandArms, armorStandPoses, shelfGlint, shelfNames);
     }
 
     public BuildSettings withArmorStandArms(boolean value) {
-        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, connectFences, value, armorStandPoses);
+        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, connectFences, value, armorStandPoses, shelfGlint, shelfNames);
     }
 
     public BuildSettings withArmorStandPoses(boolean value) {
-        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, connectFences, armorStandArms, value);
+        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, connectFences, armorStandArms, value, shelfGlint, shelfNames);
+    }
+
+    public BuildSettings withShelfGlint(boolean value) {
+        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, connectFences, armorStandArms, armorStandPoses, value, shelfNames);
+    }
+
+    public BuildSettings withShelfNames(boolean value) {
+        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, connectFences, armorStandArms, armorStandPoses, shelfGlint, value);
     }
 }

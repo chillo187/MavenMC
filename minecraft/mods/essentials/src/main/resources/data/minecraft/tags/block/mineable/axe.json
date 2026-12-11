@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "true_essentials:spruce_bookshelf",
+    "true_essentials:birch_bookshelf",
+    "true_essentials:jungle_bookshelf",
+    "true_essentials:acacia_bookshelf",
+    "true_essentials:dark_oak_bookshelf",
+    "true_essentials:mangrove_bookshelf",
+    "true_essentials:cherry_bookshelf",
+    "true_essentials:pale_oak_bookshelf",
+    "true_essentials:bamboo_bookshelf",
+    "true_essentials:crimson_bookshelf",
+    "true_essentials:warped_bookshelf"
+  ]
+}

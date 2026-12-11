@@ -32,7 +32,7 @@ with friends, own servers and foreign servers (2026-12-09).
 | B2 | Free ladders, climbable upright chains, extend both downwards | owner's idea (free ladders), Climbable Chains, Hanging On | no | built |
 | B3 | Fences, walls, panes and bars connect | Better Walls | no | built |
 | B4 | Armor stands with arms and the 13 Bedrock poses (no turning) | Better Armorstands, Armor Stand Poses | yes (server only) | built |
-| B5 | Chiseled bookshelf contents, bookshelves of every wood, glint for enchanted books | Chiseled Bookshelf Visualizer, Enchanted Bookshelves and others | | planned |
+| B5 | Chiseled bookshelf contents, bookshelves of every wood, glint for enchanted books | Chiseled Bookshelf Visualizer, Enchanted/Handy Bookshelf, Variant Bookshelves | no | built |
 | **3.0** | **Gameplay** | | mostly yes | |
 | | Loot beams by rarity, food values (AppleSkin, includes the owner's "overeat"), golden armor bar above 20 | Loot Beams (several), AppleSkin | | planned |
 
@@ -240,3 +240,21 @@ texture (vanilla look stays).
 - Angles from Mojang's Bedrock resource pack (`bedrock-samples`, `animations/armor_stand.animation.json`); the Bedrock
   default pose has exactly Java's default arm and leg angles, so the values are used unchanged.
 - Only on the server: friends without the mod use it too (the action bar shows the English name for them).
+
+## 11. Package B5 – bookshelves (owner 2026-12-11: "weiter mit B5")
+References: Chiseled Bookshelf Visualizer (book under the crosshair named, needs the mod on the server), Enchanted Bookshelves
+and Handy Bookshelf (enchanted books in chiseled shelves glint; contents synced by a mixin), Variant Bookshelves / Bookshelves+
+(a bookshelf for every wood, works with the enchanting table).
+- **Sync:** chiseled bookshelves send their books like signs send their text (mixin: `getUpdatePacket`/`getUpdateTag` of
+  `ChiseledBookShelfBlockEntity`). Clients without the mod just load the books into their copy.
+- **Glint** (`shelfGlint`): a block entity renderer draws the slot of each enchanted book again just in front of the shelf with
+  vanilla's `chiseled_bookshelf_occupied` texture, then the item glint over it (cutout glint). Shelves without enchanted
+  books draw nothing. The whole slot shimmers (not only the book pixels).
+- **Names** (`shelfNames`): below the crosshair the book's name and up to three stored enchantments. True HUD's inspector
+  keeps its "books 3/6" line; no overlap.
+- **Bookshelves of every wood:** spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, bamboo, crimson,
+  warped (`true_essentials:<wood>_bookshelf`). Like the vanilla one: enchanting power (`#enchantment_power_provider`), three
+  books as drop (the block with Silk Touch), axe, strength 1.5, burn like the vanilla shelf (nether woods do not burn).
+  Recipe: six planks of the wood and three books. The vanilla bookshelf recipe now takes oak planks only (it took any
+  planks, which would clash with the new recipes). Model: the planks texture of the wood as frame and an own books
+  texture (`bookshelf_books.png`, drawn for this mod) – no vanilla texture is copied.

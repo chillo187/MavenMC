@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.mavenmc.essentials.building.ArmorStands;
+import net.mavenmc.essentials.building.Bookshelves;
 import net.mavenmc.essentials.building.Climbing;
 import net.mavenmc.essentials.building.ItemFrames;
 import net.mavenmc.essentials.inventory.InventoryAction;
@@ -25,6 +26,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.Item;
@@ -34,10 +36,12 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
+import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.WallSide;
@@ -407,6 +411,32 @@ public final class TrueEssentialsGameTest {
         player.setShiftKeyDown(false);
         check(ArmorStands.use(player, level, InteractionHand.MAIN_HAND, stand) == InteractionResult.PASS, "a plain click is not vanilla");
         stand.discard();
+        helper.succeed();
+    }
+
+    /** Package B5: bookshelves of every wood power the enchanting table and drop three books; chiseled shelves send books. */
+    @GameTest
+    public void bookshelvesOfEveryWood(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        check(Bookshelves.all().size() == 11, "bookshelves: " + Bookshelves.all().size());
+        BlockPos table = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(table, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        for (Block shelf : Bookshelves.all()) {
+            level.setBlockAndUpdate(table.offset(2, 0, 0), shelf.defaultBlockState());
+            check(EnchantingTableBlock.isValidBookShelf(level, table, new BlockPos(2, 0, 0)), shelf + " gives no enchanting power");
+        }
+        BlockPos shelf = table.offset(2, 0, 0);
+        level.destroyBlock(shelf, true);
+        int books = level.getEntitiesOfClass(ItemEntity.class, new AABB(shelf).inflate(1)).stream()
+                .filter(item -> item.getItem().is(Items.BOOK)).mapToInt(item -> item.getItem().getCount()).sum();
+        check(books == 3, "a broken bookshelf dropped " + books + " books");
+
+        BlockPos chiseled = table.offset(0, 0, 2);
+        level.setBlockAndUpdate(chiseled, Blocks.CHISELED_BOOKSHELF.defaultBlockState());
+        ChiseledBookShelfBlockEntity entity = (ChiseledBookShelfBlockEntity) level.getBlockEntity(chiseled);
+        entity.setItem(2, new ItemStack(Items.ENCHANTED_BOOK));
+        check(entity.getUpdatePacket() != null && entity.getUpdateTag(level.registryAccess()).toString().contains("enchanted_book"),
+                "a chiseled bookshelf does not send its books");
         helper.succeed();
     }
 }

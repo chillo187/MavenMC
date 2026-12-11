@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.essentials.building.ArmorStands;
+import net.mavenmc.essentials.building.Bookshelves;
 import net.mavenmc.essentials.building.Climbing;
 import net.mavenmc.essentials.building.ItemFrames;
 import net.mavenmc.essentials.config.EssentialsConfig;
@@ -38,5 +39,6 @@ public final class TrueEssentials implements ModInitializer {
         ItemFrames.register();
         Climbing.register();
         ArmorStands.register();
+        Bookshelves.register();
     }
 }

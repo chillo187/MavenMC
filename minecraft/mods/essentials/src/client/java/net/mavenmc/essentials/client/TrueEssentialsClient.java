@@ -5,6 +5,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.essentials.TrueEssentials;
 import net.mavenmc.essentials.client.inventory.ClickRunner;
@@ -13,6 +14,8 @@ import net.mavenmc.essentials.client.marker.MarkRenderer;
 import net.mavenmc.essentials.client.marker.NewItemMarks;
 import net.mavenmc.essentials.client.refill.AutoRefill;
 import net.mavenmc.essentials.client.shulker.BoxClient;
+import net.mavenmc.essentials.client.shelf.ShelfGlintRenderer;
+import net.mavenmc.essentials.client.shelf.ShelfNames;
 import net.mavenmc.essentials.client.shulker.BoxTooltips;
 import net.mavenmc.essentials.building.BuildRules;
 import net.mavenmc.essentials.building.BuildRulesPayload;
@@ -21,6 +24,7 @@ import net.mavenmc.essentials.inventory.InventoryActionPayload;
 import net.mavenmc.essentials.stacking.StackSizes;
 import net.mavenmc.essentials.stacking.StackSizesPayload;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /** Client side of True Essentials. */
 public final class TrueEssentialsClient implements ClientModInitializer {
@@ -42,6 +46,8 @@ public final class TrueEssentialsClient implements ClientModInitializer {
         MarkRenderer.register();
         BoxClient.register();
         BoxTooltips.register();
+        ShelfNames.register();
+        BlockEntityRendererRegistry.register(BlockEntityType.CHISELED_BOOKSHELF, context -> new ShelfGlintRenderer());
         ClientPlayNetworking.registerGlobalReceiver(BuildRulesPayload.TYPE, (payload, context) -> BuildRules.set(payload.rules()));
         ClientPlayNetworking.registerGlobalReceiver(StackSizesPayload.TYPE, (payload, context) ->
                 StackSizes.set(new StackSizes.Values(payload.potions(), payload.stews(), payload.throwCooldown())));

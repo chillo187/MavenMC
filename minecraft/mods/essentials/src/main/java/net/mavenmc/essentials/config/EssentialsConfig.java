@@ -74,7 +74,6 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             .intRange("throwCooldown", 0, StackSettings.MAX_COOLDOWN, c -> c.stacks().throwCooldown(), (c, value) -> c.with(c.stacks().withThrowCooldown(value)))
             .category("building")
             .toggle("invisibleFrames", c -> c.build().invisibleFrames(), (c, value) -> c.with(c.build().withInvisibleFrames(value)))
-            .toggle("lockFrames", c -> c.build().lockFrames(), (c, value) -> c.with(c.build().withLockFrames(value)))
             .toggle("freeLadders", c -> c.build().freeLadders(), (c, value) -> c.with(c.build().withFreeLadders(value)))
             .toggle("climbableChains", c -> c.build().climbableChains(), (c, value) -> c.with(c.build().withClimbableChains(value)))
             .toggle("extendDownward", c -> c.build().extendDownward(), (c, value) -> c.with(c.build().withExtendDownward(value)))

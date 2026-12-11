@@ -28,7 +28,7 @@ with friends, own servers and foreign servers (2026-12-09).
 | E6 | Potions, stews and soups stack to 16 | – | no | built; stack sizes decided by the server |
 | later | Inventory trash can | – | no | later (owner 2026-12-10) |
 | **2.0** | **Building and decoration** | | no, except display parts | |
-| B1 | Invisible item frames (glass pane), lock with honeycomb | Invisible Frames, Simple Frames, HiddenFrames | yes (server only) | built |
+| B1 | Invisible item frames (glass pane) | Invisible Frames, Simple Frames | yes (server only) | built; reworked 2026-12-11 |
 | B2 | Free ladders, climbable upright chains, extend both downwards | owner's idea (free ladders), Climbable Chains, Hanging On | no | built |
 | B3 | Fences, walls, panes and bars connect | Better Walls | no | built |
 | B4 | Armor stands with arms and poses (no turning) | Better Armorstands | | planned |
@@ -203,16 +203,16 @@ Settings in the category "building", all on by default. On a server its own file
 B2 and B3 to clients with True Essentials (`BuildRulesPayload`), because climbing and block shapes are also predicted on
 the client. On servers without the mod everything stays vanilla.
 
-**B1 – invisible item frames** (references: Invisible Frames – glass pane, CC BY-NC; Simple Frames – empty frames show up;
-HiddenFrames – honeycomb lock). Only on the server, with vanilla's own frame invisibility, so friends without the mod use
-them too.
+**B1 – invisible item frames** (references: Invisible Frames – glass pane; Simple Frames – empty frames show up). Only on
+the server, with vanilla's own frame invisibility, so friends without the mod use them too.
 - Shift + right click with a glass pane (any colour) on a frame holding an item: the frame hides, the pane is used up and
-  "sits in the frame" (entity tag `true_essentials.glass`). Shift + left click: the frame shows again, the pane comes back,
-  the item stays.
+  "sits in the frame" (entity tag `true_essentials.glass`). Normal and glow frames.
+- **Everything else stays vanilla (owner rework 2026-12-11):** no lock, no honeycomb or shears, no Shift + left click.
+  Taking the item out, turning it and breaking the frame work as in vanilla.
 - A hidden frame without an item shows up, so it is never lost; with an item it hides again (mixin on `ItemFrame.setItem`).
   A broken hidden frame also drops its pane.
-- Right click with honeycomb locks the frame (tag `true_essentials.locked`): the item can no longer be turned; shears unlock.
-  The item can still be taken out (vanilla's "fixed" frames would block that too). Normal and glow frames.
+- Known: with True Combat a left click on a frame started a combat attack instead of vanilla's (frame not hit, item not
+  popped) – True Combat's attack click also replaces clicks on non-living entities; request in `docs/status/TRUE_ESSENTIALS.md`.
 
 **B2 – climbing** (references: the owner's "free ladders"; Climbable Chains data pack – chains in `#climbable`; Hanging On
 – climbable chains, Shift + right click places more chains below).

@@ -301,9 +301,9 @@ public final class TrueEssentialsGameTest {
         helper.succeed();
     }
 
-    /** Package B1: hide, show, empty and lock item frames. */
+    /** Package B1: hide item frames with a glass pane; empty frames show up. */
     @GameTest
-    public void itemFramesHideAndLock(GameTestHelper helper) {
+    public void itemFramesHide(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         BlockPos wall = helper.absolutePos(new BlockPos(1, 2, 1));
@@ -320,20 +320,10 @@ public final class TrueEssentialsGameTest {
         check(!frame.isInvisible(), "an empty hidden frame stays invisible");
         frame.setItem(new ItemStack(Items.EMERALD));
         check(frame.isInvisible(), "the frame does not hide again with an item");
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        ItemFrames.attack(player, helper.getLevel(), frame);
-        check(!frame.isInvisible() && player.getInventory().contains(new ItemStack(Items.GLASS_PANE)), "Shift + left click did not show the frame");
-        expect(frame.getItem(), Items.EMERALD, 1, "the frame after showing it");
-
+        // Everything else is vanilla: a plain right click with an empty hand turns the item.
         player.setShiftKeyDown(false);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.HONEYCOMB));
-        ItemFrames.use(player, helper.getLevel(), InteractionHand.MAIN_HAND, frame);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        check(ItemFrames.use(player, helper.getLevel(), InteractionHand.MAIN_HAND, frame) == InteractionResult.FAIL, "a locked frame can be turned");
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
-        ItemFrames.use(player, helper.getLevel(), InteractionHand.MAIN_HAND, frame);
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        check(ItemFrames.use(player, helper.getLevel(), InteractionHand.MAIN_HAND, frame) == InteractionResult.PASS, "shears did not unlock");
+        check(ItemFrames.use(player, helper.getLevel(), InteractionHand.MAIN_HAND, frame) == InteractionResult.PASS, "a plain click is not vanilla");
         frame.discard();
         helper.succeed();
     }

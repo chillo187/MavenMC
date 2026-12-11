@@ -9,16 +9,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Lying nether portals (TP3b): one own portal block and its point-of-interest type, registered only when the setting
- * is on at start-up. An extra block means every client needs True Portals, so with the setting off nothing is
- * registered and vanilla clients can still join (Smart Return and fixed links stay server-only).
- *
- * <p>Automated tests switch it on with the system property {@code true_portals.lyingPortals=true}.
+ * Lying nether portals (TP3b): the lying portal block (vanilla's nether portal turned flat, same properties) and its
+ * point-of-interest type, so the portal search finds lying portals. Whether fire opens lying portals is the setting
+ * "Lying portals".
  */
 public final class LyingPortals {
     public static final ResourceKey<Block> BLOCK_KEY = ResourceKey.create(Registries.BLOCK, TruePortals.id("lying_nether_portal"));
@@ -29,32 +27,17 @@ public final class LyingPortals {
     private LyingPortals() {
     }
 
-    /** Registers the block and its point-of-interest type if lying portals are switched on. Call once at start-up. */
+    /** Registers the block and its point-of-interest type. Call once at start-up. */
     public static void register() {
-        if (!TruePortals.config().lyingPortals() && !Boolean.getBoolean("true_portals.lyingPortals")) {
-            return;
-        }
-        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
-                .setId(BLOCK_KEY)
-                .noCollision()
-                .noOcclusion()
-                .strength(-1.0F) // unbreakable like a portal; pistons cannot move such blocks either
-                .sound(SoundType.GLASS)
-                .lightLevel(state -> 11)
-                .noLootTable();
+        // 1:1 the properties of vanilla's nether portal (light, sound, no collision, unbreakable, random ticks).
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(Blocks.NETHER_PORTAL).setId(BLOCK_KEY);
         block = Registry.register(BuiltInRegistries.BLOCK, BLOCK_KEY, new LyingPortalBlock(properties));
         // Same values as vanilla's nether portal point of interest (no tickets, valid range 1).
         Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, POI_KEY,
                 new PoiType(Set.copyOf(block.getStateDefinition().getPossibleStates()), 0, 1));
-        TruePortals.LOGGER.info("[{}] Lying portals registered.", TruePortals.MOD_ID);
     }
 
-    /** Whether lying portals exist in this game. */
-    public static boolean enabled() {
-        return block != null;
-    }
-
-    /** The lying portal block, or {@code null} if lying portals are off. */
+    /** The lying portal block. */
     public static Block block() {
         return block;
     }

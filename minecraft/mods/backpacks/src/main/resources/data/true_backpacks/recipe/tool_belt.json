@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:leather",
+    "S": "minecraft:string",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "SLS",
+    "L L",
+    "LIL"
+  ],
+  "result": {
+    "id": "true_backpacks:tool_belt"
+  }
+}

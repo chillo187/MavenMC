@@ -93,7 +93,7 @@
   "module.true_backpacks.quiver.description": "Pfeilart über das Köcher-Rad wählen",
   "module.true_backpacks.quiver.item": "Köcher",
   "gui.true_backpacks.module.empty": "Lege hier einen %s hinein",
-  "gui.true_backpacks.module.installed": "Eingesetzt",
+  "gui.true_backpacks.module.installed": "Eingebaut",
   "gui.true_backpacks.module.requires_accessories": "Benötigt True Accessories",
   "tooltip.true_backpacks.attractor": "Passt auch in den Magnet-Platz des Rucksacks",
   "gui.true_backpacks.module.unlock": "Schaltet einen Platz für einen %s frei",

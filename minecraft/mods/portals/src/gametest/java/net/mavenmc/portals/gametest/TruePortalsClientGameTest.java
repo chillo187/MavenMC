@@ -178,6 +178,7 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
                     .withFrameBlocks("minecraft:obsidian")));
 
             // 6. Lying portal: fire inside an obsidian ring on the ground opens a lying portal; stepping in leads to the nether.
+            context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withLyingPortals(true)));
             int lx = spawn.getX() + 12;
             int lz = spawn.getZ() + 12;
             world.getServer().runCommand("execute in " + OVERWORLD + " run forceload add " + lx + " " + lz);

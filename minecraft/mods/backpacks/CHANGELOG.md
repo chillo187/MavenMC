@@ -1,5 +1,24 @@
 # Changelog – True Backpacks
 
+## 0.6.0 – 2026-12-11 (not published) – modules
+- Backpack bays (30 levels each) take module items by drag and drop: the Universal Magnet (True Accessories), the
+  new Quiver and the new Tool Belt. The magnet keeps an on/off lamp; quiver and tool belt open with a button beside
+  their bay and come back with a back arrow. The old fixed augments are gone.
+- Quiver: 9 stacks of arrows, worn on the back or installed in the backpack; bows and crossbows take arrows from the
+  hands, then the chosen arrow type, then the other quiver slots, then the inventory. Picked-up arrows of a type the
+  quiver already holds go straight into it. Recipe as in Simple Quiver (leather and string).
+- Tool Belt: 9 tools, worn in the belt slot (shared with True Accessories' belts) or installed in the backpack.
+  Recipe as in gigaherz's Tool Belt (leather, string, iron ingot).
+- Quiver / tool wheel on C (hold, point, let go; scroll switches wheels): ring segments, gold rim for the chosen arrow
+  type, arrow types grouped with their totals, greyed segments when the quiver has no room left.
+- Quiver and tool belt fill like a bundle and show a bundle-style tooltip with "Slot: Back" / "Slot: Belt".
+- Models: quiver from Simple Quiver (MIT, recoloured, 0–3 arrows by fill level), belt from gigaherz's Tool Belt
+  (BSD-3, two tools at the hips); an installed tool belt shows its first two tools at the backpack's sides, also on
+  placed backpacks. The eye button hides the shown tools and arrows for all players.
+- Fixes: magnet pickups show at once in the open backpack; the mouse keeps its place between backpack and module
+  screens.
+- Performance check: `docs/benchmarks/2026-12-11-true-backpacks-0.6.0.md`.
+
 ## 0.5.0 – 2026-12-10 (not published) – designs
 - Ten new designs with the models from Backpacked: Vintage, Cardboard Box, Sheep Plush, Honey Jar, Trash Can,
   Mini Chest, Wandering Bag, Piglin Pack, Rocket, End Crystal; Bamboo and Turtle Shell get the Bamboo Basket and

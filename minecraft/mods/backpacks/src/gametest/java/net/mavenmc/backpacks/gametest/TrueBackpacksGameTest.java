@@ -895,6 +895,90 @@ public final class TrueBackpacksGameTest {
     }
 
     @GameTest
+    public void quiverAndToolBeltRecipes(GameTestHelper helper) {
+        // Recipes as in Simple Quiver and gigaherz's Tool Belt (owner 2026-12-11).
+        ItemStack l = new ItemStack(Items.LEATHER);
+        ItemStack s = new ItemStack(Items.STRING);
+        ItemStack i = new ItemStack(Items.IRON_INGOT);
+        ItemStack e = ItemStack.EMPTY;
+        checkRecipe(helper, java.util.List.of(l, s, l, l, s, l, l, l, l), "quiver");
+        checkRecipe(helper, java.util.List.of(s, l, s, l, e, l, l, i, l), "tool_belt");
+        helper.succeed();
+    }
+
+    private static void checkRecipe(GameTestHelper helper, java.util.List<ItemStack> grid, String result) {
+        var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, grid);
+        var recipe = helper.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING,
+                input, helper.getLevel());
+        check(recipe.isPresent() && recipe.get().id().identifier().equals(TrueBackpacks.id(result)),
+                "no " + result + " recipe for this grid: " + recipe.map(r -> r.id().identifier().toString()).orElse("none"));
+    }
+
+    @GameTest
+    public void shotArrowsGoIntoTheQuiver(GameTestHelper helper) {
+        // A shot arrow lying on the ground goes into the quiver when it holds that type (AbstractArrowMixin).
+        ServerPlayer player = survivalWearing(helper, quiverWith(new ItemStack(Items.ARROW, 10)));
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5)));
+        var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("arrow"));
+        var arrow = (net.minecraft.world.entity.projectile.arrow.AbstractArrow) type.create(helper.getLevel(),
+                net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        arrow.setPos(player.getX(), player.getY(), player.getZ());
+        arrow.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.ALLOWED;
+        arrow.setNoPhysics(true);
+        helper.getLevel().addFreshEntity(arrow);
+        arrow.playerTouch(player);
+        check(Quiver.count(BackSlot.worn(player)) == 11, "the shot arrow did not go into the quiver: "
+                + Quiver.count(BackSlot.worn(player)));
+        check(!player.getInventory().contains(new ItemStack(Items.ARROW)), "the shot arrow went into the inventory");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void benchmarkQuiver(GameTestHelper helper) {
+        // Hot paths of the modules rework (0.6.0): ammunition lookup per shot and the quiver check per picked-up item.
+        ItemStack quiver = quiverWith(new ItemStack(Items.ARROW, 64), new ItemStack(Items.SPECTRAL_ARROW, 64),
+                new ItemStack(Items.ARROW, 64), new ItemStack(Items.TIPPED_ARROW, 64), new ItemStack(Items.ARROW, 64),
+                new ItemStack(Items.SPECTRAL_ARROW, 64), new ItemStack(Items.ARROW, 64), new ItemStack(Items.TIPPED_ARROW, 64),
+                new ItemStack(Items.ARROW, 63));
+        ServerPlayer player = survivalWearing(helper, quiver);
+        Quiver.select(player, 3);
+        java.util.function.Predicate<ItemStack> arrows = stack -> stack.is(net.minecraft.tags.ItemTags.ARROWS);
+        int rounds = 20_000;
+        for (int i = 0; i < 2_000; i++) {
+            Quiver.findAmmo(player, arrows);
+        }
+        long start = System.nanoTime();
+        for (int i = 0; i < rounds; i++) {
+            Quiver.findAmmo(player, arrows);
+        }
+        double ammoMicros = (System.nanoTime() - start) / 1000.0 / rounds;
+        // Pickup check with a full quiver of other types: the worst case for an item that does not fit.
+        ItemStack feather = new ItemStack(Items.FEATHER);
+        ItemStack arrow = new ItemStack(Items.ARROW);
+        for (int i = 0; i < 2_000; i++) {
+            Quiver.pickUp(player, feather.copy());
+        }
+        start = System.nanoTime();
+        for (int i = 0; i < rounds; i++) {
+            Quiver.pickUp(player, feather.copy());
+        }
+        double otherMicros = (System.nanoTime() - start) / 1000.0 / rounds;
+        start = System.nanoTime();
+        for (int i = 0; i < rounds; i++) {
+            Quiver.pickUp(player, arrow.copy());
+        }
+        double arrowMicros = (System.nanoTime() - start) / 1000.0 / rounds;
+        org.slf4j.LoggerFactory.getLogger("true_backpacks/benchmark").info(
+                "[benchmark] True Backpacks: quiver ammo lookup {} us per shot; quiver pickup check {} us per other item,"
+                        + " {} us per arrow (full quiver, 9 stacks)",
+                String.format(java.util.Locale.ROOT, "%.3f", ammoMicros),
+                String.format(java.util.Locale.ROOT, "%.3f", otherMicros),
+                String.format(java.util.Locale.ROOT, "%.3f", arrowMicros));
+        check(ammoMicros < 1000 && otherMicros < 1000 && arrowMicros < 1000, "quiver hot paths too slow");
+        helper.succeed();
+    }
+
+    @GameTest
     public void benchmarkPickup(GameTestHelper helper) {
         ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.NETHERITE));
         backpack.set(BackpackSlots.Components.UNLOCKED, BackpackSlots.MAX);

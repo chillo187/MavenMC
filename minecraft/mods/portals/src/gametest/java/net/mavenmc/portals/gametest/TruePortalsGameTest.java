@@ -241,7 +241,6 @@ public final class TruePortalsGameTest {
 
     @GameTest
     public void aLyingFrameOpensALyingPortal(GameTestHelper helper) {
-        helper.assertTrue(LyingPortals.enabled(), "lying portals are switched on for the tests");
         buildRing(helper);
         BlockPos inside = helper.absolutePos(new BlockPos(2, 1, 2));
         helper.assertTrue(FreeShapes.open(helper.getLevel(), inside, 441, false, true), "lying portal opened");

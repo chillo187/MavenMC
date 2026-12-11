@@ -20,8 +20,7 @@ import net.mavenmc.core.settings.SettingsSchema;
  *                       by default: vanilla rectangles only)
  * @param frameBlocks    block ids that count as frame for free shapes, separated by commas
  * @param maxPortalSize  most inside blocks of a free-shape portal
- * @param lyingPortals   nether portals also light in closed frames lying on the floor (TP3b, off by default; adds a
- *                       block, so it needs a restart and True Portals on every client)
+ * @param lyingPortals   nether portals also light in closed frames lying on the floor (TP3b, off by default)
  */
 public record PortalsConfig(boolean smartReturn, boolean fixedLinks, boolean piglinSpawning, boolean freeShapes, String frameBlocks,
                             int maxPortalSize, boolean lyingPortals) {
@@ -50,7 +49,7 @@ public record PortalsConfig(boolean smartReturn, boolean fixedLinks, boolean pig
             .toggle("freeShapes", PortalsConfig::freeShapes, PortalsConfig::withFreeShapes)
             .text("frameBlocks", 256, PortalsConfig::frameBlocks, PortalsConfig::withFrameBlocks)
             .intRange("maxPortalSize", 1, MAX_PORTAL_SIZE_LIMIT, PortalsConfig::maxPortalSize, PortalsConfig::withMaxPortalSize)
-            .toggle("lyingPortals", PortalsConfig::lyingPortals, PortalsConfig::withLyingPortals).restartRequired()
+            .toggle("lyingPortals", PortalsConfig::lyingPortals, PortalsConfig::withLyingPortals)
             .build();
 
     public PortalsConfig withSmartReturn(boolean v) {

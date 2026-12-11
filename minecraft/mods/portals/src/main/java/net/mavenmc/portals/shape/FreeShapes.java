@@ -44,7 +44,7 @@ public final class FreeShapes {
     public static boolean tryOpen(Level level, BlockPos firePos) {
         PortalsConfig config = TruePortals.config();
         boolean upright = config.freeShapes();
-        boolean lying = LyingPortals.enabled();
+        boolean lying = config.lyingPortals();
         if (!(upright || lying) || !(level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER)) {
             return false;
         }
@@ -70,7 +70,7 @@ public final class FreeShapes {
             return state.isAir() || state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE) ? Kind.INSIDE : Kind.OTHER;
         };
         for (Axis axis : Axis.values()) {
-            boolean allowed = axis == Axis.Y ? lying && LyingPortals.enabled() : upright;
+            boolean allowed = axis == Axis.Y ? lying : upright;
             if (!allowed) {
                 continue;
             }

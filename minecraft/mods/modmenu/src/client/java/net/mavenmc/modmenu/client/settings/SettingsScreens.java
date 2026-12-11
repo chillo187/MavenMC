@@ -1,11 +1,14 @@
 package net.mavenmc.modmenu.client.settings;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 import java.util.function.Function;
 import net.mavenmc.core.client.settings.TrueSettingsScreen;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.core.settings.TrueConfigs;
+import net.mavenmc.modmenu.client.compat.ModMenuOverride;
 import net.mavenmc.modmenu.compat.ModMenuApiBridge;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -47,6 +50,11 @@ public final class SettingsScreens {
                 .orElse(null));
     }
 
+    /** Ids of the mods whose settings open through the Mod Menu API (for tests and logs). */
+    public static Set<String> thirdPartyIds() {
+        return thirdParty().keySet();
+    }
+
     /** Third-party factories, loaded on first use (not at game start, to keep startup fast). */
     private static Map<String, Object> thirdParty() {
         if (thirdParty == null) {
@@ -54,7 +62,11 @@ public final class SettingsScreens {
             if (modMenuApiEnabled) {
                 ModMenuApiBridge.forInstalledApi().ifPresent(found -> {
                     bridge = found;
-                    thirdParty = Map.copyOf(found.collect(found.discover()));
+                    Map<String, Object> factories = new HashMap<>(found.collect(found.discover()));
+                    // True ModMenu takes Mod Menu's place (ADR-0020): Mod Menu's own options (its list and buttons) do not
+                    // apply then, and saving them would write the in-memory switches of ModMenuOverride to its file.
+                    factories.remove(ModMenuOverride.MOD_MENU_ID);
+                    thirdParty = Map.copyOf(factories);
                 });
             }
         }

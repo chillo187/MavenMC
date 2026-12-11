@@ -7,7 +7,8 @@
   "license": "All-Rights-Reserved",
   "environment": "client",
   "entrypoints": {
-    "fabric-client-gametest": ["net.mavenmc.modmenu.gametest.TrueModMenuClientGameTest"]
+    "fabric-client-gametest": ["net.mavenmc.modmenu.gametest.TrueModMenuClientGameTest"],
+    "modmenu": ["net.mavenmc.modmenu.gametest.TestModMenuSettings"]
   },
   "depends": {
     "true_modmenu": "*"

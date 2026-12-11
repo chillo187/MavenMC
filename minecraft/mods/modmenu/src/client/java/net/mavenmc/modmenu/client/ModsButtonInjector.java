@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.modmenu.client.compat.ModMenuOverride;
 import net.mavenmc.modmenu.client.screen.ModsScreen;
 import net.mavenmc.modmenu.layout.ButtonSplit;
 import net.minecraft.client.Minecraft;
@@ -31,8 +32,8 @@ import net.minecraft.resources.Identifier;
  * If no anchor is found (e.g. another mod changed the layout), the title screen falls back to a small button
  * in the top-left corner and the pause menu shows no button.
  *
- * <p>When the Mod Menu mod (TerraformersMC, id {@code modmenu}) is installed too, no buttons are added: it has its
- * own "Mods" buttons, and every True mod's settings open from its list (owner decision 2026-12-11, variant b).
+ * <p>The buttons are added whether or not the Mod Menu mod (TerraformersMC, id {@code modmenu}) is installed too: True
+ * ModMenu then takes Mod Menu's place ({@link ModMenuOverride}, owner decision 2026-12-11, ADR-0020).
  */
 final class ModsButtonInjector {
     private static final List<String> TITLE_ANCHORS = List.of("menu.online");
@@ -50,8 +51,7 @@ final class ModsButtonInjector {
 
     static void register() {
         if (FabricLoader.getInstance().isModLoaded(MOD_MENU_ID)) {
-            TrueModMenuClient.LOGGER.info("[{}] Mod Menu is installed: its Mods buttons are used, True ModMenu adds none.", TrueModMenuClient.MOD_ID);
-            return;
+            ModMenuOverride.register();
         }
         ScreenEvents.AFTER_INIT.register((minecraft, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof TitleScreen && TrueModMenuClient.config().titleScreenButton()) {

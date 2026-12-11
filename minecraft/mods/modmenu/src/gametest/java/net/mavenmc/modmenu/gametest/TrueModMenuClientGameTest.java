@@ -2,17 +2,18 @@ package net.mavenmc.modmenu.gametest;
 
 import java.util.Arrays;
 import java.util.List;
+import com.terraformersmc.modmenu.api.ModMenuApi;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.mavenmc.core.settings.TrueConfigs;
 import net.mavenmc.modmenu.catalog.ModCatalog;
 import net.mavenmc.modmenu.client.TrueModMenuClient;
 import net.mavenmc.modmenu.client.screen.ModsScreen;
+import net.mavenmc.modmenu.client.settings.SettingsScreens;
 import net.mavenmc.core.client.settings.TrueSettingsScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import org.slf4j.Logger;
@@ -65,6 +66,12 @@ public final class TrueModMenuClientGameTest implements FabricClientGameTest {
         context.clickScreenButton("gui.done");
         context.waitForScreen(ModsScreen.class);
 
+        // Without Mod Menu (ADR-0020): the bundled Mod Menu API lets other mods' settings open in True ModMenu.
+        check(FabricLoader.getInstance().isModLoaded("true_modmenuapi"), "the bundled Mod Menu API must be loaded without Mod Menu");
+        otherModSettings(context, "without Mod Menu");
+        Screen apiScreen = context.computeOnClient(client -> ModMenuApi.createModsScreen(client.gui.screen()));
+        check(apiScreen instanceof ModsScreen, "ModMenuApi.createModsScreen must open True ModMenu, opened " + apiScreen);
+
         // Performance: time to build the mods screen (catalog snapshot + widgets), median of 5.
         int mods = context.computeOnClient(client -> ModCatalog.load().size());
         long[] times = new long[5];
@@ -86,15 +93,34 @@ public final class TrueModMenuClientGameTest implements FabricClientGameTest {
     }
 
     /**
-     * Run with the Mod Menu mod installed (CI: {@code -PwithModMenu}): True ModMenu adds no buttons, and Mod Menu
-     * opens the True settings screen of every True mod (provided by True Core's {@code modmenu} entrypoint).
+     * Run with the Mod Menu mod installed (CI: {@code -PwithModMenu}): True ModMenu takes its place (ADR-0020) – own
+     * Mods button, none of Mod Menu's buttons, Mod Menu's list replaced by True ModMenu's – and other mods' settings
+     * still open in True ModMenu. Mod Menu also opens the True settings of every True mod (True Core's entrypoint).
      */
     private static void runWithModMenu(ClientGameTestContext context) {
         context.waitForScreen(TitleScreen.class);
-        boolean ownButton = context.computeOnClient(client -> Screens.getWidgets(client.gui.screen()).stream()
-                .anyMatch(w -> w.getMessage().getContents() instanceof TranslatableContents t && "true_modmenu.button.mods".equals(t.getKey())));
-        check(!ownButton, "True ModMenu must not add its Mods button when Mod Menu is installed");
+        check(!FabricLoader.getInstance().isModLoaded("true_modmenuapi"), "the bundled Mod Menu API must step back for Mod Menu");
+        List<String> modMenuWidgets = context.computeOnClient(client -> Screens.getWidgets(client.gui.screen()).stream()
+                .map(w -> w.getClass().getName()).filter(n -> n.startsWith("com.terraformersmc.")).toList());
+        check(modMenuWidgets.isEmpty(), "Mod Menu's buttons must not be on the title screen: " + modMenuWidgets);
         context.takeScreenshot("true_modmenu-with-modmenu-title-screen");
+
+        context.clickScreenButton("true_modmenu.button.mods");
+        context.waitForScreen(ModsScreen.class);
+        otherModSettings(context, "with Mod Menu");
+        boolean offersModMenu = context.computeOnClient(client -> SettingsScreens.thirdPartyIds().contains("modmenu"));
+        check(!offersModMenu, "Mod Menu's own options must not be offered");
+        context.runOnClient(client -> client.gui.setScreen(new TitleScreen()));
+        context.waitForScreen(TitleScreen.class);
+
+        // Mod Menu's list (key binding, other mods) is replaced by True ModMenu's list.
+        context.runOnClient(client -> client.gui.setScreen(ModMenuApi.createModsScreen(client.gui.screen())));
+        context.waitTicks(2);
+        String shown = context.computeOnClient(client -> client.gui.screen().getClass().getName());
+        check(ModsScreen.class.getName().equals(shown), "Mod Menu's list must be replaced by True ModMenu's, shown: " + shown);
+        context.takeScreenshot("true_modmenu-with-modmenu-replaced-list");
+        context.runOnClient(client -> client.gui.setScreen(new TitleScreen()));
+        context.waitForScreen(TitleScreen.class);
 
         List<String> ids = TrueConfigs.all().stream().map(ManagedConfig::modId).toList();
         check(ids.contains("true_timber") && ids.contains(TrueModMenuClient.MOD_ID), "True configs missing: " + ids);
@@ -102,13 +128,20 @@ public final class TrueModMenuClientGameTest implements FabricClientGameTest {
             Screen screen = context.computeOnClient(client -> modMenuConfigScreen(id, client.gui.screen()));
             check(screen instanceof TrueSettingsScreen<?>, "Mod Menu did not open the True settings of " + id + ": " + screen);
         }
-        context.runOnClient(client -> client.gui.setScreen(modMenuConfigScreen("true_timber", client.gui.screen())));
-        context.waitForScreen(TrueSettingsScreen.class);
-        context.waitTicks(5);
-        context.takeScreenshot("true_modmenu-with-modmenu-timber-settings");
+        LOGGER.info("[client-gametest] Mod Menu compatibility: True ModMenu replaces Mod Menu, {} True mods also open their settings from Mod Menu ({})", ids.size(), ids);
+    }
+
+    /** From the mods screen: the test mod's settings (registered through the Mod Menu API) open and return. */
+    private static void otherModSettings(ClientGameTestContext context, String setup) {
+        java.util.Set<String> ids = context.computeOnClient(client -> java.util.Set.copyOf(SettingsScreens.thirdPartyIds()));
+        check(ids.contains("true_modmenu_gametest"), "the test mod's Mod Menu settings are missing " + setup + ": " + ids);
+        LOGGER.info("[client-gametest] Settings of other mods {}: {}", setup, new java.util.TreeSet<>(ids));
+        context.runOnClient(client -> ((ModsScreen) client.gui.screen()).selectMod("true_modmenu_gametest"));
+        context.clickScreenButton("true_modmenu.settings.open");
+        context.waitForScreen(TestModMenuSettings.TestSettingsScreen.class);
+        context.takeScreenshot("true_modmenu-other-mod-settings-" + (setup.startsWith("with ") ? "with-modmenu" : "alone"));
         context.clickScreenButton("gui.done");
-        context.waitForScreen(TitleScreen.class);
-        LOGGER.info("[client-gametest] Mod Menu compatibility: {} True mods open their settings from Mod Menu ({})", ids.size(), ids);
+        context.waitForScreen(ModsScreen.class);
     }
 
     /** Mod Menu's own lookup (public static API of its main class), called by reflection: no compile dependency. */

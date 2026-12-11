@@ -184,8 +184,9 @@ public final class LootBeamScreen extends Screen {
         String[] values = {items.usefulColor(), items.rareColor(), items.epicColor(), items.legendaryColor()};
         for (int i = 0; i < TIERS.length; i++) {
             String tier = TIERS[i];
-            colorBox(x + i * (quarter + 2) + 7, y, quarter - 7, values[i],
+            EditBox box = colorBox(x + i * (quarter + 2), y, quarter, values[i],
                     value -> TrueEssentialsClient.CONFIG.save(config().with(withColor(config().beamItems(), tier, value))));
+            box.setTextColor(Beams.opaque(Beams.parseColor(values[i], Beams.DEFAULT_TIERS[i + 1])));
         }
         int px = this.left + PANEL_WIDTH - PAD - PREVIEW_WIDTH;
         this.addRenderableWidget(Button.builder(text("choice." + (previewTier == 0 ? "white" : TIERS[previewTier - 1])), button -> {
@@ -333,7 +334,7 @@ public final class LootBeamScreen extends Screen {
     }
 
     /** Text field for a #RRGGBB colour; a valid colour is saved at once (the field keeps its focus). */
-    private void colorBox(int x, int y, int width, String value, Consumer<String> save) {
+    private EditBox colorBox(int x, int y, int width, String value, Consumer<String> save) {
         EditBox box = new EditBox(this.font, x + 1, y, width - 2, 16, text("color"));
         box.setMaxLength(7);
         box.setValue(value);
@@ -343,6 +344,7 @@ public final class LootBeamScreen extends Screen {
             }
         });
         this.addRenderableWidget(box);
+        return box;
     }
 
     private void update(UnaryOperator<BeamSettings> change) {
@@ -500,8 +502,8 @@ public final class LootBeamScreen extends Screen {
         float pulse = settings.glowPulse() ? 0.5F + 0.5F * Mth.sin(time * 0.08F) : 0.5F;
         float length = settings.shorterCommon() && previewTier == 0 ? 0.65F : 1.0F;
         float beamBlocks = settings.height() * length;
-        // Scale: up to 40 pixels per block, smaller for tall beams so the whole beam fits.
-        float block = Math.min(40.0F, (ground - py - 6) / Math.max(1.0F, beamBlocks));
+        // Scale: up to 80 pixels per block, smaller for tall beams so the whole beam fits.
+        float block = Math.min(80.0F, (ground - py - 6) / Math.max(1.0F, beamBlocks));
         int cx = px + width / 2;
         if (settings.showBeam()) {
             float glow = settings.groundGlow() / 100.0F;
@@ -593,13 +595,11 @@ public final class LootBeamScreen extends Screen {
             graphics.enableScissor(px + 1, this.top + PAD + 1, px + PREVIEW_WIDTH - 1, this.top + PANEL_HEIGHT - PAD - 1);
             preview(graphics, delta);
             graphics.disableScissor();
-            BeamTable table = BeamTable.of(config().beamItems());
             int quarter = (this.area - 6) / 4;
             int y = this.top + PAD + 18 + 7 * ROW + 1;
             for (int i = 0; i < TIERS.length; i++) {
                 int cx = x + i * (quarter + 2);
                 graphics.text(this.font, text("choice." + TIERS[i]), cx, y, TEXT, false);
-                graphics.fill(cx, y + 10, cx + 5, y + 26, Beams.opaque(table.tierColors()[i + 1]));
             }
         } else {
             for (ItemRow row : this.itemRows) {

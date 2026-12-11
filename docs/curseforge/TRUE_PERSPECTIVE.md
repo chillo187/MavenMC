@@ -58,7 +58,17 @@ In every view the happy ghast keeps its height and stops instantly: jump climbs,
 
 ### Requirements
 - **[Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api)** – for Minecraft 26.3, on the client.
+- **True Core** – already included in the mod file; no separate download.
 ```
+
+## Get the file from GitHub
+1. Open https://github.com/chillo187/MavenMC/actions/workflows/release-check.yml (signed in).
+2. Click **Run workflow**, keep branch `main`, enter the mod name (`perspective`; several separated by spaces) and click
+   **Run workflow**.
+3. Wait for the green check mark (about 10 minutes), then click the run.
+4. At the bottom under **Artifacts**, download **release-jars**, unzip it and upload `true_perspective-<version>+mc26.3.jar`.
+
+Never upload a jar from your own build folder – only this file passed the release check.
 
 ## Upload form (not part of the page text)
 | Field | Value |

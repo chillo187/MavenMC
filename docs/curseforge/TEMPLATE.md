@@ -32,7 +32,8 @@ The owner copies the texts unchanged into CurseForge.
    CurseForge project pages when they are clearly known (Fabric API:
    https://www.curseforge.com/minecraft/mc-mods/fabric-api) and give version requirements when they really matter.
    Separate client and server requirements if needed. Optional integrations belong under Compatibility.
-   True Core is bundled in every True mod jar and is therefore not a requirement.
+   True Core is bundled in every True mod jar: list it as the last line
+   `- **True Core** – already included in the mod file; no separate download.` so players do not look for it.
    If no additional mods are needed, write: `No additional mods required.`
 
 ## Output format (English, Markdown)
@@ -72,11 +73,14 @@ Paste with the editor set to Markdown:
 
 ### Requirements
 - **[Required API or library mod](official CurseForge link)** – [version requirement if applicable].
+- **True Core** – already included in the mod file; no separate download.
 ```
 ````
 
 ## Appendix in every `TRUE_<NAME>.md` (not part of the page text)
-After the page text, keep two short sections for the upload form:
+After the page text, keep three short sections:
+- **Get the file from GitHub:** the four steps for the workflow "Release check" (copy them from
+  `TRUE_MODMENU.md`, with this mod's name).
 - **Upload form:** jar file name (only from the workflow "Release check", artifact `release-jars`, with its SHA-256),
   logo file (400 × 400), class / category, license, release type (Beta), game version, loader, Java version,
   environment (client / server / both), relations (required dependencies).

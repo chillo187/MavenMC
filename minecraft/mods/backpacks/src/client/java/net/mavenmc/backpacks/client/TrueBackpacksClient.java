@@ -46,6 +46,8 @@ public final class TrueBackpacksClient implements ClientModInitializer {
         // Worn quiver and tool belt (M4; trinkets/quiver.json, trinkets/tool_belt.json).
         eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElements.ID_MAPPER.put(
                 TrueBackpacks.id("worn_module"), WornModuleElement.CODEC);
+        eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElements.ID_MAPPER.put(
+                TrueBackpacks.id("backpack"), BackpackElement.CODEC);
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
         KeyMappingHelper.registerKeyMapping(WHEEL_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(TrueBackpacksClient::tick);

@@ -106,5 +106,8 @@
   "item.true_backpacks.quiver.empty.description": "Can hold up to 9 stacks of arrows",
   "item.true_backpacks.tool_belt": "Tool Belt",
   "item.true_backpacks.tool_belt.empty.description": "Can hold up to 9 tools",
-  "gui.true_backpacks.wheel.tool_belt": "Tool Belt"
+  "gui.true_backpacks.wheel.tool_belt": "Tool Belt",
+  "gui.true_backpacks.module.shown": "Items shown on the player",
+  "gui.true_backpacks.module.hidden": "Items hidden on the player",
+  "gui.true_backpacks.module.switch": "Click to switch"
 }

@@ -17,9 +17,8 @@
   ],
   "render": [
     {
-      "type": "item",
+      "type": "true_backpacks:backpack",
       "model_part": "body",
-      "display_context": "none",
       "offset": [
         0,
         0,

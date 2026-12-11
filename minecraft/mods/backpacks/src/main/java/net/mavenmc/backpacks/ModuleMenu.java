@@ -30,11 +30,13 @@ public final class ModuleMenu extends DispenserMenu {
             client(id, inventory, BackpackModule.TOOL_BELT), FeatureFlags.VANILLA_SET);
     /** Menu button id: back to the backpack the module is installed in. */
     public static final int BACK = 0;
+    /** Menu button id: the eye button – show or hide the module's displayed items for all players. */
+    public static final int TOGGLE_HIDDEN = 1;
 
     private final BackpackModule module;
     private final Predicate<Player> stillThere;
     private final Runnable back;
-    /** Data slot 0: 1 if opened from a backpack bay (the client then shows the back arrow). */
+    /** Data slot 0: 1 if opened from a backpack bay (back arrow); data slot 1: 1 if the displayed items are hidden. */
     private final ContainerData data;
 
     private ModuleMenu(int id, Inventory inventory, BackpackModule module, Container container, int lockedSlot,
@@ -43,8 +45,9 @@ public final class ModuleMenu extends DispenserMenu {
         this.module = module;
         this.stillThere = stillThere;
         this.back = back;
-        this.data = new SimpleContainerData(1);
+        this.data = new SimpleContainerData(2);
         data.set(0, back != null ? 1 : 0);
+        data.set(1, container instanceof ModuleContainer module && ModuleItem.hidden(module.module) ? 1 : 0);
         addDataSlots(data);
         for (int i = 0; i < slots.size(); i++) {
             Slot old = slots.get(i);
@@ -92,6 +95,11 @@ public final class ModuleMenu extends DispenserMenu {
                 new ModuleContainer(stack, save), lockedSlot, stillThere, back), stack.getHoverName()));
     }
 
+    /** Whether the module's displayed items are hidden (eye button; client and server). */
+    public boolean displayHidden() {
+        return data.get(1) == 1;
+    }
+
     /** Whether the back arrow is shown (client and server). */
     public boolean fromBackpack() {
         return data.get(0) == 1;
@@ -101,6 +109,13 @@ public final class ModuleMenu extends DispenserMenu {
     public boolean clickMenuButton(Player player, int id) {
         if (id == BACK && back != null) {
             back.run();
+            return true;
+        }
+        if (id == TOGGLE_HIDDEN && slots.get(0).container instanceof ModuleContainer module) {
+            boolean hidden = !ModuleItem.hidden(module.module);
+            module.module.set(ModuleItem.HIDDEN, hidden);
+            module.save.accept(module.module);
+            data.set(1, hidden ? 1 : 0);
             return true;
         }
         return false;

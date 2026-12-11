@@ -19,3 +19,5 @@
   changes the colour for free and shows how the portal is linked (TP8a).
 - A portal only leads to portals of its own colour; without one a new portal in that colour is built. Recolouring a
   linked portal removes the link after a warning (editor: confirmation, dye: second click).
+- Frequencies in the portal editor: two portals with the same 4-digit code are linked anywhere, in any dimension; a code
+  without counterpart takes nobody away (TP8b).

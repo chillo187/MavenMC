@@ -34,5 +34,13 @@
   "true_portals.editor.link.smart_return": "Smart Return: %s",
   "true_portals.color.unlink_warning": "Vorsicht: Die bestehende Verbindung wird gelöst. Zum Färben nochmal klicken.",
   "true_portals.editor.unlink.title": "Farbe ändern?",
-  "true_portals.color.unlink_warning_editor": "Vorsicht: Die bestehende Verbindung wird gelöst. Ein Portal führt nur zu Portalen seiner Farbe."
+  "true_portals.color.unlink_warning_editor": "Vorsicht: Die bestehende Verbindung wird gelöst. Ein Portal führt nur zu Portalen seiner Farbe.",
+  "true_portals.editor.section.frequency": "Frequenz",
+  "true_portals.editor.frequency.set": "Setzen",
+  "true_portals.editor.frequency.clear": "Entfernen",
+  "true_portals.editor.frequency.none": "Keine Frequenz: Verbindung nach Farbe",
+  "true_portals.editor.frequency.waiting": "Noch kein Gegenstück: Portal bringt niemanden weg",
+  "true_portals.editor.frequency.partner": "Gegenstück: %s · %s / %s / %s",
+  "true_portals.frequency.in_use": "Frequenz bereits belegt (zwei Portale)",
+  "true_portals.frequency.no_counterpart": "Frequenz %s: kein Gegenstück"
 }

@@ -8,6 +8,8 @@ import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.config.PortalsConfig;
+import net.mavenmc.portals.frequency.Frequencies;
+import net.mavenmc.portals.frequency.FrequencyEntry;
 import net.mavenmc.portals.link.FixedLink;
 import net.mavenmc.portals.link.FixedPortalLinks;
 import net.mavenmc.portals.link.PortalBox;
@@ -46,6 +48,9 @@ public final class PortalEditor {
         PayloadTypeRegistry.serverboundPlay().register(SetPortalColorPayload.TYPE, SetPortalColorPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SetPortalColorPayload.TYPE,
                 (payload, context) -> setColor(context.player(), payload.pos(), payload.color()));
+        PayloadTypeRegistry.serverboundPlay().register(SetFrequencyPayload.TYPE, SetFrequencyPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SetFrequencyPayload.TYPE,
+                (payload, context) -> setFrequency(context.player(), payload.pos(), payload.code()));
     }
 
     public static Item stick() {
@@ -54,7 +59,11 @@ public final class PortalEditor {
 
     /** Sends the portal's data to the player, whose client then opens (or refreshes) the editor. */
     public static void open(ServerPlayer player, BlockPos pos) {
-        Optional<PortalInfoPayload> info = info(player.level(), pos);
+        open(player, pos, "");
+    }
+
+    private static void open(ServerPlayer player, BlockPos pos, String message) {
+        Optional<PortalInfoPayload> info = info(player.level(), pos).map(i -> i.withMessage(message));
         if (info.isPresent() && ServerPlayNetworking.canSend(player, PortalInfoPayload.TYPE)) {
             ServerPlayNetworking.send(player, info.get());
         }
@@ -66,14 +75,30 @@ public final class PortalEditor {
      */
     public static boolean setColor(ServerPlayer player, BlockPos pos, int colorIndex) {
         ServerLevel level = player.level();
-        if (colorIndex < 0 || colorIndex >= PortalColor.values().length || !holdsStick(player) || !level.isLoaded(pos)
-                || !player.isWithinBlockInteractionRange(pos, 1.0)
-                || !(level.getBlockState(pos).getBlock() instanceof NetherPortalBlock)) {
+        if (colorIndex < 0 || colorIndex >= PortalColor.values().length || !mayEdit(player, pos)) {
             return false;
         }
         PortalColors.recolorAndUnlink(level, pos, PortalColor.values()[colorIndex]);
         open(player, pos);
         return true;
+    }
+
+    /** The editor sets ({@code code} 0–9999) or removes ({@code code} -1) the portal's frequency; checked like a colour. */
+    public static Frequencies.Result setFrequency(ServerPlayer player, BlockPos pos, int code) {
+        ServerLevel level = player.level();
+        if (code < -1 || code > FrequencyEntry.MAX || !mayEdit(player, pos)) {
+            return Frequencies.Result.NO_PORTAL;
+        }
+        Frequencies.Result result = Frequencies.set(level, pos, code);
+        open(player, pos, result == Frequencies.Result.IN_USE ? "true_portals.frequency.in_use" : "");
+        return result;
+    }
+
+    /** Portal Stick in a hand, block loaded, in reach and a portal. */
+    private static boolean mayEdit(ServerPlayer player, BlockPos pos) {
+        ServerLevel level = player.level();
+        return holdsStick(player) && level.isLoaded(pos) && player.isWithinBlockInteractionRange(pos, 1.0)
+                && level.getBlockState(pos).getBlock() instanceof NetherPortalBlock;
     }
 
     private static boolean holdsStick(ServerPlayer player) {
@@ -111,8 +136,11 @@ public final class PortalEditor {
         BlockPos target = link.map(l -> BlockPos.of(l.targetPos())).orElse(BlockPos.ZERO);
         boolean works = link.map(l -> FixedPortalLinks.works(level.getServer(), l)).orElse(false);
         boolean linked = !lying && FixedPortalLinks.isLinked(level, pos);
+        Optional<FrequencyEntry> frequency = Frequencies.of(level, pos);
+        Optional<FrequencyEntry> partner = frequency.flatMap(f -> Frequencies.partner(level, f));
         return Optional.of(new PortalInfoPayload(pos.immutable(), level.dimension().identifier().toString(), lying, width, height,
                 blocks, PortalColors.colorOf(state).ordinal(), config.smartReturn(), config.fixedLinks(), targetDimension, target,
-                works, linked));
+                works, linked, frequency.map(FrequencyEntry::code).orElse(-1), partner.map(FrequencyEntry::dimension).orElse(""),
+                partner.map(p -> BlockPos.of(p.anchor())).orElse(BlockPos.ZERO), ""));
     }
 }

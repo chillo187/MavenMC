@@ -22,10 +22,15 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param target           block of the fixed link's target ({@link BlockPos#ZERO} without a link)
  * @param targetWorks      whether the target portal still exists
  * @param linked           the portal has a fixed link or is the target of one (a new colour removes it)
+ * @param frequency        frequency code 0–9999, -1 without one
+ * @param partnerDimension dimension of the portal with the same code, empty without one
+ * @param partner          a block of that portal ({@link BlockPos#ZERO} without one)
+ * @param message          translation key of a message for the editor (e.g. "frequency already in use"), empty for none
  */
 public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, int width, int height, int blocks, int color,
                                 boolean smartReturn, boolean fixedLinks, String targetDimension, BlockPos target,
-                                boolean targetWorks, boolean linked) implements CustomPacketPayload {
+                                boolean targetWorks, boolean linked, int frequency, String partnerDimension,
+                                BlockPos partner, String message) implements CustomPacketPayload {
     public static final Type<PortalInfoPayload> TYPE = new Type<>(TruePortals.id("portal_info"));
     public static final StreamCodec<FriendlyByteBuf, PortalInfoPayload> CODEC =
             CustomPacketPayload.codec(PortalInfoPayload::write, PortalInfoPayload::read);
@@ -33,7 +38,7 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
     private static PortalInfoPayload read(FriendlyByteBuf buf) {
         return new PortalInfoPayload(buf.readBlockPos(), buf.readUtf(256), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
                 buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readUtf(256), buf.readBlockPos(),
-                buf.readBoolean(), buf.readBoolean());
+                buf.readBoolean(), buf.readBoolean(), buf.readVarInt() - 1, buf.readUtf(256), buf.readBlockPos(), buf.readUtf(256));
     }
 
     private void write(FriendlyByteBuf buf) {
@@ -50,6 +55,20 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
         buf.writeBlockPos(target);
         buf.writeBoolean(targetWorks);
         buf.writeBoolean(linked);
+        buf.writeVarInt(frequency + 1);
+        buf.writeUtf(partnerDimension, 256);
+        buf.writeBlockPos(partner);
+        buf.writeUtf(message, 256);
+    }
+
+    public boolean hasFrequency() {
+        return frequency >= 0;
+    }
+
+    /** The same data with a message for the editor. */
+    public PortalInfoPayload withMessage(String key) {
+        return new PortalInfoPayload(pos, dimension, lying, width, height, blocks, color, smartReturn, fixedLinks, targetDimension,
+                target, targetWorks, linked, frequency, partnerDimension, partner, key);
     }
 
     public boolean hasFixedLink() {

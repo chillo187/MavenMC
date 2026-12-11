@@ -3,9 +3,12 @@ package net.mavenmc.portals.client;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.editor.PortalInfoPayload;
+import net.mavenmc.portals.editor.SetFrequencyPayload;
 import net.mavenmc.portals.editor.SetPortalColorPayload;
+import net.mavenmc.portals.frequency.FrequencyEntry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -14,12 +17,12 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Portal editor, basic mode, first step (TP8a): shows the portal (form, size, place), lets the player pick one of the
- * 16 colours (free, owner decision 2026-12-11) and shows how the portal is linked. Opened by right-clicking a portal with
+ * 16 colours (free, owner decision 2026-12-11), shows how the portal is linked and sets its frequency (TP8b). Opened by right-clicking a portal with
  * the Portal Stick; every change goes to the server, which checks it and sends the portal's new state back.
  */
 public final class PortalEditorScreen extends Screen {
     private static final int WIDTH = 236;
-    private static final int HEIGHT = 212;
+    private static final int HEIGHT = 272;
     private static final int PAD = 10;
     private static final int SWATCH = 22;
     private static final int SECTION = 14;
@@ -41,6 +44,8 @@ public final class PortalEditorScreen extends Screen {
     private int top;
     private int swatchTop;
     private int swatchLeft;
+    private int frequencyTop;
+    private EditBox frequencyBox;
 
     public PortalEditorScreen(PortalInfoPayload info) {
         super(Component.translatable("true_portals.editor.title"));
@@ -54,6 +59,9 @@ public final class PortalEditorScreen extends Screen {
     /** New portal state from the server (after a change). */
     public void update(PortalInfoPayload info) {
         this.info = info;
+        if (this.frequencyBox != null) {
+            this.frequencyBox.setValue(info.hasFrequency() ? FrequencyEntry.format(info.frequency()) : "");
+        }
     }
 
     @Override
@@ -70,6 +78,19 @@ public final class PortalEditorScreen extends Screen {
                     .tooltip(Tooltip.create(colorName(colors[i])))
                     .build());
         }
+        this.frequencyTop = this.top + 180;
+        int fx = this.left + PAD;
+        int fy = this.frequencyTop + SECTION;
+        this.frequencyBox = new EditBox(this.font, fx, fy, 44, 18, Component.translatable("true_portals.editor.section.frequency"));
+        this.frequencyBox.setMaxLength(4);
+        this.frequencyBox.setFilter(text -> text.chars().allMatch(Character::isDigit));
+        this.frequencyBox.setValue(info.hasFrequency() ? FrequencyEntry.format(info.frequency()) : "");
+        this.addRenderableWidget(this.frequencyBox);
+        this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frequency.set"), button -> setFrequency())
+                .bounds(fx + 48, fy - 1, 80, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frequency.clear"),
+                        button -> ClientPlayNetworking.send(new SetFrequencyPayload(info.pos(), -1)))
+                .bounds(fx + 132, fy - 1, WIDTH - 2 * PAD - 132, 20).build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
                 .bounds(this.left + (WIDTH - 100) / 2, this.top + HEIGHT - PAD - 20, 100, 20).build());
     }
@@ -89,6 +110,13 @@ public final class PortalEditorScreen extends Screen {
             }
             this.minecraft.gui.setScreen(this);
         }, Component.translatable("true_portals.editor.unlink.title"), Component.translatable("true_portals.color.unlink_warning_editor")));
+    }
+
+    private void setFrequency() {
+        String text = this.frequencyBox.getValue();
+        if (!text.isEmpty()) {
+            ClientPlayNetworking.send(new SetFrequencyPayload(info.pos(), Integer.parseInt(text)));
+        }
     }
 
     @Override
@@ -132,6 +160,23 @@ public final class PortalEditorScreen extends Screen {
             y += LINE;
             graphics.text(this.font, Component.translatable("true_portals.editor.link.smart_return",
                     Component.translatable(info.smartReturn() ? "options.on" : "options.off")), x, y, TEXT, false);
+        }
+
+        y = section(graphics, this.frequencyTop, "frequency") + 24;
+        Component status;
+        int statusColor = TEXT;
+        if (!info.hasFrequency()) {
+            status = Component.translatable("true_portals.editor.frequency.none");
+        } else if (info.partnerDimension().isEmpty()) {
+            status = Component.translatable("true_portals.editor.frequency.waiting");
+            statusColor = WARN;
+        } else {
+            status = Component.translatable("true_portals.editor.frequency.partner", dimensionName(info.partnerDimension()),
+                    info.partner().getX(), info.partner().getY(), info.partner().getZ());
+        }
+        graphics.text(this.font, status, x, y, statusColor, false);
+        if (!info.message().isEmpty()) {
+            graphics.text(this.font, Component.translatable(info.message()), x, y + LINE, WARN, false);
         }
 
         super.extractRenderState(graphics, mouseX, mouseY, delta);

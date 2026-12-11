@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.Optional;
 import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.color.PortalColors;
+import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.shape.FreeShapes;
 import net.minecraft.core.Direction;
@@ -75,6 +76,15 @@ public abstract class NetherPortalBlockMixin {
     @Inject(method = "createBlockStateDefinition", at = @At("TAIL"))
     private void truePortals$colorProperty(StateDefinition.Builder<Block, BlockState> builder, CallbackInfo ci) {
         builder.add(PortalColors.COLOR);
+    }
+
+    /**
+     * Portal frequencies (TP8b): a portal with a code leads to its counterpart in any dimension, or nowhere while the
+     * counterpart is missing. Declared before the colour journey so that a cancelled call leaves no journey state behind.
+     */
+    @Inject(method = "getPortalDestination", at = @At("HEAD"), cancellable = true)
+    private void truePortals$frequency(ServerLevel level, Entity entity, BlockPos pos, CallbackInfoReturnable<TeleportTransition> cir) {
+        Frequencies.travel(level, entity, pos).ifPresent(travel -> cir.setReturnValue(travel.transition()));
     }
 
     /** Remembers the colour of the portal an entity leaves through, so a newly built exit portal gets it too. */

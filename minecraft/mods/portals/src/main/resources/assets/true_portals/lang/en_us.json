@@ -34,5 +34,13 @@
   "true_portals.editor.link.smart_return": "Smart Return: %s",
   "true_portals.color.unlink_warning": "Careful: the existing link will be removed. Click again to dye the portal.",
   "true_portals.editor.unlink.title": "Change the colour?",
-  "true_portals.color.unlink_warning_editor": "Careful: the existing link will be removed. A portal only leads to portals of its own colour."
+  "true_portals.color.unlink_warning_editor": "Careful: the existing link will be removed. A portal only leads to portals of its own colour.",
+  "true_portals.editor.section.frequency": "Frequency",
+  "true_portals.editor.frequency.set": "Set",
+  "true_portals.editor.frequency.clear": "Remove",
+  "true_portals.editor.frequency.none": "No frequency: links by colour",
+  "true_portals.editor.frequency.waiting": "No counterpart yet: the portal takes nobody away",
+  "true_portals.editor.frequency.partner": "Counterpart: %s · %s / %s / %s",
+  "true_portals.frequency.in_use": "Frequency already in use by two portals",
+  "true_portals.frequency.no_counterpart": "Frequency %s: no counterpart"
 }

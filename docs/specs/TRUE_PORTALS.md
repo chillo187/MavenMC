@@ -235,10 +235,14 @@ portal search, Smart Return and fixed links only accept portals of the traveller
 that colour is built. Purple behaves exactly like vanilla. Recolouring a linked portal (dye or editor) removes its fixed
 links after a warning: in the editor a confirmation screen, with a dye a second click within 5 seconds.
 
-**TP8b – frequency (approved 2026-12-12, next):** a 4-digit code (0000–9999) in the editor; two portals with the same code
+**TP8b – frequency (approved 2026-12-12, built):** a 4-digit code (0000–9999) in the editor; two portals with the same code
 are linked anywhere, across dimensions, without scaling; it beats colour, Smart Return and fixed links. A code is used by
 at most two portals ("frequency already in use"); a portal whose code has no partner does not teleport and shows
 "frequency 1234: no counterpart". Networks with several targets come with TP6.
+Built as: SavedData `true_portals:frequencies` (code, dimension, portal box, anchor block), `NetherPortalBlock.getPortalDestination`
+HEAD (cancellable, before the colour journey) and the lying portal's destination; arrival inside the upright counterpart
+or beside the lying one. A destroyed portal loses its code (checked on use; an unloaded counterpart is loaded on travel).
+Editor: frequency field (4 digits), "Set" / "Remove", counterpart shown with dimension and position.
 **Later steps (each presented first):** frame/shape, nametag, advanced mode.
 
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
@@ -264,7 +268,7 @@ Planned, not built. Order and details are decided per package with the owner; ea
 | Smart Return | remembers where an entity came from | built (TP1) |
 | Fixed Pair | permanent two-way link | built (TP2) |
 | Same Colour | a portal leads only to portals of its colour | built (2026-12-12) |
-| Frequency | 4-digit code pairs two portals anywhere | TP8b |
+| Frequency | 4-digit code pairs two portals anywhere | built (TP8b) |
 | One Way | travel in one direction only | later |
 | Position Target | target coordinates without a partner portal | later (TP5) |
 | Dimension Target | target dimension with automatic search | TP4 (portal types) |

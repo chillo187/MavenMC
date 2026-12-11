@@ -6,6 +6,7 @@ import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.editor.PortalEditor;
 import net.mavenmc.portals.editor.PortalInfoPayload;
+import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.link.FixedPortalLinks;
 import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.link.ReturnLink;
@@ -436,6 +437,41 @@ public final class TruePortalsGameTest {
         helper.assertValueEqual(3, player.getMainHandItem().getCount(), "second click dyes");
         helper.assertFalse(FixedPortalLinks.isLinked(level, a), "link removed");
         helper.assertFalse(FixedPortalLinks.isLinked(level, b), "link into the partner removed too");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aFrequencyLinksTwoPortalsAndAllowsNoThird(GameTestHelper helper) {
+        BlockPos a = buildPortal(helper, 0, 1);
+        BlockPos b = buildPortal(helper, 0, 6);
+        BlockPos c = buildPortal(helper, 0, 11);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = playerIn(helper, a);
+        helper.assertValueEqual(Frequencies.Result.SET, Frequencies.set(level, a, 4711), "first portal");
+        TeleportTransition waiting = ((Portal) Blocks.NETHER_PORTAL).getPortalDestination(level, player, a);
+        helper.assertTrue(waiting == null, "no counterpart: no teleport");
+        helper.assertValueEqual(Frequencies.Result.SET, Frequencies.set(level, b.above(), 4711), "second portal");
+        helper.assertValueEqual(Frequencies.Result.IN_USE, Frequencies.set(level, c, 4711), "no third portal");
+
+        TeleportTransition toB = ((Portal) Blocks.NETHER_PORTAL).getPortalDestination(level, player, a);
+        helper.assertTrue(toB != null && toB.newLevel() == level, "teleport within the same dimension");
+        helper.assertTrue(Math.abs(toB.position().z() - (b.getZ() + 0.5)) < 1.0 && Math.abs(toB.position().y() - b.getY()) < 0.01,
+                "arrives in portal B, not at the nether position: " + toB.position());
+
+        helper.assertValueEqual(Frequencies.Result.CLEARED, Frequencies.set(level, a, -1), "code removed");
+        helper.assertValueEqual(Frequencies.Result.SET, Frequencies.set(level, c, 4711), "now the third portal may use it");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aDestroyedPortalLosesItsFrequency(GameTestHelper helper) {
+        BlockPos a = buildPortal(helper, 0, 1);
+        BlockPos b = buildPortal(helper, 0, 6);
+        ServerLevel level = helper.getLevel();
+        Frequencies.set(level, a, 4712);
+        Frequencies.set(level, b, 4712);
+        helper.getLevel().setBlock(b.below(), Blocks.AIR.defaultBlockState(), 3);
+        helper.assertTrue(Frequencies.of(level, a).flatMap(f -> Frequencies.partner(level, f)).isEmpty(), "partner gone with its portal");
         helper.succeed();
     }
 }

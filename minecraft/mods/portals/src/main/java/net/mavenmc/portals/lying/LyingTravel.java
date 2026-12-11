@@ -71,7 +71,7 @@ public final class LyingTravel {
     }
 
     /** Standing on the bottom row of the upright portal, in its middle. */
-    private static Vec3 insideUprightPortal(ServerLevel level, BlockPos portalBlock) {
+    public static Vec3 insideUprightPortal(ServerLevel level, BlockPos portalBlock) {
         Optional<PortalBox> box = PortalBox.find((x, y, z) -> level.getBlockState(new BlockPos(x, y, z)).is(Blocks.NETHER_PORTAL),
                 portalBlock.getX(), portalBlock.getY(), portalBlock.getZ());
         if (box.isEmpty()) {
@@ -82,7 +82,7 @@ public final class LyingTravel {
     }
 
     /** Standing on the frame next to the lying portal (so nobody falls straight back in); above its middle if no spot is free. */
-    private static Vec3 besideLyingPortal(ServerLevel level, BlockPos portalBlock) {
+    public static Vec3 besideLyingPortal(ServerLevel level, BlockPos portalBlock) {
         Optional<PortalBox> box = PortalBox.find((x, y, z) -> LyingPortals.is(level.getBlockState(new BlockPos(x, y, z))),
                 portalBlock.getX(), portalBlock.getY(), portalBlock.getZ());
         if (box.isEmpty()) {

@@ -8,10 +8,12 @@ import net.mavenmc.essentials.inventory.InventoryAction;
 import net.mavenmc.essentials.inventory.InventoryActionPayload;
 import net.mavenmc.essentials.inventory.InventoryActions;
 import net.mavenmc.essentials.inventory.MenuSlots;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -20,6 +22,9 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import org.slf4j.LoggerFactory;
 
 /** Server game tests for sorting and transferring (package E1). */
@@ -239,6 +244,45 @@ public final class TrueEssentialsGameTest {
         check(after == total, "items lost or duplicated: " + total + " -> " + after);
         check(seen.size() == items.size(), "kinds missing");
         check(player.containerMenu.getCarried().isEmpty(), "item left on the cursor");
+        helper.succeed();
+    }
+
+    /** Package E6: the game test server runs with the default config, 16 potions or stews per slot. */
+    @GameTest
+    public void potionsAndStewsStack(GameTestHelper helper) {
+        for (Item item : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.MUSHROOM_STEW, Items.RABBIT_STEW,
+                Items.BEETROOT_SOUP, Items.SUSPICIOUS_STEW)) {
+            check(new ItemStack(item).getMaxStackSize() == 16, item + " stacks to " + new ItemStack(item).getMaxStackSize());
+        }
+        check(new ItemStack(Items.DIAMOND_SWORD).getMaxStackSize() == 1, "other items changed too");
+        ItemStack custom = new ItemStack(Items.POTION);
+        custom.set(DataComponents.MAX_STACK_SIZE, 4);
+        check(custom.getMaxStackSize() == 4, "a stack size set on the stack was not kept");
+
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.getInventory().clearContent();
+        player.getInventory().add(new ItemStack(Items.POTION, 20));
+        expect(player.getInventory().getItem(0), Items.POTION, 16, "first slot");
+        expect(player.getInventory().getItem(1), Items.POTION, 4, "second slot");
+
+        // Eating one stew of three: two stay in the hand, the bowl goes into the inventory.
+        player.getInventory().clearContent();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.MUSHROOM_STEW, 3));
+        ItemStack left = player.getMainHandItem().finishUsingItem(helper.getLevel(), player);
+        expect(left, Items.MUSHROOM_STEW, 2, "the hand after eating");
+        check(player.getInventory().contains(new ItemStack(Items.BOWL)), "no bowl after eating");
+
+        // A thrown splash potion starts the cooldown.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SPLASH_POTION, 5));
+        Items.SPLASH_POTION.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        expect(player.getMainHandItem(), Items.SPLASH_POTION, 4, "the hand after throwing");
+        check(player.getCooldowns().isOnCooldown(new ItemStack(Items.SPLASH_POTION)), "no cooldown after throwing");
+
+        // Hoppers still put only one potion into a brewing stand slot.
+        BrewingStandBlockEntity stand = new BrewingStandBlockEntity(BlockPos.ZERO, Blocks.BREWING_STAND.defaultBlockState());
+        check(stand.getMaxStackSize(new ItemStack(Items.POTION)) == 1, "the brewing stand takes stacks of potions");
+        check(stand.getMaxStackSize(new ItemStack(Items.BLAZE_POWDER)) == 64, "the brewing stand fuel is limited");
         helper.succeed();
     }
 }

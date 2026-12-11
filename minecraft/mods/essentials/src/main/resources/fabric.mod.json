@@ -3,7 +3,7 @@
   "id": "true_essentials",
   "version": "${version}",
   "name": "True Essentials",
-  "description": "Quality-of-life features for Minecraft: sort inventories and chests and move items with one key or button.",
+  "description": "Quality-of-life features for Minecraft: sorting, mouse functions, auto refill, shulker boxes and stackable potions.",
   "authors": [
     "MavenMC"
   ],
@@ -18,6 +18,7 @@
     ]
   },
   "mixins": [
+    "true_essentials.mixins.json",
     {
       "config": "true_essentials.client.mixins.json",
       "environment": "client"

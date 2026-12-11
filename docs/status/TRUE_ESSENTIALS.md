@@ -2,7 +2,7 @@
 _Owned by the True Essentials chat. Only that chat edits this file._
 
 **Current (2026-12-10):** 0.1.0 in development. E1 (sort and transfer), E2 (Shift-drag, mouse wheel) and E3 (auto refill) checked by the owner;
-E4 (star on new items) checked, star smaller and also in the worn backpack. E5 (shulker boxes) built, waits for the owner's check. Next: proposal for E6 (stackable potions and stews), spec `docs/specs/TRUE_ESSENTIALS.md`.
+E4 (star on new items) checked, star smaller and also in the worn backpack. E5 (shulker boxes) checked. E6 (stackable potions and stews) built, waits for the owner's check. Next: package 1.0 is complete; then the inventory trash can and 2.0 (building), spec `docs/specs/TRUE_ESSENTIALS.md`.
 
 Shared mixin target: `AbstractContainerScreen` (key press, position, click) with the read-only accessors of True Accessories and
 True Backpacks. Key R is also True Combat's sheath key: ours works only inside inventory screens, but the vanilla controls

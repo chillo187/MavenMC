@@ -557,7 +557,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
     private static void setRefill(ClientGameTestContext context, RefillSettings refill) {
         context.runOnClient(client -> {
             EssentialsConfig config = TrueEssentialsClient.CONFIG.get();
-            TrueEssentialsClient.CONFIG.save(new EssentialsConfig(config.inventory(), config.mouse(), refill, config.marker(), config.box()));
+            TrueEssentialsClient.CONFIG.save(new EssentialsConfig(config.inventory(), config.mouse(), refill, config.marker(), config.box(), config.stacks()));
         });
     }
 

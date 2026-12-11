@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "net.mavenmc.essentials.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "BrewingStandBlockEntityMixin",
+    "ItemStackMixin",
+    "ThrowablePotionItemMixin"
+  ]
+}

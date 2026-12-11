@@ -20,4 +20,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   mouse wheel chooses which one, Ctrl moves single items, dragging a held box over slots puts them all in. Contents as
   slots in the tooltip, a fill bar and a hint on boxes the held item fits into. Optionally the ender chest item too.
   Moving items needs True Essentials on the server; the preview works everywhere.
+- Potions (also splash, lingering, water bottles) and stews stack to 16 (adjustable up to 64), with a one-second cooldown
+  after throwing a splash or lingering potion. The server decides and tells the client; on servers without True
+  Essentials nothing changes. The brewing stand still takes one potion per slot.
 - The hotbar is left out (can be changed). Every button can be switched off.

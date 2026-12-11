@@ -10,19 +10,20 @@ import net.mavenmc.core.settings.SettingsSchema;
  * (a codec has at most 16 fields); in the file all options stand side by side.
  */
 public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse, RefillSettings refill, MarkerSettings marker,
-                               BoxSettings box) {
+                               BoxSettings box, StackSettings stacks) {
     public static final String MOD_ID = "true_essentials";
 
     public static final EssentialsConfig DEFAULTS =
             new EssentialsConfig(InventorySettings.DEFAULTS, MouseSettings.DEFAULTS, RefillSettings.DEFAULTS, MarkerSettings.DEFAULTS,
-            BoxSettings.DEFAULTS);
+            BoxSettings.DEFAULTS, StackSettings.DEFAULTS);
 
     public static final Codec<EssentialsConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             InventorySettings.CODEC.forGetter(EssentialsConfig::inventory),
             MouseSettings.CODEC.forGetter(EssentialsConfig::mouse),
             RefillSettings.CODEC.forGetter(EssentialsConfig::refill),
             MarkerSettings.CODEC.forGetter(EssentialsConfig::marker),
-            BoxSettings.CODEC.forGetter(EssentialsConfig::box)
+            BoxSettings.CODEC.forGetter(EssentialsConfig::box),
+            StackSettings.CODEC.forGetter(EssentialsConfig::stacks)
     ).apply(instance, EssentialsConfig::new));
 
     public static final ConfigSpec<EssentialsConfig> SPEC = ConfigSpec.of(MOD_ID, CODEC, DEFAULTS);
@@ -64,25 +65,33 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             .toggle("boxFillBar", c -> c.box().boxFillBar(), (c, value) -> c.with(c.box().withBoxFillBar(value)))
             .toggle("boxInsertHint", c -> c.box().boxInsertHint(), (c, value) -> c.with(c.box().withBoxInsertHint(value)))
             .toggle("enderChest", c -> c.box().enderChest(), (c, value) -> c.with(c.box().withEnderChest(value)))
+            .category("stacking")
+            .intRange("potionStackSize", 1, StackSettings.MAX_STACK, c -> c.stacks().potionStackSize(), (c, value) -> c.with(c.stacks().withPotionStackSize(value)))
+            .intRange("stewStackSize", 1, StackSettings.MAX_STACK, c -> c.stacks().stewStackSize(), (c, value) -> c.with(c.stacks().withStewStackSize(value)))
+            .intRange("throwCooldown", 0, StackSettings.MAX_COOLDOWN, c -> c.stacks().throwCooldown(), (c, value) -> c.with(c.stacks().withThrowCooldown(value)))
             .build();
 
     private EssentialsConfig with(InventorySettings value) {
-        return new EssentialsConfig(value, mouse, refill, marker, box);
+        return new EssentialsConfig(value, mouse, refill, marker, box, stacks);
     }
 
     private EssentialsConfig with(MouseSettings value) {
-        return new EssentialsConfig(inventory, value, refill, marker, box);
+        return new EssentialsConfig(inventory, value, refill, marker, box, stacks);
     }
 
     private EssentialsConfig with(RefillSettings value) {
-        return new EssentialsConfig(inventory, mouse, value, marker, box);
+        return new EssentialsConfig(inventory, mouse, value, marker, box, stacks);
     }
 
     private EssentialsConfig with(MarkerSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, value, box);
+        return new EssentialsConfig(inventory, mouse, refill, value, box, stacks);
     }
 
     private EssentialsConfig with(BoxSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, marker, value);
+        return new EssentialsConfig(inventory, mouse, refill, marker, value, stacks);
+    }
+
+    private EssentialsConfig with(StackSettings value) {
+        return new EssentialsConfig(inventory, mouse, refill, marker, box, value);
     }
 }

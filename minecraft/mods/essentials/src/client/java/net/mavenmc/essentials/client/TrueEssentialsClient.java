@@ -3,6 +3,8 @@ package net.mavenmc.essentials.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.essentials.TrueEssentials;
 import net.mavenmc.essentials.client.inventory.ClickRunner;
@@ -13,12 +15,15 @@ import net.mavenmc.essentials.client.refill.AutoRefill;
 import net.mavenmc.essentials.client.shulker.BoxClient;
 import net.mavenmc.essentials.client.shulker.BoxTooltips;
 import net.mavenmc.essentials.config.EssentialsConfig;
+import net.mavenmc.essentials.inventory.InventoryActionPayload;
+import net.mavenmc.essentials.stacking.StackSizes;
+import net.mavenmc.essentials.stacking.StackSizesPayload;
 import net.minecraft.client.KeyMapping;
 
 /** Client side of True Essentials. */
 public final class TrueEssentialsClient implements ClientModInitializer {
-    public static final ManagedConfig<EssentialsConfig> CONFIG =
-            ManagedConfig.register(EssentialsConfig.MOD_ID, EssentialsConfig.SPEC, EssentialsConfig.SETTINGS);
+    /** The settings, loaded by the common part (the server needs them too). */
+    public static final ManagedConfig<EssentialsConfig> CONFIG = TrueEssentials.CONFIG;
 
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(TrueEssentials.id("essentials"));
     /** Works only inside inventory screens, so it does not clash with keys used in the world (True Combat's R). */
@@ -35,5 +40,13 @@ public final class TrueEssentialsClient implements ClientModInitializer {
         MarkRenderer.register();
         BoxClient.register();
         BoxTooltips.register();
+        ClientPlayNetworking.registerGlobalReceiver(StackSizesPayload.TYPE, (payload, context) ->
+                StackSizes.set(new StackSizes.Values(payload.potions(), payload.stews(), payload.throwCooldown())));
+        // A server without True Essentials keeps vanilla's sizes; one with it sends its own right after joining.
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            if (!ClientPlayNetworking.canSend(InventoryActionPayload.TYPE)) {
+                StackSizes.set(StackSizes.VANILLA);
+            }
+        });
     }
 }

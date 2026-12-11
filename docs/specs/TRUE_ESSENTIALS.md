@@ -1,6 +1,6 @@
 # Specification: True Essentials
 
-- **Status:** packages E1 to E5 approved by the owner 2026-12-10/11 and built (E1 to E4 checked by the owner); the rest is a plan.
+- **Status:** packages E1 to E6 approved by the owner 2026-12-10/11 and built (E1 to E5 checked by the owner); the rest is a plan.
 - **Mod:** True Essentials, id `true_essentials`, package `net.mavenmc.essentials`, folder `minecraft/mods/essentials`.
 - **Chat:** True Essentials (own chat).
 
@@ -25,7 +25,7 @@ with friends, own servers and foreign servers (2026-12-09).
 | E3 | Auto refill | Stack Refill, Hotbar Auto Fill | yes | built; worn backpack as a source follows as a separate step |
 | E4 | Item highlighter | Item Highlighter | yes | built; True HUD's pick-up list is a different display |
 | E5 | Easy shulker boxes | Easy Shulker Boxes | partly (preview client only) | built; shares the mouse wheel with E2 |
-| E6 | Potions, stews and soups stack to 16 | – | no | planned |
+| E6 | Potions, stews and soups stack to 16 | – | no | built; stack sizes decided by the server |
 | later | Inventory trash can | – | no | later (owner 2026-12-10) |
 | **2.0** | **Building and decoration** | | no, except display parts | |
 | | Invisible item frames, free-standing ladders, climbable chains, walls and fences connect, armor stands with arms and poses, chiseled bookshelf contents, bookshelves of every wood, glint for enchanted books in shelves | Better Walls / Wallfences, Better Armorstands, Chiseled Bookshelf Visualizer, Enchanted Bookshelves and others | | planned |
@@ -171,3 +171,24 @@ chest item optionally too.
 - Sounds of the bundle (insert, remove, fail).
 - Mixins: `ItemStack` (tooltip image and fill bar, client only), `AbstractContainerScreen.init` (wheel action, as vanilla adds
   the bundle one) and `extractSlot` (hint).
+
+## 8. Package E6 – stackable potions and stews (approved 2026-12-11)
+References: Stackable Potions (potions, splash and lingering potions to 16, one-second throw cooldown) and Suitably
+Stackable Stew (the four stews to 16).
+
+| Setting | Default |
+|---|---|
+| `potionStackSize`: potions, splash and lingering potions, water bottles (1–64) | 16 |
+| `stewStackSize`: mushroom stew, rabbit stew, beetroot soup, suspicious stew (1–64) | 16 |
+| `throwCooldown`: ticks after throwing a splash or lingering potion (0–100, 0 = none) | 20 |
+
+- **The server decides:** it reads its own config (the config is now loaded by the common part) and sends the values to
+  every client with True Essentials (`StackSizesPayload`, on joining and after a change). A client on a server without the
+  mod keeps vanilla's 1, so client and server never disagree. In singleplayer the player's own setting counts.
+- Mixin on `ItemStack.getMaxStackSize` (only these seven items, only when no stack size is set on the stack itself).
+- Eating or drinking from a stack: vanilla's use remainder puts the bowl or bottle into the inventory.
+- The cooldown starts after the throw (mixin on `ThrowablePotionItem.use`), one per item (splash, lingering).
+- The brewing stand keeps one potion per slot also for hoppers (`BrewingStandBlockEntity.getMaxStackSize(ItemStack)`);
+  its own potion slots already allow only one.
+- Known issue: stacks of more than one potion or stew stay in a world when True Essentials is removed; vanilla then
+  treats them as single items that happen to have a larger amount.

@@ -7,6 +7,7 @@ import net.mavenmc.portals.editor.SetPortalColorPayload;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -74,9 +75,20 @@ public final class PortalEditorScreen extends Screen {
     }
 
     private void pick(int index) {
-        if (index != info.color()) {
-            ClientPlayNetworking.send(new SetPortalColorPayload(info.pos(), index));
+        if (index == info.color()) {
+            return;
         }
+        if (!info.linked()) {
+            ClientPlayNetworking.send(new SetPortalColorPayload(info.pos(), index));
+            return;
+        }
+        // A new colour removes the portal's fixed link: ask first (owner decision 2026-12-12).
+        this.minecraft.gui.setScreen(new ConfirmScreen(yes -> {
+            if (yes) {
+                ClientPlayNetworking.send(new SetPortalColorPayload(info.pos(), index));
+            }
+            this.minecraft.gui.setScreen(this);
+        }, Component.translatable("true_portals.editor.unlink.title"), Component.translatable("true_portals.color.unlink_warning_editor")));
     }
 
     @Override

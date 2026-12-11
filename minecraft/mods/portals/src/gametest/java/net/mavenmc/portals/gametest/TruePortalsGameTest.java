@@ -395,4 +395,47 @@ public final class TruePortalsGameTest {
         assertPortalColor(helper, portal, 2, 3, PortalColor.BLUE);
         helper.succeed();
     }
+
+    @GameTest
+    public void theSearchOnlyFindsPortalsOfTheSameColor(GameTestHelper helper) {
+        BlockPos purple = buildPortal(helper, 0, 1);
+        BlockPos red = buildPortal(helper, 0, 6);
+        PortalColors.recolor(helper.getLevel(), red, PortalColor.RED);
+        BlockPos center = purple.offset(1, 1, 0);
+        ServerLevel level = helper.getLevel();
+        PortalColors.startJourney(level.getBlockState(red));
+        Optional<BlockPos> found;
+        try {
+            found = level.getPortalForcer().findClosestPortalPosition(center, false, level.getWorldBorder());
+        } finally {
+            PortalColors.endJourney();
+        }
+        helper.assertTrue(found.isPresent(), "a red portal was found");
+        helper.assertValueEqual(PortalColor.RED, PortalColors.colorOf(level.getBlockState(found.get())), "found portal is red");
+        Optional<BlockPos> vanilla = level.getPortalForcer().findClosestPortalPosition(center, false, level.getWorldBorder());
+        helper.assertValueEqual(PortalColor.VANILLA, PortalColors.colorOf(level.getBlockState(vanilla.orElseThrow())),
+                "a purple journey finds the purple portal");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dyeingALinkedPortalNeedsASecondClickAndRemovesTheLink(GameTestHelper helper) {
+        BlockPos a = buildPortal(helper, 0, 1);
+        BlockPos b = buildPortal(helper, 0, 6);
+        ServerLevel level = helper.getLevel();
+        FixedPortalLinks.linkIfFree(level, a, level, b);
+        helper.assertTrue(FixedPortalLinks.isLinked(level, a), "linked");
+        ServerPlayer player = playerIn(helper, a);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("red_dye"), 4));
+        useDye(helper, player, a);
+        assertPortalColor(helper, a, 2, 3, PortalColor.VANILLA);
+        helper.assertValueEqual(4, player.getMainHandItem().getCount(), "first click only warns");
+        useDye(helper, player, a);
+        assertPortalColor(helper, a, 2, 3, PortalColor.RED);
+        helper.assertValueEqual(3, player.getMainHandItem().getCount(), "second click dyes");
+        helper.assertFalse(FixedPortalLinks.isLinked(level, a), "link removed");
+        helper.assertFalse(FixedPortalLinks.isLinked(level, b), "link into the partner removed too");
+        helper.succeed();
+    }
 }

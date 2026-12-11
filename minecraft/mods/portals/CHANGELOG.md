@@ -17,3 +17,5 @@
   (TP4b).
 - Portal Stick (creative inventory only): right-click a portal to open the portal editor – shows form, size and place,
   changes the colour for free and shows how the portal is linked (TP8a).
+- A portal only leads to portals of its own colour; without one a new portal in that colour is built. Recolouring a
+  linked portal removes the link after a warning (editor: confirmation, dye: second click).

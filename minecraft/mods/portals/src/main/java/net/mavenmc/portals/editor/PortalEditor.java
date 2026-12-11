@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Portal editor, server side (TP8a): the Portal Stick item, the editor's network messages and their checks. Everyone
- * may edit every portal for now (owner decision 2026-12-11; owners and permissions come with the editor's
+ * may edit every portal for now; a new colour removes the portal's fixed links after a warning in the editor (owner decision 2026-12-11; owners and permissions come with the editor's
  * "Permissions" category); changes in the editor are free.
  */
 public final class PortalEditor {
@@ -71,7 +71,7 @@ public final class PortalEditor {
                 || !(level.getBlockState(pos).getBlock() instanceof NetherPortalBlock)) {
             return false;
         }
-        PortalColors.recolor(level, pos, PortalColor.values()[colorIndex]);
+        PortalColors.recolorAndUnlink(level, pos, PortalColor.values()[colorIndex]);
         open(player, pos);
         return true;
     }
@@ -110,8 +110,9 @@ public final class PortalEditor {
         String targetDimension = link.map(FixedLink::targetDimension).orElse("");
         BlockPos target = link.map(l -> BlockPos.of(l.targetPos())).orElse(BlockPos.ZERO);
         boolean works = link.map(l -> FixedPortalLinks.works(level.getServer(), l)).orElse(false);
+        boolean linked = !lying && FixedPortalLinks.isLinked(level, pos);
         return Optional.of(new PortalInfoPayload(pos.immutable(), level.dimension().identifier().toString(), lying, width, height,
                 blocks, PortalColors.colorOf(state).ordinal(), config.smartReturn(), config.fixedLinks(), targetDimension, target,
-                works));
+                works, linked));
     }
 }

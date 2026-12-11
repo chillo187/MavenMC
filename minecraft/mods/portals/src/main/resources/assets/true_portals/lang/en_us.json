@@ -31,5 +31,8 @@
   "true_portals.editor.link.free": "Not linked yet (links on first travel)",
   "true_portals.editor.link.vanilla": "Vanilla search (nearest portal)",
   "true_portals.editor.link.lying": "Nearest lying portal at the target",
-  "true_portals.editor.link.smart_return": "Smart Return: %s"
+  "true_portals.editor.link.smart_return": "Smart Return: %s",
+  "true_portals.color.unlink_warning": "Careful: the existing link will be removed. Click again to dye the portal.",
+  "true_portals.editor.unlink.title": "Change the colour?",
+  "true_portals.color.unlink_warning_editor": "Careful: the existing link will be removed. A portal only leads to portals of its own colour."
 }

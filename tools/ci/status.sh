@@ -20,7 +20,7 @@ if printf '%s\n' "$runs" | awk -F'\t' '$3=="failure"||$3=="cancelled"||$3=="time
   exit 1
 fi
 if printf '%s\n' "$runs" | awk -F'\t' '$2!="completed"{p=1} END{exit !p}'; then
-  echo "Result: PENDING – not green yet. Report the state and the link; do not merge."
+  echo "Result: PENDING – not green yet; do not merge. Wait event-driven with tools/ci/wait.sh (in the background)."
   exit 2
 fi
 echo "Result: GREEN for exactly this commit."

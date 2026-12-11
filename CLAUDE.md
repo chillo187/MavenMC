@@ -52,11 +52,13 @@ in the same change (short – details belong in `docs/`).
   (`feature/*`, `fix/*`, `docs/*`, `ci/*`). GitHub Actions (`.github/workflows/build.yml`) builds and
   tests every push. Only a green branch is fast-forwarded into `main`; `main` must always be green.
 - Claude reads CI results itself and fixes failures before involving the owner.
-- **CI without waiting (owner rule 2026-12-11, details `docs/guides/CI_AND_MERGE_WORKFLOW.md`):** no sleep/polling
-  loops and no keeping a chat open for a build. Check the exact commit once with `tools/ci/status.sh <commit>`; if it is
-  still running, report state + workflow link and end the turn. Pending is never "green". Merge only with
-  `tools/ci/merge-to-main.sh` (green for that commit, or docs-only). On failure fix the cause, no blind re-runs. Check
-  locally what can be checked locally; batch changes into one push.
+- **Efficient workflow (owner rule 2026-12-11, details `docs/guides/CI_AND_MERGE_WORKFLOW.md`):** save time and
+  credits only through better workflow, never through less quality, analysis, tests or completeness. No own
+  sleep/polling loops or repeated status queries: after a push run `tools/ci/wait.sh <commit>` (event-driven,
+  exact commit) in the background and keep working. Pending is never "green"; merge only with
+  `tools/ci/merge-to-main.sh`. **Final handover = green, merged into `main`, pullable, with the visual-test checklist.**
+  Check locally what can be (workflow YAML, scripts, JSON, Node tests), batch a package into one push, keep tool
+  output small, fix failure causes instead of re-running.
 - The owner only pulls `main` (`git pull` in `D:\MavenMC`) and does visual in-game tests.
   Do not write files directly into the owner's folder anymore (it would conflict with `git pull`).
 

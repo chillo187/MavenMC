@@ -29,9 +29,10 @@ your ADR.
 ## Before every push to `main`
 1. `git fetch origin main` and merge or rebase it into your branch (never force-push; push a rebased branch under a
    new name if needed), then push.
-2. Do not wait for CI: check the exact commit once with `tools/ci/status.sh`; if it is still running, report the
-   state and the link and continue later (`docs/guides/CI_AND_MERGE_WORKFLOW.md`).
-3. When it is green: `tools/ci/merge-to-main.sh` (it refuses if `main` moved or CI is not green).
+2. Start `tools/ci/wait.sh <commit>` in the background (event-driven, no own polling) and keep working meanwhile
+   (`docs/guides/CI_AND_MERGE_WORKFLOW.md`).
+3. When it is green: `tools/ci/merge-to-main.sh` (it refuses if `main` moved or CI is not green). The final
+   handover to the owner happens only after this merge.
 4. Update only your own status file (and your row in the mod table).
 
 ## In-game conflicts

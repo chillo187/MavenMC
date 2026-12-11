@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.PushReaction;
 
 /**
  * Lying nether portals (TP3b): one own portal block and its point-of-interest type, registered only when the setting
@@ -39,10 +38,9 @@ public final class LyingPortals {
                 .setId(BLOCK_KEY)
                 .noCollision()
                 .noOcclusion()
-                .strength(-1.0F)
+                .strength(-1.0F) // unbreakable like a portal; pistons cannot move such blocks either
                 .sound(SoundType.GLASS)
                 .lightLevel(state -> 11)
-                .pushReaction(PushReaction.BLOCK)
                 .noLootTable();
         block = Registry.register(BuiltInRegistries.BLOCK, BLOCK_KEY, new LyingPortalBlock(properties));
         // Same values as vanilla's nether portal point of interest (no tickets, valid range 1).

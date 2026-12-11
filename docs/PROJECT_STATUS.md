@@ -31,7 +31,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 
 | Shared area | Locked by | Since |
 |-------------|-----------|-------|
-| True Core (`minecraft/core`) | – | – |
+| True Core (`minecraft/core`) | main chat – True ModMenu / Mod Menu compatibility (settings screen into Core) | 2026-12-11 |
 
 **Phase 4 – MavenMC Launcher: started 2026-12-03** (owner approval). 4.1 plan + ADR-0013 (Tauri 2) written;
 owner decisions 2026-12-03: Windows first, scope 4.2–4.8, no code signing for now. 2026-12-04: Microsoft login

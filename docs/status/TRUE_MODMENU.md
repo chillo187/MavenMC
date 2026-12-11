@@ -5,6 +5,17 @@ _No active chat; changes come from the main chat or a mod chat that needs one (t
 **Current:** True ModMenu 0.1.1 released internally 2026-12-04; prepared as a CurseForge beta 2026-12-10 (built
 with True Core 0.3.0, page in `docs/curseforge/TRUE_MODMENU.md`). Its combined run loads Sodium, Iris and a shader pack.
 
+**0.2.0 (in development, main chat, 2026-12-11):** compatibility with the original Mod Menu (ADR-0019) – the True
+settings screen moved to True Core 0.4.0, True Core provides Mod Menu's config buttons for every True mod, True
+ModMenu hides its own Mods buttons when Mod Menu is installed (owner: variant b). CI checks it with `-PwithModMenu`.
+Waiting for the owner's in-game check.
+
+## Requests to other chats
+- True HealthBar: `HealthBarScreen` opens the True settings via reflection on
+  `net.mavenmc.modmenu.client.settings.TrueSettingsScreen` (still works, kept as a facade). Recommended: call
+  `net.mavenmc.core.client.settings.TrueSettingsScreen.create(parent, config)` directly (True Core 0.4.0) – then the
+  button also works without True ModMenu.
+
 ## History
 - 2026-12-02: spec `docs/specs/TRUE_MODMENU.md` approved; 2.1–2.6 done and checked in game; 2.7 done in CI (client
   game tests on every push, performance check `docs/benchmarks/2026-12-02-true-modmenu.md`, release workflow).

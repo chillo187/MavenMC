@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
+## [0.2.0+mc26.3] – 2026-12-11 (in development)
+### Added
+- Compatibility with the original Mod Menu: when it is installed, its list opens the settings of every True mod
+  (provided by True Core 0.4.0), and True ModMenu adds no Mods buttons of its own (owner decision, variant b).
+
+### Changed
+- The True settings screen moved to True Core 0.4.0 (bundled); it looks and works as before. Requires True Core 0.4.0.
+
 ## [0.1.1+mc26.3] – 2026-12-04 (internal); beta on CurseForge from 2026-12-10 (uploaded by the owner)
 ### Added
 - Action buttons in the True settings screen (`Setting.Action` from True Core 0.2.0), e.g. "Open HUD editor"

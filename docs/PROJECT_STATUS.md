@@ -15,8 +15,8 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 
 | Mod | Version | State | Status file |
 |-----|---------|-------|-------------|
-| True Core | 0.3.0 | bundled in every mod; changes need a lock (see below) | – |
-| True ModMenu | 0.1.1 | released internally; CurseForge beta prepared 2026-12-10 (owner uploads) | `docs/status/TRUE_MODMENU.md` |
+| True Core | 0.4.0 | bundled in every mod; changes need a lock (see below). 0.4.0 (2026-12-11): True settings screen + Mod Menu entrypoint (ADR-0019) | – |
+| True ModMenu | 0.2.0 (in development) | 0.1.1 released internally; CurseForge beta prepared 2026-12-10 (owner uploads); 0.2.0: Mod Menu compatibility, waiting for owner check | `docs/status/TRUE_MODMENU.md` |
 | True Timber | 0.1.0 | released internally | `docs/status/TRUE_TIMBER.md` |
 | True HUD | 0.1.0 (0.2.0 in development: Inspector, Pick-up Notifier) | released internally | `docs/status/TRUE_HUD.md` |
 | True Combat | 0.8.0 | in development (own chat) | `docs/status/TRUE_COMBAT.md` |
@@ -31,7 +31,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 
 | Shared area | Locked by | Since |
 |-------------|-----------|-------|
-| True Core (`minecraft/core`) | main chat – True ModMenu / Mod Menu compatibility (settings screen into Core) | 2026-12-11 |
+| True Core (`minecraft/core`) | – | – |
 
 **Phase 4 – MavenMC Launcher: started 2026-12-03** (owner approval). 4.1 plan + ADR-0013 (Tauri 2) written;
 owner decisions 2026-12-03: Windows first, scope 4.2–4.8, no code signing for now. 2026-12-04: Microsoft login

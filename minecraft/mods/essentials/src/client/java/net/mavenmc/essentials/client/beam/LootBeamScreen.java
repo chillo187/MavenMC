@@ -36,15 +36,15 @@ public final class LootBeamScreen extends Screen {
         ITEMS
     }
 
-    private static final int PANEL_WIDTH = 320;
-    private static final int PANEL_HEIGHT = 272;
+    private static final int PANEL_WIDTH = 340;
+    private static final int PANEL_HEIGHT = 208;
     private static final int TAB_HEIGHT = 20;
     private static final int PAD = 7;
-    private static final int PREVIEW_HEIGHT = 76;
-    private static final int ROW = 22;
-    private static final int ITEMS_PER_PAGE = 7;
+    private static final int PREVIEW_HEIGHT = 46;
+    private static final int ROW = 18;
+    private static final int ITEMS_PER_PAGE = 5;
     /** Pixels per block of beam height in the preview. */
-    private static final int PREVIEW_BLOCK = 16;
+    private static final int PREVIEW_BLOCK = 10;
     private static final int PANEL = 0xFFC6C6C6;
     private static final int LIGHT = 0xFFFFFFFF;
     private static final int SHADE = 0xFF555555;
@@ -116,18 +116,17 @@ public final class LootBeamScreen extends Screen {
         }
         BeamSettings beams = config().beams();
         int x = this.left + PAD + this.inner;
-        this.addRenderableWidget(Button.builder(text("reset"), button -> reset()).bounds(x - 44, this.previewTop + 2, 42, 16).build());
-        this.addRenderableWidget(toggle(text("enabled"), beams.enabled(), b -> b.withEnabled(!b.enabled()), x - 44 - 32,
-                this.previewTop + 2, 30, 16));
-        int y = this.previewTop + PREVIEW_HEIGHT + 6;
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(x - 46, this.previewTop + 2, 44, 14)
+                .build());
+        this.addRenderableWidget(Button.builder(text("reset"), button -> reset()).bounds(x - 46 - 46, this.previewTop + 2, 44, 14).build());
+        this.addRenderableWidget(toggle(text("enabled"), beams.enabled(), b -> b.withEnabled(!b.enabled()), x - 92 - 32,
+                this.previewTop + 2, 30, 14));
+        int y = this.previewTop + PREVIEW_HEIGHT + 4;
         if (tab == Tab.BEAM) {
             initBeam(beams, y);
         } else {
             initItems(y);
         }
-        int bottom = this.top + PANEL_HEIGHT - PAD - 20;
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
-                .bounds(this.left + PAD + this.inner / 4, bottom, this.inner / 2, 20).build());
     }
 
     private int column(int index) {
@@ -188,8 +187,8 @@ public final class LootBeamScreen extends Screen {
         int pages = Math.max(1, (ids.size() + ITEMS_PER_PAGE - 1) / ITEMS_PER_PAGE);
         page = Math.min(page, pages - 1);
         this.addRenderableWidget(Button.builder(text("add_hand"), button -> addHand())
-                .tooltip(Tooltip.create(text("add_hand.tooltip"))).bounds(this.left + PAD, y, this.inner, 18).build());
-        y += 22;
+                .tooltip(Tooltip.create(text("add_hand.tooltip"))).bounds(this.left + PAD, y, this.inner, 16).build());
+        y += 19;
         for (int i = page * ITEMS_PER_PAGE; i < Math.min(ids.size(), (page + 1) * ITEMS_PER_PAGE); i++) {
             String id = ids.get(i);
             String value = items.get(id);
@@ -200,7 +199,7 @@ public final class LootBeamScreen extends Screen {
                 changed.remove(id);
                 saveItems(b -> b.withItems(Map.copyOf(changed)));
                 this.rebuildWidgets();
-            }).tooltip(Tooltip.create(text("remove"))).bounds(x - 18, y, 18, 18).build());
+            }).tooltip(Tooltip.create(text("remove"))).bounds(x - 18, y, 18, 16).build());
             int choiceX = x - 18 - 2 - 78;
             if ("custom".equals(choice)) {
                 choiceX -= 62;
@@ -209,21 +208,21 @@ public final class LootBeamScreen extends Screen {
             this.addRenderableWidget(Button.builder(text("choice." + choice), button -> {
                 setItem(id, nextChoice(choice));
                 this.rebuildWidgets();
-            }).tooltip(Tooltip.create(text("choice.tooltip"))).bounds(choiceX, y, 78, 18).build());
+            }).tooltip(Tooltip.create(text("choice.tooltip"))).bounds(choiceX, y, 78, 16).build());
             this.itemRows.add(new ItemRow(id, this.left + PAD, y));
-            y += 20;
+            y += 18;
         }
-        int pagerY = this.top + PANEL_HEIGHT - PAD - 20 - 22;
+        int pagerY = this.top + PANEL_HEIGHT - PAD - 16;
         if (pages > 1) {
             this.addRenderableWidget(Button.builder(Component.literal("<"), button -> {
                 page = Math.floorMod(page - 1, pages);
                 this.rebuildWidgets();
-            }).bounds(this.left + PAD, pagerY, 20, 18).build());
+            }).bounds(this.left + PAD, pagerY, 20, 16).build());
             this.addRenderableWidget(Button.builder(Component.literal(">"), button -> {
                 page = Math.floorMod(page + 1, pages);
                 this.rebuildWidgets();
-            }).bounds(this.left + PAD + 64, pagerY, 20, 18).build());
-            this.rows.add(new ValueRow(this.left + PAD + 22, pagerY - 1, "", (page + 1) + " / " + pages, this.left + PAD + 22, 40));
+            }).bounds(this.left + PAD + 64, pagerY, 20, 16).build());
+            this.rows.add(new ValueRow(this.left + PAD + 22, pagerY, "", (page + 1) + " / " + pages, this.left + PAD + 22, 40));
         }
     }
 
@@ -282,13 +281,13 @@ public final class LootBeamScreen extends Screen {
 
     private void valueRow(int x, int y, String key, String value, UnaryOperator<BeamSettings> minus, UnaryOperator<BeamSettings> plus) {
         int half = this.inner / 2 - 5;
-        this.addRenderableWidget(Button.builder(Component.literal("<"), button -> update(minus)).bounds(x + half - 92, y, 16, 20).build());
-        this.addRenderableWidget(Button.builder(Component.literal(">"), button -> update(plus)).bounds(x + half - 16, y, 16, 20).build());
-        this.rows.add(new ValueRow(x, y, key, value, x + half - 75, 58));
+        this.addRenderableWidget(Button.builder(Component.literal("<"), button -> update(minus)).bounds(x + half - 80, y, 14, 16).build());
+        this.addRenderableWidget(Button.builder(Component.literal(">"), button -> update(plus)).bounds(x + half - 14, y, 14, 16).build());
+        this.rows.add(new ValueRow(x, y, key, value, x + half - 65, 50));
     }
 
     private void toggleCell(int index, int y, int width, String key, boolean on, UnaryOperator<BeamSettings> flip) {
-        Button button = toggle(text(key), on, flip, this.left + PAD + index * (width + 2), y, width, 20);
+        Button button = toggle(text(key), on, flip, this.left + PAD + index * (width + 2), y, width, 16);
         button.setTooltip(Tooltip.create(text(key + ".tooltip")));
         this.addRenderableWidget(button);
     }
@@ -299,7 +298,7 @@ public final class LootBeamScreen extends Screen {
 
     /** Text field for a #RRGGBB colour; a valid colour is saved at once (the field keeps its focus). */
     private void colorBox(int x, int y, int width, String value, java.util.function.Consumer<String> save) {
-        EditBox box = new EditBox(this.font, x + 1, y, width - 2, 18, text("color"));
+        EditBox box = new EditBox(this.font, x + 1, y, width - 2, 16, text("color"));
         box.setMaxLength(7);
         box.setValue(value);
         box.setResponder(entered -> {
@@ -363,28 +362,28 @@ public final class LootBeamScreen extends Screen {
         graphics.disableScissor();
         for (ValueRow row : this.rows) {
             if (!row.key().isEmpty()) {
-                graphics.text(this.font, text("row." + row.key()), row.x(), row.y() + 6, TEXT, false);
+                graphics.text(this.font, text("row." + row.key()), row.x(), row.y() + 4, TEXT, false);
             }
-            sunken(graphics, row.valueX(), row.y() + 1, row.valueX() + row.valueWidth(), row.y() + 19, INSET);
+            sunken(graphics, row.valueX(), row.y(), row.valueX() + row.valueWidth(), row.y() + 16, INSET);
             String value = this.font.plainSubstrByWidth(row.value(), row.valueWidth() - 4);
-            graphics.text(this.font, value, row.valueX() + (row.valueWidth() - this.font.width(value)) / 2, row.y() + 6, 0xFFFFFFFF, true);
+            graphics.text(this.font, value, row.valueX() + (row.valueWidth() - this.font.width(value)) / 2, row.y() + 4, 0xFFFFFFFF, true);
         }
         if (tab == Tab.BEAM) {
-            int y = this.previewTop + PREVIEW_HEIGHT + 6 + 6 * ROW;
+            int y = this.previewTop + PREVIEW_HEIGHT + 4 + 6 * ROW;
             graphics.text(this.font, text("section.tiers"), px, y, TEXT, false);
             BeamTable table = BeamTable.of(config().beamItems());
             int quarter = (this.inner - 6) / 4;
             for (int i = 0; i < TIERS.length; i++) {
                 int x = px + i * (quarter + 2);
-                graphics.fill(x, y + 11, x + 8, y + 27, Beams.opaque(table.tierColors()[i + 1]));
+                graphics.fill(x, y + 11, x + 8, y + 26, Beams.opaque(table.tierColors()[i + 1]));
                 graphics.text(this.font, text("choice." + TIERS[i]), x + 11, y + 1, TEXT, false);
             }
         } else {
             for (ItemRow row : this.itemRows) {
                 Identifier id = Identifier.tryParse(row.id());
                 ItemStack stack = id == null ? ItemStack.EMPTY : new ItemStack(BuiltInRegistries.ITEM.getValue(id));
-                graphics.item(stack, row.x(), row.y() + 1);
-                graphics.text(this.font, this.font.plainSubstrByWidth(row.id().replace("minecraft:", ""), 120), row.x() + 20, row.y() + 5,
+                graphics.item(stack, row.x(), row.y());
+                graphics.text(this.font, this.font.plainSubstrByWidth(row.id().replace("minecraft:", ""), 120), row.x() + 20, row.y() + 4,
                         TEXT, false);
             }
         }
@@ -395,7 +394,7 @@ public final class LootBeamScreen extends Screen {
     private void preview(GuiGraphicsExtractor graphics, float delta) {
         int px = this.left + PAD + 1;
         int width = this.inner - 2;
-        int ground = this.previewTop + PREVIEW_HEIGHT - 14;
+        int ground = this.previewTop + PREVIEW_HEIGHT - 9;
         graphics.fillGradient(px, this.previewTop + 1, px + width, ground, 0xFF0B1020, 0xFF1C2A3A);
         graphics.fill(px, ground, px + width, this.previewTop + PREVIEW_HEIGHT - 1, 0xFF22361F);
         BeamSettings settings = config().beams();

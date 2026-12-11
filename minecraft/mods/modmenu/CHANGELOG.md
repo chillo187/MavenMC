@@ -11,8 +11,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   "Credits:" (authors and contributors; clickable with an envelope when they published an e-mail address).
 
 ### Changed
-- The details area has no black box any more: the blurred world or panorama shows through like in the rest of the
-  screen. The "Source" button moved into the "Links:" list.
+- The details area has the same faint list background and separators as the mod list instead of a black box, so
+  the blurred world or panorama shows through. The "Source" button moved into the "Links:" list.
 
 ### Changed
 - The True settings screen moved to True Core 0.4.0 (bundled); it looks and works as before. Requires True Core 0.4.0.

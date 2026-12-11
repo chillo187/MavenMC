@@ -10,19 +10,24 @@ import net.mavenmc.modmenu.catalog.ModInfo;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractScrollArea;
+import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.AbstractTextAreaWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
  * Scrollable details of the selected mod, laid out like the details of the Mod Menu mod: description,
  * dependencies, "Links:" (blue, underlined, clickable), "License:" and "Credits:" (authors and contributors,
- * clickable with an envelope when they published an e-mail address). Drawn without its own background, so the
- * blurred world or panorama shows through like in the rest of the screen.
+ * clickable with an envelope when they published an e-mail address). Drawn on the same faint list background as
+ * the mod list, so the blurred world or panorama shows through.
  *
  * <p>Lines are laid out once per selection/width change; drawing and clicking only iterate them.
  */
@@ -198,14 +203,28 @@ final class DetailsPanel extends AbstractTextAreaWidget {
         return this.innerHeight;
     }
 
+    /** Vanilla's list background outside a world (private in AbstractSelectionList, same texture). */
+    private static final Identifier MENU_LIST_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/menu_list_background.png");
+
+    private static boolean inWorld() {
+        return Minecraft.getInstance().level != null;
+    }
+
     @Override
     protected void extractBackground(GuiGraphicsExtractor graphics) {
-        // Transparent: the blurred world/panorama of the screen stays visible (no black box).
+        // The same faint, translucent list background as the mod list on the left (vanilla menu lists, like the
+        // details of the Mod Menu mod) instead of the text area's black box.
+        Screen.extractMenuBackgroundTexture(graphics, inWorld() ? AbstractSelectionList.INWORLD_MENU_LIST_BACKGROUND : MENU_LIST_BACKGROUND,
+                this.getX(), this.getY(), 0.0F, (float) this.scrollAmount(), this.getWidth(), this.getHeight());
     }
 
     @Override
     protected void extractBorder(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
-        // No frame, like the rest of the screen.
+        // Vanilla list separators above and below instead of a frame.
+        Identifier header = inWorld() ? Screen.INWORLD_HEADER_SEPARATOR : Screen.HEADER_SEPARATOR;
+        Identifier footer = inWorld() ? Screen.INWORLD_FOOTER_SEPARATOR : Screen.FOOTER_SEPARATOR;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, header, x, y - 2, 0.0F, 0.0F, width, 2, 32, 2);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, footer, x, y + height, 0.0F, 0.0F, width, 2, 32, 2);
     }
 
     @Override

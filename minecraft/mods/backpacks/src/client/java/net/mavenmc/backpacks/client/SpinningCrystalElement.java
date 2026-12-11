@@ -63,8 +63,13 @@ public record SpinningCrystalElement(AttachmentSettings settings) implements Tri
             float age = state.ageInTicks;
             float bob = Mth.sin(age * Mth.TWO_PI / 20.0F) * BOB;
             float spin = age * SPIN_PER_TICK % 360.0F;
+            ModuleVisuals.Installed installed = ModuleVisuals.installed(renderContext.itemModelResolver(), stack,
+                    BackpackDesign.END_CRYSTAL, entity);
             renderContext.setupAttachedRenderer(settings.withResolvedModelPart(entity, slot), (pose, collector, light, overlay, outline) -> {
                 baseState.submit(pose, collector, light, overlay, outline);
+                if (installed.any()) {
+                    ModuleVisuals.submitInstalled(pose, installed, s -> s.submit(pose, collector, light, overlay, outline));
+                }
                 pose.pushPose();
                 pose.translate(0.0F, bob, 0.0F);
                 innerState.submit(pose, collector, light, overlay, outline);

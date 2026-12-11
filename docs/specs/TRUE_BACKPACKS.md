@@ -199,7 +199,8 @@ Quivers (worn in its own Trinkets slot, bows draw from it first), Simple Quiver 
     screen opened from a bay has a back arrow to the backpack, like "Customise backpack". Quiver and tool belt fill
     like a bundle: drag the module onto items or the items onto the module (also onto a module installed in a bay);
     right-click takes the last stack out. Their tooltip looks like the bundle's (items, or "Empty" with a description,
-    and the fill bar). Sneak + right-click puts the quiver on the back. The installed magnet keeps an on/off lamp beside its bay (owner
+    and the fill bar). Sneak + right-click puts the quiver on the back. Picked-up arrows (also shot ones) of a type the quiver already holds go into
+    the quiver first, before backpack and inventory, without a magnet (owner 2026-12-11). The installed magnet keeps an on/off lamp beside its bay (owner
     2026-12-11, component `true_backpacks:modules_off`), so it can stay installed while off.
 10. Packages: **M1** bays take modules (drag and drop since 2026-12-10), magnet via Universal Magnet, old code removed · **M2**
     Quiver item, inventory, back slot, ammunition order, quiver wheel, True HUD ammo source · **M3** Tool Belt item,

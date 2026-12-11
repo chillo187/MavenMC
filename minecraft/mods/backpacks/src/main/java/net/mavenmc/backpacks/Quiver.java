@@ -161,6 +161,44 @@ public final class Quiver {
         return ModuleItem.insert(quiver, arrows);
     }
 
+    /**
+     * Picked-up arrows go straight into the active quiver if it already holds that arrow type (owner 2026-12-11; no
+     * magnet needed): first onto those stacks, then into free slots. Shrinks {@code arrows}; returns how many went in.
+     */
+    public static int pickUp(Player player, ItemStack arrows) {
+        if (arrows.isEmpty() || !mayHold(arrows)) {
+            return 0;
+        }
+        Ref ref = active(player);
+        if (ref == null) {
+            return 0;
+        }
+        boolean held = false;
+        for (ItemStack stack : contents(ref.quiver())) {
+            if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, arrows)) {
+                held = true;
+                break;
+            }
+        }
+        if (!held) {
+            return 0;
+        }
+        int moved = ModuleItem.insert(ref.quiver(), arrows);
+        if (moved > 0) {
+            ref.save().accept(ref.quiver());
+        }
+        return moved;
+    }
+
+    /** Like {@link #pickUp}, but only all or nothing (a shot arrow lying on the ground is picked up whole). */
+    public static boolean pickUpWhole(Player player, ItemStack arrows) {
+        Ref ref = active(player);
+        if (ref == null || arrows.isEmpty() || ModuleItem.insert(ref.quiver().copy(), arrows.copy()) < arrows.getCount()) {
+            return false;
+        }
+        return pickUp(player, arrows.copy()) == arrows.getCount();
+    }
+
     /** Chooses the arrow type: the slot the bow uses first (from the quiver wheel). False without a quiver. */
     public static boolean select(Player player, int slot) {
         Ref ref = active(player);

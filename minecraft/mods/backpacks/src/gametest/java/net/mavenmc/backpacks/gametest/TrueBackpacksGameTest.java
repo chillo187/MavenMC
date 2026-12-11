@@ -511,6 +511,31 @@ public final class TrueBackpacksGameTest {
     }
 
     @GameTest
+    public void pickedUpArrowsGoIntoTheQuiverIfItHoldsThatType(GameTestHelper helper) {
+        // Owner 2026-12-11: arrows of a type already in the quiver go there, not into the backpack or the inventory.
+        ServerPlayer player = survivalWearing(helper, quiverWith(new ItemStack(Items.ARROW, 10)));
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5)));
+        net.minecraft.world.entity.item.ItemEntity arrows = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(),
+                player.getX(), player.getY(), player.getZ(), new ItemStack(Items.ARROW, 5));
+        arrows.setNoPickUpDelay();
+        helper.getLevel().addFreshEntity(arrows);
+        arrows.playerTouch(player);
+        check(Quiver.count(BackSlot.worn(player)) == 15, "arrows not in the quiver: " + Quiver.count(BackSlot.worn(player)));
+        check(!player.getInventory().contains(new ItemStack(Items.ARROW)), "arrows went into the inventory");
+        net.minecraft.world.entity.item.ItemEntity spectral = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(),
+                player.getX(), player.getY(), player.getZ(), new ItemStack(Items.SPECTRAL_ARROW, 3));
+        spectral.setNoPickUpDelay();
+        helper.getLevel().addFreshEntity(spectral);
+        spectral.playerTouch(player);
+        check(player.getInventory().contains(new ItemStack(Items.SPECTRAL_ARROW)), "a new arrow type must go into the inventory");
+        check(Quiver.count(BackSlot.worn(player)) == 15, "a new arrow type went into the quiver");
+        // A shot arrow lying on the ground is picked up whole (AbstractArrowMixin uses this).
+        check(Quiver.pickUpWhole(player, new ItemStack(Items.ARROW)), "a shot arrow did not go into the quiver");
+        check(Quiver.count(BackSlot.worn(player)) == 16, "shot arrow count wrong: " + Quiver.count(BackSlot.worn(player)));
+        helper.succeed();
+    }
+
+    @GameTest
     public void quiverFillsLikeABundle(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);

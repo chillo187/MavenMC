@@ -26,6 +26,8 @@ public abstract class ItemEntityMixin {
         }
         ItemStack stack = self.getItem().copy();
         int before = stack.getCount();
+        // Arrows of a type the quiver already holds go into the quiver first, then the rest as usual.
+        net.mavenmc.backpacks.Quiver.pickUp(player, stack);
         BackpackPickup.insert(player, stack);
         int taken = before - stack.getCount();
         if (taken <= 0) {

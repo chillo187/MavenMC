@@ -28,13 +28,15 @@ public final class TrueBackpacks implements ModInitializer {
         BackpackSlots.register();
         BackpackItems.register();
         Quiver.register();
+        ToolBelt.register();
         BackpackMagnet.register();
         PandaFeeding.register();
         DesignChallenges.register();
         DesignNotifier.register();
         PayloadTypeRegistry.clientboundPlay().register(DesignUnlockedPayload.TYPE, DesignUnlockedPayload.CODEC);
         Registry.register(BuiltInRegistries.MENU, id("backpack"), BackpackMenu.TYPE);
-        Registry.register(BuiltInRegistries.MENU, id("quiver"), QuiverMenu.TYPE);
+        Registry.register(BuiltInRegistries.MENU, id("quiver"), ModuleMenu.QUIVER);
+        Registry.register(BuiltInRegistries.MENU, id("tool_belt"), ModuleMenu.TOOL_BELT);
         BackpackBlocks.register();
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CREATIVE_TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + MOD_ID))
@@ -42,11 +44,15 @@ public final class TrueBackpacks implements ModInitializer {
                 .displayItems((parameters, output) -> {
                     BackpackItems.creativeTabItems().forEach(output::accept);
                     output.accept(Quiver.item());
+                    output.accept(ToolBelt.item());
                 })
                 .build());
         PayloadTypeRegistry.serverboundPlay().register(OpenBackpackPayload.TYPE, OpenBackpackPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(OpenBackpackPayload.TYPE, (payload, context) ->
                 BackpackItem.openWorn(context.player()));
+        PayloadTypeRegistry.serverboundPlay().register(SelectToolPayload.TYPE, SelectToolPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SelectToolPayload.TYPE, (payload, context) ->
+                ToolBelt.swap(context.player(), payload.slot()));
         PayloadTypeRegistry.serverboundPlay().register(SelectQuiverSlotPayload.TYPE, SelectQuiverSlotPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SelectQuiverSlotPayload.TYPE, (payload, context) ->
                 Quiver.select(context.player(), payload.slot()));

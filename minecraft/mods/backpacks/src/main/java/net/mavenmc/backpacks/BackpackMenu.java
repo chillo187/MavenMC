@@ -283,18 +283,19 @@ public final class BackpackMenu extends ChestMenu {
     }
 
     /**
-     * The open button beside an installed module opens its inventory (spec section 13): the quiver's 3 x 3 arrow slots. Every change
+     * The open button beside an installed module opens its inventory (spec section 13): the 3 x 3 slots of the
+     * quiver or tool belt. Every change
      * is written into the backpack's bay; the backpack slot stays locked while it is open.
      */
     private boolean openModule(Player player, BackpackModule module) {
-        if (module != BackpackModule.QUIVER || !(player instanceof ServerPlayer serverPlayer)) {
+        if (!module.hasInventory() || !(player instanceof ServerPlayer serverPlayer)) {
             return false;
         }
         Storage backpack = storage;
         if (BackpackModule.installed(backpack.moduleHolder(), module).isEmpty()) {
             return false;
         }
-        QuiverMenu.open(serverPlayer, BackpackModule.installed(backpack.moduleHolder(), module), changed -> {
+        ModuleMenu.open(serverPlayer, BackpackModule.installed(backpack.moduleHolder(), module), changed -> {
             BackpackModule.install(backpack.moduleHolder(), module, changed);
             backpack.modulesChanged();
         }, lockedInventorySlot, stillThere, reopen);

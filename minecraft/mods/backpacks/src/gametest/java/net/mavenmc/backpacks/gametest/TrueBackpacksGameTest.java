@@ -15,8 +15,11 @@ import net.mavenmc.backpacks.BackpackBlockEntity;
 import net.mavenmc.backpacks.BackpackPickup;
 import net.mavenmc.backpacks.BackpackSlots;
 import net.mavenmc.backpacks.BackpackRefill;
+import net.mavenmc.backpacks.BeltSlot;
+import net.mavenmc.backpacks.ModuleItem;
 import net.mavenmc.backpacks.Quiver;
-import net.mavenmc.backpacks.QuiverMenu;
+import net.mavenmc.backpacks.ToolBelt;
+import net.mavenmc.backpacks.ModuleMenu;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.core.BlockPos;
@@ -429,8 +432,8 @@ public final class TrueBackpacksGameTest {
         player.setGameMode(GameType.SURVIVAL);
         player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Quiver.item()));
         Quiver.item().use(player.level(), player, InteractionHand.MAIN_HAND);
-        check(player.containerMenu instanceof QuiverMenu, "right-click did not open the quiver");
-        QuiverMenu menu = (QuiverMenu) player.containerMenu;
+        check(player.containerMenu instanceof ModuleMenu, "right-click did not open the quiver");
+        ModuleMenu menu = (ModuleMenu) player.containerMenu;
         check(!menu.getSlot(0).mayPlace(new ItemStack(Items.STONE)), "stone fits into the quiver");
         check(menu.getSlot(0).mayPlace(new ItemStack(Items.SPECTRAL_ARROW)), "spectral arrows do not fit into the quiver");
         menu.getSlot(4).set(new ItemStack(Items.ARROW, 7));
@@ -445,12 +448,12 @@ public final class TrueBackpacksGameTest {
         BackpackItem.open(player, InteractionHand.MAIN_HAND);
         BackpackMenu backpackMenu = (BackpackMenu) player.containerMenu;
         check(backpackMenu.clickMenuButton(player, BackpackMenu.OPEN_MODULE + BackpackModule.QUIVER.bay()), "open button did not open the quiver");
-        check(player.containerMenu instanceof QuiverMenu, "the installed quiver did not open");
+        check(player.containerMenu instanceof ModuleMenu, "the installed quiver did not open");
         player.containerMenu.getSlot(0).set(new ItemStack(Items.ARROW, 9));
         ItemStack installed = BackpackModule.installed(player.getMainHandItem(), BackpackModule.QUIVER);
         check(Quiver.contents(installed).get(0).getCount() == 9, "arrows put into the installed quiver were lost");
-        check(((QuiverMenu) player.containerMenu).fromBackpack(), "the back arrow is missing");
-        check(player.containerMenu.clickMenuButton(player, QuiverMenu.BACK), "back failed");
+        check(((ModuleMenu) player.containerMenu).fromBackpack(), "the back arrow is missing");
+        check(player.containerMenu.clickMenuButton(player, ModuleMenu.BACK), "back failed");
         check(player.containerMenu instanceof BackpackMenu, "back did not reopen the backpack");
 
         // Like a bundle: arrows on the cursor clicked onto the installed quiver go in.
@@ -460,6 +463,50 @@ public final class TrueBackpacksGameTest {
         check(reopened.getCarried().isEmpty(), "the arrows stayed on the cursor");
         installed = BackpackModule.installed(player.getMainHandItem(), BackpackModule.QUIVER);
         check(Quiver.count(installed) == 19, "arrows clicked onto the installed quiver were lost: " + Quiver.count(installed));
+        helper.succeed();
+    }
+
+    @GameTest
+    public void toolBeltSwapsToolsWornOrInstalled(GameTestHelper helper) {
+        check(ToolBelt.mayHold(new ItemStack(Items.IRON_PICKAXE)) && ToolBelt.mayHold(new ItemStack(Items.SHEARS)), "tools refused");
+        check(!ToolBelt.mayHold(new ItemStack(Items.STONE)), "stackable items fit into the tool belt");
+        check(!ToolBelt.mayHold(new ItemStack(Items.SHULKER_BOX)) && !ToolBelt.mayHold(new ItemStack(Quiver.item())),
+                "containers fit into the tool belt");
+
+        // Worn in the belt slot (sneak + right-click).
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        ItemStack belt = new ItemStack(ToolBelt.item());
+        ModuleItem.insert(belt, new ItemStack(Items.IRON_PICKAXE));
+        player.setItemInHand(InteractionHand.MAIN_HAND, belt);
+        check(BeltSlot.equipFromHand(player, InteractionHand.MAIN_HAND), "the tool belt did not go into the belt slot");
+        check(BeltSlot.worn(player).getItem() == ToolBelt.item() && player.getMainHandItem().isEmpty(), "belt not worn");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+        check(ToolBelt.swap(player, 0), "swap failed");
+        check(player.getMainHandItem().is(Items.IRON_PICKAXE), "the pickaxe did not come into the hand");
+        check(ModuleItem.contents(BeltSlot.worn(player)).get(0).is(Items.IRON_SWORD), "the sword did not go into the belt");
+        check(ToolBelt.swap(player, 1) && player.getMainHandItem().isEmpty(), "an empty belt slot did not take the tool");
+        check(ModuleItem.contents(BeltSlot.worn(player)).get(1).is(Items.IRON_PICKAXE), "the pickaxe is not in slot 2");
+        // A held item that is no tool goes into the inventory instead.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 12));
+        check(ToolBelt.swap(player, 0) && player.getMainHandItem().is(Items.IRON_SWORD), "no swap with a non-tool in hand");
+        check(player.getInventory().contains(new ItemStack(Items.STONE)), "the stone was lost");
+        ItemStack sword = player.getMainHandItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        check(!ToolBelt.swap(player, 5), "swapping nothing with an empty slot changed something");
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+
+        // Installed in the backpack's tool belt bay (no belt worn).
+        BeltSlot.inventory(player).setItem(0, ItemStack.EMPTY);
+        ItemStack backpack = new ItemStack(BackpackItems.get(BackpackDesign.LEATHER));
+        BackpackModule.setBays(backpack, BackpackModule.unlock(0, BackpackModule.TOOL_BELT));
+        ItemStack installedBelt = new ItemStack(ToolBelt.item());
+        ModuleItem.insert(installedBelt, new ItemStack(Items.SHEARS));
+        BackpackModule.install(backpack, BackpackModule.TOOL_BELT, installedBelt);
+        BackSlot.inventory(player).setItem(0, backpack);
+        check(ToolBelt.swap(player, 0) && player.getMainHandItem().is(Items.SHEARS), "the installed tool belt did not swap");
+        check(ModuleItem.contents(BackpackModule.installed(BackSlot.worn(player), BackpackModule.TOOL_BELT)).get(0)
+                .is(Items.IRON_SWORD), "the sword did not go into the installed tool belt");
         helper.succeed();
     }
 

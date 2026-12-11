@@ -28,7 +28,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
  * slots, the inventory (vanilla).
  */
 public final class Quiver {
-    public static final int SIZE = 9;
+    public static final int SIZE = ModuleItem.SIZE;
 
     public static final DataComponentType<Integer> SELECTED = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
             TrueBackpacks.id("selected_slot"),
@@ -60,7 +60,7 @@ public final class Quiver {
                 .stacksTo(1)
                 .component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
                 .component(SELECTED, 0)
-                // The contents are shown like a bundle (QuiverTooltip), not as vanilla's text lines.
+                // The contents are shown like a bundle (ModuleTooltip), not as vanilla's text lines.
                 .component(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.CONTAINER, true))
                 .setId(key)));
     }
@@ -71,13 +71,11 @@ public final class Quiver {
     }
 
     public static NonNullList<ItemStack> contents(ItemStack quiver) {
-        NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
-        quiver.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
-        return items;
+        return ModuleItem.contents(quiver);
     }
 
     public static void store(ItemStack quiver, NonNullList<ItemStack> items) {
-        quiver.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
+        ModuleItem.store(quiver, items);
     }
 
     public static int selected(ItemStack quiver) {
@@ -141,61 +139,14 @@ public final class Quiver {
         pending.ref().save().accept(quiver);
     }
 
-    /** Arrows in the quiver and the most it holds (nine full stacks), for the fill bar. */
+    /** Arrows in the quiver. */
     public static int count(ItemStack quiver) {
-        int count = 0;
-        for (ItemStack stack : contents(quiver)) {
-            count += stack.getCount();
-        }
-        return count;
+        return ModuleItem.count(quiver);
     }
 
-    public static int capacity() {
-        return SIZE * 64;
-    }
-
-    /**
-     * Puts as many of {@code arrows} into the quiver as fit, like a bundle: first onto stacks of the same arrows, then
-     * into free slots. Shrinks {@code arrows}; returns how many went in.
-     */
+    /** Puts as many of {@code arrows} into the quiver as fit, like a bundle; returns how many went in. */
     public static int insert(ItemStack quiver, ItemStack arrows) {
-        if (arrows.isEmpty() || !mayHold(arrows)) {
-            return 0;
-        }
-        NonNullList<ItemStack> items = contents(quiver);
-        int before = arrows.getCount();
-        for (int i = 0; i < SIZE && !arrows.isEmpty(); i++) {
-            ItemStack stack = items.get(i);
-            if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, arrows)) {
-                int move = Math.min(arrows.getCount(), stack.getMaxStackSize() - stack.getCount());
-                stack.grow(move);
-                arrows.shrink(move);
-            }
-        }
-        for (int i = 0; i < SIZE && !arrows.isEmpty(); i++) {
-            if (items.get(i).isEmpty()) {
-                items.set(i, arrows.split(arrows.getMaxStackSize()));
-            }
-        }
-        int moved = before - arrows.getCount();
-        if (moved > 0) {
-            store(quiver, items);
-        }
-        return moved;
-    }
-
-    /** Takes the last filled stack out of the quiver (right-click like a bundle); empty if the quiver is empty. */
-    public static ItemStack removeLast(ItemStack quiver) {
-        NonNullList<ItemStack> items = contents(quiver);
-        for (int i = SIZE - 1; i >= 0; i--) {
-            if (!items.get(i).isEmpty()) {
-                ItemStack removed = items.get(i);
-                items.set(i, ItemStack.EMPTY);
-                store(quiver, items);
-                return removed;
-            }
-        }
-        return ItemStack.EMPTY;
+        return ModuleItem.insert(quiver, arrows);
     }
 
     /** Chooses the arrow type: the slot the bow uses first (from the quiver wheel). False without a quiver. */

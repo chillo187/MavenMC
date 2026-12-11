@@ -13,36 +13,49 @@ import net.mavenmc.core.config.ConfigField;
  * @param climbableChains  vertical chains can be climbed like ladders
  * @param extendDownward   Shift + right click with ladders or chains on them extends them downwards
  * @param connectFences    fences, walls, panes and bars connect to each other
+ * @param armorStandArms   newly placed armor stands have arms
+ * @param armorStandPoses  Shift + right click with an empty hand switches through the 13 Bedrock poses
  */
 public record BuildSettings(boolean invisibleFrames, boolean freeLadders,
-                            boolean climbableChains, boolean extendDownward, boolean connectFences) {
-    public static final BuildSettings DEFAULTS = new BuildSettings(true, true, true, true, true);
+                            boolean climbableChains, boolean extendDownward, boolean connectFences,
+                            boolean armorStandArms, boolean armorStandPoses) {
+    public static final BuildSettings DEFAULTS = new BuildSettings(true, true, true, true, true, true, true);
 
     static final MapCodec<BuildSettings> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "invisibleFrames", DEFAULTS.invisibleFrames).forGetter(BuildSettings::invisibleFrames),
             ConfigField.of(Codec.BOOL, "freeLadders", DEFAULTS.freeLadders).forGetter(BuildSettings::freeLadders),
             ConfigField.of(Codec.BOOL, "climbableChains", DEFAULTS.climbableChains).forGetter(BuildSettings::climbableChains),
             ConfigField.of(Codec.BOOL, "extendDownward", DEFAULTS.extendDownward).forGetter(BuildSettings::extendDownward),
-            ConfigField.of(Codec.BOOL, "connectFences", DEFAULTS.connectFences).forGetter(BuildSettings::connectFences)
+            ConfigField.of(Codec.BOOL, "connectFences", DEFAULTS.connectFences).forGetter(BuildSettings::connectFences),
+            ConfigField.of(Codec.BOOL, "armorStandArms", DEFAULTS.armorStandArms).forGetter(BuildSettings::armorStandArms),
+            ConfigField.of(Codec.BOOL, "armorStandPoses", DEFAULTS.armorStandPoses).forGetter(BuildSettings::armorStandPoses)
     ).apply(instance, BuildSettings::new));
 
     public BuildSettings withInvisibleFrames(boolean value) {
-        return new BuildSettings(value, freeLadders, climbableChains, extendDownward, connectFences);
+        return new BuildSettings(value, freeLadders, climbableChains, extendDownward, connectFences, armorStandArms, armorStandPoses);
     }
 
     public BuildSettings withFreeLadders(boolean value) {
-        return new BuildSettings(invisibleFrames, value, climbableChains, extendDownward, connectFences);
+        return new BuildSettings(invisibleFrames, value, climbableChains, extendDownward, connectFences, armorStandArms, armorStandPoses);
     }
 
     public BuildSettings withClimbableChains(boolean value) {
-        return new BuildSettings(invisibleFrames, freeLadders, value, extendDownward, connectFences);
+        return new BuildSettings(invisibleFrames, freeLadders, value, extendDownward, connectFences, armorStandArms, armorStandPoses);
     }
 
     public BuildSettings withExtendDownward(boolean value) {
-        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, value, connectFences);
+        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, value, connectFences, armorStandArms, armorStandPoses);
     }
 
     public BuildSettings withConnectFences(boolean value) {
-        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, value);
+        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, value, armorStandArms, armorStandPoses);
+    }
+
+    public BuildSettings withArmorStandArms(boolean value) {
+        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, connectFences, value, armorStandPoses);
+    }
+
+    public BuildSettings withArmorStandPoses(boolean value) {
+        return new BuildSettings(invisibleFrames, freeLadders, climbableChains, extendDownward, connectFences, armorStandArms, value);
     }
 }

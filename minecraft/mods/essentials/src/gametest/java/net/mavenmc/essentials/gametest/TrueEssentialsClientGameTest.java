@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.backpacks.BackSlot;
 import net.mavenmc.backpacks.client.TrueBackpacksClient;
+import net.mavenmc.essentials.building.ArmorStands;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
 import net.mavenmc.essentials.client.inventory.ClickRunner;
 import net.mavenmc.essentials.client.inventory.ContainerScreenAccess;
@@ -45,6 +46,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
@@ -223,7 +225,9 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             close(context);
             newItemsInBackpack(context, world);
 
-            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, new items (also in the backpack), shulker boxes, anvil, creative and backpack checked");
+            armorStandPoses(context, world);
+
+            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, new items (also in the backpack), shulker boxes, armor stand poses, anvil, creative and backpack checked");
         }
     }
 
@@ -282,6 +286,32 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         check(marked(context).isEmpty(), "stars after selecting: " + marked(context));
         context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
         context.waitTicks(3);
+    }
+
+    /** Package B4: all 13 poses in a row in front of the player, for the screenshot. */
+    private static void armorStandPoses(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 10");
+        context.waitTicks(5);
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            player.getInventory().clearContent();
+            for (int i = 0; i < ArmorStands.POSES.size(); i++) {
+                ArmorStand stand = new ArmorStand(player.level(), player.getX() - 6 + i, player.getY(), player.getZ() + 9);
+                stand.setYRot(180);
+                stand.setYBodyRot(180);
+                stand.setYHeadRot(180);
+                stand.setShowArms(true);
+                stand.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+                stand.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+                ArmorStands.POSES.get(i).apply(stand);
+                stand.addTag("te_pose");
+                player.level().addFreshEntity(stand);
+            }
+        });
+        context.waitTicks(20);
+        dump(context, "armor-stand-poses");
+        world.getServer().runCommand("kill @e[tag=te_pose]");
+        context.waitTicks(5);
     }
 
     /** Package E5 with real clicks: a shulker box used from the inventory. */

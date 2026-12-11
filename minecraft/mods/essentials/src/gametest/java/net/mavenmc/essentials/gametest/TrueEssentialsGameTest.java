@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.mavenmc.essentials.building.ArmorStands;
 import net.mavenmc.essentials.building.Climbing;
 import net.mavenmc.essentials.building.ItemFrames;
 import net.mavenmc.essentials.inventory.InventoryAction;
@@ -22,12 +23,14 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -38,6 +41,7 @@ import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.WallSide;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.LoggerFactory;
@@ -375,6 +379,34 @@ public final class TrueEssentialsGameTest {
                 "the fence does not join wall, nether fence and pane: " + shaped);
         check(level.getBlockState(fence.east()).getValue(BlockStateProperties.WEST_WALL) != WallSide.NONE, "the wall does not join the fence");
         check(level.getBlockState(fence.north()).getValue(IronBarsBlock.SOUTH), "the pane does not join the fence");
+        helper.succeed();
+    }
+
+    /** Package B4: a placed stand has arms; Shift + right click with an empty hand switches through the Bedrock poses. */
+    @GameTest
+    public void armorStandsGetArmsAndPoses(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ground = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(ground, Blocks.STONE.defaultBlockState());
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.ARMOR_STAND));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(ground).add(0, 0.5, 0), Direction.UP, ground, false);
+        check(player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit)).consumesAction(), "no stand placed");
+        List<ArmorStand> stands = level.getEntitiesOfClass(ArmorStand.class, new AABB(ground).inflate(2));
+        check(stands.size() == 1 && stands.getFirst().showArms(), "the placed stand has no arms: " + stands);
+        ArmorStand stand = stands.getFirst();
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        for (int pose = 1; pose <= ArmorStands.POSES.size(); pose++) {
+            check(ArmorStands.use(player, level, InteractionHand.MAIN_HAND, stand).consumesAction(), "Shift + right click did nothing");
+            ArmorStands.Pose expected = ArmorStands.POSES.get(pose % ArmorStands.POSES.size());
+            check(stand.getRightArmPose().equals(expected.rightArm()) && stand.getLeftLegPose().equals(expected.leftLeg()),
+                    "pose " + expected.id() + " not applied: " + stand.getRightArmPose());
+        }
+        player.setShiftKeyDown(false);
+        check(ArmorStands.use(player, level, InteractionHand.MAIN_HAND, stand) == InteractionResult.PASS, "a plain click is not vanilla");
+        stand.discard();
         helper.succeed();
     }
 }

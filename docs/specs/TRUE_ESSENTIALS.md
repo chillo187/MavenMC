@@ -31,7 +31,7 @@ with friends, own servers and foreign servers (2026-12-09).
 | B1 | Invisible item frames (glass pane) | Invisible Frames, Simple Frames | yes (server only) | built; reworked 2026-12-11 |
 | B2 | Free ladders, climbable upright chains, extend both downwards | owner's idea (free ladders), Climbable Chains, Hanging On | no | built |
 | B3 | Fences, walls, panes and bars connect | Better Walls | no | built |
-| B4 | Armor stands with arms and poses (no turning) | Better Armorstands | | planned |
+| B4 | Armor stands with arms and the 13 Bedrock poses (no turning) | Better Armorstands, Armor Stand Poses | yes (server only) | built |
 | B5 | Chiseled bookshelf contents, bookshelves of every wood, glint for enchanted books | Chiseled Bookshelf Visualizer, Enchanted Bookshelves and others | | planned |
 | **3.0** | **Gameplay** | | mostly yes | |
 | | Loot beams by rarity, food values (AppleSkin, includes the owner's "overeat"), golden armor bar above 20 | Loot Beams (several), AppleSkin | | planned |
@@ -226,3 +226,17 @@ the server, with vanilla's own frame invisibility, so friends without the mod us
 **B3 – connections** (reference: Better Walls). Fences join walls, all other fences (wood with nether brick) and panes or
 bars; walls, panes and bars join fences. Mixins on `FenceBlock.connectsTo`, `WallBlock.connectsTo`,
 `IronBarsBlock.attachsTo`. Existing builds change only when a neighbouring block is updated.
+
+## 10. Package B4 – armor stands (owner 2026-12-11: "weiter mit B4")
+Reference: Better Armorstands (all 13 Bedrock poses, arms on every stand, Shift + right click with an empty hand for the next
+pose, turning with R, shears for the base plate, own texture). Built: arms and poses. **Not** built: turning (owner decision
+2026-12-10, a stand keeps the direction it was placed in), shears/base plate (owner wants no extra tools, 2026-12-11), own
+texture (vanilla look stays).
+- Every armor stand placed from the item gets arms (mixin `ArmorStandItem.useOn` at `addFreshEntityWithPassengers`); stands
+  that already exist keep theirs. Setting `armorStandArms`.
+- Shift + right click with an empty main hand: next of the 13 Bedrock poses (default, no pose, solemn, athena, brandish,
+  honor, entertain, salute, riposte, zombie, can-can A, can-can B, hero), arms shown, the pose name in the action bar.
+  A stand in a pose of its own starts with the first. Setting `armorStandPoses`. Other clicks stay vanilla.
+- Angles from Mojang's Bedrock resource pack (`bedrock-samples`, `animations/armor_stand.animation.json`); the Bedrock
+  default pose has exactly Java's default arm and leg angles, so the values are used unchanged.
+- Only on the server: friends without the mod use it too (the action bar shows the English name for them).

@@ -78,6 +78,8 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             .toggle("climbableChains", c -> c.build().climbableChains(), (c, value) -> c.with(c.build().withClimbableChains(value)))
             .toggle("extendDownward", c -> c.build().extendDownward(), (c, value) -> c.with(c.build().withExtendDownward(value)))
             .toggle("connectFences", c -> c.build().connectFences(), (c, value) -> c.with(c.build().withConnectFences(value)))
+            .toggle("armorStandArms", c -> c.build().armorStandArms(), (c, value) -> c.with(c.build().withArmorStandArms(value)))
+            .toggle("armorStandPoses", c -> c.build().armorStandPoses(), (c, value) -> c.with(c.build().withArmorStandPoses(value)))
             .build();
 
     private EssentialsConfig with(InventorySettings value) {

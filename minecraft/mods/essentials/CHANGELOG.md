@@ -27,6 +27,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   vanilla), free ladders (on a block or a ladder, or hanging under one),
   climbable upright chains, Shift + right click extends ladders and chains downwards, fences connect to walls, other
   fences, panes and bars.
+- Armor stands: new stands have arms; Shift + right click with an empty hand switches through the 13 Bedrock poses.
 - The sort key also sorts renamed backpacks (True Backpacks).
 - Auto refill takes the next stack from the worn backpack when the inventory has none (True Backpacks on the server).
 - The hotbar is left out (can be changed). Every button can be switched off.

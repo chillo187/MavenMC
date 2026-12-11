@@ -1,0 +1,131 @@
+package net.mavenmc.essentials.building;
+
+import java.util.List;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.mavenmc.essentials.TrueEssentials;
+import net.mavenmc.essentials.config.BuildSettings;
+import net.minecraft.core.Rotations;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+/**
+ * Armor stands as in Bedrock Edition (package B4, reference Better Armorstands): arms on every newly placed stand and
+ * the 13 Bedrock poses, switched with Shift + right click with an empty hand. No turning (owner decision 2026-12-10).
+ * Only on the server; players without the mod use it too.
+ */
+public final class ArmorStands {
+    /** A pose: rotations in degrees as in the Bedrock resource pack ({@code armor_stand.animation.json}). */
+    public record Pose(String id, Rotations body, Rotations head, Rotations leftArm, Rotations rightArm, Rotations leftLeg,
+                       Rotations rightLeg) {
+        public void apply(ArmorStand stand) {
+            stand.setBodyPose(body);
+            stand.setHeadPose(head);
+            stand.setLeftArmPose(leftArm);
+            stand.setRightArmPose(rightArm);
+            stand.setLeftLegPose(leftLeg);
+            stand.setRightLegPose(rightLeg);
+        }
+
+        boolean matches(ArmorStand stand) {
+            return same(stand.getBodyPose(), body) && same(stand.getHeadPose(), head) && same(stand.getLeftArmPose(), leftArm)
+                    && same(stand.getRightArmPose(), rightArm) && same(stand.getLeftLegPose(), leftLeg)
+                    && same(stand.getRightLegPose(), rightLeg);
+        }
+    }
+
+    /** The 13 poses of Bedrock Edition in its order (redstone power 1 to 13). */
+    public static final List<Pose> POSES = List.of(
+            new Pose("default", new Rotations(0F, 0F, 0F), new Rotations(0F, 0F, 0F), new Rotations(-10F, 0F, -10F), new Rotations(-15F, 0F, 10F), new Rotations(-1F, 0F, -1F), new Rotations(1F, 0F, 1F)),
+            new Pose("no_pose", new Rotations(0F, 0F, 0F), new Rotations(0F, 0F, 0F), new Rotations(0F, 0F, 0F), new Rotations(0F, 0F, 0F), new Rotations(0F, 0F, 0F), new Rotations(0F, 0F, 0F)),
+            new Pose("solemn", new Rotations(0F, 0F, 2F), new Rotations(15F, 0F, 0F), new Rotations(-30F, 15F, 15F), new Rotations(-60F, -20F, -10F), new Rotations(-1F, 0F, -1F), new Rotations(1F, 0F, 1F)),
+            new Pose("athena", new Rotations(0F, 0F, 2F), new Rotations(-5F, 0F, 0F), new Rotations(10F, 0F, -5F), new Rotations(-60F, 20F, -10F), new Rotations(-3F, -3F, -3F), new Rotations(3F, 3F, 3F)),
+            new Pose("brandish", new Rotations(0F, 0F, -2F), new Rotations(-15F, 0F, 0F), new Rotations(20F, 0F, -10F), new Rotations(-110F, 50F, 0F), new Rotations(5F, -3F, -3F), new Rotations(-5F, 3F, 3F)),
+            new Pose("honor", new Rotations(0F, 0F, 0F), new Rotations(-15F, 0F, 0F), new Rotations(-110F, 35F, 0F), new Rotations(-110F, -35F, 0F), new Rotations(5F, -3F, -3F), new Rotations(-5F, 3F, 3F)),
+            new Pose("entertain", new Rotations(0F, 0F, 0F), new Rotations(-15F, 0F, 0F), new Rotations(-110F, -35F, 0F), new Rotations(-110F, 35F, 0F), new Rotations(5F, -3F, -3F), new Rotations(-5F, 3F, 3F)),
+            new Pose("salute", new Rotations(0F, 0F, 0F), new Rotations(0F, 0F, 0F), new Rotations(10F, 0F, -5F), new Rotations(-70F, -40F, 0F), new Rotations(-1F, 0F, -1F), new Rotations(1F, 0F, 1F)),
+            new Pose("riposte", new Rotations(0F, 0F, 0F), new Rotations(16F, 20F, 0F), new Rotations(4F, 8F, 237F), new Rotations(246F, 0F, 89F), new Rotations(-14F, -18F, -16F), new Rotations(8F, 20F, 4F)),
+            new Pose("zombie", new Rotations(0F, 0F, 0F), new Rotations(-10F, 0F, -5F), new Rotations(-105F, 0F, 0F), new Rotations(-100F, 0F, 0F), new Rotations(7F, 0F, 0F), new Rotations(-46F, 0F, 0F)),
+            new Pose("cancan_a", new Rotations(0F, 22F, 0F), new Rotations(-5F, 18F, 0F), new Rotations(8F, 0F, -114F), new Rotations(0F, 84F, 111F), new Rotations(-111F, 55F, 0F), new Rotations(0F, 23F, -13F)),
+            new Pose("cancan_b", new Rotations(0F, -18F, 0F), new Rotations(-10F, -20F, 0F), new Rotations(0F, 0F, -112F), new Rotations(8F, 90F, 111F), new Rotations(0F, 0F, 13F), new Rotations(-119F, -42F, 0F)),
+            new Pose("hero", new Rotations(0F, 8F, 0F), new Rotations(-4F, 67F, 0F), new Rotations(16F, 32F, -8F), new Rotations(-99F, 63F, 0F), new Rotations(0F, -75F, -8F), new Rotations(4F, 63F, 8F)));
+
+    private ArmorStands() {
+    }
+
+    public static void register() {
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
+                entity instanceof ArmorStand stand ? use(player, level, hand, stand) : InteractionResult.PASS);
+    }
+
+    private static BuildSettings settings() {
+        return TrueEssentials.CONFIG.get().build();
+    }
+
+    /** A stand was placed from the item: it gets arms. */
+    public static void placed(ArmorStand stand) {
+        if (settings().armorStandArms()) {
+            stand.setShowArms(true);
+        }
+    }
+
+    /** Shift + right click with an empty hand: the next pose (arms are shown, so the pose can be seen). */
+    public static InteractionResult use(Player player, Level level, InteractionHand hand, ArmorStand stand) {
+        if (!settings().armorStandPoses() || !player.isSecondaryUseActive() || hand != InteractionHand.MAIN_HAND
+                || !player.getMainHandItem().isEmpty() || player.isSpectator() || stand.isMarker()) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide()) {
+            Pose next = POSES.get((current(stand) + 1) % POSES.size());
+            next.apply(stand);
+            stand.setShowArms(true);
+            level.playSound(null, stand.blockPosition(), SoundEvents.ARMOR_STAND_HIT, SoundSource.BLOCKS, 0.6F, 1.2F);
+            if (player instanceof ServerPlayer server) {
+                server.sendOverlayMessage(name(next));
+            }
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Index of the stand's pose, or -1 for one of its own (then the cycle starts with the first). */
+    static int current(ArmorStand stand) {
+        for (int i = 0; i < POSES.size(); i++) {
+            if (POSES.get(i).matches(stand)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** "Pose: Solemn"; with an English fallback for players without the mod. */
+    static Component name(Pose pose) {
+        String english = switch (pose.id()) {
+            case "default" -> "Default";
+            case "no_pose" -> "No pose";
+            case "solemn" -> "Solemn";
+            case "athena" -> "Athena";
+            case "brandish" -> "Brandish";
+            case "honor" -> "Honor";
+            case "entertain" -> "Entertain";
+            case "salute" -> "Salute";
+            case "riposte" -> "Riposte";
+            case "zombie" -> "Zombie";
+            case "cancan_a" -> "Can-can A";
+            case "cancan_b" -> "Can-can B";
+            case "hero" -> "Hero";
+            default -> pose.id();
+        };
+        return Component.translatableWithFallback("true_essentials.pose", "Pose: %s",
+                Component.translatableWithFallback("true_essentials.pose." + pose.id(), english));
+    }
+
+    private static boolean same(Rotations a, Rotations b) {
+        return Math.abs(a.x() - b.x()) < 0.05F && Math.abs(a.y() - b.y()) < 0.05F && Math.abs(a.z() - b.z()) < 0.05F;
+    }
+}

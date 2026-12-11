@@ -51,6 +51,13 @@ dependencies {
     localRuntime("maven.modrinth:sodium:${providers.gradleProperty("sodium_version").get()}")
     localRuntime("maven.modrinth:iris:${providers.gradleProperty("iris_version").get()}")
     shaderPack("maven.modrinth:complementary-reimagined:${providers.gradleProperty("shader_pack_version").get()}@zip")
+
+    // Optional (-PwithModMenu): the combined run with the original Mod Menu mod installed too, to check that every
+    // True mod's settings open from it and that True ModMenu then hides its own buttons (owner decision 2026-12-11).
+    if (providers.gradleProperty("withModMenu").isPresent) {
+        localRuntime("maven.modrinth:modmenu:${providers.gradleProperty("modmenu_version").get()}")
+        localRuntime("maven.modrinth:placeholder-api:${providers.gradleProperty("placeholder_api_version").get()}")
+    }
 }
 
 // The shader pack for the test runs: downloaded from Modrinth, never committed or redistributed. It is switched on the

@@ -1,0 +1,14 @@
+{
+  "true_core.settings.title": "%s – Einstellungen",
+  "true_core.settings.reset": "Zurück",
+  "true_core.settings.reset.tooltip": "Auf Standardwert zurücksetzen",
+  "true_core.settings.reset_all": "Alle zurücksetzen",
+  "true_core.settings.reset_all.title": "Alle Einstellungen zurücksetzen?",
+  "true_core.settings.reset_all.message": "Alle Einstellungen dieser Mod werden auf die Standardwerte gesetzt. Gespeichert wird beim Verlassen mit Fertig.",
+  "true_core.settings.invalid": "Ungültiger Wert: %s",
+  "true_core.settings.invalid.title": "Ungültige Änderungen verwerfen?",
+  "true_core.settings.invalid.message": "Die Einstellungen können nicht gespeichert werden: %s",
+  "true_core.settings.restart_hint": "Wirkt erst nach einem Neustart des Spiels.",
+  "true_core.settings.restart_legend": "Mit * markierte Einstellungen wirken erst nach einem Neustart.",
+  "true_core.settings.restart_banner": "Spiel neu starten, um die mit * markierten Änderungen zu übernehmen."
+}

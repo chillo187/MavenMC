@@ -1,10 +1,12 @@
-package net.mavenmc.modmenu.settings;
+package net.mavenmc.core.settings;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
 class SettingTextsTest {
+    private enum Sort { NAME_ASCENDING }
+
     @Test
     void humanizesCamelCaseAndConstantNames() {
         assertEquals("Welcome message enabled", SettingTexts.humanize("welcomeMessageEnabled"));
@@ -18,7 +20,7 @@ class SettingTextsTest {
         assertEquals("m.config.radius", SettingTexts.labelKey("m", "radius"));
         assertEquals("m.config.radius.tooltip", SettingTexts.tooltipKey("m", "radius"));
         assertEquals("m.config.mode.name_ascending",
-                SettingTexts.valueKey("m", "mode", net.mavenmc.modmenu.catalog.ModQuery.Sort.NAME_ASCENDING));
+                SettingTexts.valueKey("m", "mode", Sort.NAME_ASCENDING));
         assertEquals("m.config.category.list", SettingTexts.categoryKey("m", "list"));
     }
 }

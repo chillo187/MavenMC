@@ -1,0 +1,14 @@
+{
+  "true_core.settings.title": "%s – Settings",
+  "true_core.settings.reset": "Reset",
+  "true_core.settings.reset.tooltip": "Reset to the default value",
+  "true_core.settings.reset_all": "Reset all",
+  "true_core.settings.reset_all.title": "Reset all settings?",
+  "true_core.settings.reset_all.message": "All settings of this mod go back to their default values. They are saved when you leave the settings with Done.",
+  "true_core.settings.invalid": "Invalid value: %s",
+  "true_core.settings.invalid.title": "Discard invalid changes?",
+  "true_core.settings.invalid.message": "The settings cannot be saved: %s",
+  "true_core.settings.restart_hint": "Takes effect after restarting the game.",
+  "true_core.settings.restart_legend": "Settings marked with * take effect after a restart.",
+  "true_core.settings.restart_banner": "Restart the game to apply the changes marked with *."
+}

@@ -4,18 +4,22 @@
   "version": "${version}",
   "name": "True ModMenu",
   "description": "Lists all installed mods, their details and dependencies, and opens their settings.",
-  "authors": ["MavenMC"],
+  "authors": [
+    "MavenMC"
+  ],
   "license": "All-Rights-Reserved",
   "icon": "assets/true_modmenu/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["net.mavenmc.modmenu.client.TrueModMenuClient"]
+    "client": [
+      "net.mavenmc.modmenu.client.TrueModMenuClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*",
-    "true_core": ">=0.2.0"
+    "true_core": ">=0.4.0"
   }
 }

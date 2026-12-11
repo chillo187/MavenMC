@@ -3,6 +3,7 @@ package net.mavenmc.modmenu.client.settings;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import net.mavenmc.core.client.settings.TrueSettingsScreen;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.core.settings.TrueConfigs;
 import net.mavenmc.modmenu.compat.ModMenuApiBridge;

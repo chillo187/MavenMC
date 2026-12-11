@@ -4,11 +4,18 @@
   "version": "${version}",
   "name": "True Core",
   "description": "Shared library for MavenMC mods.",
-  "authors": ["MavenMC"],
+  "authors": [
+    "MavenMC"
+  ],
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
-    "main": ["net.mavenmc.core.TrueCore"]
+    "main": [
+      "net.mavenmc.core.TrueCore"
+    ],
+    "modmenu": [
+      "net.mavenmc.core.client.compat.ModMenuSettings"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",

@@ -1,4 +1,4 @@
-package net.mavenmc.modmenu.client.settings;
+package net.mavenmc.core.client.settings;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;

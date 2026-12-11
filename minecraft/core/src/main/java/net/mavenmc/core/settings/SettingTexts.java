@@ -1,9 +1,10 @@
-package net.mavenmc.modmenu.settings;
+package net.mavenmc.core.settings;
 
 import java.util.Locale;
 
 /**
- * Translation keys and readable fallbacks for the True settings screen. Keys:
+ * Translation keys and readable fallbacks for the True settings screen (moved from True ModMenu to True Core
+ * in 0.4.0 so every True mod carries its settings screen). Keys:
  * <ul>
  *   <li>{@code <modId>.config.<key>} – label, {@code <modId>.config.<key>.tooltip} – optional description</li>
  *   <li>{@code <modId>.config.<key>.<value>} – value of a choice (enum constant in lower case)</li>

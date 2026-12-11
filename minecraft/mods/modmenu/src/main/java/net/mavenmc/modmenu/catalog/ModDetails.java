@@ -17,15 +17,35 @@ import net.fabricmc.loader.api.metadata.Person;
  * Additional information for the details panel, loaded only for the selected mod.
  *
  * @param licenses     declared licenses
- * @param contributors contributor names
+ * @param authors      authors with optional contact (e-mail, homepage)
+ * @param contributors contributors with optional contact
  * @param website      homepage URL or {@code null}
  * @param source       source code URL or {@code null}
  * @param issues       issue tracker URL or {@code null}
  * @param otherLinks   further links (label → URL) from contact info and {@code custom.modmenu.links}
  * @param dependencies declared relations with their status
  */
-public record ModDetails(List<String> licenses, List<String> contributors, String website, String source, String issues,
+public record ModDetails(List<String> licenses, List<Credit> authors, List<Credit> contributors, String website, String source, String issues,
                         Map<String, String> otherLinks, List<DependencyInfo> dependencies) {
+
+    /**
+     * A person named in the mod's metadata.
+     *
+     * @param name     display name
+     * @param email    e-mail address or {@code null}
+     * @param homepage homepage URL or {@code null}
+     */
+    public record Credit(String name, String email, String homepage) {
+        static Credit of(Person person) {
+            ContactInformation contact = person.getContact();
+            return new Credit(person.getName(), contact.get("email").orElse(null), contact.get("homepage").orElse(null));
+        }
+
+        /** Link that clicking the name opens: the e-mail address (mailto) first, then the homepage, or {@code null}. */
+        public String link() {
+            return email != null ? "mailto:" + email : homepage;
+        }
+    }
 
     public static Optional<ModDetails> load(String modId) {
         return FabricLoader.getInstance().getModContainer(modId).map(ModContainer::getMetadata).map(ModDetails::of);
@@ -69,7 +89,8 @@ public record ModDetails(List<String> licenses, List<String> contributors, Strin
         }
 
         return new ModDetails(List.copyOf(metadata.getLicense()),
-                metadata.getContributors().stream().map(Person::getName).toList(),
+                metadata.getAuthors().stream().map(Credit::of).toList(),
+                metadata.getContributors().stream().map(Credit::of).toList(),
                 contact.get("homepage").orElse(null), contact.get("sources").orElse(null), contact.get("issues").orElse(null),
                 other, List.copyOf(dependencies));
     }

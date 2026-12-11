@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 ### Added
 - Compatibility with the original Mod Menu: when it is installed, its list opens the settings of every True mod
   (provided by True Core 0.4.0), and True ModMenu adds no Mods buttons of its own (owner decision, variant b).
+- Details laid out like in Mod Menu: icon, name, version and authors on top, "Website" and "Issues" below, then the
+  description, dependencies, "Links:" (blue, underlined, clickable – Source and all further links), "License:" and
+  "Credits:" (authors and contributors; clickable with an envelope when they published an e-mail address).
+
+### Changed
+- The details area has no black box any more: the blurred world or panorama shows through like in the rest of the
+  screen. The "Source" button moved into the "Links:" list.
 
 ### Changed
 - The True settings screen moved to True Core 0.4.0 (bundled); it looks and works as before. Requires True Core 0.4.0.

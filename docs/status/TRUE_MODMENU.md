@@ -9,6 +9,8 @@ with True Core 0.3.0, page in `docs/curseforge/TRUE_MODMENU.md`). Its combined r
 settings screen moved to True Core 0.4.0, True Core provides Mod Menu's config buttons for every True mod, True
 ModMenu hides its own Mods buttons when Mod Menu is installed (owner: variant b). CI checks it with `-PwithModMenu`.
 Waiting for the owner's in-game check.
+Also in 0.2.0 (owner request 2026-12-11, A+B+C): transparent details area, Mod Menu-style header with Website/Issues,
+clickable blue "Links:", "License:" and "Credits:" with e-mail envelope.
 
 ## Requests to other chats
 - True HealthBar: `HealthBarScreen` opens the True settings via reflection on

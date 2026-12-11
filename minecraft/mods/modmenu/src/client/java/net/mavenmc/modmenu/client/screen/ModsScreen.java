@@ -19,6 +19,7 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -36,8 +37,10 @@ public final class ModsScreen extends Screen {
     private ModInfo selected;
     private ModDetails selectedDetails;
     private DetailsPanel details;
+    /** Height of the header (icon, name, version, authors) above the link buttons, like in the Mod Menu mod. */
+    private static final int HEADER_HEIGHT = 36;
+    private static final int ICON_SIZE = 32;
     private Button websiteButton;
-    private Button sourceButton;
     private Button issuesButton;
     private Button settingsButton;
     private Set<String> restartPending = Set.of();
@@ -115,14 +118,15 @@ public final class ModsScreen extends Screen {
 
         this.details = null;
         if (this.detailsWidth >= 100) {
-            int detailsHeight = listHeight - 24;
-            this.details = this.addRenderableWidget(new DetailsPanel(this.font, this.detailsX, this.contentTop, this.detailsWidth, detailsHeight));
-            int linkY = this.contentTop + detailsHeight + 4;
-            int linkWidth = (this.detailsWidth - 8) / 3;
+            // Layout of the Mod Menu mod: header, then "Website" and "Issues", then the scrolling details.
+            int linkY = this.contentTop + HEADER_HEIGHT + 4;
+            int linkWidth = (this.detailsWidth - 4) / 2;
             this.websiteButton = this.addRenderableWidget(linkButton("website", this.detailsX, linkY, linkWidth, () -> this.selectedDetails.website()));
-            this.sourceButton = this.addRenderableWidget(linkButton("source", this.detailsX + linkWidth + 4, linkY, linkWidth, () -> this.selectedDetails.source()));
-            this.issuesButton = this.addRenderableWidget(linkButton("issues", this.detailsX + 2 * (linkWidth + 4), linkY,
-                    this.detailsWidth - 2 * (linkWidth + 4), () -> this.selectedDetails.issues()));
+            this.issuesButton = this.addRenderableWidget(linkButton("issues", this.detailsX + linkWidth + 4, linkY,
+                    this.detailsWidth - linkWidth - 4, () -> this.selectedDetails.issues()));
+            int panelTop = linkY + 24;
+            this.details = this.addRenderableWidget(new DetailsPanel(this.font, this.detailsX, panelTop, this.detailsWidth,
+                    this.contentTop + listHeight - panelTop, this::openLink));
         }
 
         this.settingsButton = this.addRenderableWidget(Button.builder(
@@ -189,7 +193,6 @@ public final class ModsScreen extends Screen {
         if (this.details != null) {
             this.details.show(mod, this.selectedDetails);
             updateLinkButton(this.websiteButton, this.selectedDetails == null ? null : this.selectedDetails.website());
-            updateLinkButton(this.sourceButton, this.selectedDetails == null ? null : this.selectedDetails.source());
             updateLinkButton(this.issuesButton, this.selectedDetails == null ? null : this.selectedDetails.issues());
         }
     }
@@ -214,6 +217,34 @@ public final class ModsScreen extends Screen {
         }
         String count = Component.translatable("true_modmenu.screen.count", this.list.children().size(), this.catalog.size()).getString();
         graphics.text(this.font, count, this.detailsX, 30, 0xFF9AA1AE, false);
+        if (this.details != null && this.selected != null) {
+            extractHeader(graphics);
+        }
+    }
+
+    /** Icon, name, version and authors of the selected mod above the link buttons. */
+    private void extractHeader(GuiGraphicsExtractor graphics) {
+        int x = this.detailsX;
+        int y = this.contentTop;
+        var icon = this.icons.get(this.selected);
+        if (icon.isPresent()) {
+            ModIconCache.Icon i = icon.get();
+            graphics.blit(RenderPipelines.GUI_TEXTURED, i.texture(), x, y, 0.0F, 0.0F, ICON_SIZE, ICON_SIZE,
+                    i.width(), i.height(), i.width(), i.height());
+        } else {
+            graphics.fill(x, y, x + ICON_SIZE, y + ICON_SIZE, 0xFF2A2E37);
+            graphics.centeredText(this.font, this.selected.name().substring(0, 1).toUpperCase(Locale.ROOT),
+                    x + ICON_SIZE / 2, y + (ICON_SIZE - this.font.lineHeight) / 2 + 1, 0xFFCCCCCC);
+        }
+        int textX = x + ICON_SIZE + 6;
+        int textWidth = this.detailsX + this.detailsWidth - textX;
+        graphics.text(this.font, this.font.plainSubstrByWidth(this.selected.name(), textWidth), textX, y + 1, 0xFFFFFFFF, true);
+        graphics.text(this.font, this.font.plainSubstrByWidth("v" + this.selected.version() + "  ·  " + this.selected.id(), textWidth),
+                textX, y + 12, 0xFFAAAAAA, false);
+        if (!this.selected.authors().isEmpty()) {
+            String by = Component.translatable("true_modmenu.details.by", String.join(", ", this.selected.authors())).getString();
+            graphics.text(this.font, this.font.plainSubstrByWidth(by, textWidth), textX, y + 23, 0xFFAAAAAA, false);
+        }
     }
 
     @Override

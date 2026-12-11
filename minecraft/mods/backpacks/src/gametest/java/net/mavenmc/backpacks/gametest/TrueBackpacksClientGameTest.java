@@ -541,7 +541,8 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             }
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(5);
-            // Quiver wheel (M2): hold C, point at a slot, let go – that arrow type is chosen.
+            // Quiver wheel: hold C, point at a segment, let go – that arrow type is chosen. Segments are grouped by type
+            // (arrows, spectral, tipped), so segment 1 (40 degrees clockwise from the top) is the spectral arrows in slot 2.
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                 ItemStack quiver = new ItemStack(net.mavenmc.backpacks.Quiver.item());
@@ -560,8 +561,8 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("holding C did not open the quiver wheel");
             }
             int[] towardsSlot2 = context.computeOnClient(client -> new int[] {
-                    client.gui.screen().width / 2 + (int) Math.round(Math.cos(Math.toRadians(-10)) * 46),
-                    client.gui.screen().height / 2 + (int) Math.round(Math.sin(Math.toRadians(-10)) * 46)});
+                    client.gui.screen().width / 2 + (int) Math.round(Math.cos(Math.toRadians(-50)) * 43),
+                    client.gui.screen().height / 2 + (int) Math.round(Math.sin(Math.toRadians(-50)) * 43)});
             context.getInput().setCursorPos(towardsSlot2[0] * scale, towardsSlot2[1] * scale);
             context.waitTicks(3);
             dump(context, "quiver-wheel", 900, 520);

@@ -193,7 +193,7 @@ Quivers (worn in its own Trinkets slot, bows draw from it first), Simple Quiver 
    belt from gigaherz's Tool Belt (BSD-3), first two tools at the hips. **Quiver and tool belt are only visible when worn
    without a backpack**; an installed tool belt shows only its first two tools left and right of the backpack, an
    installed quiver shows nothing (owner 2026-12-11). Placed backpacks show the installed tool belt's first two tools too.
-9. Crafting recipes for Quiver and Tool Belt: decided later (owner).
+9. Crafting recipes (owner 2026-12-11, as in the reference mods): Quiver `LSL/LSL/LLL` (leather, string – Simple Quiver); Tool Belt `SLS/L L/LIL` (string, leather, iron ingot – gigaherz's Tool Belt).
 11. **Handling (owner feedback 2026-12-10):** modules go in and out of the bays by drag and drop (shift-click works
     too); an open button beside the quiver and tool belt bays opens their inventory (none for the magnet); a module
     screen opened from a bay has a back arrow to the backpack, like "Customise backpack". Quiver and tool belt fill

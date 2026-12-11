@@ -26,7 +26,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True HealthBar | 0.1.0 | 0.1.0 complete 2026-12-10 (HB1–HB5 checked by the owner); HB6 number fonts built, waiting for owner check; not released (own chat) | `docs/status/TRUE_HEALTHBAR.md` |
 | True Perspective | 0.2.0 | 0.2.0 complete 2026-12-10 (five F5 views, semi-transparent character, elytra flight, mount steering, happy ghast flight), checked by the owner; CurseForge beta prepared 2026-12-10 (owner uploads) (own chat) | `docs/status/TRUE_PERSPECTIVE.md` |
 | True Essentials | 0.1.0 (in development) | E1 (sort and transfer items), E2 (Shift-drag, mouse wheel) and E3 (auto refill) done; E4 (star on new items, also in the worn backpack) checked; E5 (shulker boxes) and E6 (stackable potions and stews) checked – package 1.0 done; B1–B3 checked; B4 checked; B5 (bookshelves) and G1–G3 (food values, golden armor, loot beams) built 2026-12-11, waiting for owner check; not released (own chat) | `docs/status/TRUE_ESSENTIALS.md` |
-| True Portals | 0.1.0 (in development) | TP1 (Smart Return, piglin switch) checked 2026-12-11; TP2 (fixed links), TP3a (free portal shapes) and TP3b (lying portals) built; owner checks TP2 onwards later in one go; not released (own chat) | `docs/status/TRUE_PORTALS.md` |
+| True Portals | 0.1.0 (in development) | TP1 (Smart Return, piglin switch) checked 2026-12-11; TP2 (fixed links), TP3a (free portal shapes), TP3b (lying portals), TP4a (datapack types) and TP4b (portal colours) built; owner checks TP2 onwards later in one go; not released (own chat) | `docs/status/TRUE_PORTALS.md` |
 
 **Parallel-chat locks** (one owner at a time; set and clear the entry in the same push as the work):
 

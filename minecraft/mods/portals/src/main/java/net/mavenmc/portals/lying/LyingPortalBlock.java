@@ -1,5 +1,6 @@
 package net.mavenmc.portals.lying;
 
+import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.shape.FreeShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,6 +48,11 @@ public final class LyingPortalBlock extends NetherPortalBlock {
 
     @Override
     public TeleportTransition getPortalDestination(ServerLevel level, Entity entity, BlockPos pos) {
-        return LyingTravel.destination(level, entity);
+        PortalColors.startJourney(level.getBlockState(pos));
+        try {
+            return LyingTravel.destination(level, entity);
+        } finally {
+            PortalColors.endJourney();
+        }
     }
 }

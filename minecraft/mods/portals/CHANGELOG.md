@@ -11,3 +11,7 @@
 - Lying portals (setting, off by default): the nether portal block lying flat, opened in closed frames on the floor
   (TP3b).
 - Portal types from datapacks are loaded and checked (TP4a; no visible effect yet).
+- Portal colours: right-click a nether portal (standing or lying) with a dye to colour the whole portal, purple dye
+  gives the original look back; one dye is used up in survival. Particles, the portal screen effect and the loading
+  screen take the portal's colour; a portal built at the destination gets the colour of the portal you came from
+  (TP4b).

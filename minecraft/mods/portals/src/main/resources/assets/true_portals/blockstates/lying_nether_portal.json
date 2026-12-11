@@ -1,6 +1,100 @@
 {
   "variants": {
-    "axis=x": { "model": "true_portals:block/lying_nether_portal" },
-    "axis=z": { "model": "true_portals:block/lying_nether_portal" }
+    "axis=x,portal_color=vanilla": {
+      "model": "true_portals:block/lying_nether_portal"
+    },
+    "axis=z,portal_color=vanilla": {
+      "model": "true_portals:block/lying_nether_portal"
+    },
+    "axis=x,portal_color=white": {
+      "model": "true_portals:block/lying_nether_portal_white"
+    },
+    "axis=z,portal_color=white": {
+      "model": "true_portals:block/lying_nether_portal_white"
+    },
+    "axis=x,portal_color=orange": {
+      "model": "true_portals:block/lying_nether_portal_orange"
+    },
+    "axis=z,portal_color=orange": {
+      "model": "true_portals:block/lying_nether_portal_orange"
+    },
+    "axis=x,portal_color=magenta": {
+      "model": "true_portals:block/lying_nether_portal_magenta"
+    },
+    "axis=z,portal_color=magenta": {
+      "model": "true_portals:block/lying_nether_portal_magenta"
+    },
+    "axis=x,portal_color=light_blue": {
+      "model": "true_portals:block/lying_nether_portal_light_blue"
+    },
+    "axis=z,portal_color=light_blue": {
+      "model": "true_portals:block/lying_nether_portal_light_blue"
+    },
+    "axis=x,portal_color=yellow": {
+      "model": "true_portals:block/lying_nether_portal_yellow"
+    },
+    "axis=z,portal_color=yellow": {
+      "model": "true_portals:block/lying_nether_portal_yellow"
+    },
+    "axis=x,portal_color=lime": {
+      "model": "true_portals:block/lying_nether_portal_lime"
+    },
+    "axis=z,portal_color=lime": {
+      "model": "true_portals:block/lying_nether_portal_lime"
+    },
+    "axis=x,portal_color=pink": {
+      "model": "true_portals:block/lying_nether_portal_pink"
+    },
+    "axis=z,portal_color=pink": {
+      "model": "true_portals:block/lying_nether_portal_pink"
+    },
+    "axis=x,portal_color=gray": {
+      "model": "true_portals:block/lying_nether_portal_gray"
+    },
+    "axis=z,portal_color=gray": {
+      "model": "true_portals:block/lying_nether_portal_gray"
+    },
+    "axis=x,portal_color=light_gray": {
+      "model": "true_portals:block/lying_nether_portal_light_gray"
+    },
+    "axis=z,portal_color=light_gray": {
+      "model": "true_portals:block/lying_nether_portal_light_gray"
+    },
+    "axis=x,portal_color=cyan": {
+      "model": "true_portals:block/lying_nether_portal_cyan"
+    },
+    "axis=z,portal_color=cyan": {
+      "model": "true_portals:block/lying_nether_portal_cyan"
+    },
+    "axis=x,portal_color=blue": {
+      "model": "true_portals:block/lying_nether_portal_blue"
+    },
+    "axis=z,portal_color=blue": {
+      "model": "true_portals:block/lying_nether_portal_blue"
+    },
+    "axis=x,portal_color=brown": {
+      "model": "true_portals:block/lying_nether_portal_brown"
+    },
+    "axis=z,portal_color=brown": {
+      "model": "true_portals:block/lying_nether_portal_brown"
+    },
+    "axis=x,portal_color=green": {
+      "model": "true_portals:block/lying_nether_portal_green"
+    },
+    "axis=z,portal_color=green": {
+      "model": "true_portals:block/lying_nether_portal_green"
+    },
+    "axis=x,portal_color=red": {
+      "model": "true_portals:block/lying_nether_portal_red"
+    },
+    "axis=z,portal_color=red": {
+      "model": "true_portals:block/lying_nether_portal_red"
+    },
+    "axis=x,portal_color=black": {
+      "model": "true_portals:block/lying_nether_portal_black"
+    },
+    "axis=z,portal_color=black": {
+      "model": "true_portals:block/lying_nether_portal_black"
+    }
   }
 }

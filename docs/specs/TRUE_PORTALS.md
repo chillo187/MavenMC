@@ -175,8 +175,8 @@ blocks, default 441 = vanilla's 21 × 21).
 - Point of interest: `PoiTypes.forState/hasPoi` mixin, as in the reference (vanilla maps only its own types).
 
 ### TP4 – own portal types by datapack (owner approved 2026-12-11, recommendations 1–4)
-Three steps, each presented to the owner: **TP4a** loading (built), **TP4b** portal block and ignition per type,
-**TP4c** travel per type.
+Steps, each presented to the owner: **TP4a** loading (built), **TP4b** portal colours (built), **TP4c** ignition per
+type, **TP4d** travel per type.
 
 **TP4a – loading (built).** Datapack registry `true_portals:portal_type`, files
 `data/<namespace>/true_portals/portal_type/<name>.json` (pattern of True Combat's weapon types). Sent to clients only
@@ -198,8 +198,23 @@ Fields: `frame` (required, block ids), `to` (required, dimension), `from` (defau
 default 1), `color` (`#RRGGBB`, absent = vanilla look), `ignition` (`fire` default, `item` + `item`, `fluid` + `fluid`),
 `shapes` (`upright` default true, `lying` default false). Later (TP7): events, sounds, conditions, "only lightable in".
 
-**TP4b – open question to the owner:** one Universal Portal Block (upright and lying, colour and type read from the
-portal) that also replaces the lying nether portal block (concept 8.1: no block variant per colour or type).
+**TP4b – portal colours (owner approved 2026-12-11, "Vorschlag 2" + improvements A and B; built).**
+- The colour is a block-state property `portal_color` (`vanilla` + the 15 other dye colours; purple dye = `vanilla`) of
+  the vanilla nether portal block, added with a `createBlockStateDefinition` mixin (pattern of Portals: Relinked). The
+  lying portal inherits it. No extra block per colour, no block entity, no per-tick cost.
+- Textures: Portals: Relinked's coloured portal textures, brightness/contrast adjusted to the vanilla portal (improvement
+  A), `assets/true_portals/textures/block/nether_portal_<colour>.png`. The vanilla blockstate file
+  `assets/minecraft/blockstates/nether_portal.json` maps `vanilla` to the vanilla models.
+- Right-click a portal with a dye: the whole connected portal takes the colour, one dye used in survival, vanilla dye
+  sound (improvement B). The same colour again does nothing.
+- Client (pattern of Colored Nether Portals 26.3): portal particles (only those spawned by a coloured portal, so ender
+  pearls/endermen stay purple), the portal screen effect and the loading screen show the colour. No network packet –
+  the colour is part of the block state.
+- A portal built at the destination gets the colour of the entry portal.
+- Later: the same 16 colours in the GUI editor; free RGB colours and "same colour links" with the link modes
+  (improvement C, owner 2026-12-11).
+
+**TP4c / TP4d – next:** ignition per portal type and travel per type; presented to the owner before building.
 
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.

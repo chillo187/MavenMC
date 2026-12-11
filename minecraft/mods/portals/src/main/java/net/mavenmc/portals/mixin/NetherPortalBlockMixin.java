@@ -3,6 +3,7 @@ package net.mavenmc.portals.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.Optional;
 import net.mavenmc.portals.TruePortals;
+import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.shape.FreeShapes;
 import net.minecraft.core.Direction;
@@ -10,7 +11,12 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -59,5 +65,49 @@ public abstract class NetherPortalBlockMixin {
         if (cir.getReturnValue().isAir() && FreeShapes.stillClosed(level, pos, state)) {
             cir.setReturnValue(state);
         }
+    }
+
+    /**
+     * Portal colours (TP4b): the colour is a property of the portal block itself (as in Portals: Relinked). Vanilla
+     * offers no way to add a property to an existing block, so this needs a mixin. The first value is the vanilla
+     * look, so every existing and newly lit portal stays purple.
+     */
+    @Inject(method = "createBlockStateDefinition", at = @At("TAIL"))
+    private void truePortals$colorProperty(StateDefinition.Builder<Block, BlockState> builder, CallbackInfo ci) {
+        builder.add(PortalColors.COLOR);
+    }
+
+    /** Remembers the colour of the portal an entity leaves through, so a newly built exit portal gets it too. */
+    @Inject(method = "getPortalDestination", at = @At("HEAD"))
+    private void truePortals$startJourney(ServerLevel level, Entity entity, BlockPos pos, CallbackInfoReturnable<TeleportTransition> cir) {
+        PortalColors.startJourney(level.getBlockState(pos));
+    }
+
+    @Inject(method = "getPortalDestination", at = @At("RETURN"))
+    private void truePortals$endJourney(ServerLevel level, Entity entity, BlockPos pos, CallbackInfoReturnable<TeleportTransition> cir) {
+        PortalColors.endJourney();
+    }
+
+    /** Vanilla built a new exit portal (no portal near the destination): give it the colour of the entry portal. */
+    @ModifyExpressionValue(method = "getExitPortal", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/portal/PortalForcer;createPortal(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction$Axis;)Ljava/util/Optional;"))
+    private Optional<BlockUtil.FoundRectangle> truePortals$colorNewPortal(Optional<BlockUtil.FoundRectangle> created, ServerLevel target) {
+        PortalColors.colorCreatedPortal(target, created);
+        return created;
+    }
+
+    /**
+     * Coloured particles: the portal's own particles take its colour. Particles are created right inside this method,
+     * so the colour is handed over for exactly its duration (client thread only); ender pearls, endermen and ender
+     * chests use the same particle type and stay purple.
+     */
+    @Inject(method = "animateTick", at = @At("HEAD"))
+    private void truePortals$particleColorStart(BlockState state, Level level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+        PortalColors.particleColor = PortalColors.colorOf(state);
+    }
+
+    @Inject(method = "animateTick", at = @At("RETURN"))
+    private void truePortals$particleColorEnd(BlockState state, Level level, BlockPos pos, RandomSource random, CallbackInfo ci) {
+        PortalColors.particleColor = null;
     }
 }

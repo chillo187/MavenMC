@@ -3,7 +3,7 @@
   "id": "true_portals",
   "version": "${version}",
   "name": "True Portals",
-  "description": "Reliable portals: walking back through a nether portal takes you to the portal you came from. More portal features follow.",
+  "description": "Reliable portals: walking back through a nether portal takes you to the portal you came from, portals in any shape, lying portals and portal colours with dyes.",
   "authors": [
     "MavenMC"
   ],
@@ -15,7 +15,11 @@
     ]
   },
   "mixins": [
-    "true_portals.mixins.json"
+    "true_portals.mixins.json",
+    {
+      "config": "true_portals.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
     "fabricloader": ">=0.20.1",

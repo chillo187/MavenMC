@@ -16,7 +16,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | Mod | Version | State | Status file |
 |-----|---------|-------|-------------|
 | True Core | 0.4.0 | bundled in every mod; changes need a lock (see below). 0.4.0 (2026-12-11): True settings screen + Mod Menu entrypoint (ADR-0019) | – |
-| True ModMenu | 0.2.0 | 0.2.0 done 2026-12-11 (Mod Menu compatibility, Mod Menu-style details); CurseForge beta 0.2.0 prepared (owner uploads) | `docs/status/TRUE_MODMENU.md` |
+| True ModMenu | 0.3.0 | 0.3.0 2026-12-11: works for every mod without Mod Menu, takes Mod Menu's place next to it (ADR-0020); CurseForge beta 0.3.0 prepared (owner uploads) | `docs/status/TRUE_MODMENU.md` |
 | True Timber | 0.1.0 | released internally | `docs/status/TRUE_TIMBER.md` |
 | True HUD | 0.1.0 (0.2.0 in development: Inspector, Pick-up Notifier) | released internally | `docs/status/TRUE_HUD.md` |
 | True Combat | 0.8.0 | in development (own chat) | `docs/status/TRUE_COMBAT.md` |

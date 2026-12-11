@@ -2,7 +2,17 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
-## [0.2.0+mc26.3] – 2026-12-11 (owner check passed; CurseForge beta prepared)
+## [0.3.0+mc26.3] – 2026-12-11
+### Added
+- Settings of other mods open without Mod Menu installed: True ModMenu bundles the Mod Menu API (MIT, as the small
+  library "True ModMenu API compatibility"), so every mod that registers its settings through it works (ADR-0020).
+- The "Minecraft" entry opens Minecraft's own options, like in Mod Menu.
+### Changed
+- With Mod Menu installed, True ModMenu takes its place: True ModMenu's Mods buttons stay, Mod Menu's buttons are no
+  longer added to the title screen and pause menu, and Mod Menu's list opens as True ModMenu's list. Mod Menu's own
+  options are not offered. Nothing in Mod Menu's config file is changed. Replaces the 0.2.0 behaviour.
+
+## [0.2.0+mc26.3] – 2026-12-11 (not uploaded; replaced by 0.3.0)
 ### Added
 - Compatibility with the original Mod Menu: when it is installed, its list opens the settings of every True mod
   (provided by True Core 0.4.0), and True ModMenu adds no Mods buttons of its own (owner decision, variant b).

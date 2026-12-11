@@ -38,6 +38,11 @@ dependencies {
     "gametestImplementation"(project(path = ":core", configuration = "clientClasses"))
     // Bundle true_core into the jar (jar-in-jar, ADR-0006).
     include(project(":core"))
+    // Bundle the Mod Menu API (MIT) so other mods' settings open without Mod Menu; it steps back when Mod Menu is
+    // installed (ADR-0020).
+    include(project(":mods:modmenuapi"))
+    // The client game test registers settings through the Mod Menu API like other mods (same API as the bundled copy).
+    "gametestCompileOnly"("maven.modrinth:modmenu:${providers.gradleProperty("modmenu_version").get()}")
 
     // Development only: True Timber, True HUD and True Combat are loaded in runClient and the client game test, so all True settings can
     // be tried in one place. Not a code dependency (mods stay independent) and not part of the released jar.
@@ -57,11 +62,13 @@ dependencies {
     localRuntime("maven.modrinth:iris:${providers.gradleProperty("iris_version").get()}")
     shaderPack("maven.modrinth:complementary-reimagined:${providers.gradleProperty("shader_pack_version").get()}@zip")
 
-    // Optional (-PwithModMenu): the combined run with the original Mod Menu mod installed too, to check that every
-    // True mod's settings open from it and that True ModMenu then hides its own buttons (owner decision 2026-12-11).
+    // Optional (-PwithModMenu): the combined run with the original Mod Menu mod installed too, to check that True
+    // ModMenu takes its place (ADR-0020). Without it, the bundled Mod Menu API is loaded like in the released jar.
     if (providers.gradleProperty("withModMenu").isPresent) {
         localRuntime("maven.modrinth:modmenu:${providers.gradleProperty("modmenu_version").get()}")
         localRuntime("maven.modrinth:placeholder-api:${providers.gradleProperty("placeholder_api_version").get()}")
+    } else {
+        localRuntime(project(":mods:modmenuapi"))
     }
 }
 

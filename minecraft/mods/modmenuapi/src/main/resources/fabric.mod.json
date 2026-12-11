@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "true_modmenuapi",
+  "version": "${version}",
+  "name": "True ModMenu API compatibility",
+  "description": "The Mod Menu API (by TerraformersMC, MIT license) for True ModMenu, so the settings of other mods open without Mod Menu installed. Left out automatically when Mod Menu is installed.",
+  "authors": ["MavenMC"],
+  "contributors": ["Mod Menu API: Prospector, TerraformersMC (MIT)"],
+  "license": "MIT",
+  "icon": "assets/true_modmenuapi/icon.png",
+  "environment": "client",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25"
+  },
+  "breaks": {
+    "modmenu": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "parent": "true_modmenu",
+      "badges": ["library"]
+    }
+  }
+}

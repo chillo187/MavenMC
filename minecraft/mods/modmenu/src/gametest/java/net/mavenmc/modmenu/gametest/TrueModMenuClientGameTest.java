@@ -16,6 +16,7 @@ import net.mavenmc.modmenu.client.screen.ModsScreen;
 import net.mavenmc.modmenu.client.settings.SettingsScreens;
 import net.mavenmc.core.client.settings.TrueSettingsScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -140,6 +141,13 @@ public final class TrueModMenuClientGameTest implements FabricClientGameTest {
         context.clickScreenButton("true_modmenu.settings.open");
         context.waitForScreen(TestModMenuSettings.TestSettingsScreen.class);
         context.takeScreenshot("true_modmenu-other-mod-settings-" + (setup.startsWith("with ") ? "with-modmenu" : "alone"));
+        context.clickScreenButton("gui.done");
+        context.waitForScreen(ModsScreen.class);
+
+        // The "minecraft" entry opens Minecraft's own options.
+        context.runOnClient(client -> ((ModsScreen) client.gui.screen()).selectMod("minecraft"));
+        context.clickScreenButton("true_modmenu.settings.open");
+        context.waitForScreen(OptionsScreen.class);
         context.clickScreenButton("gui.done");
         context.waitForScreen(ModsScreen.class);
     }

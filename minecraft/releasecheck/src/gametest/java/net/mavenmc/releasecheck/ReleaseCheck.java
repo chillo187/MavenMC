@@ -6,15 +6,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
 import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,12 +37,14 @@ public final class ReleaseCheck implements FabricClientGameTest {
             throw new AssertionError("the release check must run outside the development environment");
         }
         String mods = loader.getAllMods().stream().map(mod -> mod.getMetadata())
-                .filter(mod -> mod.getId().startsWith("true_") || mod.getId().equals("sodium") || mod.getId().equals("iris"))
+                .filter(mod -> mod.getId().startsWith("true_") || mod.getId().equals("sodium") || mod.getId().equals("iris")
+                        || mod.getId().equals("modmenu"))
                 .map(mod -> mod.getId() + " " + mod.getVersion().getFriendlyString()).sorted().collect(Collectors.joining(", "));
         LOGGER.info("[release-check] loaded: {}", mods);
         context.waitForScreen(TitleScreen.class);
         shot(context, "title");
         if (loader.isModLoaded("true_modmenu")) {
+            modMenuApi(context, loader);
             context.clickScreenButton("true_modmenu.button.mods");
             context.waitTicks(10);
             shot(context, "mods");
@@ -52,11 +59,49 @@ public final class ReleaseCheck implements FabricClientGameTest {
             world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ 0 0");
             context.waitTicks(40);
             shot(context, "first-person");
+            if (loader.isModLoaded("true_modmenu")) {
+                context.runOnClient(client -> client.gui.setScreen(new PauseScreen(true)));
+                context.waitForScreen(PauseScreen.class);
+                check(context.computeOnClient(client -> hasModsButton(client.gui.screen())), "the pause menu has no True ModMenu button");
+                check(context.computeOnClient(client -> modMenuWidgets(client.gui.screen())).isEmpty(), "Mod Menu's button is in the pause menu");
+                shot(context, "pause");
+                context.runOnClient(client -> client.gui.setScreen(null));
+                context.waitTicks(5);
+            }
             if (loader.isModLoaded("true_perspective")) {
                 views(context, world);
             }
         }
         LOGGER.info("[release-check] OK: {}", mods);
+    }
+
+    /**
+     * True ModMenu bundles the Mod Menu API (true_modmenuapi) for when Mod Menu is missing; next to Mod Menu the bundled copy
+     * must be left out, Mod Menu's buttons must be gone and True ModMenu's must be there (ADR-0020).
+     */
+    private static void modMenuApi(ClientGameTestContext context, FabricLoader loader) {
+        boolean modMenu = loader.isModLoaded("modmenu");
+        boolean bundled = loader.isModLoaded("true_modmenuapi");
+        check(bundled != modMenu, modMenu ? "the bundled Mod Menu API must step back for Mod Menu" : "the bundled Mod Menu API is not loaded");
+        check(context.computeOnClient(client -> hasModsButton(client.gui.screen())), "the title screen has no True ModMenu button");
+        List<String> foreign = context.computeOnClient(client -> modMenuWidgets(client.gui.screen()));
+        check(foreign.isEmpty(), "Mod Menu's buttons are on the title screen: " + foreign);
+        LOGGER.info("[release-check] Mod Menu API: {}", modMenu ? "Mod Menu's own (bundled copy left out)" : "bundled copy");
+    }
+
+    private static boolean hasModsButton(Screen screen) {
+        return Screens.getWidgets(screen).stream().anyMatch(w -> w.getMessage().getContents() instanceof TranslatableContents t
+                && "true_modmenu.button.mods".equals(t.getKey()));
+    }
+
+    private static List<String> modMenuWidgets(Screen screen) {
+        return Screens.getWidgets(screen).stream().map(w -> w.getClass().getName()).filter(n -> n.startsWith("com.terraformersmc.")).toList();
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
     }
 
     private static void views(ClientGameTestContext context, TestSingleplayerContext world) {

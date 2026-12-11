@@ -10,7 +10,9 @@ import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.core.settings.TrueConfigs;
 import net.mavenmc.modmenu.client.compat.ModMenuOverride;
 import net.mavenmc.modmenu.compat.ModMenuApiBridge;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 
 /**
  * Finds the settings screen of a mod: first the True settings screen (mods that registered a
@@ -29,9 +31,12 @@ public final class SettingsScreens {
         modMenuApiEnabled = enableModMenuApi;
     }
 
+    /** Minecraft's own options open for the "minecraft" entry, like in Mod Menu. */
+    private static final String MINECRAFT = "minecraft";
+
     /** Whether the mod has a settings screen. */
     public static boolean has(String modId) {
-        return TrueConfigs.find(modId).isPresent() || thirdParty().containsKey(modId);
+        return TrueConfigs.find(modId).isPresent() || thirdParty().containsKey(modId) || MINECRAFT.equals(modId);
     }
 
     /** Factory for the settings screen of the mod (argument: the screen to return to). */
@@ -42,7 +47,9 @@ public final class SettingsScreens {
         }
         Object factory = thirdParty().get(modId);
         if (factory == null) {
-            return Optional.empty();
+            return MINECRAFT.equals(modId)
+                    ? Optional.of(parent -> new OptionsScreen(parent, Minecraft.getInstance().options))
+                    : Optional.empty();
         }
         return Optional.of(parent -> bridge.create(factory, parent)
                 .filter(Screen.class::isInstance)

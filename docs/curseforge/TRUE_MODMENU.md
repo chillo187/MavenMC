@@ -1,6 +1,6 @@
 # True ModMenu – CurseForge page
 
-Follows `docs/curseforge/TEMPLATE.md`. Release: **0.2.0** (Beta). Paste only the contents of the blocks.
+Follows `docs/curseforge/TEMPLATE.md`. Release: **0.3.0** (Beta). Paste only the contents of the blocks.
 
 ## Mod Name
 ```text
@@ -9,13 +9,13 @@ True ModMenu
 
 ## Short Description
 ```text
-Browse, search and inspect every installed mod in one clean list, with a shared settings screen for all True mods.
+Browse, search and inspect every installed mod and open its settings, with one shared settings screen for all True mods.
 ```
 
 ## Full Description
 Paste with the editor set to Markdown:
 ```markdown
-True ModMenu shows every installed mod in a clean list with search, filters and detailed information on each one. It also gives all True mods one shared settings screen, so you can change their options in the same place. It runs on the client only and is not needed on servers.
+True ModMenu shows every installed mod in a clean list with search, filters and detailed information on each one, and opens the settings of every mod that offers them. All True mods share one settings screen, so you can change their options in the same place. It runs on the client only and is not needed on servers.
 
 ### Features
 #### Mods Button
@@ -36,6 +36,9 @@ Each mod shows its icon, version and authors, Website and Issues buttons, its de
 #### Dependency Check
 See what each mod requires, recommends or conflicts with, and whether the right version is installed.
 
+#### Settings of Every Mod
+Mods that offer a settings screen for mod lists open it with one click, without any other mod needed, and the Minecraft entry opens the game's options.
+
 #### True Settings Screen
 Every True mod gets the same settings screen with switches, sliders, choices and text fields, a reset button for each option, "Reset all" with confirmation, checks for invalid values and a note when a restart is needed.
 
@@ -49,8 +52,8 @@ All texts are available in English and German.
 The list opens in about 1 ms with 80 mods installed (measured in our automated tests).
 
 ### Compatibility
-- **Mod Menu** – confirmed by automated tests: when Mod Menu is installed, True ModMenu adds no Mods button of its own and the settings of every True mod open from Mod Menu's list.
-- **Sodium and Iris** – confirmed in a test run, also with an active shader pack.
+- **Mod Menu** – not needed. Confirmed by automated tests: when Mod Menu is installed too, True ModMenu takes its place – only True ModMenu's Mods buttons are shown and Mod Menu's list opens as True ModMenu's list. Mod Menu's own settings file is not changed.
+- **Sodium and Iris** – confirmed in a test run, also with an active shader pack; Iris's settings open from the list.
 - **True Perspective** – confirmed: its settings open in the True settings screen.
 - **Servers** – client-side only; nothing needs to be installed on the server.
 - **Forge and NeoForge** – not available; True ModMenu is made for Fabric only.
@@ -73,7 +76,7 @@ Never upload a jar from your own build folder – only this file passed the rele
 ## Upload form (not part of the page text)
 | Field | Value |
 |---|---|
-| File | `true_modmenu-0.2.0+mc26.3.jar` – workflow "Release check", artifact `release-jars` (run 48773108138), SHA-256 `5906d88df2e428ade204a73299161feb9cf7ae36cb905b4a0d438fdad7410b94` |
+| File | `true_modmenu-0.3.0+mc26.3.jar` – workflow "Release check", artifact `release-jars` |
 | Logo | `true_modmenu_logo.png` (400 × 400) |
 | Class / main category | Mods / Utility & QoL (also: Library API) |
 | License | All Rights Reserved |
@@ -82,10 +85,10 @@ Never upload a jar from your own build folder – only this file passed the rele
 | Environment | Client |
 | Relations | Fabric API – required dependency |
 
-## File changelog (0.2.0)
+## File changelog (0.3.0)
 ```markdown
-- Works with Mod Menu: the settings of every True mod open from Mod Menu's list; with Mod Menu installed, True ModMenu adds no Mods button of its own.
-- New details layout: header with icon, version and authors, Website and Issues buttons, clickable links, license and credits.
-- The details area has the same translucent background as the mod list.
+- Opens the settings of every mod that offers them for mod lists – no other mod needed; the Minecraft entry opens the game's options.
+- When Mod Menu is installed too, True ModMenu takes its place: only True ModMenu's Mods buttons are shown and Mod Menu's list opens as True ModMenu's list.
+- New details layout: header with icon, version and authors, Website and Issues buttons, clickable links, license and credits; the details area has the same translucent background as the mod list.
 - Requires True Core 0.4.0 (included in the file).
 ```

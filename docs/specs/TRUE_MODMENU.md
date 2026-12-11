@@ -65,10 +65,13 @@ third-party), show their details and dependencies, and open their settings in a 
   as textures, released when the screen closes.
 
 ### 3.4 Compatibility with Mod Menu
-- If the original **Mod Menu is installed**, both mods work side by side with their own buttons (owner
-  decision). Players who dislike two buttons uninstall one of them.
-- Third-party Mod Menu API support (F14) is a reflection bridge (ADR-0010): it works when the Mod Menu API
-  is present at runtime (Mod Menu installed) and can be switched off in True ModMenu's settings.
+- **Without Mod Menu**, True ModMenu works for every mod (owner decision 2026-12-11, ADR-0020): it bundles the Mod
+  Menu API (MIT) as the nested library `true_modmenuapi`, so third-party settings (F14) open without Mod Menu.
+- If the original **Mod Menu is installed**, True ModMenu takes its place (owner decision 2026-12-11, ADR-0020): its own
+  buttons stay, Mod Menu's buttons are not added, Mod Menu's list opens as True ModMenu's list; the bundled API copy is
+  left out and Mod Menu's own API is used.
+- Third-party Mod Menu API support (F14) is a reflection bridge (ADR-0010) and can be switched off in True ModMenu's
+  settings.
 
 ## 4. Design
 - **Vanilla Minecraft look** (owner decision): only standard Minecraft widgets and sprites (buttons, lists,
@@ -95,6 +98,6 @@ third-party), show their details and dependencies, and open their settings in a 
 - No other third-party code or assets.
 
 ## 8. Owner decisions (2026-12-02)
-1. Original Mod Menu installed as well: both run side by side (two buttons are acceptable).
+1. Original Mod Menu installed as well: True ModMenu takes its place (changed 2026-12-11, ADR-0020; before: side by side).
 2. Visual style: vanilla Minecraft look; custom looks come via resource packs.
 3. Reference: Mod Menu's public MIT-licensed source and docs may be read directly; no jar is needed.

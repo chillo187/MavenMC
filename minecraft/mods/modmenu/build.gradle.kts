@@ -10,6 +10,7 @@ loom {
         // Load true_core as its own mod in the development environment.
         register("true_core") {
             sourceSet("main", ":core")
+            sourceSet("client", ":core")
         }
     }
 }
@@ -32,6 +33,9 @@ val shaderPack by configurations.creating
 
 dependencies {
     implementation(project(":core"))
+    // True Core's client classes (True settings screen, ADR-0019).
+    "clientImplementation"(project(path = ":core", configuration = "clientClasses"))
+    "gametestImplementation"(project(path = ":core", configuration = "clientClasses"))
     // Bundle true_core into the jar (jar-in-jar, ADR-0006).
     include(project(":core"))
 

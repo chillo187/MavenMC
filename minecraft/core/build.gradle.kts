@@ -10,3 +10,16 @@ dependencies {
     // True settings screen. Not bundled; players without Mod Menu are not affected.
     "clientCompileOnly"("maven.modrinth:modmenu:${providers.gradleProperty("modmenu_version").get()}")
 }
+
+// Client classes of True Core (settings screen, Mod Menu entrypoint) for mods that compile against them:
+// `"clientImplementation"(project(path = ":core", configuration = "clientClasses"))`.
+// (A plain project dependency only exposes the main source set.)
+val clientClasses by configurations.creating {
+    isCanBeConsumed = true
+    isCanBeResolved = false
+}
+artifacts {
+    add(clientClasses.name, sourceSets.getByName("client").java.destinationDirectory) {
+        builtBy(tasks.named("compileClientJava"))
+    }
+}

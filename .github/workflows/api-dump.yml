@@ -37,6 +37,6 @@ jobs:
           MC=$(find ~/.gradle/caches /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/screens/TitleScreen.class" && echo "{}"' | head -1)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="/tmp/mm:$MC:$FAPI"
-          GT=$(find ~/.gradle/caches -name 'fabric-client-gametest-api-v1*.jar' | grep -v sources | tr '\n' ':')
-          for c in net.minecraft.client.gui.screens.PauseScreen net.fabricmc.fabric.api.client.gametest.v1.TestInput com.mojang.blaze3d.platform.InputConstants; do echo "===== PUB $c"; javap -cp "$CP:$GT" -public "$c" 2>&1 | grep -E "class|interface|PauseScreen\(|pressKey|holdKey|KEY_ESCAPE|getKey\(|Key " | head -40; done
+          echo "===== CODE compat"; javap -cp "$CP" -c -p com.terraformersmc.modmenu.ModMenuModMenuCompat 2>&1 | grep -E "Method |invoke|new|ldc" | head -40
+          javap -cp "$CP" -public net.minecraft.client.gui.screens.options.OptionsScreen 2>&1 | grep -E "class|OptionsScreen\(" ; javap -cp "$CP" -public net.minecraft.client.gui.screens.OptionsScreen 2>&1 | grep -E "class|OptionsScreen\("
           exit 0

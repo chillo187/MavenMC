@@ -52,6 +52,8 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             // Nether portal N: 12 blocks east of A's nether position, inside an obsidian box against lava and rock.
             int nx = Math.floorDiv(ax, 8) + 12;
             int nz = Math.floorDiv(az, 8);
+            // The nether has no blocks below y 0 (the test world is superflat at y -60), so N sits at a fixed height.
+            int ny = 70;
             // Decoy B: where vanilla looks when walking back through N.
             int bx = (nx + 1) * 8;
             int bz = nz * 8;
@@ -59,16 +61,16 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand("execute in " + NETHER + " run forceload add " + nx + " " + nz);
             world.getServer().runCommand("forceload add " + bx + " " + bz);
             context.waitTicks(40);
-            world.getServer().runCommand("execute in " + NETHER + " run fill " + (nx - 3) + " " + (y - 1) + " " + (nz - 3) + " "
-                    + (nx + 6) + " " + (y + 5) + " " + (nz + 3) + " minecraft:obsidian hollow");
-            world.getServer().runCommand("execute in " + NETHER + " run " + frame(nx, y, nz));
-            world.getServer().runCommand("execute in " + NETHER + " run " + light(nx, y, nz));
+            world.getServer().runCommand("execute in " + NETHER + " run fill " + (nx - 3) + " " + (ny - 1) + " " + (nz - 3) + " "
+                    + (nx + 6) + " " + (ny + 5) + " " + (nz + 3) + " minecraft:obsidian hollow");
+            world.getServer().runCommand("execute in " + NETHER + " run " + frame(nx, ny, nz));
+            world.getServer().runCommand("execute in " + NETHER + " run " + light(nx, ny, nz));
             world.getServer().runCommand(frame(ax, y, az));
             world.getServer().runCommand(light(ax, y, az));
             world.getServer().runCommand(frame(bx, y, bz));
             world.getServer().runCommand(light(bx, y, bz));
             context.waitTicks(10);
-            assertPortal(world, NETHER, nx, y, nz, "nether portal N");
+            assertPortal(world, NETHER, nx, ny, nz, "nether portal N");
             assertPortal(world, OVERWORLD, ax, y, az, "portal A");
             assertPortal(world, OVERWORLD, bx, y, bz, "decoy portal B");
             context.takeScreenshot("true_portals-portals-built");
@@ -76,8 +78,8 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             // 1. Smart Return off: vanilla takes the closer decoy B on the way back.
             setSmartReturn(context, false);
             travel(context, world, OVERWORLD, ax, y, az, NETHER);
-            leavePortal(context, world, NETHER, nx, y, nz);
-            Vec3 back = travel(context, world, NETHER, nx, y, nz, OVERWORLD);
+            leavePortal(context, world, NETHER, nx, ny, nz);
+            Vec3 back = travel(context, world, NETHER, nx, ny, nz, OVERWORLD);
             assertNear(back, bx, bz, "Smart Return off: back at the decoy portal B");
             context.takeScreenshot("true_portals-vanilla-decoy");
 
@@ -85,8 +87,8 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             setSmartReturn(context, true);
             leavePortal(context, world, OVERWORLD, bx, y, bz);
             travel(context, world, OVERWORLD, ax, y, az, NETHER);
-            leavePortal(context, world, NETHER, nx, y, nz);
-            back = travel(context, world, NETHER, nx, y, nz, OVERWORLD);
+            leavePortal(context, world, NETHER, nx, ny, nz);
+            back = travel(context, world, NETHER, nx, ny, nz, OVERWORLD);
             assertNear(back, ax, az, "Smart Return on: back at the origin portal A");
             context.takeScreenshot("true_portals-smart-return");
 

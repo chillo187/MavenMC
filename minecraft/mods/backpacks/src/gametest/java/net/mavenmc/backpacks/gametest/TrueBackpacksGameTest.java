@@ -491,7 +491,10 @@ public final class TrueBackpacksGameTest {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 12));
         check(ToolBelt.swap(player, 0) && player.getMainHandItem().is(Items.IRON_SWORD), "no swap with a non-tool in hand");
         check(player.getInventory().contains(new ItemStack(Items.STONE)), "the stone was lost");
+        ItemStack sword = player.getMainHandItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         check(!ToolBelt.swap(player, 5), "swapping nothing with an empty slot changed something");
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
 
         // Installed in the backpack's tool belt bay (no belt worn).
         BeltSlot.inventory(player).setItem(0, ItemStack.EMPTY);

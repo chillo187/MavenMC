@@ -37,8 +37,6 @@ jobs:
           MC=$(find ~/.gradle/caches /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/screens/TitleScreen.class" && echo "{}"' | head -1)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="/tmp/mm:$MC:$FAPI"
-          for c in $(find com/terraformersmc/modmenu/api -name '*.class' | sed 's/\.class$//;s|/|.|g'); do echo "===== API $c"; javap -cp "$CP" -p "$c"; done
-          for c in com.terraformersmc.modmenu.ModMenu com.terraformersmc.modmenu.ModMenuModMenuCompat com.terraformersmc.modmenu.config.ModMenuConfig com.terraformersmc.modmenu.gui.ModsScreen; do echo "===== P $c"; javap -cp "$CP" -p "$c" 2>&1 | head -80; done
-          for c in $(find com/terraformersmc/modmenu/mixin com/terraformersmc/modmenu/event com/terraformersmc/modmenu/gui/widget -name '*.class' 2>/dev/null | sed 's/\.class$//;s|/|.|g'); do echo "===== P $c"; javap -cp "$CP" -p "$c" 2>&1 | head -40; done
-          for c in $(find com/terraformersmc/modmenu -name '*.class' | grep -iE 'event/|mixin/|ModMenu.class|ModsScreen.class' | sed 's/\.class$//;s|/|.|g'); do echo "===== CODE $c"; javap -cp "$CP" -c -p "$c" 2>&1 | grep -E "invoke|getstatic|ldc|Method |instanceof" | head -120; done
+          for c in com.terraformersmc.modmenu.config.option.BooleanConfigOption com.terraformersmc.modmenu.config.option.ConfigOptionStorage com.terraformersmc.modmenu.config.ModMenuConfigManager; do echo "===== P $c"; javap -cp "$CP" -p "$c" 2>&1 | head -60; echo "===== CODE $c"; javap -cp "$CP" -c -p "$c" 2>&1 | grep -E "Method |invoke|getstatic|putstatic" | head -80; done
+          echo "===== CODE ModMenu.onInitializeClient"; javap -cp "$CP" -c -p com.terraformersmc.modmenu.ModMenu 2>&1 | sed -n '/onInitializeClient()/,/^$/p' | grep -E "invoke|getstatic" | head -40
           exit 0

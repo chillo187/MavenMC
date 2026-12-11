@@ -30,46 +30,15 @@ jobs:
           JAR=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/world/level/block/Block.class" && echo "{}"' | head -1)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           echo "JAR=$JAR"
-          JAR="$JAR:$FAPI"
-          for c in 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' net.minecraft.world.level.block.state.BlockBehaviour net.minecraft.world.entity.player.Player net.minecraft.core.registries.BuiltInRegistries net.minecraft.core.Registry net.minecraft.core.DefaultedRegistry net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents net.minecraft.world.level.block.SaplingBlock net.minecraft.world.level.block.state.BlockState; do
-            echo "===== PUBLIC $c"
-            javap -cp "$JAR" -public "$c" | grep -E "class|interface|DestroyProgress|DestroySpeed|getDestroySpeed|hasCorrectToolForDrops| BLOCK;|getKey|getOptional|getValue|containsKey|KeyMapping\(|Category|register|consumeClick|isDown|END_CLIENT_TICK|canSurvive|KEYSYM|UNKNOWN|getId" || echo "MISSING $c"
+          for f in $(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources); do unzip -l "$f" | grep -oE 'net/fabricmc/fabric/api/(entity/event|attachment)/[^ ]*\.class' ; done | sort -u | head -40
+          CP="$JAR:$FAPI"
+          for c in net.minecraft.world.level.block.NetherPortalBlock net.minecraft.world.level.portal.PortalForcer net.minecraft.world.entity.PortalProcessor net.minecraft.world.level.portal.TeleportTransition net.minecraft.world.level.block.Portal; do
+            echo "===== PRIVATE $c"; javap -cp "$CP" -p "$c" || echo "MISSING $c"
           done
-          find ~/.gradle/caches -name 'fabric-key*.jar' | head -3
-          exit 0
-          for c in \
-            net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$Before' \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$After' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry \
-            'net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry$Builder' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentTarget \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentType \
-            net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback \
-            net.minecraft.tags.BlockTags \
-            net.minecraft.tags.ItemTags \
-            net.minecraft.world.level.block.LeavesBlock \
-            net.minecraft.world.level.block.Block \
-            net.minecraft.world.level.block.state.BlockBehaviour \
-            'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' \
-            net.minecraft.world.level.Level \
-            net.minecraft.server.level.ServerLevel \
-            net.minecraft.world.item.ItemStack \
-            net.minecraft.world.item.BlockItem \
-            net.minecraft.world.item.context.BlockPlaceContext \
-            net.minecraft.world.entity.Display \
-            'net.minecraft.world.entity.Display$BlockDisplay' \
-            com.mojang.math.Transformation \
-            net.minecraft.world.entity.Entity \
-            net.minecraft.world.entity.player.Player \
-            net.minecraft.server.level.ServerPlayer \
-            net.minecraft.world.level.chunk.ChunkAccess \
-            net.minecraft.world.level.chunk.LevelChunk \
-            net.minecraft.world.item.enchantment.EnchantmentHelper \
-            net.minecraft.world.entity.EntityType \
-            net.minecraft.sounds.SoundEvents \
-            net.minecraft.core.particles.BlockParticleOption \
-            net.minecraft.core.BlockPos ; do
-          echo "===== $c"
-            javap -cp "$JAR" -protected "$c" || echo "MISSING $c"
+          for c in net.minecraft.world.entity.Entity net.minecraft.world.entity.LivingEntity net.minecraft.server.level.ServerPlayer net.minecraft.server.level.ServerLevel net.minecraft.world.level.Level; do
+            echo "===== GREP $c"; javap -cp "$CP" -p "$c" | grep -iE "portal|teleport|dimension|lastPos|OVERWORLD|NETHER|isOnPortalCooldown|getUUID\(|blockPosition\(|class " || echo "MISSING $c"
           done
+          for c in net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents 'net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents$AfterPlayerChange' 'net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents$AfterEntityChange' net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents 'net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents$AfterPlayerChange' 'net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents$AfterEntityChange' net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents 'net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents$CopyFrom' net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry 'net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry$Builder' net.fabricmc.fabric.api.attachment.v1.AttachmentType net.fabricmc.fabric.api.attachment.v1.AttachmentTarget net.minecraft.world.level.gamerules.GameRules net.minecraft.gametest.framework.GameTestHelper net.minecraft.core.UUIDUtil net.minecraft.world.level.border.WorldBorder; do
+            echo "===== PUBLIC $c"; javap -cp "$CP" -public "$c" | grep -vE "^\s*$" | head -120 || echo "MISSING $c"
+          done
+          javap -cp "$CP" -public net.minecraft.world.level.gamerules.GameRules | grep -iE "portal|nether" || true

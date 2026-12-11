@@ -88,6 +88,13 @@ public final class AttackClient {
         if (wielding.isEmpty() || maceSmash(player)) {
             return false;
         }
+        // Looking at an entity that is no opponent (item frame, painting, armor stand, boat, minecart, …): vanilla's
+        // attack click stays, so a frame drops its item and a boat breaks (request of True Essentials, 2026-12-11).
+        if (minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult entityHit
+                && (!(entityHit.getEntity() instanceof net.minecraft.world.entity.LivingEntity)
+                || entityHit.getEntity() instanceof net.minecraft.world.entity.decoration.ArmorStand)) {
+            return false;
+        }
         // Looking at a block: vanilla mining stays – except for blocks without collision (grass, flowers, cobwebs, …)
         // with an enemy behind them, which weapons swing through. The empty hand still picks them.
         if (minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK

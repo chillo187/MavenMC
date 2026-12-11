@@ -3,7 +3,6 @@ package net.mavenmc.portals;
 import net.fabricmc.api.ModInitializer;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.portals.config.PortalsConfig;
-import net.mavenmc.portals.command.TruePortalsCommands;
 import net.mavenmc.portals.link.PortalRouter;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -34,7 +33,6 @@ public final class TruePortals implements ModInitializer {
     public void onInitialize() {
         config = ManagedConfig.register(MOD_ID, PortalsConfig.SPEC, PortalsConfig.SETTINGS);
         PortalRouter.register();
-        TruePortalsCommands.register();
         LOGGER.info("[{}] Initialized (smart return {}, fixed links {}, piglin spawning {}).", MOD_ID,
                 onOff(config.get().smartReturn()), onOff(config.get().fixedLinks()), onOff(config.get().piglinSpawning()));
     }

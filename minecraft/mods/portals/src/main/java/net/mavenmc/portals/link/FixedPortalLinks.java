@@ -60,7 +60,7 @@ public final class FixedPortalLinks {
         }
     }
 
-    /** The link of the portal at this block (for the admin command). */
+    /** The link of the portal at this block (for the later portal-editing item). */
     public static Optional<FixedLink> linkOf(ServerLevel level, BlockPos portalBlock) {
         return box(level, portalBlock).flatMap(box -> FixedLinkData.get(level.getServer()).links().findFor(key(level.dimension()), box));
     }

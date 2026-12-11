@@ -4,6 +4,10 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.Optional;
 import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.link.PortalRouter;
+import net.mavenmc.portals.shape.FreeShapes;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -14,6 +18,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Nether portal hooks. Fabric API has no event for either point, so a mixin is needed.
@@ -39,6 +44,20 @@ public abstract class NetherPortalBlockMixin {
     private void truePortals$piglinSpawning(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
         if (!TruePortals.config().piglinSpawning()) {
             ci.cancel();
+        }
+    }
+
+    /**
+     * Free shapes: vanilla closes a portal after a neighbour change unless it finds a full obsidian rectangle. A portal
+     * of any form (or with other frame blocks from the settings) stays open while its frame is still closed (as in
+     * Custom Nether Portals, but checked with the real shape instead of "neighbour is obsidian").
+     */
+    @Inject(method = "updateShape", at = @At("RETURN"), cancellable = true)
+    private void truePortals$keepFreeShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+                                           BlockPos neighborPos, BlockState neighborState, RandomSource random,
+                                           CallbackInfoReturnable<BlockState> cir) {
+        if (cir.getReturnValue().isAir() && FreeShapes.stillClosed(level, pos, state)) {
+            cir.setReturnValue(state);
         }
     }
 }

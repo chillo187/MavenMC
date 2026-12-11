@@ -1,6 +1,6 @@
 # Specification: True Portals
 
-- **Status:** P0 analysis 2026-12-11; all recommendations in section 7 approved by the owner 2026-12-11. TP1 built and checked; TP2 built.
+- **Status:** P0 analysis 2026-12-11; all recommendations in section 7 approved by the owner 2026-12-11. TP1 built and checked; TP2 and TP3a built (owner checks later in one go).
 - **Mod:** True Portals, id `true_portals`, package `net.mavenmc.portals`, folder `minecraft/mods/portals`.
 - **Chat:** True Portals (own chat).
 
@@ -15,7 +15,9 @@ modpack makers. One shared portal core for nether, end and custom portals.
 - Owner rule 2026-12-11: where a reference mod already has working code, **take it, adapt it and optimise it** instead of
   writing it again. Licence questions are handled by the owner. Missing reference files: ask him.
 - Feature rule (2026-12-08): only what the reference mods really provide; own ideas only as "EIGENER VORSCHLAG".
-- Settings only through the True settings screen or commands; no foreign mod names in visible texts.
+- Settings only through the True settings screen; no foreign mod names in visible texts.
+- No commands for portals (owner 2026-12-11): inspecting and editing portals comes later as an item with a GUI.
+  Propose only what the owner approved; repeat his choices back before building.
 
 ## 2. Reference analysis (P0, 2026-12-11)
 Source = what was actually read. Versions are the newest the owner sent or the newest public branch.
@@ -69,8 +71,8 @@ Every signature is still checked with the api-dump workflow before coding.
 | # | Content | Main reference |
 |---|---|---|
 | TP1 | Mod skeleton, settings page; **Smart Return** for nether portals; piglin spawning switch; game test for vehicles with passengers | NetherPortalFix, No Piglin Portals, Passengers Portal Fix |
-| TP2 | **Fixed links**: a lit nether portal pair stays linked (both ways), even if a closer portal is built; admin commands (show / remove link) | Custom Portal API link storage |
-| TP3 | **Free nether portal shapes** incl. horizontal portals, frame block list as a setting | Custom Nether Portals, Wormhole |
+| TP2 | **Fixed links**: a lit nether portal pair stays linked (both ways), even if a closer portal is built (no commands – owner 2026-12-11) | Custom Portal API link storage |
+| TP3 | **Free nether portal shapes** incl. horizontal portals, frame block list as a setting (TP3a vertical shapes, TP3b lying portals) | Custom Nether Portals, Wormhole |
 | TP4 | **Own portal types by datapack** (frame, target dimension, colour, ignition, flat) | Custom Portal API, Immersive Portals `custom_portal_gen` |
 | TP5 | **Warp portals** in survival (Portal Stick / wand, same-dimension targets, entity filters) | Warp Portals |
 | TP6 | **Portal network**: several named, coloured targets per portal, selection screen, private/public | Wormhole, Portality |
@@ -126,7 +128,26 @@ dimension. Disabled features register no tick handlers. Compatibility is checked
   one link per portal (portal = box of its blocks), chunk index for lookups. Reference: Custom Portal API's
   `PortalLinkingStorage` (one map per dimension keyed by the frame block, both directions, always dirty) – improved:
   box instead of one block, saved only after a change, no stealing of existing links, broken links removed.
-- Commands (operators): `/trueportals link [pos]` shows the link of the portal you look at, `/trueportals unlink [pos]`
-  removes it and every link that leads into it. Texts with English fallback for players without the mod.
-- Tests: unit tests for the store; server game tests (both ways, no stealing, broken link, unlink); client game test
+- No commands (owner decision 2026-12-11: the admin commands were removed again). Portals are inspected and edited
+  later with an item and a GUI (concept chapters 3–4); `FixedPortalLinks.linkOf/works/unlink` are kept for it.
+- Tests: unit tests for the store; server game tests (both ways, no stealing, broken link, removing a link); client game test
   with the decoy portal (fixed links on, Smart Return off → back at A).
+
+### TP3 – free portal shapes (in two steps)
+**TP3a (built):** settings "Free portal shapes" (default off – concept: vanilla stays unchanged unless switched on),
+"Frame blocks" (text, block ids separated by commas, default `minecraft:obsidian`), "Largest portal" (1–1024 inside
+blocks, default 441 = vanilla's 21 × 21).
+- Lighting: fire placed inside a closed frame of any form in a vertical plane opens a nether portal
+  (`BaseFireBlock.onPlace`, HEAD) – covers flint and steel, fire charges, dispensers and spreading fire. Light it at the
+  bottom like a vanilla portal (fire needs a block below).
+- Staying open: vanilla closes a portal after a neighbour change unless it finds an obsidian rectangle; with free shapes
+  on, a portal stays open while its real frame is still closed (`NetherPortalBlock.updateShape`, RETURN).
+- Detection `shape/FrameShape`: flood fill in the plane over four neighbours, no corners needed, fails on a wrong block
+  or above the size limit. Reference: Custom Nether Portals (`PortalShapeDetector`, obsidian only, 256 blocks, shape
+  cache, keeps portals when a neighbour is obsidian) – improved: frame list and size as settings, validation with the
+  real shape instead of the neighbour block.
+- Tests: unit tests (rectangle, any form, single block, open frame, wrong block, size limit, other plane); server game
+  tests; client game test (arch lit with fire, survives a frame swap, carries the player, closes when broken).
+
+**TP3b (next):** horizontal (lying) nether portals – needs one own portal block (as in Custom Nether Portals), so this
+part needs True Portals on the client as well.

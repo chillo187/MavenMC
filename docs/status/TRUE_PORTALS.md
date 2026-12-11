@@ -2,8 +2,8 @@
 _Owned by the True Portals chat. Only that chat edits this file._
 
 **Current (2026-12-11):** TP1 (Smart Return, piglin switch) checked by the owner. TP2 built: fixed links (setting,
-off by default, for players, mobs and items), `/trueportals link|unlink`; waiting for owner check. Shared mixin targets:
-`NetherPortalBlock.getExitPortal`, `NetherPortalBlock.randomTick`.
+off by default, for players, mobs and items); admin commands removed again (owner 2026-12-11: editing comes later as an item with a GUI). TP3a built (free vertical portal shapes, off by default). Owner checks visually later, collected. Shared mixin targets:
+`NetherPortalBlock.getExitPortal`, `NetherPortalBlock.randomTick`, `NetherPortalBlock.updateShape`, `BaseFireBlock.onPlace`.
 
 Not covered by automated tests: the piglin switch beyond the mixin applying (spawning is random); checked visually.
 
@@ -15,4 +15,4 @@ public repositories.
 - (none)
 
 ## History
-- 2026-12-11: chat started; P0 analysis and spec draft; owner approved all recommendations; TP1 built and checked by the owner; TP2 built (fixed links off by default, for everything).
+- 2026-12-11: chat started; P0 analysis and spec draft; owner approved all recommendations; TP1 built and checked by the owner; TP2 built (fixed links off by default, for everything); commands removed on the owner's request; owner checks later in one go; TP3a built.

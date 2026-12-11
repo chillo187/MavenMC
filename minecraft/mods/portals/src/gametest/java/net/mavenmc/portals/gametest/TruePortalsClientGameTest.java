@@ -31,6 +31,7 @@ import org.slf4j.LoggerFactory;
  *   <li>Fixed links on (Smart Return off): A → N → back = A.</li>
  *   <li>Passengers: a boat with a pig travels together.</li>
  *   <li>Riding: a player on a horse goes through a portal and still rides it in the nether.</li>
+ *   <li>Free shapes: an arch-shaped frame lights, survives a frame block swap, carries the player, closes when broken.</li>
  * </ol>
  */
 public final class TruePortalsClientGameTest implements FabricClientGameTest {
@@ -147,7 +148,33 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("The player no longer rides the horse after the nether portal");
             }
             context.takeScreenshot("true_portals-horse-in-nether");
-            LOGGER.info("[client-gametest] True Portals: smart return, fixed links, vanilla fallback and riding through portals work");
+
+            // 5. Free shapes: an arch-shaped frame with one crying obsidian block lights with fire, stays open when a frame
+            //    block is swapped for another frame block, and a player travels through it.
+            context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withFreeShapes(true)
+                    .withFrameBlocks("minecraft:obsidian, minecraft:crying_obsidian")));
+            int fx = spawn.getX() + 8;
+            int fz = spawn.getZ() - 8;
+            world.getServer().runCommand("execute in " + OVERWORLD + " run forceload add " + fx + " " + fz);
+            world.getServer().runCommand("execute in " + OVERWORLD + " run tp @a " + (fx + 2) + " " + (y + 1) + " " + (fz - 3));
+            context.waitTicks(80);
+            for (String cmd : archFrame(fx, y, fz)) {
+                world.getServer().runCommand(cmd);
+            }
+            world.getServer().runCommand("setblock " + (fx + 1) + " " + (y + 1) + " " + fz + " minecraft:fire");
+            context.waitTicks(5);
+            assertArch(world, fx, y, fz, true, "free shape lit with fire");
+            world.getServer().runCommand("setblock " + (fx + 4) + " " + (y + 2) + " " + fz + " minecraft:crying_obsidian");
+            context.waitTicks(5);
+            assertArch(world, fx, y, fz, true, "free shape still open after a frame block was swapped");
+            context.takeScreenshot("true_portals-free-shape");
+            travel(context, world, OVERWORLD, fx, y, fz, NETHER);
+            world.getServer().runCommand("execute in " + OVERWORLD + " run setblock " + (fx + 2) + " " + (y + 4) + " " + fz + " minecraft:air");
+            context.waitTicks(5);
+            assertArch(world, fx, y, fz, false, "free shape closed after its frame broke");
+            context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withFreeShapes(false)
+                    .withFrameBlocks("minecraft:obsidian")));
+            LOGGER.info("[client-gametest] True Portals: smart return, fixed links, free shapes, vanilla fallback and riding through portals work");
         }
     }
 
@@ -182,6 +209,43 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
     private static void leavePortal(ClientGameTestContext context, TestSingleplayerContext world, String dimension, int x, int y, int z) {
         world.getServer().runCommand("execute in " + dimension + " run tp @a " + (x + 2) + " " + (y + 1) + " " + (z + 2.5));
         context.waitTicks(80);
+    }
+
+    /** Inside blocks (dx, dy) of the arch: two full rows of three and the middle block on top. */
+    private static final int[][] ARCH = {{1, 1}, {2, 1}, {3, 1}, {1, 2}, {2, 2}, {3, 2}, {2, 3}};
+
+    /** setblock commands for an obsidian frame around {@link #ARCH} in the x plane at (x, y, z); corners left out. */
+    private static java.util.List<String> archFrame(int x, int y, int z) {
+        java.util.Set<String> inside = new java.util.HashSet<>();
+        for (int[] c : ARCH) {
+            inside.add(c[0] + "," + c[1]);
+        }
+        java.util.List<String> commands = new java.util.ArrayList<>();
+        for (int[] c : ARCH) {
+            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int dx = c[0] + d[0];
+                int dy = c[1] + d[1];
+                if (!inside.contains(dx + "," + dy)) {
+                    commands.add("setblock " + (x + dx) + " " + (y + dy) + " " + z + " minecraft:obsidian");
+                }
+            }
+        }
+        return commands;
+    }
+
+    private static void assertArch(TestSingleplayerContext world, int x, int y, int z, boolean lit, String what) {
+        int portals = world.getServer().computeOnServer(server -> {
+            int count = 0;
+            for (int[] c : ARCH) {
+                if (server.overworld().getBlockState(new BlockPos(x + c[0], y + c[1], z)).is(Blocks.NETHER_PORTAL)) {
+                    count++;
+                }
+            }
+            return count;
+        });
+        if (portals != (lit ? ARCH.length : 0)) {
+            throw new AssertionError(what + ": " + portals + " of " + ARCH.length + " portal blocks");
+        }
     }
 
     /** Fails early with a clear message if building a portal did not work (e.g. its chunk was not loaded yet). */

@@ -6,10 +6,11 @@
   "true_portals.config.fixedLinks.tooltip": "Once something travels between two nether portals, they stay linked for everyone and everything – even if another portal is built closer. Off: the normal search picks the closest portal (vanilla, e.g. for farms).",
   "true_portals.config.piglinSpawning": "Piglins spawn from portals",
   "true_portals.config.piglinSpawning.tooltip": "On: zombified piglins spawn from nether portals in the overworld like in vanilla. Off: nether portals spawn no piglins (portal-based farms stop working).",
-  "true_portals.command.not_a_portal": "No nether portal there.",
-  "true_portals.command.link": "This portal is linked to %s at %s.",
-  "true_portals.command.link_broken": "This portal was linked to %s at %s, but that portal is gone. The link is removed on the next trip.",
-  "true_portals.command.no_link": "This portal has no fixed link.",
-  "true_portals.command.unlinked": "Link removed (%s entries). The next trip links the portal again if fixed links are on.",
-  "true_portals.command.fixed_links_off": "Note: fixed links are switched off in the settings."
+  "true_portals.config.category.portal_shapes": "Portal shapes",
+  "true_portals.config.freeShapes": "Free portal shapes",
+  "true_portals.config.freeShapes.tooltip": "Nether portals light in closed frames of any form – circles, arches, single blocks – not only rectangles. Off: vanilla rectangles only.",
+  "true_portals.config.frameBlocks": "Frame blocks",
+  "true_portals.config.frameBlocks.tooltip": "Block ids that count as frame for free shapes, separated by commas, e.g. minecraft:obsidian, minecraft:crying_obsidian. Unknown ids are ignored; an empty list means obsidian.",
+  "true_portals.config.maxPortalSize": "Largest portal (blocks inside)",
+  "true_portals.config.maxPortalSize.tooltip": "Most blocks inside a free-shape portal. 441 is vanilla's largest portal (21 x 21)."
 }

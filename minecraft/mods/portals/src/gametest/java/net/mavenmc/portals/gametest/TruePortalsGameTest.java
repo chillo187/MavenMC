@@ -7,6 +7,7 @@ import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.link.ReturnLink;
 import net.mavenmc.portals.link.ReturnLinks;
 import net.mavenmc.portals.link.SmartReturn;
+import net.mavenmc.portals.shape.FreeShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -162,6 +163,66 @@ public final class TruePortalsGameTest {
         helper.assertValueEqual(2, FixedPortalLinks.unlink(level, a), "removed links");
         helper.assertTrue(FixedPortalLinks.linkOf(level, a).isEmpty(), "a unlinked");
         helper.assertTrue(FixedPortalLinks.linkOf(level, b).isEmpty(), "b unlinked");
+        helper.succeed();
+    }
+
+    /** Inside blocks (x, y) of an arch-like free shape in the x plane at z = 2: three rows, the top one only in the middle. */
+    private static final int[][] ARCH = {{1, 1}, {2, 1}, {3, 1}, {1, 2}, {2, 2}, {3, 2}, {2, 3}};
+
+    /** Builds an obsidian frame around the given inside blocks in the x plane (z fixed); corners are left out. */
+    private static void buildFrame(GameTestHelper helper, int[][] inside, int z) {
+        java.util.Set<Long> cells = new java.util.HashSet<>();
+        for (int[] c : inside) {
+            cells.add(BlockPos.asLong(c[0], c[1], z));
+        }
+        for (int[] c : inside) {
+            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + d[0];
+                int y = c[1] + d[1];
+                if (!cells.contains(BlockPos.asLong(x, y, z))) {
+                    helper.setBlock(x, y, z, Blocks.OBSIDIAN);
+                }
+            }
+        }
+    }
+
+    @GameTest
+    public void aClosedFrameOfAnyFormOpensAPortal(GameTestHelper helper) {
+        buildFrame(helper, ARCH, 2);
+        helper.assertTrue(FreeShapes.open(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 2)), 441), "portal opened");
+        for (int[] c : ARCH) {
+            helper.assertBlockPresent(Blocks.NETHER_PORTAL, c[0], c[1], 2);
+        }
+        helper.assertBlockNotPresent(Blocks.NETHER_PORTAL, 1, 3, 2);
+        helper.assertBlockNotPresent(Blocks.NETHER_PORTAL, 3, 3, 2);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void anOpenFrameOpensNothing(GameTestHelper helper) {
+        buildFrame(helper, ARCH, 2);
+        helper.setBlock(4, 2, 2, Blocks.AIR);
+        helper.assertTrue(!FreeShapes.open(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 2)), 441), "no portal in an open frame");
+        helper.assertBlockNotPresent(Blocks.NETHER_PORTAL, 1, 1, 2);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theSizeLimitIsRespected(GameTestHelper helper) {
+        buildFrame(helper, ARCH, 2);
+        helper.assertTrue(!FreeShapes.open(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 2)), 6), "7 blocks inside, limit 6");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aFreeShapeIsClosedUntilItsFrameBreaks(GameTestHelper helper) {
+        buildFrame(helper, ARCH, 2);
+        BlockPos inside = helper.absolutePos(new BlockPos(2, 3, 2));
+        FreeShapes.open(helper.getLevel(), inside, 441);
+        var portal = helper.getLevel().getBlockState(inside);
+        helper.assertTrue(FreeShapes.closedFrame(helper.getLevel(), inside, portal, 441), "frame closed");
+        helper.getLevel().setBlock(helper.absolutePos(new BlockPos(2, 4, 2)), Blocks.AIR.defaultBlockState(), 2);
+        helper.assertTrue(!FreeShapes.closedFrame(helper.getLevel(), inside, portal, 441), "frame broken");
         helper.succeed();
     }
 }

@@ -5,5 +5,6 @@
   closer (TP1).
 - Setting to switch off piglins spawning from nether portals (TP1).
 - Fixed links (setting, off by default): once something travels between two nether portals, they stay linked for
-  players, mobs and items, even if another portal is built closer; `/trueportals link` and `/trueportals unlink` for
-  operators (TP2).
+  players, mobs and items, even if another portal is built closer (TP2).
+- Free portal shapes (setting, off by default): nether portals in closed frames of any form, frame blocks and largest
+  size in the settings (TP3a).

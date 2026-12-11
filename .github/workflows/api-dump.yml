@@ -37,6 +37,6 @@ jobs:
           MC=$(find ~/.gradle/caches /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/screens/TitleScreen.class" && echo "{}"' | head -1)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="/tmp/mm:$MC:$FAPI"
-          for c in com.terraformersmc.modmenu.config.option.BooleanConfigOption com.terraformersmc.modmenu.config.option.ConfigOptionStorage com.terraformersmc.modmenu.config.ModMenuConfigManager; do echo "===== P $c"; javap -cp "$CP" -p "$c" 2>&1 | head -60; echo "===== CODE $c"; javap -cp "$CP" -c -p "$c" 2>&1 | grep -E "Method |invoke|getstatic|putstatic" | head -80; done
-          echo "===== CODE ModMenu.onInitializeClient"; javap -cp "$CP" -c -p com.terraformersmc.modmenu.ModMenu 2>&1 | sed -n '/onInitializeClient()/,/^$/p' | grep -E "invoke|getstatic" | head -40
+          GT=$(find ~/.gradle/caches -name 'fabric-client-gametest-api-v1*.jar' | grep -v sources | tr '\n' ':')
+          for c in net.minecraft.client.gui.screens.PauseScreen net.fabricmc.fabric.api.client.gametest.v1.TestInput com.mojang.blaze3d.platform.InputConstants; do echo "===== PUB $c"; javap -cp "$CP:$GT" -public "$c" 2>&1 | grep -E "class|interface|PauseScreen\(|pressKey|holdKey|KEY_ESCAPE|getKey\(|Key " | head -40; done
           exit 0

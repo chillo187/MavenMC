@@ -627,6 +627,11 @@ public final class TrueBackpacksGameTest {
         BackpackPickup.insert(player, dirt);
         check(dirt.isEmpty(), "with the magnet, collected items must go into the backpack first");
         check(new BackpackContainer(BackSlot.worn(player)).getItem(0).is(Items.DIRT), "dirt not in the backpack");
+        // Owner bug 2026-12-11: with the backpack open, collected items must show in the open menu at once.
+        check(BackpackItem.openWorn(player), "worn backpack did not open");
+        ItemStack stone = new ItemStack(Items.COBBLESTONE, 5);
+        BackpackPickup.insert(player, stone);
+        check(player.containerMenu.getSlot(1).getItem().is(Items.COBBLESTONE), "the open backpack menu did not show the item");
         helper.succeed();
     }
 

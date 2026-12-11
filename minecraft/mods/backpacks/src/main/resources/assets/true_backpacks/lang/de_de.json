@@ -111,5 +111,6 @@
   "gui.true_backpacks.module.off": "Aus",
   "gui.true_backpacks.module.shown": "Gegenstände am Spieler sichtbar",
   "gui.true_backpacks.module.hidden": "Gegenstände am Spieler ausgeblendet",
-  "gui.true_backpacks.module.switch": "Klicken zum Umschalten"
+  "gui.true_backpacks.module.switch": "Klicken zum Umschalten",
+  "tooltip.true_backpacks.slot.belt": "Gürtel"
 }

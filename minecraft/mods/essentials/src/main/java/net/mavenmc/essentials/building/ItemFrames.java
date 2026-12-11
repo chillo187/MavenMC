@@ -77,7 +77,7 @@ public final class ItemFrames {
         if (settings.lockFrames() && held.is(Items.SHEARS) && locked) {
             if (!level.isClientSide()) {
                 frame.removeTag(LOCK_TAG);
-                level.playSound(null, frame.blockPosition(), SoundEvents.AXE_WAX_OFF, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(null, frame.blockPosition(), SoundEvents.AXE_WAX_OFF.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
             }
             return InteractionResult.SUCCESS;
         }
@@ -97,7 +97,10 @@ public final class ItemFrames {
             frame.removeTag(GLASS_TAG);
             frame.setInvisible(false);
             if (!player.getAbilities().instabuild) {
-                player.getInventory().placeItemBackInInventory(new ItemStack(Items.GLASS_PANE));
+                ItemStack pane = new ItemStack(Items.GLASS_PANE);
+                if (!player.getInventory().add(pane)) {
+                    player.drop(pane, false);
+                }
             }
             level.playSound(null, frame.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.6F, 1.4F);
         }

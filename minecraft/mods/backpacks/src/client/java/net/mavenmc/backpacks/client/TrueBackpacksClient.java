@@ -43,6 +43,9 @@ public final class TrueBackpacksClient implements ClientModInitializer {
         // Animated End Crystal on the back (Trinkets render element, used by trinkets/end_crystal_backpack.json).
         eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElements.ID_MAPPER.put(
                 TrueBackpacks.id("spinning_crystal"), SpinningCrystalElement.CODEC);
+        // Worn quiver and tool belt (M4; trinkets/quiver.json, trinkets/tool_belt.json).
+        eu.pb4.trinkets.api.client.renderer.element.TrinketRenderElements.ID_MAPPER.put(
+                TrueBackpacks.id("worn_module"), WornModuleElement.CODEC);
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
         KeyMappingHelper.registerKeyMapping(WHEEL_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(TrueBackpacksClient::tick);

@@ -1,0 +1,45 @@
+{
+  "target": [
+    "true_backpacks:tool_belt"
+  ],
+  "render": [
+    {
+      "type": "true_backpacks:worn_module",
+      "module": "tool_belt",
+      "model_part": "body",
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "transformation": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "left_rotation": {
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "angle": 0
+        },
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "right_rotation": {
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "angle": 0
+        }
+      }
+    }
+  ]
+}

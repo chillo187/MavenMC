@@ -1,0 +1,86 @@
+{
+  "credit": "Quiver model from Simple Quiver by Strubbelkopp (MIT), recoloured",
+  "textures": {
+    "0": "true_backpacks:item/quiver_worn",
+    "particle": "true_backpacks:item/quiver_worn"
+  },
+  "elements": [
+    {
+      "from": [
+        6.0,
+        0.0,
+        3.0
+      ],
+      "to": [
+        10.0,
+        12.0,
+        6.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1.5,
+            0.0,
+            3.5,
+            1.5
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            0.0,
+            5.5,
+            1.5
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            1.5,
+            1.5,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.5,
+            1.5,
+            3.5,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            1.5,
+            5.0,
+            7.5
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            5.0,
+            1.5,
+            7.0,
+            7.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.0,
+          6.0,
+          8.0
+        ],
+        "axis": "z",
+        "angle": 30
+      }
+    }
+  ]
+}

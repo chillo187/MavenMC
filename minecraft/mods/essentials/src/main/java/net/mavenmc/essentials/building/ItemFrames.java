@@ -99,7 +99,7 @@ public final class ItemFrames {
             if (!player.getAbilities().instabuild) {
                 ItemStack pane = new ItemStack(Items.GLASS_PANE);
                 if (!player.getInventory().add(pane)) {
-                    player.drop(pane, false, false);
+                    frame.spawnAtLocation((ServerLevel) level, pane);
                 }
             }
             level.playSound(null, frame.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.6F, 1.4F);

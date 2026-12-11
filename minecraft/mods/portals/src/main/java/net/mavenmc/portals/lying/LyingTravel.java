@@ -1,6 +1,7 @@
 package net.mavenmc.portals.lying;
 
 import java.util.Optional;
+import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.link.PortalBox;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -53,6 +54,7 @@ public final class LyingTravel {
             Optional<BlockUtil.FoundRectangle> created = upright.isPresent()
                     ? Optional.empty()
                     : target.getPortalForcer().createPortal(scaled, Direction.Axis.X);
+            PortalColors.colorCreatedPortal(target, created);
             if (upright.isEmpty() && created.isEmpty()) {
                 return null;
             }

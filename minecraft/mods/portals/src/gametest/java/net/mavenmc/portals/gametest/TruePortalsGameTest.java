@@ -2,6 +2,8 @@ package net.mavenmc.portals.gametest;
 
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.mavenmc.portals.color.PortalColor;
+import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.link.FixedPortalLinks;
 import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.link.ReturnLink;
@@ -17,9 +19,19 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.BlockUtil;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Server game tests for True Portals (default settings: Smart Return on, piglin spawning on). The portals are real
@@ -278,6 +290,76 @@ public final class TruePortalsGameTest {
                 .filter(t -> t.id().toString().equals("true_portals_gametest:glowstone_end")).findFirst().orElseThrow();
         helper.assertTrue(type.frames().contains(Blocks.GLOWSTONE), "frame block resolved");
         helper.assertValueEqual(Level.END, type.to(), "target dimension");
+        helper.succeed();
+    }
+
+    private static void assertPortalColor(GameTestHelper helper, BlockPos lowerLeft, int width, int height, PortalColor expected) {
+        for (int dx = 0; dx < width; dx++) {
+            for (int dy = 0; dy < height; dy++) {
+                PortalColor actual = PortalColors.colorOf(helper.getLevel().getBlockState(lowerLeft.offset(dx, dy, 0)));
+                helper.assertValueEqual(expected, actual, "colour at " + dx + "/" + dy);
+            }
+        }
+    }
+
+    /** Item by id (the dye constants are looked up through the registry). */
+    private static Item item(String id) {
+        return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id));
+    }
+
+    private static InteractionResult useDye(GameTestHelper helper, ServerPlayer player, BlockPos pos) {
+        return PortalColors.useDye(player, helper.getLevel(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
+    }
+
+    @GameTest
+    public void aDyeColorsTheWholePortalAndIsUsedUp(GameTestHelper helper) {
+        BlockPos portal = buildPortal(helper, 0, 1);
+        helper.assertValueEqual(PortalColor.VANILLA, PortalColors.colorOf(helper.getLevel().getBlockState(portal)), "new portal is purple");
+        ServerPlayer player = playerIn(helper, portal);
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("red_dye"), 2));
+
+        helper.assertTrue(useDye(helper, player, portal.offset(1, 2, 0)).consumesAction(), "dye used on the portal");
+        assertPortalColor(helper, portal, 2, 3, PortalColor.RED);
+        helper.assertValueEqual(1, player.getMainHandItem().getCount(), "one dye used up");
+
+        helper.assertValueEqual(InteractionResult.PASS, useDye(helper, player, portal), "same colour again does nothing");
+        helper.assertValueEqual(1, player.getMainHandItem().getCount(), "no dye used for the same colour");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("purple_dye")));
+        useDye(helper, player, portal);
+        assertPortalColor(helper, portal, 2, 3, PortalColor.VANILLA);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aLyingPortalCanBeColoredToo(GameTestHelper helper) {
+        buildRing(helper);
+        BlockPos inside = helper.absolutePos(new BlockPos(2, 1, 2));
+        FreeShapes.open(helper.getLevel(), inside, 441, false, true);
+        helper.assertValueEqual(4, PortalColors.recolor(helper.getLevel(), inside, PortalColor.CYAN), "blocks recoloured");
+        for (int x = 2; x <= 3; x++) {
+            for (int z = 2; z <= 3; z++) {
+                helper.assertValueEqual(PortalColor.CYAN, PortalColors.colorOf(helper.getBlockState(new BlockPos(x, 1, z))), "lying colour");
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aPortalBuiltAtTheDestinationTakesTheEntryColor(GameTestHelper helper) {
+        BlockPos entry = buildPortal(helper, 0, 1);
+        BlockPos built = buildPortal(helper, 0, 4);
+        PortalColors.recolor(helper.getLevel(), entry, PortalColor.LIME);
+        PortalColors.startJourney(helper.getLevel().getBlockState(entry));
+        try {
+            PortalColors.colorCreatedPortal(helper.getLevel(), Optional.of(new BlockUtil.FoundRectangle(built, 2, 3)));
+        } finally {
+            PortalColors.endJourney();
+        }
+        assertPortalColor(helper, built, 2, 3, PortalColor.LIME);
+        helper.assertValueEqual(PortalColor.VANILLA, PortalColors.travelling(), "journey colour reset");
         helper.succeed();
     }
 }

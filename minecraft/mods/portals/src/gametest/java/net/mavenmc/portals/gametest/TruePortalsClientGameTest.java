@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.mavenmc.portals.TruePortals;
+import net.mavenmc.portals.color.PortalColor;
+import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.lying.LyingPortals;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -78,6 +80,18 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             assertPortal(world, OVERWORLD, ax, y, az, "portal A");
             assertPortal(world, OVERWORLD, bx, y, bz, "decoy portal B");
             context.takeScreenshot("true_portals-portals-built");
+
+            // Portal colours: A red, B light blue (the colour is part of the block state, so the client shows it as well).
+            world.getServer().runOnServer(server -> {
+                PortalColors.recolor(server.overworld(), new BlockPos(ax + 1, y + 1, az), PortalColor.RED);
+                PortalColors.recolor(server.overworld(), new BlockPos(bx + 1, y + 1, bz), PortalColor.LIGHT_BLUE);
+            });
+            context.waitTicks(5);
+            boolean colored = world.getServer().computeOnServer(server ->
+                    PortalColors.colorOf(server.overworld().getBlockState(new BlockPos(ax + 2, y + 3, az))) == PortalColor.RED);
+            if (!colored) {
+                throw new AssertionError("Portal A was not coloured red");
+            }
 
             // 1. Smart Return off: vanilla takes the closer decoy B on the way back.
             setConfig(context, false, false);

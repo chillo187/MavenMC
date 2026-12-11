@@ -47,7 +47,7 @@ public final class ModuleMenu extends DispenserMenu {
         this.back = back;
         this.data = new SimpleContainerData(2);
         data.set(0, back != null ? 1 : 0);
-        data.set(1, container instanceof ModuleContainer module && ModuleItem.hidden(module.module) ? 1 : 0);
+        data.set(1, container instanceof ModuleContainer moduleContainer && ModuleItem.hidden(moduleContainer.module) ? 1 : 0);
         addDataSlots(data);
         for (int i = 0; i < slots.size(); i++) {
             Slot old = slots.get(i);

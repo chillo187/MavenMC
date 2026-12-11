@@ -1,6 +1,7 @@
 package net.mavenmc.portals.lying;
 
 import java.util.Optional;
+import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.link.PortalBox;
 import net.minecraft.core.BlockPos;
@@ -42,8 +43,10 @@ public final class LyingTravel {
 
         PoiManager poi = target.getPoiManager();
         poi.ensureLoadedAndValid(target, scaled, radius);
-        Optional<BlockPos> lying = poi.findClosest(holder -> holder.is(LyingPortals.POI_KEY), scaled, radius, PoiManager.Occupancy.ANY)
-                .filter(pos -> LyingPortals.is(target.getBlockState(pos)));
+        PortalColor color = PortalColors.travelling();
+        Optional<BlockPos> lying = poi.findClosest(holder -> holder.is(LyingPortals.POI_KEY),
+                        pos -> LyingPortals.is(target.getBlockState(pos)) && PortalColors.colorOf(target.getBlockState(pos)) == color,
+                        scaled, radius, PoiManager.Occupancy.ANY);
         Vec3 arrival;
         BlockPos ticketPos;
         if (lying.isPresent()) {

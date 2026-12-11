@@ -7,6 +7,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.mavenmc.portals.TruePortals;
+import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.config.PortalsConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -52,18 +53,23 @@ public final class PortalRouter {
         BlockPos entry = entryPosition(entity);
         rememberDeparture(entity, new Departure(from, entry, target.dimension(), entity.level().getGameTime()));
         if (config.smartReturn() && entity instanceof ServerPlayer player) {
-            Optional<BlockPos> origin = SmartReturn.findOrigin(player, from, entry, target);
+            Optional<BlockPos> origin = SmartReturn.findOrigin(player, from, entry, target).filter(pos -> sameColor(target, pos));
             if (origin.isPresent()) {
                 return origin;
             }
         }
         if (config.fixedLinks()) {
-            Optional<BlockPos> linked = FixedPortalLinks.target(target.getServer(), from, entry, target);
+            Optional<BlockPos> linked = FixedPortalLinks.target(target.getServer(), from, entry, target).filter(pos -> sameColor(target, pos));
             if (linked.isPresent()) {
                 return linked;
             }
         }
         return vanillaChoice;
+    }
+
+    /** Portal colours (owner rule 2026-12-12): a portal only leads to a portal of its own colour. */
+    private static boolean sameColor(ServerLevel level, BlockPos pos) {
+        return PortalColors.colorOf(level.getBlockState(pos)) == PortalColors.travelling();
     }
 
     private static void arrived(Entity entity, ServerLevel origin, ServerLevel destination) {

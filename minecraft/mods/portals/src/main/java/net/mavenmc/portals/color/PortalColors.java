@@ -2,12 +2,18 @@ package net.mavenmc.portals.color;
 
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.mavenmc.portals.config.PortalsConfig;
+import net.mavenmc.portals.link.FixedPortalLinks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.BlockUtil;
@@ -41,6 +47,10 @@ public final class PortalColors {
     /** Recolouring changes the look only: no neighbour updates, like vanilla when it fills a portal. */
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
 
+    /** Second dye click on a linked portal must come within 5 seconds. */
+    static final long CONFIRM_TICKS = 100;
+    private static final Map<UUID, Pending> PENDING = new HashMap<>();
+
     /** Colour of the portal the current traveller left from, while the destination is being prepared (server thread). */
     private static PortalColor travelling = PortalColor.VANILLA;
 
@@ -71,12 +81,45 @@ public final class PortalColors {
         if (colorOf(state) == color) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide()) {
-            recolor(level, pos, color);
+        if (level instanceof ServerLevel serverLevel) {
+            if (FixedPortalLinks.isLinked(serverLevel, pos) && !confirmed(player, serverLevel, pos, color)) {
+                player.sendOverlayMessage(Component.translatable("true_portals.color.unlink_warning"));
+                return InteractionResult.SUCCESS;
+            }
+            recolorAndUnlink(serverLevel, pos, color);
             stack.consume(1, player);
             level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Recolouring by a player (dye or editor): a portal only leads to portals of its own colour, so its fixed link (and
+     * every link into it) is removed first (owner decision 2026-12-12; the player was warned before).
+     */
+    public static int recolorAndUnlink(ServerLevel level, BlockPos pos, PortalColor color) {
+        FixedPortalLinks.unlink(level, pos);
+        return recolor(level, pos, color);
+    }
+
+    /**
+     * The dye on a linked portal needs a second click within {@link #CONFIRM_TICKS} on the same portal with the same
+     * colour; the first click only shows the warning.
+     */
+    private static boolean confirmed(Player player, ServerLevel level, BlockPos pos, PortalColor color) {
+        long now = level.getGameTime();
+        long portal = FixedPortalLinks.box(level, pos).map(box -> BlockPos.asLong(box.minX(), box.minY(), box.minZ())).orElse(pos.asLong());
+        PENDING.values().removeIf(p -> now - p.time() > CONFIRM_TICKS);
+        Pending before = PENDING.remove(player.getUUID());
+        if (before != null && before.portal() == portal && before.color() == color) {
+            return true;
+        }
+        PENDING.put(player.getUUID(), new Pending(portal, color, now));
+        return false;
+    }
+
+    /** A dye click on a linked portal waiting for its confirmation. */
+    private record Pending(long portal, PortalColor color, long time) {
     }
 
     /** Gives every connected block of the portal at {@code pos} the colour; returns how many blocks were changed. */

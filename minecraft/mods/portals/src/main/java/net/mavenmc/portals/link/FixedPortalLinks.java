@@ -65,6 +65,26 @@ public final class FixedPortalLinks {
         return box(level, portalBlock).flatMap(box -> FixedLinkData.get(level.getServer()).links().findFor(key(level.dimension()), box));
     }
 
+    /** Whether the portal at this block has a fixed link of its own or is the target of one. */
+    public static boolean isLinked(ServerLevel level, BlockPos portalBlock) {
+        Optional<PortalBox> box = box(level, portalBlock);
+        if (box.isEmpty()) {
+            return false;
+        }
+        FixedLinkData data = FixedLinkData.get(level.getServer());
+        String dim = key(level.dimension());
+        if (data.links().findFor(dim, box.get()).isPresent()) {
+            return true;
+        }
+        for (FixedLink link : data.links().all()) {
+            BlockPos target = BlockPos.of(link.targetPos());
+            if (link.targetDimension().equals(dim) && box.get().contains(target.getX(), target.getY(), target.getZ())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Whether the link's target portal still exists. */
     public static boolean works(MinecraftServer server, FixedLink link) {
         ServerLevel target = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(link.targetDimension())));

@@ -109,6 +109,13 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("true_portals-editor");
             context.runOnClient(client -> client.gui.setScreen(null));
             context.waitTicks(2);
+            // Back to the original colour: a portal only leads to portals of its own colour, and the travel checks
+            // below use purple portals.
+            world.getServer().runOnServer(server -> {
+                PortalColors.recolor(server.overworld(), new BlockPos(ax + 1, y + 1, az), PortalColor.VANILLA);
+                PortalColors.recolor(server.overworld(), new BlockPos(bx + 1, y + 1, bz), PortalColor.VANILLA);
+            });
+            context.waitTicks(2);
 
             // 1. Smart Return off: vanilla takes the closer decoy B on the way back.
             setConfig(context, false, false);

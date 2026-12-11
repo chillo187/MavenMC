@@ -21,10 +21,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param targetDimension  dimension of the fixed link's target, empty without a fixed link
  * @param target           block of the fixed link's target ({@link BlockPos#ZERO} without a link)
  * @param targetWorks      whether the target portal still exists
+ * @param linked           the portal has a fixed link or is the target of one (a new colour removes it)
  */
 public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, int width, int height, int blocks, int color,
                                 boolean smartReturn, boolean fixedLinks, String targetDimension, BlockPos target,
-                                boolean targetWorks) implements CustomPacketPayload {
+                                boolean targetWorks, boolean linked) implements CustomPacketPayload {
     public static final Type<PortalInfoPayload> TYPE = new Type<>(TruePortals.id("portal_info"));
     public static final StreamCodec<FriendlyByteBuf, PortalInfoPayload> CODEC =
             CustomPacketPayload.codec(PortalInfoPayload::write, PortalInfoPayload::read);
@@ -32,7 +33,7 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
     private static PortalInfoPayload read(FriendlyByteBuf buf) {
         return new PortalInfoPayload(buf.readBlockPos(), buf.readUtf(256), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
                 buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readUtf(256), buf.readBlockPos(),
-                buf.readBoolean());
+                buf.readBoolean(), buf.readBoolean());
     }
 
     private void write(FriendlyByteBuf buf) {
@@ -48,6 +49,7 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
         buf.writeUtf(targetDimension, 256);
         buf.writeBlockPos(target);
         buf.writeBoolean(targetWorks);
+        buf.writeBoolean(linked);
     }
 
     public boolean hasFixedLink() {

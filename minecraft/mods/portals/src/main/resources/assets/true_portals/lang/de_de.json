@@ -31,5 +31,8 @@
   "true_portals.editor.link.free": "Noch nicht verbunden (beim ersten Durchgehen)",
   "true_portals.editor.link.vanilla": "Vanilla-Suche (nächstes Portal)",
   "true_portals.editor.link.lying": "Nächstes liegendes Portal am Ziel",
-  "true_portals.editor.link.smart_return": "Smart Return: %s"
+  "true_portals.editor.link.smart_return": "Smart Return: %s",
+  "true_portals.color.unlink_warning": "Vorsicht: Die bestehende Verbindung wird gelöst. Zum Färben nochmal klicken.",
+  "true_portals.editor.unlink.title": "Farbe ändern?",
+  "true_portals.color.unlink_warning_editor": "Vorsicht: Die bestehende Verbindung wird gelöst. Ein Portal führt nur zu Portalen seiner Farbe."
 }

@@ -229,7 +229,17 @@ client opens the editor (basic mode):
 - Link (display only): fixed link with target (and whether the target still exists), otherwise "not linked yet" /
   vanilla search / lying portal search, plus the Smart Return setting.
 - Everyone may edit every portal for now (owner decision C); owners and permissions come later.
-**Next steps (each presented first):** change the link in the editor, then frame/shape, nametag, advanced mode.
+**Colour = counterpart (built, owner 2026-12-12):** a portal only leads to portals of its own colour. The vanilla search
+(`PortalForcer.findClosestPortalPosition`, extra filter on the POI candidates – pattern of Portals: Relinked), the lying
+portal search, Smart Return and fixed links only accept portals of the traveller's colour; without one a new portal in
+that colour is built. Purple behaves exactly like vanilla. Recolouring a linked portal (dye or editor) removes its fixed
+links after a warning: in the editor a confirmation screen, with a dye a second click within 5 seconds.
+
+**TP8b – frequency (approved 2026-12-12, next):** a 4-digit code (0000–9999) in the editor; two portals with the same code
+are linked anywhere, across dimensions, without scaling; it beats colour, Smart Return and fixed links. A code is used by
+at most two portals ("frequency already in use"); a portal whose code has no partner does not teleport and shows
+"frequency 1234: no counterpart". Networks with several targets come with TP6.
+**Later steps (each presented first):** frame/shape, nametag, advanced mode.
 
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.
@@ -253,6 +263,8 @@ Planned, not built. Order and details are decided per package with the owner; ea
 | Vanilla | original search | built (default) |
 | Smart Return | remembers where an entity came from | built (TP1) |
 | Fixed Pair | permanent two-way link | built (TP2) |
+| Same Colour | a portal leads only to portals of its colour | built (2026-12-12) |
+| Frequency | 4-digit code pairs two portals anywhere | TP8b |
 | One Way | travel in one direction only | later |
 | Position Target | target coordinates without a partner portal | later (TP5) |
 | Dimension Target | target dimension with automatic search | TP4 (portal types) |

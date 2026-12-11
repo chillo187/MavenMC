@@ -29,7 +29,6 @@ public final class FoodHud {
     private static final Identifier FOOD_FULL = Identifier.withDefaultNamespace("hud/food_full");
     private static final Identifier FOOD_HALF = Identifier.withDefaultNamespace("hud/food_half");
     private static final Identifier ARMOR_FULL = Identifier.withDefaultNamespace("hud/armor_full");
-    private static final Identifier ARMOR_HALF = Identifier.withDefaultNamespace("hud/armor_half");
     private static final Identifier SATURATION_FULL = TrueEssentials.id("hud/saturation_full");
     private static final Identifier SATURATION_HALF = TrueEssentials.id("hud/saturation_half");
     private static final int GOLD = 0xFFFFC832;
@@ -152,7 +151,10 @@ public final class FoodHud {
             if (i * 2 + 1 < armor) {
                 graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_FULL, x, y, 9, 9, GOLD);
             } else if (i * 2 + 1 == armor) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_HALF, x, y, 9, 9, GOLD);
+                // Left half of a full icon: the vanilla icon below stays visible on the right.
+                graphics.enableScissor(x, y, x + 5, y + 9);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_FULL, x, y, 9, 9, GOLD);
+                graphics.disableScissor();
             }
         }
     }

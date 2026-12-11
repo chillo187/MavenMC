@@ -332,6 +332,17 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         context.waitTicks(40);
         boolean armor = context.computeOnClient(client -> client.player.getArmorValue() == 33);
         check(armor, "the client does not see armor 33");
+        String beams = context.computeOnClient(client -> {
+            StringBuilder out = new StringBuilder();
+            for (var entity : client.level.entitiesForRendering()) {
+                if (entity instanceof ItemEntity item) {
+                    out.append(item.getItem().getItem()).append(' ').append(item.getItem().getRarity()).append(' ')
+                            .append(Integer.toHexString(net.mavenmc.essentials.client.gameplay.LootBeams.color(item))).append("; ");
+                }
+            }
+            return out.toString();
+        });
+        System.out.println("[te-beams] " + beams);
         dump(context, "gameplay-hud", true);
         dump(context, "loot-beams");
         world.getServer().runCommand("kill @e[tag=te_loot]");

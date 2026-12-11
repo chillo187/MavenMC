@@ -31,11 +31,11 @@ jobs:
           CLIENT=$(find_jar net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$COMMON:$CLIENT:$FAPI"
-          { javap -cp "$CP" -p net.minecraft.client.input.InputWithModifiers; javap -cp "$CP" -p net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents | grep -iE "allow|before"; javap -cp "$CP" -p 'net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents$AllowMouseClick' 'net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents$AllowMouseRelease' 'net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents$AllowMouseDrag'; javap -cp "$CP" -p net.minecraft.sounds.SoundEvents | grep -iE "BUNDLE"; javap -cp "$CP" -p net.minecraft.client.Minecraft | grep -iE "Down\("; javap -cp "$CP" -p net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents; javap -cp "$CP" -p net.minecraft.world.item.ItemStack | grep -iE "hash|isSameItemSameComponents|matches\("; javap -cp "$CP" -p net.minecraft.world.item.DyeColor | grep -iE "Color|public int"; } || true
+          { javap -cp "$CP" -p net.minecraft.world.item.ItemStack | grep -iE "MaxStack|isStackable|implements|class"; for c in net.minecraft.world.item.ItemInstance net.minecraft.core.component.DataComponentHolder; do javap -cp "$CP" -p $c | grep -iE "MaxStack|interface|class"; done; javap -cp "$CP" -p net.minecraft.world.item.ThrowablePotionItem; javap -cp "$CP" -p net.minecraft.world.item.ItemCooldowns | grep -i addCooldown; } || true
           cat > /tmp/x.py <<'PY'
           import re,subprocess,sys
           cp=sys.argv[1]
-          W={'net.minecraft.client.gui.screens.inventory.AbstractContainerScreen':['mouseReleased']}
+          W={'net.minecraft.world.item.ItemInstance':['getMaxStackSize']}
           for c,ms in W.items():
               t=subprocess.run(['javap','-cp',cp,'-c','-p',c],capture_output=True,text=True).stdout
               for b in t.split('\n\n'):

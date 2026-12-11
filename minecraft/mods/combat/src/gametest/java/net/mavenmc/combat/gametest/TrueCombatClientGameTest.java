@@ -271,6 +271,10 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
         world.getServer().runCommand("execute at @a run setblock ~ ~1 ~2 minecraft:stone");
         world.getServer().runCommand("execute at @a run summon minecraft:item_frame ~ ~1 ~1.97 {Facing:2b,Item:{id:\"minecraft:diamond\",count:1},Tags:[\"tc_frame\"]}");
         context.waitTicks(20);
+        String aim = context.computeOnClient(client -> String.valueOf(client.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                ? hit.getEntity() : client.hitResult == null ? null : client.hitResult.getType() + " " + client.hitResult.getLocation())
+                + " player " + client.player.position() + " rot " + client.player.getYRot() + "/" + client.player.getXRot());
+        LOGGER.info("[client-gametest] item frame aim: {}", aim);
         int before = context.computeOnClient(client -> AttackClient.attacksStarted());
         context.getInput().pressKey(options -> options.keyAttack);
         context.waitTicks(10);

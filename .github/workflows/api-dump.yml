@@ -30,12 +30,16 @@ jobs:
           JAR=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/world/level/block/Block.class" && echo "{}"' | head -1)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$JAR:$FAPI"
-          unzip -l "$JAR" | grep -oE 'net/minecraft/world/entity/monster/[a-z/]*Zombie\.class|net/minecraft/world/entity/animal/[a-z/]*Horse\.class'
-          echo "===== GTH"; javap -cp "$CP" -public net.minecraft.gametest.framework.GameTestHelper | grep -E "succeedWhen|relativePos|absolutePos|assertValueEqual|assertTrue|onEachTick|failIf|getTick"
-          echo "===== ENTITY"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -E "startRiding|getVehicle|setPos\(|stopRiding|getPassengers"
-          echo "===== MOB"; javap -cp "$CP" -public net.minecraft.world.entity.Mob | grep -E "setPersistenceRequired|setNoAi"
-          echo "===== ET"; javap -cp "$CP" -public net.minecraft.world.entity.EntityType | grep -E " (OAK_BOAT|ZOMBIE|HORSE|PIG);"
-          echo "===== AH"; javap -cp "$CP" -public net.minecraft.world.entity.animal.equine.AbstractHorse net.minecraft.world.entity.animal.horse.AbstractHorse 2>&1 | grep -E "setTamed|equipSaddle|class|Error"
-          for c in net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldBuilder net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext; do
-            echo "===== $c"; javap -cp "$CP" -public "$c" | grep -vE "^\s*$" | cut -c1-260 || echo "MISSING $c"
+          echo "JAR=$JAR"
+          for c in net.minecraft.world.level.saveddata.SavedData net.minecraft.world.level.saveddata.SavedDataType net.minecraft.world.level.storage.DimensionDataStorage; do
+            echo "===== $c"; javap -cp "$CP" -public "$c" || true
           done
+          echo "===== SL"; javap -cp "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "class |getDataStorage|getServer\(" || true
+          echo "===== MS"; javap -cp "$CP" -public net.minecraft.server.MinecraftServer | grep -E "overworld\(|getLevel\(|getAllLevels|levelKeys" || true
+          echo "===== ENT"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -E " pick\(|getEyePosition|getViewVector|level\(\)" || true
+          echo "===== CMD"; javap -cp "$CP" -public net.minecraft.commands.Commands | grep -E "hasPermission|LEVEL_|literal|argument" || true
+          echo "===== CSS"; javap -cp "$CP" -public net.minecraft.commands.CommandSourceStack | grep -E "getPlayer|sendSuccess|sendFailure|getLevel|getServer" || true
+          echo "===== BPA"; javap -cp "$CP" -public net.minecraft.commands.arguments.coordinates.BlockPosArgument | grep -E "static" || true
+          echo "===== DA"; javap -cp "$CP" -public net.minecraft.commands.arguments.DimensionArgument | grep -E "static" || true
+          echo "===== DFT"; javap -cp "$CP" -public net.minecraft.util.datafix.DataFixTypes | grep -E "LEVEL|SAVED" || true
+          echo "===== BHR"; javap -cp "$CP" -public net.minecraft.world.phys.BlockHitResult | grep -E "getBlockPos|getType" || true

@@ -2,7 +2,7 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** 0.5.0 finished; modules rework M1–M5 (spec section 13, owner decision 2026-12-10) – M1 and M2 (Quiver) done and owner-checked, M3 (Tool Belt) done and owner-checked, M4 (models) done and owner-checked; wheel redesign done (owner check pending).
+**Current:** 0.5.0 finished; modules rework M1–M5 (spec section 13, owner decision 2026-12-10) – M1–M4 done and owner-checked, wheel redesign and quiver pickup owner-checked (2026-12-11); next M5 (polish, benchmark, 0.6.0).
 
 ## Requests to other chats
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.

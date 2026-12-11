@@ -77,7 +77,14 @@ Every signature is still checked with the api-dump workflow before coding.
 | TP5 | **Warp portals** in survival (Portal Stick / wand, same-dimension targets, entity filters) | Warp Portals |
 | TP6 | **Portal network**: several named, coloured targets per portal, selection screen, private/public | Wormhole, Portality |
 | TP7 | Temporary portals, lighting conditions (item / advancement) | Tempad, Nether Portal Configurator |
-| later | Editor and blueprints, immersive view and seamless travel (port of Immersive Portals 1.21.1 to 26.3), mirrors, dimension stack, world wrapping, scale boxes | Immersive Portals, MiniScaled |
+| TP8 | Portal Stick + editor (Basic/Advanced mode) – section 8.3 below | owner concept 2026-12-11, Immersive Portals wand |
+| TP9 | Blueprints – section 8.4 | owner concept 2026-12-11 |
+| TP10 | Appearance system: surface presets, full visual configuration – section 8.5 | owner concept 2026-12-11, Custom Portal API colours |
+| TP11 | Nametag system – section 8.6 | owner concept 2026-12-11, Portality/Wormhole names |
+| TP12 | Remaining link modes – section 8.2 | owner concept 2026-12-11, references in section 3 |
+| TP13 | Server admin: global portal manager – section 8.7 | owner concept 2026-12-11 |
+| TP14 | Feature presets (user profiles) – section 8.8 | owner concept 2026-12-11 |
+| later | Immersive view and seamless travel (port of Immersive Portals 1.21.1 to 26.3) with performance profiles (section 8.9), mirrors, dimension stack, world wrapping, scale boxes | Immersive Portals, MiniScaled |
 
 ### TP1 in detail (approved 2026-12-11, built)
 - **Smart Return:** after a player travels through a nether portal, remember "arrival portal → origin portal". When he walks
@@ -166,3 +173,90 @@ blocks, default 441 = vanilla's 21 × 21).
   closest upright portal, else a new vanilla portal is built; arrival on the frame next to a lying portal. Upright
   portals keep leading to upright portals only. Lying portals do not take part in Smart Return or fixed links yet.
 - Point of interest: `PoiTypes.forState/hasPoi` mixin, as in the reference (vanilla maps only its own types).
+
+## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
+Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.
+
+### 8.1 Blocks and items – as few as possible
+- **Universal Portal Block** (optional): one placeholder/inside block for block-bound custom portals. No block variant per
+  colour, dimension or portal type – its properties come from the portal instance. Used only where a block is really
+  needed, not to fill every portal surface.
+- **Portal Stick / Portal Wand**: one tool to create, link, select, move, copy and edit portals (alternatively a vanilla
+  stick with a server-side mark).
+- No portal controllers, frame blocks, energy cells or 16 portal blocks for colours.
+- Config: registered blocks and items are never removed from the registry at run time; switched-off content gets its
+  recipes, creative-tab entries and use disabled. A registry-free server mode (vanilla clients without the mod) has to
+  be supported separately.
+- Consequence for what is built: the lying nether portal is a block of its own (TP3b); TP4 proposes merging it into the
+  Universal Portal Block (owner decision pending).
+
+### 8.2 Link modes (concept section 5, "True Linking – the heart of the mod")
+| Mode | Meaning | State |
+|---|---|---|
+| Vanilla | original search | built (default) |
+| Smart Return | remembers where an entity came from | built (TP1) |
+| Fixed Pair | permanent two-way link | built (TP2) |
+| One Way | travel in one direction only | later |
+| Position Target | target coordinates without a partner portal | later (TP5) |
+| Dimension Target | target dimension with automatic search | TP4 (portal types) |
+| Network / Hub | one main portal, several selectable targets | later (TP6) |
+| Return Portal | back to the portal used last | later |
+| Conditional | target depends on player, item or rule | later (TP7) |
+| Random Target | random target from an allowed set | later |
+
+### 8.3 Editor (concept 8.1/8.2)
+- Opened by clicking a portal with the Portal Stick; edits the existing portal. **Basic mode** (a normal player builds a
+  blue portal without 200 settings) and **Advanced mode** (admins get every supported property).
+- Mock-up: live preview with portal size (e.g. 4 × 6 blocks), nametag, blueprint switch, tabs General / Shape / Style /
+  Link / Rules; e.g. access (public), teleport delay (80 ticks), allow mob travel, preserve momentum; buttons "Preview
+  Blueprint" and "Export Preset". The real editor shows real 3D portals, block frames and, if enabled, the target
+  dimension.
+- Categories: General (name, ID, description, type, owner, status) · Geometry (form, width, height, rotation,
+  position) · Frame (materials, frame rules, destructibility) · Linking (target, dimension, network, return) ·
+  Appearance (surface, colour, texture, transparency) · Effects (particles, sound, animation, light) · Nametag (font,
+  position, icon, look) · Behavior (cooldown, waiting time, speed) · Activation (items, redstone, fire, conditions) ·
+  Permissions (players, teams, claims) · Entities (mobs, items, vehicles, projectiles) · Performance (render distance,
+  chunk loading, quality) · Advanced (scaling, gravity, collision) · Diagnostics (link state, problems, repairs).
+
+### 8.4 Blueprints (concept 8.3 – to be developed extensively)
+1. Select an area: click an existing frame or set anchor points with the Portal Stick.
+2. Place a hologram: client-side transparent preview in the world, no blocks set yet.
+3. Edit live: position, size, rotation, colour and form, optionally with axis gizmos (like Blender or WorldEdit tools).
+4. Confirm and activate: the server checks rights, placement, target, material costs and performance limits, then
+   creates the portal.
+Blueprints can be saved, exported and reused (design once, place at twenty spots); undo and redo are essential.
+
+### 8.5 Appearance system (concept 9.1/9.2)
+- Appearance is independent of the teleport logic: a red portal behaves exactly like a purple one.
+- Surface presets: Vanilla, Immersive, End/Cosmic, Glass, Energy, Void, Flame, Solid, Invisible; more via resource packs.
+- Full visual configuration: colour (RGB, HEX, vanilla dyes, gradients), texture (vanilla, resource-pack texture),
+  transparency, animation (speed, direction, intensity), particles (type, amount, size, colour, speed), particle
+  distribution (inside, frame, exit or entry), glow (colour, intensity), lighting (real block light level where
+  supported), border (colour, thickness, texture, animation), ambient sound (sound id, volume, pitch, range), activation
+  effect (opening animation and sound), teleport effect (screen transition, particles, sound), deactivation effect
+  (closing animation), distortion (strength), nametag (visibility and full design).
+- Visual glow and real block light are separate features, so visual changes never cause needless light-engine updates.
+
+### 8.6 Nametag system (concept 9.3)
+Title, subtitle, icons, Minecraft item icons, multi-line text, text colour, background colour, scale, alignment,
+shadow, custom height, maximum view distance. Dynamic values: `{portal_name}`, `{destination_name}`, `{dimension}`,
+`{owner}`, `{status}`, `{distance}`, `{online_players}`. Visible always, only when looked at, or only for permitted
+players. Example: "NETHER GATEWAY – Spawn Hub • Public Portal".
+
+### 8.7 Server admin features (concept 12)
+True Portals can replace typical portal and warp plugins for travel within one server.
+**Global Portal Manager:** totals (portals, active, issues) and a list of all registered portals with name, dimension
+route (e.g. Overworld → Nether), position, owner, status (active, missing target …), target, portal type and optional
+usage statistics. Admins can edit, deactivate, rename, repair, teleport to, export and group portals remotely.
+
+### 8.8 Feature presets (concept 17.1 – user profiles)
+Instead of a huge config on first start: presets Vanilla Fixes Only (default), Vanilla+ Survival, Server Administration,
+Immersive Experience, Creative Builder, Everything Enabled. Each shows which feature groups it switches on: Portal
+Fixes, Smart Linking, Custom Shapes, Custom Portals, Appearance, Editor, Portal Networks, Permissions & Rules, Immersive
+View, Seamless Travel, Mirrors, Advanced World Systems. Button "Export Feature Preset".
+
+### 8.9 Performance profiles for immersive features (concept 11.2)
+Presets Server Optimized, Low, Balanced (default), High, Ultra with remote chunk radius, recursive layers, live views per
+frame, extra chunk budget per player and immersive view quality (adaptive). Suggested values (Balanced: radius 4,
+1 layer, 4 views, 256 chunks) are not validated by benchmarks yet. The server enforces its own hard limits regardless of
+client settings – one player on Ultra must not load hundreds of target worlds.

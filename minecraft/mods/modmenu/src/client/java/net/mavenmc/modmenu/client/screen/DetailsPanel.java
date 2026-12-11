@@ -1,5 +1,6 @@
 package net.mavenmc.modmenu.client.screen;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -188,7 +189,8 @@ final class DetailsPanel extends AbstractTextAreaWidget {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0) {
+        // 26.3 uses SDL button numbers: compare with the constant, never with 0.
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             Line link = linkAt(event.x(), event.y());
             if (link != null) {
                 this.openLink.accept(link.url());

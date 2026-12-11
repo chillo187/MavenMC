@@ -36,6 +36,9 @@ public final class SoftBeam {
      */
     public static void submit(PoseStack poseStack, SubmitNodeCollector collector, int colour, float time, float fade, float length) {
         BeamSettings settings = TrueEssentialsClient.CONFIG.get().beams();
+        if (!settings.showBeam()) {
+            return;
+        }
         int rgb = colour & 0xFFFFFF;
         float height = settings.height() * length;
         float radius = RADIUS * settings.width() / 100.0F;

@@ -345,7 +345,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         });
         System.out.println("[te-beams] " + beams);
         check(beams.contains("diamond RARE ff3fa9ff") || beams.contains("diamond COMMON ff3fa9ff"), "diamond beam not blue: " + beams);
-        check(beams.contains("dirt COMMON 0;"), "dirt has a beam: " + beams);
+        check(beams.contains("dirt COMMON ffffffff;"), "dirt has no white beam (default every item): " + beams);
         dump(context, "gameplay-hud", true);
         world.getServer().runCommand("time set midnight");
         world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 18");

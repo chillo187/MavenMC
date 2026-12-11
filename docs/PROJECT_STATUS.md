@@ -26,7 +26,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True HealthBar | 0.1.0 | 0.1.0 complete 2026-12-10 (HB1–HB5 checked by the owner); HB6 number fonts built, waiting for owner check; not released (own chat) | `docs/status/TRUE_HEALTHBAR.md` |
 | True Perspective | 0.2.0 | 0.2.0 complete 2026-12-10 (five F5 views, semi-transparent character, elytra flight, mount steering, happy ghast flight), checked by the owner; CurseForge beta prepared 2026-12-10 (owner uploads) (own chat) | `docs/status/TRUE_PERSPECTIVE.md` |
 | True Essentials | 0.1.0 (in development) | E1 (sort and transfer items), E2 (Shift-drag, mouse wheel) and E3 (auto refill) done; E4 (star on new items, also in the worn backpack) checked; E5 (shulker boxes) and E6 (stackable potions and stews) checked – package 1.0 done; trash can and 2.0 next; not released (own chat) | `docs/status/TRUE_ESSENTIALS.md` |
-| True Portals | – (planned 0.1.0) | P0 done 2026-12-11: reference analysis and spec draft, waiting for owner decisions; no code yet (own chat) | `docs/status/TRUE_PORTALS.md` |
+| True Portals | 0.1.0 (in development) | spec approved 2026-12-11; TP1 (Smart Return, piglin switch) built, waiting for owner check; not released (own chat) | `docs/status/TRUE_PORTALS.md` |
 
 **Parallel-chat locks** (one owner at a time; set and clear the entry in the same push as the work):
 

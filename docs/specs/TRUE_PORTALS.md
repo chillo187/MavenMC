@@ -1,7 +1,7 @@
 # Specification: True Portals
 
-- **Status:** draft 2026-12-11 (P0 analysis). Nothing approved yet – open questions in section 7.
-- **Mod:** True Portals, id `true_portals`, package `net.mavenmc.portals`, folder `minecraft/mods/portals` (created with TP1).
+- **Status:** P0 analysis 2026-12-11; all recommendations in section 7 approved by the owner 2026-12-11. TP1 built.
+- **Mod:** True Portals, id `true_portals`, package `net.mavenmc.portals`, folder `minecraft/mods/portals`.
 - **Chat:** True Portals (own chat).
 
 ## 1. Goal and owner rules
@@ -77,7 +77,7 @@ Every signature is still checked with the api-dump workflow before coding.
 | TP7 | Temporary portals, lighting conditions (item / advancement) | Tempad, Nether Portal Configurator |
 | later | Editor and blueprints, immersive view and seamless travel (port of Immersive Portals 1.21.1 to 26.3), mirrors, dimension stack, world wrapping, scale boxes | Immersive Portals, MiniScaled |
 
-### TP1 in detail (proposal)
+### TP1 in detail (approved 2026-12-11, built)
 - **Smart Return:** after a player travels through a nether portal, remember "arrival portal → origin portal". When he walks
   back through the arrival portal, he comes out at the origin portal as long as it still exists; otherwise vanilla search.
   Taken from NetherPortalFix and optimised: works for every dimension pair a nether portal connects (not only OW↔Nether),
@@ -94,7 +94,7 @@ No chunk loading for normal portals; registry and return entries are looked up o
 dimension. Disabled features register no tick handlers. Compatibility is checked with the combined True ModMenu run
 (Sodium and shaders included).
 
-## 7. Open questions for the owner
+## 7. Owner decisions (2026-12-11: all recommendations approved)
 1. **Order:** start with TP1 (Smart Return + piglin switch + passenger test) as the first code package? *Recommendation: yes
    – it is small, server-only and the base for TP2.*
 2. **Smart Return for whom:** players only (like the reference) or also mobs and items? *Recommendation: players only for
@@ -106,3 +106,13 @@ dimension. Disabled features register no tick handlers. Compatibility is checked
    26.3 is a project of its own. Put it after TP1–TP7? *Recommendation: yes, as a separate later step.*
 6. **EIGENER VORSCHLAG items** in section 3 (e.g. the editor screen, portal UUIDs, broken-link display): decide later per
    package, not now? *Recommendation: yes.*
+
+### TP1 implementation notes
+- `link/SmartReturn`: hook `NetherPortalBlock.getExitPortal` → `PortalForcer.findClosestPortalPosition` (MixinExtras
+  `@ModifyExpressionValue`); departure (entry block from `PortalProcessor`) remembered until
+  `ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL`, then the arrival portal box is stored in the persistent,
+  copy-on-death attachment `true_portals:return_links`.
+- `link/PortalBox`: flood fill over portal blocks, at most 441 blocks; `link/ReturnLinks`: max 64 links, one per arrival
+  portal.
+- Piglin switch: `NetherPortalBlock.randomTick` cancelled at HEAD (its only vanilla job is the piglin spawn).
+- Shared mixin targets: `NetherPortalBlock.getExitPortal`, `NetherPortalBlock.randomTick` (no other True mod uses them).

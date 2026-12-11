@@ -514,6 +514,19 @@ public final class LootBeamScreen extends Screen {
                 graphics.blit(RenderPipelines.GUI_TEXTURED, SoftBeam.HALO, cx - w / 2, ground - h / 2, 0, 0, w, h, 32, 32, 32, 32,
                         (int) (95 + 60 * pulse) << 24 | rgb);
             }
+        }
+        // The dropped item at its size in the world (half a block), bobbing.
+        float size = block * 0.5F;
+        float bob = (Mth.sin(time / 10.0F) * 0.1F + 0.1F) * block;
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(cx - size / 2, ground - size - bob + size * 0.25F);
+        pose.scale(size / 16.0F, size / 16.0F);
+        graphics.item(SAMPLES[previewTier], 0, 0);
+        pose.popMatrix();
+        if (settings.showBeam()) {
+            // Drawn over the item: in the world the translucent beam is drawn after it, through it.
+            graphics.nextStratum();
             float radius = 0.22F * settings.width() / 100.0F * block;
             float scroll = -time * 0.02F;
             // Three crossed planes seen from the front: 0°, 60° and 120° give widths 2r, r and r.
@@ -525,15 +538,6 @@ public final class LootBeamScreen extends Screen {
             plane(graphics, cx, ground, core, beamBlocks * block * 0.75F, beamBlocks * 0.75F, rgb, 210, scroll * 1.6F);
             plane(graphics, cx, ground, core, beamBlocks * block * 0.75F, beamBlocks * 0.75F, rgb, 210, scroll * 1.6F);
         }
-        // The dropped item at its size in the world (half a block), bobbing.
-        float size = block * 0.5F;
-        float bob = (Mth.sin(time / 10.0F) * 0.1F + 0.1F) * block;
-        Matrix3x2fStack pose = graphics.pose();
-        pose.pushMatrix();
-        pose.translate(cx - size / 2, ground - size - bob + size * 0.25F);
-        pose.scale(size / 16.0F, size / 16.0F);
-        graphics.item(SAMPLES[previewTier], 0, 0);
-        pose.popMatrix();
         for (Mote mote : this.motes) {
             int mx = Math.round(cx + mote.x * block);
             int my = Math.round(ground - mote.y * block);

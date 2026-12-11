@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
-## [0.3.0+mc26.3] – 2026-12-11
+## [0.3.0+mc26.3] – 2026-12-11 (owner check passed; CurseForge beta prepared)
 ### Added
 - Settings of other mods open without Mod Menu installed: True ModMenu bundles the Mod Menu API (MIT, as the small
   library "True ModMenu API compatibility"), so every mod that registers its settings through it works (ADR-0020).

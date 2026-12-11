@@ -76,7 +76,7 @@ Never upload a jar from your own build folder – only this file passed the rele
 ## Upload form (not part of the page text)
 | Field | Value |
 |---|---|
-| File | `true_modmenu-0.3.0+mc26.3.jar` – workflow "Release check", artifact `release-jars` |
+| File | `true_modmenu-0.3.0+mc26.3.jar` – workflow "Release check", artifact `release-jars` (run 48789629802: https://github.com/chillo187/MavenMC/actions/runs/48789629802), SHA-256 `bd9bda36a2821f1efbc98acfbe4b4be821a8608506182616adf3eb781542270a` |
 | Logo | `true_modmenu_logo.png` (400 × 400) |
 | Class / main category | Mods / Utility & QoL (also: Library API) |
 | License | All Rights Reserved |

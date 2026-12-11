@@ -268,8 +268,9 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
 
     /** A left click on an item frame stays vanilla: the frame's item pops out (request of True Essentials, 2026-12-11). */
     private static void itemFrame(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("execute as @a at @s align xyz run tp @s ~0.5 ~ ~0.5 0 0");
         world.getServer().runCommand("execute at @a run setblock ~ ~1 ~2 minecraft:stone");
-        world.getServer().runCommand("execute at @a run summon minecraft:item_frame ~ ~1 ~1.97 {Facing:2b,Item:{id:\"minecraft:diamond\",count:1},Tags:[\"tc_frame\"]}");
+        world.getServer().runCommand("execute at @a align xyz run summon minecraft:item_frame ~0.5 ~1.5 ~1.97 {Facing:2b,Item:{id:\"minecraft:diamond\",count:1},Tags:[\"tc_frame\"]}");
         context.waitTicks(20);
         String aim = context.computeOnClient(client -> String.valueOf(client.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
                 ? hit.getEntity() : client.hitResult == null ? null : client.hitResult.getType() + " " + client.hitResult.getLocation())

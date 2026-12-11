@@ -9,13 +9,13 @@ True ModMenu
 
 ## Short Description
 ```text
-Browse, search and inspect every installed mod and open its settings, with one shared settings screen for all True mods.
+Browse, search and inspect every installed mod and open its settings in one clean list.
 ```
 
 ## Full Description
 Paste with the editor set to Markdown:
 ```markdown
-True ModMenu shows every installed mod in a clean list with search, filters and detailed information on each one, and opens the settings of every mod that offers them. All True mods share one settings screen, so you can change their options in the same place. It runs on the client only and is not needed on servers.
+True ModMenu shows every installed mod in a clean list with search, filters and detailed information on each one, and opens the settings of every mod that offers them – no other mod needed. It runs on the client only and is not needed on servers.
 
 ### Features
 #### Mods Button
@@ -39,8 +39,8 @@ See what each mod requires, recommends or conflicts with, and whether the right 
 #### Settings of Every Mod
 Mods that offer a settings screen for mod lists open it with one click, without any other mod needed, and the Minecraft entry opens the game's options.
 
-#### True Settings Screen
-Every True mod gets the same settings screen with switches, sliders, choices and text fields, a reset button for each option, "Reset all" with confirmation, checks for invalid values and a note when a restart is needed.
+#### Built-in Settings Screen
+Mods of the True series have no settings screen of their own; True ModMenu shows theirs, with switches, sliders, choices and text fields, a reset button for each option, "Reset all" with confirmation, checks for invalid values and a note when a restart is needed.
 
 #### Your Own Layout
 Choose which Mods buttons appear, how wide the list is, the default filter and sorting, and whether libraries are shown.

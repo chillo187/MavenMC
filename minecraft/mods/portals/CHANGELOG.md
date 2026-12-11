@@ -10,3 +10,4 @@
   size in the settings (TP3a).
 - Lying portals (setting, off by default): the nether portal block lying flat, opened in closed frames on the floor
   (TP3b).
+- Portal types from datapacks are loaded and checked (TP4a; no visible effect yet).

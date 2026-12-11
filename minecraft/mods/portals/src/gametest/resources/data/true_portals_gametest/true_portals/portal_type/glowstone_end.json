@@ -1,0 +1,7 @@
+{
+  "frame": ["minecraft:glowstone"],
+  "from": ["minecraft:overworld"],
+  "to": "minecraft:the_end",
+  "color": "#E0C040",
+  "ignition": { "type": "item", "item": "minecraft:ender_eye" }
+}

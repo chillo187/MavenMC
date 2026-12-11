@@ -2,7 +2,7 @@
 _Owned by the True Portals chat. Only that chat edits this file._
 
 **Current (2026-12-11):** TP1 (Smart Return, piglin switch) checked by the owner. TP2 built: fixed links (setting,
-off by default, for players, mobs and items); admin commands removed again (owner 2026-12-11: editing comes later as an item with a GUI). TP3a built (free upright portal shapes, off by default). TP3b built and reworked (lying portals: vanilla's nether portal block 1:1 but lying, setting off by default, no restart). Owner checks visually later, collected. Shared mixin targets:
+off by default, for players, mobs and items); admin commands removed again (owner 2026-12-11: editing comes later as an item with a GUI). TP3a built (free upright portal shapes, off by default). TP3b built and reworked (lying portals: vanilla's nether portal block 1:1 but lying, setting off by default, no restart). TP4a built (portal types from datapacks loaded and checked). Owner checks visually later, collected. Shared mixin targets:
 `NetherPortalBlock.getExitPortal`, `NetherPortalBlock.randomTick`, `NetherPortalBlock.updateShape`, `BaseFireBlock.onPlace`, `PoiTypes.forState/hasPoi`.
 
 Not covered by automated tests: the piglin switch beyond the mixin applying (spawning is random); checked visually.

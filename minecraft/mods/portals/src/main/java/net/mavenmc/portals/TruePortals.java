@@ -5,6 +5,7 @@ import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.portals.config.PortalsConfig;
 import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.lying.LyingPortals;
+import net.mavenmc.portals.type.PortalTypes;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,6 +36,7 @@ public final class TruePortals implements ModInitializer {
         config = ManagedConfig.register(MOD_ID, PortalsConfig.SPEC, PortalsConfig.SETTINGS);
         PortalRouter.register();
         LyingPortals.register();
+        PortalTypes.register();
         LOGGER.info("[{}] Initialized (smart return {}, fixed links {}, piglin spawning {}).", MOD_ID,
                 onOff(config.get().smartReturn()), onOff(config.get().fixedLinks()), onOff(config.get().piglinSpawning()));
     }

@@ -174,6 +174,33 @@ blocks, default 441 = vanilla's 21 × 21).
   portals keep leading to upright portals only. Lying portals do not take part in Smart Return or fixed links yet.
 - Point of interest: `PoiTypes.forState/hasPoi` mixin, as in the reference (vanilla maps only its own types).
 
+### TP4 – own portal types by datapack (owner approved 2026-12-11, recommendations 1–4)
+Three steps, each presented to the owner: **TP4a** loading (built), **TP4b** portal block and ignition per type,
+**TP4c** travel per type.
+
+**TP4a – loading (built).** Datapack registry `true_portals:portal_type`, files
+`data/<namespace>/true_portals/portal_type/<name>.json` (pattern of True Combat's weapon types). Sent to clients only
+when it has entries (`SKIP_WHEN_EMPTY`), so servers without portal types still accept players without the mod. When the
+server starts every type is checked; a type with an unknown block, item, fluid or dimension is skipped with a log line.
+No shipped types (vanilla stays unchanged). Example:
+```json
+{
+  "frame": ["minecraft:glowstone"],
+  "from": ["minecraft:overworld"],
+  "to": "minecraft:the_end",
+  "scale": 1.0,
+  "color": "#E0C040",
+  "ignition": { "type": "item", "item": "minecraft:ender_eye" },
+  "shapes": { "upright": true, "lying": false }
+}
+```
+Fields: `frame` (required, block ids), `to` (required, dimension), `from` (default overworld), `scale` (1/64–64,
+default 1), `color` (`#RRGGBB`, absent = vanilla look), `ignition` (`fire` default, `item` + `item`, `fluid` + `fluid`),
+`shapes` (`upright` default true, `lying` default false). Later (TP7): events, sounds, conditions, "only lightable in".
+
+**TP4b – open question to the owner:** one Universal Portal Block (upright and lying, colour and type read from the
+portal) that also replaces the lying nether portal block (concept 8.1: no block variant per colour or type).
+
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.
 

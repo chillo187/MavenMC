@@ -9,6 +9,7 @@ import net.mavenmc.portals.link.ReturnLinks;
 import net.mavenmc.portals.link.SmartReturn;
 import net.mavenmc.portals.lying.LyingPortals;
 import net.mavenmc.portals.shape.FreeShapes;
+import net.mavenmc.portals.type.PortalTypes;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.block.Portal;
 import net.minecraft.core.BlockPos;
@@ -265,6 +266,18 @@ public final class TruePortalsGameTest {
         TeleportTransition transition = ((Portal) LyingPortals.block()).getPortalDestination(helper.getLevel(), player, inside);
         helper.assertTrue(transition != null, "a destination was found or built");
         helper.assertValueEqual(Level.NETHER, transition.newLevel().dimension(), "destination dimension");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void datapackPortalTypesAreLoadedAndChecked(GameTestHelper helper) {
+        var ids = PortalTypes.usable().stream().map(type -> type.id().toString()).toList();
+        helper.assertTrue(ids.contains("true_portals_gametest:glowstone_end"), "valid type loaded: " + ids);
+        helper.assertTrue(!ids.contains("true_portals_gametest:missing_dimension"), "type with a missing dimension skipped");
+        PortalTypes.Usable type = PortalTypes.usable().stream()
+                .filter(t -> t.id().toString().equals("true_portals_gametest:glowstone_end")).findFirst().orElseThrow();
+        helper.assertTrue(type.frames().contains(Blocks.GLOWSTONE), "frame block resolved");
+        helper.assertValueEqual(Level.END, type.to(), "target dimension");
         helper.succeed();
     }
 }

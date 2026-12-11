@@ -25,51 +25,20 @@ jobs:
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew :mods:modmenu:compileClientJava --console=plain
-      - name: Dump signatures
+      - name: Dump Mod Menu
         run: |
-          JAR=$(find ~/.gradle/caches .gradle -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/world/level/block/Block.class" && echo "{}"' | head -1)
+          MM=$(find ~/.gradle/caches -name 'modmenu-*.jar' | grep -v sources | head -1)
+          echo "MM=$MM"
+          mkdir -p /tmp/mm && cd /tmp/mm && unzip -q -o "$MM"
+          echo "===== FILES"; find . -type f | grep -v '^./assets/modmenu/lang/' | sort
+          echo "===== fabric.mod.json"; cat fabric.mod.json
+          for f in *.mixins.json; do echo "===== $f"; cat "$f"; done
+          echo "===== LICENSE"; ls | grep -i licen; head -5 LICENSE* 2>/dev/null
+          MC=$(find ~/.gradle/caches /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/screens/TitleScreen.class" && echo "{}"' | head -1)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
-          echo "JAR=$JAR"
-          JAR="$JAR:$FAPI"
-          for c in 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' net.minecraft.world.level.block.state.BlockBehaviour net.minecraft.world.entity.player.Player net.minecraft.core.registries.BuiltInRegistries net.minecraft.core.Registry net.minecraft.core.DefaultedRegistry net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' com.mojang.blaze3d.platform.InputConstants 'com.mojang.blaze3d.platform.InputConstants$Type' net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents net.minecraft.world.level.block.SaplingBlock net.minecraft.world.level.block.state.BlockState; do
-            echo "===== PUBLIC $c"
-            javap -cp "$JAR" -public "$c" | grep -E "class|interface|DestroyProgress|DestroySpeed|getDestroySpeed|hasCorrectToolForDrops| BLOCK;|getKey|getOptional|getValue|containsKey|KeyMapping\(|Category|register|consumeClick|isDown|END_CLIENT_TICK|canSurvive|KEYSYM|UNKNOWN|getId" || echo "MISSING $c"
-          done
-          find ~/.gradle/caches -name 'fabric-key*.jar' | head -3
+          CP="/tmp/mm:$MC:$FAPI"
+          for c in $(find com/terraformersmc/modmenu/api -name '*.class' | sed 's/\.class$//;s|/|.|g'); do echo "===== API $c"; javap -cp "$CP" -p "$c"; done
+          for c in com.terraformersmc.modmenu.ModMenu com.terraformersmc.modmenu.ModMenuModMenuCompat com.terraformersmc.modmenu.config.ModMenuConfig com.terraformersmc.modmenu.gui.ModsScreen; do echo "===== P $c"; javap -cp "$CP" -p "$c" 2>&1 | head -80; done
+          for c in $(find com/terraformersmc/modmenu/mixin com/terraformersmc/modmenu/event com/terraformersmc/modmenu/gui/widget -name '*.class' 2>/dev/null | sed 's/\.class$//;s|/|.|g'); do echo "===== P $c"; javap -cp "$CP" -p "$c" 2>&1 | head -40; done
+          for c in $(find com/terraformersmc/modmenu -name '*.class' | grep -iE 'event/|mixin/.*(Title|Game|Pause)' | sed 's/\.class$//;s|/|.|g'); do echo "===== CODE $c"; javap -cp "$CP" -c -p "$c" 2>&1 | grep -E "invoke|getstatic|ldc|Method |instanceof" | head -120; done
           exit 0
-          for c in \
-            net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$Before' \
-            'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$After' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry \
-            'net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry$Builder' \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentTarget \
-            net.fabricmc.fabric.api.attachment.v1.AttachmentType \
-            net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback \
-            net.minecraft.tags.BlockTags \
-            net.minecraft.tags.ItemTags \
-            net.minecraft.world.level.block.LeavesBlock \
-            net.minecraft.world.level.block.Block \
-            net.minecraft.world.level.block.state.BlockBehaviour \
-            'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' \
-            net.minecraft.world.level.Level \
-            net.minecraft.server.level.ServerLevel \
-            net.minecraft.world.item.ItemStack \
-            net.minecraft.world.item.BlockItem \
-            net.minecraft.world.item.context.BlockPlaceContext \
-            net.minecraft.world.entity.Display \
-            'net.minecraft.world.entity.Display$BlockDisplay' \
-            com.mojang.math.Transformation \
-            net.minecraft.world.entity.Entity \
-            net.minecraft.world.entity.player.Player \
-            net.minecraft.server.level.ServerPlayer \
-            net.minecraft.world.level.chunk.ChunkAccess \
-            net.minecraft.world.level.chunk.LevelChunk \
-            net.minecraft.world.item.enchantment.EnchantmentHelper \
-            net.minecraft.world.entity.EntityType \
-            net.minecraft.sounds.SoundEvents \
-            net.minecraft.core.particles.BlockParticleOption \
-            net.minecraft.core.BlockPos ; do
-          echo "===== $c"
-            javap -cp "$JAR" -protected "$c" || echo "MISSING $c"
-          done

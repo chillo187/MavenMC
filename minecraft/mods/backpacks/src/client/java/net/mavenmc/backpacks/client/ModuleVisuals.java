@@ -146,8 +146,10 @@ final class ModuleVisuals {
         float right = (b[0] - 8) / 16 - 0.03F;
         if (installed.quiver() != null) {
             pose.pushPose();
-            pose.translate(right - 0.06F - (QUIVER_X / 16 - 0.5F), centreY + 0.05F - (QUIVER_Y / 16 - 0.5F),
-                    centreZ - (QUIVER_Z / 16 - 0.5F));
+            // Upright beside the backpack: the worn model leans by 30 degrees, so it is turned back around its centre.
+            pose.translate(right - 0.095F, centreY + 0.05F, centreZ);
+            pose.rotateDegrees(Axis.ZP, -30.0F);
+            pose.translate(-(QUIVER_X / 16 - 0.5F), -(QUIVER_Y / 16 - 0.5F), -(QUIVER_Z / 16 - 0.5F));
             submit.submit(installed.quiver());
             pose.popPose();
         }

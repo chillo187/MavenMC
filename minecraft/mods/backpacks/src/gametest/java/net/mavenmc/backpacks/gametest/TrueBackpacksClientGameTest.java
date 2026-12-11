@@ -206,11 +206,11 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
             dump(context, "bay-open-button", 900, 520);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(10);
-            if (!context.computeOnClient(client -> client.gui.screen() instanceof net.mavenmc.backpacks.client.QuiverScreen)) {
+            if (!context.computeOnClient(client -> client.gui.screen() instanceof net.mavenmc.backpacks.client.ModuleScreen)) {
                 throw new AssertionError("the open button did not open the installed quiver");
             }
             dump(context, "quiver-screen", 900, 520);
-            int[] back = context.computeOnClient(client -> ((net.mavenmc.backpacks.client.QuiverScreen) client.gui.screen()).backPoint());
+            int[] back = context.computeOnClient(client -> ((net.mavenmc.backpacks.client.ModuleScreen) client.gui.screen()).backPoint());
             context.getInput().setCursorPos(back[0] * scale, back[1] * scale);
             context.waitTicks(3);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
@@ -504,6 +504,34 @@ public final class TrueBackpacksClientGameTest implements FabricClientGameTest {
                     BackSlot.worn(server.getPlayerList().getPlayers().getFirst())));
             if (chosen != 2 || context.computeOnClient(client -> client.gui.screen() != null)) {
                 throw new AssertionError("letting go of C did not choose quiver slot 2 (chosen " + chosen + ")");
+            }
+
+            // Tool wheel (M3): belt worn, hold C, scroll to the tool wheel, point at slot 1, let go – the tool is in hand.
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                ItemStack belt = new ItemStack(net.mavenmc.backpacks.ToolBelt.item());
+                net.mavenmc.backpacks.ModuleItem.insert(belt, new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+                net.mavenmc.backpacks.ModuleItem.insert(belt, new ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+                net.mavenmc.backpacks.ModuleItem.insert(belt, new ItemStack(net.minecraft.world.item.Items.SHEARS));
+                net.mavenmc.backpacks.BeltSlot.inventory(player).setItem(0, belt);
+                player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            });
+            context.waitTicks(5);
+            context.getInput().holdKey(options -> TrueBackpacksClient.WHEEL_KEY);
+            context.waitTicks(5);
+            context.getInput().scroll(-1);
+            context.waitTicks(3);
+            int[] towardsSlot1 = context.computeOnClient(client -> new int[] {
+                    client.gui.screen().width / 2, client.gui.screen().height / 2 - 46});
+            context.getInput().setCursorPos(towardsSlot1[0] * scale, towardsSlot1[1] * scale);
+            context.waitTicks(3);
+            dump(context, "tool-wheel", 900, 520);
+            context.getInput().releaseKey(options -> TrueBackpacksClient.WHEEL_KEY);
+            context.waitTicks(5);
+            boolean pickaxe = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst()
+                    .getMainHandItem().is(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+            if (!pickaxe) {
+                throw new AssertionError("the tool wheel did not put the pickaxe into the hand");
             }
             LOGGER.info("[client-gametest] True Backpacks: opened by right-click and key B, placed, opened and picked up again");
         }

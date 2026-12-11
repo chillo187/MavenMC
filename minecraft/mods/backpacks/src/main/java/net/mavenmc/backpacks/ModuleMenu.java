@@ -18,23 +18,29 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The quiver's 3 x 3 inventory. It is the vanilla dispenser layout under its own menu type, so the client shows the
- * True Backpacks quiver screen (the dispenser screen plus a back arrow when it was opened from a backpack bay). Only
- * arrows go in, and the quiver itself cannot be moved while it is open from the hand.
+ * The 3 x 3 inventory of a quiver or tool belt. It is the vanilla dispenser layout under its own menu types, so the
+ * client shows the True Backpacks module screen (the dispenser screen plus a back arrow when it was opened from a
+ * backpack bay). Only what the module holds goes in (arrows; tools), and the module cannot be moved while it is open
+ * from the hand.
  */
-public final class QuiverMenu extends DispenserMenu {
-    public static final MenuType<QuiverMenu> TYPE = new MenuType<>(QuiverMenu::client, FeatureFlags.VANILLA_SET);
-    /** Menu button id: back to the backpack the quiver is installed in. */
+public final class ModuleMenu extends DispenserMenu {
+    public static final MenuType<ModuleMenu> QUIVER = new MenuType<>((id, inventory) ->
+            client(id, inventory, BackpackModule.QUIVER), FeatureFlags.VANILLA_SET);
+    public static final MenuType<ModuleMenu> TOOL_BELT = new MenuType<>((id, inventory) ->
+            client(id, inventory, BackpackModule.TOOL_BELT), FeatureFlags.VANILLA_SET);
+    /** Menu button id: back to the backpack the module is installed in. */
     public static final int BACK = 0;
 
+    private final BackpackModule module;
     private final Predicate<Player> stillThere;
     private final Runnable back;
     /** Data slot 0: 1 if opened from a backpack bay (the client then shows the back arrow). */
     private final ContainerData data;
 
-    private QuiverMenu(int id, Inventory inventory, Container container, int lockedSlot, Predicate<Player> stillThere,
-                       Runnable back) {
+    private ModuleMenu(int id, Inventory inventory, BackpackModule module, Container container, int lockedSlot,
+                       Predicate<Player> stillThere, Runnable back) {
         super(id, inventory, container);
+        this.module = module;
         this.stillThere = stillThere;
         this.back = back;
         this.data = new SimpleContainerData(1);
@@ -47,7 +53,7 @@ public final class QuiverMenu extends DispenserMenu {
                 replacement = new Slot(container, old.getContainerSlot(), old.x, old.y) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
-                        return Quiver.mayHold(stack);
+                        return holds(module, stack);
                     }
                 };
             } else if (old.container == inventory && old.getContainerSlot() == lockedSlot) {
@@ -60,25 +66,30 @@ public final class QuiverMenu extends DispenserMenu {
         }
     }
 
-    private static QuiverMenu client(int id, Inventory inventory) {
-        return new QuiverMenu(id, inventory, new SimpleContainer(Quiver.SIZE), -1, p -> true, null);
+    private static ModuleMenu client(int id, Inventory inventory, BackpackModule module) {
+        return new ModuleMenu(id, inventory, module, new SimpleContainer(ModuleItem.SIZE), -1, p -> true, null);
+    }
+
+    /** What a module's inventory takes: arrows for the quiver, tools (single items) for the tool belt. */
+    static boolean holds(BackpackModule module, ItemStack stack) {
+        return module == BackpackModule.TOOL_BELT ? ToolBelt.mayHold(stack) : Quiver.mayHold(stack);
     }
 
     @Override
     public MenuType<?> getType() {
-        return TYPE;
+        return module == BackpackModule.TOOL_BELT ? TOOL_BELT : QUIVER;
     }
 
     /**
-     * Opens a quiver: {@code save} stores every change somewhere else as well (a quiver installed in a backpack is a
+     * Opens a module: {@code save} stores every change somewhere else as well (a module installed in a backpack is a
      * copy), {@code lockedSlot} is the inventory slot holding it (-1 if none), {@code stillThere} keeps the menu open,
      * {@code back} reopens the backpack it is installed in (null when opened from the hand).
      */
-    public static void open(ServerPlayer player, ItemStack quiver, Consumer<ItemStack> save, int lockedSlot,
+    public static void open(ServerPlayer player, ItemStack stack, Consumer<ItemStack> save, int lockedSlot,
                             Predicate<Player> stillThere, Runnable back) {
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new QuiverMenu(id, inventory,
-                new QuiverContainer(quiver, save), lockedSlot, stillThere, back),
-                Component.translatable("item.true_backpacks.quiver")));
+        BackpackModule module = ((ModuleItem) stack.getItem()).module();
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new ModuleMenu(id, inventory, module,
+                new ModuleContainer(stack, save), lockedSlot, stillThere, back), stack.getHoverName()));
     }
 
     /** Whether the back arrow is shown (client and server). */
@@ -100,36 +111,36 @@ public final class QuiverMenu extends DispenserMenu {
         return stillThere.test(player);
     }
 
-    /** The nine arrow stacks of one quiver item; every change is written straight back into it. */
-    static final class QuiverContainer extends SimpleContainer {
-        private final ItemStack quiver;
+    /** The nine stacks of one module item; every change is written straight back into it. */
+    static final class ModuleContainer extends SimpleContainer {
+        private final ItemStack module;
         private final Consumer<ItemStack> save;
 
-        QuiverContainer(ItemStack quiver, Consumer<ItemStack> save) {
-            super(Quiver.SIZE);
-            this.quiver = quiver;
+        ModuleContainer(ItemStack module, Consumer<ItemStack> save) {
+            super(ModuleItem.SIZE);
+            this.module = module;
             this.save = save;
-            var items = Quiver.contents(quiver);
-            for (int i = 0; i < Quiver.SIZE; i++) {
+            var items = ModuleItem.contents(module);
+            for (int i = 0; i < ModuleItem.SIZE; i++) {
                 getItems().set(i, items.get(i));
             }
         }
 
         @Override
         public boolean canPlaceItem(int slot, ItemStack stack) {
-            return Quiver.mayHold(stack);
+            return ModuleItem.mayHold(module, stack);
         }
 
         @Override
         public void setChanged() {
             super.setChanged();
-            Quiver.store(quiver, getItems());
-            save.accept(quiver);
+            ModuleItem.store(module, getItems());
+            save.accept(module);
         }
     }
 
-    /** For tests: the container behind an open quiver menu. */
-    public Container quiverContainer() {
+    /** For tests: the container behind an open module menu. */
+    public Container moduleContainer() {
         return slots.get(0).container;
     }
 }

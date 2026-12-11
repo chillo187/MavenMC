@@ -1,7 +1,7 @@
 package net.mavenmc.backpacks.client;
 
 import java.util.List;
-import net.mavenmc.backpacks.QuiverTooltip;
+import net.mavenmc.backpacks.ModuleTooltip;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -11,18 +11,17 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The quiver's contents drawn like vanilla's bundle tooltip (owner request 2026-12-10), with the bundle's own sprites:
+ * The contents of a quiver or tool belt drawn like vanilla's bundle tooltip (owner request 2026-12-10), with the bundle's own sprites:
  * the arrow stacks in a grid of four per row, or a short description when empty, then the fill bar with "Empty" or
  * "Full".
  */
-final class ClientQuiverTooltip implements ClientTooltipComponent {
+final class ClientModuleTooltip implements ClientTooltipComponent {
     private static final Identifier SLOT = Identifier.withDefaultNamespace("container/bundle/slot_background");
     private static final Identifier BAR_BORDER = Identifier.withDefaultNamespace("container/bundle/bundle_progressbar_border");
     private static final Identifier BAR_FILL = Identifier.withDefaultNamespace("container/bundle/bundle_progressbar_fill");
     private static final Identifier BAR_FULL = Identifier.withDefaultNamespace("container/bundle/bundle_progressbar_full");
     private static final Component EMPTY = Component.translatable("item.minecraft.bundle.empty");
     private static final Component FULL = Component.translatable("item.minecraft.bundle.full");
-    private static final Component DESCRIPTION = Component.translatable("item.true_backpacks.quiver.empty.description");
     private static final int WIDTH = 96;
     private static final int SLOT_SIZE = 24;
     private static final int COLUMNS = 4;
@@ -32,11 +31,13 @@ final class ClientQuiverTooltip implements ClientTooltipComponent {
     private final List<ItemStack> stacks;
     private final int count;
     private final int capacity;
+    private final Component description;
 
-    ClientQuiverTooltip(QuiverTooltip tooltip) {
+    ClientModuleTooltip(ModuleTooltip tooltip) {
         this.stacks = tooltip.contents().nonEmptyItemCopyStream().toList();
         this.count = tooltip.count();
         this.capacity = tooltip.capacity();
+        this.description = Component.translatable(tooltip.emptyDescription());
     }
 
     private int rows() {
@@ -44,7 +45,7 @@ final class ClientQuiverTooltip implements ClientTooltipComponent {
     }
 
     private int contentHeight(Font font) {
-        return stacks.isEmpty() ? font.split(DESCRIPTION, WIDTH).size() * font.lineHeight : rows() * SLOT_SIZE;
+        return stacks.isEmpty() ? font.split(description, WIDTH).size() * font.lineHeight : rows() * SLOT_SIZE;
     }
 
     @Override
@@ -60,7 +61,7 @@ final class ClientQuiverTooltip implements ClientTooltipComponent {
     @Override
     public void extractImage(Font font, int x, int y, int width, int height, GuiGraphicsExtractor graphics) {
         if (stacks.isEmpty()) {
-            graphics.textWithWordWrap(font, DESCRIPTION, x, y, WIDTH, 0xFFAAAAAA);
+            graphics.textWithWordWrap(font, description, x, y, WIDTH, 0xFFAAAAAA);
         } else {
             for (int i = 0; i < stacks.size(); i++) {
                 int sx = x + (i % COLUMNS) * SLOT_SIZE;

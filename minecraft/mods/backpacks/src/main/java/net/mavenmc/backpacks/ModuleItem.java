@@ -1,6 +1,11 @@
 package net.mavenmc.backpacks;
 
 import java.util.Optional;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +31,18 @@ import net.minecraft.world.level.Level;
  */
 public abstract class ModuleItem extends Item {
     public static final int SIZE = 9;
+
+    /**
+     * The eye button of the module screen (spec section 13): true hides the module's displayed items (tools on the
+     * belt, arrows in the quiver) for all players. Stored on the module item, so every client sees the owner's choice.
+     */
+    public static final DataComponentType<Boolean> HIDDEN = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+            TrueBackpacks.id("hidden"), DataComponentType.<Boolean>builder().persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL).build());
+
+    public static boolean hidden(ItemStack module) {
+        return module.getOrDefault(HIDDEN, false);
+    }
 
     protected ModuleItem(Properties properties) {
         super(properties);

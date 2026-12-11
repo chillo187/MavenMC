@@ -109,5 +109,7 @@
   "gui.true_backpacks.wheel.tool_belt": "Tool Belt",
   "gui.true_backpacks.module.on": "On",
   "gui.true_backpacks.module.off": "Off",
+  "gui.true_backpacks.module.shown": "Items shown on the player",
+  "gui.true_backpacks.module.hidden": "Items hidden on the player",
   "gui.true_backpacks.module.switch": "Click to switch"
 }

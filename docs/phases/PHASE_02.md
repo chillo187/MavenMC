@@ -191,7 +191,7 @@ Spec `docs/specs/TRUE_BACKPACKS.md` approved 2026-12-05; status in `docs/status/
 | M1 | Modules rework (spec section 13, owner decision 2026-12-10): bays hold module items, take-out button, magnet via Universal Magnet, on/off and old augment code removed | done 2026-12-10, owner check pending |
 | M2 | Quiver item: 3 x 3 arrows, back slot or bay, ammunition order, quiver wheel (C), True HUD ammo source | done 2026-12-10 (owner checked 2026-12-11) |
 | M3 | Tool Belt item: 3 x 3 non-stackables, belt slot or bay, tool wheel (C) | done 2026-12-11 (owner check pending) |
-| M4 | Rendering: quiver with arrows/fill level, belt with two tools, tools at the backpack's sides, eye button (visible to all) – models from existing mods, owner picks | planned |
+| M4 | Rendering: quiver with arrows/fill level, belt with two tools, tools at the backpack's sides, eye button (visible to all) – models from existing mods, owner picks | done 2026-12-11 (owner check pending) |
 | M5 | Polish, tooltips, tests, benchmark, version 0.6.0 | planned |
 
 ### True Backpacks – completion (2026-12-06)

@@ -5,6 +5,8 @@
   "client": [
     "AbstractContainerScreenMixin",
     "ClientPacketListenerMixin",
+    "ItemEntityRenderStateMixin",
+    "ItemEntityRendererMixin",
     "ItemStackMixin",
     "LocalPlayerMixin",
     "MultiPlayerGameModeMixin"

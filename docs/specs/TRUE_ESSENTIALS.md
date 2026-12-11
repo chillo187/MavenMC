@@ -34,7 +34,9 @@ with friends, own servers and foreign servers (2026-12-09).
 | B4 | Armor stands with arms and the 13 Bedrock poses (no turning) | Better Armorstands, Armor Stand Poses | yes (server only) | built |
 | B5 | Chiseled bookshelf contents, bookshelves of every wood, glint for enchanted books | Chiseled Bookshelf Visualizer, Enchanted/Handy Bookshelf, Variant Bookshelves | no | built |
 | **3.0** | **Gameplay** | | mostly yes | |
-| | Loot beams by rarity, food values (AppleSkin, includes the owner's "overeat"), golden armor bar above 20 | Loot Beams (several), AppleSkin | | planned |
+| G1 | Food values like AppleSkin (includes the owner's "overeat") | AppleSkin | mostly yes (exhaustion needs the server mod) | built |
+| G2 | Golden armor bar above 20, armor limit 40 | owner's idea (ArmorBarCap) | display yes, limit no | built |
+| G3 | Loot beams by rarity / name colour | Loot Beams (Up, Reforged, Refork) | yes | built |
 
 Decisions for later packages (owner 2026-12-10):
 - **Armor stands:** no turning at all for now (the reference turns them with R, which is True Combat's sheath key). A stand
@@ -258,3 +260,19 @@ and Handy Bookshelf (enchanted books in chiseled shelves glint; contents synced 
   Recipe: six planks of the wood and three books. The vanilla bookshelf recipe now takes oak planks only (it took any
   planks, which would clash with the new recipes). Model: the planks texture of the wood as frame and an own books
   texture (`bookshelf_books.png`, drawn for this mod) – no vanilla texture is copied.
+
+## 12. Packages G1 to G3 – gameplay (owner 2026-12-11: "fortfahren", tested together with B5)
+**G1 – food values** (reference AppleSkin: food tooltips, saturation and exhaustion on the HUD, preview of held food, health
+preview, F3 values, server sync of saturation/exhaustion). Built: tooltip icons (shanks, gold saturation), gold saturation
+outlines on the hunger bar, exhaustion as a light bar behind it (exhaustion is sent by the server, `ExhaustionPayload`; only
+changes of 0.02 or more), flashing preview of what the held food gives (hunger and saturation). Not built: health preview,
+F3 values. Saturation is known to the client in vanilla. Settings `foodValues`, `saturationOverlay`, `exhaustionOverlay`,
+`foodPreview`. Known: the vanilla hunger bar shakes when saturation is 0; the overlays do not shake with it.
+**G2 – golden armor bar** (owner decision 2026-12-10). The armor attribute allows 40 instead of 30 (mixin on
+`RangedAttribute.sanitizeValue`, only for armor, as server rule `armorLimit40` sent with `BuildRulesPayload`); armor above
+20 is drawn as gold (tinted vanilla) icons over the armor bar, at vanilla's position (`goldenArmor`). The damage formula is
+vanilla's (armor above 20 helps against strong hits).
+**G3 – loot beams** (reference Loot Beams: beam on dropped items, colour of name or rarity, height, alpha, black/white lists,
+nameplates, particles, sounds). Built: a thin vanilla beacon beam above dropped items in the colour of the name (custom or
+coloured name) or the rarity; from rarity `lootBeamRarity` (default uncommon), named items always; height 1–8 (default 2).
+Client only. Not built: nameplates, particles, sounds, lists.

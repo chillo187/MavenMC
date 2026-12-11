@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.mavenmc.essentials.TrueEssentials;
 import net.mavenmc.essentials.building.ArmorStands;
 import net.mavenmc.essentials.building.Bookshelves;
 import net.mavenmc.essentials.building.Climbing;
@@ -24,6 +25,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -437,6 +440,19 @@ public final class TrueEssentialsGameTest {
         entity.setItem(2, new ItemStack(Items.ENCHANTED_BOOK));
         check(entity.getUpdatePacket() != null && entity.getUpdateTag(level.registryAccess()).toString().contains("enchanted_book"),
                 "a chiseled bookshelf does not send its books");
+        helper.succeed();
+    }
+
+    /** Package G2: armor counts up to 40 instead of 30. */
+    @GameTest
+    public void armorGoesUpTo40(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var armor = player.getAttribute(Attributes.ARMOR);
+        armor.addTransientModifier(new AttributeModifier(TrueEssentials.id("test_armor"), 35.0, AttributeModifier.Operation.ADD_VALUE));
+        check(player.getArmorValue() == 35, "armor 35 became " + player.getArmorValue());
+        armor.removeModifier(TrueEssentials.id("test_armor"));
+        armor.addTransientModifier(new AttributeModifier(TrueEssentials.id("test_armor"), 55.0, AttributeModifier.Operation.ADD_VALUE));
+        check(player.getArmorValue() == 40, "armor 55 became " + player.getArmorValue());
         helper.succeed();
     }
 }

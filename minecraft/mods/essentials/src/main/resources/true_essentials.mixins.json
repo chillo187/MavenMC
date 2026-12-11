@@ -10,11 +10,13 @@
     "BrewingStandBlockEntityMixin",
     "ChiseledBookShelfBlockEntityMixin",
     "FenceBlockMixin",
+    "FoodDataAccessor",
     "IronBarsBlockMixin",
     "ItemFrameMixin",
     "ItemStackMixin",
     "LadderBlockMixin",
     "LivingEntityMixin",
+    "RangedAttributeMixin",
     "ThrowablePotionItemMixin",
     "WallBlockMixin"
   ]

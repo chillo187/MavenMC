@@ -1,6 +1,7 @@
 package net.mavenmc.essentials.client.mixin;
 
 import java.util.Optional;
+import net.mavenmc.essentials.client.gameplay.FoodTooltip;
 import net.mavenmc.essentials.client.shulker.BoxTooltips;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +19,9 @@ public abstract class ItemStackMixin {
     @Inject(method = "getTooltipImage", at = @At("HEAD"), cancellable = true)
     private void trueEssentials$boxTooltip(CallbackInfoReturnable<Optional<TooltipComponent>> cir) {
         Optional<TooltipComponent> image = BoxTooltips.image((ItemStack) (Object) this);
+        if (image == null) {
+            image = FoodTooltip.image((ItemStack) (Object) this);
+        }
         if (image != null) {
             cir.setReturnValue(image);
         }

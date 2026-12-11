@@ -26,7 +26,7 @@ public final class Stacking {
         ServerLifecycleEvents.SERVER_STARTING.register(started -> {
             server = started;
             StackSizes.set(values(config.get().stacks()));
-            BuildRules.set(rules(config.get().build()));
+            BuildRules.set(rules(config.get()));
         });
         // After saving: until then the saved stacks must keep their size.
         ServerLifecycleEvents.SERVER_STOPPED.register(stopped -> {
@@ -40,7 +40,7 @@ public final class Stacking {
             if (running != null) {
                 running.execute(() -> {
                     StackSizes.set(values(changed.stacks()));
-                    BuildRules.set(rules(changed.build()));
+                    BuildRules.set(rules(changed));
                     running.getPlayerList().getPlayers().forEach(Stacking::send);
                 });
             }
@@ -51,15 +51,17 @@ public final class Stacking {
         return new StackSizes.Values(settings.potionStackSize(), settings.stewStackSize(), settings.throwCooldown());
     }
 
-    private static BuildRules.Rules rules(BuildSettings settings) {
-        return new BuildRules.Rules(settings.freeLadders(), settings.climbableChains(), settings.extendDownward(), settings.connectFences());
+    private static BuildRules.Rules rules(EssentialsConfig config) {
+        BuildSettings settings = config.build();
+        return new BuildRules.Rules(settings.freeLadders(), settings.climbableChains(), settings.extendDownward(), settings.connectFences(),
+                config.gameplay().armorLimit40());
     }
 
     private static void send(ServerPlayer player) {
         if (ServerPlayNetworking.canSend(player, BuildRulesPayload.TYPE)) {
             BuildRules.Rules rules = BuildRules.current();
             ServerPlayNetworking.send(player, new BuildRulesPayload(rules.freeLadders(), rules.climbableChains(), rules.extendDownward(),
-                    rules.connectFences()));
+                    rules.connectFences(), rules.armorLimit40()));
         }
         if (ServerPlayNetworking.canSend(player, StackSizesPayload.TYPE)) {
             StackSizes.Values values = StackSizes.current();

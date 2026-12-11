@@ -11,12 +11,13 @@ import net.mavenmc.core.settings.SettingsSchema;
  */
 public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse, RefillSettings refill, MarkerSettings marker,
                                BoxSettings box, StackSettings stacks,
-                               BuildSettings build) {
+                               BuildSettings build, GameplaySettings gameplay) {
     public static final String MOD_ID = "true_essentials";
 
     public static final EssentialsConfig DEFAULTS =
             new EssentialsConfig(InventorySettings.DEFAULTS, MouseSettings.DEFAULTS, RefillSettings.DEFAULTS, MarkerSettings.DEFAULTS,
-            BoxSettings.DEFAULTS, StackSettings.DEFAULTS, BuildSettings.DEFAULTS);
+            BoxSettings.DEFAULTS, StackSettings.DEFAULTS, BuildSettings.DEFAULTS,
+            GameplaySettings.DEFAULTS);
 
     public static final Codec<EssentialsConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             InventorySettings.CODEC.forGetter(EssentialsConfig::inventory),
@@ -25,7 +26,8 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             MarkerSettings.CODEC.forGetter(EssentialsConfig::marker),
             BoxSettings.CODEC.forGetter(EssentialsConfig::box),
             StackSettings.CODEC.forGetter(EssentialsConfig::stacks),
-            BuildSettings.CODEC.forGetter(EssentialsConfig::build)
+            BuildSettings.CODEC.forGetter(EssentialsConfig::build),
+            GameplaySettings.CODEC.forGetter(EssentialsConfig::gameplay)
     ).apply(instance, EssentialsConfig::new));
 
     public static final ConfigSpec<EssentialsConfig> SPEC = ConfigSpec.of(MOD_ID, CODEC, DEFAULTS);
@@ -82,33 +84,47 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             .toggle("armorStandPoses", c -> c.build().armorStandPoses(), (c, value) -> c.with(c.build().withArmorStandPoses(value)))
             .toggle("shelfGlint", c -> c.build().shelfGlint(), (c, value) -> c.with(c.build().withShelfGlint(value)))
             .toggle("shelfNames", c -> c.build().shelfNames(), (c, value) -> c.with(c.build().withShelfNames(value)))
+            .category("gameplay")
+            .toggle("foodValues", c -> c.gameplay().foodValues(), (c, value) -> c.with(c.gameplay().withFoodValues(value)))
+            .toggle("saturationOverlay", c -> c.gameplay().saturationOverlay(), (c, value) -> c.with(c.gameplay().withSaturationOverlay(value)))
+            .toggle("exhaustionOverlay", c -> c.gameplay().exhaustionOverlay(), (c, value) -> c.with(c.gameplay().withExhaustionOverlay(value)))
+            .toggle("foodPreview", c -> c.gameplay().foodPreview(), (c, value) -> c.with(c.gameplay().withFoodPreview(value)))
+            .toggle("goldenArmor", c -> c.gameplay().goldenArmor(), (c, value) -> c.with(c.gameplay().withGoldenArmor(value)))
+            .toggle("armorLimit40", c -> c.gameplay().armorLimit40(), (c, value) -> c.with(c.gameplay().withArmorLimit40(value)))
+            .toggle("lootBeams", c -> c.gameplay().lootBeams(), (c, value) -> c.with(c.gameplay().withLootBeams(value)))
+            .choice("lootBeamRarity", LootRarity.class, c -> c.gameplay().lootBeamRarity(), (c, value) -> c.with(c.gameplay().withLootBeamRarity(value)))
+            .intRange("lootBeamHeight", 1, GameplaySettings.MAX_BEAM_HEIGHT, c -> c.gameplay().lootBeamHeight(), (c, value) -> c.with(c.gameplay().withLootBeamHeight(value)))
             .build();
 
     private EssentialsConfig with(InventorySettings value) {
-        return new EssentialsConfig(value, mouse, refill, marker, box, stacks, build);
+        return new EssentialsConfig(value, mouse, refill, marker, box, stacks, build, gameplay);
     }
 
     private EssentialsConfig with(MouseSettings value) {
-        return new EssentialsConfig(inventory, value, refill, marker, box, stacks, build);
+        return new EssentialsConfig(inventory, value, refill, marker, box, stacks, build, gameplay);
     }
 
     private EssentialsConfig with(RefillSettings value) {
-        return new EssentialsConfig(inventory, mouse, value, marker, box, stacks, build);
+        return new EssentialsConfig(inventory, mouse, value, marker, box, stacks, build, gameplay);
     }
 
     private EssentialsConfig with(MarkerSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, value, box, stacks, build);
+        return new EssentialsConfig(inventory, mouse, refill, value, box, stacks, build, gameplay);
     }
 
     private EssentialsConfig with(BoxSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, marker, value, stacks, build);
+        return new EssentialsConfig(inventory, mouse, refill, marker, value, stacks, build, gameplay);
+    }
+
+    private EssentialsConfig with(GameplaySettings value) {
+        return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, build, value);
     }
 
     private EssentialsConfig with(BuildSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, value);
+        return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, value, gameplay);
     }
 
     private EssentialsConfig with(StackSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, marker, box, value, build);
+        return new EssentialsConfig(inventory, mouse, refill, marker, box, value, build, gameplay);
     }
 }

@@ -232,8 +232,9 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
 
             armorStandPoses(context, world);
             bookshelves(context, world);
+            gameplay(context, world);
 
-            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, new items (also in the backpack), shulker boxes, armor stand poses, bookshelves, anvil, creative and backpack checked");
+            LOGGER.info("[client-gametest] True Essentials: key, buttons, clicks, server menu, auto refill, new items (also in the backpack), shulker boxes, armor stand poses, bookshelves, gameplay, anvil, creative and backpack checked");
         }
     }
 
@@ -299,6 +300,45 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
                 .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.MENDING);
         return net.minecraft.world.item.enchantment.EnchantmentHelper.createBook(
                 new net.minecraft.world.item.enchantment.EnchantmentInstance(mending, 1));
+    }
+
+    /** Packages G1 to G3: hunger bar with saturation and held food, golden armor bar, loot beams – for the screenshots. */
+    private static void gameplay(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("gamemode survival @a");
+        world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 20");
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            player.getInventory().clearContent();
+            player.getFoodData().setFoodLevel(13);
+            player.getFoodData().setSaturation(5.0F);
+            player.getFoodData().addExhaustion(2.0F);
+            player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).addTransientModifier(
+                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(net.mavenmc.essentials.TrueEssentials.id("test_armor"), 33.0,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+            player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(Items.COOKED_BEEF, 5));
+            var level = player.level();
+            double x = player.getX();
+            double z = player.getZ() + 3;
+            ItemStack[] loot = {new ItemStack(Items.DIAMOND), new ItemStack(Items.GOLDEN_APPLE), new ItemStack(Items.ENCHANTED_GOLDEN_APPLE),
+                new ItemStack(Items.NETHER_STAR), new ItemStack(Items.DIRT)};
+            for (int i = 0; i < loot.length; i++) {
+                ItemEntity item = new ItemEntity(level, x - 2 + i, player.getY(), z, loot[i]);
+                item.setPickUpDelay(32767);
+                item.setDeltaMovement(0, 0, 0);
+                item.addTag("te_loot");
+                level.addFreshEntity(item);
+            }
+        });
+        context.waitTicks(40);
+        boolean armor = context.computeOnClient(client -> client.player.getArmorValue() == 33);
+        check(armor, "the client does not see armor 33");
+        dump(context, "gameplay-hud", true);
+        dump(context, "loot-beams");
+        world.getServer().runCommand("kill @e[tag=te_loot]");
+        world.getServer().runOnServer(server -> player(server).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)
+                .removeModifier(net.mavenmc.essentials.TrueEssentials.id("test_armor")));
+        world.getServer().runOnServer(server -> player(server).getInventory().clearContent());
+        context.waitTicks(5);
     }
 
     /** Package B5: the new bookshelves in a row and a chiseled shelf with an enchanted book under the crosshair. */
@@ -667,7 +707,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
     private static void setRefill(ClientGameTestContext context, RefillSettings refill) {
         context.runOnClient(client -> {
             EssentialsConfig config = TrueEssentialsClient.CONFIG.get();
-            TrueEssentialsClient.CONFIG.save(new EssentialsConfig(config.inventory(), config.mouse(), refill, config.marker(), config.box(), config.stacks(), config.build()));
+            TrueEssentialsClient.CONFIG.save(new EssentialsConfig(config.inventory(), config.mouse(), refill, config.marker(), config.box(), config.stacks(), config.build(), config.gameplay()));
         });
     }
 

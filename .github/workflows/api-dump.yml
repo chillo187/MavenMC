@@ -31,7 +31,7 @@ jobs:
           CLIENT=$(find_jar net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$COMMON:$CLIENT:$FAPI"
-          { javap -cp "$CP" -p net.minecraft.client.renderer.OrderedSubmitNodeCollector | grep -iE "Custom|submitModel\b|class|interface"; javap -cp "$CP" -p net.minecraft.world.level.block.SelectableSlotContainer; unzip -l $(echo "$CP" | tr ':' '\n' | grep -i "fabric-rendering-v1\|fabric-block-view\|fabric-renderer" | head -3 | tr '\n' ' ') 2>/dev/null | grep -iE "LayerMap|SectionLayer" ; javap -cp "$CP" -p net.minecraft.client.renderer.texture.OverlayTexture | grep NO_OVERLAY; javap -cp "$CP" -p net.minecraft.client.renderer.ItemRenderer | grep -iE "GLINT|Identifier"; } || true
+          { for j in $(echo "$CP" | tr ':' '\n' | grep -iE "creative|item-group|itemgroup"); do echo "JAR $j"; unzip -l $j | grep -E "\.class" | grep -v '\$' | awk '{print $4}' | grep api; done; javap -cp "$CP" -p net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents 2>/dev/null; javap -cp "$CP" -p 'net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents$ModifyOutput' 2>/dev/null; javap -cp "$CP" -p net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput 2>/dev/null | head -20; } || true
           cat > /tmp/x.py <<'PY'
           import re,subprocess,sys
           cp=sys.argv[1]

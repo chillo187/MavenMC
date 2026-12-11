@@ -9,7 +9,7 @@ True ModMenu
 
 ## Short Description
 ```text
-A clean overview of all installed mods with search, details and one shared settings screen for every True mod.
+Browse, search and inspect every installed mod in one clean list, with a shared settings screen for all True mods.
 ```
 
 ## Full Description

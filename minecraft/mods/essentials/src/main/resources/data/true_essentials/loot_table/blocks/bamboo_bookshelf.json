@@ -2,50 +2,32 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": 1,
-      "bonus_rolls": 0,
       "entries": [
         {
           "type": "minecraft:alternatives",
           "children": [
             {
               "type": "minecraft:item",
-              "name": "true_essentials:bamboo_bookshelf",
-              "conditions": [
-                {
-                  "condition": "minecraft:match_tool",
-                  "predicate": {
-                    "predicates": {
-                      "minecraft:enchantments": [
-                        {
-                          "enchantments": "minecraft:silk_touch",
-                          "levels": {
-                            "min": 1
-                          }
-                        }
-                      ]
-                    }
-                  }
-                }
-              ]
+              "condition": "minecraft:tool/can_silk_touch",
+              "name": "true_essentials:bamboo_bookshelf"
             },
             {
               "type": "minecraft:item",
-              "name": "minecraft:book",
-              "functions": [
+              "modifier": [
                 {
-                  "function": "minecraft:set_count",
-                  "count": 3,
-                  "add": false
+                  "type": "minecraft:set_count",
+                  "count": 3
                 },
                 {
-                  "function": "minecraft:explosion_decay"
+                  "type": "minecraft:explosion_decay"
                 }
-              ]
+              ],
+              "name": "minecraft:book"
             }
           ]
         }
-      ]
+      ],
+      "rolls": 1
     }
   ],
   "random_sequence": "true_essentials:blocks/bamboo_bookshelf"

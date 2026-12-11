@@ -28,7 +28,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   climbable upright chains, Shift + right click extends ladders and chains downwards, fences connect to walls, other
   fences, panes and bars.
 - Gameplay: food values like AppleSkin (tooltip, saturation and exhaustion on the hunger bar, preview of held food),
-  armor up to 40 with a golden armor bar above 20, loot beams on dropped items in the colour of their rarity.
+  armor up to 40 with a golden armor bar above 20, loot beams on valuable dropped items (soft beam, ground glow, rising
+  motes, item list, own settings screen).
 - Bookshelves: a bookshelf for every wood (enchanting power, recipe from its planks), enchanted books in chiseled
   bookshelves shimmer, the book under the crosshair is named. The vanilla bookshelf recipe takes oak planks only.
 - Armor stands: new stands have arms; Shift + right click with an empty hand switches through the 13 Bedrock poses.

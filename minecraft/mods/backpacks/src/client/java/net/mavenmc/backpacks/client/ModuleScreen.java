@@ -73,6 +73,7 @@ public final class ModuleScreen extends DispenserScreen {
             return true;
         }
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && overBack(event.x(), event.y())) {
+            CursorKeeper.remember(minecraft);
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, ModuleMenu.BACK);
             return true;
         }

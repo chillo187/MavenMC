@@ -51,6 +51,7 @@ public final class TrueBackpacksClient implements ClientModInitializer {
         KeyMappingHelper.registerKeyMapping(OPEN_KEY);
         KeyMappingHelper.registerKeyMapping(WHEEL_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(TrueBackpacksClient::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(CursorKeeper::tick);
         MenuScreens.register(BackpackMenu.TYPE, BackpackScreen::new);
         // The quiver menu is a dispenser menu under its own type, so its screen is registered for dispenser menus.
         MenuScreens.<net.minecraft.world.inventory.DispenserMenu, ModuleScreen>register(net.mavenmc.backpacks.ModuleMenu.QUIVER,

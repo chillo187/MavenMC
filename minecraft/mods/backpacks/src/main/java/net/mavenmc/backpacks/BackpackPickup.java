@@ -49,6 +49,12 @@ public final class BackpackPickup {
         }
         if (changed) {
             worn.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
+            // The open backpack menu shows a copy of the contents: refresh it, or the items appear only after reopening.
+            if (player.containerMenu instanceof BackpackMenu menu && menu.storage() instanceof BackpackContainer open
+                    && open.backpack() == worn) {
+                open.reload();
+                menu.broadcastChanges();
+            }
         }
     }
 }

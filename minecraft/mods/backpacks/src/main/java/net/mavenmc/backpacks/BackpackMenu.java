@@ -319,6 +319,11 @@ public final class BackpackMenu extends ChestMenu {
         return true;
     }
 
+    /** What the menu shows (server side; null on the client). */
+    public Storage storage() {
+        return storage;
+    }
+
     /** Sets how this backpack is opened again (the back button of a module screen). */
     public void setReopen(Runnable reopen) {
         this.reopen = reopen;

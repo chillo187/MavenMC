@@ -4,8 +4,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.mavenmc.portals.TruePortals;
+import net.mavenmc.portals.client.PortalEditorScreen;
+import net.mavenmc.portals.client.TruePortalsClient;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
+import net.mavenmc.portals.editor.PortalEditor;
+import net.mavenmc.portals.editor.PortalInfoPayload;
 import net.mavenmc.portals.lying.LyingPortals;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -92,6 +96,19 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             if (!colored) {
                 throw new AssertionError("Portal A was not coloured red");
             }
+
+            // Portal editor (TP8a): the editor for portal A, as the Portal Stick opens it.
+            PortalInfoPayload editorInfo = world.getServer().computeOnServer(server ->
+                    PortalEditor.info(server.overworld(), new BlockPos(ax + 1, y + 1, az)).orElseThrow());
+            context.runOnClient(client -> TruePortalsClient.show(client, editorInfo));
+            context.waitTicks(5);
+            boolean editorOpen = context.computeOnClient(client -> client.gui.screen() instanceof PortalEditorScreen);
+            if (!editorOpen) {
+                throw new AssertionError("The portal editor did not open");
+            }
+            context.takeScreenshot("true_portals-editor");
+            context.runOnClient(client -> client.gui.setScreen(null));
+            context.waitTicks(2);
 
             // 1. Smart Return off: vanilla takes the closer decoy B on the way back.
             setConfig(context, false, false);

@@ -15,3 +15,5 @@
   gives the original look back; one dye is used up in survival. Particles, the portal screen effect and the loading
   screen take the portal's colour; a portal built at the destination gets the colour of the portal you came from
   (TP4b).
+- Portal Stick (creative inventory only): right-click a portal to open the portal editor – shows form, size and place,
+  changes the colour for free and shows how the portal is linked (TP8a).

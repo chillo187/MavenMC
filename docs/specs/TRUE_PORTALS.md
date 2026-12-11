@@ -218,8 +218,18 @@ default 1), `color` (`#RRGGBB`, absent = vanilla look),
 - Later: the same 16 colours in the GUI editor; free RGB colours and "same colour links" with the link modes
   (improvement C, owner 2026-12-11).
 
-**Next: TP8 Portal Stick + GUI editor** (owner 2026-12-11), presented step by step before building, smallest part first:
-click a portal with the stick, the editor opens and shows colour and link.
+### TP8 – Portal Stick + GUI editor (owner 2026-12-11, step by step)
+**TP8a (built):** item `true_portals:portal_stick`, creative inventory only (tab "Tools & Utilities", no recipe – owner
+decision A). Right-click on a portal (upright or lying) → the server sends the portal's data (`PortalInfoPayload`), the
+client opens the editor (basic mode):
+- Portal: upright/lying, width × height, number of portal blocks, dimension and position.
+- Colour: 16 swatches (original purple + 15 dye colours); a click recolours the whole portal, always free (owner decision
+  B). The client sends `SetPortalColorPayload`; the server checks the stick in a hand, reach, loaded chunk and portal
+  block, recolours and sends the new state back.
+- Link (display only): fixed link with target (and whether the target still exists), otherwise "not linked yet" /
+  vanilla search / lying portal search, plus the Smart Return setting.
+- Everyone may edit every portal for now (owner decision C); owners and permissions come later.
+**Next steps (each presented first):** change the link in the editor, then frame/shape, nametag, advanced mode.
 
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.
@@ -234,8 +244,8 @@ Planned, not built. Order and details are decided per package with the owner; ea
 - Config: registered blocks and items are never removed from the registry at run time; switched-off content gets its
   recipes, creative-tab entries and use disabled. A registry-free server mode (vanilla clients without the mod) has to
   be supported separately.
-- Consequence for what is built: the lying nether portal is a block of its own (TP3b); TP4 proposes merging it into the
-  Universal Portal Block (owner decision pending).
+- Consequence for what is built: the lying nether portal is a block of its own (TP3b, the vanilla portal turned flat);
+  colours are a block-state property of both portal blocks (TP4b), so no Universal Portal Block is needed for them.
 
 ### 8.2 Link modes (concept section 5, "True Linking – the heart of the mod")
 | Mode | Meaning | State |

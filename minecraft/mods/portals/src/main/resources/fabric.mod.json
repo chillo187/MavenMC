@@ -12,6 +12,9 @@
   "entrypoints": {
     "main": [
       "net.mavenmc.portals.TruePortals"
+    ],
+    "client": [
+      "net.mavenmc.portals.client.TruePortalsClient"
     ]
   },
   "mixins": [

@@ -4,6 +4,8 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
+import net.mavenmc.portals.editor.PortalEditor;
+import net.mavenmc.portals.editor.PortalInfoPayload;
 import net.mavenmc.portals.link.FixedPortalLinks;
 import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.link.ReturnLink;
@@ -360,6 +362,37 @@ public final class TruePortalsGameTest {
         }
         assertPortalColor(helper, built, 2, 3, PortalColor.LIME);
         helper.assertValueEqual(PortalColor.VANILLA, PortalColors.travelling(), "journey colour reset");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theEditorDescribesThePortal(GameTestHelper helper) {
+        BlockPos portal = buildPortal(helper, 0, 1);
+        PortalInfoPayload info = PortalEditor.info(helper.getLevel(), portal.above()).orElseThrow();
+        helper.assertFalse(info.lying(), "upright");
+        helper.assertValueEqual(2, info.width(), "width");
+        helper.assertValueEqual(3, info.height(), "height");
+        helper.assertValueEqual(6, info.blocks(), "portal blocks");
+        helper.assertValueEqual(PortalColor.VANILLA.ordinal(), info.color(), "colour");
+        helper.assertFalse(info.hasFixedLink(), "no fixed link");
+        helper.assertTrue(PortalEditor.info(helper.getLevel(), portal.below()).isEmpty(), "frame block is no portal");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theEditorRecolorsOnlyWithTheStickInReach(GameTestHelper helper) {
+        BlockPos portal = buildPortal(helper, 0, 1);
+        ServerPlayer player = playerIn(helper, portal.offset(0, 0, -2));
+        helper.assertFalse(PortalEditor.setColor(player, portal, PortalColor.BLUE.ordinal()), "no stick in hand");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PortalEditor.stick()));
+        helper.assertFalse(PortalEditor.setColor(player, portal, 99), "unknown colour");
+        helper.assertFalse(PortalEditor.setColor(player, portal.below(), PortalColor.BLUE.ordinal()), "frame block");
+        helper.assertTrue(PortalEditor.setColor(player, portal, PortalColor.BLUE.ordinal()), "recoloured");
+        assertPortalColor(helper, portal, 2, 3, PortalColor.BLUE);
+        helper.assertValueEqual(1, player.getMainHandItem().getCount(), "the editor costs nothing");
+        player.setPos(player.getX(), player.getY() + 40, player.getZ());
+        helper.assertFalse(PortalEditor.setColor(player, portal, PortalColor.RED.ordinal()), "out of reach");
+        assertPortalColor(helper, portal, 2, 3, PortalColor.BLUE);
         helper.succeed();
     }
 }

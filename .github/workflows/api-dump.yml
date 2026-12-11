@@ -34,5 +34,6 @@ jobs:
           echo "JAR=$JAR CLIENT=$CLIENT"
           p() { echo "===== $1 /$2/"; javap -cp "$ALL" -p "$1" | grep -E "$2" || echo "MISSING $1"; }
           m() { echo "===== BODY $1 :: $2"; javap -cp "$ALL" -p -c "$1" | awk -v pat="$2" 'BEGIN{on=0} /^  [a-z].*\(.*\);$|^  [a-z].*\(.*\) throws.*;$/{on=($0 ~ pat)} on{print}' ; }
-          for J in "$CLIENT" "$JAR"; do unzip -l "$J" | grep -E "font/(ascii|accented)\.png|font/include/default\.json" || true; done
-          for f in assets/minecraft/textures/font/ascii.png assets/minecraft/font/include/default.json; do for J in "$CLIENT" "$JAR"; do if unzip -l "$J" "$f" >/dev/null 2>&1; then echo "===== FILE $f"; unzip -p "$J" "$f" | base64 -w 0; echo; break; fi; done; done
+          p net.minecraft.client.gui.GuiGraphicsExtractor "blit|pose\\(|text\\(|centeredText|item\\(|itemDecorations"
+          p org.joml.Matrix3x2fStack "pushMatrix|popMatrix|rotate|translate|scale"
+          p net.minecraft.client.gui.Font "width\\(|lineHeight"

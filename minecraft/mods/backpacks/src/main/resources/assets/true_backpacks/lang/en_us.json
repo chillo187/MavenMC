@@ -101,10 +101,13 @@
   "key.true_backpacks.wheel": "Quiver / tool wheel (hold)",
   "gui.true_backpacks.wheel.quiver": "Quiver",
   "gui.true_backpacks.wheel.empty": "No quiver or tool belt worn or installed",
-  "gui.true_backpacks.wheel.hint": "Release to choose · scroll to switch wheel",
+  "gui.true_backpacks.wheel.hint": "Scroll to switch wheel",
   "gui.true_backpacks.module.open": "Open",
   "item.true_backpacks.quiver.empty.description": "Can hold up to 9 stacks of arrows",
   "item.true_backpacks.tool_belt": "Tool Belt",
   "item.true_backpacks.tool_belt.empty.description": "Can hold up to 9 tools",
-  "gui.true_backpacks.wheel.tool_belt": "Tool Belt"
+  "gui.true_backpacks.wheel.tool_belt": "Tool Belt",
+  "gui.true_backpacks.module.on": "On",
+  "gui.true_backpacks.module.off": "Off",
+  "gui.true_backpacks.module.switch": "Click to switch"
 }

@@ -583,6 +583,14 @@ public final class TrueBackpacksGameTest {
         // Modules go in and out by drag and drop; shift-click puts an installed module into the inventory.
         menu.moduleSlot(BackpackModule.MAGNET).set(new ItemStack(Items.COMPASS));
         check(BackpackModule.active(backpack, BackpackModule.MAGNET), "installed module not active");
+        // The magnet's on/off button: off keeps it installed but inactive (owner 2026-12-11).
+        check(menu.clickMenuButton(player, BackpackMenu.SWITCH_MODULE + BackpackModule.MAGNET.bay()), "switching off failed");
+        check(!BackpackModule.active(backpack, BackpackModule.MAGNET) && !menu.moduleSwitchedOn(BackpackModule.MAGNET),
+                "a switched-off magnet is still active");
+        check(menu.bayUnlocked(BackpackModule.MAGNET), "switching off changed the unlocked bays");
+        check(menu.clickMenuButton(player, BackpackMenu.SWITCH_MODULE + BackpackModule.MAGNET.bay()), "switching on failed");
+        check(BackpackModule.active(backpack, BackpackModule.MAGNET), "the magnet did not come back on");
+        check(!menu.clickMenuButton(player, BackpackMenu.SWITCH_MODULE + BackpackModule.QUIVER.bay()), "the quiver bay has a switch");
         menu.quickMoveStack(player, menu.moduleSlot(BackpackModule.MAGNET).index);
         check(player.getInventory().contains(new ItemStack(Items.COMPASS)), "module did not go into the inventory");
         check(!BackpackModule.active(backpack, BackpackModule.MAGNET), "bay still holds the module");

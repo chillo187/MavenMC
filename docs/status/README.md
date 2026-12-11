@@ -12,7 +12,8 @@ main chat for roadmap phases and cross-mod topics). These rules keep them from o
   data-only or optional (see CLAUDE.md).
 - **True Core (`minecraft/core`)** is changed by one chat at a time: before the first Core commit, push an entry in
   the lock table of `docs/PROJECT_STATUS.md` (chat/mod + date) and pull `main` again; if another chat already
-  holds the lock, wait. Clear the entry with the push that brings the Core change into `main`. Core changes stay
+  holds the lock, do other work instead of waiting (a lock older than 24 h without an open branch may be cleared by
+  the main chat). Clear the entry with the push that brings the Core change into `main`. Core changes stay
   backward compatible and raise the Core version.
 - The **main chat** owns `docs/PROJECT_STATUS.md` (apart from the lock table and one row per mod in the mod
   table), `docs/ROADMAP.md`, the phase files, CI workflows and the roadmap whiteboard –
@@ -21,15 +22,17 @@ main chat for roadmap phases and cross-mod topics). These rules keep them from o
 
 ## Shared files – small, additive edits only
 `minecraft/settings.gradle.kts` (`include` lines), `minecraft/mods/modmenu/build.gradle.kts` (`localRuntime`
-lines), `docs/ROADMAP.md`, `docs/decisions/README.md`: only add your own lines, never reorder or reformat.
+lines), the client game test matrix in `.github/workflows/build.yml` (one line per mod), `docs/ROADMAP.md`, `docs/decisions/README.md`: only add your own lines, never reorder or reformat.
 ADR numbers: take the next free number from `main` right before pushing; if it is taken after a rebase, renumber
 your ADR.
 
 ## Before every push to `main`
-1. `git fetch origin main` and rebase your branch onto it (never force-push; push a rebased branch under a new
-   name if needed).
-2. Wait for CI to be green on the rebased branch, then fast-forward `main`.
-3. Update only your own status file (and your row in the mod table).
+1. `git fetch origin main` and merge or rebase it into your branch (never force-push; push a rebased branch under a
+   new name if needed), then push.
+2. Do not wait for CI: check the exact commit once with `tools/ci/status.sh`; if it is still running, report the
+   state and the link and continue later (`docs/guides/CI_AND_MERGE_WORKFLOW.md`).
+3. When it is green: `tools/ci/merge-to-main.sh` (it refuses if `main` moved or CI is not green).
+4. Update only your own status file (and your row in the mod table).
 
 ## In-game conflicts
 Two mods can each be green alone and still clash in the game (e.g. two mixins on the same renderer). Before a

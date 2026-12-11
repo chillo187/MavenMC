@@ -3,6 +3,8 @@ name: Build
 on:
   push:
     branches: ["**"]
+    # Documentation-only pushes cannot change a build result; tools/ci/merge-to-main.sh lets them into main without a run.
+    paths-ignore: ["docs/**", "**/*.md"]
   pull_request:
   workflow_dispatch:
 
@@ -29,6 +31,86 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle (validates the wrapper, caches dependencies)
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Build and run unit tests
+        run: ./gradlew build --stacktrace --warning-mode all
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: test-reports
+          path: minecraft/**/build/reports/tests/
+          retention-days: 7
+
+  client-game-test:
+    # One parallel job per mod instead of one long sequential job (2026-12-11, docs/guides/CI_AND_MERGE_WORKFLOW.md):
+    # the slowest mod sets the wall time, not the sum of all. New mods add one line to the matrix (additive edit).
+    name: Client game test (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: True ModMenu, task: ":mods:modmenu:runClientGameTest", args: "", marker: "[benchmark] Mods screen open time" }
+          - { name: True ModMenu + Mod Menu, task: ":mods:modmenu:runClientGameTest", args: "-PwithModMenu", marker: "[client-gametest] Mod Menu compatibility" }
+          - { name: True Timber, task: ":mods:timber:runClientGameTest", args: "", marker: "[client-gametest] True Timber" }
+          - { name: True HUD, task: ":mods:hud:runClientGameTest", args: "", marker: "[client-gametest] True HUD" }
+          - { name: True Combat, task: ":mods:combat:runClientGameTest", args: "", marker: "[benchmark] Dodge roll distance" }
+          - { name: True Backpacks, task: ":mods:backpacks:runClientGameTest", args: "", marker: "[client-gametest] True Backpacks" }
+          - { name: True Accessories, task: ":mods:accessories:runClientGameTest", args: "", marker: "[client-gametest] True Accessories" }
+          - { name: True HealthBar, task: ":mods:healthbar:runClientGameTest", args: "", marker: "[client-gametest] True HealthBar" }
+          - { name: True Perspective, task: ":mods:perspective:runClientGameTest", args: "", marker: "[client-gametest] True Perspective" }
+          - { name: True Essentials, task: ":mods:essentials:runClientGameTest", args: "", marker: "[client-gametest] True Essentials" }
+    defaults:
+      run:
+        working-directory: minecraft
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Install virtual display and graphics drivers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers
+
+      - name: Run client game test
+        env:
+          TASK: ${{ matrix.task }}
+          ARGS: ${{ matrix.args }}
+          MARKER: ${{ matrix.marker }}
+        run: |
+          set -o pipefail
+          xvfb-run -a ./gradlew "$TASK" $ARGS --stacktrace 2>&1 | tee client-game-test.log
+          # Fail if the test entrypoint did not run (e.g. test mod not loaded).
+          grep -qF "$MARKER" client-game-test.log
+
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: client-game-test-${{ strategy.job-index }}
+          path: |
+            minecraft/mods/*/**/screenshots/
+            minecraft/client-game-test.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  distribution: temurin
           java-version: "25"
 
       - name: Set up Gradle (validates the wrapper, caches dependencies)

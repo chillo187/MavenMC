@@ -72,8 +72,8 @@ Every signature is still checked with the api-dump workflow before coding.
 |---|---|---|
 | TP1 | Mod skeleton, settings page; **Smart Return** for nether portals; piglin spawning switch; game test for vehicles with passengers | NetherPortalFix, No Piglin Portals, Passengers Portal Fix |
 | TP2 | **Fixed links**: a lit nether portal pair stays linked (both ways), even if a closer portal is built (no commands – owner 2026-12-11) | Custom Portal API link storage |
-| TP3 | **Free nether portal shapes** incl. horizontal portals, frame block list as a setting (TP3a vertical shapes, TP3b lying portals) | Custom Nether Portals, Wormhole |
-| TP4 | **Own portal types by datapack** (frame, target dimension, colour, ignition, flat) | Custom Portal API, Immersive Portals `custom_portal_gen` |
+| TP3 | **Free nether portal shapes** incl. horizontal portals, always obsidian frames (TP3a vertical shapes, TP3b lying portals) | Custom Nether Portals, Wormhole |
+| TP4 | **Portal types by datapack** as templates for the editor (TP4a) and **portal colours** (TP4b) | Custom Portal API, Immersive Portals `custom_portal_gen` |
 | TP5 | **Warp portals** in survival (Portal Stick / wand, same-dimension targets, entity filters) | Warp Portals |
 | TP6 | **Portal network**: several named, coloured targets per portal, selection screen, private/public | Wormhole, Portality |
 | TP7 | Temporary portals, lighting conditions (item / advancement) | Tempad, Nether Portal Configurator |
@@ -141,8 +141,12 @@ dimension. Disabled features register no tick handlers. Compatibility is checked
   with the decoy portal (fixed links on, Smart Return off → back at A).
 
 ### TP3 – free portal shapes (in two steps)
+**Owner rule 2026-12-11: in the game world only obsidian frames make portals** (any shape and size, upright or
+lying); the former setting "Frame blocks" was removed. Other frame blocks and custom portals come only through the GUI
+editor (TP8).
+
 **TP3a (built):** settings "Free portal shapes" (default off – concept: vanilla stays unchanged unless switched on),
-"Frame blocks" (text, block ids separated by commas, default `minecraft:obsidian`), "Largest portal" (1–1024 inside
+"Largest portal" (1–1024 inside
 blocks, default 441 = vanilla's 21 × 21).
 - Lighting: fire placed inside a closed frame of any form in a vertical plane opens a nether portal
   (`BaseFireBlock.onPlace`, HEAD) – covers flint and steel, fire charges, dispensers and spreading fire. Light it at the
@@ -167,7 +171,7 @@ blocks, default 441 = vanilla's 21 × 21).
 - Always registered (`true_portals:lying_nether_portal`, no item). Like every mod block, a server with True Portals
   needs True Portals on the clients too.
 - Setting "Lying portals" (default off, no restart): whether fire inside a closed frame lying on the floor opens one
-  (same frame list and size limit as free shapes; works even with free shapes off). A quick check (frame block within
+  (obsidian ring, same size limit as free shapes; works even with free shapes off). A quick check (frame block within
   64 blocks straight along every direction of the plane) keeps fire outside frames cheap.
 - Travel: to the closest lying portal near the scaled position (radius 16 in the nether, 128 in the overworld), else the
   closest upright portal, else a new vanilla portal is built; arrival on the frame next to a lying portal. Upright
@@ -175,13 +179,14 @@ blocks, default 441 = vanilla's 21 × 21).
 - Point of interest: `PoiTypes.forState/hasPoi` mixin, as in the reference (vanilla maps only its own types).
 
 ### TP4 – own portal types by datapack (owner approved 2026-12-11, recommendations 1–4)
-Steps, each presented to the owner: **TP4a** loading (built), **TP4b** portal colours (built), **TP4c** ignition per
-type, **TP4d** travel per type.
+Steps: **TP4a** loading (built), **TP4b** portal colours (built). Owner rule 2026-12-11: datapack types do not open
+portals in the game world (no ignition); they are templates that the GUI editor uses later. TP4c/TP4d (ignition and
+travel per type) were dropped.
 
 **TP4a – loading (built).** Datapack registry `true_portals:portal_type`, files
 `data/<namespace>/true_portals/portal_type/<name>.json` (pattern of True Combat's weapon types). Sent to clients only
 when it has entries (`SKIP_WHEN_EMPTY`), so servers without portal types still accept players without the mod. When the
-server starts every type is checked; a type with an unknown block, item, fluid or dimension is skipped with a log line.
+server starts every type is checked; a type with an unknown block or dimension is skipped with a log line.
 No shipped types (vanilla stays unchanged). Example:
 ```json
 {
@@ -190,13 +195,12 @@ No shipped types (vanilla stays unchanged). Example:
   "to": "minecraft:the_end",
   "scale": 1.0,
   "color": "#E0C040",
-  "ignition": { "type": "item", "item": "minecraft:ender_eye" },
   "shapes": { "upright": true, "lying": false }
 }
 ```
 Fields: `frame` (required, block ids), `to` (required, dimension), `from` (default overworld), `scale` (1/64–64,
-default 1), `color` (`#RRGGBB`, absent = vanilla look), `ignition` (`fire` default, `item` + `item`, `fluid` + `fluid`),
-`shapes` (`upright` default true, `lying` default false). Later (TP7): events, sounds, conditions, "only lightable in".
+default 1), `color` (`#RRGGBB`, absent = vanilla look),
+`shapes` (`upright` default true, `lying` default false). Later (TP7): events, sounds, conditions.
 
 **TP4b – portal colours (owner approved 2026-12-11, "Vorschlag 2" + improvements A and B; built).**
 - The colour is a block-state property `portal_color` (`vanilla` + the 15 other dye colours; purple dye = `vanilla`) of
@@ -214,7 +218,8 @@ default 1), `color` (`#RRGGBB`, absent = vanilla look), `ignition` (`fire` defau
 - Later: the same 16 colours in the GUI editor; free RGB colours and "same colour links" with the link modes
   (improvement C, owner 2026-12-11).
 
-**TP4c / TP4d – next:** ignition per portal type and travel per type; presented to the owner before building.
+**Next: TP8 Portal Stick + GUI editor** (owner 2026-12-11), presented step by step before building, smallest part first:
+click a portal with the stick, the editor opens and shows colour and link.
 
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.

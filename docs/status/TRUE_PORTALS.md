@@ -2,7 +2,7 @@
 _Owned by the True Portals chat. Only that chat edits this file._
 
 **Current (2026-12-11):** TP1 (Smart Return, piglin switch) checked by the owner. TP2 built: fixed links (setting,
-off by default, for players, mobs and items); admin commands removed again (owner 2026-12-11: editing comes later as an item with a GUI). TP3a built (free upright portal shapes, off by default). TP3b built and reworked (lying portals: vanilla's nether portal block 1:1 but lying, setting off by default, no restart). TP4a built (portal types from datapacks loaded and checked). TP4b built (portal colours with dyes; coloured particles, portal screen effect and loading screen). Owner checks visually later, collected. Shared mixin targets:
+off by default, for players, mobs and items); admin commands removed again (owner 2026-12-11: editing comes later as an item with a GUI). TP3a built (free upright portal shapes, off by default). TP3b built and reworked (lying portals: vanilla's nether portal block 1:1 but lying, setting off by default, no restart). TP4a built (portal types from datapacks loaded and checked). TP4b built (portal colours with dyes; coloured particles, portal screen effect and loading screen). Owner rule 2026-12-11: only obsidian frames make portals in the game world; setting "Frame blocks" and the datapack ignition removed, TP4c/TP4d dropped. Next: TP8 Portal Stick + GUI editor (presented first). Owner checks visually later, collected. Shared mixin targets:
 `NetherPortalBlock.getExitPortal`, `NetherPortalBlock.randomTick`, `NetherPortalBlock.updateShape`, `NetherPortalBlock.createBlockStateDefinition/getPortalDestination/animateTick`, `BaseFireBlock.onPlace`,
 `PoiTypes.forState/hasPoi`; client: `Hud.extractPortalOverlay`, `LevelLoadingScreen.getNetherPortalSprite`, `PortalParticle.<init>`.
 The resource file `assets/minecraft/blockstates/nether_portal.json` is overridden (colour variants).
@@ -18,4 +18,4 @@ public repositories.
 - (none)
 
 ## History
-- 2026-12-11: chat started; P0 analysis and spec draft; owner approved all recommendations; TP1 built and checked by the owner; TP2 built (fixed links off by default, for everything); commands removed on the owner's request; owner checks later in one go; TP3a and TP3b built; TP4a built; TP4b portal colours approved and built.
+- 2026-12-11: chat started; P0 analysis and spec draft; owner approved all recommendations; TP1 built and checked by the owner; TP2 built (fixed links off by default, for everything); commands removed on the owner's request; owner checks later in one go; TP3a and TP3b built; TP4a built; TP4b portal colours approved and built; obsidian-only rule, frame-block setting and ignition removed.

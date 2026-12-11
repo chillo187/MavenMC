@@ -16,16 +16,15 @@ import net.mavenmc.core.settings.SettingsSchema;
  * @param fixedLinks     two nether portals stay linked once something travelled between them, for everything that goes
  *                       through (TP2, off by default: vanilla portal search stays unchanged, e.g. for farms)
  * @param piglinSpawning nether portals in the overworld spawn zombified piglins like in vanilla
- * @param freeShapes     nether portals light in closed frames of any form and size up to {@code maxPortalSize} (TP3, off
+ * @param freeShapes     nether portals light in closed obsidian frames of any form and size up to {@code maxPortalSize} (TP3, off
  *                       by default: vanilla rectangles only)
- * @param frameBlocks    block ids that count as frame for free shapes, separated by commas
  * @param maxPortalSize  most inside blocks of a free-shape portal
  * @param lyingPortals   nether portals also light in closed frames lying on the floor (TP3b, off by default)
  */
-public record PortalsConfig(boolean smartReturn, boolean fixedLinks, boolean piglinSpawning, boolean freeShapes, String frameBlocks,
+public record PortalsConfig(boolean smartReturn, boolean fixedLinks, boolean piglinSpawning, boolean freeShapes,
                             int maxPortalSize, boolean lyingPortals) {
     public static final String MOD_ID = "true_portals";
-    public static final PortalsConfig DEFAULTS = new PortalsConfig(true, false, true, false, "minecraft:obsidian", 441, false);
+    public static final PortalsConfig DEFAULTS = new PortalsConfig(true, false, true, false, 441, false);
     public static final int MAX_PORTAL_SIZE_LIMIT = 1024;
 
     public static final Codec<PortalsConfig> CODEC = RecordCodecBuilder.<PortalsConfig>create(instance -> instance.group(
@@ -33,7 +32,6 @@ public record PortalsConfig(boolean smartReturn, boolean fixedLinks, boolean pig
             ConfigField.of(Codec.BOOL, "fixedLinks", DEFAULTS.fixedLinks()).forGetter(PortalsConfig::fixedLinks),
             ConfigField.of(Codec.BOOL, "piglinSpawning", DEFAULTS.piglinSpawning()).forGetter(PortalsConfig::piglinSpawning),
             ConfigField.of(Codec.BOOL, "freeShapes", DEFAULTS.freeShapes()).forGetter(PortalsConfig::freeShapes),
-            ConfigField.of(Codec.STRING, "frameBlocks", DEFAULTS.frameBlocks()).forGetter(PortalsConfig::frameBlocks),
             ConfigField.of(Codec.intRange(1, MAX_PORTAL_SIZE_LIMIT), "maxPortalSize", DEFAULTS.maxPortalSize()).forGetter(PortalsConfig::maxPortalSize),
             ConfigField.of(Codec.BOOL, "lyingPortals", DEFAULTS.lyingPortals()).forGetter(PortalsConfig::lyingPortals)
     ).apply(instance, PortalsConfig::new));
@@ -47,36 +45,31 @@ public record PortalsConfig(boolean smartReturn, boolean fixedLinks, boolean pig
             .toggle("piglinSpawning", PortalsConfig::piglinSpawning, PortalsConfig::withPiglinSpawning)
             .category("portal_shapes")
             .toggle("freeShapes", PortalsConfig::freeShapes, PortalsConfig::withFreeShapes)
-            .text("frameBlocks", 256, PortalsConfig::frameBlocks, PortalsConfig::withFrameBlocks)
             .intRange("maxPortalSize", 1, MAX_PORTAL_SIZE_LIMIT, PortalsConfig::maxPortalSize, PortalsConfig::withMaxPortalSize)
             .toggle("lyingPortals", PortalsConfig::lyingPortals, PortalsConfig::withLyingPortals)
             .build();
 
     public PortalsConfig withSmartReturn(boolean v) {
-        return new PortalsConfig(v, fixedLinks, piglinSpawning, freeShapes, frameBlocks, maxPortalSize, lyingPortals);
+        return new PortalsConfig(v, fixedLinks, piglinSpawning, freeShapes, maxPortalSize, lyingPortals);
     }
 
     public PortalsConfig withFixedLinks(boolean v) {
-        return new PortalsConfig(smartReturn, v, piglinSpawning, freeShapes, frameBlocks, maxPortalSize, lyingPortals);
+        return new PortalsConfig(smartReturn, v, piglinSpawning, freeShapes, maxPortalSize, lyingPortals);
     }
 
     public PortalsConfig withPiglinSpawning(boolean v) {
-        return new PortalsConfig(smartReturn, fixedLinks, v, freeShapes, frameBlocks, maxPortalSize, lyingPortals);
+        return new PortalsConfig(smartReturn, fixedLinks, v, freeShapes, maxPortalSize, lyingPortals);
     }
 
     public PortalsConfig withFreeShapes(boolean v) {
-        return new PortalsConfig(smartReturn, fixedLinks, piglinSpawning, v, frameBlocks, maxPortalSize, lyingPortals);
-    }
-
-    public PortalsConfig withFrameBlocks(String v) {
-        return new PortalsConfig(smartReturn, fixedLinks, piglinSpawning, freeShapes, v, maxPortalSize, lyingPortals);
+        return new PortalsConfig(smartReturn, fixedLinks, piglinSpawning, v, maxPortalSize, lyingPortals);
     }
 
     public PortalsConfig withMaxPortalSize(int v) {
-        return new PortalsConfig(smartReturn, fixedLinks, piglinSpawning, freeShapes, frameBlocks, v, lyingPortals);
+        return new PortalsConfig(smartReturn, fixedLinks, piglinSpawning, freeShapes, v, lyingPortals);
     }
 
     public PortalsConfig withLyingPortals(boolean v) {
-        return new PortalsConfig(smartReturn, fixedLinks, piglinSpawning, freeShapes, frameBlocks, maxPortalSize, v);
+        return new PortalsConfig(smartReturn, fixedLinks, piglinSpawning, freeShapes, maxPortalSize, v);
     }
 }

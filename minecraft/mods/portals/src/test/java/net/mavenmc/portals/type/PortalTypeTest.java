@@ -26,13 +26,11 @@ class PortalTypeTest {
                   "to": "minecraft:the_end",
                   "scale": 1.0,
                   "color": "#E0C040",
-                  "ignition": { "type": "item", "item": "minecraft:ender_eye" },
                   "shapes": { "upright": true, "lying": true }
                 }""").getOrThrow();
         assertEquals(List.of(Identifier.withDefaultNamespace("glowstone")), type.frame());
         assertEquals(Identifier.withDefaultNamespace("the_end"), type.to());
         assertEquals(Optional.of(0xE0C040), type.color());
-        assertEquals(PortalType.Ignition.Kind.ITEM, type.ignition().type());
         assertTrue(type.shapes().lying());
     }
 
@@ -42,7 +40,6 @@ class PortalTypeTest {
         assertEquals(List.of(PortalType.OVERWORLD), type.from(), "default start dimension");
         assertEquals(1.0, type.scale());
         assertTrue(type.color().isEmpty(), "vanilla look");
-        assertEquals(PortalType.Ignition.Kind.FIRE, type.ignition().type());
         assertTrue(type.shapes().upright() && !type.shapes().lying());
     }
 
@@ -52,8 +49,6 @@ class PortalTypeTest {
         assertTrue(parse("{\"frame\": [\"minecraft:stone\"]}").isError(), "no target");
         assertTrue(parse("{\"frame\": [\"minecraft:stone\"], \"to\": \"minecraft:the_end\", \"color\": \"red\"}").isError(), "colour");
         assertTrue(parse("{\"frame\": [\"minecraft:stone\"], \"to\": \"minecraft:the_end\", \"scale\": 0}").isError(), "scale");
-        assertTrue(parse("{\"frame\": [\"minecraft:stone\"], \"to\": \"minecraft:the_end\", \"ignition\": {\"type\": \"item\"}}").isError(),
-                "item ignition without item");
         assertTrue(parse("{\"frame\": [\"minecraft:stone\"], \"to\": \"minecraft:the_end\", \"shapes\": {\"upright\": false}}").isError(),
                 "no shape allowed");
     }

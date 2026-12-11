@@ -6,11 +6,11 @@
 - Setting to switch off piglins spawning from nether portals (TP1).
 - Fixed links (setting, off by default): once something travels between two nether portals, they stay linked for
   players, mobs and items, even if another portal is built closer (TP2).
-- Free portal shapes (setting, off by default): nether portals in closed frames of any form, frame blocks and largest
-  size in the settings (TP3a).
+- Free portal shapes (setting, off by default): nether portals in closed obsidian frames of any form, largest size in
+  the settings (TP3a).
 - Lying portals (setting, off by default): the nether portal block lying flat, opened in closed frames on the floor
   (TP3b).
-- Portal types from datapacks are loaded and checked (TP4a; no visible effect yet).
+- Portal types from datapacks are loaded and checked as templates for the later editor (TP4a; no visible effect).
 - Portal colours: right-click a nether portal (standing or lying) with a dye to colour the whole portal, purple dye
   gives the original look back; one dye is used up in survival. Particles, the portal screen effect and the loading
   screen take the portal's colour; a portal built at the destination gets the colour of the portal you came from

@@ -165,10 +165,9 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             }
             context.takeScreenshot("true_portals-horse-in-nether");
 
-            // 5. Free shapes: an arch-shaped frame with one crying obsidian block lights with fire, stays open when a frame
-            //    block is swapped for another frame block, and a player travels through it.
-            context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withFreeShapes(true)
-                    .withFrameBlocks("minecraft:obsidian, minecraft:crying_obsidian")));
+            // 5. Free shapes: an arch-shaped obsidian frame lights with fire and a player travels through it. Swapping a
+            //    frame block for another block (crying obsidian) closes it: only obsidian frames make portals.
+            context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withFreeShapes(true)));
             int fx = spawn.getX() + 8;
             int fz = spawn.getZ() - 8;
             world.getServer().runCommand("execute in " + OVERWORLD + " run forceload add " + fx + " " + fz);
@@ -180,16 +179,12 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand("setblock " + (fx + 1) + " " + (y + 1) + " " + fz + " minecraft:fire");
             context.waitTicks(5);
             assertArch(world, fx, y, fz, true, "free shape lit with fire");
-            world.getServer().runCommand("setblock " + (fx + 4) + " " + (y + 2) + " " + fz + " minecraft:crying_obsidian");
-            context.waitTicks(5);
-            assertArch(world, fx, y, fz, true, "free shape still open after a frame block was swapped");
             context.takeScreenshot("true_portals-free-shape");
             travel(context, world, OVERWORLD, fx, y, fz, NETHER);
-            world.getServer().runCommand("execute in " + OVERWORLD + " run setblock " + (fx + 2) + " " + (y + 4) + " " + fz + " minecraft:air");
+            world.getServer().runCommand("execute in " + OVERWORLD + " run setblock " + (fx + 4) + " " + (y + 2) + " " + fz + " minecraft:crying_obsidian");
             context.waitTicks(5);
-            assertArch(world, fx, y, fz, false, "free shape closed after its frame broke");
-            context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withFreeShapes(false)
-                    .withFrameBlocks("minecraft:obsidian")));
+            assertArch(world, fx, y, fz, false, "free shape closed after a frame block was swapped for crying obsidian");
+            context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withFreeShapes(false)));
 
             // 6. Lying portal: fire inside an obsidian ring on the ground opens a lying portal; stepping in leads to the nether.
             context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withLyingPortals(true)));

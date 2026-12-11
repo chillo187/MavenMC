@@ -15,10 +15,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.material.Fluids;
 
 /**
  * The portal types of the loaded datapacks (TP4). The registry {@code true_portals:portal_type} is a datapack registry,
@@ -87,13 +85,6 @@ public final class PortalTypes {
         }
         if (server.getLevel(dimension(type.to())) == null) {
             return "unknown target dimension " + type.to();
-        }
-        PortalType.Ignition ignition = type.ignition();
-        if (ignition.item().isPresent() && BuiltInRegistries.ITEM.getValue(ignition.item().get()) == Items.AIR) {
-            return "unknown ignition item " + ignition.item().get();
-        }
-        if (ignition.fluid().isPresent() && BuiltInRegistries.FLUID.getValue(ignition.fluid().get()) == Fluids.EMPTY) {
-            return "unknown ignition fluid " + ignition.fluid().get();
         }
         return null;
     }

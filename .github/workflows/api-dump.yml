@@ -31,11 +31,12 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$JAR:$FAPI"
           echo "JAR=$JAR"
-          for f in $(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null); do unzip -l "$f" 2>/dev/null | grep -oE '[a-z/]+/(ChunkSectionLayer|ItemBlockRenderTypes|BlockRenderLayerMap|ChunkSectionLayers|BlockRenderTypes)[A-Za-z$]*\.class' | sed "s|^|$(basename $f): |"; done | sort -u | head -20
-          CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "assets/minecraft/models/block/nether_portal_ns.json" && echo "{}"' | head -1)
-          echo "CJ=$CJ"; unzip -p "$CJ" assets/minecraft/models/block/nether_portal_ns.json; unzip -p "$CJ" assets/minecraft/blockstates/nether_portal.json
-          FAPI2=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
-          for c in $(for f in $(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null); do unzip -l "$f" 2>/dev/null | grep -oE 'net/[a-z/]+/(ChunkSectionLayer|ItemBlockRenderTypes|BlockRenderLayerMap)\.class'; done | sort -u | sed 's|/|.|g; s|\.class$||'); do echo "===== $c"; javap -cp "$CP:$CJ:$FAPI2" -public "$c" | head -40; done
+          for c in net.fabricmc.fabric.api.event.registry.DynamicRegistries 'net.fabricmc.fabric.api.event.registry.DynamicRegistries$SyncOption' net.minecraft.core.RegistryAccess net.minecraft.core.HolderLookup 'net.minecraft.core.HolderLookup$RegistryLookup'; do echo "===== $c"; javap -cp "$CP" -public "$c" | head -40 || true; done
+          echo "===== REG"; javap -cp "$CP" -public net.minecraft.core.Registry | grep -E "entrySet|listElements|keySet|stream|getValue\(|containsKey|registryKeySet|size\(" || true
+          echo "===== MSRA"; javap -cp "$CP" -public net.minecraft.server.MinecraftServer | grep -E "registryAccess|reloadableRegistries" || true
+          echo "===== RK"; javap -cp "$CP" -public net.minecraft.resources.ResourceKey | grep -E "static|identifier" || true
+          echo "===== CODECS"; javap -cp "$CP" -public net.minecraft.util.ExtraCodecs | grep -E "NON_EMPTY|nonEmpty|RGB|HEX|COLOR|ARGB|STRING_RGB" || true
+          echo "===== RES"; javap -cp "$CP" -public net.minecraft.resources.Identifier | grep -E "CODEC" || true
           echo "===== SL"; javap -cp "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "class |getDataStorage|getServer\(" || true
           echo "===== MS"; javap -cp "$CP" -public net.minecraft.server.MinecraftServer | grep -E "overworld\(|getLevel\(|getAllLevels|levelKeys" || true
           echo "===== ENT"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -E " pick\(|getEyePosition|getViewVector|level\(\)" || true

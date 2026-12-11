@@ -187,7 +187,6 @@
   "true_essentials.beams.name_on_look.tooltip": "Look at an item with a beam to see its name and count.",
   "true_essentials.beams.drop_sound": "Drop sound",
   "true_essentials.beams.drop_sound.tooltip": "A sound when a valuable item lands near you.",
-  "true_essentials.beams.section.tiers": "Tier colours (#RRGGBB)",
   "true_essentials.beams.color": "Colour (#RRGGBB)",
   "true_essentials.beams.add_hand": "Add item in hand",
   "true_essentials.beams.add_hand.tooltip": "Adds the item you are holding to the list, with Item colour.",

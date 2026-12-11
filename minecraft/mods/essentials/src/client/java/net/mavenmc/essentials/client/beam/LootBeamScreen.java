@@ -370,7 +370,6 @@ public final class LootBeamScreen extends Screen {
         }
         if (tab == Tab.BEAM) {
             int y = this.previewTop + PREVIEW_HEIGHT + 4 + 6 * ROW;
-            graphics.text(this.font, text("section.tiers"), px, y, TEXT, false);
             BeamTable table = BeamTable.of(config().beamItems());
             int quarter = (this.inner - 6) / 4;
             for (int i = 0; i < TIERS.length; i++) {

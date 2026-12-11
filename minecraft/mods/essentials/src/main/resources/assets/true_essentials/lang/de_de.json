@@ -187,7 +187,6 @@
   "true_essentials.beams.name_on_look.tooltip": "Schau ein Item mit Strahl an, um Name und Anzahl zu sehen.",
   "true_essentials.beams.drop_sound": "Fall-Ton",
   "true_essentials.beams.drop_sound.tooltip": "Ein Ton, wenn ein wertvolles Item in deiner Nähe landet.",
-  "true_essentials.beams.section.tiers": "Stufenfarben (#RRGGBB)",
   "true_essentials.beams.color": "Farbe (#RRGGBB)",
   "true_essentials.beams.add_hand": "Item in der Hand hinzufügen",
   "true_essentials.beams.add_hand.tooltip": "Fügt das Item in deiner Hand mit „Item-Farbe“ zur Liste hinzu.",

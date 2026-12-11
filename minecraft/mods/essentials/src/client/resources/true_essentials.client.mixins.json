@@ -8,8 +8,10 @@
     "ItemEntityRenderStateMixin",
     "ItemEntityRendererMixin",
     "ItemStackMixin",
+    "ItemStackRenderStateAccessor",
     "LocalPlayerMixin",
-    "MultiPlayerGameModeMixin"
+    "MultiPlayerGameModeMixin",
+    "ParticleMixin"
   ],
   "injectors": {
     "defaultRequire": 1

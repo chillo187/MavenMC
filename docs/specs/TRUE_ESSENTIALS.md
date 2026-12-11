@@ -36,7 +36,7 @@ with friends, own servers and foreign servers (2026-12-09).
 | **3.0** | **Gameplay** | | mostly yes | |
 | G1 | Food values like AppleSkin (includes the owner's "overeat") | AppleSkin | mostly yes (exhaustion needs the server mod) | built |
 | G2 | Golden armor bar above 20, armor limit 40 | owner's idea (ArmorBarCap) | display yes, limit no | built |
-| G3 | Loot beams by rarity / name colour | Loot Beams (Up, Reforged, Refork) | yes | built |
+| G3 | Loot beams (rebuilt 2026-12-11 from Loot Beams by Vitral 0.1.3, plus LootBeams 3.6.1 / 1.2.6) | Loot Beams (Vitral), LootBeams (EnsoX) | yes | rebuilt, in owner check |
 
 Decisions for later packages (owner 2026-12-10):
 - **Armor stands:** no turning at all for now (the reference turns them with R, which is True Combat's sheath key). A stand
@@ -272,7 +272,22 @@ F3 values. Saturation is known to the client in vanilla. Settings `foodValues`, 
 `RangedAttribute.sanitizeValue`, only for armor, as server rule `armorLimit40` sent with `BuildRulesPayload`); armor above
 20 is drawn as gold (tinted vanilla) icons over the armor bar, at vanilla's position (`goldenArmor`). The damage formula is
 vanilla's (armor above 20 helps against strong hits).
-**G3 – loot beams** (reference Loot Beams: beam on dropped items, colour of name or rarity, height, alpha, black/white lists,
-nameplates, particles, sounds). Built: a thin vanilla beacon beam above dropped items in the colour of the name (custom or
-coloured name) or the rarity; from rarity `lootBeamRarity` (default uncommon), named items always; height 1–8 (default 2).
-Client only. Not built: nameplates, particles, sounds, lists.
+**G3 – loot beams** – rebuilt after owner review 2026-12-11 ("copy the code, then optimise"): port of Loot Beams 0.1.3 by
+Vitral (MC 26.2), combined with LootBeams 3.6.1 and 1.2.6 (EnsoX). Owner decisions: base Vitral, additions 1–6 and
+improvements as recommended, names English by default (German only in `de_de`), settings in an own clear screen opened
+from True Essentials in True ModMenu (no extra mod menu). Licences are handled by the owner.
+- **Beam (Vitral):** three crossed soft planes plus two narrower brighter core planes, scrolling upwards and fading out to the
+  top, full bright, `RenderTypes.beaconBeam(texture, translucent)`; glowing circle on the ground (pulses). Textures
+  `textures/misc/loot_beam.png`, `loot_beam_halo.png`.
+- **Who gets a beam (Vitral):** item table (useful, rare, epic, legendary, item colour or `#RRGGBB`), path prefixes
+  (music_disc, diamond, netherite), game rarity (uncommon/rare/epic → tier 1/2/3), enchanted items at least rare, coloured
+  names; "every item" gives the rest a white beam. Colour by tier or from the item texture (tint for potions/leather).
+- **Rising motes (Vitral):** glowing dust particles in the beam colour (24 blocks, cap 24 per tick at 100 %).
+- **Additions:** fade near the item (3.6.1, 3 → 1 block, min 20 %), beam only on the ground or in water (3.6.1), shorter white
+  beams (0.65, 3.6.1), name and count when looked at (vanilla name tag), drop sound of valuable items that land (1.2.6,
+  off by default), toggle key (unbound).
+- **Improvements (own):** item table parsed once per config change instead of per item and frame; settings in the True
+  Essentials config (`beams`, `beamItems`); tier colours editable.
+- **Screen** `LootBeamScreen`: tabs Beam / Items, live preview, rows with `<`/`>`, switches, tier colour fields, item list
+  with "Add item in hand", every click saved at once.
+- Client only; works on any server.

@@ -1,0 +1,10 @@
+{
+  "loot_drop": {
+    "subtitle": "subtitles.true_essentials.loot_drop",
+    "sounds": [
+      "true_essentials:loot_drop_1",
+      "true_essentials:loot_drop_2",
+      "true_essentials:loot_drop_3"
+    ]
+  }
+}

@@ -318,11 +318,12 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             player.getInventory().setItem(player.getInventory().getSelectedSlot(), new ItemStack(Items.COOKED_BEEF, 5));
             var level = player.level();
             double x = player.getX();
-            double z = player.getZ() + 3;
-            ItemStack[] loot = {new ItemStack(Items.DIAMOND), new ItemStack(Items.GOLDEN_APPLE), new ItemStack(Items.ENCHANTED_GOLDEN_APPLE),
-                new ItemStack(Items.NETHER_STAR), new ItemStack(Items.DIRT)};
+            double z = player.getZ() + 4;
+            // From the left of the screen (+x when looking south): useful, epic, rare (under the crosshair), legendary, none.
+            ItemStack[] loot = {new ItemStack(Items.DIRT, 12), new ItemStack(Items.NETHER_STAR), new ItemStack(Items.DIAMOND, 3),
+                new ItemStack(Items.NETHERITE_INGOT), new ItemStack(Items.GOLD_INGOT)};
             for (int i = 0; i < loot.length; i++) {
-                ItemEntity item = new ItemEntity(level, x - 2 + i, player.getY(), z, loot[i]);
+                ItemEntity item = new ItemEntity(level, x - 3 + i * 1.5, player.getY(), z, loot[i]);
                 item.setPickUpDelay(32767);
                 item.setDeltaMovement(0, 0, 0);
                 item.addTag("te_loot");
@@ -337,14 +338,27 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             for (var entity : client.level.entitiesForRendering()) {
                 if (entity instanceof ItemEntity item) {
                     out.append(item.getItem().getItem()).append(' ').append(item.getItem().getRarity()).append(' ')
-                            .append(Integer.toHexString(net.mavenmc.essentials.client.gameplay.LootBeams.color(item))).append("; ");
+                            .append(Integer.toHexString(net.mavenmc.essentials.client.beam.Beams.colourFor(item.getItem(), 0))).append("; ");
                 }
             }
             return out.toString();
         });
         System.out.println("[te-beams] " + beams);
+        check(beams.contains("diamond RARE ff3fa9ff") || beams.contains("diamond COMMON ff3fa9ff"), "diamond beam not blue: " + beams);
+        check(beams.contains("dirt COMMON 0;"), "dirt has a beam: " + beams);
         dump(context, "gameplay-hud", true);
+        world.getServer().runCommand("time set midnight");
+        world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 18");
+        context.waitTicks(10);
         dump(context, "loot-beams");
+        context.runOnClient(client -> client.gui.setScreen(new net.mavenmc.essentials.client.beam.LootBeamScreen(null)));
+        context.waitTicks(5);
+        dump(context, "loot-beam-screen");
+        context.runOnClient(client -> client.gui.setScreen(net.mavenmc.essentials.client.beam.LootBeamScreen.items(null)));
+        context.waitTicks(5);
+        dump(context, "loot-beam-items");
+        context.runOnClient(client -> client.gui.setScreen(null));
+        world.getServer().runCommand("time set day");
         world.getServer().runCommand("kill @e[tag=te_loot]");
         world.getServer().runOnServer(server -> player(server).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)
                 .removeModifier(net.mavenmc.essentials.TrueEssentials.id("test_armor")));
@@ -718,7 +732,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
     private static void setRefill(ClientGameTestContext context, RefillSettings refill) {
         context.runOnClient(client -> {
             EssentialsConfig config = TrueEssentialsClient.CONFIG.get();
-            TrueEssentialsClient.CONFIG.save(new EssentialsConfig(config.inventory(), config.mouse(), refill, config.marker(), config.box(), config.stacks(), config.build(), config.gameplay()));
+            TrueEssentialsClient.CONFIG.save(new EssentialsConfig(config.inventory(), config.mouse(), refill, config.marker(), config.box(), config.stacks(), config.build(), config.gameplay(), config.beams(), config.beamItems()));
         });
     }
 

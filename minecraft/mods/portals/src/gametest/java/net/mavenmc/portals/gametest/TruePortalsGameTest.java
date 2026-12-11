@@ -23,7 +23,9 @@ import net.minecraft.util.BlockUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -300,6 +302,11 @@ public final class TruePortalsGameTest {
         }
     }
 
+    /** Item by id (the dye constants are looked up through the registry). */
+    private static Item item(String id) {
+        return BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id));
+    }
+
     private static InteractionResult useDye(GameTestHelper helper, ServerPlayer player, BlockPos pos) {
         return PortalColors.useDye(player, helper.getLevel(), InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false));
@@ -311,7 +318,7 @@ public final class TruePortalsGameTest {
         helper.assertValueEqual(PortalColor.VANILLA, PortalColors.colorOf(helper.getLevel().getBlockState(portal)), "new portal is purple");
         ServerPlayer player = playerIn(helper, portal);
         player.setGameMode(GameType.SURVIVAL);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RED_DYE, 2));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("red_dye"), 2));
 
         helper.assertTrue(useDye(helper, player, portal.offset(1, 2, 0)).consumesAction(), "dye used on the portal");
         assertPortalColor(helper, portal, 2, 3, PortalColor.RED);
@@ -320,7 +327,7 @@ public final class TruePortalsGameTest {
         helper.assertValueEqual(InteractionResult.PASS, useDye(helper, player, portal), "same colour again does nothing");
         helper.assertValueEqual(1, player.getMainHandItem().getCount(), "no dye used for the same colour");
 
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PURPLE_DYE));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("purple_dye")));
         useDye(helper, player, portal);
         assertPortalColor(helper, portal, 2, 3, PortalColor.VANILLA);
         helper.succeed();

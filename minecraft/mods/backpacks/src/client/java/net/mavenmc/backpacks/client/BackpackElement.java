@@ -10,8 +10,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 
 /**
  * Trinkets render element {@code true_backpacks:backpack} (M4): the worn backpack like the plain {@code item} element,
- * plus the modules installed in it – the quiver at its side and the tool belt's first two tools left and right
- * ({@link ModuleVisuals}).
+ * plus the first two tools of an installed tool belt left and right of it ({@link ModuleVisuals}).
  */
 public record BackpackElement(AttachmentSettings settings) implements TrinketRenderElement {
     public static final MapCodec<BackpackElement> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(

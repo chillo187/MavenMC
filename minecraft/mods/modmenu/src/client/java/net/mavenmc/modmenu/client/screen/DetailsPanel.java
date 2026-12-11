@@ -71,7 +71,10 @@ final class DetailsPanel extends AbstractTextAreaWidget {
                 if (!links.isEmpty()) {
                     heading("true_modmenu.details.links");
                     for (Link link : links) {
-                        add(link(Component.literal(link.label())), TEXT, 1, INDENT, safe(link.url()));
+                        String url = safe(link.url());
+                        // Links Minecraft cannot open (e.g. irc:) are shown as plain text with their address.
+                        add(url != null ? link(Component.literal(link.label()))
+                                : Component.literal(link.label() + ": " + link.url()).withStyle(ChatFormatting.GRAY), TEXT, 1, INDENT, url);
                     }
                 }
                 if (!details.licenses().isEmpty()) {

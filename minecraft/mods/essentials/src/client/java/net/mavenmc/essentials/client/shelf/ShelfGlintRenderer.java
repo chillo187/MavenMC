@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -35,6 +36,7 @@ public final class ShelfGlintRenderer implements BlockEntityRenderer<ChiseledBoo
     public static final class State extends BlockEntityRenderState {
         final boolean[] enchanted = new boolean[SLOTS];
         boolean any;
+        int light;
         float turn;
     }
 
@@ -54,6 +56,10 @@ public final class ShelfGlintRenderer implements BlockEntityRenderer<ChiseledBoo
             state.any |= state.enchanted[slot];
         }
         Direction facing = shelf.getBlockState().getValue(ChiseledBookShelfBlock.FACING);
+        // The shelf is a full block: the light inside it is dark, the face is lit from the block in front.
+        if (state.any && shelf.getLevel() != null) {
+            state.light = LevelRenderer.getLightCoords(shelf.getLevel(), shelf.getBlockPos().relative(facing));
+        }
         state.turn = switch (facing) {
             case EAST -> -90.0F;
             case SOUTH -> 180.0F;
@@ -69,7 +75,7 @@ public final class ShelfGlintRenderer implements BlockEntityRenderer<ChiseledBoo
         }
         poseStack.pushPose();
         poseStack.rotateAround(Axis.YP.rotationDegrees(state.turn), 0.5F, 0.0F, 0.5F);
-        int light = state.lightCoords;
+        int light = state.light;
         SubmitNodeCollector.CustomGeometryRenderer quads = (pose, consumer) -> {
             for (int slot = 0; slot < SLOTS; slot++) {
                 if (state.enchanted[slot]) {

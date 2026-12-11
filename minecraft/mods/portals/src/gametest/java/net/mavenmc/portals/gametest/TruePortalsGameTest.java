@@ -2,6 +2,8 @@ package net.mavenmc.portals.gametest;
 
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.mavenmc.portals.link.FixedPortalLinks;
+import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.link.ReturnLink;
 import net.mavenmc.portals.link.ReturnLinks;
 import net.mavenmc.portals.link.SmartReturn;
@@ -16,7 +18,8 @@ import net.minecraft.world.level.block.NetherPortalBlock;
 
 /**
  * Server game tests for True Portals (default settings: Smart Return on, piglin spawning on). The portals are real
- * blocks; the decision is made through the same method the nether portal calls ({@link SmartReturn#chooseExit}).
+ * blocks; the decision is made through the same method the nether portal calls ({@link PortalRouter#chooseExit}).
+ * Fixed links are tested through {@link FixedPortalLinks} directly, so no test has to switch the global setting.
  */
 public final class TruePortalsGameTest {
     /** Builds a nether portal with 2 x 3 inner blocks along x; returns the absolute position of its lower-left inner block. */
@@ -58,7 +61,7 @@ public final class TruePortalsGameTest {
         ServerPlayer player = playerIn(helper, arrival.above());
         player.setAttached(SmartReturn.LINKS, ReturnLinks.EMPTY.with(link(helper.getLevel(), arrival, origin)));
 
-        Optional<BlockPos> exit = SmartReturn.chooseExit(helper.getLevel(), player, Optional.of(closer));
+        Optional<BlockPos> exit = PortalRouter.chooseExit(helper.getLevel(), player, Optional.of(closer));
         helper.assertValueEqual(Optional.of(origin), exit, "exit portal");
         helper.succeed();
     }
@@ -72,7 +75,7 @@ public final class TruePortalsGameTest {
         player.setAttached(SmartReturn.LINKS, ReturnLinks.EMPTY.with(link(helper.getLevel(), arrival, origin)));
         helper.getLevel().setBlock(origin, Blocks.AIR.defaultBlockState(), 3);
 
-        Optional<BlockPos> exit = SmartReturn.chooseExit(helper.getLevel(), player, Optional.of(closer));
+        Optional<BlockPos> exit = PortalRouter.chooseExit(helper.getLevel(), player, Optional.of(closer));
         helper.assertValueEqual(Optional.of(closer), exit, "exit portal");
         helper.assertTrue(player.getAttachedOrElse(SmartReturn.LINKS, ReturnLinks.EMPTY).links().isEmpty(), "broken link removed");
         helper.succeed();
@@ -87,7 +90,7 @@ public final class TruePortalsGameTest {
         ServerPlayer player = playerIn(helper, other);
         player.setAttached(SmartReturn.LINKS, ReturnLinks.EMPTY.with(link(helper.getLevel(), arrival, origin)));
 
-        Optional<BlockPos> exit = SmartReturn.chooseExit(helper.getLevel(), player, Optional.of(closer));
+        Optional<BlockPos> exit = PortalRouter.chooseExit(helper.getLevel(), player, Optional.of(closer));
         helper.assertValueEqual(Optional.of(closer), exit, "exit portal");
         helper.succeed();
     }
@@ -108,6 +111,57 @@ public final class TruePortalsGameTest {
         helper.assertValueEqual(arrival.getY() + 2, link.maxY(), "maxY");
         helper.assertValueEqual("minecraft:the_nether", link.originDimension(), "origin dimension");
         helper.assertValueEqual(origin.asLong(), link.originPos(), "origin portal");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aFixedLinkLeadsBothWays(GameTestHelper helper) {
+        BlockPos a = buildPortal(helper, 0, 1);
+        BlockPos b = buildPortal(helper, 4, 1);
+        ServerLevel level = helper.getLevel();
+        FixedPortalLinks.linkIfFree(level, a, level, b.above());
+        helper.assertValueEqual(Optional.of(b.above()), FixedPortalLinks.target(level.getServer(), level.dimension(), a.east(), level), "a leads to b");
+        helper.assertValueEqual(Optional.of(a), FixedPortalLinks.target(level.getServer(), level.dimension(), b, level), "b leads back to a");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aNewPortalDoesNotStealAnExistingLink(GameTestHelper helper) {
+        BlockPos a = buildPortal(helper, 0, 1);
+        BlockPos b = buildPortal(helper, 4, 1);
+        BlockPos c = buildPortal(helper, 0, 4);
+        ServerLevel level = helper.getLevel();
+        FixedPortalLinks.linkIfFree(level, a, level, b);
+        FixedPortalLinks.linkIfFree(level, c, level, b);
+        helper.assertValueEqual(Optional.of(b), FixedPortalLinks.target(level.getServer(), level.dimension(), c, level), "c leads to b");
+        helper.assertValueEqual(Optional.of(a), FixedPortalLinks.target(level.getServer(), level.dimension(), b, level), "b still leads to a");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aBrokenLinkIsDroppedAndTheNextTripLinksAgain(GameTestHelper helper) {
+        BlockPos a = buildPortal(helper, 0, 1);
+        BlockPos b = buildPortal(helper, 4, 1);
+        BlockPos c = buildPortal(helper, 0, 4);
+        ServerLevel level = helper.getLevel();
+        FixedPortalLinks.linkIfFree(level, a, level, b);
+        level.setBlock(b, Blocks.AIR.defaultBlockState(), 3);
+        helper.assertValueEqual(Optional.empty(), FixedPortalLinks.target(level.getServer(), level.dimension(), a, level), "b is gone");
+        helper.assertTrue(FixedPortalLinks.linkOf(level, a).isEmpty(), "broken link removed");
+        FixedPortalLinks.linkIfFree(level, a, level, c);
+        helper.assertValueEqual(Optional.of(c), FixedPortalLinks.target(level.getServer(), level.dimension(), a, level), "a now leads to c");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void unlinkRemovesBothDirections(GameTestHelper helper) {
+        BlockPos a = buildPortal(helper, 0, 1);
+        BlockPos b = buildPortal(helper, 4, 1);
+        ServerLevel level = helper.getLevel();
+        FixedPortalLinks.linkIfFree(level, a, level, b);
+        helper.assertValueEqual(2, FixedPortalLinks.unlink(level, a), "removed links");
+        helper.assertTrue(FixedPortalLinks.linkOf(level, a).isEmpty(), "a unlinked");
+        helper.assertTrue(FixedPortalLinks.linkOf(level, b).isEmpty(), "b unlinked");
         helper.succeed();
     }
 }

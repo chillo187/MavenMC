@@ -28,6 +28,7 @@ import org.slf4j.LoggerFactory;
  *       links A to N) and a decoy portal B in the overworld exactly where N leads back to (about 96 blocks from A).</li>
  *   <li>Smart Return off: A → N → back = B (proves vanilla really prefers the decoy).</li>
  *   <li>Smart Return on: A → N → back = A.</li>
+ *   <li>Fixed links on (Smart Return off): A → N → back = A.</li>
  *   <li>Passengers: a boat with a pig travels together.</li>
  *   <li>Riding: a player on a horse goes through a portal and still rides it in the nether.</li>
  * </ol>
@@ -76,7 +77,7 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("true_portals-portals-built");
 
             // 1. Smart Return off: vanilla takes the closer decoy B on the way back.
-            setSmartReturn(context, false);
+            setConfig(context, false, false);
             travel(context, world, OVERWORLD, ax, y, az, NETHER);
             leavePortal(context, world, NETHER, nx, ny, nz);
             Vec3 back = travel(context, world, NETHER, nx, ny, nz, OVERWORLD);
@@ -84,13 +85,22 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("true_portals-vanilla-decoy");
 
             // 2. Smart Return on: back at A although B is closer.
-            setSmartReturn(context, true);
+            setConfig(context, true, false);
             leavePortal(context, world, OVERWORLD, bx, y, bz);
             travel(context, world, OVERWORLD, ax, y, az, NETHER);
             leavePortal(context, world, NETHER, nx, ny, nz);
             back = travel(context, world, NETHER, nx, ny, nz, OVERWORLD);
             assertNear(back, ax, az, "Smart Return on: back at the origin portal A");
             context.takeScreenshot("true_portals-smart-return");
+
+            // 2b. Fixed links on, Smart Return off: the first trip links A and N, the way back leads to A, not to B.
+            setConfig(context, false, true);
+            leavePortal(context, world, OVERWORLD, ax, y, az);
+            travel(context, world, OVERWORLD, ax, y, az, NETHER);
+            leavePortal(context, world, NETHER, nx, ny, nz);
+            back = travel(context, world, NETHER, nx, ny, nz, OVERWORLD);
+            assertNear(back, ax, az, "Fixed links on: back at the linked portal A");
+            setConfig(context, true, false);
 
             // 3. Passengers (reference: Passengers Portal Fix, MC-67): a boat with a pig goes through a portal and both
             //    arrive in the nether together. Fixed in vanilla since 1.21; this makes sure it stays that way.
@@ -137,7 +147,7 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("The player no longer rides the horse after the nether portal");
             }
             context.takeScreenshot("true_portals-horse-in-nether");
-            LOGGER.info("[client-gametest] True Portals: smart return, vanilla fallback and riding through portals work");
+            LOGGER.info("[client-gametest] True Portals: smart return, fixed links, vanilla fallback and riding through portals work");
         }
     }
 
@@ -155,8 +165,9 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
         return "fill " + (x + 1) + " " + (y + 1) + " " + z + " " + (x + 2) + " " + (y + 3) + " " + z + " minecraft:nether_portal[axis=x]";
     }
 
-    private static void setSmartReturn(ClientGameTestContext context, boolean on) {
-        context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withSmartReturn(on)));
+    private static void setConfig(ClientGameTestContext context, boolean smartReturn, boolean fixedLinks) {
+        context.runOnClient(client -> TruePortals.managedConfig().save(
+                TruePortals.config().withSmartReturn(smartReturn).withFixedLinks(fixedLinks)));
     }
 
     /** Steps into the portal whose frame starts at (x, y, z) and waits until the player is in {@code target}. */

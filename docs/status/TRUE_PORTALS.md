@@ -1,9 +1,9 @@
 # True Portals – status
 _Owned by the True Portals chat. Only that chat edits this file._
 
-**Current (2026-12-11):** spec approved (all recommendations). TP1 built: mod skeleton `minecraft/mods/portals`,
-Smart Return for nether portals, piglin spawning switch, tests (unit, server game tests, client game test with a decoy
-portal). Shared mixin targets: `NetherPortalBlock.getExitPortal`, `NetherPortalBlock.randomTick`.
+**Current (2026-12-11):** TP1 (Smart Return, piglin switch) checked by the owner. TP2 built: fixed links (setting,
+off by default, for players, mobs and items), `/trueportals link|unlink`; waiting for owner check. Shared mixin targets:
+`NetherPortalBlock.getExitPortal`, `NetherPortalBlock.randomTick`.
 
 Not covered by automated tests: the piglin switch beyond the mixin applying (spawning is random); checked visually.
 
@@ -15,4 +15,4 @@ public repositories.
 - (none)
 
 ## History
-- 2026-12-11: chat started; P0 analysis and spec draft; owner approved all recommendations; TP1 built.
+- 2026-12-11: chat started; P0 analysis and spec draft; owner approved all recommendations; TP1 built and checked by the owner; TP2 built (fixed links off by default, for everything).

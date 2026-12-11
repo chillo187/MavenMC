@@ -13,14 +13,17 @@ import net.mavenmc.core.settings.SettingsSchema;
  *
  * @param smartReturn    a player walking back through a nether portal comes out at the portal he came from, as long as
  *                       it still exists (otherwise vanilla search)
+ * @param fixedLinks     two nether portals stay linked once something travelled between them, for everything that goes
+ *                       through (TP2, off by default: vanilla portal search stays unchanged, e.g. for farms)
  * @param piglinSpawning nether portals in the overworld spawn zombified piglins like in vanilla
  */
-public record PortalsConfig(boolean smartReturn, boolean piglinSpawning) {
+public record PortalsConfig(boolean smartReturn, boolean fixedLinks, boolean piglinSpawning) {
     public static final String MOD_ID = "true_portals";
-    public static final PortalsConfig DEFAULTS = new PortalsConfig(true, true);
+    public static final PortalsConfig DEFAULTS = new PortalsConfig(true, false, true);
 
     public static final Codec<PortalsConfig> CODEC = RecordCodecBuilder.<PortalsConfig>create(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "smartReturn", DEFAULTS.smartReturn()).forGetter(PortalsConfig::smartReturn),
+            ConfigField.of(Codec.BOOL, "fixedLinks", DEFAULTS.fixedLinks()).forGetter(PortalsConfig::fixedLinks),
             ConfigField.of(Codec.BOOL, "piglinSpawning", DEFAULTS.piglinSpawning()).forGetter(PortalsConfig::piglinSpawning)
     ).apply(instance, PortalsConfig::new));
 
@@ -29,14 +32,19 @@ public record PortalsConfig(boolean smartReturn, boolean piglinSpawning) {
     public static final SettingsSchema<PortalsConfig> SETTINGS = SettingsSchema.builder(PortalsConfig.class)
             .category("nether_portals")
             .toggle("smartReturn", PortalsConfig::smartReturn, PortalsConfig::withSmartReturn)
+            .toggle("fixedLinks", PortalsConfig::fixedLinks, PortalsConfig::withFixedLinks)
             .toggle("piglinSpawning", PortalsConfig::piglinSpawning, PortalsConfig::withPiglinSpawning)
             .build();
 
     public PortalsConfig withSmartReturn(boolean v) {
-        return new PortalsConfig(v, piglinSpawning);
+        return new PortalsConfig(v, fixedLinks, piglinSpawning);
+    }
+
+    public PortalsConfig withFixedLinks(boolean v) {
+        return new PortalsConfig(smartReturn, v, piglinSpawning);
     }
 
     public PortalsConfig withPiglinSpawning(boolean v) {
-        return new PortalsConfig(smartReturn, v);
+        return new PortalsConfig(smartReturn, fixedLinks, v);
     }
 }

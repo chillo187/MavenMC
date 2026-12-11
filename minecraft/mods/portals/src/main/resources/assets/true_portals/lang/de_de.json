@@ -2,6 +2,14 @@
   "true_portals.config.category.nether_portals": "Netherportale",
   "true_portals.config.smartReturn": "Zurück zum eigenen Portal",
   "true_portals.config.smartReturn.tooltip": "Wer durch ein Netherportal zurückgeht, kommt am Portal heraus, durch das er gekommen ist – auch wenn ein anderes Portal näher liegt. Wurde es zerstört, sucht das Spiel wie gewohnt.",
+  "true_portals.config.fixedLinks": "Portale bleiben verbunden",
+  "true_portals.config.fixedLinks.tooltip": "Sobald etwas zwischen zwei Netherportalen gereist ist, bleiben sie für alle und alles verbunden – auch wenn später ein anderes Portal näher gebaut wird. Aus: Das Spiel sucht wie gewohnt das nächste Portal (Vanilla, z. B. für Farmen).",
   "true_portals.config.piglinSpawning": "Piglins aus Portalen",
-  "true_portals.config.piglinSpawning.tooltip": "An: Zombifizierte Piglins erscheinen wie in Vanilla aus Netherportalen in der Oberwelt. Aus: Netherportale erzeugen keine Piglins (Portal-Farmen funktionieren dann nicht)."
+  "true_portals.config.piglinSpawning.tooltip": "An: Zombifizierte Piglins erscheinen wie in Vanilla aus Netherportalen in der Oberwelt. Aus: Netherportale erzeugen keine Piglins (Portal-Farmen funktionieren dann nicht).",
+  "true_portals.command.not_a_portal": "Dort ist kein Netherportal.",
+  "true_portals.command.link": "Dieses Portal ist verbunden mit %s bei %s.",
+  "true_portals.command.link_broken": "Dieses Portal war mit %s bei %s verbunden, aber das Portal dort gibt es nicht mehr. Die Verbindung wird bei der nächsten Reise entfernt.",
+  "true_portals.command.no_link": "Dieses Portal hat keine feste Verbindung.",
+  "true_portals.command.unlinked": "Verbindung entfernt (%s Einträge). Bei der nächsten Reise wird das Portal neu verbunden, wenn feste Verbindungen an sind.",
+  "true_portals.command.fixed_links_off": "Hinweis: Feste Verbindungen sind in den Einstellungen ausgeschaltet."
 }

@@ -3,7 +3,7 @@ package net.mavenmc.portals.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.Optional;
 import net.mavenmc.portals.TruePortals;
-import net.mavenmc.portals.link.SmartReturn;
+import net.mavenmc.portals.link.PortalRouter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -21,14 +21,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(NetherPortalBlock.class)
 public abstract class NetherPortalBlockMixin {
     /**
-     * Smart Return: vanilla picks the closest portal near the scaled position; we swap in the portal the player came
-     * from when he walks back through his arrival portal (hook point as in NetherPortalFix's 26.3 version). Everything
-     * after the choice (exit rectangle, rotation, portal creation if nothing is found) stays vanilla.
+     * Smart Return and fixed links: vanilla picks the closest portal near the scaled position; we swap in the portal
+     * the player came from or the linked portal (hook point as in NetherPortalFix's 26.3 version). Everything after the
+     * choice (exit rectangle, rotation, portal creation if nothing is found) stays vanilla.
      */
     @ModifyExpressionValue(method = "getExitPortal", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/portal/PortalForcer;findClosestPortalPosition(Lnet/minecraft/core/BlockPos;ZLnet/minecraft/world/level/border/WorldBorder;)Ljava/util/Optional;"))
-    private Optional<BlockPos> truePortals$smartReturn(Optional<BlockPos> vanillaChoice, ServerLevel target, Entity entity) {
-        return SmartReturn.chooseExit(target, entity, vanillaChoice);
+    private Optional<BlockPos> truePortals$chooseExit(Optional<BlockPos> vanillaChoice, ServerLevel target, Entity entity) {
+        return PortalRouter.chooseExit(target, entity, vanillaChoice);
     }
 
     /**

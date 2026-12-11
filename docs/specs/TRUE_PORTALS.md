@@ -1,6 +1,6 @@
 # Specification: True Portals
 
-- **Status:** P0 analysis 2026-12-11; all recommendations in section 7 approved by the owner 2026-12-11. TP1 built.
+- **Status:** P0 analysis 2026-12-11; all recommendations in section 7 approved by the owner 2026-12-11. TP1 built and checked; TP2 built.
 - **Mod:** True Portals, id `true_portals`, package `net.mavenmc.portals`, folder `minecraft/mods/portals`.
 - **Chat:** True Portals (own chat).
 
@@ -116,3 +116,17 @@ dimension. Disabled features register no tick handlers. Compatibility is checked
   portal.
 - Piglin switch: `NetherPortalBlock.randomTick` cancelled at HEAD (its only vanilla job is the piglin spawn).
 - Shared mixin targets: `NetherPortalBlock.getExitPortal`, `NetherPortalBlock.randomTick` (no other True mod uses them).
+
+### TP2 – fixed links (owner decisions 2026-12-11: off by default, for everything that goes through)
+- Setting "Portals stay linked" (`fixedLinks`, default off; old config files get it off automatically).
+- Order of the exit choice (`link/PortalRouter`): Smart Return (players) → fixed link → vanilla.
+- After a trip, each of the two portals that has no working link yet gets one (first link wins, so a new portal next
+  to an existing pair never takes its way back). A link whose target portal is gone is removed on the next trip.
+- Storage (`link/FixedLinkData`): saved data `true_portals:fixed_links` of the overworld, one list for all dimensions,
+  one link per portal (portal = box of its blocks), chunk index for lookups. Reference: Custom Portal API's
+  `PortalLinkingStorage` (one map per dimension keyed by the frame block, both directions, always dirty) – improved:
+  box instead of one block, saved only after a change, no stealing of existing links, broken links removed.
+- Commands (operators): `/trueportals link [pos]` shows the link of the portal you look at, `/trueportals unlink [pos]`
+  removes it and every link that leads into it. Texts with English fallback for players without the mod.
+- Tests: unit tests for the store; server game tests (both ways, no stealing, broken link, unlink); client game test
+  with the decoy portal (fixed links on, Smart Return off → back at A).

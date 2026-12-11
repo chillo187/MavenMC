@@ -1,5 +1,7 @@
 package net.mavenmc.portals.link;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.Optional;
@@ -12,6 +14,36 @@ import net.minecraft.core.BlockPos;
  */
 public record PortalBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
     public static final int MAX_BLOCKS = 21 * 21;
+
+    public static final Codec<PortalBox> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.INT.fieldOf("minX").forGetter(PortalBox::minX),
+            Codec.INT.fieldOf("minY").forGetter(PortalBox::minY),
+            Codec.INT.fieldOf("minZ").forGetter(PortalBox::minZ),
+            Codec.INT.fieldOf("maxX").forGetter(PortalBox::maxX),
+            Codec.INT.fieldOf("maxY").forGetter(PortalBox::maxY),
+            Codec.INT.fieldOf("maxZ").forGetter(PortalBox::maxZ)
+    ).apply(instance, PortalBox::new));
+
+    /** Blocks this far outside the box still count as "in the portal" (a player standing at its edge). */
+    public static final int MARGIN = 1;
+
+    public PortalBox {
+        if (minX > maxX || minY > maxY || minZ > maxZ) {
+            throw new IllegalArgumentException("Empty portal box");
+        }
+    }
+
+    /** Whether the block is inside the box or right next to it. */
+    public boolean contains(int x, int y, int z) {
+        return x >= minX - MARGIN && x <= maxX + MARGIN && y >= minY - MARGIN && y <= maxY + MARGIN
+                && z >= minZ - MARGIN && z <= maxZ + MARGIN;
+    }
+
+    /** Whether both boxes share at least one block (the same portal). */
+    public boolean overlaps(PortalBox other) {
+        return minX <= other.maxX && other.minX <= maxX && minY <= other.maxY && other.minY <= maxY
+                && minZ <= other.maxZ && other.minZ <= maxZ;
+    }
 
     /** Tells whether the block at a position is a portal block. */
     @FunctionalInterface

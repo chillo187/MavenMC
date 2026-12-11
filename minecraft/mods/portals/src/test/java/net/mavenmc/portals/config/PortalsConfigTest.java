@@ -21,6 +21,7 @@ class PortalsConfigTest {
     void defaultsKeepVanillaExceptTheFix() {
         assertTrue(ConfigLoader.validate(PortalsConfig.SPEC, PortalsConfig.DEFAULTS).isEmpty());
         assertTrue(PortalsConfig.DEFAULTS.smartReturn(), "Smart Return is a fix and on by default");
+        assertFalse(PortalsConfig.DEFAULTS.fixedLinks(), "fixed links change vanilla and are off by default");
         assertTrue(PortalsConfig.DEFAULTS.piglinSpawning(), "piglins spawn like in vanilla by default");
     }
 
@@ -31,11 +32,19 @@ class PortalsConfigTest {
     }
 
     @Test
+    void filesFromTp1GetFixedLinksOff() throws IOException {
+        Path file = dir.resolve("true_portals.json");
+        Files.writeString(file, "{\"schemaVersion\":1,\"smartReturn\":true,\"piglinSpawning\":true}", StandardCharsets.UTF_8);
+        assertFalse(ConfigLoader.load(file, PortalsConfig.SPEC).value().fixedLinks());
+    }
+
+    @Test
     void savedValuesAreReadBack() throws IOException {
         Path file = dir.resolve("true_portals.json");
-        Files.writeString(file, "{\"schemaVersion\":1,\"smartReturn\":false,\"piglinSpawning\":false}", StandardCharsets.UTF_8);
+        Files.writeString(file, "{\"schemaVersion\":1,\"smartReturn\":false,\"fixedLinks\":true,\"piglinSpawning\":false}", StandardCharsets.UTF_8);
         PortalsConfig loaded = ConfigLoader.load(file, PortalsConfig.SPEC).value();
         assertFalse(loaded.smartReturn());
+        assertTrue(loaded.fixedLinks());
         assertFalse(loaded.piglinSpawning());
     }
 }

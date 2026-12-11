@@ -77,6 +77,30 @@ public final class BackpackBlockEntity extends BlockEntity implements Container,
         ContainerHelper.loadAllItems(input, items);
         backpack = input.read("backpack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         syncedName = input.getString(SYNCED_NAME).map(net.minecraft.network.chat.Component::literal).orElse(null);
+        syncedTools = input.read(SYNCED_TOOLS, ItemStack.OPTIONAL_CODEC.listOf()).orElse(java.util.List.of());
+    }
+
+    /** Key of the two shown tools of an installed tool belt in the client sync tag. */
+    private static final String SYNCED_TOOLS = "shown_tools";
+    /** Client side: the first two tools of the installed tool belt, drawn at the backpack's sides (owner 2026-12-11). */
+    private java.util.List<ItemStack> syncedTools = java.util.List.of();
+
+    /** Client side: the tools shown left and right of the placed backpack (empty list when none). */
+    public java.util.List<ItemStack> shownTools() {
+        return syncedTools;
+    }
+
+    /** Server side: the first two tools of an installed, unlocked tool belt that is not hidden by its eye button. */
+    private java.util.List<ItemStack> toolsToShow() {
+        if (backpack.isEmpty() || !BackpackModule.active(backpack, BackpackModule.TOOL_BELT)) {
+            return java.util.List.of();
+        }
+        ItemStack belt = BackpackModule.installed(backpack, BackpackModule.TOOL_BELT);
+        if (ModuleItem.hidden(belt)) {
+            return java.util.List.of();
+        }
+        NonNullList<ItemStack> tools = ModuleItem.contents(belt);
+        return java.util.List.of(tools.get(0), tools.get(1));
     }
 
     /** Key of the name in the small client sync tag (only the name goes to clients, not the contents). */
@@ -95,6 +119,11 @@ public final class BackpackBlockEntity extends BlockEntity implements Container,
         net.minecraft.network.chat.Component name = backpack.isEmpty() ? null : backpack.get(DataComponents.CUSTOM_NAME);
         if (name != null) {
             tag.putString(SYNCED_NAME, name.getString());
+        }
+        java.util.List<ItemStack> tools = toolsToShow();
+        if (!tools.isEmpty()) {
+            ItemStack.OPTIONAL_CODEC.listOf().encodeStart(registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), tools)
+                    .ifSuccess(encoded -> tag.put(SYNCED_TOOLS, encoded));
         }
         return tag;
     }
@@ -198,6 +227,10 @@ public final class BackpackBlockEntity extends BlockEntity implements Container,
     @Override
     public void modulesChanged() {
         setChanged();
+        // The tools shown at the sides may have changed: send the small sync tag again.
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     @Override

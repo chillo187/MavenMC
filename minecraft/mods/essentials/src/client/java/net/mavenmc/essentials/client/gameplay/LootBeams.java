@@ -3,9 +3,9 @@ package net.mavenmc.essentials.client.gameplay;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
 import net.mavenmc.essentials.config.GameplaySettings;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -36,8 +36,8 @@ public final class LootBeams {
         if (named != null) {
             return 0xFF000000 | named.getValue();
         }
-        Integer rarity = stack.getRarity().color().getColor();
-        return 0xFF000000 | (rarity == null ? ChatFormatting.WHITE.getColor() : rarity);
+        TextColor rarity = Style.EMPTY.applyFormat(stack.getRarity().color()).getColor();
+        return 0xFF000000 | (rarity == null ? 0xFFFFFF : rarity.getValue());
     }
 
     /** Draws the beam; the pose stack stands at the item. */

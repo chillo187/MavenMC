@@ -61,7 +61,7 @@ public final class FoodHud {
     /** The player whose bars vanilla draws now, or null (creative, spectator, riding something with hearts). */
     private static Player survivalPlayer(boolean food) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!(minecraft.getCameraEntity() instanceof Player player) || player.getAbilities().invulnerable || minecraft.options.hideGui) {
+        if (!(minecraft.getCameraEntity() instanceof Player player) || player.getAbilities().invulnerable) {
             return null;
         }
         if (food && player.getVehicle() instanceof LivingEntity) {

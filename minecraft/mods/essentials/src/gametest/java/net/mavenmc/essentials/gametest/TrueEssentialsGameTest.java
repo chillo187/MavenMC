@@ -34,7 +34,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -384,7 +383,7 @@ public final class TrueEssentialsGameTest {
         BlockState shaped = Block.updateFromNeighbourShapes(Blocks.OAK_FENCE.defaultBlockState(), level, fence);
         check(shaped.getValue(FenceBlock.EAST) && shaped.getValue(FenceBlock.WEST) && shaped.getValue(FenceBlock.NORTH),
                 "the fence does not join wall, nether fence and pane: " + shaped);
-        check(level.getBlockState(fence.east()).getValue(WallBlock.WEST_WALL) != WallSide.NONE, "the wall does not join the fence");
+        check(level.getBlockState(fence.east()).getValue(BlockStateProperties.WEST_WALL) != WallSide.NONE, "the wall does not join the fence");
         check(level.getBlockState(fence.north()).getValue(IronBarsBlock.SOUTH), "the pane does not join the fence");
         helper.succeed();
     }

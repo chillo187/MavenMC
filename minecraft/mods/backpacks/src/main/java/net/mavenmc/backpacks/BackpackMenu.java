@@ -78,6 +78,8 @@ public final class BackpackMenu extends ChestMenu {
      */
     public static final int UNLOCK_BAY = 10;
     public static final int OPEN_MODULE = 40;
+    /** Menu button id per bay: switch the installed module on or off ({@code SWITCH_MODULE + bay}; magnet only). */
+    public static final int SWITCH_MODULE = 50;
 
     /** Position of the module slots (inside the bays left of the backpack panel), relative to the screen's left/top. */
     public static final int MODULE_SLOT_X = -35;
@@ -122,7 +124,7 @@ public final class BackpackMenu extends ChestMenu {
                 }
                 return switch (index) {
                     case 0 -> storage.unlocked();
-                    case 1 -> BackpackModule.bays(storage.moduleHolder());
+                    case 1 -> BackpackModule.bays(storage.moduleHolder()) | BackpackModule.off(storage.moduleHolder()) << 3;
                     case DATA_DESIGN -> storage.design().ordinal();
                     case DATA_CUSTOMISABLE -> storage.setDesignPossible() ? 1 : 0;
                     default -> owner instanceof ServerPlayer serverPlayer
@@ -176,12 +178,17 @@ public final class BackpackMenu extends ChestMenu {
 
     /** Unlocked bays of the open backpack (bits 0–2). */
     public int bays() {
-        return data.get(1);
+        return data.get(1) & 0b111;
     }
 
     /** Whether a bay of the open backpack is unlocked (client and server). */
     public boolean bayUnlocked(BackpackModule module) {
         return BackpackModule.unlocked(bays(), module);
+    }
+
+    /** Whether a module's on/off button is on (client and server). */
+    public boolean moduleSwitchedOn(BackpackModule module) {
+        return (data.get(1) >> 3 & (1 << module.bay())) == 0;
     }
 
     /** Whether a module is installed in the bay (client and server; the module slots are synced like any slot). */
@@ -221,6 +228,16 @@ public final class BackpackMenu extends ChestMenu {
         }
         if (id >= UNLOCK_BAY && id < UNLOCK_BAY + 3) {
             return unlockBay(player, BackpackModule.values()[id - UNLOCK_BAY]);
+        }
+        if (id >= SWITCH_MODULE && id < SWITCH_MODULE + 3) {
+            BackpackModule module = BackpackModule.values()[id - SWITCH_MODULE];
+            ItemStack holder = storage.moduleHolder();
+            if (!module.hasSwitch() || BackpackModule.installed(holder, module).isEmpty()) {
+                return false;
+            }
+            BackpackModule.switchOff(holder, module, !BackpackModule.switchedOff(holder, module));
+            storage.modulesChanged();
+            return true;
         }
         if (id >= OPEN_MODULE && id < OPEN_MODULE + 3) {
             return openModule(player, BackpackModule.values()[id - OPEN_MODULE]);

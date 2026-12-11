@@ -86,9 +86,38 @@ public enum BackpackModule {
         return this == QUIVER || this == TOOL_BELT;
     }
 
-    /** Whether the bay is unlocked and holds a module, so the module works (while the backpack is worn). */
+    /**
+     * Whether the bay is unlocked, holds a module and is not switched off, so the module works (while the backpack is
+     * worn). Only the magnet has an on/off button (owner 2026-12-11).
+     */
     public static boolean active(ItemStack backpack, BackpackModule module) {
-        return !backpack.isEmpty() && unlocked(bays(backpack), module) && !contents(backpack).get(module.bay()).isEmpty();
+        return !backpack.isEmpty() && unlocked(bays(backpack), module) && !switchedOff(backpack, module)
+                && !contents(backpack).get(module.bay()).isEmpty();
+    }
+
+    /** Whether the module's on/off button is off (bit per bay in {@link Components#OFF}). */
+    public static boolean switchedOff(ItemStack backpack, BackpackModule module) {
+        return (backpack.getOrDefault(Components.OFF, 0) & (1 << module.bay())) != 0;
+    }
+
+    /** Bits of the switched-off bays (for the menu's data slot). */
+    public static int off(ItemStack backpack) {
+        return backpack.getOrDefault(Components.OFF, 0) & BAY_MASK;
+    }
+
+    public static void switchOff(ItemStack backpack, BackpackModule module, boolean off) {
+        int bits = backpack.getOrDefault(Components.OFF, 0);
+        bits = off ? bits | (1 << module.bay()) : bits & ~(1 << module.bay());
+        if (bits == 0) {
+            backpack.remove(Components.OFF);
+        } else {
+            backpack.set(Components.OFF, bits);
+        }
+    }
+
+    /** Whether a module has an on/off button beside its bay: the magnet (quiver and tool belt open instead). */
+    public boolean hasSwitch() {
+        return this == MAGNET;
     }
 
     private static NonNullList<ItemStack> contents(ItemStack backpack) {
@@ -102,6 +131,11 @@ public enum BackpackModule {
         public static final DataComponentType<Integer> BAYS = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
                 TrueBackpacks.id("augments"),
                 DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 63))
+                        .networkSynchronized(ByteBufCodecs.VAR_INT).build());
+        /** Bit per bay: the module's on/off button is off. */
+        public static final DataComponentType<Integer> OFF = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+                TrueBackpacks.id("modules_off"),
+                DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 7))
                         .networkSynchronized(ByteBufCodecs.VAR_INT).build());
         public static final DataComponentType<ItemContainerContents> MODULES = Registry.register(
                 BuiltInRegistries.DATA_COMPONENT_TYPE, TrueBackpacks.id("modules"),

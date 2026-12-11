@@ -31,7 +31,7 @@ jobs:
           CLIENT=$(find_jar net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$COMMON:$CLIENT:$FAPI"
-          { for j in $(echo "$CP" | tr ':' '\n' | grep -iE "minecraft-(common|merged|clientOnly)|/minecraft-"); do unzip -p $j data/minecraft/loot_table/blocks/bookshelf.json 2>/dev/null && echo "<<FROM $j" && break; done; } || true
+          { javap -cp "$CP" -p net.minecraft.util.LightCoordsUtil | grep -iE "public static"; javap -cp "$CP" -p net.minecraft.client.renderer.LevelRenderer | grep -iE "light" | grep static; } || true
           cat > /tmp/x.py <<'PY'
           import re,subprocess,sys
           cp=sys.argv[1]

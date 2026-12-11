@@ -104,7 +104,7 @@ public final class Quiver {
     }
 
     /**
-     * The ammunition the active quiver gives for a weapon: the selected slot first, then the other slots; an empty
+     * The ammunition the active quiver gives for a weapon: the chosen arrow type first, then the other slots; an empty
      * stack if none fits. The weapon shrinks the returned stack; {@link #afterAmmoUse} writes that back.
      */
     public static ItemStack findAmmo(Player player, Predicate<ItemStack> supported) {
@@ -114,6 +114,18 @@ public final class Quiver {
         }
         NonNullList<ItemStack> items = contents(ref.quiver());
         int first = selected(ref.quiver());
+        // The wheel shows one segment per arrow type: the chosen type comes first, taken from its last stack so the
+        // chosen slot (and with it the choice) lasts as long as there are arrows of that type.
+        ItemStack chosen = items.get(first);
+        if (!chosen.isEmpty() && supported.test(chosen)) {
+            for (int slot = SIZE - 1; slot >= 0; slot--) {
+                ItemStack stack = items.get(slot);
+                if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, chosen)) {
+                    PENDING.put(player, new Pending(ref, slot, stack));
+                    return stack;
+                }
+            }
+        }
         for (int i = 0; i < SIZE; i++) {
             int slot = (first + i) % SIZE;
             ItemStack stack = items.get(slot);

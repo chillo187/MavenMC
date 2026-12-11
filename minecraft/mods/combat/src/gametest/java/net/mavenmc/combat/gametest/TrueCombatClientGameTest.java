@@ -263,6 +263,39 @@ public final class TrueCombatClientGameTest implements FabricClientGameTest {
         }
         world.getServer().runCommand("kill @e[tag=tc_target]");
         world.getServer().runCommand("execute at @a run setblock ~ ~1 ~1 minecraft:air");
+        itemFrame(context, world);
+    }
+
+    /** A left click on an item frame stays vanilla: the frame's item pops out (request of True Essentials, 2026-12-11). */
+    private static void itemFrame(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("execute as @a at @s align xyz run tp @s ~0.5 ~ ~0.5 0 0");
+        world.getServer().runCommand("execute at @a run setblock ~ ~1 ~2 minecraft:stone");
+        world.getServer().runCommand("execute at @a align xyz run summon minecraft:item_frame ~0.5 ~1.5 ~1.97 {Facing:2b,Item:{id:\"minecraft:diamond\",count:1},Tags:[\"tc_frame\"]}");
+        context.waitTicks(20);
+        String aim = context.computeOnClient(client -> String.valueOf(client.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit
+                ? hit.getEntity() : client.hitResult == null ? null : client.hitResult.getType() + " " + client.hitResult.getLocation())
+                + " player " + client.player.position() + " rot " + client.player.getYRot() + "/" + client.player.getXRot());
+        LOGGER.info("[client-gametest] item frame aim: {}", aim);
+        int before = context.computeOnClient(client -> AttackClient.attacksStarted());
+        context.getInput().pressKey(options -> options.keyAttack);
+        context.waitTicks(10);
+        int started = context.computeOnClient(client -> AttackClient.attacksStarted()) - before;
+        boolean empty = world.getServer().computeOnServer(server -> {
+            for (var level : server.getAllLevels()) {
+                for (var entity : level.getAllEntities()) {
+                    if (entity.entityTags().contains("tc_frame") && entity instanceof net.minecraft.world.entity.decoration.ItemFrame frame) {
+                        return frame.getItem().isEmpty();
+                    }
+                }
+            }
+            return false;
+        });
+        if (started != 0 || !empty) {
+            throw new AssertionError("a left click on an item frame must stay vanilla (attacks " + started + ", item out " + empty + ")");
+        }
+        world.getServer().runCommand("kill @e[tag=tc_frame]");
+        world.getServer().runCommand("kill @e[type=minecraft:item]");
+        world.getServer().runCommand("execute at @a run setblock ~ ~1 ~2 minecraft:air");
     }
 
     /** Combat stance: a weapon with the greatsword type shows the greatsword idle stance. */

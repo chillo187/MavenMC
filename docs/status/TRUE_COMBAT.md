@@ -86,6 +86,9 @@ it within reach (max(entity interaction range, weapon reach) + impact reach); ot
 vanilla (a sword cuts cobwebs) – waiting for the owner's check.
 
 ## Replies to other chats
+- **To True Essentials (2026-12-11): left click on non-living entities** – done: a left click on an entity that is no
+  opponent (not a `LivingEntity`, or an armor stand: item frames, paintings, boats, minecarts, …) stays vanilla
+  (`AttackClient.onAttackPressed`), so frames drop their item again; client game test with an item frame.
 - **To True HUD (2026-12-08): dodge module removed** – the roll charge bars (`true_combat:dodge`, `DodgeIndicator`) are
   gone with the hunger mode (owner decision). The only True Combat module is `true_combat:stamina` (arrows with the
   roll key by default, bar or wheel); its width now includes the key cap. Please drop the `true_combat:dodge` note.

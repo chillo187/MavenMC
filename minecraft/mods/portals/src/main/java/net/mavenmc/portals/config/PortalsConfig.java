@@ -1,0 +1,42 @@
+package net.mavenmc.portals.config;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import net.mavenmc.core.config.ConfigField;
+import net.mavenmc.core.config.ConfigSpec;
+import net.mavenmc.core.settings.SettingsSchema;
+
+/**
+ * Settings of True Portals, stored in {@code config/true_portals.json}. On a dedicated server the server's file
+ * applies to everyone. Every setting that changes vanilla behaviour except fixes is off by default.
+ *
+ * @param smartReturn    a player walking back through a nether portal comes out at the portal he came from, as long as
+ *                       it still exists (otherwise vanilla search)
+ * @param piglinSpawning nether portals in the overworld spawn zombified piglins like in vanilla
+ */
+public record PortalsConfig(boolean smartReturn, boolean piglinSpawning) {
+    public static final String MOD_ID = "true_portals";
+    public static final PortalsConfig DEFAULTS = new PortalsConfig(true, true);
+
+    public static final Codec<PortalsConfig> CODEC = RecordCodecBuilder.<PortalsConfig>create(instance -> instance.group(
+            ConfigField.of(Codec.BOOL, "smartReturn", DEFAULTS.smartReturn()).forGetter(PortalsConfig::smartReturn),
+            ConfigField.of(Codec.BOOL, "piglinSpawning", DEFAULTS.piglinSpawning()).forGetter(PortalsConfig::piglinSpawning)
+    ).apply(instance, PortalsConfig::new));
+
+    public static final ConfigSpec<PortalsConfig> SPEC = new ConfigSpec<>(MOD_ID, 1, CODEC, DEFAULTS, List.of());
+
+    public static final SettingsSchema<PortalsConfig> SETTINGS = SettingsSchema.builder(PortalsConfig.class)
+            .category("nether_portals")
+            .toggle("smartReturn", PortalsConfig::smartReturn, PortalsConfig::withSmartReturn)
+            .toggle("piglinSpawning", PortalsConfig::piglinSpawning, PortalsConfig::withPiglinSpawning)
+            .build();
+
+    public PortalsConfig withSmartReturn(boolean v) {
+        return new PortalsConfig(v, piglinSpawning);
+    }
+
+    public PortalsConfig withPiglinSpawning(boolean v) {
+        return new PortalsConfig(smartReturn, v);
+    }
+}

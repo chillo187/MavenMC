@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "true_portals",
+  "version": "${version}",
+  "name": "True Portals",
+  "description": "Reliable portals: walking back through a nether portal takes you to the portal you came from. More portal features follow.",
+  "authors": [
+    "MavenMC"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.mavenmc.portals.TruePortals"
+    ]
+  },
+  "mixins": [
+    "true_portals.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "true_core": ">=0.4.0"
+  }
+}

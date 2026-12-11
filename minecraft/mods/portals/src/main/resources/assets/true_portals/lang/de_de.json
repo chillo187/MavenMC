@@ -1,0 +1,7 @@
+{
+  "true_portals.config.category.nether_portals": "Netherportale",
+  "true_portals.config.smartReturn": "Zurück zum eigenen Portal",
+  "true_portals.config.smartReturn.tooltip": "Wer durch ein Netherportal zurückgeht, kommt am Portal heraus, durch das er gekommen ist – auch wenn ein anderes Portal näher liegt. Wurde es zerstört, sucht das Spiel wie gewohnt.",
+  "true_portals.config.piglinSpawning": "Piglins aus Portalen",
+  "true_portals.config.piglinSpawning.tooltip": "An: Zombifizierte Piglins erscheinen wie in Vanilla aus Netherportalen in der Oberwelt. Aus: Netherportale erzeugen keine Piglins (Portal-Farmen funktionieren dann nicht)."
+}

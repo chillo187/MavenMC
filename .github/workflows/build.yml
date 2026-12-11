@@ -67,6 +67,7 @@ jobs:
           - { name: True HealthBar, task: ":mods:healthbar:runClientGameTest", args: "", marker: "[client-gametest] True HealthBar" }
           - { name: True Perspective, task: ":mods:perspective:runClientGameTest", args: "", marker: "[client-gametest] True Perspective" }
           - { name: True Essentials, task: ":mods:essentials:runClientGameTest", args: "", marker: "[client-gametest] True Essentials" }
+          - { name: True Portals, task: ":mods:portals:runClientGameTest", args: "", marker: "[client-gametest] True Portals" }
     defaults:
       run:
         working-directory: minecraft

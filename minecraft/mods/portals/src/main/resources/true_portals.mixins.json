@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "net.mavenmc.portals.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["NetherPortalBlockMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

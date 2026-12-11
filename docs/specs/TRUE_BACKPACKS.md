@@ -184,7 +184,11 @@ Quivers (worn in its own Trinkets slot, bows draw from it first), Simple Quiver 
 7. **Removed:** on/off bits and lamps, "On/Off/Click to switch" texts, the tool-belt auto swap when mining, ammunition
    from the whole backpack, the backpack's own item-less magnet. Texts and tooltips rewritten (EN/DE).
 8. **Models:** belt and quiver models come from existing mods (owner: nothing self-made), only recoloured or lightly
-   adapted; the quiver follows our quiver icon (traced vanilla quiver). Candidates are shown to the owner first.
+   adapted; the quiver follows our quiver icon (traced vanilla quiver). Candidates are shown to the owner first. Chosen
+   (2026-12-11): quiver from Simple Quiver (Strubbelkopp, MIT), recoloured, 2 px higher, 0–3 arrows by fill level;
+   belt from gigaherz's Tool Belt (BSD-3), first two tools at the hips. **Quiver and tool belt are only visible when worn
+   without a backpack**; an installed tool belt shows only its first two tools left and right of the backpack, an
+   installed quiver shows nothing (owner 2026-12-11).
 9. Crafting recipes for Quiver and Tool Belt: decided later (owner).
 11. **Handling (owner feedback 2026-12-10):** modules go in and out of the bays by drag and drop (shift-click works
     too); an open button beside the quiver and tool belt bays opens their inventory (none for the magnet); a module

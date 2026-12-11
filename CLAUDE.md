@@ -22,7 +22,8 @@ in the same change (short – details belong in `docs/`).
   "All rights reserved" and may only be used with the Epic Fight team's written permission.
   Never publish releases, push to other remotes or change repo visibility without owner approval.
   Exception (owner 2026-12-10): the owner uploads True Perspective and True ModMenu himself to CurseForge as **beta**;
-  texts and logos in `docs/curseforge/`, jars only from the workflow "Release check".
+  texts and logos in `docs/curseforge/`, jars only from the workflow "Release check". CurseForge texts always follow
+  `docs/curseforge/TEMPLATE.md` (owner rule 2026-12-11).
 - Work **only** in the repository `chillo187/MavenMC`. The owner's GitHub account can reach other, unrelated
   repositories: **never** read, clone, push to or otherwise touch any repository other than MavenMC.
   Public open-source references (e.g. Mod Menu, MIT) may be read via the web per `docs/phases/PHASE_02.md`.

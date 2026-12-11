@@ -28,7 +28,7 @@ kept as artifact `release-check`, the tested jars as artifact `release-jars`. On
 
 ### CurseForge beta (owner decision 2026-12-10)
 True Perspective and True ModMenu: the owner uploads them himself as **beta**. Page texts and 400 × 400 logos are in
-`docs/curseforge/`. Mod ids are permanent from then on.
+`docs/curseforge/`; every page follows the binding template `docs/curseforge/TEMPLATE.md`. Mod ids are permanent from then on.
 
 ## 4. Tag and store
 - Git tag `true_<name>-v<mod_version>+mc<minecraft_version>` on the release commit, e.g.

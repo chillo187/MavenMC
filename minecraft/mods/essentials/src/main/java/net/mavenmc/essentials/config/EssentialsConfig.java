@@ -11,13 +11,13 @@ import net.mavenmc.core.settings.SettingsSchema;
  */
 public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse, RefillSettings refill, MarkerSettings marker,
                                BoxSettings box, StackSettings stacks,
-                               BuildSettings build, GameplaySettings gameplay) {
+                               BuildSettings build, GameplaySettings gameplay, BeamSettings beams, BeamItems beamItems) {
     public static final String MOD_ID = "true_essentials";
 
     public static final EssentialsConfig DEFAULTS =
             new EssentialsConfig(InventorySettings.DEFAULTS, MouseSettings.DEFAULTS, RefillSettings.DEFAULTS, MarkerSettings.DEFAULTS,
             BoxSettings.DEFAULTS, StackSettings.DEFAULTS, BuildSettings.DEFAULTS,
-            GameplaySettings.DEFAULTS);
+            GameplaySettings.DEFAULTS, BeamSettings.DEFAULTS, BeamItems.DEFAULTS);
 
     public static final Codec<EssentialsConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             InventorySettings.CODEC.forGetter(EssentialsConfig::inventory),
@@ -27,10 +27,20 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             BoxSettings.CODEC.forGetter(EssentialsConfig::box),
             StackSettings.CODEC.forGetter(EssentialsConfig::stacks),
             BuildSettings.CODEC.forGetter(EssentialsConfig::build),
-            GameplaySettings.CODEC.forGetter(EssentialsConfig::gameplay)
+            GameplaySettings.CODEC.forGetter(EssentialsConfig::gameplay),
+            BeamSettings.CODEC.forGetter(EssentialsConfig::beams),
+            BeamItems.CODEC.forGetter(EssentialsConfig::beamItems)
     ).apply(instance, EssentialsConfig::new));
 
     public static final ConfigSpec<EssentialsConfig> SPEC = ConfigSpec.of(MOD_ID, CODEC, DEFAULTS);
+
+    /** Opens the loot beam screen; set by the client (the button does nothing on a dedicated server). */
+    private static volatile Runnable beamScreenOpener = () -> {
+    };
+
+    public static void setBeamScreenOpener(Runnable opener) {
+        beamScreenOpener = opener;
+    }
 
     public static final SettingsSchema<EssentialsConfig> SETTINGS = SettingsSchema.builder(EssentialsConfig.class)
             .category("inventory")
@@ -91,40 +101,48 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             .toggle("foodPreview", c -> c.gameplay().foodPreview(), (c, value) -> c.with(c.gameplay().withFoodPreview(value)))
             .toggle("goldenArmor", c -> c.gameplay().goldenArmor(), (c, value) -> c.with(c.gameplay().withGoldenArmor(value)))
             .toggle("armorLimit40", c -> c.gameplay().armorLimit40(), (c, value) -> c.with(c.gameplay().withArmorLimit40(value)))
-            .toggle("lootBeams", c -> c.gameplay().lootBeams(), (c, value) -> c.with(c.gameplay().withLootBeams(value)))
-            .choice("lootBeamRarity", LootRarity.class, c -> c.gameplay().lootBeamRarity(), (c, value) -> c.with(c.gameplay().withLootBeamRarity(value)))
-            .intRange("lootBeamHeight", 1, GameplaySettings.MAX_BEAM_HEIGHT, c -> c.gameplay().lootBeamHeight(), (c, value) -> c.with(c.gameplay().withLootBeamHeight(value)))
+            .category("beams")
+            .toggle("beamsEnabled", c -> c.beams().enabled(), (c, value) -> c.with(c.beams().withEnabled(value)))
+            .action("beamScreen", () -> beamScreenOpener.run())
             .build();
 
     private EssentialsConfig with(InventorySettings value) {
-        return new EssentialsConfig(value, mouse, refill, marker, box, stacks, build, gameplay);
+        return new EssentialsConfig(value, mouse, refill, marker, box, stacks, build, gameplay, beams, beamItems);
     }
 
     private EssentialsConfig with(MouseSettings value) {
-        return new EssentialsConfig(inventory, value, refill, marker, box, stacks, build, gameplay);
+        return new EssentialsConfig(inventory, value, refill, marker, box, stacks, build, gameplay, beams, beamItems);
     }
 
     private EssentialsConfig with(RefillSettings value) {
-        return new EssentialsConfig(inventory, mouse, value, marker, box, stacks, build, gameplay);
+        return new EssentialsConfig(inventory, mouse, value, marker, box, stacks, build, gameplay, beams, beamItems);
     }
 
     private EssentialsConfig with(MarkerSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, value, box, stacks, build, gameplay);
+        return new EssentialsConfig(inventory, mouse, refill, value, box, stacks, build, gameplay, beams, beamItems);
     }
 
     private EssentialsConfig with(BoxSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, marker, value, stacks, build, gameplay);
+        return new EssentialsConfig(inventory, mouse, refill, marker, value, stacks, build, gameplay, beams, beamItems);
+    }
+
+    public EssentialsConfig with(BeamSettings value) {
+        return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, build, gameplay, value, beamItems);
+    }
+
+    public EssentialsConfig with(BeamItems value) {
+        return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, build, gameplay, beams, value);
     }
 
     private EssentialsConfig with(GameplaySettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, build, value);
+        return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, build, value, beams, beamItems);
     }
 
     private EssentialsConfig with(BuildSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, value, gameplay);
+        return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, value, gameplay, beams, beamItems);
     }
 
     private EssentialsConfig with(StackSettings value) {
-        return new EssentialsConfig(inventory, mouse, refill, marker, box, value, build, gameplay);
+        return new EssentialsConfig(inventory, mouse, refill, marker, box, value, build, gameplay, beams, beamItems);
     }
 }

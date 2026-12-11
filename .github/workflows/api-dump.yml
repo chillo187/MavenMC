@@ -30,15 +30,15 @@ jobs:
           MM=$(find ~/.gradle/caches -name 'modmenu-*.jar' | grep -v sources | head -1)
           echo "MM=$MM"
           mkdir -p /tmp/mm && cd /tmp/mm && unzip -q -o "$MM"
-          echo "===== FILES"; find . -type f | grep -v '^./assets/modmenu/lang/' | sort
-          echo "===== fabric.mod.json"; cat fabric.mod.json
-          for f in *.mixins.json; do echo "===== $f"; cat "$f"; done
-          echo "===== LICENSE"; ls | grep -i licen; head -5 LICENSE* 2>/dev/null
+          true
+          true
+          set +e; for f in *mixins*.json; do echo "===== $f"; cat "$f"; done
+          echo "===== LICENSE"; cat LICENSE_modmenu
           MC=$(find ~/.gradle/caches /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/screens/TitleScreen.class" && echo "{}"' | head -1)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="/tmp/mm:$MC:$FAPI"
           for c in $(find com/terraformersmc/modmenu/api -name '*.class' | sed 's/\.class$//;s|/|.|g'); do echo "===== API $c"; javap -cp "$CP" -p "$c"; done
           for c in com.terraformersmc.modmenu.ModMenu com.terraformersmc.modmenu.ModMenuModMenuCompat com.terraformersmc.modmenu.config.ModMenuConfig com.terraformersmc.modmenu.gui.ModsScreen; do echo "===== P $c"; javap -cp "$CP" -p "$c" 2>&1 | head -80; done
           for c in $(find com/terraformersmc/modmenu/mixin com/terraformersmc/modmenu/event com/terraformersmc/modmenu/gui/widget -name '*.class' 2>/dev/null | sed 's/\.class$//;s|/|.|g'); do echo "===== P $c"; javap -cp "$CP" -p "$c" 2>&1 | head -40; done
-          for c in $(find com/terraformersmc/modmenu -name '*.class' | grep -iE 'event/|mixin/.*(Title|Game|Pause)' | sed 's/\.class$//;s|/|.|g'); do echo "===== CODE $c"; javap -cp "$CP" -c -p "$c" 2>&1 | grep -E "invoke|getstatic|ldc|Method |instanceof" | head -120; done
+          for c in $(find com/terraformersmc/modmenu -name '*.class' | grep -iE 'event/|mixin/|ModMenu.class|ModsScreen.class' | sed 's/\.class$//;s|/|.|g'); do echo "===== CODE $c"; javap -cp "$CP" -c -p "$c" 2>&1 | grep -E "invoke|getstatic|ldc|Method |instanceof" | head -120; done
           exit 0

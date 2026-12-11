@@ -1,6 +1,6 @@
 # Specification: True Essentials
 
-- **Status:** packages E1 to E6 approved by the owner 2026-12-10/11 and built (E1 to E5 checked by the owner); the rest is a plan.
+- **Status:** packages E1 to E6 and B1 to B3 approved by the owner 2026-12-10/11 and built (E1 to E6 checked by the owner); the rest is a plan.
 - **Mod:** True Essentials, id `true_essentials`, package `net.mavenmc.essentials`, folder `minecraft/mods/essentials`.
 - **Chat:** True Essentials (own chat).
 
@@ -28,7 +28,11 @@ with friends, own servers and foreign servers (2026-12-09).
 | E6 | Potions, stews and soups stack to 16 | – | no | built; stack sizes decided by the server |
 | later | Inventory trash can | – | no | later (owner 2026-12-10) |
 | **2.0** | **Building and decoration** | | no, except display parts | |
-| | Invisible item frames, free-standing ladders, climbable chains, walls and fences connect, armor stands with arms and poses, chiseled bookshelf contents, bookshelves of every wood, glint for enchanted books in shelves | Better Walls / Wallfences, Better Armorstands, Chiseled Bookshelf Visualizer, Enchanted Bookshelves and others | | planned |
+| B1 | Invisible item frames (glass pane), lock with honeycomb | Invisible Frames, Simple Frames, HiddenFrames | yes (server only) | built |
+| B2 | Free ladders, climbable upright chains, extend both downwards | owner's idea (free ladders), Climbable Chains, Hanging On | no | built |
+| B3 | Fences, walls, panes and bars connect | Better Walls | no | built |
+| B4 | Armor stands with arms and poses (no turning) | Better Armorstands | | planned |
+| B5 | Chiseled bookshelf contents, bookshelves of every wood, glint for enchanted books | Chiseled Bookshelf Visualizer, Enchanted Bookshelves and others | | planned |
 | **3.0** | **Gameplay** | | mostly yes | |
 | | Loot beams by rarity, food values (AppleSkin, includes the owner's "overeat"), golden armor bar above 20 | Loot Beams (several), AppleSkin | | planned |
 
@@ -193,3 +197,32 @@ Stackable Stew (the four stews to 16).
   its own potion slots already allow only one.
 - Known issue: stacks of more than one potion or stew stay in a world when True Essentials is removed; vanilla then
   treats them as single items that happen to have a larger amount.
+
+## 9. Packages B1 to B3 – building (approved 2026-12-11, built together on the owner's wish)
+Settings in the category "building", all on by default. On a server its own file counts; the server sends the rules for
+B2 and B3 to clients with True Essentials (`BuildRulesPayload`), because climbing and block shapes are also predicted on
+the client. On servers without the mod everything stays vanilla.
+
+**B1 – invisible item frames** (references: Invisible Frames – glass pane, CC BY-NC; Simple Frames – empty frames show up;
+HiddenFrames – honeycomb lock). Only on the server, with vanilla's own frame invisibility, so friends without the mod use
+them too.
+- Shift + right click with a glass pane (any colour) on a frame holding an item: the frame hides, the pane is used up and
+  "sits in the frame" (entity tag `true_essentials.glass`). Shift + left click: the frame shows again, the pane comes back,
+  the item stays.
+- A hidden frame without an item shows up, so it is never lost; with an item it hides again (mixin on `ItemFrame.setItem`).
+  A broken hidden frame also drops its pane.
+- Right click with honeycomb locks the frame (tag `true_essentials.locked`): the item can no longer be turned; shears unlock.
+  The item can still be taken out (vanilla's "fixed" frames would block that too). Normal and glow frames.
+
+**B2 – climbing** (references: the owner's "free ladders"; Climbable Chains data pack – chains in `#climbable`; Hanging On
+– climbable chains, Shift + right click places more chains below).
+- Free ladders: a ladder also holds standing on a block with a solid top or on a ladder with the same facing, or hanging
+  under one; it falls when that support goes (mixins on `LadderBlock.canSurvive` and `updateShape`).
+- Upright chains (axis Y, iron and copper) are climbed like ladders; lying chains are not (mixin on
+  `LivingEntity.onClimbable`, because the vanilla tag cannot be switched at run time and covers lying chains too).
+- Shift + right click with ladders or chains on a ladder or upright chain puts the next one at the free lower end of the
+  column (at most 64 blocks down, checks build rights and that the new one holds).
+
+**B3 – connections** (reference: Better Walls). Fences join walls, all other fences (wood with nether brick) and panes or
+bars; walls, panes and bars join fences. Mixins on `FenceBlock.connectsTo`, `WallBlock.connectsTo`,
+`IronBarsBlock.attachsTo`. Existing builds change only when a neighbouring block is updated.

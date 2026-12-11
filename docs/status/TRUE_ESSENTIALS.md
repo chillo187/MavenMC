@@ -2,7 +2,7 @@
 _Owned by the True Essentials chat. Only that chat edits this file._
 
 **Current (2026-12-10):** 0.1.0 in development. E1 (sort and transfer), E2 (Shift-drag, mouse wheel) and E3 (auto refill) checked by the owner;
-E4 (star on new items) checked, star smaller and also in the worn backpack. E5 (shulker boxes) checked. E6 (stackable potions and stews) checked. Next: package 1.0 is complete; then the inventory trash can and 2.0 (building), spec `docs/specs/TRUE_ESSENTIALS.md`.
+E4 (star on new items) checked, star smaller and also in the worn backpack. E5 (shulker boxes) checked. E6 (stackable potions and stews) checked – package 1.0 done. B1 to B3 (frames, climbing, connections) built, wait for the owner's check. Next: B4 armor stands, B5 bookshelves, then 3.0 (G1 food values with overeat, G2 golden armor bar to 40, G3 loot beams), trash can, reminder of the tooltip rework at the end.
 
 Shared mixin target: `AbstractContainerScreen` (key press, position, click) with the read-only accessors of True Accessories and
 True Backpacks. Key R is also True Combat's sheath key: ours works only inside inventory screens, but the vanilla controls
@@ -21,5 +21,6 @@ Open: icon (before 0.1.0 is finished).
 - 2026-12-10: owner feedback on E1 (hotbar) done; E2 approved as recommended and built.
 - 2026-12-10: E3 approved (refill after dropping on by default, backpack as a later step) and built.
 - 2026-12-10: E1 to E3 checked by the owner. E4 approved (gold by default; white, cyan, red, color of the item name) and built.
+- 2026-12-11: owner – B1 to B3 together (bigger steps); B1 as recommended (glass pane, empty frames show up, honeycomb lock). B2/B3 decided by development with the references (owner asked for bigger steps). Built.
 - 2026-12-11: E5 and E6 checked by the owner. Renamed backpacks are sorted with R (request of True Backpacks: `isBackpack` before `isRealContainer`). Auto refill from the worn backpack built with True Backpacks' `refill_from_backpack` payload (setting `refillFromBackpack`, on).
 - 2026-12-10: E4 checked; star 10 % smaller and also in the worn backpack (pick-up, magnet). E5 approved as recommended.

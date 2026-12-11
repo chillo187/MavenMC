@@ -491,6 +491,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
             }
             int open = openAt(event.x(), event.y());
             if (open >= 0) {
+                CursorKeeper.remember(minecraft);
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BackpackMenu.OPEN_MODULE + open);
                 return true;
             }

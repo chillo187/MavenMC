@@ -38,6 +38,15 @@ final class BackpackTooltips {
                     .withStyle(ChatFormatting.DARK_GREEN));
             return;
         }
+        if (stack.getItem() instanceof net.mavenmc.backpacks.ModuleItem module) {
+            // Slot line like True Accessories' items: "Slot: Back" (quiver), "Slot: Belt" (tool belt), then the mod name.
+            String slot = module.module() == BackpackModule.TOOL_BELT ? "belt" : "back";
+            lines.addAll(Math.min(1, lines.size()), List.of(
+                    Component.translatable("tooltip.true_backpacks.slot").withStyle(ChatFormatting.GOLD)
+                            .append(Component.translatable("tooltip.true_backpacks.slot." + slot).withStyle(ChatFormatting.YELLOW)),
+                    Component.literal("True Backpacks").withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC)));
+            return;
+        }
         if (!(stack.getItem() instanceof BackpackItem item)) {
             return;
         }

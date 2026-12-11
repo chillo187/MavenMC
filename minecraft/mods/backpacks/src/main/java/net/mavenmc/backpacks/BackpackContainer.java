@@ -52,6 +52,14 @@ public final class BackpackContainer extends SimpleContainer implements Backpack
         return true;
     }
 
+    /** Reads the contents again after something else changed the backpack item (the magnet while the menu is open). */
+    public void reload() {
+        for (int i = 0; i < getContainerSize(); i++) {
+            getItems().set(i, ItemStack.EMPTY);
+        }
+        backpack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(getItems());
+    }
+
     @Override
     public void setChanged() {
         super.setChanged();

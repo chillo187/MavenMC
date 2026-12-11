@@ -111,5 +111,6 @@
   "gui.true_backpacks.module.off": "Off",
   "gui.true_backpacks.module.shown": "Items shown on the player",
   "gui.true_backpacks.module.hidden": "Items hidden on the player",
-  "gui.true_backpacks.module.switch": "Click to switch"
+  "gui.true_backpacks.module.switch": "Click to switch",
+  "tooltip.true_backpacks.slot.belt": "Belt"
 }

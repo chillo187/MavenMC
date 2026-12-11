@@ -2,10 +2,14 @@
 
 _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current:** 0.5.0 finished; modules rework M1–M5 (spec section 13, owner decision 2026-12-10) – M1 and M2 (Quiver) done and owner-checked, M3 (Tool Belt) done and owner-checked, M4 (models) done (owner check pending); models for belt and quiver to be chosen by the owner.
+**Current:** 0.5.0 finished; modules rework M1–M5 (spec section 13, owner decision 2026-12-10) – M1 and M2 (Quiver) done and owner-checked, M3 (Tool Belt) done and owner-checked, M4 (models) done and owner-checked; wheel redesign as a mockup with the owner.
 
 ## Requests to other chats
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
+- **True Essentials (2026-12-11):** R does not sort a *renamed* backpack. `InventoryScreens.opened` marks the menu as
+  `foreignMenu` because the renamed title is no `TranslatableContents` and the worn/hand backpack was not opened by
+  looking at a block; `sortByKey` then returns early before its `isBackpack` branch. Please treat
+  `isBackpack(menu)` as a real container (check it before `isRealContainer`).
 
 ## Answers to other chats
 - **True Essentials:** `BackpackMenu.SORT` stays menu button id 1.
@@ -18,6 +22,7 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 
 ## History
 - 2026-12-10: M1 – `BackpackModule` replaces `BackpackAugment` (bays bits kept under the old component id, modules in `true_backpacks:modules`, item tags `modules/<id>`), click installs the module on the cursor, take-out button, `BackpackMagnet` (range 5) needs a Universal Magnet in the bay; removed: on/off bits and lamps, tool-belt auto swap, ammunition from the backpack contents (Player/ProjectileWeaponItem mixins), True HUD ammo source, augment texts.
+- 2026-12-11: owner feedback – magnet pickups show at once in the open backpack (`BackpackContainer#reload`), the mouse stays where it was when switching between backpack and module screens (`CursorKeeper`), "Slot: Back"/"Slot: Belt" tooltip lines for quiver and tool belt; R-sort of renamed backpacks requested from True Essentials.
 - 2026-12-11: M4 – Trinkets elements `worn_module` (quiver on the back from Simple Quiver, MIT, 0–3 arrows; belt from gigaherz Tool Belt, BSD-3, two tools at the hips) and `backpack` (installed tool belt: first two tools at the backpack's sides; installed quiver not shown); eye button (`ModuleItem.HIDDEN`, `ModuleMenu.TOGGLE_HIDDEN`) hides tools and arrows for all players. Models converted with a local script into item models (`quiver_worn_0..3`, `tool_belt_worn`).
 - 2026-12-11: magnet on/off lamp again (`SWITCH_MODULE`, component `modules_off`), dashed line of the bay panel evenly inset, wheel hint only "Scroll to switch wheel".
 - 2026-12-11: M3 – `ToolBeltItem` (`true_backpacks:tool_belt`, nine single items, no containers) worn in the Trinkets belt slot `legs/belt` (`BeltSlot`, shared with True Accessories' belts) or installed in the tool belt bay; tool wheel on C (scroll switches from the quiver wheel; `SelectToolPayload`, `ToolBelt#swap` like gigaherz's Tool Belt: a non-tool in hand goes into the inventory). Quiver and tool belt now share `ModuleItem` (bundle filling, tooltip, open/equip), `ModuleMenu` (menu types `quiver`, `tool_belt`), `ModuleScreen`, `ClientModuleTooltip`. Item texture: gigaherz `belt.png`.

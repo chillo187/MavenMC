@@ -117,6 +117,11 @@ final class ModuleVisuals {
         }
     }
 
+    /** Model bounds of a design (minX, maxX, minY, maxY, minZ, maxZ in model units). */
+    static float[] bounds(BackpackDesign design) {
+        return BOUNDS[design.ordinal()];
+    }
+
     static Installed installed(ItemModelResolver resolver, ItemStack backpack, BackpackDesign design, LivingEntity entity) {
         ItemStackRenderState[] tools = null;
         if (BackpackModule.active(backpack, BackpackModule.TOOL_BELT)) {

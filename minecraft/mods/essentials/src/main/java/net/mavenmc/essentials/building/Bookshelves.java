@@ -3,6 +3,7 @@ package net.mavenmc.essentials.building;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.mavenmc.essentials.TrueEssentials;
@@ -47,8 +48,11 @@ public final class Bookshelves {
     private static void register(String wood, Block planks, boolean burns) {
         String name = wood + "_bookshelf";
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, TrueEssentials.id(name));
-        // The planks give sound, map colour and whether lava sets it alight; strength as the vanilla bookshelf.
-        BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(planks).strength(1.5F).setId(key);
+        // The planks give sound, map colour and whether lava sets it alight; strength as the vanilla bookshelf. A full copy
+        // would also take the planks' loot table and name, so both are set to the shelf's own.
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(planks).strength(1.5F).setId(key)
+                .overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE, TrueEssentials.id("blocks/" + name))))
+                .overrideDescription("block.true_essentials." + name);
         Block block = Registry.register(BuiltInRegistries.BLOCK, key, new Block(properties));
         ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, TrueEssentials.id(name));
         Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)));

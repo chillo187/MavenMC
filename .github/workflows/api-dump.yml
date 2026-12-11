@@ -31,15 +31,11 @@ jobs:
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$JAR:$FAPI"
           echo "JAR=$JAR"
-          CJAR=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/renderer/ItemBlockRenderTypes.class" && echo "{}"' | head -1)
-          CP="$CP:$CJAR"
-          for f in $(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources); do unzip -l "$f" | grep -oE 'net/fabricmc/fabric/api/client/rendering/v1/[A-Za-z]*(Layer|RenderType)[A-Za-z]*\.class'; done | sort -u
-          for c in net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap net.minecraft.client.renderer.chunk.ChunkSectionLayer net.minecraft.world.entity.ai.village.poi.PoiType net.minecraft.world.entity.ai.village.poi.PoiTypes 'net.minecraft.world.level.portal.TeleportTransition$PostTeleportTransition' 'net.minecraft.world.level.block.Portal$Transition' 'net.minecraft.util.BlockUtil$FoundRectangle'; do echo "===== $c"; javap -cp "$CP" -public "$c" || true; done
-          echo "===== IBRT"; javap -cp "$CP" -public net.minecraft.client.renderer.ItemBlockRenderTypes | grep -E "static" || true
-          echo "===== POIM"; javap -cp "$CP" -public net.minecraft.world.entity.ai.village.poi.PoiManager | grep -E "findClosest|getInSquare|ensureLoadedAndValid|getInRange" || true
-          echo "===== PROPS"; javap -cp "$CP" -public 'net.minecraft.world.level.block.state.BlockBehaviour$Properties' | grep -E "noCollision|noCollission|lightLevel|pushReaction|noLootTable|strength|sound|replaceable|noOcclusion" || true
-          echo "===== SL2"; javap -cp "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "getPoiManager" || true
-          echo "===== ENTP"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -E "getYRot|getXRot|getDeltaMovement|getBoundingBox" || true
+          for f in $(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null); do unzip -l "$f" 2>/dev/null | grep -oE '[a-z/]+/(ChunkSectionLayer|ItemBlockRenderTypes|BlockRenderLayerMap|ChunkSectionLayers|BlockRenderTypes)[A-Za-z$]*\.class' | sed "s|^|$(basename $f): |"; done | sort -u | head -20
+          CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "assets/minecraft/models/block/nether_portal_ns.json" && echo "{}"' | head -1)
+          echo "CJ=$CJ"; unzip -p "$CJ" assets/minecraft/models/block/nether_portal_ns.json; unzip -p "$CJ" assets/minecraft/blockstates/nether_portal.json
+          FAPI2=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
+          for c in $(for f in $(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null); do unzip -l "$f" 2>/dev/null | grep -oE 'net/[a-z/]+/(ChunkSectionLayer|ItemBlockRenderTypes|BlockRenderLayerMap)\.class'; done | sort -u | sed 's|/|.|g; s|\.class$||'); do echo "===== $c"; javap -cp "$CP:$CJ:$FAPI2" -public "$c" | head -40; done
           echo "===== SL"; javap -cp "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "class |getDataStorage|getServer\(" || true
           echo "===== MS"; javap -cp "$CP" -public net.minecraft.server.MinecraftServer | grep -E "overworld\(|getLevel\(|getAllLevels|levelKeys" || true
           echo "===== ENT"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -E " pick\(|getEyePosition|getViewVector|level\(\)" || true

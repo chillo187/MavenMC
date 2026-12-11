@@ -15,5 +15,5 @@
   "true_portals.config.maxPortalSize.tooltip": "Most blocks inside a free-shape portal. 441 is vanilla's largest portal (21 x 21).",
   "block.true_portals.lying_nether_portal": "Lying Nether Portal",
   "true_portals.config.lyingPortals": "Lying portals",
-  "true_portals.config.lyingPortals.tooltip": "Nether portals also light in closed frames lying on the floor; fall or step in to travel. Adds a block: needs a restart, and on a server every player needs True Portals."
+  "true_portals.config.lyingPortals.tooltip": "Nether portals also light in closed frames lying flat on the floor; step or fall in to travel."
 }

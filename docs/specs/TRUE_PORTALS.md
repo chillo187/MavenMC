@@ -149,16 +149,16 @@ blocks, default 441 = vanilla's 21 × 21).
 - Tests: unit tests (rectangle, any form, single block, open frame, wrong block, size limit, other plane); server game
   tests; client game test (arch lit with fire, survives a frame swap, carries the player, closes when broken).
 
-**TP3b (built):** lying nether portals (reference: Custom Nether Portals' horizontal nether portal).
-- Setting "Lying portals" (default off, needs a restart). Only when it is on at start-up, the block
-  `true_portals:lying_nether_portal` and its point-of-interest type are registered – an extra block means every client
-  needs True Portals, so with the setting off vanilla clients can still join (Smart Return and fixed links stay
-  server-only). Automated tests switch it on with `-Dtrue_portals.lyingPortals=true`.
-- Lighting: fire inside a closed frame lying on the floor (same frame list and size limit as free shapes; works even
-  with free shapes off). Before the full search a quick check needs a frame block within 64 blocks straight along every
-  direction of the plane, so fire outside frames (forest fires) costs only a few block reads.
-- The block: thin plate in the middle of the block (vanilla nether portal texture by id; 26.3 picks the translucent layer
-  from the texture, no client code), no collision, light 11, unbreakable like a portal, closes when its ring breaks.
+**TP3b (built, reworked 2026-12-11):** lying nether portals (reference: Custom Nether Portals' horizontal nether portal).
+- Owner decision 2026-12-11: the lying portal is vanilla's nether portal block 1:1, only lying. `LyingPortalBlock`
+  extends `NetherPortalBlock` with `Properties.ofFullCopy(Blocks.NETHER_PORTAL)` – look, light, sounds, particles,
+  piglins, waiting time and screen effect are vanilla's. It differs only in the lying shape (plate in the middle of the
+  block), closing when its floor ring breaks (destroyed frame = destroyed portal) and the destination.
+- Always registered (`true_portals:lying_nether_portal`, no item). Like every mod block, a server with True Portals
+  needs True Portals on the clients too.
+- Setting "Lying portals" (default off, no restart): whether fire inside a closed frame lying on the floor opens one
+  (same frame list and size limit as free shapes; works even with free shapes off). A quick check (frame block within
+  64 blocks straight along every direction of the plane) keeps fire outside frames cheap.
 - Travel: to the closest lying portal near the scaled position (radius 16 in the nether, 128 in the overworld), else the
   closest upright portal, else a new vanilla portal is built; arrival on the frame next to a lying portal. Upright
   portals keep leading to upright portals only. Lying portals do not take part in Smart Return or fixed links yet.

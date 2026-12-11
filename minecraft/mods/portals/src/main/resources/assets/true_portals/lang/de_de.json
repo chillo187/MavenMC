@@ -15,5 +15,5 @@
   "true_portals.config.maxPortalSize.tooltip": "Höchstzahl der Blöcke innerhalb eines Portals mit freier Form. 441 ist das größte Vanilla-Portal (21 × 21).",
   "block.true_portals.lying_nether_portal": "Liegendes Netherportal",
   "true_portals.config.lyingPortals": "Liegende Portale",
-  "true_portals.config.lyingPortals.tooltip": "Netherportale lassen sich auch in geschlossenen Rahmen anzünden, die flach auf dem Boden liegen; hineinfallen oder hineintreten zum Reisen. Fügt einen Block hinzu: braucht einen Neustart, und auf einem Server braucht jeder Spieler True Portals."
+  "true_portals.config.lyingPortals.tooltip": "Netherportale lassen sich auch in geschlossenen Rahmen anzünden, die flach auf dem Boden liegen; hineintreten oder hineinfallen zum Reisen."
 }

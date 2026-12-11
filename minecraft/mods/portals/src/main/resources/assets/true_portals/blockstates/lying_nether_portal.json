@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": { "model": "true_portals:block/lying_nether_portal" }
+    "axis=x": { "model": "true_portals:block/lying_nether_portal" },
+    "axis=z": { "model": "true_portals:block/lying_nether_portal" }
   }
 }

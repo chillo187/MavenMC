@@ -64,7 +64,7 @@ public final class TrueBackpacksClient implements ClientModInitializer {
                 context.client().gui.toastManager().addToast(new DesignUnlockedToast(designs[payload.design()]));
             }
         });
-        BlockEntityRendererRegistry.register(BackpackBlocks.BLOCK_ENTITY, context -> new BackpackNameTagRenderer());
+        BlockEntityRendererRegistry.register(BackpackBlocks.BLOCK_ENTITY, context -> new BackpackNameTagRenderer(context.itemModelResolver()));
         BackpackTooltips.register();
         TINTS.forEach((design, tints) -> {
             BlockTintSource body = state -> tints[0];

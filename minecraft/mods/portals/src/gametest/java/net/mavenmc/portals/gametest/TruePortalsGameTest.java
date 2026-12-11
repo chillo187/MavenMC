@@ -1,7 +1,6 @@
 package net.mavenmc.portals.gametest;
 
 import java.util.Optional;
-import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.mavenmc.portals.link.ReturnLink;
 import net.mavenmc.portals.link.ReturnLinks;
@@ -11,15 +10,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Server game tests for True Portals (default settings: Smart Return on, piglin spawning on). The portals are real
@@ -116,35 +109,5 @@ public final class TruePortalsGameTest {
         helper.assertValueEqual("minecraft:the_nether", link.originDimension(), "origin dimension");
         helper.assertValueEqual(origin.asLong(), link.originPos(), "origin portal");
         helper.succeed();
-    }
-
-    /**
-     * Passengers (reference: Passengers Portal Fix, MC-67): a boat with a zombie goes through a nether portal and both
-     * arrive in the nether together. Fixed in vanilla since 1.21; this test makes sure it stays that way with True Portals.
-     */
-    @GameTest(maxTicks = 400)
-    public void aBoatWithAPassengerTravelsTogether(GameTestHelper helper) {
-        BlockPos portal = buildPortal(helper, 1, 2);
-        EntityType<?> boatType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("oak_boat"));
-        EntityType<?> zombieType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("zombie"));
-        // Centre of the 2 x 3 portal (relative x 2..3), resting on the frame's bottom row, clear of the frame sides.
-        Vec3 inside = new Vec3(helper.relativePos(portal).getX() + 1.0, 2.0, helper.relativePos(portal).getZ() + 0.5);
-        Entity boat = helper.spawn(boatType, inside);
-        Entity zombie = helper.spawn(zombieType, inside);
-        if (zombie instanceof Mob mob) {
-            mob.setPersistenceRequired();
-        }
-        helper.assertTrue(zombie.startRiding(boat, true, true), "zombie sits in the boat");
-        UUID boatId = boat.getUUID();
-        UUID zombieId = zombie.getUUID();
-        helper.succeedWhen(() -> {
-            ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
-            helper.assertTrue(nether != null, "nether exists");
-            Entity arrivedBoat = nether.getEntity(boatId);
-            helper.assertTrue(arrivedBoat != null, "boat arrived in the nether");
-            Entity arrivedZombie = nether.getEntity(zombieId);
-            helper.assertTrue(arrivedZombie != null, "zombie arrived in the nether");
-            helper.assertTrue(arrivedZombie.getVehicle() == arrivedBoat, "zombie still sits in the boat");
-        });
     }
 }

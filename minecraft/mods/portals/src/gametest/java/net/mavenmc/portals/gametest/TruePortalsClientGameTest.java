@@ -4,7 +4,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.mavenmc.portals.TruePortals;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -22,12 +28,14 @@ import org.slf4j.LoggerFactory;
  *       links A to N) and a decoy portal B in the overworld exactly where N leads back to (about 96 blocks from A).</li>
  *   <li>Smart Return off: A → N → back = B (proves vanilla really prefers the decoy).</li>
  *   <li>Smart Return on: A → N → back = A.</li>
+ *   <li>Passengers: a boat with a pig travels together.</li>
  *   <li>Riding: a player on a horse goes through a portal and still rides it in the nether.</li>
  * </ol>
  */
 public final class TruePortalsClientGameTest implements FabricClientGameTest {
     private static final Logger LOGGER = LoggerFactory.getLogger("true_portals/client_gametest");
     private static final String NETHER = "minecraft:the_nether";
+    private static final String OVERWORLD = "minecraft:overworld";
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -60,31 +68,59 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand(frame(bx, y, bz));
             world.getServer().runCommand(light(bx, y, bz));
             context.waitTicks(10);
+            assertPortal(world, NETHER, nx, y, nz, "nether portal N");
+            assertPortal(world, OVERWORLD, ax, y, az, "portal A");
+            assertPortal(world, OVERWORLD, bx, y, bz, "decoy portal B");
             context.takeScreenshot("true_portals-portals-built");
 
             // 1. Smart Return off: vanilla takes the closer decoy B on the way back.
             setSmartReturn(context, false);
-            travel(context, world, ax, y, az, NETHER);
+            travel(context, world, OVERWORLD, ax, y, az, NETHER);
             leavePortal(context, world, NETHER, nx, y, nz);
-            Vec3 back = travel(context, world, nx, y, nz, "minecraft:overworld");
+            Vec3 back = travel(context, world, NETHER, nx, y, nz, OVERWORLD);
             assertNear(back, bx, bz, "Smart Return off: back at the decoy portal B");
             context.takeScreenshot("true_portals-vanilla-decoy");
 
             // 2. Smart Return on: back at A although B is closer.
             setSmartReturn(context, true);
-            leavePortal(context, world, "minecraft:overworld", bx, y, bz);
-            travel(context, world, ax, y, az, NETHER);
+            leavePortal(context, world, OVERWORLD, bx, y, bz);
+            travel(context, world, OVERWORLD, ax, y, az, NETHER);
             leavePortal(context, world, NETHER, nx, y, nz);
-            back = travel(context, world, nx, y, nz, "minecraft:overworld");
+            back = travel(context, world, NETHER, nx, y, nz, OVERWORLD);
             assertNear(back, ax, az, "Smart Return on: back at the origin portal A");
             context.takeScreenshot("true_portals-smart-return");
 
-            // 3. Riding: player on a horse in an unlit frame; lighting it sends both to the nether together.
+            // 3. Passengers (reference: Passengers Portal Fix, MC-67): a boat with a pig goes through a portal and both
+            //    arrive in the nether together. Fixed in vanilla since 1.21; this makes sure it stays that way.
+            int px = spawn.getX() - 8;
+            int pz = spawn.getZ() + 8;
+            leavePortal(context, world, OVERWORLD, ax, y, az);
+            world.getServer().runCommand(frame(px, y, pz));
+            world.getServer().runCommand("summon minecraft:oak_boat " + (px + 2) + " " + (y + 1) + " " + (pz + 0.5)
+                    + " {Passengers:[{id:\"minecraft:pig\",PersistenceRequired:1b}]}");
+            context.waitTicks(5);
+            UUID boat = world.getServer().computeOnServer(server -> server.overworld()
+                    .getEntities((Entity) null, new AABB(px, y, pz - 1, px + 4, y + 5, pz + 2), e -> !e.getPassengers().isEmpty())
+                    .getFirst().getUUID());
+            world.getServer().runCommand(light(px, y, pz));
+            boolean together = false;
+            for (int i = 0; i < 30 && !together; i++) {
+                context.waitTicks(10);
+                together = world.getServer().computeOnServer(server -> {
+                    Entity arrived = server.getLevel(Level.NETHER).getEntity(boat);
+                    return arrived != null && !arrived.getPassengers().isEmpty();
+                });
+            }
+            if (!together) {
+                throw new AssertionError("The boat with its passenger did not arrive in the nether together");
+            }
+            context.takeScreenshot("true_portals-boat-in-nether");
+
+            // 4. Riding: player on a horse in an unlit frame; lighting it sends both to the nether together.
             int hx = spawn.getX() - 8;
             int hz = spawn.getZ() - 8;
-            leavePortal(context, world, "minecraft:overworld", ax, y, az);
             world.getServer().runCommand(frame(hx, y, hz));
-            world.getServer().runCommand("tp @a " + (hx + 2) + " " + (y + 1) + " " + (hz + 0.5));
+            world.getServer().runCommand("execute in " + OVERWORLD + " run tp @a " + (hx + 2) + " " + (y + 1) + " " + (hz + 0.5));
             world.getServer().runCommand("summon minecraft:horse " + (hx + 2) + " " + (y + 1) + " " + (hz + 0.5) + " {Tame:1b,NoAI:1b}");
             context.waitTicks(5);
             world.getServer().runCommand("ride @p mount @e[type=minecraft:horse,limit=1,sort=nearest]");
@@ -122,8 +158,8 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
     }
 
     /** Steps into the portal whose frame starts at (x, y, z) and waits until the player is in {@code target}. */
-    private static Vec3 travel(ClientGameTestContext context, TestSingleplayerContext world, int x, int y, int z, String target) {
-        world.getServer().runCommand("tp @a " + (x + 2) + " " + (y + 1) + " " + (z + 0.5));
+    private static Vec3 travel(ClientGameTestContext context, TestSingleplayerContext world, String from, int x, int y, int z, String target) {
+        world.getServer().runCommand("execute in " + from + " run tp @a " + (x + 2) + " " + (y + 1) + " " + (z + 0.5));
         waitForDimension(context, world, target);
         context.waitTicks(20);
         return world.getServer().computeOnServer(server -> player(server.getPlayerList().getPlayers()).position());
@@ -133,6 +169,17 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
     private static void leavePortal(ClientGameTestContext context, TestSingleplayerContext world, String dimension, int x, int y, int z) {
         world.getServer().runCommand("execute in " + dimension + " run tp @a " + (x + 2) + " " + (y + 1) + " " + (z + 2.5));
         context.waitTicks(80);
+    }
+
+    /** Fails early with a clear message if building a portal did not work (e.g. its chunk was not loaded yet). */
+    private static void assertPortal(TestSingleplayerContext world, String dimension, int x, int y, int z, String what) {
+        boolean lit = world.getServer().computeOnServer(server -> {
+            ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(dimension)));
+            return level != null && level.getBlockState(new BlockPos(x + 1, y + 1, z)).is(Blocks.NETHER_PORTAL);
+        });
+        if (!lit) {
+            throw new AssertionError("Test setup: " + what + " was not built at " + x + " " + y + " " + z);
+        }
     }
 
     private static void waitForDimension(ClientGameTestContext context, TestSingleplayerContext world, String target) {

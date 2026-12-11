@@ -22,7 +22,7 @@ with friends, own servers and foreign servers (2026-12-09).
 | **1.0** | **Inventory management** | | | |
 | E1 | Sort, transfer matching, transfer all | ClientSort | yes, with clicks | built |
 | E2 | Mouse tweaks (only what vanilla lacks, section 4) | Mouse Tweaks | yes | built |
-| E3 | Auto refill | Stack Refill, Hotbar Auto Fill | yes | built; worn backpack as a source follows as a separate step |
+| E3 | Auto refill | Stack Refill, Hotbar Auto Fill | yes | built; worn backpack as last source (with True Backpacks) |
 | E4 | Item highlighter | Item Highlighter | yes | built; True HUD's pick-up list is a different display |
 | E5 | Easy shulker boxes | Easy Shulker Boxes | partly (preview client only) | built; shares the mouse wheel with E2 |
 | E6 | Potions, stews and soups stack to 16 | – | no | built; stack sizes decided by the server |
@@ -61,8 +61,8 @@ Decisions for later packages (owner 2026-12-10):
 - **Server menus:** chest screens with their own title that were not opened at a block or entity are left alone (shops and
   warp menus of foreign servers); the mod Sorted has the same protection.
 - **Creative inventory:** only the key, only in the inventory tab, only with the mod on the server.
-- **True Backpacks:** R presses the sort button of the backpack screen (menu button id 1, no code dependency). No extra buttons
-  there.
+- **True Backpacks:** R presses the sort button of the backpack screen (menu button id 1, no code dependency), also when the
+  backpack is renamed (a backpack screen never counts as a server menu). No extra buttons there.
 - **Taking items out** (matching or all) fills the main inventory; the hotbar is only used when the inventory has no room
   (owner 2026-12-10). Single Shift-clicks stay vanilla (hotbar first). Class `TakeOut`, same code on server and client.
 
@@ -119,8 +119,9 @@ Fill (client mod). Ours runs on the client with one normal click (swap), so it w
   `MultiPlayerGameMode.dropItem`). Per tick only the two hand stacks are compared; the inventory is searched only after a signal.
 - After a refill the server may still send the old content of the hand once (more often with a slow connection). The old content
   only counts as a new use when it stays for more than five ticks.
-- **Later step (owner 2026-12-10):** also refill from the worn backpack when the inventory has nothing. Needs support in True
-  Backpacks (request in the status file).
+- **Worn backpack (owner 2026-12-10, built 2026-12-11):** when the inventory has nothing and the hand slot is empty, the client
+  sends True Backpacks' payload `true_backpacks:refill_from_backpack` (slot, template); its server moves one matching stack.
+  Setting `refillFromBackpack` (on). Optional integration, only when True Backpacks is installed on both sides.
 
 ## 6. Package E4 – star on new items (approved 2026-12-10)
 A stack that was newly picked up from the ground gets an animated star in the inventory and on the hotbar. Reference: Item

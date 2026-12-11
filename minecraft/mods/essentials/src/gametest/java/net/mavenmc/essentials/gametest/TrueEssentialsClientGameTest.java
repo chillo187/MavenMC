@@ -34,6 +34,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -448,6 +449,39 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         check(marked(context).isEmpty(), "stars after hovering in the backpack: " + marked(context));
         context.getInput().setCursorPos(2, 2);
         close(context);
+
+        // A renamed backpack is sorted with the key too (request of True Backpacks, 2026-12-11).
+        world.getServer().runOnServer(server -> {
+            ItemStack worn = BackSlot.worn(player(server));
+            worn.set(DataComponents.CUSTOM_NAME, Component.literal("Adventure"));
+            worn.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(ItemStack.EMPTY, new ItemStack(Items.STONE, 5),
+                    ItemStack.EMPTY, new ItemStack(Items.STONE, 5))));
+        });
+        context.waitTicks(5);
+        context.getInput().pressKey(TrueBackpacksClient.OPEN_KEY);
+        context.waitFor(client -> client.gui.screen() instanceof AbstractContainerScreen<?>);
+        context.waitTicks(5);
+        context.getInput().pressKey(TrueEssentialsClient.SORT_KEY);
+        context.waitTicks(10);
+        String first = world.getServer().computeOnServer(server -> {
+            NonNullList<ItemStack> items = NonNullList.withSize(54, ItemStack.EMPTY);
+            BackSlot.worn(player(server)).get(DataComponents.CONTAINER).copyInto(items);
+            return items.get(0) + ", " + items.get(1);
+        });
+        check(first.equals("10 minecraft:stone, 0 minecraft:air"), "renamed backpack after R: " + first);
+        close(context);
+
+        // Auto refill takes the next stack from the worn backpack when the inventory has none.
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            player.getInventory().setItem(0, new ItemStack(Items.COBBLESTONE));
+            BackSlot.worn(player).set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.COBBLESTONE, 10))));
+        });
+        context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+        context.waitTicks(10);
+        context.getInput().pressKey(options -> options.keyDrop);
+        context.waitTicks(15);
+        expectSlot(world, 0, "10 minecraft:cobblestone", "hand refilled from the worn backpack");
         world.getServer().runOnServer(server -> {
             BackSlot.inventory(player(server)).setItem(0, ItemStack.EMPTY);
             player(server).getInventory().clearContent();

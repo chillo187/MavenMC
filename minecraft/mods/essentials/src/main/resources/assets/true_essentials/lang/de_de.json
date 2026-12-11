@@ -37,6 +37,8 @@
   "true_essentials.config.refillBuckets.tooltip": "Der nächste gleiche Eimer, nachdem einer gefüllt oder geleert wurde.",
   "true_essentials.config.refillFromHotbar": "Andere Hotbar-Plätze nutzen",
   "true_essentials.config.refillFromHotbar.tooltip": "Auch aus der übrigen Hotbar nehmen, wenn das Inventar nichts hat.",
+  "true_essentials.config.refillFromBackpack": "Getragenen Rucksack nutzen",
+  "true_essentials.config.refillFromBackpack.tooltip": "Danach auch aus dem getragenen Rucksack nehmen (braucht True Backpacks auf dem Server).",
   "true_essentials.config.category.marker": "Neue Items",
   "true_essentials.config.highlightNew": "Stern auf neuen Items",
   "true_essentials.config.highlightNew.tooltip": "Frisch aufgesammelte Items bekommen im Inventar einen Stern. Er wandert mit, wenn das Item seinen Platz wechselt.",

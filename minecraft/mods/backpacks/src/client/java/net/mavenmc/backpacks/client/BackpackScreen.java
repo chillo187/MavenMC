@@ -169,6 +169,22 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         return -1;
     }
 
+    /** The on/off button beside an installed magnet, or -1. */
+    private int switchAt(double mouseX, double mouseY) {
+        for (BackpackModule module : BackpackModule.values()) {
+            if (module.hasSwitch() && menu.moduleInstalled(module)
+                    && inside(mouseX, mouseY, bayX(leftPos) + BAY + 2, bayY(topPos, module.bay()) + 5, 9, 9)) {
+                return module.bay();
+            }
+        }
+        return -1;
+    }
+
+    /** Screen point of an on/off button (for tests). */
+    public int[] switchPoint(int bay) {
+        return new int[] {bayX(leftPos) + BAY + 6, bayY(topPos, bay) + 9};
+    }
+
     /** Screen point of an open button (for tests). */
     public int[] openPoint(int bay) {
         return new int[] {bayX(leftPos) + BAY + 6, bayY(topPos, bay) + 9};
@@ -240,7 +256,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
                 x + TOOLBAR_PANEL_X + 5, y + TOOLBAR_PANEL_Y + 5, TOOLBAR_PANEL_W - 10, TOOLBAR_PANEL_H - 10);
         if (!customising) {
             BackpackStyle.panel(graphics, x + MODULE_PANEL_X, y + MODULE_PANEL_Y, MODULE_PANEL_W, MODULE_PANEL_H,
-                    x + MODULE_PANEL_X + 5, y + MODULE_PANEL_Y + 5, -6 - (MODULE_PANEL_X + 5) + 1, MODULE_PANEL_H - 10);
+                    x + MODULE_PANEL_X + 5, y + MODULE_PANEL_Y + 5, -3 - (MODULE_PANEL_X + 5) + 1, MODULE_PANEL_H - 10);
         }
         BackpackStyle.panel(graphics, x, y, WIDTH, BACKPACK_H, false);
         BackpackStyle.vanillaPanel(graphics, x, y + INVENTORY_Y, WIDTH, INVENTORY_H);
@@ -282,6 +298,7 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
     private void extractBays(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         int hovered = bayAt(mouseX, mouseY);
         int hoveredOpen = openAt(mouseX, mouseY);
+        int hoveredSwitch = switchAt(mouseX, mouseY);
         for (BackpackModule module : BackpackModule.values()) {
             int x = bayX(leftPos);
             int y = bayY(topPos, module.bay());
@@ -301,6 +318,14 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
                         graphics.fill(bx - 1, by - 1, bx + 10, by + 10, 0x30FFFFFF);
                     }
                     graphics.blitSprite(RenderPipelines.GUI_TEXTURED, OPEN_MODULE, bx, by, 9, 9);
+                } else if (module.hasSwitch()) {
+                    // The magnet keeps its on/off lamp (owner 2026-12-11), so it can stay installed while off.
+                    int bx = x + BAY + 2;
+                    int by = y + 5;
+                    if (hoveredSwitch == module.bay()) {
+                        graphics.fill(bx - 1, by - 1, bx + 10, by + 10, 0x30FFFFFF);
+                    }
+                    BackpackStyle.lamp(graphics, bx + 2, by + 2, menu.moduleSwitchedOn(module));
                 }
             } else {
                 boolean usable = module != BackpackModule.MAGNET || ACCESSORIES;
@@ -353,6 +378,13 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
         int bay = bayAt(mouseX, mouseY);
         if (bay >= 0 && menu.getCarried().isEmpty() && !menu.moduleInstalled(BackpackModule.values()[bay])) {
             graphics.setTooltipForNextFrame(font, bayTooltip(BackpackModule.values()[bay]), Optional.empty(), mouseX, mouseY);
+        } else if (switchAt(mouseX, mouseY) >= 0) {
+            boolean on = menu.moduleSwitchedOn(BackpackModule.values()[switchAt(mouseX, mouseY)]);
+            graphics.setTooltipForNextFrame(font, List.of(
+                    Component.translatable(on ? "gui.true_backpacks.module.on" : "gui.true_backpacks.module.off")
+                            .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.RED),
+                    Component.translatable("gui.true_backpacks.module.switch").withStyle(ChatFormatting.DARK_GRAY)),
+                    Optional.empty(), mouseX, mouseY);
         } else if (openAt(mouseX, mouseY) >= 0) {
             graphics.setTooltipForNextFrame(font, List.of(Component.translatable("gui.true_backpacks.module.open")),
                     Optional.empty(), mouseX, mouseY);
@@ -450,6 +482,11 @@ public class BackpackScreen extends AbstractContainerScreen<BackpackMenu> {
             }
             if (overSort(event.x(), event.y())) {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BackpackMenu.SORT);
+                return true;
+            }
+            int switched = switchAt(event.x(), event.y());
+            if (switched >= 0) {
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BackpackMenu.SWITCH_MODULE + switched);
                 return true;
             }
             int open = openAt(event.x(), event.y());

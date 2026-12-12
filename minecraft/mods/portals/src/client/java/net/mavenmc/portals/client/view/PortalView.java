@@ -76,13 +76,23 @@ public final class PortalView {
         shown = null;
     }
 
+    /**
+     * Sodium (own terrain renderer) and Iris (own shader pipeline) replace the parts of the level renderer the portal view
+     * builds on; the owner's test with both showed a broken picture. Until a compatibility layer exists the view stays
+     * off with them.
+     */
+    public static boolean supported() {
+        return !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium")
+                && !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
+    }
+
     public static boolean toggle() {
-        enabled = !enabled;
+        enabled = supported() && !enabled;
         return enabled;
     }
 
     public static void setEnabled(boolean on) {
-        enabled = on;
+        enabled = on && supported();
     }
 
     public static boolean enabled() {
@@ -141,7 +151,7 @@ public final class PortalView {
         shown = null;
         lastNanos = 0;
         Minecraft minecraft = Minecraft.getInstance();
-        if (rendering || !enabled || links.isEmpty() || minecraft.level == null || minecraft.player == null) {
+        if (rendering || !enabled || !supported() || links.isEmpty() || minecraft.level == null || minecraft.player == null) {
             return;
         }
         LevelRenderState state = gameRenderer.gameRenderState().levelRenderState;

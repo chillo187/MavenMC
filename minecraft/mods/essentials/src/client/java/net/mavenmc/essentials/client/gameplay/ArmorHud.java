@@ -12,10 +12,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
-/** The armor bar above 20 (package G2), drawn over the vanilla armor bar at its place. */
+/**
+ * Armor above 20 (package G2): a gold outline on the vanilla armor icons, in the colours of AppleSkin's saturation
+ * outline on the hunger bar; the icons themselves stay vanilla. Each 2 points above 20 outline one more icon.
+ */
 public final class ArmorHud {
-    private static final Identifier ARMOR_FULL = Identifier.withDefaultNamespace("hud/armor_full");
-    private static final int GOLD = 0xFFFFC832;
+    private static final Identifier OUTLINE_FULL = TrueEssentials.id("hud/armor_outline_full");
+    private static final Identifier OUTLINE_HALF = TrueEssentials.id("hud/armor_outline_half");
     private static final int ICONS = 10;
 
     private ArmorHud() {
@@ -43,11 +46,9 @@ public final class ArmorHud {
         for (int i = 0; i < ICONS; i++) {
             int x = left + i * 8;
             if (i * 2 + 1 < armor) {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_FULL, x, y, 9, 9, GOLD);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, OUTLINE_FULL, x, y, 9, 9);
             } else if (i * 2 + 1 == armor) {
-                graphics.enableScissor(x, y, x + 5, y + 9);
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ARMOR_FULL, x, y, 9, 9, GOLD);
-                graphics.disableScissor();
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, OUTLINE_HALF, x, y, 9, 9);
             }
         }
     }

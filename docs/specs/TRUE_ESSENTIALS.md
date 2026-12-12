@@ -269,10 +269,11 @@ saturation icons over it, flashing preview of hunger/saturation/health of held f
 matched with vanilla's random seed, F3 debug line; server syncs saturation, exhaustion and the natural regeneration rule
 (players without the mod get nothing). Same hooks as AppleSkin (`Hud.extractFood`, `extractHearts`, tooltip lines).
 Settings as AppleSkin's (flash alpha in percent). Not ported: AppleSkin's API events, JEI/REI plugins.
-**G2 – golden armor bar** (owner decision 2026-12-10). The armor attribute allows 40 instead of 30 (mixin on
-`RangedAttribute.sanitizeValue`, only for armor, as server rule `armorLimit40` sent with `BuildRulesPayload`); armor above
-20 is drawn as gold (tinted vanilla) icons over the armor bar, at vanilla's position (`goldenArmor`). The damage formula is
-vanilla's (armor above 20 helps against strong hits).
+**G2 – golden armor bar** (owner decisions 2026-12-10/12). The armor attribute allows 40 instead of 30 (mixin on
+`RangedAttribute.sanitizeValue`, only for armor, as server rule `armorLimit40` sent with `BuildRulesPayload`). Armor above
+20 is shown only as a gold outline on the vanilla armor icons (rework 2026-12-12: no filled gold icons): own sprites
+`hud/armor_outline_full/half`, made from the outline pixels of vanilla's armor icon in the colours of AppleSkin's
+saturation outline; one icon per 2 points above 20 (`goldenArmor`). Damage formula is vanilla's.
 **G3 – loot beams** – rebuilt after owner review 2026-12-11 ("copy the code, then optimise"): port of Loot Beams 0.1.3 by
 Vitral (MC 26.2), combined with LootBeams 3.6.1 and 1.2.6 (EnsoX). Owner decisions: base Vitral, additions 1–6 and
 improvements as recommended, names English by default (German only in `de_de`), settings in an own clear screen opened

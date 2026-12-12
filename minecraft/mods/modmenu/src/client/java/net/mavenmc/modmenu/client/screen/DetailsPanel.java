@@ -13,12 +13,11 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractScrollArea;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.AbstractTextAreaWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -205,8 +204,6 @@ final class DetailsPanel extends AbstractTextAreaWidget {
         return this.innerHeight;
     }
 
-    /** Vanilla's list background outside a world (private in AbstractSelectionList, same texture). */
-    private static final Identifier MENU_LIST_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/menu_list_background.png");
 
     private static boolean inWorld() {
         return Minecraft.getInstance().level != null;
@@ -216,7 +213,7 @@ final class DetailsPanel extends AbstractTextAreaWidget {
     protected void extractBackground(GuiGraphicsExtractor graphics) {
         // The same faint, translucent list background as the mod list on the left (vanilla menu lists, like the
         // details of the Mod Menu mod) instead of the text area's black box.
-        Screen.extractMenuBackgroundTexture(graphics, inWorld() ? AbstractSelectionList.INWORLD_MENU_LIST_BACKGROUND : MENU_LIST_BACKGROUND,
+        Screen.extractMenuBackgroundTexture(graphics, inWorld() ? Screen.INWORLD_MENU_LIST_BACKGROUND : Screen.MENU_LIST_BACKGROUND,
                 this.getX(), this.getY(), 0.0F, (float) this.scrollAmount(), this.getWidth(), this.getHeight());
     }
 
@@ -225,12 +222,12 @@ final class DetailsPanel extends AbstractTextAreaWidget {
         // Vanilla list separators above and below instead of a frame.
         Identifier header = inWorld() ? Screen.INWORLD_HEADER_SEPARATOR : Screen.HEADER_SEPARATOR;
         Identifier footer = inWorld() ? Screen.INWORLD_FOOTER_SEPARATOR : Screen.FOOTER_SEPARATOR;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, header, x, y - 2, 0.0F, 0.0F, width, 2, 32, 2);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, footer, x, y + height, 0.0F, 0.0F, width, 2, 32, 2);
+        graphics.blit(GuiPipeline.TEXTURED, header, x, y - 2, 0.0F, 0.0F, width, 2, 32, 2);
+        graphics.blit(GuiPipeline.TEXTURED, footer, x, y + height, 0.0F, 0.0F, width, 2, 32, 2);
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         int x = this.getInnerLeft();
         int y = this.getInnerTop();
         for (Line line : this.lines) {

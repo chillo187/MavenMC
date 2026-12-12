@@ -19,7 +19,7 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -209,8 +209,8 @@ public final class ModsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 8, 0xFFFFFFFF);
         if (!this.restartPending.isEmpty()) {
             graphics.text(this.font, Component.translatable("true_modmenu.restart_required"), MARGIN, 8, 0xFFFFD166, true);
@@ -229,7 +229,7 @@ public final class ModsScreen extends Screen {
         var icon = this.icons.get(this.selected);
         if (icon.isPresent()) {
             ModIconCache.Icon i = icon.get();
-            graphics.blit(RenderPipelines.GUI_TEXTURED, i.texture(), x, y, 0.0F, 0.0F, ICON_SIZE, ICON_SIZE,
+            graphics.blit(GuiPipeline.TEXTURED, i.texture(), x, y, 0.0F, 0.0F, ICON_SIZE, ICON_SIZE,
                     i.width(), i.height(), i.width(), i.height());
         } else {
             graphics.fill(x, y, x + ICON_SIZE, y + ICON_SIZE, 0xFF2A2E37);

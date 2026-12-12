@@ -222,8 +222,8 @@ public final class TrueSettingsScreen<T> extends Screen {
     // ---- rendering ----
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 8, 0xFFFFFFFF);
         if (this.config.restartRequired(this.draft)) {
             graphics.centeredText(this.font, Component.translatable("true_core.settings.restart_banner"), this.width / 2, 20, RESTART_COLOR);

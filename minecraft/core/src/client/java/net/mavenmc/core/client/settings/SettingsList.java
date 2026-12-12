@@ -43,7 +43,7 @@ final class SettingsList extends ContainerObjectSelectionList<SettingsList.Entry
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             int y = this.getContentY() + (this.getContentHeight() - this.font.lineHeight) / 2 + 2;
             graphics.centeredText(this.font, this.label, this.getContentXMiddle(), y, LABEL_COLOR);
         }
@@ -85,7 +85,7 @@ final class SettingsList extends ContainerObjectSelectionList<SettingsList.Entry
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             int x = this.getContentX();
             int y = this.getContentY();
             int right = this.getContentRight();
@@ -104,8 +104,8 @@ final class SettingsList extends ContainerObjectSelectionList<SettingsList.Entry
                 graphics.text(this.font, marker, x + this.font.width(text), textY, color, true);
             }
 
-            this.control.extractRenderState(graphics, mouseX, mouseY, delta);
-            this.reset.extractRenderState(graphics, mouseX, mouseY, delta);
+            this.control.extractRenderState(graphics);
+            this.reset.extractRenderState(graphics);
         }
 
         @Override

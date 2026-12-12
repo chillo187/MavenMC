@@ -10,7 +10,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 
 /** Scrollable list of mods with icon, name, version, badges and summary. */
@@ -67,7 +67,7 @@ final class ModListWidget extends ObjectSelectionList<ModListWidget.Entry> {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             Font font = ModListWidget.this.minecraft.font;
             int x = this.getContentX();
             int y = this.getContentY();
@@ -99,7 +99,7 @@ final class ModListWidget extends ObjectSelectionList<ModListWidget.Entry> {
             var icon = ModListWidget.this.icons.get(mod);
             if (icon.isPresent()) {
                 ModIconCache.Icon i = icon.get();
-                graphics.blit(RenderPipelines.GUI_TEXTURED, i.texture(), x, y, 0.0F, 0.0F, size, size,
+                graphics.blit(GuiPipeline.TEXTURED, i.texture(), x, y, 0.0F, 0.0F, size, size,
                         i.width(), i.height(), i.width(), i.height());
             } else {
                 graphics.fill(x, y, x + size, y + size, 0xFF2A2E37);

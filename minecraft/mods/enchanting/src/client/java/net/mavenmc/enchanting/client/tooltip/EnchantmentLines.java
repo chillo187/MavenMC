@@ -1,6 +1,8 @@
 package net.mavenmc.enchanting.client.tooltip;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -54,11 +56,7 @@ public final class EnchantmentLines implements Consumer<Component> {
             Holder<Enchantment> enchantment = pending;
             pending = null;
             if (pendingShown) {
-                description(enchantment).ifPresent(text -> {
-                    for (String part : DescriptionText.wrap(text, DescriptionText.LINE_LENGTH)) {
-                        delegate.accept(Component.literal("  " + part).withStyle(ChatFormatting.DARK_GRAY));
-                    }
-                });
+                descriptionLines(enchantment).forEach(delegate);
             }
         }
     }
@@ -69,6 +67,17 @@ public final class EnchantmentLines implements Consumer<Component> {
             MutableComponent hint = Component.translatable("true_enchanting.tooltip.shift_hint");
             delegate.accept(hint.withStyle(ChatFormatting.DARK_GRAY));
         }
+    }
+
+    /** The description of an enchantment as dark grey, indented tooltip lines (empty when it has none). */
+    public static List<Component> descriptionLines(Holder<Enchantment> enchantment) {
+        List<Component> lines = new ArrayList<>();
+        description(enchantment).ifPresent(text -> {
+            for (String part : DescriptionText.wrap(text, DescriptionText.LINE_LENGTH)) {
+                lines.add(Component.literal("  " + part).withStyle(ChatFormatting.DARK_GRAY));
+            }
+        });
+        return lines;
     }
 
     private static Optional<String> description(Holder<Enchantment> enchantment) {

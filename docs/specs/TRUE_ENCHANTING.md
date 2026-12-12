@@ -1,6 +1,6 @@
 # True Enchanting – specification
 
-_Status: approved by the owner 2026-12-12 (answers in section 9); E0 done, E1 built._
+_Status: approved by the owner 2026-12-12 (answers in section 9); E0, E1 done, E2a built._
 _Owned by the True Enchanting chat (see `docs/status/README.md`)._
 _Owner-facing analysis (German): claude.ai doc "True Enchanting – Analyse der Referenzmods und Konzept"._
 
@@ -46,10 +46,12 @@ Invent nothing beyond the references; own ideas only labelled "EIGENER VORSCHLAG
 ### 3.2 Enchanting table (E2, E3)
 - **The gamble stays** (owner 2026-12-12): never a free choice of a wanted enchantment. The table keeps the
   vanilla hint (one enchantment + "…?").
-- **Reroll button** (Easy Magic): new offers for a small XP and lapis cost (server setting); server-validated.
+- **Reroll button** (Easy Magic): while an item with offers lies in the table, a vanilla-style button with a reroll
+  icon takes the place of the book; a click gives new random offers for 1 lapis and 5 experience points (points, not
+  levels; server settings; free in creative); the tooltip shows the cost; server-validated. Built in E2a.
 - **Items stay** (Easy Magic, owner: yes): item and lapis stay in the table after closing and float above it;
   dropped when the table is broken. Setting, default on.
-- **Descriptions** on the hint (3.1).
+- **Descriptions** on the hint (3.1), client setting. Built in E2a.
 - **Choose the enchanting level** (E3, owner: variant a, after the Enchanter of Enhanced Enchanting): the player
   picks a level between 1 and the table's current maximum (bookshelves); the result is random like a vanilla
   offer of that level; costs as vanilla for that level.
@@ -132,7 +134,8 @@ Each package adds its own settings.
 |---------|---------|-------------|
 | E0 | spec, status file, mod skeleton, shared-file entries, client game test | together with E1 |
 | E1 | descriptions (3.1) | books and equipment, with and without Shift, DE/EN |
-| E2 | table: reroll, items stay + float, descriptions on hints | enchanting, rerolling, leaving items |
+| E2a | table: reroll button, descriptions on hints | rerolling, costs, hint text |
+| E2b | table: items stay + float | leaving items, breaking the table |
 | E3 | table: choose the enchanting level | level choice |
 | E4 | grindstone disenchanting | item + book, multi-book + book, curses, cost |
 | E5 | Enchanter Fix | decorations between table and shelves |

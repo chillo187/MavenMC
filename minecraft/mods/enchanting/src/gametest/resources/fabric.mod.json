@@ -7,6 +7,9 @@
   "license": "All-Rights-Reserved",
   "environment": "*",
   "entrypoints": {
+    "fabric-gametest": [
+      "net.mavenmc.enchanting.gametest.TrueEnchantingGameTest"
+    ],
     "fabric-client-gametest": [
       "net.mavenmc.enchanting.gametest.TrueEnchantingClientGameTest"
     ]

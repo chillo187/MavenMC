@@ -58,5 +58,17 @@
   "true_enchanting.config.gearDescriptions.shift": "While Shift is held",
   "true_enchanting.config.gearDescriptions.never": "Never",
   "true_enchanting.config.shiftHint": "Show the Shift hint",
-  "true_enchanting.config.shiftHint.tooltip": "One grey line \"Hold Shift for enchantment details\" when details are hidden until Shift is held."
+  "true_enchanting.config.shiftHint.tooltip": "One grey line \"Hold Shift for enchantment details\" when details are hidden until Shift is held.",
+  "true_enchanting.table.reroll": "Reroll offers",
+  "true_enchanting.table.reroll.hint": "Click the book for new random offers",
+  "true_enchanting.table.reroll.xp": "%s Experience Points",
+  "true_enchanting.config.tableDescriptions": "Descriptions in the enchanting table",
+  "true_enchanting.config.tableDescriptions.tooltip": "The hint of an enchanting table offer also shows what the hinted enchantment does.",
+  "true_enchanting.config.category.table": "Enchanting table (server)",
+  "true_enchanting.config.rerollEnabled": "Reroll by clicking the book",
+  "true_enchanting.config.rerollEnabled.tooltip": "A click on the book in the enchanting table gives new random offers. The offers stay a surprise as in vanilla.",
+  "true_enchanting.config.rerollLapis": "Reroll cost: lapis lazuli",
+  "true_enchanting.config.rerollLapis.tooltip": "Lapis lazuli taken from the table for one reroll.",
+  "true_enchanting.config.rerollXp": "Reroll cost: experience points",
+  "true_enchanting.config.rerollXp.tooltip": "Experience points (not levels) one reroll costs. Free in creative mode."
 }

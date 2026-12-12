@@ -58,5 +58,17 @@
   "true_enchanting.config.gearDescriptions.shift": "Mit Umschalt",
   "true_enchanting.config.gearDescriptions.never": "Nie",
   "true_enchanting.config.shiftHint": "Umschalt-Hinweis zeigen",
-  "true_enchanting.config.shiftHint.tooltip": "Eine graue Zeile „Umschalt halten für Details zu den Verzauberungen“, solange Details erst mit Umschalt erscheinen."
+  "true_enchanting.config.shiftHint.tooltip": "Eine graue Zeile „Umschalt halten für Details zu den Verzauberungen“, solange Details erst mit Umschalt erscheinen.",
+  "true_enchanting.table.reroll": "Angebote neu würfeln",
+  "true_enchanting.table.reroll.hint": "Auf das Buch klicken für neue, zufällige Angebote",
+  "true_enchanting.table.reroll.xp": "%s Erfahrungspunkte",
+  "true_enchanting.config.tableDescriptions": "Beschreibungen im Zaubertisch",
+  "true_enchanting.config.tableDescriptions.tooltip": "Der Hinweis eines Angebots im Zaubertisch zeigt auch, was die angezeigte Verzauberung bewirkt.",
+  "true_enchanting.config.category.table": "Zaubertisch (Server)",
+  "true_enchanting.config.rerollEnabled": "Neu würfeln per Klick aufs Buch",
+  "true_enchanting.config.rerollEnabled.tooltip": "Ein Klick auf das Buch im Zaubertisch gibt neue, zufällige Angebote. Die Angebote bleiben wie in Vanilla eine Überraschung.",
+  "true_enchanting.config.rerollLapis": "Kosten: Lapislazuli",
+  "true_enchanting.config.rerollLapis.tooltip": "Lapislazuli, die ein Neu-Würfeln aus dem Tisch nimmt.",
+  "true_enchanting.config.rerollXp": "Kosten: Erfahrungspunkte",
+  "true_enchanting.config.rerollXp.tooltip": "Erfahrungspunkte (keine Level), die ein Neu-Würfeln kostet. Im Kreativmodus kostenlos."
 }

@@ -3,6 +3,7 @@
   "package": "net.mavenmc.enchanting.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "EnchantmentScreenMixin",
     "ItemEnchantmentsMixin"
   ],
   "injectors": {

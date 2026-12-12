@@ -5,7 +5,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.enchanting.client.table.TableRules;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
+import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -46,6 +49,17 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
             require(book.stream().anyMatch(line -> line.contains("Increases attack damage.")), "book: description", book);
             require(sword.stream().noneMatch(line -> line.contains("Increases attack damage.")), "sword: no description without Shift", sword);
             require(sword.stream().anyMatch(line -> line.contains("Hold Shift")), "sword: Shift hint", sword);
+
+            // E2: the enchanting table screen with our changes opens and draws (loads the screen mixin).
+            context.runOnClient(client -> client.gui.setScreen(new EnchantmentScreen(new EnchantmentMenu(0, client.player.getInventory()),
+                    client.player.getInventory(), Component.translatable("container.enchant"))));
+            context.waitTicks(5);
+            context.takeScreenshot("true_enchanting-table-screen");
+            boolean rules = context.computeOnClient(client -> TableRules.get() != null && TableRules.get().enabled());
+            context.runOnClient(client -> client.gui.setScreen(null));
+            if (!rules) {
+                throw new AssertionError("the server did not send the enchanting table rules");
+            }
         }
         LOGGER.info("[client-gametest] True Enchanting: world entered, enchantment descriptions checked");
     }

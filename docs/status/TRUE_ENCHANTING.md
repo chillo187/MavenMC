@@ -2,7 +2,8 @@
 _Owned by the True Enchanting chat. Only that chat edits this file._
 
 **Current:** 0.1.0 in development. Spec approved 2026-12-12 (`docs/specs/TRUE_ENCHANTING.md`). E0 (mod
-skeleton) in `main`; E1 (enchantment descriptions) built, owner check pending. Not released.
+skeleton) in `main`; E1 descriptions reworked after the owner review (short, no values, no max level); E2a (reroll button,
+descriptions on table hints) built, owner check pending. Not released.
 
 ## Requests to other chats
 - (none)
@@ -18,3 +19,5 @@ skeleton) in `main`; E1 (enchantment descriptions) built, owner check pending. N
   merged.
 - 2026-12-12: E1 descriptions (mixin on `ItemEnchantments.addToTooltip`, texts for 43 vanilla + 3 True Combat
   enchantments from the real 26.3 enchantment data).
+- 2026-12-12: owner review of E1: texts short and without values, dark grey, "(max. V)" removed. E2a: reroll button
+  (replaces the book while an item lies in the table), hint descriptions, server game tests switched on.

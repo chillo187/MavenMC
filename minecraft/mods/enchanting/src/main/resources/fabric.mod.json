@@ -25,6 +25,7 @@
     "true_core": ">=0.4.0"
   },
   "mixins": [
+    "true_enchanting.mixins.json",
     {
       "config": "true_enchanting.client.mixins.json",
       "environment": "client"

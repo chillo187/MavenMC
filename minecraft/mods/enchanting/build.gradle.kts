@@ -16,14 +16,13 @@ loom {
 }
 
 fabricApi {
-    // Client game tests (src/gametest): a real client enters a world with True Enchanting.
-    // Run: ./gradlew :mods:enchanting:runClientGameTest (CI wraps it in xvfb-run for a virtual display).
-    // Server game tests are switched on with the first server-side package (E2).
+    // Server game tests (src/gametest) run with every `build` on a headless dedicated server.
+    // Client game tests (same source set): ./gradlew :mods:enchanting:runClientGameTest (CI uses xvfb-run).
     // The owner accepted the Minecraft EULA for automated test runs on 2026-12-02.
     configureTests {
         createSourceSet = true
         modId = "true_enchanting_gametest"
-        enableGameTests = false
+        enableGameTests = true
         enableClientGameTests = true
         eula = true
     }

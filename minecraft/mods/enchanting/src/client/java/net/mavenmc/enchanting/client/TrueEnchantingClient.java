@@ -1,12 +1,18 @@
 package net.mavenmc.enchanting.client;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.enchanting.TrueEnchanting;
+import net.mavenmc.enchanting.client.table.TableRules;
+import net.mavenmc.enchanting.network.RerollRulesPayload;
 
-/** Client entrypoint of True Enchanting. Package E0 only sets up the mod. */
+/** Client entrypoint of True Enchanting: receives the enchanting table rules of the server. */
 public final class TrueEnchantingClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        ClientPlayNetworking.registerGlobalReceiver(RerollRulesPayload.TYPE, (payload, context) -> TableRules.set(payload));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TableRules.set(null));
         TrueEnchanting.LOGGER.info("[{}] Client initialization complete.", TrueEnchanting.MOD_ID);
     }
 }

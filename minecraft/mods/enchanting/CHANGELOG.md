@@ -9,3 +9,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   enchantments, English and German, short and without numbers (dark grey); books always, equipment while
   Shift is held (settings); a grey Shift hint; description keys `.desc` / `.description` / `.info` of other
   mods are shown too.
+- E2a: reroll button in the enchanting table (takes the book's place while an item lies in it; 1 lapis and
+  5 experience points, settings; free in creative); the offer hint shows the description of the hinted
+  enchantment.

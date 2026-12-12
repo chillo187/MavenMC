@@ -130,6 +130,7 @@ public final class PortalView {
     }
 
     public static boolean debugThumbnail;
+    public static boolean debugZeroOffset;
 
     /** Time of the last second picture in milliseconds (0 without one). */
     public static double lastMillis() {
@@ -188,7 +189,7 @@ public final class PortalView {
         rendering = true;
         try {
             camera.setLevel(minecraft.level);
-            camera.target(eye.add(aabb(best.to()).getCenter().subtract(aabb(best.from()).getCenter())));
+            camera.target(debugZeroOffset ? eye : eye.add(aabb(best.to()).getCenter().subtract(aabb(best.from()).getCenter())));
             // The level renderer does not clear its target itself (the game clears the main one each frame).
             RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(0, 0, 0, 1),
                     target.getDepthTexture(), RenderSystem.DEFAULT_DEPTH_CLEAR_VALUE);

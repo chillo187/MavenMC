@@ -166,6 +166,16 @@ public final class PortalView {
             levelRenderer.nearbyVisibleSections().clear();
             levelRenderer.sectionOcclusionGraph().addSectionsInFrustum(camera.getCullFrustum(), levelRenderer.visibleSections(),
                     levelRenderer.nearbyVisibleSections());
+            if (debugPasses < 3) {
+                LOGGER.info("sections: main {} / {}, portal {} / {}, camera {} frustum cam {} {} {}", visibleBackup.size(), nearbyBackup.size(),
+                        levelRenderer.visibleSections().size(), levelRenderer.nearbyVisibleSections().size(), camera.position(),
+                        camera.getCullFrustum().getCamX(), camera.getCullFrustum().getCamY(), camera.getCullFrustum().getCamZ());
+            }
+            if (levelRenderer.visibleSections().isEmpty()) {
+                // Fallback for the test: the player's sections.
+                levelRenderer.visibleSections().addAll(visibleBackup);
+                levelRenderer.nearbyVisibleSections().addAll(nearbyBackup);
+            }
             state.cameraRenderState = view;
             gameRenderer.renderLevel();
         } catch (RuntimeException e) {

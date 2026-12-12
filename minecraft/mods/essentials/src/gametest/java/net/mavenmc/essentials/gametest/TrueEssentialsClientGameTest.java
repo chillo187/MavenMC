@@ -467,6 +467,7 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             ServerPlayer player = player(server);
             ArmorStand stand = player.level().getEntitiesOfClass(ArmorStand.class, player.getBoundingBox().inflate(16)).stream()
                     .filter(s -> ArmorStands.current(s) == 3).findFirst().orElseThrow();
+            stand.teleportTo(player.getX(), player.getY(), player.getZ() + 3);
             stand.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
             stand.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
             player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) ->

@@ -17,6 +17,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.GlobalSettingsUniform;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -90,6 +91,31 @@ public final class PortalView {
     /** The render target the level is drawn into while the second picture is made. */
     public static RenderTarget swappedTarget() {
         return rendering ? target : null;
+    }
+
+    private static GlobalSettingsUniform globals;
+    private static com.mojang.renderpearl.api.buffers.GpuBuffer mainGlobals;
+    private static int gWidth;
+    private static int gHeight;
+    private static double gGlint;
+    private static long gTime;
+    private static float gPartial;
+    private static int gBlur;
+    private static boolean gRgss;
+
+    /** The main frame's global shader settings (from the game's own update; ours are skipped). */
+    public static void rememberGlobals(GlobalSettingsUniform uniform, int width, int height, double glint, long gameTime, float partial,
+                                       int blur, boolean rgss) {
+        if (uniform == globals) {
+            return;
+        }
+        gWidth = width;
+        gHeight = height;
+        gGlint = glint;
+        gTime = gameTime;
+        gPartial = partial;
+        gBlur = blur;
+        gRgss = rgss;
     }
 
     /** Debug for the feasibility test: the whole second picture as a small image (only while it is drawn). */
@@ -193,12 +219,23 @@ public final class PortalView {
                 levelRenderer.nearbyVisibleSections().addAll(nearbyBackup);
             }
             state.cameraRenderState = view;
+            // Terrain is placed relative to the camera position in the global shader settings: give the second picture
+            // its own copy with the portal camera's position, then switch back.
+            mainGlobals = RenderSystem.getGlobalSettingsUniform();
+            if (globals == null) {
+                globals = new GlobalSettingsUniform();
+            }
+            globals.update(gWidth, gHeight, gGlint, gTime, gPartial, gBlur, camera.position(), gRgss);
             gameRenderer.renderLevel();
         } catch (RuntimeException e) {
             LOGGER.error("Portal view failed, switched off", e);
             enabled = false;
         } finally {
             rendering = false;
+            if (mainGlobals != null) {
+                RenderSystem.setGlobalSettingsUniform(mainGlobals);
+                mainGlobals = null;
+            }
             state.cameraRenderState = main;
             LevelRenderer levelRenderer = minecraft.levelRenderer;
             levelRenderer.visibleSections().clear();

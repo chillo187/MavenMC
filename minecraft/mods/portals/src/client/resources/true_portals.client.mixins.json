@@ -5,6 +5,7 @@
   "client": [
     "CameraViewMixin",
     "GameRendererViewMixin",
+    "GlobalSettingsViewMixin",
     "HudMixin",
     "LevelLoadingScreenMixin",
     "PortalParticleMixin",

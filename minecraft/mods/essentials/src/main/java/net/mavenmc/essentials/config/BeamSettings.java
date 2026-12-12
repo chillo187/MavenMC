@@ -16,7 +16,7 @@ import net.mavenmc.core.config.ConfigField;
  * @param width beam width in percent
  * @param groundGlow size of the ground glow in percent, 0 = off
  * @param motes amount of rising motes in percent, 0 = off
- * @param showBeam the beam and the ground glow; off leaves only the rising motes
+ * @param showBeam the beam itself; off leaves the ground glow and the rising motes
  * @param glowPulse the ground glow pulses
  * @param fadeNear the beam fades when you stand next to the item
  * @param groundOnly beam only once the item lies on the ground (or in water)

@@ -291,7 +291,7 @@ from True Essentials in True ModMenu (no extra mod menu). Licences are handled b
 - **Screen** `LootBeamScreen` (reworked after owner review): tab Beam has compact controls left and a tall live preview of
   one beam right (drawn like in the world: crossed planes fading to the top, core, ground glow, motes, item at true scale;
   button below cycles the tier); percentages (width, ground glow, motes) are sliders saved on release; switch "Beam" off
-  leaves only the rising motes. Tab Items: item list with "Add item in hand".
+  hides only the beam (ground glow and motes stay; owner 2026-12-12). Tab Items: item list with "Add item in hand".
 - **Defaults (owner 2026-12-11):** every item, by tier, range 48, height 1, width 20 %, ground glow 25 %, motes 100 %, all
   switches on except drop sound.
 - Client only; works on any server.

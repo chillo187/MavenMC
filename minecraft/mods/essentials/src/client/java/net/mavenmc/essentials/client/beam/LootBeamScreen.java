@@ -505,7 +505,7 @@ public final class LootBeamScreen extends Screen {
         // Scale: up to 80 pixels per block, smaller for tall beams so the whole beam fits.
         float block = Math.min(80.0F, (ground - py - 6) / Math.max(1.0F, beamBlocks));
         int cx = px + width / 2;
-        if (settings.showBeam()) {
+        {
             float glow = settings.groundGlow() / 100.0F;
             if (glow > 0) {
                 float r = (0.42F + 0.05F * pulse) * glow * block;

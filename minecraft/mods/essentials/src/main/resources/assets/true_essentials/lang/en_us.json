@@ -203,7 +203,7 @@
   "true_essentials.beams.mode.tooltip": "Valuable: only items worth something. Every item: the rest gets a white beam.",
   "true_essentials.beams.color_source.tooltip": "By tier: green, blue, purple, orange. By item: the colour of the item's texture.",
   "true_essentials.beams.show_beam": "Beam",
-  "true_essentials.beams.show_beam.tooltip": "The beam and the ground glow. Off: only the rising motes.",
+  "true_essentials.beams.show_beam.tooltip": "The beam itself. Off: only the ground glow and the rising motes stay.",
   "true_essentials.beams.slider": "%s: %s",
   "true_essentials.beams.width.tooltip": "Width of the beam.",
   "true_essentials.beams.ground_glow.tooltip": "Size of the glowing circle on the ground.",

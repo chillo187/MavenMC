@@ -203,7 +203,7 @@
   "true_essentials.beams.mode.tooltip": "Wertvolles: nur Items mit Wert. Alle Items: der Rest bekommt einen weißen Strahl.",
   "true_essentials.beams.color_source.tooltip": "Nach Stufe: grün, blau, lila, orange. Nach Item: die Farbe der Item-Textur.",
   "true_essentials.beams.show_beam": "Strahl",
-  "true_essentials.beams.show_beam.tooltip": "Strahl und Bodenschein. Aus: nur die aufsteigenden Lichtpunkte.",
+  "true_essentials.beams.show_beam.tooltip": "Der Strahl selbst. Aus: nur Bodenschein und aufsteigende Lichtpunkte bleiben.",
   "true_essentials.beams.slider": "%s: %s",
   "true_essentials.beams.width.tooltip": "Breite des Strahls.",
   "true_essentials.beams.ground_glow.tooltip": "Größe des Lichtkreises am Boden.",

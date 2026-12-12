@@ -53,4 +53,13 @@ jobs:
             echo "===== CODE $c"
             javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-z].*\(|invoke|getstatic' | head -200
           done
+          echo "===== VANILLA ENCHANTMENT JSON"
+          for j in $JARS; do
+            if unzip -l "$j" 2>/dev/null | grep -q 'data/minecraft/enchantment/sharpness.json'; then
+              for f in $(unzip -l "$j" | grep -o 'data/minecraft/enchantment/[a-z_]*\.json'); do
+                echo "--- $f"; unzip -p "$j" "$f" | tr -d ' \n'; echo
+              done
+              break
+            fi
+          done
           exit 0

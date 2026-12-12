@@ -274,6 +274,10 @@ would turn obsidian into any block for free), name (✔ apply, ⚙ name tag sett
 the old frame block is replaced without neighbour shape updates; `NetherPortalBlock.updateShape` / the lying portal keep
 an editor-made portal open while its frame is closed in its block; obsidian again removes the entry.
 
+**TP8e (built):** the frame block list has the creative inventory's categories as tabs (icons and order of the creative
+tabs of type CATEGORY, contents rebuilt like the creative inventory does, only categories with allowed blocks) plus
+"All blocks"; the search filters inside the chosen tab; the current frame block is marked.
+
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.
 

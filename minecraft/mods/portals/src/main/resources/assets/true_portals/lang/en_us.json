@@ -64,5 +64,6 @@
   "true_portals.editor.destination.standard": "Overworld ↔ Nether (Smart Return %s)",
   "true_portals.editor.destination.frequency": "Counterpart: %s · %s / %s / %s",
   "true_portals.frame.creative_only": "Changing the frame is only possible in creative mode",
-  "true_portals.frame.not_allowed": "This block cannot be a portal frame"
+  "true_portals.frame.not_allowed": "This block cannot be a portal frame",
+  "true_portals.editor.frame.all": "All blocks"
 }

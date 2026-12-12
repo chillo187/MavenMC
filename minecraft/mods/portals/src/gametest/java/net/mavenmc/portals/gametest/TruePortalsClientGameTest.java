@@ -112,6 +112,13 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             context.runOnClient(client -> client.gui.setScreen(new FramePickerScreen((PortalEditorScreen) client.gui.screen())));
             context.waitTicks(2);
             context.takeScreenshot("true_portals-editor-frames");
+            int categories = context.computeOnClient(client -> ((FramePickerScreen) client.gui.screen()).categoryCount());
+            if (categories < 2) {
+                throw new AssertionError("The frame block list shows " + categories + " creative categories, expected several");
+            }
+            context.runOnClient(client -> ((FramePickerScreen) client.gui.screen()).selectCategory(0));
+            context.waitTicks(2);
+            context.takeScreenshot("true_portals-editor-frames-building");
             context.runOnClient(client -> client.gui.screen().onClose());
             context.waitTicks(2);
             context.runOnClient(client -> client.gui.setScreen(new LabelSettingsScreen((PortalEditorScreen) client.gui.screen())));

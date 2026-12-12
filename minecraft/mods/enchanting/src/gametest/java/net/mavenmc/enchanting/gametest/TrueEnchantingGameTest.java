@@ -27,6 +27,8 @@ public final class TrueEnchantingGameTest {
         player.getAbilities().instabuild = false;
         BlockPos table = helper.absolutePos(new BlockPos(1, 1, 1));
         helper.getLevel().setBlockAndUpdate(table, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        // Stand next to the table: the menu is only valid within reach.
+        player.setPos(table.getX() + 0.5, table.getY(), table.getZ() + 1.5);
         player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new EnchantmentMenu(id, inventory,
                 ContainerLevelAccess.create(helper.getLevel(), table)), Component.literal("table")));
         check(player.containerMenu instanceof EnchantmentMenu, "enchanting table did not open");

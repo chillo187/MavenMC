@@ -27,7 +27,7 @@ jobs:
         run: |
           set +e
           ./gradlew :mods:modmenu:compileGametestJava :releasecheck:compileGametestJava -PwithModMenu --continue --console=plain > /tmp/compile.txt 2>&1
-          echo "===== COMPILE"; grep -E "error:" /tmp/compile.txt | sed 's|.*/minecraft/||' | sort -u | head -300
+          echo "===== COMPILE"; grep -B1 -A3 -E "error:|\.java:[0-9]+" /tmp/compile.txt | sed 's|.*/minecraft/||' | head -200
           grep -E "FAILURE|What went wrong" -A4 /tmp/compile.txt | head -30
           exit 0
       - name: Dump
@@ -44,6 +44,6 @@ jobs:
           javap -cp "$CP" -p com.terraformersmc.modmenu.config.option.BooleanConfigOption | grep -E "setValue|getValue"
           echo "===== MODSSCREEN"; javap -cp "$CP" -p com.terraformersmc.modmenu.gui.ModsScreen | grep -E "class|previousScreen|ModsScreen\("
           echo "===== MIXINS"; cat *mixins*.json | grep -E '"[A-Z]' | head -30
-          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.components.AbstractTextAreaWidget net.minecraft.client.gui.components.AbstractScrollArea net.minecraft.client.gui.components.AbstractSelectionList 'net.minecraft.client.gui.components.AbstractSelectionList$Entry' 'net.minecraft.client.gui.components.ObjectSelectionList$Entry' net.minecraft.client.gui.components.Renderable net.minecraft.client.renderer.RenderPipelines; do echo "===== MC $c"; javap -cp "$CP" -protected "$c" 2>&1 | grep -viE "^\s*(static final|public static final) [a-z.]*(int|float) " | grep -iE "class|interface|extract|render|Entry|blit|Pipeline|mouse|scroll|contents|Background|Border|Separator|defaultButtonWidth|getRowWidth|getRowLeft|addEntry|itemHeight|isMouseOver|visitWidgets" | head -120; done
-          for c in $(unzip -l "$MC" | grep -oE "net/minecraft/client/[a-z/]*GuiPipeline[A-Za-z$]*\.class" | sed 's/\.class$//;s|/|.|g'); do echo "===== MC $c"; javap -cp "$CP" -public "$c" | head -60; done
+          echo "===== SEP"; javap -cp "$CP" -p -constants net.minecraft.client.gui.screens.Screen | grep -iE "SEPARATOR|LIST_BACKGROUND"
+          javap -cp "$CP" -c -p net.minecraft.client.gui.screens.Screen | sed -n '/static void extractListSeparators(/,/return/p' | head -60
           exit 0

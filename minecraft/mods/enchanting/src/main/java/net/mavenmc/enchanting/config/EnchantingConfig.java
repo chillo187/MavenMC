@@ -21,14 +21,15 @@ import net.mavenmc.core.settings.SettingsSchema;
  * @param grindDisenchanting server: the grindstone moves enchantments onto a plain book
  * @param grindCost         server: experience levels per enchantment moved at the grindstone
  * @param levelChoice       server: a slider in the enchanting table picks the level of the third offer
+ * @param enchanterFix      server: blocks that are not full blocks no longer block bookshelves
  */
 public record EnchantingConfig(DescriptionMode bookDescriptions, DescriptionMode gearDescriptions, boolean shiftHint,
                                boolean tableDescriptions, boolean rerollEnabled, int rerollLapis, int rerollXp,
                                boolean itemsStay, boolean grindDisenchanting, int grindCost,
-                               boolean levelChoice) {
+                               boolean levelChoice, boolean enchanterFix) {
     public static final String MOD_ID = "true_enchanting";
     public static final EnchantingConfig DEFAULTS = new EnchantingConfig(DescriptionMode.ALWAYS, DescriptionMode.SHIFT, true,
-            true, true, 1, 5, true, true, 1, true);
+            true, true, 1, 5, true, true, 1, true, true);
 
     public static final Codec<EnchantingConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ConfigField.of(ConfigField.enumCodec(DescriptionMode.class), "bookDescriptions", DEFAULTS.bookDescriptions()).forGetter(EnchantingConfig::bookDescriptions),
@@ -41,7 +42,8 @@ public record EnchantingConfig(DescriptionMode bookDescriptions, DescriptionMode
             ConfigField.of(Codec.BOOL, "itemsStay", DEFAULTS.itemsStay()).forGetter(EnchantingConfig::itemsStay),
             ConfigField.of(Codec.BOOL, "grindDisenchanting", DEFAULTS.grindDisenchanting()).forGetter(EnchantingConfig::grindDisenchanting),
             ConfigField.of(Codec.intRange(0, 10), "grindCost", DEFAULTS.grindCost()).forGetter(EnchantingConfig::grindCost),
-            ConfigField.of(Codec.BOOL, "levelChoice", DEFAULTS.levelChoice()).forGetter(EnchantingConfig::levelChoice)
+            ConfigField.of(Codec.BOOL, "levelChoice", DEFAULTS.levelChoice()).forGetter(EnchantingConfig::levelChoice),
+            ConfigField.of(Codec.BOOL, "enchanterFix", DEFAULTS.enchanterFix()).forGetter(EnchantingConfig::enchanterFix)
     ).apply(instance, EnchantingConfig::new));
 
     public static final ConfigSpec<EnchantingConfig> SPEC = ConfigSpec.of(MOD_ID, CODEC, DEFAULTS);
@@ -58,53 +60,58 @@ public record EnchantingConfig(DescriptionMode bookDescriptions, DescriptionMode
             .intRange("rerollXp", 0, 100, EnchantingConfig::rerollXp, EnchantingConfig::withRerollXp)
             .toggle("itemsStay", EnchantingConfig::itemsStay, EnchantingConfig::withItemsStay)
             .toggle("levelChoice", EnchantingConfig::levelChoice, EnchantingConfig::withLevelChoice)
+            .toggle("enchanterFix", EnchantingConfig::enchanterFix, EnchantingConfig::withEnchanterFix)
             .category("grindstone")
             .toggle("grindDisenchanting", EnchantingConfig::grindDisenchanting, EnchantingConfig::withGrindDisenchanting)
             .intRange("grindCost", 0, 10, EnchantingConfig::grindCost, EnchantingConfig::withGrindCost)
             .build();
 
     public EnchantingConfig withBookDescriptions(DescriptionMode value) {
-        return new EnchantingConfig(value, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice);
+        return new EnchantingConfig(value, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice, enchanterFix);
     }
 
     public EnchantingConfig withGearDescriptions(DescriptionMode value) {
-        return new EnchantingConfig(bookDescriptions, value, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice);
+        return new EnchantingConfig(bookDescriptions, value, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice, enchanterFix);
     }
 
     public EnchantingConfig withShiftHint(boolean value) {
-        return new EnchantingConfig(bookDescriptions, gearDescriptions, value, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice);
+        return new EnchantingConfig(bookDescriptions, gearDescriptions, value, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice, enchanterFix);
     }
 
     public EnchantingConfig withTableDescriptions(boolean value) {
-        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, value, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice);
+        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, value, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice, enchanterFix);
     }
 
     public EnchantingConfig withRerollEnabled(boolean value) {
-        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, value, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice);
+        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, value, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice, enchanterFix);
     }
 
     public EnchantingConfig withRerollLapis(int value) {
-        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, value, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice);
+        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, value, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice, enchanterFix);
     }
 
     public EnchantingConfig withRerollXp(int value) {
-        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, value, itemsStay, grindDisenchanting, grindCost, levelChoice);
+        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, value, itemsStay, grindDisenchanting, grindCost, levelChoice, enchanterFix);
     }
 
     public EnchantingConfig withItemsStay(boolean value) {
-        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, value, grindDisenchanting, grindCost, levelChoice);
+        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, value, grindDisenchanting, grindCost, levelChoice, enchanterFix);
     }
 
     public EnchantingConfig withGrindDisenchanting(boolean value) {
-        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, value, grindCost, levelChoice);
+        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, value, grindCost, levelChoice, enchanterFix);
     }
 
     public EnchantingConfig withGrindCost(int value) {
-        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, value, levelChoice);
+        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, value, levelChoice, enchanterFix);
     }
 
     public EnchantingConfig withLevelChoice(boolean value) {
-        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, value);
+        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, value, enchanterFix);
+    }
+
+    public EnchantingConfig withEnchanterFix(boolean value) {
+        return new EnchantingConfig(bookDescriptions, gearDescriptions, shiftHint, tableDescriptions, rerollEnabled, rerollLapis, rerollXp, itemsStay, grindDisenchanting, grindCost, levelChoice, value);
     }
 
     /** The description mode for an enchanted book ({@code stored enchantments}) or for equipment. */

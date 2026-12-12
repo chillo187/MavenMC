@@ -26,6 +26,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** Server game tests for True Enchanting (default settings: reroll on, 1 lapis and 5 experience points). */
@@ -176,6 +177,27 @@ public final class TrueEnchantingGameTest {
         check(menu.costs[2] == 8, "level above the table's maximum: " + menu.costs[2]);
         LevelChoice.choose(player, 1);
         check(menu.costs[2] == 3, "level below 3: " + menu.costs[2]);
+        helper.succeed();
+    }
+
+    // ---- E5: Enchanter Fix ----
+
+    @GameTest
+    public void decorationsDoNotBlockBookshelves(GameTestHelper helper) {
+        BlockPos table = helper.absolutePos(new BlockPos(2, 1, 2));
+        BlockPos offset = new BlockPos(2, 0, 0);
+        helper.getLevel().setBlockAndUpdate(table, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(table.offset(offset), Blocks.BOOKSHELF.defaultBlockState());
+        BlockPos between = table.offset(1, 0, 0);
+
+        helper.getLevel().setBlockAndUpdate(between, Blocks.OAK_FENCE.defaultBlockState());
+        check(EnchantingTableBlock.isValidBookShelf(helper.getLevel(), table, offset), "a fence blocks the bookshelf");
+        helper.getLevel().setBlockAndUpdate(between, Blocks.LANTERN.defaultBlockState());
+        check(EnchantingTableBlock.isValidBookShelf(helper.getLevel(), table, offset), "a lantern blocks the bookshelf");
+        helper.getLevel().setBlockAndUpdate(between, Blocks.STONE.defaultBlockState());
+        check(!EnchantingTableBlock.isValidBookShelf(helper.getLevel(), table, offset), "a full stone block should still block");
+        helper.getLevel().setBlockAndUpdate(between, Blocks.AIR.defaultBlockState());
+        check(EnchantingTableBlock.isValidBookShelf(helper.getLevel(), table, offset), "air must not block (vanilla)");
         helper.succeed();
     }
 

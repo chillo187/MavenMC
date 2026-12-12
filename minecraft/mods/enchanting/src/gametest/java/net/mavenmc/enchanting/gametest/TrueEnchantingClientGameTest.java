@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
-import net.mavenmc.enchanting.client.table.TableRules;
+import net.mavenmc.enchanting.network.Rules;
 import net.mavenmc.enchanting.table.TableItemsHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -59,7 +59,7 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
                     client.player.getInventory(), Component.translatable("container.enchant"))));
             context.waitTicks(5);
             context.takeScreenshot("true_enchanting-table-screen");
-            boolean rules = context.computeOnClient(client -> TableRules.get() != null && TableRules.get().enabled());
+            boolean rules = context.computeOnClient(client -> Rules.fromServer() != null && Rules.fromServer().rerollEnabled());
             context.runOnClient(client -> client.gui.setScreen(null));
 
             // E2b: a table with a kept sword and lapis draws them floating above the book.

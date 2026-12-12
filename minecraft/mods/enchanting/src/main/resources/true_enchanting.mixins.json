@@ -6,6 +6,10 @@
     "EnchantingTableBlockEntityMixin",
     "EnchantmentMenuAccessor",
     "EnchantmentMenuMixin",
+    "GrindstoneInputSlotMixin",
+    "GrindstoneMenuAccessor",
+    "GrindstoneMenuMixin",
+    "GrindstoneResultSlotMixin",
     "PlayerAccessor"
   ],
   "injectors": {

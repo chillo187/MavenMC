@@ -15,3 +15,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - E2b: item and lapis stay in the enchanting table after closing and circle above the book; all players at the
   table share them; breaking the table drops them (setting). The reroll button is 25 % smaller.
 - Fix: lapis used up by rerolling no longer keeps floating above the table.
+- E4: disenchanting at the grindstone – enchanted item + plain book gives an enchanted book with all enchantments
+  (the item stays, curses stay on it); a book with several enchantments + plain book splits off one; 1 level per
+  moved enchantment, shown like the anvil cost (settings).

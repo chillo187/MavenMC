@@ -8,10 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.enchanting.TrueEnchanting;
-import net.mavenmc.enchanting.client.table.TableRules;
 import net.mavenmc.enchanting.client.tooltip.EnchantmentLines;
 import net.mavenmc.enchanting.network.RerollPayload;
-import net.mavenmc.enchanting.network.RerollRulesPayload;
+import net.mavenmc.enchanting.network.Rules;
+import net.mavenmc.enchanting.network.RulesPayload;
 import net.mavenmc.enchanting.table.Experience;
 import net.mavenmc.enchanting.table.Reroll;
 import net.minecraft.ChatFormatting;
@@ -92,7 +92,7 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
             target = "Lnet/minecraft/client/gui/screens/inventory/EnchantmentScreen;extractBook(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"))
     private void trueEnchanting$bookOrButton(EnchantmentScreen screen, GuiGraphicsExtractor graphics, int x, int y, Operation<Void> original,
                                              @Local(argsOnly = true, ordinal = 0) int mouseX, @Local(argsOnly = true, ordinal = 1) int mouseY) {
-        RerollRulesPayload rules = trueEnchanting$rules();
+        RulesPayload rules = trueEnchanting$rules();
         if (rules == null) {
             original.call(screen, graphics, x, y);
             return;
@@ -107,7 +107,7 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void trueEnchanting$bookTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        RerollRulesPayload rules = trueEnchanting$rules();
+        RulesPayload rules = trueEnchanting$rules();
         if (rules != null && trueEnchanting$overButton(mouseX, mouseY)) {
             graphics.setComponentTooltipForNextFrame(this.font, trueEnchanting$rerollTooltip(rules), mouseX, mouseY);
         }
@@ -115,7 +115,7 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void trueEnchanting$clickBook(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
-        RerollRulesPayload rules = trueEnchanting$rules();
+        RulesPayload rules = trueEnchanting$rules();
         if (rules != null && event.button() == InputConstants.MOUSE_BUTTON_LEFT && trueEnchanting$overButton(event.x(), event.y())) {
             if (trueEnchanting$affordable(rules)) {
                 ClientPlayNetworking.send(RerollPayload.INSTANCE);
@@ -127,9 +127,9 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
 
     /** The server's reroll rules, or null when rerolling is not possible right now. */
     @Unique
-    private RerollRulesPayload trueEnchanting$rules() {
-        RerollRulesPayload rules = TableRules.get();
-        if (rules == null || !rules.enabled() || !ClientPlayNetworking.canSend(RerollPayload.TYPE) || !Reroll.hasOffers(this.menu)) {
+    private RulesPayload trueEnchanting$rules() {
+        RulesPayload rules = Rules.fromServer();
+        if (rules == null || !rules.rerollEnabled() || !ClientPlayNetworking.canSend(RerollPayload.TYPE) || !Reroll.hasOffers(this.menu)) {
             return null;
         }
         return rules;
@@ -143,7 +143,7 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
     }
 
     @Unique
-    private boolean trueEnchanting$affordable(RerollRulesPayload rules) {
+    private boolean trueEnchanting$affordable(RulesPayload rules) {
         LocalPlayer player = this.minecraft.player;
         if (player == null) {
             return false;
@@ -151,25 +151,25 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
         if (player.hasInfiniteMaterials()) {
             return true;
         }
-        return this.menu.getGoldCount() >= rules.lapis()
-                && Experience.totalPoints(player.experienceLevel, player.experienceProgress) >= rules.xp();
+        return this.menu.getGoldCount() >= rules.rerollLapis()
+                && Experience.totalPoints(player.experienceLevel, player.experienceProgress) >= rules.rerollXp();
     }
 
     @Unique
-    private List<Component> trueEnchanting$rerollTooltip(RerollRulesPayload rules) {
+    private List<Component> trueEnchanting$rerollTooltip(RulesPayload rules) {
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable("true_enchanting.table.reroll").withStyle(ChatFormatting.WHITE));
         lines.add(Component.translatable("true_enchanting.table.reroll.hint").withStyle(ChatFormatting.DARK_GRAY));
         LocalPlayer player = this.minecraft.player;
         if (player != null && !player.hasInfiniteMaterials()) {
-            if (rules.lapis() > 0) {
-                boolean enough = this.menu.getGoldCount() >= rules.lapis();
-                lines.add(Component.translatable(rules.lapis() == 1 ? "container.enchant.lapis.one" : "container.enchant.lapis.many", rules.lapis())
+            if (rules.rerollLapis() > 0) {
+                boolean enough = this.menu.getGoldCount() >= rules.rerollLapis();
+                lines.add(Component.translatable(rules.rerollLapis() == 1 ? "container.enchant.lapis.one" : "container.enchant.lapis.many", rules.rerollLapis())
                         .withStyle(enough ? ChatFormatting.GRAY : ChatFormatting.RED));
             }
-            if (rules.xp() > 0) {
-                boolean enough = Experience.totalPoints(player.experienceLevel, player.experienceProgress) >= rules.xp();
-                lines.add(Component.translatable("true_enchanting.table.reroll.xp", rules.xp())
+            if (rules.rerollXp() > 0) {
+                boolean enough = Experience.totalPoints(player.experienceLevel, player.experienceProgress) >= rules.rerollXp();
+                lines.add(Component.translatable("true_enchanting.table.reroll.xp", rules.rerollXp())
                         .withStyle(enough ? ChatFormatting.GRAY : ChatFormatting.RED));
             }
         }

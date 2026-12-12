@@ -6,14 +6,23 @@ import net.mavenmc.enchanting.table.Reroll;
 import net.mavenmc.enchanting.table.TableItems;
 import net.mavenmc.enchanting.table.TableItemsHolder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.inventory.GrindstoneMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -145,5 +154,99 @@ public final class TrueEnchantingGameTest {
         BlockEntity table = helper.getLevel().getBlockEntity(helper.absolutePos(new BlockPos(1, 1, 1)));
         check(table instanceof TableItemsHolder, "enchanting table has no kept slots");
         return ((TableItemsHolder) table).trueEnchanting$items();
+    }
+
+    // ---- E4: grindstone disenchanting (default cost: 1 level per enchantment) ----
+
+    private static Holder<Enchantment> enchantment(GameTestHelper helper, ResourceKey<Enchantment> key) {
+        return helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+    }
+
+    private static GrindstoneMenu openGrindstone(GameTestHelper helper, ServerPlayer player) {
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.getLevel().setBlockAndUpdate(pos, Blocks.GRINDSTONE.defaultBlockState());
+        player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 1.5);
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new GrindstoneMenu(id, inventory,
+                ContainerLevelAccess.create(helper.getLevel(), pos)), Component.literal("grindstone")));
+        check(player.containerMenu instanceof GrindstoneMenu, "grindstone did not open");
+        return (GrindstoneMenu) player.containerMenu;
+    }
+
+    private static void take(GrindstoneMenu menu, ServerPlayer player) {
+        Slot result = menu.getSlot(GrindstoneMenu.RESULT_SLOT);
+        check(result.mayPickup(player), "result cannot be taken");
+        ItemStack taken = result.remove(1);
+        result.onTake(player, taken);
+    }
+
+    @GameTest
+    public void grindstoneMovesAllEnchantmentsOntoABook(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.getAbilities().instabuild = false;
+        player.giveExperienceLevels(10);
+        GrindstoneMenu menu = openGrindstone(helper, player);
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(enchantment(helper, Enchantments.SHARPNESS), 3);
+        sword.enchant(enchantment(helper, Enchantments.UNBREAKING), 2);
+        sword.enchant(enchantment(helper, Enchantments.VANISHING_CURSE), 1);
+        menu.getSlot(0).set(sword);
+        menu.getSlot(1).set(new ItemStack(Items.BOOK, 2));
+
+        ItemStack result = menu.getSlot(GrindstoneMenu.RESULT_SLOT).getItem();
+        ItemEnchantments stored = EnchantmentHelper.getEnchantmentsForCrafting(result);
+        check(result.is(Items.ENCHANTED_BOOK), "result is not an enchanted book: " + result);
+        check(stored.size() == 2 && stored.getLevel(enchantment(helper, Enchantments.SHARPNESS)) == 3
+                && stored.getLevel(enchantment(helper, Enchantments.UNBREAKING)) == 2, "wrong enchantments on the book: " + stored);
+
+        take(menu, player);
+        ItemStack kept = menu.getSlot(0).getItem();
+        ItemEnchantments left = EnchantmentHelper.getEnchantmentsForCrafting(kept);
+        check(kept.is(Items.DIAMOND_SWORD), "sword was lost: " + kept);
+        check(left.size() == 1 && left.getLevel(enchantment(helper, Enchantments.VANISHING_CURSE)) == 1, "curse should stay, rest go: " + left);
+        check(menu.getSlot(1).getItem().getCount() == 1, "one book should be used");
+        check(player.experienceLevel == 8, "2 levels should be charged, level now " + player.experienceLevel);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void grindstoneSplitsOneEnchantmentOffABook(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.getAbilities().instabuild = false;
+        player.giveExperienceLevels(5);
+        GrindstoneMenu menu = openGrindstone(helper, player);
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        EnchantmentHelper.updateEnchantments(book, m -> {
+            m.set(enchantment(helper, Enchantments.SHARPNESS), 4);
+            m.set(enchantment(helper, Enchantments.MENDING), 1);
+        });
+        menu.getSlot(0).set(new ItemStack(Items.BOOK));
+        menu.getSlot(1).set(book);
+
+        ItemEnchantments moved = EnchantmentHelper.getEnchantmentsForCrafting(menu.getSlot(GrindstoneMenu.RESULT_SLOT).getItem());
+        check(moved.size() == 1, "exactly one enchantment should move: " + moved);
+        take(menu, player);
+        ItemEnchantments left = EnchantmentHelper.getEnchantmentsForCrafting(menu.getSlot(1).getItem());
+        check(left.size() == 1 && !left.keySet().containsAll(moved.keySet()), "source book should keep the other one: " + left);
+        check(menu.getSlot(0).getItem().isEmpty(), "plain book should be used");
+        check(player.experienceLevel == 4, "1 level should be charged");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void grindstoneNeedsLevelsAndKeepsVanillaWithoutABook(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.getAbilities().instabuild = false;
+        GrindstoneMenu menu = openGrindstone(helper, player);
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(enchantment(helper, Enchantments.SHARPNESS), 3);
+        menu.getSlot(0).set(sword);
+        menu.getSlot(1).set(new ItemStack(Items.BOOK));
+        check(!menu.getSlot(GrindstoneMenu.RESULT_SLOT).mayPickup(player), "result taken without levels");
+        check(menu.quickMoveStack(player, GrindstoneMenu.RESULT_SLOT).isEmpty(), "shift-click bypassed the cost");
+
+        menu.getSlot(1).set(ItemStack.EMPTY);
+        ItemStack vanilla = menu.getSlot(GrindstoneMenu.RESULT_SLOT).getItem();
+        check(vanilla.is(Items.DIAMOND_SWORD) && !EnchantmentHelper.hasAnyEnchantments(vanilla), "vanilla grinding changed: " + vanilla);
+        helper.succeed();
     }
 }

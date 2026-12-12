@@ -72,5 +72,10 @@
   "true_enchanting.config.rerollXp": "Kosten: Erfahrungspunkte",
   "true_enchanting.config.rerollXp.tooltip": "Erfahrungspunkte (keine Level), die ein Neu-Würfeln kostet. Im Kreativmodus kostenlos.",
   "true_enchanting.config.itemsStay": "Gegenstände bleiben im Tisch",
-  "true_enchanting.config.itemsStay.tooltip": "Gegenstand und Lapis bleiben nach dem Schließen im Zaubertisch liegen und schweben darüber. Wird der Tisch abgebaut, fallen sie heraus."
+  "true_enchanting.config.itemsStay.tooltip": "Gegenstand und Lapis bleiben nach dem Schließen im Zaubertisch liegen und schweben darüber. Wird der Tisch abgebaut, fallen sie heraus.",
+  "true_enchanting.config.category.grindstone": "Schleifstein (Server)",
+  "true_enchanting.config.grindDisenchanting": "Auf Bücher entzaubern",
+  "true_enchanting.config.grindDisenchanting.tooltip": "Ein verzauberter Gegenstand und ein normales Buch im Schleifstein ergeben ein Verzauberungsbuch mit allen Verzauberungen; der Gegenstand bleibt. Ein Buch mit mehreren Verzauberungen und ein normales Buch trennen eine Verzauberung ab. Flüche bleiben.",
+  "true_enchanting.config.grindCost": "Kosten pro Verzauberung (Level)",
+  "true_enchanting.config.grindCost.tooltip": "Erfahrungslevel pro Verzauberung, die auf das Buch wandert. Im Kreativmodus kostenlos."
 }

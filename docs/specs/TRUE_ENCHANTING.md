@@ -1,6 +1,6 @@
 # True Enchanting – specification
 
-_Status: approved by the owner 2026-12-12 (answers in section 9); E0, E1, E2a done, E2b built._
+_Status: approved by the owner 2026-12-12 (answers in section 9); E0–E2b done, E4 built; E3 waits for the owner's choice of the level-choice UI._
 _Owned by the True Enchanting chat (see `docs/status/README.md`)._
 _Owner-facing analysis (German): claude.ai doc "True Enchanting – Analyse der Referenzmods und Konzept"._
 
@@ -64,6 +64,8 @@ Invent nothing beyond the references; own ideas only labelled "EIGENER VORSCHLAG
 - Curses stay on the item (vanilla rule).
 - Cost: 1 experience level per moved enchantment (server setting 0–10, owner: as recommended).
 - Without a book the grindstone behaves exactly like vanilla.
+- The cost shows under the result like the anvil's (green / red); the result cannot be taken (or shift-clicked)
+  without enough levels; free in creative. Built in E4.
 
 ### 3.4 Enchanter Fix (E5)
 - Blocks between table and bookshelf that are not full blocks (carpet, torch, lantern, fence, sign, furniture
@@ -164,3 +166,4 @@ table: **yes**. Icons and colours: postponed. The gamble at the table stays – 
    Recommendation now: **do not build it**, because together with the reroll button it would let players reroll
    until the wanted enchantment shows – against the decision that the gamble stays.
 2. Book look (E8): number only, tier look only, or both; how the three tiers look. Asked before E8.
+3. Level choice (E3): how the player picks the level in the table (asked 2026-12-12, see status file).

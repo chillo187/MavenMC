@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.enchanting.config.EnchantingConfig;
 import net.mavenmc.enchanting.network.RerollPayload;
-import net.mavenmc.enchanting.network.RerollRulesPayload;
+import net.mavenmc.enchanting.network.RulesPayload;
 import net.mavenmc.enchanting.table.Reroll;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -46,10 +46,10 @@ public final class TrueEnchanting implements ModInitializer {
         config = ManagedConfig.register(MOD_ID, EnchantingConfig.SPEC, EnchantingConfig.SETTINGS);
 
         PayloadTypeRegistry.serverboundPlay().register(RerollPayload.TYPE, RerollPayload.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(RerollRulesPayload.TYPE, RerollRulesPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(RulesPayload.TYPE, RulesPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(RerollPayload.TYPE, (payload, context) -> Reroll.reroll(context.player()));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, s) ->
-                ServerPlayNetworking.send(handler.getPlayer(), RerollRulesPayload.of(config())));
+                ServerPlayNetworking.send(handler.getPlayer(), RulesPayload.of(config())));
         ServerLifecycleEvents.SERVER_STARTED.register(s -> server = s);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> server = null);
         config.addListener(changed -> sendRulesToAll());
@@ -57,7 +57,7 @@ public final class TrueEnchanting implements ModInitializer {
         LOGGER.info("[{}] Common initialization complete.", MOD_ID);
     }
 
-    /** Sends the current table rules to every player (after the settings changed). */
+    /** Sends the current rules to every player (after the settings changed). */
     private static void sendRulesToAll() {
         MinecraftServer current = server;
         if (current == null) {
@@ -65,7 +65,7 @@ public final class TrueEnchanting implements ModInitializer {
         }
         current.execute(() -> {
             for (ServerPlayer player : current.getPlayerList().getPlayers()) {
-                ServerPlayNetworking.send(player, RerollRulesPayload.of(config()));
+                ServerPlayNetworking.send(player, RulesPayload.of(config()));
             }
         });
     }

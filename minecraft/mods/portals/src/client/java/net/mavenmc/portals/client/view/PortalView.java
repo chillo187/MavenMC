@@ -57,6 +57,7 @@ public final class PortalView {
     private static final List<SectionRenderDispatcher.RenderSection> visibleBackup = new ArrayList<>();
     private static final List<SectionRenderDispatcher.RenderSection> nearbyBackup = new ArrayList<>();
     private static int debugLogs;
+    private static int debugPasses;
     private static long lastNanos;
     private static long totalNanos;
     private static int frames;
@@ -180,6 +181,10 @@ public final class PortalView {
             levelRenderer.nearbyVisibleSections().addAll(nearbyBackup);
         }
         shown = best;
+        if (debugPasses < 3) {
+            debugPasses++;
+            LOGGER.info("portal pass done: link {} -> {}", best.from(), best.to());
+        }
         lastNanos = System.nanoTime() - start;
         totalNanos += lastNanos;
         frames++;
@@ -189,9 +194,9 @@ public final class PortalView {
     public static void collect(LevelRenderContext context) {
         ViewLinksPayload.Link link = shown;
         Minecraft minecraft = Minecraft.getInstance();
-        if (debugLogs < 6) {
+        if (link != null && debugLogs < 4) {
             debugLogs++;
-            LOGGER.info("collect: shown={} rendering={} texture={}", link != null, rendering, texture != null);
+            LOGGER.info("collect: rendering={} texture={} thread={}", rendering, texture != null, Thread.currentThread().getName());
         }
         if (link == null || rendering || texture == null) {
             return;

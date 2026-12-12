@@ -2,14 +2,18 @@ package net.mavenmc.essentials.building;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.mavenmc.essentials.TrueEssentials;
+import net.mavenmc.essentials.mixin.BlockEntityTypeAccessor;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -17,14 +21,19 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /**
- * Bookshelves of every wood (package B5): like the vanilla bookshelf (enchanting power, three books as drop, axe), with
- * the planks of their wood as frame. Data in {@code data/true_essentials} (recipes, loot tables) and vanilla's tags.
+ * Bookshelves and chiseled bookshelves of every wood (package B5): like the vanilla blocks (enchanting power and three
+ * books as drop for the bookshelf; slots, comparator and silk-touch drop for the chiseled one, which uses vanilla's block
+ * entity), with the planks of their wood as frame and vanilla's books. Data in {@code data/true_essentials} (recipes, loot
+ * tables) and vanilla's tags; the vanilla recipes are limited to oak.
  */
 public final class Bookshelves {
     private static final List<Block> BLOCKS = new ArrayList<>();
+    private static final List<Block> CHISELED = new ArrayList<>();
 
     private Bookshelves() {
     }
@@ -41,8 +50,15 @@ public final class Bookshelves {
         register("bamboo", Blocks.BAMBOO_PLANKS, true);
         register("crimson", Blocks.CRIMSON_PLANKS, false);
         register("warped", Blocks.WARPED_PLANKS, false);
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output ->
-                output.insertAfter(Items.BOOKSHELF, BLOCKS.toArray(new Block[0])));
+        BlockEntityType<?> chiseledType = BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("chiseled_bookshelf"));
+        BlockEntityTypeAccessor accessor = (BlockEntityTypeAccessor) chiseledType;
+        Set<Block> valid = new HashSet<>(accessor.trueEssentials$validBlocks());
+        valid.addAll(CHISELED);
+        accessor.trueEssentials$setValidBlocks(Set.copyOf(valid));
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
+            output.insertAfter(Items.BOOKSHELF, BLOCKS.toArray(new Block[0]));
+            output.insertAfter(Items.CHISELED_BOOKSHELF, CHISELED.toArray(new Block[0]));
+        });
     }
 
     private static void register(String wood, Block planks, boolean burns) {
@@ -60,6 +76,27 @@ public final class Bookshelves {
             FlammableBlockRegistry.getDefaultInstance().add(block, 30, 20); // as the vanilla bookshelf
         }
         BLOCKS.add(block);
+        CHISELED.add(registerChiseled(wood, planks, burns));
+    }
+
+    private static Block registerChiseled(String wood, Block planks, boolean burns) {
+        String name = wood + "_chiseled_bookshelf";
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, TrueEssentials.id(name));
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(Blocks.CHISELED_BOOKSHELF).mapColor(planks.defaultMapColor())
+                .sound(planks.defaultBlockState().getSoundType()).setId(key)
+                .overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE, TrueEssentials.id("blocks/" + name))))
+                .overrideDescription("block.true_essentials." + name);
+        Block block = Registry.register(BuiltInRegistries.BLOCK, key, new ChiseledBookShelfBlock(properties));
+        ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, TrueEssentials.id(name));
+        Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)));
+        if (burns) {
+            FlammableBlockRegistry.getDefaultInstance().add(block, 30, 20); // as the vanilla chiseled bookshelf
+        }
+        return block;
+    }
+
+    public static List<Block> chiseled() {
+        return Collections.unmodifiableList(CHISELED);
     }
 
     public static List<Block> all() {

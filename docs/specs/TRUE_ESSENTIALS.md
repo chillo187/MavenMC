@@ -249,17 +249,24 @@ and Handy Bookshelf (enchanted books in chiseled shelves glint; contents synced 
 (a bookshelf for every wood, works with the enchanting table).
 - **Sync:** chiseled bookshelves send their books like signs send their text (mixin: `getUpdatePacket`/`getUpdateTag` of
   `ChiseledBookShelfBlockEntity`). Clients without the mod just load the books into their copy.
-- **Glint** (`shelfGlint`): a block entity renderer draws the slot of each enchanted book again just in front of the shelf with
-  vanilla's `chiseled_bookshelf_occupied` texture, then the item glint over it (cutout glint). Shelves without enchanted
-  books draw nothing. The whole slot shimmers (not only the book pixels).
+- **Glint** (`shelfGlint`): a block entity renderer draws the inside of each slot with an enchanted book again 0.01 block in
+  front of the shelf with vanilla's `chiseled_bookshelf_occupied` texture, then the item glint over it (cutout glint). Only
+  the slot's inside (texture pixels 1–15 / rows 1–7, 9–15, as vanilla's slot models), not the frame (rework 2026-12-12:
+  it flickered and covered the frame). Shelves without enchanted books draw nothing.
 - **Names** (`shelfNames`): below the crosshair the book's name and up to three stored enchantments. True HUD's inspector
   keeps its "books 3/6" line; no overlap.
 - **Bookshelves of every wood:** spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, bamboo, crimson,
   warped (`true_essentials:<wood>_bookshelf`). Like the vanilla one: enchanting power (`#enchantment_power_provider`), three
   books as drop (the block with Silk Touch), axe, strength 1.5, burn like the vanilla shelf (nether woods do not burn).
   Recipe: six planks of the wood and three books. The vanilla bookshelf recipe now takes oak planks only (it took any
-  planks, which would clash with the new recipes). Model: the planks texture of the wood as frame and an own books
-  texture (`bookshelf_books.png`, drawn for this mod) – no vanilla texture is copied.
+  planks, which would clash with the new recipes). Model (rework 2026-12-12, owner: "only the wood"): vanilla's frame
+  rows/columns (texture rows 0, 7, 8, 15 and columns 0, 15) from the planks of the wood, the books from vanilla's
+  `block/bookshelf` texture (books area only); no overlapping faces, so nothing flickers.
+- **Chiseled bookshelves of every wood** (rework 2026-12-12): `true_essentials:<wood>_chiseled_bookshelf`, vanilla's
+  `ChiseledBookShelfBlock` and block entity (accessor adds them to its valid blocks), so slots, comparator, hoppers, glint and names
+  work as for the vanilla one; drops itself with Silk Touch (as vanilla). Recipe: six planks and three slabs of the wood;
+  the vanilla recipe now takes oak only. Model: frame and body from the planks, the six slot insides from vanilla's
+  occupied/empty textures (shared slot models `chiseled_bookshelf_slot_<pos>_<state>`).
 
 ## 12. Packages G1 to G3 – gameplay (owner 2026-12-11: "fortfahren", tested together with B5)
 **G1 – food values** – rebuilt after owner review 2026-12-12 as a port of AppleSkin 26.3-fabric (public domain): tooltip

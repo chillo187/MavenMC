@@ -26,6 +26,7 @@ Open: icon (before 0.1.0 is finished).
 - 2026-12-10: owner feedback on E1 (hotbar) done; E2 approved as recommended and built.
 - 2026-12-10: E3 approved (refill after dropping on by default, backpack as a later step) and built.
 - 2026-12-10: E1 to E3 checked by the owner. E4 approved (gold by default; white, cyan, red, color of the item name) and built.
+- 2026-12-12: owner review points done one by one: loot beams (Vitral port, screen, shader layers), food values (AppleSkin port), armor/hearts above 20 (Classic/Compressed/Golden, amber outline), bookshelves (vanilla books, chiseled of every wood, glint only inside slots).
 - 2026-12-11: owner review of 3.0 and B5 – eight points to rework; loot beams first: rebuilt from Loot Beams (Vitral) plus LootBeams 3.6.1/1.2.6, own settings screen. Next: food tooltip/HUD, armor outline, bookshelves (owner's list).
 - 2026-12-11: owner – continue; B5 tested together with 3.0. G1–G3 built (health preview, F3 and loot beam nameplates/particles left out).
 - 2026-12-11: B4 checked. B5 built (bookshelves of every wood, glint and names for chiseled bookshelves).

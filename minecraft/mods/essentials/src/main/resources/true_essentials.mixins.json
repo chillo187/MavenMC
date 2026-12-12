@@ -7,6 +7,7 @@
   },
   "mixins": [
     "ArmorStandItemMixin",
+    "BlockEntityTypeAccessor",
     "BrewingStandBlockEntityMixin",
     "ChiseledBookShelfBlockEntityMixin",
     "FenceBlockMixin",

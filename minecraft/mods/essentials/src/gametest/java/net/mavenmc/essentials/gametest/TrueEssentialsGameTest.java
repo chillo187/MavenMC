@@ -440,6 +440,14 @@ public final class TrueEssentialsGameTest {
         entity.setItem(2, new ItemStack(Items.ENCHANTED_BOOK));
         check(entity.getUpdatePacket() != null && entity.getUpdateTag(level.registryAccess()).toString().contains("enchanted_book"),
                 "a chiseled bookshelf does not send its books");
+        check(Bookshelves.chiseled().size() == 11, "chiseled bookshelves: " + Bookshelves.chiseled().size());
+        for (Block wood : Bookshelves.chiseled()) {
+            level.setBlockAndUpdate(chiseled, wood.defaultBlockState());
+            check(level.getBlockEntity(chiseled) instanceof ChiseledBookShelfBlockEntity, wood + " has no chiseled bookshelf block entity");
+            ((ChiseledBookShelfBlockEntity) level.getBlockEntity(chiseled)).setItem(0, new ItemStack(Items.BOOK));
+            check(level.getBlockState(chiseled).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLOT_0_OCCUPIED),
+                    wood + " does not show a book in slot 0");
+        }
         helper.succeed();
     }
 

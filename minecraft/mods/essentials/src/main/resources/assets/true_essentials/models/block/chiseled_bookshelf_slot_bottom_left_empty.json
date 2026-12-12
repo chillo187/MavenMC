@@ -1,0 +1,32 @@
+{
+  "textures": {
+    "particle": "minecraft:block/chiseled_bookshelf_empty",
+    "texture": "minecraft:block/chiseled_bookshelf_empty"
+  },
+  "elements": [
+    {
+      "from": [
+        10,
+        1,
+        0
+      ],
+      "to": [
+        15,
+        7,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            6,
+            15
+          ],
+          "texture": "#texture",
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

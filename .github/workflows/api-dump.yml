@@ -34,9 +34,6 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          for j in $(echo "$CP" | tr ':' '\n' | grep -iE 'fabric'); do unzip -l "$j" 2>/dev/null | grep -oE 'net/fabricmc/fabric/api/client/rendering/v1/[A-Za-z/]*(Gui|Special|PictureInPicture)[A-Za-z]*\.class' ; done | sort -u | head
-          for c in net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry 'net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry$Context' 'net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry$Factory' net.minecraft.client.gui.render.pip.PictureInPictureRenderer net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState net.minecraft.client.gui.render.state.pip.GuiEntityRenderState net.minecraft.client.gui.render.pip.GuiEntityRenderer net.minecraft.client.gui.components.AbstractSliderButton; do echo "===== $c"; javap -cp "$CP" -public -protected "$c" 2>&1 | grep -vE "^Compiled" | head -40; done
-          echo "===== GGE"; javap -cp "$CP" -public net.minecraft.client.gui.GuiGraphicsExtractor | grep -iE "pip|picture|entity|submit|state|scissor|pose\(" | head -30
-          echo "===== GRS"; javap -cp "$CP" -public net.minecraft.client.gui.render.state.GuiRenderState | grep -iE "picture|submit|add" | head
-          echo "===== SCR"; javap -cp "$CP" -public net.minecraft.client.gui.screens.Screen | grep -iE "mouseScrolled|mouseDragged|mouseClicked|renderBackground|extractBackground|extractRenderState" | head
+          for j in $(echo "$CP" | tr ':' '\n'); do unzip -l "$j" 2>/dev/null | grep -oE '[A-Za-z/]*(SpecialGui|PictureInPicture|pip/)[A-Za-z$/]*\.class' ; done | sort -u | head -60
+          for c in net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry net.minecraft.client.gui.components.AbstractSliderButton net.minecraft.client.gui.components.AbstractWidget; do echo "===== $c"; javap -cp "$CP" -protected "$c" 2>&1 | grep -vE "^Compiled" | head -60; done
           echo "===== END"

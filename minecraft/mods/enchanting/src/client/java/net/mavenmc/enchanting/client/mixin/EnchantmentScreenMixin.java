@@ -65,17 +65,17 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
     @Unique
     private static final int BUTTON_HEIGHT = 16;
 
-    /** The level slider under the offers (fits between the last offer and the inventory, no window change). */
+    /** The level slider, centred in the free strip above the offers, next to the title (no window change). */
     @Unique
     private static final int SLIDER_X = 60;
     @Unique
-    private static final int SLIDER_Y = 73;
+    private static final int SLIDER_Y = 5;
     @Unique
     private static final int SLIDER_WIDTH = 108;
     @Unique
-    private static final int SLIDER_HEIGHT = 10;
+    private static final int SLIDER_HEIGHT = 7;
     @Unique
-    private static final int KNOB_WIDTH = 6;
+    private static final int KNOB_WIDTH = 5;
 
     /** The level while the knob is dragged (-1: not dragging). */
     @Unique
@@ -135,26 +135,23 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
             return;
         }
         int left = this.leftPos + SLIDER_X;
-        int trackTop = this.topPos + SLIDER_Y + 3;
-        // Inset track like a vanilla slot: dark top/left, white bottom/right, grey inside.
+        int trackTop = this.topPos + SLIDER_Y + 2;
+        // Thin inset track like a vanilla slot edge: dark top/left, white bottom/right, grey inside.
         graphics.fill(left, trackTop, left + SLIDER_WIDTH, trackTop + 1, 0xFF373737);
-        graphics.fill(left, trackTop, left + 1, trackTop + 4, 0xFF373737);
-        graphics.fill(left + 1, trackTop + 3, left + SLIDER_WIDTH, trackTop + 4, 0xFFFFFFFF);
-        graphics.fill(left + SLIDER_WIDTH - 1, trackTop + 1, left + SLIDER_WIDTH, trackTop + 4, 0xFFFFFFFF);
-        graphics.fill(left + 1, trackTop + 1, left + SLIDER_WIDTH - 1, trackTop + 3, 0xFF8B8B8B);
+        graphics.fill(left, trackTop, left + 1, trackTop + 3, 0xFF373737);
+        graphics.fill(left + 1, trackTop + 2, left + SLIDER_WIDTH, trackTop + 3, 0xFFFFFFFF);
+        graphics.fill(left + SLIDER_WIDTH - 1, trackTop + 1, left + SLIDER_WIDTH, trackTop + 3, 0xFFFFFFFF);
+        graphics.fill(left + 1, trackTop + 1, left + SLIDER_WIDTH - 1, trackTop + 2, 0xFF8B8B8B);
         int knob = trueEnchanting$knobX(trueEnchanting$sliderLevel(), max);
         // Filled part in the experience bar's green.
         graphics.fill(left + 1, trackTop + 1, knob + KNOB_WIDTH / 2, trackTop + 2, 0xFF80FF20);
-        graphics.fill(left + 1, trackTop + 2, knob + KNOB_WIDTH / 2, trackTop + 3, 0xFF4E9A15);
-        // Knob like a small vanilla button.
+        // Knob like a tiny vanilla button.
         int top = this.topPos + SLIDER_Y;
         boolean hovered = trueEnchanting$dragLevel >= 0 || trueEnchanting$overSlider(mouseX, mouseY);
         graphics.fill(knob, top, knob + KNOB_WIDTH, top + SLIDER_HEIGHT, 0xFF000000);
         graphics.fill(knob + 1, top + 1, knob + KNOB_WIDTH - 1, top + SLIDER_HEIGHT - 1, hovered ? 0xFFDCDCDC : 0xFFC6C6C6);
         graphics.fill(knob + 1, top + 1, knob + KNOB_WIDTH - 1, top + 2, 0xFFFFFFFF);
-        graphics.fill(knob + 1, top + 1, knob + 2, top + SLIDER_HEIGHT - 1, 0xFFFFFFFF);
         graphics.fill(knob + 1, top + SLIDER_HEIGHT - 2, knob + KNOB_WIDTH - 1, top + SLIDER_HEIGHT - 1, 0xFF555555);
-        graphics.fill(knob + KNOB_WIDTH - 2, top + 2, knob + KNOB_WIDTH - 1, top + SLIDER_HEIGHT - 1, 0xFF555555);
     }
 
     @Override
@@ -244,8 +241,9 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
     @Unique
     private boolean trueEnchanting$overSlider(double x, double y) {
         double left = this.leftPos + SLIDER_X;
-        double top = this.topPos + SLIDER_Y;
-        return x >= left && x < left + SLIDER_WIDTH && y >= top && y < top + SLIDER_HEIGHT;
+        // One pixel more above and below than drawn: easier to grab, still clear of the offers.
+        double top = this.topPos + SLIDER_Y - 1;
+        return x >= left && x < left + SLIDER_WIDTH && y >= top && y < top + SLIDER_HEIGHT + 2;
     }
 
     @Unique

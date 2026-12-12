@@ -55,8 +55,8 @@ Invent nothing beyond the references; own ideas only labelled "EIGENER VORSCHLAG
 - **Descriptions** on the hint (3.1), client setting. Built in E2a.
 - **Choose the enchanting level** (E3, owner: variant a, after the Enchanter of Enhanced Enchanting): the player
   picks a level between 1 and the table's current maximum (bookshelves); the result is random like a vanilla
-  offer of that level; costs as vanilla for that level. UI (owner 2026-12-12): a slim slider without text under
-  the offers (inset track, green filled part, small button-style knob; drag, click or mouse wheel); it sets the
+  offer of that level; costs as vanilla for that level. UI (owner 2026-12-12): a small slim slider without text, centred in the free
+  strip above the offers (inset track, green filled part, small button-style knob; drag, click or mouse wheel); it sets the
   level of the third offer between 3 and what vanilla's third row can reach with the bookshelves (max. 30); the
   window size stays. Built in E3.
 

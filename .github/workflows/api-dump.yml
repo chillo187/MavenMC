@@ -34,8 +34,6 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          echo "===== CLR"; javap -cp "$CP" -p -c net.minecraft.client.renderer.GameRenderer | grep -iE 'clear|CommandEncoder' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//' | sort -u | head -20
-          javap -cp "$CP" -p -c net.minecraft.client.Minecraft | grep -iE 'clear|CommandEncoder' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//' | sort -u | head -20
-          javap -cp "$CP" -p -c net.minecraft.client.renderer.LevelRenderer | grep -iE 'clear' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//' | sort -u | head -20
-          for c in com.mojang.renderpearl.api.commands.CommandEncoder com.mojang.renderpearl.api.device.GpuDevice; do echo "===== $c"; javap -cp "$CP" -public "$c" 2>&1 | grep -iE 'clear|createCommandEncoder|interface|class' | head -20; done
+          javap -cp "$CP" -p -c net.minecraft.client.renderer.LevelRenderer > /tmp/lr.txt
+          for m in 'private int extractSectionDrawGroups' 'private void lambda\$addMainPass\$0' 'private void addMainPass' 'private void compileSections' 'public net.minecraft.client.renderer.chunk.ChunkSectionsToRender prepareChunkRenders'; do echo "===== M $m"; awk -v pat="$m" 'index($0,pat){p=1} p&&/^$/{p=0} p' /tmp/lr.txt | grep -E 'invoke|getfield|putfield|getstatic' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | head -45; done
           echo "===== END"

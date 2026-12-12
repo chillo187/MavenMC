@@ -1,13 +1,18 @@
 package net.mavenmc.portals.client;
 
+import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.editor.PortalInfoPayload;
 import net.mavenmc.portals.editor.SetFrequencyPayload;
+import net.mavenmc.portals.editor.SetLabelPayload;
 import net.mavenmc.portals.editor.SetPortalColorPayload;
 import net.mavenmc.portals.frequency.FrequencyEntry;
+import net.mavenmc.portals.label.LabelText;
+import net.mavenmc.portals.label.PortalLabel;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -16,14 +21,18 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 /**
- * Portal editor, basic mode, first step (TP8a): shows the portal (form, size, place), lets the player pick one of the
- * 16 colours (free, owner decision 2026-12-11), shows how the portal is linked and sets its frequency (TP8b). Opened by right-clicking a portal with
- * the Portal Stick; every change goes to the server, which checks it and sends the portal's new state back.
+ * Portal editor, basic mode (TP8): opened by right-clicking a portal with the Portal Stick. Three tabs so it fits on a
+ * small GUI (height 236): "General" (portal, 16 colours for free, link), "Frequency" (TP8b) and "Name tag" (TP8c). Every
+ * change goes to the server, which checks it and sends the portal's new state back.
  */
 public final class PortalEditorScreen extends Screen {
+    /** The editor's tabs. */
+    public enum Tab { GENERAL, FREQUENCY, NAME }
+
     private static final int WIDTH = 236;
-    private static final int HEIGHT = 272;
+    private static final int HEIGHT = 236;
     private static final int PAD = 10;
+    private static final int CONTENT = 48;
     private static final int SWATCH = 22;
     private static final int SECTION = 14;
     private static final int LINE = 11;
@@ -40,35 +49,75 @@ public final class PortalEditorScreen extends Screen {
         0xFF474F52, 0xFF9D9D97, 0xFF169C9C, 0xFF3C44AA, 0xFF835432, 0xFF5E7C16, 0xFFB02E26, 0xFF1D1D21};
 
     private PortalInfoPayload info;
+    private Tab tab = Tab.GENERAL;
     private int left;
     private int top;
     private int swatchTop;
     private int swatchLeft;
-    private int frequencyTop;
     private EditBox frequencyBox;
+    private EditBox nameBox;
+    private String labelColor;
+    private int labelRange;
+    private boolean labelDestination;
 
     public PortalEditorScreen(PortalInfoPayload info) {
         super(Component.translatable("true_portals.editor.title"));
         this.info = info;
+        loadLabel();
     }
 
     public PortalInfoPayload info() {
         return info;
     }
 
+    public Tab tab() {
+        return tab;
+    }
+
     /** New portal state from the server (after a change). */
     public void update(PortalInfoPayload info) {
         this.info = info;
-        if (this.frequencyBox != null) {
-            this.frequencyBox.setValue(info.hasFrequency() ? FrequencyEntry.format(info.frequency()) : "");
-        }
+        loadLabel();
+        this.rebuildWidgets();
+    }
+
+    /** Switches the tab (also used by the client game test). */
+    public void showTab(Tab next) {
+        this.tab = next;
+        this.rebuildWidgets();
+    }
+
+    private void loadLabel() {
+        this.labelColor = info.labelColor();
+        this.labelRange = info.labelRange();
+        this.labelDestination = info.labelDestination();
     }
 
     @Override
     protected void init() {
         this.left = (this.width - WIDTH) / 2;
         this.top = (this.height - HEIGHT) / 2;
-        this.swatchTop = this.top + PAD + 14 + SECTION + 2 * LINE + 6 + SECTION;
+        int inner = WIDTH - 2 * PAD;
+        int tabWidth = (inner - 4) / 3;
+        Tab[] tabs = Tab.values();
+        for (int i = 0; i < tabs.length; i++) {
+            Tab t = tabs[i];
+            Button button = Button.builder(Component.translatable("true_portals.editor.tab." + t.name().toLowerCase(java.util.Locale.ROOT)),
+                    b -> showTab(t)).bounds(this.left + PAD + i * (tabWidth + 2), this.top + 22, tabWidth, 20).build();
+            button.active = t != tab;
+            this.addRenderableWidget(button);
+        }
+        switch (tab) {
+            case GENERAL -> initGeneral();
+            case FREQUENCY -> initFrequency();
+            case NAME -> initName();
+        }
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
+                .bounds(this.left + (WIDTH - 100) / 2, this.top + HEIGHT - PAD - 20, 100, 20).build());
+    }
+
+    private void initGeneral() {
+        this.swatchTop = this.top + CONTENT + SECTION + 2 * LINE + 6 + SECTION;
         this.swatchLeft = this.left + (WIDTH - 8 * SWATCH) / 2;
         PortalColor[] colors = PortalColor.values();
         for (int i = 0; i < colors.length; i++) {
@@ -78,20 +127,53 @@ public final class PortalEditorScreen extends Screen {
                     .tooltip(Tooltip.create(colorName(colors[i])))
                     .build());
         }
-        this.frequencyTop = this.top + 180;
-        int fx = this.left + PAD;
-        int fy = this.frequencyTop + SECTION;
-        this.frequencyBox = new EditBox(this.font, fx, fy, 44, 18, Component.translatable("true_portals.editor.section.frequency"));
+    }
+
+    private void initFrequency() {
+        int x = this.left + PAD;
+        int y = this.top + CONTENT + SECTION;
+        this.frequencyBox = new EditBox(this.font, x, y, 44, 18, Component.translatable("true_portals.editor.tab.frequency"));
         this.frequencyBox.setMaxLength(4);
         this.frequencyBox.setValue(info.hasFrequency() ? FrequencyEntry.format(info.frequency()) : "");
         this.addRenderableWidget(this.frequencyBox);
         this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frequency.set"), button -> setFrequency())
-                .bounds(fx + 48, fy - 1, 80, 20).build());
+                .bounds(x + 48, y - 1, 80, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frequency.clear"),
                         button -> ClientPlayNetworking.send(new SetFrequencyPayload(info.pos(), -1)))
-                .bounds(fx + 132, fy - 1, WIDTH - 2 * PAD - 132, 20).build());
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
-                .bounds(this.left + (WIDTH - 100) / 2, this.top + HEIGHT - PAD - 20, 100, 20).build());
+                .bounds(x + 132, y - 1, WIDTH - 2 * PAD - 132, 20).build());
+    }
+
+    private void initName() {
+        int x = this.left + PAD;
+        int inner = WIDTH - 2 * PAD;
+        int y = this.top + CONTENT + SECTION;
+        String typed = this.nameBox != null ? this.nameBox.getValue() : info.labelName();
+        this.nameBox = new EditBox(this.font, x, y, inner, 18, Component.translatable("true_portals.editor.label.name"));
+        this.nameBox.setMaxLength(PortalLabel.MAX_NAME);
+        this.nameBox.setValue(typed);
+        this.addRenderableWidget(this.nameBox);
+        y += 24;
+        this.addRenderableWidget(CycleButton.builder(PortalEditorScreen::labelColorName, labelColor)
+                .withValues(PortalLabel.COLORS)
+                .create(x, y, inner, 20, Component.translatable("true_portals.editor.label.color"), (b, v) -> labelColor = v));
+        y += 24;
+        this.addRenderableWidget(CycleButton.builder(PortalEditorScreen::rangeName, labelRange)
+                .withValues(PortalLabel.RANGES)
+                .create(x, y, inner, 20, Component.translatable("true_portals.editor.label.range"), (b, v) -> labelRange = v));
+        y += 24;
+        this.addRenderableWidget(CycleButton.builder(
+                        (Boolean d) -> Component.translatable(d ? "true_portals.editor.label.show.destination" : "true_portals.editor.label.show.name"),
+                        labelDestination)
+                .withValues(List.of(false, true))
+                .create(x, y, inner, 20, Component.translatable("true_portals.editor.label.show"), (b, v) -> labelDestination = v));
+        y += 26;
+        int half = (inner - 4) / 2;
+        this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.label.apply"), button -> ClientPlayNetworking.send(
+                new SetLabelPayload(info.pos(), this.nameBox.getValue(), labelColor, labelRange, labelDestination))).bounds(x, y, half, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.label.remove"), button -> {
+            this.nameBox.setValue("");
+            ClientPlayNetworking.send(new SetLabelPayload(info.pos(), "", PortalLabel.WHITE, PortalLabel.DEFAULT_RANGE, false));
+        }).bounds(x + half + 4, y, inner - half - 4, 20).build());
     }
 
     private void pick(int index) {
@@ -127,12 +209,34 @@ public final class PortalEditorScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         raised(graphics, this.left, this.top, this.left + WIDTH, this.top + HEIGHT);
-        int x = this.left + PAD;
-        int y = this.top + PAD;
-        graphics.centeredText(this.font, this.title, this.left + WIDTH / 2, y, TEXT);
-        y += 14;
+        graphics.centeredText(this.font, this.title, this.left + WIDTH / 2, this.top + PAD, TEXT);
+        switch (tab) {
+            case GENERAL -> extractGeneral(graphics);
+            case FREQUENCY -> extractFrequency(graphics);
+            case NAME -> extractName(graphics);
+        }
+        if (!info.message().isEmpty()) {
+            graphics.centeredText(this.font, Component.translatable(info.message()), this.left + WIDTH / 2,
+                    this.top + HEIGHT - PAD - 20 - LINE - 2, WARN);
+        }
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        if (tab == Tab.GENERAL) {
+            PortalColor[] colors = PortalColor.values();
+            for (int i = 0; i < colors.length; i++) {
+                int sx = swatchLeft + (i % 8) * SWATCH + 3;
+                int sy = swatchTop + (i / 8) * SWATCH + 3;
+                if (i == info.color()) {
+                    graphics.fill(sx - 3, sy - 3, sx + SWATCH - 5, sy + SWATCH - 5, LIGHT);
+                    graphics.fill(sx - 2, sy - 2, sx + SWATCH - 6, sy + SWATCH - 6, OUTLINE);
+                }
+                graphics.fill(sx, sy, sx + SWATCH - 8, sy + SWATCH - 8, SWATCH_COLORS[i]);
+            }
+        }
+    }
 
-        y = section(graphics, y, "portal");
+    private void extractGeneral(GuiGraphicsExtractor graphics) {
+        int x = this.left + PAD;
+        int y = section(graphics, this.top + CONTENT, "portal");
         Component form = Component.translatable(info.lying() ? "true_portals.editor.lying" : "true_portals.editor.upright",
                 info.width(), info.height(), info.blocks());
         graphics.text(this.font, form, x, y, TEXT, false);
@@ -140,12 +244,12 @@ public final class PortalEditorScreen extends Screen {
         graphics.text(this.font, Component.translatable("true_portals.editor.place", dimensionName(info.dimension()),
                 info.pos().getX(), info.pos().getY(), info.pos().getZ()), x, y, TEXT, false);
         y += LINE + 6;
-
         section(graphics, y, "color");
-        y = this.swatchTop + 2 * SWATCH + 6;
-
-        y = section(graphics, y, "link");
-        if (info.hasFixedLink()) {
+        y = section(graphics, this.swatchTop + 2 * SWATCH + 4, "link");
+        if (info.hasFrequency()) {
+            graphics.text(this.font, Component.translatable("true_portals.editor.link.frequency", FrequencyEntry.format(info.frequency())),
+                    x, y, TEXT, false);
+        } else if (info.hasFixedLink()) {
             graphics.text(this.font, Component.translatable("true_portals.editor.link.fixed", dimensionName(info.targetDimension()),
                     info.target().getX(), info.target().getY(), info.target().getZ()), x, y, TEXT, false);
             if (!info.targetWorks()) {
@@ -156,41 +260,34 @@ public final class PortalEditorScreen extends Screen {
             graphics.text(this.font, Component.translatable(info.lying() ? "true_portals.editor.link.lying"
                     : info.fixedLinks() ? "true_portals.editor.link.free" : "true_portals.editor.link.vanilla"), x, y, TEXT, false);
         }
-        if (!info.lying()) {
+        if (!info.lying() && !info.hasFrequency()) {
             y += LINE;
             graphics.text(this.font, Component.translatable("true_portals.editor.link.smart_return",
                     Component.translatable(info.smartReturn() ? "options.on" : "options.off")), x, y, TEXT, false);
         }
+    }
 
-        y = section(graphics, this.frequencyTop, "frequency") + 24;
+    private void extractFrequency(GuiGraphicsExtractor graphics) {
+        int x = this.left + PAD;
+        section(graphics, this.top + CONTENT, "frequency");
+        int y = this.top + CONTENT + SECTION + 26;
         Component status;
-        int statusColor = TEXT;
+        int color = TEXT;
         if (!info.hasFrequency()) {
             status = Component.translatable("true_portals.editor.frequency.none");
         } else if (info.partnerDimension().isEmpty()) {
             status = Component.translatable("true_portals.editor.frequency.waiting");
-            statusColor = WARN;
+            color = WARN;
         } else {
             status = Component.translatable("true_portals.editor.frequency.partner", dimensionName(info.partnerDimension()),
                     info.partner().getX(), info.partner().getY(), info.partner().getZ());
         }
-        graphics.text(this.font, status, x, y, statusColor, false);
-        if (!info.message().isEmpty()) {
-            graphics.text(this.font, Component.translatable(info.message()), x, y + LINE, WARN, false);
-        }
+        graphics.text(this.font, status, x, y, color, false);
+        graphics.text(this.font, Component.translatable("true_portals.editor.frequency.help"), x, y + LINE + 4, TEXT, false);
+    }
 
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
-
-        PortalColor[] colors = PortalColor.values();
-        for (int i = 0; i < colors.length; i++) {
-            int sx = swatchLeft + (i % 8) * SWATCH + 3;
-            int sy = swatchTop + (i / 8) * SWATCH + 3;
-            if (i == info.color()) {
-                graphics.fill(sx - 3, sy - 3, sx + SWATCH - 5, sy + SWATCH - 5, LIGHT);
-                graphics.fill(sx - 2, sy - 2, sx + SWATCH - 6, sy + SWATCH - 6, OUTLINE);
-            }
-            graphics.fill(sx, sy, sx + SWATCH - 8, sy + SWATCH - 8, SWATCH_COLORS[i]);
-        }
+    private void extractName(GuiGraphicsExtractor graphics) {
+        section(graphics, this.top + CONTENT, "name");
     }
 
     /** Section title with a thin line; returns the y of the content below it. */
@@ -206,6 +303,21 @@ public final class PortalEditorScreen extends Screen {
     private static Component colorName(PortalColor color) {
         return color == PortalColor.VANILLA ? Component.translatable("true_portals.editor.color.vanilla")
                 : Component.translatable("color.minecraft." + color.getSerializedName());
+    }
+
+    private static Component labelColorName(String choice) {
+        Component name = switch (choice) {
+            case PortalLabel.WHITE -> Component.translatable("color.minecraft.white");
+            case PortalLabel.PORTAL -> Component.translatable("true_portals.editor.label.color.portal");
+            default -> Component.translatable("color.minecraft." + choice);
+        };
+        int rgb = LabelText.rgb(choice, PortalColor.VANILLA);
+        return PortalLabel.PORTAL.equals(choice) ? name : name.copy().withColor(rgb == 0 ? 0x303030 : rgb);
+    }
+
+    private static Component rangeName(Integer range) {
+        return range == 0 ? Component.translatable("true_portals.editor.label.range.aim")
+                : Component.translatable("true_portals.editor.label.range.blocks", range);
     }
 
     private static Component dimensionName(String id) {

@@ -243,7 +243,16 @@ Built as: SavedData `true_portals:frequencies` (code, dimension, portal box, anc
 HEAD (cancellable, before the colour journey) and the lying portal's destination; arrival inside the upright counterpart
 or beside the lying one. A destroyed portal loses its code (checked on use; an unloaded counterpart is loaded on travel).
 Editor: frequency field (4 digits), "Set" / "Remove", counterpart shown with dimension and position.
-**Later steps (each presented first):** frame/shape, nametag, advanced mode.
+**TP8c – name tags (owner 2026-12-12, built):** editor tab "Name tag": name (up to 32 characters), text colour (white,
+portal colour – follows recolouring – or one of the dye colours, vanilla sign text colours), visibility (up to 8/16/32/64
+blocks, or only when aimed at) and "shows: name / destination" ("→ Village": the frequency counterpart's name, else its
+dimension; without frequency the other dimension). A tag with a range is a vanilla text display entity (tag
+`true_portals.label`, billboard centre, view range = blocks / 64 of the entity distance) above the top frame or above a
+lying portal's middle; "only when aimed at" has no entity: the client draws it under the crosshair (HUD element, the
+server sends the dimension's aim tags). SavedData `true_portals:labels`; every 40 ticks loaded tags are updated
+(colour, destination) and tags of destroyed portals are removed with their text. The editor now has three tabs
+(General, Frequency, Name tag) so it fits a GUI of 270 pixels height.
+**Later steps (each presented first):** frame/shape, advanced mode.
 
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.

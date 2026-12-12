@@ -10,6 +10,8 @@ import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.config.PortalsConfig;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.frequency.FrequencyEntry;
+import net.mavenmc.portals.label.PortalLabel;
+import net.mavenmc.portals.label.PortalLabels;
 import net.mavenmc.portals.link.FixedLink;
 import net.mavenmc.portals.link.FixedPortalLinks;
 import net.mavenmc.portals.link.PortalBox;
@@ -51,6 +53,9 @@ public final class PortalEditor {
         PayloadTypeRegistry.serverboundPlay().register(SetFrequencyPayload.TYPE, SetFrequencyPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SetFrequencyPayload.TYPE,
                 (payload, context) -> setFrequency(context.player(), payload.pos(), payload.code()));
+        PayloadTypeRegistry.serverboundPlay().register(SetLabelPayload.TYPE, SetLabelPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SetLabelPayload.TYPE, (payload, context) ->
+                setLabel(context.player(), payload.pos(), payload.name(), payload.color(), payload.range(), payload.destination()));
     }
 
     public static Item stick() {
@@ -79,6 +84,7 @@ public final class PortalEditor {
             return false;
         }
         PortalColors.recolorAndUnlink(level, pos, PortalColor.values()[colorIndex]);
+        PortalLabels.refresh(level.getServer());
         open(player, pos);
         return true;
     }
@@ -90,8 +96,19 @@ public final class PortalEditor {
             return Frequencies.Result.NO_PORTAL;
         }
         Frequencies.Result result = Frequencies.set(level, pos, code);
+        PortalLabels.refresh(level.getServer());
         open(player, pos, result == Frequencies.Result.IN_USE ? "true_portals.frequency.in_use" : "");
         return result;
+    }
+
+    /** The editor sets the portal's name tag (TP8c); an empty name without destination removes it. */
+    public static boolean setLabel(ServerPlayer player, BlockPos pos, String name, String color, int range, boolean destination) {
+        if (!mayEdit(player, pos)) {
+            return false;
+        }
+        boolean done = PortalLabels.set(player.level(), pos, name, color, range, destination);
+        open(player, pos, done ? "" : "true_portals.label.invalid");
+        return done;
     }
 
     /** Portal Stick in a hand, block loaded, in reach and a portal. */
@@ -138,9 +155,12 @@ public final class PortalEditor {
         boolean linked = !lying && FixedPortalLinks.isLinked(level, pos);
         Optional<FrequencyEntry> frequency = Frequencies.of(level, pos);
         Optional<FrequencyEntry> partner = frequency.flatMap(f -> Frequencies.partner(level, f));
+        Optional<PortalLabel> label = PortalLabels.of(level, pos);
         return Optional.of(new PortalInfoPayload(pos.immutable(), level.dimension().identifier().toString(), lying, width, height,
                 blocks, PortalColors.colorOf(state).ordinal(), config.smartReturn(), config.fixedLinks(), targetDimension, target,
                 works, linked, frequency.map(FrequencyEntry::code).orElse(-1), partner.map(FrequencyEntry::dimension).orElse(""),
-                partner.map(p -> BlockPos.of(p.anchor())).orElse(BlockPos.ZERO), ""));
+                partner.map(p -> BlockPos.of(p.anchor())).orElse(BlockPos.ZERO), label.map(PortalLabel::name).orElse(""),
+                label.map(PortalLabel::color).orElse(PortalLabel.WHITE), label.map(PortalLabel::range).orElse(PortalLabel.DEFAULT_RANGE),
+                label.map(PortalLabel::destination).orElse(false), ""));
     }
 }

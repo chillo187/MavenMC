@@ -5,6 +5,7 @@ import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.config.PortalsConfig;
 import net.mavenmc.portals.editor.PortalEditor;
+import net.mavenmc.portals.label.PortalLabels;
 import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.lying.LyingPortals;
 import net.mavenmc.portals.type.PortalTypes;
@@ -41,6 +42,7 @@ public final class TruePortals implements ModInitializer {
         PortalTypes.register();
         PortalColors.register();
         PortalEditor.register();
+        PortalLabels.register();
         LOGGER.info("[{}] Initialized (smart return {}, fixed links {}, piglin spawning {}).", MOD_ID,
                 onOff(config.get().smartReturn()), onOff(config.get().fixedLinks()), onOff(config.get().piglinSpawning()));
     }

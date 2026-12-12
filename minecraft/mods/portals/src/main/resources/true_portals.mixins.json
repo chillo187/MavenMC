@@ -4,9 +4,11 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BaseFireBlockMixin",
+    "DisplayAccessor",
     "NetherPortalBlockMixin",
     "PoiTypesMixin",
-    "PortalForcerMixin"
+    "PortalForcerMixin",
+    "TextDisplayAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

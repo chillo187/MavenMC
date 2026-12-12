@@ -21,3 +21,5 @@
   linked portal removes the link after a warning (editor: confirmation, dye: second click).
 - Frequencies in the portal editor: two portals with the same 4-digit code are linked anywhere, in any dimension; a code
   without counterpart takes nobody away (TP8b).
+- Name tags in the portal editor: name, text colour (also following the portal colour), visible up to 8–64 blocks or only
+  when aimed at, and optionally the destination instead of the name; the editor now has three tabs (TP8c).

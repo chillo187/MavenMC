@@ -1,15 +1,22 @@
 package net.mavenmc.portals.client;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.editor.PortalInfoPayload;
+import net.mavenmc.portals.label.AimLabelsPayload;
 import net.minecraft.client.Minecraft;
 
-/** Client entry point of True Portals: opens the portal editor when the server sends a portal's data (TP8a). */
+/** Client entry point of True Portals: the portal editor (TP8a) and name tags shown when aimed at (TP8c). */
 public final class TruePortalsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(PortalInfoPayload.TYPE, (payload, context) -> show(context.client(), payload));
+        ClientPlayNetworking.registerGlobalReceiver(AimLabelsPayload.TYPE, (payload, context) -> AimLabelHud.accept(payload));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> AimLabelHud.clear());
+        HudElementRegistry.addLast(TruePortals.id("aim_label"), AimLabelHud::extract);
     }
 
     /** Opens the editor, or refreshes it when it already shows this portal (after a change). */

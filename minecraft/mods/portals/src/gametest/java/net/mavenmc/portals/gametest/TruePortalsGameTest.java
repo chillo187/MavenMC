@@ -7,6 +7,9 @@ import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.editor.PortalEditor;
 import net.mavenmc.portals.editor.PortalInfoPayload;
 import net.mavenmc.portals.frequency.Frequencies;
+import net.mavenmc.portals.label.LabelText;
+import net.mavenmc.portals.label.PortalLabel;
+import net.mavenmc.portals.label.PortalLabels;
 import net.mavenmc.portals.link.FixedPortalLinks;
 import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.link.ReturnLink;
@@ -472,6 +475,49 @@ public final class TruePortalsGameTest {
         Frequencies.set(level, b, 4712);
         helper.getLevel().setBlock(b.below(), Blocks.AIR.defaultBlockState(), 3);
         helper.assertTrue(Frequencies.of(level, a).flatMap(f -> Frequencies.partner(level, f)).isEmpty(), "partner gone with its portal");
+        helper.succeed();
+    }
+
+    private static java.util.List<net.minecraft.world.entity.Display.TextDisplay> labelsNear(GameTestHelper helper, BlockPos portal) {
+        return helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class,
+                new net.minecraft.world.phys.AABB(portal).inflate(4), d -> d.entityTags().contains(PortalLabels.ENTITY_TAG));
+    }
+
+    @GameTest
+    public void aNameTagFloatsAboveThePortalAndGoesWithIt(GameTestHelper helper) {
+        BlockPos portal = buildPortal(helper, 0, 1);
+        ServerLevel level = helper.getLevel();
+        helper.assertFalse(PortalLabels.set(level, portal, "   ", PortalLabel.WHITE, 16, false) && PortalLabels.of(level, portal).isPresent(),
+                "an empty name makes no tag");
+        helper.assertTrue(PortalLabels.set(level, portal, "Village", PortalLabel.PORTAL, 16, false), "tag set");
+        helper.assertValueEqual(1, labelsNear(helper, portal).size(), "one floating text");
+        helper.assertTrue(labelsNear(helper, portal).get(0).getY() > portal.getY() + 3, "above the top frame");
+        helper.assertTrue(PortalLabels.set(level, portal, "Village", PortalLabel.WHITE, 0, false), "only when aimed at");
+        helper.assertValueEqual(0, labelsNear(helper, portal).size(), "no floating text when only aimed at");
+        helper.assertTrue(PortalLabels.set(level, portal, "Village", PortalLabel.WHITE, 32, false), "visible again");
+        helper.assertValueEqual(1, labelsNear(helper, portal).size(), "floating text again, still only one");
+        level.setBlock(portal.below(), Blocks.AIR.defaultBlockState(), 3);
+        PortalLabels.refresh(level.getServer());
+        helper.assertTrue(PortalLabels.of(level, portal.above()).isEmpty(), "tag gone with the portal");
+        helper.assertValueEqual(0, labelsNear(helper, portal).size(), "floating text gone with the portal");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aNameTagCanShowTheDestination(GameTestHelper helper) {
+        BlockPos a = buildPortal(helper, 0, 1);
+        BlockPos b = buildPortal(helper, 0, 6);
+        ServerLevel level = helper.getLevel();
+        PortalLabels.set(level, a, "", PortalLabel.WHITE, 16, true);
+        LabelText toNether = PortalLabels.text(level, PortalLabels.of(level, a).orElseThrow());
+        helper.assertTrue(toNether.arrow() && toNether.text().isEmpty(), "without frequency: the other dimension");
+        helper.assertValueEqual("true_portals.editor.dimension.nether", toNether.dimension(), "overworld portal leads to the nether");
+        Frequencies.set(level, a, 4713);
+        Frequencies.set(level, b, 4713);
+        PortalLabels.set(level, b, "Village", PortalLabel.RED, 16, false);
+        LabelText toB = PortalLabels.text(level, PortalLabels.of(level, a).orElseThrow());
+        helper.assertValueEqual("Village", toB.text(), "with frequency: the counterpart's name");
+        helper.assertValueEqual(0xFF0000, PortalLabels.text(level, PortalLabels.of(level, b).orElseThrow()).rgb(), "red text");
         helper.succeed();
     }
 }

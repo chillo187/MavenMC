@@ -208,7 +208,8 @@ public final class PortalView {
         PortalBox b = link.from();
         boolean alongX = b.minZ() == b.maxZ();
         boolean lying = b.minY() == b.maxY() && !(b.minX() == b.maxX()) && !alongX;
-        RenderType type = RenderTypes.text(TEXTURE_ID);
+        // Opaque, unlit: the level picture's alpha is not meaningful, and the window must not be shaded like a block face.
+        RenderType type = RenderTypes.beaconBeam(TEXTURE_ID, false);
         PoseStack poseStack = context.poseStack();
         poseStack.pushPose();
         poseStack.translate(-c.x, -c.y, -c.z);
@@ -258,7 +259,8 @@ public final class PortalView {
         float w = Math.abs(clip.w) < 1.0E-4F ? 1.0E-4F : clip.w;
         float u = clip.x / w * 0.5F + 0.5F;
         float v = 0.5F - clip.y / w * 0.5F;
-        consumer.addVertex(pose, (float) x, (float) y, (float) z).setColor(255, 255, 255, 255).setUv(u, v).setLight(0xF000F0);
+        consumer.addVertex(pose, (float) x, (float) y, (float) z).setColor(255, 255, 255, 255).setUv(u, v)
+                .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0, 1, 0);
     }
 
     private static AABB aabb(PortalBox b) {

@@ -92,6 +92,7 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
             .toggle("connectFences", c -> c.build().connectFences(), (c, value) -> c.with(c.build().withConnectFences(value)))
             .toggle("armorStandArms", c -> c.build().armorStandArms(), (c, value) -> c.with(c.build().withArmorStandArms(value)))
             .toggle("armorStandPoses", c -> c.build().armorStandPoses(), (c, value) -> c.with(c.build().withArmorStandPoses(value)))
+            .toggle("armorStandMenu", c -> c.build().armorStandMenu(), (c, value) -> c.with(c.build().withArmorStandMenu(value)))
             .toggle("shelfGlint", c -> c.build().shelfGlint(), (c, value) -> c.with(c.build().withShelfGlint(value)))
             .toggle("shelfNames", c -> c.build().shelfNames(), (c, value) -> c.with(c.build().withShelfNames(value)))
             .category("gameplay")

@@ -54,14 +54,14 @@ public final class Stacking {
     private static BuildRules.Rules rules(EssentialsConfig config) {
         BuildSettings settings = config.build();
         return new BuildRules.Rules(settings.freeLadders(), settings.climbableChains(), settings.extendDownward(), settings.connectFences(),
-                config.gameplay().armorLimit40());
+                config.gameplay().armorLimit40(), settings.armorStandMenu());
     }
 
     private static void send(ServerPlayer player) {
         if (ServerPlayNetworking.canSend(player, BuildRulesPayload.TYPE)) {
             BuildRules.Rules rules = BuildRules.current();
             ServerPlayNetworking.send(player, new BuildRulesPayload(rules.freeLadders(), rules.climbableChains(), rules.extendDownward(),
-                    rules.connectFences(), rules.armorLimit40()));
+                    rules.connectFences(), rules.armorLimit40(), rules.armorStandMenu()));
         }
         if (ServerPlayNetworking.canSend(player, StackSizesPayload.TYPE)) {
             StackSizes.Values values = StackSizes.current();

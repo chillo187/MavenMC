@@ -14,7 +14,10 @@ import net.mavenmc.essentials.client.marker.MarkRenderer;
 import net.mavenmc.essentials.client.marker.NewItemMarks;
 import net.mavenmc.essentials.client.refill.AutoRefill;
 import net.mavenmc.essentials.client.shulker.BoxClient;
+import net.mavenmc.essentials.building.ArmorStandMenu;
 import net.mavenmc.essentials.client.beam.LootBeamsClient;
+import net.mavenmc.essentials.client.building.ArmorStandScreen;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.mavenmc.essentials.client.food.FoodClient;
 import net.mavenmc.essentials.client.shelf.ShelfGlintRenderer;
 import net.mavenmc.essentials.client.shelf.ShelfNames;
@@ -54,6 +57,7 @@ public final class TrueEssentialsClient implements ClientModInitializer {
         ShelfNames.register();
         FoodClient.register();
         LootBeamsClient.register();
+        MenuScreens.register(ArmorStandMenu.TYPE, ArmorStandScreen::new);
         BlockEntityRendererRegistry.register(chiseledBookshelf(), context -> new ShelfGlintRenderer());
         ClientPlayNetworking.registerGlobalReceiver(BuildRulesPayload.TYPE, (payload, context) -> BuildRules.set(payload.rules()));
         ClientPlayNetworking.registerGlobalReceiver(StackSizesPayload.TYPE, (payload, context) ->

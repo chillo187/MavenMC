@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 
 ## [0.1.0+mc26.3] – unreleased
 ### Added
+- Armor stand inventory: right click on the base plate opens armor, main-hand and off-hand slots with a live preview
+  and a button that switches the pose (server rule, can be switched off).
 - Sort inventories and containers with one key (default R) or a button: equal stacks are merged, the order is that of the
   creative inventory, or name, item id or amount. With an open container the key sorts only the container.
 - Buttons that move matching items or everything between the inventory and the open container.

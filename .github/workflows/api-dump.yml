@@ -33,6 +33,9 @@ jobs:
           echo "JAR=$JAR"
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
-          for c in net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext 'net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents$CollectSubmits' net.minecraft.client.Camera net.minecraft.client.renderer.texture.TextureAtlasSprite net.minecraft.client.renderer.OrderedSubmitNodeCollector 'net.minecraft.client.renderer.SubmitNodeCollector$CustomGeometryRenderer'; do echo "===== $c"; javap -cp "$CP" -public "$c" 2>&1 | grep -vE "^Compiled" | head -45; done
-          echo "===== TA"; javap -cp "$CP" -public net.minecraft.client.renderer.texture.TextureAtlas | grep -E "static|LOCATION" | head || true
+          echo "===== FAPIR"; for j in $(echo "$CP" | tr ':' '\n' | grep -iE 'fabric'); do unzip -l "$j" 2>/dev/null | grep -oE 'net/fabricmc/fabric/api/[A-Za-z/]*([Cc]olor|[Tt]int|BlockRenderLayer)[A-Za-z]*\.class' ; done | sort -u | head -30
+          for c in net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry net.minecraft.client.color.block.BlockColor net.minecraft.client.color.block.BlockTintSource net.minecraft.client.KeyMapping; do echo "===== $c"; javap -cp "$CP" -public "$c" 2>&1 | grep -vE "^Compiled" | head -30; done
+          echo "===== PT"; javap -cp "$CP" -public net.minecraft.core.particles.ParticleTypes | grep -E " (FLAME|SOUL_FIRE_FLAME|LAVA|SPLASH|END_ROD|ENCHANT|HAPPY_VILLAGER|SNOWFLAKE|ELECTRIC_SPARK|GLOW|PORTAL|REVERSE_PORTAL|DRIPPING_WATER|DRIPPING_LAVA|SMOKE|CHERRY_LEAVES|FALLING_WATER);" || true
+          echo "===== PE"; javap -cp "$CP" -public net.minecraft.client.particle.ParticleEngine | grep -E "createParticle|add\(" || true
+          echo "===== OPT"; javap -cp "$CP" -public net.minecraft.client.Options | grep -E "KeyMapping (keyPickItem|keyUse|keyAttack|keyDrop|keySwapOffhand|keyInventory|keyHotbarSlots|keyChat|keyCommand|keySocialInteractions)" || true
           echo "===== END"

@@ -46,6 +46,7 @@ tooltip rework; icon 128 px before the release; release only with owner approval
 - **True Backpacks chat:** R in the backpack screen uses `BackpackMenu.SORT` (menu button id 1); please keep the id.
 
 ## History
+- 2026-12-12: armor stand menu also opens from the plate edge outside the stand's hit box (owner: did not open with boots).
 - 2026-12-12: armor stand inventory (owner request): base plate right click, 4 armor + 2 hand slots, live preview, pose button; game test and screenshot green.
 - 2026-12-12: bookshelf glint (Handy Bookshelf port, book mask) checked, with and without shaders. Owner: trash can stays for later; completion report for the first version written.
 - 2026-12-09: chat started, scope: quality-of-life features from several reference mods.

@@ -1,6 +1,7 @@
 # Specification: True Essentials
 
-- **Status:** packages E1 to E6 and B1 to B3 approved by the owner 2026-12-10/11 and built (E1 to E6 checked by the owner); the rest is a plan.
+- **Status:** first version complete (owner 2026-12-12): packages 1.0 (E1–E6), 2.0 (B1–B5) and 3.0 (G1–G3) built and checked
+  by the owner. Later: inventory trash can, tooltip rework (own project of the owner), icon before release.
 - **Mod:** True Essentials, id `true_essentials`, package `net.mavenmc.essentials`, folder `minecraft/mods/essentials`.
 - **Chat:** True Essentials (own chat).
 
@@ -32,11 +33,11 @@ with friends, own servers and foreign servers (2026-12-09).
 | B2 | Free ladders, climbable upright chains, extend both downwards | owner's idea (free ladders), Climbable Chains, Hanging On | no | built |
 | B3 | Fences, walls, panes and bars connect | Better Walls | no | built |
 | B4 | Armor stands with arms and the 13 Bedrock poses (no turning) | Better Armorstands, Armor Stand Poses | yes (server only) | built |
-| B5 | Chiseled bookshelf contents, bookshelves of every wood, glint for enchanted books | Chiseled Bookshelf Visualizer, Enchanted/Handy Bookshelf, Variant Bookshelves | no | built |
+| B5 | Chiseled bookshelf contents, (chiseled) bookshelves of every wood, glint for enchanted books | Chiseled Bookshelf Visualizer, Handy Bookshelf, Variant Bookshelves | no | built |
 | **3.0** | **Gameplay** | | mostly yes | |
-| G1 | Food values like AppleSkin (includes the owner's "overeat") | AppleSkin | mostly yes (exhaustion needs the server mod) | built |
-| G2 | Golden armor bar above 20, armor limit 40 | owner's idea (ArmorBarCap) | display yes, limit no | built |
-| G3 | Loot beams (rebuilt 2026-12-11 from Loot Beams by Vitral 0.1.3, plus LootBeams 3.6.1 / 1.2.6) | Loot Beams (Vitral), LootBeams (EnsoX) | yes | rebuilt, in owner check |
+| G1 | Food values, port of AppleSkin (includes the owner's "overeat") | AppleSkin | mostly yes (exhaustion needs the server mod) | built |
+| G2 | Armor limit 40; armor and hearts above 20: Classic / Compressed / Golden | owner's idea (ArmorBarCap) | display yes, limit no | built |
+| G3 | Loot beams (port of Loot Beams by Vitral 0.1.3, plus LootBeams 3.6.1 / 1.2.6) | Loot Beams (Vitral), LootBeams (EnsoX) | yes | built |
 
 Decisions for later packages (owner 2026-12-10):
 - **Armor stands:** no turning at all for now (the reference turns them with R, which is True Combat's sheath key). A stand

@@ -37,7 +37,7 @@ public final class ArmorStandMenu extends AbstractContainerMenu {
     public static final int ARMOR_X = 8;
     public static final int HAND_X = 152;
     public static final int TOP = 8;
-    public static final int INVENTORY_Y = 104;
+    public static final int INVENTORY_Y = 112;
     private static final int STAND_SLOTS = SLOTS.length;
     private static final int DATA_ENTITY = 0;
     private static final int DATA_POSE = 1;

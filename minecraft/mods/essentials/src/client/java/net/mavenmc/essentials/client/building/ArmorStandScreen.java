@@ -78,7 +78,7 @@ public final class ArmorStandScreen extends AbstractContainerScreen<ArmorStandMe
 
     @Override
     protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        // Compact: no titles, as the screenshot of the owner.
+        // Compact: no titles. The gap above the inventory is kept for the sort buttons of the inventory package.
     }
 
     private static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {

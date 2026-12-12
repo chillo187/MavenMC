@@ -27,11 +27,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   vanilla), free ladders (on a block or a ladder, or hanging under one),
   climbable upright chains, Shift + right click extends ladders and chains downwards, fences connect to walls, other
   fences, panes and bars.
-- Gameplay: food values like AppleSkin (tooltip, saturation and exhaustion on the hunger bar, preview of held food),
-  armor up to 40 with a golden armor bar above 20, loot beams on valuable dropped items (soft beam, ground glow, rising
-  motes, item list, own settings screen).
-- Bookshelves: a bookshelf for every wood (enchanting power, recipe from its planks), enchanted books in chiseled
-  bookshelves shimmer, the book under the crosshair is named. The vanilla bookshelf recipe takes oak planks only.
+- Gameplay: food values like AppleSkin (tooltip, saturation and exhaustion on the hunger bar, preview of hunger,
+  saturation and health of held food, F3 line), armor up to 40; armor and hearts above 20 as more rows, one row with "2x"
+  or an amber outline (each its own setting), loot beams on valuable dropped items (soft beam, ground glow, rising motes,
+  item list, own settings screen, works with shader packs).
+- Bookshelves: a bookshelf and a chiseled bookshelf for every wood (vanilla books, frame of the wood; recipes from its
+  planks and slabs), enchanted books in chiseled bookshelves shimmer like enchanted items (also with shaders), the book
+  under the crosshair is named. The vanilla recipes take oak only.
 - Armor stands: new stands have arms; Shift + right click with an empty hand switches through the 13 Bedrock poses.
 - The sort key also sorts renamed backpacks (True Backpacks).
 - Auto refill takes the next stack from the worn backpack when the inventory has none (True Backpacks on the server).

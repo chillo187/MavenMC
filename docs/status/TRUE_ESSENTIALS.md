@@ -1,8 +1,8 @@
 # True Essentials – status
 _Owned by the True Essentials chat. Only that chat edits this file._
 
-**Current (2026-12-10):** 0.1.0 in development. E1 (sort and transfer), E2 (Shift-drag, mouse wheel) and E3 (auto refill) checked by the owner;
-E4 (star on new items) checked, star smaller and also in the worn backpack. E5 (shulker boxes) checked. E6 (stackable potions and stews) checked – package 1.0 done. B2 and B3 checked; B1 (frames) reworked and checked. B4 (armor stands) checked. B5 (bookshelves: every wood, glint, names) and G1–G3 (food values, golden armor bar, loot beams) built, wait for the owner's check (tested together). Next: B4 armor stands, B5 bookshelves, then 3.0 (G1 food values with overeat, G2 golden armor bar to 40, G3 loot beams), trash can, reminder of the tooltip rework at the end.
+**Current (2026-12-12):** first version (0.1.0) complete and checked by the owner – see the completion report below.
+Not released yet (releases only with owner approval). Later: inventory trash can, tooltip rework (owner's own project), icon.
 
 Shared mixin target: `AbstractContainerScreen` (key press, position, click) with the read-only accessors of True Accessories and
 True Backpacks. Key R is also True Combat's sheath key: ours works only inside inventory screens, but the vanilla controls
@@ -10,7 +10,32 @@ screen marks both as a conflict. Other mixins: `LocalPlayer.handleEntityEvent`, 
 
 Measured in CI: sorting a full double chest on the server takes 0.36 ms (median of 50; the very first one 14 ms).
 
-Open: icon (before 0.1.0 is finished).
+Open: icon 128 px (before the release).
+
+## Completion report – first version 0.1.0 (2026-12-12)
+**Scope:** three packages, every feature approved before building and checked in-game by the owner.
+
+| Package | Features | References |
+|---|---|---|
+| 1.0 Inventory | E1 sort and transfer (key R, buttons), E2 Shift-drag and mouse wheel, E3 auto refill (incl. worn backpack), E4 star on new items, E5 shulker boxes like bundles (preview, wheel, ender chest), E6 potions/stews stack to 16 | ClientSort, Mouse Tweaks, Stack Refill, Item Highlighter, Easy Shulker Boxes |
+| 2.0 Building | B1 invisible frames (glass pane), B2 free ladders, upright chains, extend downwards, B3 fences/walls/panes connect, B4 armor stands with arms and 13 Bedrock poses, B5 (chiseled) bookshelves of every wood, shelf contents synced, names, glint | Invisible Frames, Climbable Chains, Better Walls, Armor Stand Poses, Handy Bookshelf, Variant Bookshelves |
+| 3.0 Gameplay | G1 food values (AppleSkin port), G2 armor up to 40, armor/hearts above 20 Classic/Compressed/Golden (amber), G3 loot beams (Vitral port) with settings screen and shader support | AppleSkin, Loot Beams (Vitral), LootBeams (EnsoX) |
+
+**Works where:** singleplayer and own servers with everything; on foreign servers the client parts (sorting by clicks, mouse,
+refill, star, shulker preview, tooltips, HUD, loot beams) – server rules (stack sizes, ladders, connections, armor 40,
+frames, poses, bookshelves, food sync) only with the mod on the server. Server rules are synced to the client and reset to
+vanilla on servers without the mod.
+
+**Quality:** 59 settings in True ModMenu (plus the loot beam screen), 25 mixins (14 common, 11 client), each with a
+justification; 15 server game tests, 10 client game test scenes with screenshots, unit tests for config and sorting; CI
+green on every merge. Measured: sorting a full double chest on the server 0.36 ms (median of 50).
+
+**Lessons from the owner review (2026-12-11/12):** where a reference mod exists, its code is ported and then optimised
+(loot beams, food values, shelf glint) instead of drawn anew; shader support means vanilla render types that packs already
+know, no own effects.
+
+**Known / later:** inventory trash can (owner: later); durability tooltip and tooltip overhaul are the owner's separate
+tooltip rework; icon 128 px before the release; release only with owner approval.
 
 ## Requests to other chats
 - **True Combat chat (2026-12-11):** with a weapon or the bare hand, a left click on a **non-living** entity (item frame,
@@ -21,6 +46,7 @@ Open: icon (before 0.1.0 is finished).
 - **True Backpacks chat:** R in the backpack screen uses `BackpackMenu.SORT` (menu button id 1); please keep the id.
 
 ## History
+- 2026-12-12: bookshelf glint (Handy Bookshelf port, book mask) checked, with and without shaders. Owner: trash can stays for later; completion report for the first version written.
 - 2026-12-09: chat started, scope: quality-of-life features from several reference mods.
 - 2026-12-10: feature list by the owner, spec, E1 approved as recommended and built.
 - 2026-12-10: owner feedback on E1 (hotbar) done; E2 approved as recommended and built.

@@ -92,6 +92,19 @@ public final class PortalView {
         return rendering ? target : null;
     }
 
+    /** Debug for the feasibility test: the whole second picture as a small image (only while it is drawn). */
+    public static void debugHud(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
+        if (debugThumbnail && texture != null && lastNanos > 0) {
+            int w = 192;
+            int h = 108;
+            int x = graphics.guiWidth() - w - 4;
+            graphics.fill(x - 1, 3, x + w + 1, h + 5, 0xFFFFFFFF);
+            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE_ID, x, 4, 0, 0, w, h, w, h);
+        }
+    }
+
+    public static boolean debugThumbnail;
+
     /** Time of the last second picture in milliseconds (0 without one). */
     public static double lastMillis() {
         return lastNanos / 1_000_000.0;
@@ -152,7 +165,7 @@ public final class PortalView {
             camera.target(eye.add(aabb(best.to()).getCenter().subtract(aabb(best.from()).getCenter())));
             // The level renderer does not clear its target itself (the game clears the main one each frame).
             RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(0, 0, 0, 1),
-                    target.getDepthTexture(), 1.0);
+                    target.getDepthTexture(), RenderSystem.DEFAULT_DEPTH_CLEAR_VALUE);
             camera.update(delta);
             CameraRenderState view = new CameraRenderState();
             camera.extractRenderState(view, delta);

@@ -87,6 +87,7 @@ public final class TruePortalsClient implements ClientModInitializer {
         LevelRenderEvents.COLLECT_SUBMITS.register(GhostRenderer::collect);
         HudElementRegistry.addLast(TruePortals.id("blueprint_placement"), BlueprintPlacement::hud);
         HudElementRegistry.addLast(TruePortals.id("portal_view"), (graphics, delta) -> {
+            net.mavenmc.portals.client.view.PortalView.debugHud(graphics);
             if (net.mavenmc.portals.client.view.PortalView.lastMillis() > 0) {
                 net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
                 graphics.text(mc.font, net.minecraft.network.chat.Component.translatable("true_portals.view.stats",

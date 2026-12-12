@@ -11,7 +11,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * Server → client: the server's enchanting rules the client needs to show and predict the screens (reroll
  * cost, grindstone disenchanting and its cost).
  */
-public record RulesPayload(boolean rerollEnabled, int rerollLapis, int rerollXp, boolean grindEnabled, int grindCost)
+public record RulesPayload(boolean rerollEnabled, int rerollLapis, int rerollXp, boolean grindEnabled, int grindCost,
+                           boolean levelChoice)
         implements CustomPacketPayload {
     public static final Type<RulesPayload> TYPE = new Type<>(TrueEnchanting.id("rules"));
     public static final StreamCodec<RegistryFriendlyByteBuf, RulesPayload> CODEC = StreamCodec.composite(
@@ -20,11 +21,12 @@ public record RulesPayload(boolean rerollEnabled, int rerollLapis, int rerollXp,
             ByteBufCodecs.VAR_INT, RulesPayload::rerollXp,
             ByteBufCodecs.BOOL, RulesPayload::grindEnabled,
             ByteBufCodecs.VAR_INT, RulesPayload::grindCost,
+            ByteBufCodecs.BOOL, RulesPayload::levelChoice,
             RulesPayload::new);
 
     public static RulesPayload of(EnchantingConfig config) {
         return new RulesPayload(config.rerollEnabled(), config.rerollLapis(), config.rerollXp(),
-                config.grindDisenchanting(), config.grindCost());
+                config.grindDisenchanting(), config.grindCost(), config.levelChoice());
     }
 
     @Override

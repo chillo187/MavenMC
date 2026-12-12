@@ -78,5 +78,7 @@
   "true_enchanting.config.grindDisenchanting.tooltip": "Ein verzauberter Gegenstand und ein normales Buch im Schleifstein ergeben ein Verzauberungsbuch mit allen Verzauberungen; der Gegenstand bleibt. Ein Buch mit mehreren Verzauberungen und ein normales Buch trennen eine Verzauberung ab. Flüche bleiben.",
   "true_enchanting.config.grindCost": "Kosten pro Verzauberung (Level)",
   "true_enchanting.config.grindCost.tooltip": "Erfahrungslevel pro Verzauberung, die auf das Buch wandert. Im Kreativmodus kostenlos.",
-  "true_enchanting.grindstone.cost": "Kosten: %s"
+  "true_enchanting.grindstone.cost": "Kosten: %s",
+  "true_enchanting.config.levelChoice": "Stufen-Regler",
+  "true_enchanting.config.levelChoice.tooltip": "Ein schlanker Regler unter den Angeboten wählt die Stufe des dritten Angebots, bis zu dem, was die Bücherregale erlauben. Die Verzauberungen bleiben zufällig."
 }

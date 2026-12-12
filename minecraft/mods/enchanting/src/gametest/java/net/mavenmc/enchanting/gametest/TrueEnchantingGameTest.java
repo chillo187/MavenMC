@@ -2,6 +2,8 @@ package net.mavenmc.enchanting.gametest;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.mavenmc.enchanting.table.Experience;
+import net.mavenmc.enchanting.table.LevelChoice;
+import net.mavenmc.enchanting.table.LevelChoiceHolder;
 import net.mavenmc.enchanting.table.Reroll;
 import net.mavenmc.enchanting.table.TableItems;
 import net.mavenmc.enchanting.table.TableItemsHolder;
@@ -154,6 +156,27 @@ public final class TrueEnchantingGameTest {
         BlockEntity table = helper.getLevel().getBlockEntity(helper.absolutePos(new BlockPos(1, 1, 1)));
         check(table instanceof TableItemsHolder, "enchanting table has no kept slots");
         return ((TableItemsHolder) table).trueEnchanting$items();
+    }
+
+    // ---- E3: level slider for the third offer ----
+
+    @GameTest
+    public void sliderSetsTheLevelOfTheThirdOffer(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        EnchantmentMenu menu = openTable(helper, player, 3);
+        LevelChoiceHolder holder = (LevelChoiceHolder) menu;
+        check(holder.trueEnchanting$maxLevel().get() == 8, "max without bookshelves should be 8, is " + holder.trueEnchanting$maxLevel().get());
+
+        LevelChoice.choose(player, 6);
+        check(holder.trueEnchanting$chosenLevel().get() == 6, "chosen level not stored");
+        check(menu.costs[2] == 6, "third offer should cost level 6, is " + menu.costs[2]);
+        check(menu.enchantClue[2] >= 0, "third offer has no hint");
+
+        LevelChoice.choose(player, 50);
+        check(menu.costs[2] == 8, "level above the table's maximum: " + menu.costs[2]);
+        LevelChoice.choose(player, 1);
+        check(menu.costs[2] == 3, "level below 3: " + menu.costs[2]);
+        helper.succeed();
     }
 
     // ---- E4: grindstone disenchanting (default cost: 1 level per enchantment) ----

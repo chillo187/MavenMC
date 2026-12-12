@@ -1,6 +1,6 @@
 # True Enchanting – specification
 
-_Status: approved by the owner 2026-12-12 (answers in section 9); E0–E2b done, E4 built; E3 waits for the owner's choice of the level-choice UI._
+_Status: approved by the owner 2026-12-12 (answers in section 9); E0–E2b and E4 done, E3 built._
 _Owned by the True Enchanting chat (see `docs/status/README.md`)._
 _Owner-facing analysis (German): claude.ai doc "True Enchanting – Analyse der Referenzmods und Konzept"._
 
@@ -55,7 +55,10 @@ Invent nothing beyond the references; own ideas only labelled "EIGENER VORSCHLAG
 - **Descriptions** on the hint (3.1), client setting. Built in E2a.
 - **Choose the enchanting level** (E3, owner: variant a, after the Enchanter of Enhanced Enchanting): the player
   picks a level between 1 and the table's current maximum (bookshelves); the result is random like a vanilla
-  offer of that level; costs as vanilla for that level.
+  offer of that level; costs as vanilla for that level. UI (owner 2026-12-12): a slim slider without text under
+  the offers (inset track, green filled part, small button-style knob; drag, click or mouse wheel); it sets the
+  level of the third offer between 3 and what vanilla's third row can reach with the bookshelves (max. 30); the
+  window size stays. Built in E3.
 
 ### 3.3 Grindstone disenchanting (E4, Grind Enchantments)
 - Enchanted item + plain book → enchanted book with all non-curse enchantments at full level; the item stays,
@@ -166,4 +169,3 @@ table: **yes**. Icons and colours: postponed. The gamble at the table stays – 
    Recommendation now: **do not build it**, because together with the reroll button it would let players reroll
    until the wanted enchantment shows – against the decision that the gamble stays.
 2. Book look (E8): number only, tier look only, or both; how the three tiers look. Asked before E8.
-3. Level choice (E3): how the player picks the level in the table (asked 2026-12-12, see status file).

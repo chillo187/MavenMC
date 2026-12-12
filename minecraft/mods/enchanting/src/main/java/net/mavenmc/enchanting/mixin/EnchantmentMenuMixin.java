@@ -4,18 +4,23 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.function.BiConsumer;
 import net.mavenmc.enchanting.TrueEnchanting;
+import net.mavenmc.enchanting.table.LevelChoice;
+import net.mavenmc.enchanting.table.LevelChoiceHolder;
 import net.mavenmc.enchanting.table.TableItems;
 import net.mavenmc.enchanting.table.TableItemsHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -28,7 +33,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code removed}; Fabric API offers no hook there.
  */
 @Mixin(EnchantmentMenu.class)
-abstract class EnchantmentMenuMixin {
+abstract class EnchantmentMenuMixin extends AbstractContainerMenu implements LevelChoiceHolder {
+    @Unique
+    private final DataSlot trueEnchanting$chosenLevel = DataSlot.standalone();
+    @Unique
+    private final DataSlot trueEnchanting$maxLevel = DataSlot.standalone();
+
+    @Shadow
+    @Final
+    private ContainerLevelAccess access;
+
+    private EnchantmentMenuMixin() {
+        super(null, 0);
+    }
+
+    @Override
+    public DataSlot trueEnchanting$chosenLevel() {
+        return trueEnchanting$chosenLevel;
+    }
+
+    @Override
+    public DataSlot trueEnchanting$maxLevel() {
+        return trueEnchanting$maxLevel;
+    }
     @Shadow
     @Final
     @Mutable
@@ -52,9 +79,27 @@ abstract class EnchantmentMenuMixin {
 
     /** A table that kept an item shows its offers right away (vanilla only computes them when a slot changes). */
     @Inject(method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;)V", at = @At("TAIL"))
-    private void trueEnchanting$offersForKeptItem(int id, Inventory inventory, ContainerLevelAccess access, CallbackInfo ci) {
+    private void trueEnchanting$offersForKeptItem(int id, Inventory inventory, ContainerLevelAccess levelAccess, CallbackInfo ci) {
+        // Level choice (E3): synced on both sides in the same order, before any offers are computed.
+        addDataSlot(trueEnchanting$chosenLevel);
+        addDataSlot(trueEnchanting$maxLevel);
         if (this.enchantSlots instanceof TableItems kept && !kept.isEmpty()) {
             ((EnchantmentMenu) (Object) this).slotsChanged(kept);
+        }
+    }
+
+    /** After vanilla computed the offers: the third offer uses the level chosen with the slider (E3). */
+    @Inject(method = "slotsChanged", at = @At("TAIL"))
+    private void trueEnchanting$chosenLevelOffer(Container container, CallbackInfo ci) {
+        if (container != this.enchantSlots) {
+            return;
+        }
+        boolean changed = access.evaluate((Level level, BlockPos pos) -> {
+            LevelChoice.afterOffers((EnchantmentMenu) (Object) this, level, pos);
+            return true;
+        }).orElse(false);
+        if (changed) {
+            broadcastChanges();
         }
     }
 

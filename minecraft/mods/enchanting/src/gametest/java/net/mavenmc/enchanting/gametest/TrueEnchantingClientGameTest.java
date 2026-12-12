@@ -1,6 +1,14 @@
 package net.mavenmc.enchanting.gametest;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
+import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -12,6 +20,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -74,6 +84,21 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
             });
             context.waitTicks(20);
             context.takeScreenshot("true_enchanting-floating-items");
+
+            // E3: the real enchanting table with a sword: reroll button and level slider (logged for review).
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos pos = player.blockPosition().relative(player.getDirection().getClockWise(), 2);
+                server.overworld().setBlockAndUpdate(pos, Blocks.ENCHANTING_TABLE.defaultBlockState());
+                player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new EnchantmentMenu(id, inventory,
+                        ContainerLevelAccess.create(server.overworld(), pos)), Component.translatable("container.enchant")));
+                player.containerMenu.getSlot(0).set(new ItemStack(Items.DIAMOND_SWORD));
+                player.containerMenu.getSlot(1).set(new ItemStack(Items.LAPIS_LAZULI, 10));
+            });
+            context.waitTicks(10);
+            dump(context, "true_enchanting-table-slider", 420, 360);
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            context.waitTicks(5);
             if (!rules) {
                 throw new AssertionError("the server did not send the enchanting table rules");
             }
@@ -97,6 +122,31 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
     private static void require(boolean condition, String what, List<String> lines) {
         if (!condition) {
             throw new AssertionError("Tooltip check failed (" + what + "): " + lines);
+        }
+    }
+
+    /** Screenshot plus its middle part as base64 in the log (same helper as True Accessories' client test). */
+    private static void dump(ClientGameTestContext context, String name, int cropWidth, int cropHeight) {
+        context.takeScreenshot(name);
+        try (Stream<Path> files = Files.list(FabricLoader.getInstance().getGameDir().resolve("screenshots"))) {
+            Path file = files.filter(p -> p.getFileName().toString().contains(name))
+                    .max(Comparator.comparingLong(p -> p.toFile().lastModified())).orElse(null);
+            if (file == null) {
+                return;
+            }
+            BufferedImage image = ImageIO.read(file.toFile());
+            int w = Math.min(image.getWidth(), cropWidth);
+            int h = Math.min(image.getHeight(), cropHeight);
+            BufferedImage crop = image.getSubimage((image.getWidth() - w) / 2, (image.getHeight() - h) / 2, w, h);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(crop, "png", out);
+            String data = Base64.getEncoder().encodeToString(out.toByteArray());
+            int parts = (data.length() + 3999) / 4000;
+            for (int i = 0; i < parts; i++) {
+                LOGGER.info("[shot {} {}/{}] {}", name, i + 1, parts, data.substring(i * 4000, Math.min(data.length(), (i + 1) * 4000)));
+            }
+        } catch (Exception e) {
+            LOGGER.warn("[shot] {} failed: {}", name, e.toString());
         }
     }
 }

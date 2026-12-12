@@ -7,8 +7,10 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.enchanting.config.EnchantingConfig;
+import net.mavenmc.enchanting.network.LevelPayload;
 import net.mavenmc.enchanting.network.RerollPayload;
 import net.mavenmc.enchanting.network.RulesPayload;
+import net.mavenmc.enchanting.table.LevelChoice;
 import net.mavenmc.enchanting.table.Reroll;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -47,7 +49,9 @@ public final class TrueEnchanting implements ModInitializer {
 
         PayloadTypeRegistry.serverboundPlay().register(RerollPayload.TYPE, RerollPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RulesPayload.TYPE, RulesPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(LevelPayload.TYPE, LevelPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(RerollPayload.TYPE, (payload, context) -> Reroll.reroll(context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(LevelPayload.TYPE, (payload, context) -> LevelChoice.choose(context.player(), payload.level()));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, s) ->
                 ServerPlayNetworking.send(handler.getPlayer(), RulesPayload.of(config())));
         ServerLifecycleEvents.SERVER_STARTED.register(s -> server = s);

@@ -3,6 +3,7 @@ package net.mavenmc.essentials.client.food;
 import java.util.Random;
 import net.mavenmc.essentials.TrueEssentials;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
+import net.mavenmc.essentials.client.gameplay.BarDisplays;
 import net.mavenmc.essentials.config.GameplaySettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -121,8 +122,11 @@ public final class FoodHud {
         }
         float current = player.getHealth();
         float modified = Math.min(current + FoodValues.estimatedHealthIncrement(player, food), player.getMaxHealth());
-        if (current < modified) {
-            drawHealth(graphics, player, current, modified, left, top, flashAlpha, ticks);
+        // Hearts above 20 (package G2) may show only one row: the preview follows the visible row.
+        float shownCurrent = BarDisplays.shownHealth(player, current);
+        float shownModified = BarDisplays.shownHealth(player, modified);
+        if (shownCurrent < shownModified) {
+            drawHealth(graphics, player, shownCurrent, shownModified, left, top, flashAlpha, ticks);
         }
     }
 
@@ -259,7 +263,7 @@ public final class FoodHud {
                 return;
             }
             this.lastTick = ticks;
-            float maxHealth = player.getMaxHealth();
+            float maxHealth = BarDisplays.maxHealth(player, player.getMaxHealth());
             float absorption = (float) Math.ceil(player.getAbsorptionAmount());
             int healthBars = (int) Math.ceil((maxHealth + absorption) / 2.0F);
             // Vanilla hides hearts for absurd values; no offsets for thousands of hearts either.

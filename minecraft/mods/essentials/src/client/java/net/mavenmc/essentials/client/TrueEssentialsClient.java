@@ -16,7 +16,6 @@ import net.mavenmc.essentials.client.refill.AutoRefill;
 import net.mavenmc.essentials.client.shulker.BoxClient;
 import net.mavenmc.essentials.client.beam.LootBeamsClient;
 import net.mavenmc.essentials.client.food.FoodClient;
-import net.mavenmc.essentials.client.gameplay.ArmorHud;
 import net.mavenmc.essentials.client.shelf.ShelfGlintRenderer;
 import net.mavenmc.essentials.client.shelf.ShelfNames;
 import net.mavenmc.essentials.client.shulker.BoxTooltips;
@@ -54,7 +53,6 @@ public final class TrueEssentialsClient implements ClientModInitializer {
         BoxTooltips.register();
         ShelfNames.register();
         FoodClient.register();
-        ArmorHud.register();
         LootBeamsClient.register();
         BlockEntityRendererRegistry.register(chiseledBookshelf(), context -> new ShelfGlintRenderer());
         ClientPlayNetworking.registerGlobalReceiver(BuildRulesPayload.TYPE, (payload, context) -> BuildRules.set(payload.rules()));

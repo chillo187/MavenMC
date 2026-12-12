@@ -120,3 +120,6 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 - 2026-12-08: battle axe and hammer regenerated with `tools/animations/weapon_types.py` (True Combat's types unchanged
   by the run), plus `swing_sound` and `impact` 1.3 (see requests).
   Credits for Awesome 3D Mace: owner adds them at the end.
+- 2026-12-12: owner request (via True HealthBar's status): the dummy's vanilla name tag (64 blocks, through walls)
+  is now limited in `TrainingDummyRenderer.shouldShowName`: up to 8 blocks, up to 32 blocks while the crosshair ray
+  hits the dummy, never through walls (block raycast from the camera to the dummy's head or centre).

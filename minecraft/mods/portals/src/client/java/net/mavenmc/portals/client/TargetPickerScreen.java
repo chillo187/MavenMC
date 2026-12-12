@@ -88,9 +88,9 @@ class TargetPickerScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         PortalEditorScreen.raised(graphics, this.left, this.top, this.left + WIDTH, this.top + boxHeight);
-        graphics.centeredText(this.font, this.title, this.left + WIDTH / 2, this.top + 9, TEXT);
+        PortalEditorScreen.centered(graphics, this.font, this.title, this.left + WIDTH / 2, this.top + 9, TEXT);
         if (targets.isEmpty()) {
-            graphics.centeredText(this.font, Component.translatable("true_portals.network.none_named"), this.left + WIDTH / 2,
+            PortalEditorScreen.centered(graphics, this.font, Component.translatable("true_portals.network.none_named"), this.left + WIDTH / 2,
                     this.top + 30, TEXT);
         }
         super.extractRenderState(graphics, mouseX, mouseY, delta);

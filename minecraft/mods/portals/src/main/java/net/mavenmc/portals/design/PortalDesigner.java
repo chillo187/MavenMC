@@ -20,7 +20,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -49,6 +48,7 @@ public final class PortalDesigner {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.accept(item));
         PayloadTypeRegistry.clientboundPlay().register(OpenDesignerPayload.TYPE, OpenDesignerPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(DesignerMessagePayload.TYPE, DesignerMessagePayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(BlueprintGhostsPayload.TYPE, BlueprintGhostsPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(BuildPortalPayload.TYPE, BuildPortalPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(BuildPortalPayload.TYPE, (payload, context) -> handle(context.player(), payload));
         Blueprints.register();
@@ -82,18 +82,20 @@ public final class PortalDesigner {
         }
     }
 
-    /** "Place blueprint" (survival and creative): checks like building, then places the hologram. */
+    /** "Place blueprint" (survival and creative): placed where the player confirmed the preview, checked like building. */
     public static Blueprints.Result blueprint(ServerPlayer player, BuildPortalPayload p) {
         ServerLevel level = player.level();
         BlockPos control = p.control();
         Blueprints.Result result;
-        if (!valid(player, p)) {
+        // The preview may be moved away from the control block: the player must be near the spot he confirmed.
+        boolean near = level.isLoaded(p.anchor()) && player.position().distanceToSqr(p.anchor().getCenter()) <= 24 * 24;
+        if (!near || !valid(player, p, false)) {
             result = Blueprints.Result.INVALID;
         } else {
             Identifier id = Identifier.tryParse(p.frame());
             Block frame = id == null ? Blocks.AIR : BuiltInRegistries.BLOCK.getValue(id);
-            result = Blueprints.place(level, control, level.getBlockState(control).getValue(PortalControlBlock.FACING),
-                    PortalForm.values()[p.form()], p.width(), p.height(), PortalOrientation.values()[p.orientation()],
+            result = Blueprints.place(level, control, p.anchor(), Direction.from2DDataValue(p.facing()), PortalForm.values()[p.form()],
+                    p.width(), p.height(), PortalOrientation.values()[p.orientation()],
                     PortalColor.values()[p.color()], frame, p.name(), p.frequency(), Ignition.of(p.ignition()), p.item());
         }
         tell(player, switch (result) {
@@ -126,9 +128,14 @@ public final class PortalDesigner {
     }
 
     private static boolean valid(ServerPlayer player, BuildPortalPayload p) {
+        return valid(player, p, true);
+    }
+
+    /** The design's values are in range; {@code reach}: the player must reach the control block (else just loaded). */
+    private static boolean valid(ServerPlayer player, BuildPortalPayload p, boolean reach) {
         ServerLevel level = player.level();
         BlockPos control = p.control();
-        return level.isLoaded(control) && player.isWithinBlockInteractionRange(control, 1.0) && level.getBlockState(control).is(block)
+        return level.isLoaded(control) && (!reach || player.isWithinBlockInteractionRange(control, 1.0)) && level.getBlockState(control).is(block)
                 && p.form() >= 0 && p.form() < PortalForm.values().length
                 && p.orientation() >= 0 && p.orientation() < PortalOrientation.values().length
                 && p.color() >= 0 && p.color() < PortalColor.values().length
@@ -136,13 +143,13 @@ public final class PortalDesigner {
                 && p.ignition() >= 0 && p.ignition() < Ignition.values().length && validItem(p);
     }
 
-    /** The ignition item must be a real item (not air) when the item method is chosen. */
+    /** Item and liquid ignitions need an item from the allowed list that fits the method. */
     private static boolean validItem(BuildPortalPayload p) {
-        if (Ignition.of(p.ignition()) != Ignition.ITEM) {
+        Ignition ignition = Ignition.of(p.ignition());
+        if (ignition != Ignition.ITEM && ignition != Ignition.LIQUID) {
             return true;
         }
-        Identifier id = Identifier.tryParse(p.item());
-        return id != null && BuiltInRegistries.ITEM.getValue(id) != Items.AIR;
+        return IgnitionItems.method(IgnitionItems.item(p.item())) == ignition;
     }
 
     private static void tell(ServerPlayer player, String key) {

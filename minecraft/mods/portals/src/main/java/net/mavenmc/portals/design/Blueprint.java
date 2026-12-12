@@ -17,10 +17,12 @@ import net.minecraft.core.Direction;
  * @param frame       frame block id
  * @param frequency   frequency code, -1 without
  * @param ignition    {@link Ignition} ordinal (TP8h)
- * @param item        item id for {@link Ignition#ITEM}
+ * @param item        item id for {@link Ignition#ITEM} / {@link Ignition#LIQUID}
+ * @param anchor      middle of the bottom frame, chosen in the placement preview (owner feedback 2026-12-12)
  */
 public record Blueprint(String dimension, long control, int facing, int form, int width, int height, int orientation, int color,
-                        String frame, String name, int frequency, int ignition, String item) {
+                        String frame, String name, int frequency, int ignition, String item,
+                        long anchor) {
     public static final Codec<Blueprint> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("dimension").forGetter(Blueprint::dimension),
             Codec.LONG.fieldOf("control").forGetter(Blueprint::control),
@@ -34,7 +36,8 @@ public record Blueprint(String dimension, long control, int facing, int form, in
             Codec.STRING.optionalFieldOf("name", "").forGetter(Blueprint::name),
             Codec.INT.optionalFieldOf("frequency", -1).forGetter(Blueprint::frequency),
             Codec.INT.optionalFieldOf("ignition", 0).forGetter(Blueprint::ignition),
-            Codec.STRING.optionalFieldOf("item", Ignition.DEFAULT_ITEM).forGetter(Blueprint::item)
+            Codec.STRING.optionalFieldOf("item", Ignition.DEFAULT_ITEM).forGetter(Blueprint::item),
+            Codec.LONG.optionalFieldOf("anchor", Long.MIN_VALUE).forGetter(Blueprint::anchor)
     ).apply(instance, Blueprint::new));
 
     public Ignition ignitionMethod() {
@@ -57,7 +60,12 @@ public record Blueprint(String dimension, long control, int facing, int form, in
         return PortalOrientation.values()[Math.floorMod(orientation, PortalOrientation.values().length)];
     }
 
+    /** Middle of the bottom frame (older blueprints: the control block). */
+    public BlockPos anchorPos() {
+        return anchor == Long.MIN_VALUE ? controlPos() : BlockPos.of(anchor);
+    }
+
     public PortalBuilder.Plan plan() {
-        return PortalBuilder.plan(controlPos(), facingDirection(), portalForm(), width, height, portalOrientation());
+        return PortalBuilder.plan(anchorPos(), facingDirection(), portalForm(), width, height, portalOrientation());
     }
 }

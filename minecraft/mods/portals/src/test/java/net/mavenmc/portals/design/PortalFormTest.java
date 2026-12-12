@@ -58,4 +58,13 @@ class PortalFormTest {
         assertFalse(PortalForm.validSize(0, 3));
         assertFalse(PortalForm.validSize(22, 3));
     }
+
+    @Test
+    void heartHasTwoLobesAndATip() {
+        boolean[][] mask = PortalForm.HEART.mask(9, 8);
+        assertTrue(mask[4][0], "tip in the middle");
+        assertFalse(mask[0][0] || mask[8][0], "no bottom corners");
+        assertTrue(mask[2][7] && mask[6][7], "two lobes on top");
+        assertFalse(mask[4][7], "notch between the lobes");
+    }
 }

@@ -34,3 +34,7 @@
 - Ignition per blueprint: fire, a chosen item (used up in survival), water or lava (bucket emptied) or automatic (TP8h).
 - Destination row in the designer: standard, frequency, coordinates (creative) or network hub; a hub shows "Where to?"
   with its hand-picked targets (named portals, coordinates) when a player stands in it (TP5a/TP6a).
+- Designer rework: readable texts, heart form, blinking control block in the preview, block buttons with icons, frame
+  list limited to building/coloured/natural blocks, ignition from tools/liquids/items. Blueprints follow the cursor
+  until confirmed and then show only the missing blocks as see-through ghosts. Name tags without background box;
+  "only when aimed at" shows the tag above the portal. New control block texture.

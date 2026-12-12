@@ -150,7 +150,7 @@ final class PlaceScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         PortalEditorScreen.raised(graphics, this.left, this.top, this.left + WIDTH, this.top + this.boxHeight);
-        graphics.centeredText(this.font, this.title, this.left + WIDTH / 2, this.top + 9, TEXT);
+        PortalEditorScreen.centered(graphics, this.font, this.title, this.left + WIDTH / 2, this.top + 9, TEXT);
         if (withName) {
             graphics.text(this.font, Component.translatable("true_portals.editor.row.name"), this.left + PAD, this.top + 29, TEXT, false);
         }

@@ -305,6 +305,23 @@ used up in survival), water or lava (pour a bucket into / on the finished frame;
 fluid is placed) or automatic (opens as soon as the last frame block is set, checked with the hologram sync). Methods as
 in Custom Portal API. "Build directly" opens at once; obsidian portals in the world keep vanilla fire.
 
+### Designer rework after the owner's first look (2026-12-12)
+- Texts on the light panels without black shadow (readability); "Purple" instead of "Original (purple)"; form **heart**.
+- New-portal preview: the control block's cell blinks; the hint text is gone. The frame row is a button that shows the
+  chosen block; the frame list offers only the creative tabs building, coloured and natural blocks.
+- Ignition: "Light: on/off" plus a button with the ignition item, chosen from three lists – tools (flint and steel),
+  liquids (every fluid bucket, other mods' fluids included) and items (ender eye and a few special items, EIGENER
+  VORSCHLAG); method follows the item (fire / liquid / item); off = automatic. The server accepts only these items.
+- Blueprints: "Place blueprint" closes the designer, the design follows the cursor as a see-through preview (frame and
+  surface); right-click confirms, left-click cancels. The blueprint is placed at the confirmed spot (within 64 blocks of
+  its control block, not over it; the control block stays and keeps progress/finish/cancel). After placing, only the
+  missing frame blocks are shown – see-through, light-blue tinted blocks with their texture, drawn by the client
+  (`LevelRenderEvents.COLLECT_SUBMITS`, custom translucent geometry); the server sends the missing blocks per dimension.
+  The block display holograms of the first version are gone (old ones are removed when they load).
+- Name tags: no background box (it hid the translucent portal), only a text shadow. "Only when aimed at" now shows the
+  tag at the normal place above the portal's middle (a client-only text display), not under the crosshair.
+- Control block texture: vanilla obsidian with a dark round hole on every side (like the smoker's top), as an overlay.
+
 ### TP5a / TP6a – destinations and network (owner 2026-12-12: "build as recommended")
 The designer's row "Destination" (◀ ▶) chooses **Standard** (overworld ↔ nether, same colour, Smart Return, fixed links),
 **Frequency** (TP8b), **Coordinates** (TP5a: a fixed place – dimension, x/y/z, view direction, "Use my position" as in

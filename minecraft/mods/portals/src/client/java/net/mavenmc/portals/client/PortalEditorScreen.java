@@ -23,6 +23,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -59,6 +60,7 @@ public final class PortalEditorScreen extends Screen {
     private int top;
     private EditBox nameBox;
     private EditBox frequencyBox;
+    private Button frameButton;
     /** Destination mode shown in the designer (the server's until the player steps to another one). */
     private DestinationMode shownMode;
 
@@ -99,14 +101,15 @@ public final class PortalEditorScreen extends Screen {
         y += ROW;
 
         // Frame block: opens the block list (creative mode only for now).
-        Button frame = Button.builder(Component.translatable("true_portals.editor.frame.change", frameBlock().getName()),
-                b -> this.minecraft.gui.setScreen(new FramePickerScreen(this))).bounds(x, y, w, 20).build();
+        // A button that shows the frame block (owner feedback 2026-12-12).
+        Button frame = Button.builder(Component.empty(), b -> this.minecraft.gui.setScreen(new FramePickerScreen(this)))
+                .bounds(x, y, 44, 20).build();
         boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
         frame.active = creative;
-        if (!creative) {
-            frame.setTooltip(Tooltip.create(Component.translatable("true_portals.frame.creative_only")));
-        }
+        frame.setTooltip(Tooltip.create(creative ? Component.translatable("true_portals.editor.frame.change", frameBlock().getName())
+                : Component.translatable("true_portals.frame.creative_only")));
         this.addRenderableWidget(frame);
+        this.frameButton = frame;
         y += ROW;
 
         // Name: text field, apply, name tag settings.
@@ -226,7 +229,7 @@ public final class PortalEditorScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         raised(graphics, this.left, this.top, this.left + WIDTH, this.top + HEIGHT);
-        graphics.centeredText(this.font, this.title, this.left + WIDTH / 2, this.top + 8, TEXT);
+        centered(graphics, this.font, this.title, this.left + WIDTH / 2, this.top + 8, TEXT);
         extractPreview(graphics);
 
         // Info line under the preview, or the server's message.
@@ -236,7 +239,7 @@ public final class PortalEditorScreen extends Screen {
                         .append(" · ").append(dimensionName(info.dimension()))
                         .append(" " + info.pos().getX() + " / " + info.pos().getY() + " / " + info.pos().getZ())
                 : Component.translatable(info.message());
-        graphics.centeredText(this.font, line, this.left + WIDTH / 2, this.top + PREVIEW_TOP + PREVIEW_HEIGHT + 5,
+        centered(graphics, this.font, line, this.left + WIDTH / 2, this.top + PREVIEW_TOP + PREVIEW_HEIGHT + 5,
                 info.message().isEmpty() ? TEXT : WARN);
 
         String[] rows = {"color", "frame", "name", "destination"};
@@ -257,12 +260,13 @@ public final class PortalEditorScreen extends Screen {
         graphics.text(this.font, colorName, cx + 14, cy + 6, TEXT, false);
 
         // Destination: the shown mode between the arrows, the portal's current destination below the controls.
-        graphics.centeredText(this.font, Component.translatable("true_portals.destination.mode." + shownMode.name().toLowerCase(java.util.Locale.ROOT)),
+        centered(graphics, this.font, Component.translatable("true_portals.destination.mode." + shownMode.name().toLowerCase(java.util.Locale.ROOT)),
                 x + w / 2, this.top + ROWS_TOP + 3 * ROW + 6, TEXT);
         graphics.text(this.font, Component.translatable("true_portals.destination.now").append(destination()), this.left + PAD,
                 this.top + ROWS_TOP + 5 * ROW + 4, TEXT, false);
 
         super.extractRenderState(graphics, mouseX, mouseY, delta);
+        graphics.item(new ItemStack(frameBlock()), frameButton.getX() + (frameButton.getWidth() - 16) / 2, frameButton.getY() + 2);
     }
 
     private void extractPreview(GuiGraphicsExtractor graphics) {
@@ -304,8 +308,8 @@ public final class PortalEditorScreen extends Screen {
     }
 
     static Component colorName(PortalColor color) {
-        return color == PortalColor.VANILLA ? Component.translatable("true_portals.editor.color.vanilla")
-                : Component.translatable("color.minecraft." + color.getSerializedName());
+        // The original portal is simply "purple" (owner feedback 2026-12-12).
+        return Component.translatable("color.minecraft." + (color == PortalColor.VANILLA ? "purple" : color.getSerializedName()));
     }
 
     static Component dimensionName(String id) {
@@ -315,6 +319,14 @@ public final class PortalEditorScreen extends Screen {
             case "minecraft:the_end" -> Component.translatable("true_portals.editor.dimension.end");
             default -> Component.literal(id);
         };
+    }
+
+    /**
+     * Centered text without shadow: dark text on the light vanilla panel reads badly with the black shadow (owner
+     * feedback 2026-12-12), vanilla containers draw it the same way.
+     */
+    static void centered(GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font, Component text, int x, int y, int color) {
+        graphics.text(font, text, x - font.width(text) / 2, y, color, false);
     }
 
     /** Raised vanilla-style box: black outline, white top/left edge, dark bottom/right edge. */

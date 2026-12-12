@@ -18,7 +18,6 @@
   "true_portals.editor.title": "Portal Editor",
   "true_portals.editor.upright": "Upright, %s × %s (%s portal blocks)",
   "true_portals.editor.lying": "Lying, %s × %s (%s portal blocks)",
-  "true_portals.editor.color.vanilla": "Original (purple)",
   "true_portals.editor.dimension.overworld": "Overworld",
   "true_portals.editor.dimension.nether": "Nether",
   "true_portals.editor.dimension.end": "The End",
@@ -85,7 +84,6 @@
   "true_portals.designer.blocked": "Space taken: the portal would overwrite blocks",
   "true_portals.designer.built": "Portal built",
   "true_portals.designer.built_frequency_in_use": "Portal built – frequency already in use, not set",
-  "true_portals.designer.hint": "The control block becomes the middle of the bottom frame",
   "true_portals.designer.blueprint": "Place blueprint",
   "true_portals.designer.blueprint_title": "Blueprint",
   "true_portals.designer.blueprint_placed": "Blueprint placed",
@@ -99,7 +97,7 @@
   "true_portals.designer.ignition.water": "Water",
   "true_portals.designer.ignition.lava": "Lava",
   "true_portals.designer.ignition.automatic": "Automatic",
-  "true_portals.designer.item": "%s – change…",
+  "true_portals.designer.item": "Ignition: %s – change…",
   "true_portals.designer.item_title": "Choose ignition item",
   "true_portals.destination.mode.standard": "Standard",
   "true_portals.destination.mode.frequency": "Frequency",
@@ -127,5 +125,12 @@
   "true_portals.network.edit": "Targets (%s) – edit…",
   "true_portals.network.summary": "Network with %s targets",
   "true_portals.network.empty": "This hub has no targets yet",
-  "true_portals.network.target_missing": "This target no longer exists"
+  "true_portals.network.target_missing": "This target no longer exists",
+  "true_portals.designer.placing": "Right-click: place blueprint here · Left-click: cancel",
+  "true_portals.designer.ignition.on": "Light: on",
+  "true_portals.designer.ignition.off": "Light: off (automatic)",
+  "true_portals.designer.ignition_category.tools": "Tools",
+  "true_portals.designer.ignition_category.liquids": "Liquids",
+  "true_portals.designer.ignition_category.items": "Items",
+  "true_portals.designer.form.heart": "Heart"
 }

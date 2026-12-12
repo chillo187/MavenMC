@@ -2,10 +2,13 @@ package net.mavenmc.portals.client;
 
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.mavenmc.portals.TruePortals;
+import net.mavenmc.portals.design.BlueprintGhostsPayload;
 import net.mavenmc.portals.design.DesignerMessagePayload;
 import net.mavenmc.portals.destination.HubOpenPayload;
 import net.mavenmc.portals.destination.HubSelectPayload;
@@ -40,10 +43,21 @@ public final class TruePortalsClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(DesignerMessagePayload.TYPE, (payload, context) -> {
             if (context.client().gui.screen() instanceof NewPortalScreen designer) {
                 designer.showMessage(payload.message());
+            } else if (context.client().player != null && !payload.message().isEmpty()) {
+                // Answer to a blueprint placed from the preview (no designer open).
+                context.client().player.sendSystemMessage(Component.translatable(payload.message()));
             }
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> AimLabelHud.clear());
-        HudElementRegistry.addLast(TruePortals.id("aim_label"), AimLabelHud::extract);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            AimLabelHud.clear();
+            BlueprintGhosts.clear();
+            BlueprintPlacement.cancel();
+        });
+        ClientTickEvents.START_CLIENT_TICK.register(BlueprintPlacement::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(AimLabelHud::tick);
+        ClientPlayNetworking.registerGlobalReceiver(BlueprintGhostsPayload.TYPE, (payload, context) -> BlueprintGhosts.accept(payload));
+        LevelRenderEvents.COLLECT_SUBMITS.register(GhostRenderer::collect);
+        HudElementRegistry.addLast(TruePortals.id("blueprint_placement"), BlueprintPlacement::hud);
     }
 
     /** Opens the editor, or refreshes it when it already shows this portal (after a change). */

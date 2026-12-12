@@ -2,6 +2,7 @@ package net.mavenmc.portals.client;
 
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
+import net.mavenmc.portals.design.PortalDesigner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -27,6 +28,12 @@ final class PortalPreview {
 
     static void draw(GuiGraphicsExtractor graphics, int x, int y, int w, int h, Mask mask, int width, int height, PortalColor color,
                      Block frameBlock) {
+        draw(graphics, x, y, w, h, mask, width, height, color, frameBlock, Integer.MIN_VALUE, Integer.MIN_VALUE);
+    }
+
+    /** Like above; the cell (controlU, controlV) shows the Portal Control Block, blinking. */
+    static void draw(GuiGraphicsExtractor graphics, int x, int y, int w, int h, Mask mask, int width, int height, PortalColor color,
+                     Block frameBlock, int controlU, int controlV) {
         graphics.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF373737);
         graphics.fill(x, y, x + w, y + h, BACKGROUND);
         int cols = width + 2;
@@ -44,6 +51,11 @@ final class PortalPreview {
                 int sy = gy + (rows - 1 - gv) * cell;
                 if (mask.portalAt(u, v)) {
                     graphics.blitSprite(RenderPipelines.GUI_TEXTURED, portal, sx, sy, cell, cell);
+                } else if (u == controlU && v == controlV) {
+                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(PortalDesigner.block().defaultBlockState()), sx, sy, cell, cell);
+                    if ((System.currentTimeMillis() / 400) % 2 == 0) {
+                        graphics.fill(sx, sy, sx + cell, sy + cell, 0x90FFFFFF);
+                    }
                 } else if (nextTo(mask, u, v)) {
                     graphics.blitSprite(RenderPipelines.GUI_TEXTURED, frame, sx, sy, cell, cell);
                 }

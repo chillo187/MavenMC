@@ -131,7 +131,7 @@ public final class FramePickerScreen extends Screen {
         String query = this.search.getValue().toLowerCase(Locale.ROOT).strip();
         List<Item> result = new ArrayList<>();
         for (Item item : category < 0 ? all : categories.get(category).items()) {
-            if (query.isEmpty() || item.getName().getString().toLowerCase(Locale.ROOT).contains(query)
+            if (query.isEmpty() || new ItemStack(item).getHoverName().getString().toLowerCase(Locale.ROOT).contains(query)
                     || BuiltInRegistries.ITEM.getKey(item).getPath().contains(query)) {
                 result.add(item);
             }
@@ -291,7 +291,7 @@ public final class FramePickerScreen extends Screen {
         }
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         if (hovered >= 0) {
-            graphics.setTooltipForNextFrame(this.font, List.of(shown.get(hovered).getName()), Optional.empty(), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(this.font, List.of(new ItemStack(shown.get(hovered)).getHoverName()), Optional.empty(), mouseX, mouseY);
         }
         int tab = tabAt(mouseX, mouseY);
         if (tab >= -1) {

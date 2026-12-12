@@ -21,6 +21,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
@@ -227,7 +228,7 @@ public final class NewPortalScreen extends Screen {
 
     private Component itemName() {
         Identifier id = Identifier.tryParse(item);
-        return id == null ? Component.literal(item) : BuiltInRegistries.ITEM.getValue(id).getName();
+        return id == null ? Component.literal(item) : new ItemStack(BuiltInRegistries.ITEM.getValue(id)).getHoverName();
     }
 
     private Block frameBlock() {

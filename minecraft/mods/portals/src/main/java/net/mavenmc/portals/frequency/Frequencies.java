@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.mavenmc.portals.link.ExitTurn;
 import net.mavenmc.portals.link.PortalBox;
 import net.mavenmc.portals.lying.LyingPortals;
 import net.mavenmc.portals.lying.LyingTravel;
@@ -131,8 +132,10 @@ public final class Frequencies {
         TeleportTransition.PostTeleportTransition post = entity instanceof ServerPlayer
                 ? TeleportTransition.PLAY_PORTAL_SOUND.then(TeleportTransition.PLACE_PORTAL_TICKET)
                 : TeleportTransition.PLACE_PORTAL_TICKET;
-        return Optional.of(new Travel(new TeleportTransition(target, arrival, entity.getDeltaMovement(), entity.getYRot(),
-                entity.getXRot(), post)));
+        BlockState from = level.getBlockState(pos);
+        BlockState to = target.getBlockState(anchor);
+        return Optional.of(new Travel(new TeleportTransition(target, arrival, ExitTurn.motion(from, to, entity.getDeltaMovement()),
+                ExitTurn.yaw(from, to, entity.getYRot()), entity.getXRot(), post)));
     }
 
     /** A journey by frequency; {@code transition} is {@code null} when the counterpart is missing (no teleport). */

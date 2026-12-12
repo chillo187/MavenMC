@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.label.PortalLabel;
 import net.mavenmc.portals.label.PortalLabelData;
+import net.mavenmc.portals.link.ExitTurn;
 import net.mavenmc.portals.link.PortalBox;
 import net.mavenmc.portals.lying.LyingPortals;
 import net.mavenmc.portals.lying.LyingTravel;
@@ -25,6 +26,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -188,7 +190,8 @@ public final class Destinations {
             return false;
         }
         Target target = hub.get().targets().get(index);
-        TeleportTransition transition = target.portal() ? toPortal(level.getServer(), player, target) : toPlace(level.getServer(), player, target);
+        TeleportTransition transition = target.portal() ? toPortal(level.getServer(), player, target, level.getBlockState(hubPos))
+                : toPlace(level.getServer(), player, target);
         if (transition == null) {
             player.sendOverlayMessage(Component.translatable("true_portals.network.target_missing"));
             return false;
@@ -236,7 +239,7 @@ public final class Destinations {
                 entity.getXRot(), post(entity));
     }
 
-    private static TeleportTransition toPortal(MinecraftServer server, Entity entity, Target portal) {
+    private static TeleportTransition toPortal(MinecraftServer server, Entity entity, Target portal, BlockState from) {
         ServerLevel target = dimension(server, portal.dimension());
         if (target == null) {
             return null;
@@ -249,7 +252,8 @@ public final class Destinations {
         Vec3 arrival = LyingPortals.is(target.getBlockState(anchor))
                 ? LyingTravel.besideLyingPortal(target, anchor)
                 : LyingTravel.insideUprightPortal(target, anchor);
-        return new TeleportTransition(target, arrival, Vec3.ZERO, entity.getYRot(), entity.getXRot(), post(entity));
+        return new TeleportTransition(target, arrival, Vec3.ZERO, ExitTurn.yaw(from, target.getBlockState(anchor), entity.getYRot()),
+                entity.getXRot(), post(entity));
     }
 
     private static TeleportTransition.PostTeleportTransition post(Entity entity) {

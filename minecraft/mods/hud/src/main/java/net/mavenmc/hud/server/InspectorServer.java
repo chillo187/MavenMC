@@ -72,7 +72,7 @@ public final class InspectorServer {
     }
 
     /** Equal items (same item and components) combined, in slot order, at most {@code MAX_ITEMS} entries. */
-    static List<ItemStack> combine(Container container) {
+    public static List<ItemStack> combine(Container container) {
         List<ItemStack> items = new ArrayList<>();
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             ItemStack stack = container.getItem(slot);

@@ -1,0 +1,57 @@
+name: Portals screenshots (diagnostic)
+
+# Runs the True Portals client game test on a chosen branch and prints the screenshots, scaled down, as base64 in the
+# log, so the True Portals chat can look at them (artifact downloads are not reachable from its sandbox).
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch to test
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: minecraft
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Install virtual display
+        working-directory: .
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list || true
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq xvfb mesa-vulkan-drivers python3-pil
+      - name: Run client game test
+        run: |
+          xvfb-run -a ./gradlew :mods:portals:runClientGameTest --stacktrace 2>&1 | tee client.log | grep -E "true_portals|portal_view|Exception|ERROR" | tail -80 || true
+      - name: Print screenshots
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import base64, glob, io, os
+          from PIL import Image
+          files = sorted(glob.glob('mods/portals/**/screenshots/*view*.png', recursive=True))
+          print("FILES", files)
+          for f in files:
+              im = Image.open(f).convert('RGB')
+              im.thumbnail((640, 360))
+              buf = io.BytesIO(); im.save(buf, 'JPEG', quality=70)
+              print("===== SHOT " + os.path.basename(f))
+              data = base64.b64encode(buf.getvalue()).decode()
+              for i in range(0, len(data), 3000):
+                  print("B64 " + data[i:i+3000])
+              print("===== SHOTEND")
+          PY

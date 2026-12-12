@@ -34,10 +34,12 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          for c in net.minecraft.client.renderer.texture.AbstractTexture net.minecraft.client.renderer.texture.TextureManager com.mojang.renderpearl.api.GpuFormat net.minecraft.client.renderer.extract.LevelExtractor net.minecraft.client.renderer.state.level.CameraRenderState net.minecraft.client.renderer.state.level.LevelRenderState com.mojang.blaze3d.systems.RenderSystem; do echo "===== $c"; javap -cp "$CP" -p "$c" 2>&1 | grep -vE "^Compiled|lambda" | head -70; done
-          echo "===== GRF"; javap -cp "$CP" -p net.minecraft.client.renderer.GameRenderer | grep -vE '\(' | head -60
-          echo "===== CAMF"; javap -cp "$CP" -p net.minecraft.client.Camera | grep -vE '\(' | head -60
-          echo "===== CAMUPD"; javap -cp "$CP" -p -c net.minecraft.client.Camera > /tmp/cam.txt; awk '/ void update\(net.minecraft.client.DeltaTracker\);/,/^$/' /tmp/cam.txt | grep -E 'invoke|getfield|putfield' | sed -E 's/^ *[0-9]+: //' | head -60
-          echo "===== LEX"; javap -cp "$CP" -p -c net.minecraft.client.renderer.extract.LevelExtractor > /tmp/lex.txt; awk '/ void extract\(net.minecraft.client.DeltaTracker, net.minecraft.client.Camera, float\);/,/^$/' /tmp/lex.txt | grep -E 'invoke|getfield|putfield' | sed -E 's/^ *[0-9]+: //' | head -90
-          echo "===== LRR"; javap -cp "$CP" -p -c net.minecraft.client.renderer.LevelRenderer > /tmp/lr.txt; awk '/ void render\(com.mojang.blaze3d.resource.GraphicsResourceAllocator/,/^$/' /tmp/lr.txt | grep -E 'invoke|getfield|putfield' | sed -E 's/^ *[0-9]+: //' | head -90
+          echo "===== RT"; javap -cp "$CP" -public net.minecraft.client.renderer.rendertype.RenderTypes | grep -iE 'text|entityTranslucent|entityCutout|eyes|beacon|endPortal|entitySolid' | head -30
+          echo "===== FR"; javap -cp "$CP" -public net.minecraft.client.renderer.culling.Frustum | head -30
+          echo "===== CAMP"; javap -cp "$CP" -p net.minecraft.client.Camera | grep -E 'alignWithEntity|setPosition|setRotation|extractRenderState|update'
+          echo "===== MCF"; javap -cp "$CP" -p net.minecraft.client.Minecraft | grep -E 'levelExtractor|DeltaTracker|getDeltaTracker'
+          echo "===== GRS"; javap -cp "$CP" -p net.minecraft.client.renderer.state.GameRenderState | head -30
+          echo "===== DT"; javap -cp "$CP" -public net.minecraft.client.DeltaTracker | head
+          echo "===== SC"; javap -cp "$CP" -public com.mojang.blaze3d.systems.SamplerCache | head
+          echo "===== GEX"; awk '/ void extractCamera\(net.minecraft.client.DeltaTracker, float\);/,/^$/' /tmp/gr.txt 2>/dev/null | head -1; javap -cp "$CP" -p -c net.minecraft.client.renderer.GameRenderer | awk '/ void extractCamera\(/,/^$/' | grep -E 'invoke|getfield|putfield' | sed -E 's/^ *[0-9]+: //' | head -40
           echo "===== END"

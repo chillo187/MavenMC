@@ -9,10 +9,13 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.enchanting.TrueEnchanting;
 import net.mavenmc.enchanting.client.tooltip.EnchantmentLines;
+import net.mavenmc.enchanting.network.LevelPayload;
 import net.mavenmc.enchanting.network.RerollPayload;
 import net.mavenmc.enchanting.network.Rules;
 import net.mavenmc.enchanting.network.RulesPayload;
 import net.mavenmc.enchanting.table.Experience;
+import net.mavenmc.enchanting.table.LevelChoice;
+import net.mavenmc.enchanting.table.LevelChoiceHolder;
 import net.mavenmc.enchanting.table.Reroll;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -38,8 +41,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Enchanting table screen (spec 3.2): while an item lies in the table, a reroll button takes the place of the
- * book (Easy Magic); it shows its cost on hover. The offer hint shows the description of the hinted
- * enchantment. Why a mixin: the book and the hint tooltip exist only inside this screen's own drawing and
+ * book (Easy Magic); it shows its cost on hover. A slim slider under the offers picks the level of the third
+ * offer (E3). The offer hint shows the description of the hinted enchantment. Why a mixin: the book and the hint tooltip exist only inside this screen's own drawing and
  * click code; Fabric's screen events cannot replace the book or add lines to the hint tooltip.
  */
 @Mixin(EnchantmentScreen.class)
@@ -61,6 +64,25 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
     private static final int BUTTON_WIDTH = 16;
     @Unique
     private static final int BUTTON_HEIGHT = 16;
+
+    /** The level slider, centred in the free strip above the offers, next to the title (no window change). */
+    @Unique
+    private static final int SLIDER_X = 60;
+    @Unique
+    private static final int SLIDER_Y = 5;
+    @Unique
+    private static final int SLIDER_WIDTH = 108;
+    @Unique
+    private static final int SLIDER_HEIGHT = 7;
+    @Unique
+    private static final int KNOB_WIDTH = 5;
+
+    /** The level while the knob is dragged (-1: not dragging). */
+    @Unique
+    private int trueEnchanting$dragLevel = -1;
+    /** The level last sent to the server (-1: none yet). */
+    @Unique
+    private int trueEnchanting$lastSent = -1;
 
     /** The enchantment of the hint that is being built, between the name and the line being added. */
     @Unique
@@ -105,6 +127,61 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ICON, left + 2, top + 2, 12, 12);
     }
 
+    @Inject(method = "extractBackground", at = @At("TAIL"))
+    private void trueEnchanting$drawSlider(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor graphics,
+                                           @Local(argsOnly = true, ordinal = 0) int mouseX, @Local(argsOnly = true, ordinal = 1) int mouseY) {
+        int max = trueEnchanting$sliderMax();
+        if (max < 0) {
+            return;
+        }
+        int left = this.leftPos + SLIDER_X;
+        int trackTop = this.topPos + SLIDER_Y + 2;
+        // Thin inset track like a vanilla slot edge: dark top/left, white bottom/right, grey inside.
+        graphics.fill(left, trackTop, left + SLIDER_WIDTH, trackTop + 1, 0xFF373737);
+        graphics.fill(left, trackTop, left + 1, trackTop + 3, 0xFF373737);
+        graphics.fill(left + 1, trackTop + 2, left + SLIDER_WIDTH, trackTop + 3, 0xFFFFFFFF);
+        graphics.fill(left + SLIDER_WIDTH - 1, trackTop + 1, left + SLIDER_WIDTH, trackTop + 3, 0xFFFFFFFF);
+        graphics.fill(left + 1, trackTop + 1, left + SLIDER_WIDTH - 1, trackTop + 2, 0xFF8B8B8B);
+        int knob = trueEnchanting$knobX(trueEnchanting$sliderLevel(), max);
+        // Filled part in the experience bar's green.
+        graphics.fill(left + 1, trackTop + 1, knob + KNOB_WIDTH / 2, trackTop + 2, 0xFF80FF20);
+        // Knob like a tiny vanilla button.
+        int top = this.topPos + SLIDER_Y;
+        boolean hovered = trueEnchanting$dragLevel >= 0 || trueEnchanting$overSlider(mouseX, mouseY);
+        graphics.fill(knob, top, knob + KNOB_WIDTH, top + SLIDER_HEIGHT, 0xFF000000);
+        graphics.fill(knob + 1, top + 1, knob + KNOB_WIDTH - 1, top + SLIDER_HEIGHT - 1, hovered ? 0xFFDCDCDC : 0xFFC6C6C6);
+        graphics.fill(knob + 1, top + 1, knob + KNOB_WIDTH - 1, top + 2, 0xFFFFFFFF);
+        graphics.fill(knob + 1, top + SLIDER_HEIGHT - 2, knob + KNOB_WIDTH - 1, top + SLIDER_HEIGHT - 1, 0xFF555555);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (trueEnchanting$dragLevel >= 0) {
+            trueEnchanting$setFromMouse(event.x());
+            return true;
+        }
+        return super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (trueEnchanting$dragLevel >= 0) {
+            trueEnchanting$dragLevel = -1;
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        int max = trueEnchanting$sliderMax();
+        if (max >= 0 && scrollY != 0 && trueEnchanting$overSlider(x, y)) {
+            trueEnchanting$send(LevelChoice.clamp(trueEnchanting$sliderLevel() + (scrollY > 0 ? 1 : -1), max));
+            return true;
+        }
+        return super.mouseScrolled(x, y, scrollX, scrollY);
+    }
+
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void trueEnchanting$bookTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         RulesPayload rules = trueEnchanting$rules();
@@ -115,6 +192,12 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void trueEnchanting$clickBook(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && trueEnchanting$sliderMax() >= 0 && trueEnchanting$overSlider(event.x(), event.y())) {
+            trueEnchanting$dragLevel = trueEnchanting$sliderLevel();
+            trueEnchanting$setFromMouse(event.x());
+            cir.setReturnValue(true);
+            return;
+        }
         RulesPayload rules = trueEnchanting$rules();
         if (rules != null && event.button() == InputConstants.MOUSE_BUTTON_LEFT && trueEnchanting$overButton(event.x(), event.y())) {
             if (trueEnchanting$affordable(rules)) {
@@ -122,6 +205,66 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
             }
             cir.setReturnValue(true);
+        }
+    }
+
+    /** The slider's highest level, or -1 when the slider is not shown (no offers, or not on this server). */
+    @Unique
+    private int trueEnchanting$sliderMax() {
+        RulesPayload rules = Rules.fromServer();
+        if (rules == null || !rules.levelChoice() || !ClientPlayNetworking.canSend(LevelPayload.TYPE) || !Reroll.hasOffers(this.menu)) {
+            return -1;
+        }
+        return Math.max(LevelChoice.MIN_LEVEL, ((LevelChoiceHolder) this.menu).trueEnchanting$maxLevel().get());
+    }
+
+    /** The level the knob stands on: while dragging the local value, otherwise the third offer's level. */
+    @Unique
+    private int trueEnchanting$sliderLevel() {
+        if (trueEnchanting$dragLevel >= 0) {
+            return trueEnchanting$dragLevel;
+        }
+        int chosen = ((LevelChoiceHolder) this.menu).trueEnchanting$chosenLevel().get();
+        if (chosen > 0) {
+            return chosen;
+        }
+        return this.menu.costs[2] > 0 ? this.menu.costs[2] : LevelChoice.MIN_LEVEL;
+    }
+
+    @Unique
+    private int trueEnchanting$knobX(int level, int max) {
+        int travel = SLIDER_WIDTH - KNOB_WIDTH;
+        float t = max <= LevelChoice.MIN_LEVEL ? 1.0f : (float) (LevelChoice.clamp(level, max) - LevelChoice.MIN_LEVEL) / (max - LevelChoice.MIN_LEVEL);
+        return this.leftPos + SLIDER_X + Math.round(t * travel);
+    }
+
+    @Unique
+    private boolean trueEnchanting$overSlider(double x, double y) {
+        double left = this.leftPos + SLIDER_X;
+        // One pixel more above and below than drawn: easier to grab, still clear of the offers.
+        double top = this.topPos + SLIDER_Y - 1;
+        return x >= left && x < left + SLIDER_WIDTH && y >= top && y < top + SLIDER_HEIGHT + 2;
+    }
+
+    @Unique
+    private void trueEnchanting$setFromMouse(double x) {
+        int max = trueEnchanting$sliderMax();
+        if (max < 0) {
+            return;
+        }
+        double travel = SLIDER_WIDTH - KNOB_WIDTH;
+        double t = Math.max(0, Math.min(1, (x - (this.leftPos + SLIDER_X + KNOB_WIDTH / 2.0)) / travel));
+        int level = LevelChoice.MIN_LEVEL + (int) Math.round(t * (max - LevelChoice.MIN_LEVEL));
+        trueEnchanting$dragLevel = level;
+        trueEnchanting$send(level);
+    }
+
+    /** Sends a new level once (dragging produces many mouse events for the same level). */
+    @Unique
+    private void trueEnchanting$send(int level) {
+        if (level != trueEnchanting$lastSent) {
+            trueEnchanting$lastSent = level;
+            ClientPlayNetworking.send(new LevelPayload(level));
         }
     }
 

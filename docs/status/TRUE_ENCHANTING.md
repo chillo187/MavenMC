@@ -3,8 +3,7 @@ _Owned by the True Enchanting chat. Only that chat edits this file._
 
 **Current:** 0.1.0 in development. Spec approved 2026-12-12 (`docs/specs/TRUE_ENCHANTING.md`). E0 (mod
 skeleton) in `main`; E1 descriptions reworked after the owner review (short, no values, no max level); E2a (reroll button,
-descriptions on table hints) checked by the owner; E2b (items stay in the table) checked by the owner; E4 (grindstone disenchanting) built, owner check pending.
-E3 (choose the level) waits for the owner's choice how the level is picked. Not released.
+descriptions on table hints) checked by the owner; E2b (items stay in the table) checked by the owner; E4 (grindstone disenchanting) checked by the owner; E3 (level slider) built, owner check pending. Not released.
 
 ## Requests to other chats
 - (none)
@@ -26,3 +25,5 @@ E3 (choose the level) waits for the owner's choice how the level is picked. Not 
   block entity, synced to clients, floating render extending the vanilla table renderer, dropped on removal).
 - 2026-12-12: owner checked E2b; fixed: lapis used up by rerolling kept floating. E4 grindstone disenchanting built
   (after Grind Enchantments). E3 postponed until the owner picks the level-choice UI (question asked in chat).
+- 2026-12-12: owner checked E4 (shorter cost label done). E3: slim level slider for the third offer, built in game
+  after the owner rejected drawn mockups ("must see it in game").

@@ -19,3 +19,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   (the item stays, curses stay on it); a book with several enchantments + plain book splits off one; 1 level per
   moved enchantment, shown like the anvil cost (settings).
 - The grindstone cost is shown shorter ("Cost: 2") right under the result, clear of the input slots.
+- E3: a slim level slider under the enchanting table offers sets the level of the third offer (3 up to what the
+  bookshelves allow, max. 30); the enchantments stay random (setting).
+- The level slider is smaller and sits centred in the free strip above the offers (owner review).

@@ -14,7 +14,8 @@
     "PortalParticleMixin",
     "PortalParticleTintMixin",
     "RenderTargetAccessor",
-    "SectionOcclusionGraphViewMixin"
+    "SectionOcclusionGraphViewMixin",
+    "ViewAreaInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

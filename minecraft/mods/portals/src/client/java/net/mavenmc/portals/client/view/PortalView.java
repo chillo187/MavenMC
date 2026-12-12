@@ -454,7 +454,8 @@ public final class PortalView {
                     if (!frustum.isVisible(new AABB(ox, oy, oz, ox + 16, oy + 16, oz + 16))) {
                         continue;
                     }
-                    SectionRenderDispatcher.RenderSection section = area.getRenderSection(net.minecraft.core.SectionPos.asLong(x, y, z));
+                    SectionRenderDispatcher.RenderSection section = ((net.mavenmc.portals.client.mixin.ViewAreaInvoker) area)
+                            .truePortals$getRenderSection(net.minecraft.core.SectionPos.asLong(x, y, z));
                     if (section != null) {
                         found.add(section);
                     }

@@ -29,37 +29,12 @@ jobs:
         run: |
           JARS=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | grep -E 'minecraft|fabric' | grep -v sources)
           CP=$(echo "$JARS" | tr '\n' ':')
-          for c in \
-            net.minecraft.world.item.enchantment.ItemEnchantments \
-            net.minecraft.world.item.enchantment.Enchantment \
-            net.minecraft.world.item.enchantment.EnchantmentHelper \
-            net.minecraft.world.item.component.TooltipProvider \
-            net.minecraft.world.item.ItemStack \
-            net.minecraft.world.item.TooltipFlag \
-            net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback \
-            net.minecraft.client.Minecraft \
-            net.minecraft.client.gui.screens.Screen \
-            net.minecraft.client.gui.screens.inventory.EnchantmentScreen \
-            net.minecraft.world.inventory.EnchantmentMenu \
-            net.minecraft.world.level.block.EnchantingTableBlock \
-            net.minecraft.world.level.block.entity.EnchantingTableBlockEntity \
-            net.minecraft.world.inventory.GrindstoneMenu \
-            net.minecraft.tags.EnchantmentTags \
-            net.minecraft.locale.Language; do
+          for c in net.minecraft.world.entity.player.Player net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.world.inventory.DataSlot net.minecraft.client.gui.components.SpriteIconButton 'net.minecraft.client.gui.components.SpriteIconButton$Builder' net.minecraft.client.gui.components.Button 'net.minecraft.client.gui.components.Button$Builder'; do
             echo "===== $c"
-            javap -cp "$CP" -p "$c" 2>&1 | head -150 || echo "MISSING $c"
+            javap -cp "$CP" -p "$c" 2>&1 | grep -v lambda | head -220 || echo "MISSING $c"
           done
-          for c in net.minecraft.world.item.enchantment.ItemEnchantments net.minecraft.world.item.enchantment.Enchantment; do
+          for c in net.minecraft.client.gui.screens.inventory.EnchantmentScreen net.minecraft.world.inventory.EnchantmentMenu; do
             echo "===== CODE $c"
-            javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-z].*\(|invoke|getstatic' | head -200
-          done
-          echo "===== VANILLA ENCHANTMENT JSON"
-          for j in $JARS; do
-            if unzip -l "$j" 2>/dev/null | grep -q 'data/minecraft/enchantment/sharpness.json'; then
-              for f in $(unzip -l "$j" | grep -o 'data/minecraft/enchantment/[a-z_]*\.json'); do
-                echo "--- $f"; unzip -p "$j" "$f" | tr -d ' \n'; echo
-              done
-              break
-            fi
+            javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-z].*\(|invoke|getstatic|getfield|putfield|ldc|bipush|iconst|if_|goto' | head -400
           done
           exit 0

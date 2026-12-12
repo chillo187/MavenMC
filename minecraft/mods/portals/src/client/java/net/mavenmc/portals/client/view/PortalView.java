@@ -17,6 +17,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.GlobalSettingsUniform;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+import net.mavenmc.portals.client.mixin.GameRendererViewAccessor;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -91,6 +93,8 @@ public final class PortalView {
     }
 
     private static GlobalSettingsUniform globals;
+    private static ProjectionMatrixBuffer projectionBuffer;
+    private static ProjectionMatrixBuffer mainProjection;
     private static com.mojang.renderpearl.api.buffers.GpuBuffer mainGlobals;
     private static int gWidth;
     private static int gHeight;
@@ -211,12 +215,24 @@ public final class PortalView {
                 globals = new GlobalSettingsUniform();
             }
             globals.update(gWidth, gHeight, gGlint, gTime, gPartial, gBlur, camera.position(), gRgss);
+            // Own projection buffer as well: the main picture writes the shared one again in the same frame, and the
+            // graphics card may only draw later (owner's test 2026-12-12: the main world was cut by the portal's plane).
+            GameRendererViewAccessor buffers = (GameRendererViewAccessor) gameRenderer;
+            mainProjection = buffers.truePortals$levelProjectionMatrixBuffer();
+            if (projectionBuffer == null) {
+                projectionBuffer = new ProjectionMatrixBuffer("true_portals portal view");
+            }
+            buffers.truePortals$setLevelProjectionMatrixBuffer(projectionBuffer);
             gameRenderer.renderLevel();
         } catch (RuntimeException e) {
             LOGGER.error("Portal view failed, switched off", e);
             enabled = false;
         } finally {
             rendering = false;
+            if (mainProjection != null) {
+                ((GameRendererViewAccessor) gameRenderer).truePortals$setLevelProjectionMatrixBuffer(mainProjection);
+                mainProjection = null;
+            }
             if (mainGlobals != null) {
                 RenderSystem.setGlobalSettingsUniform(mainGlobals);
                 mainGlobals = null;

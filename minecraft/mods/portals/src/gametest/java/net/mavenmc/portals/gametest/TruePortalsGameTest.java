@@ -6,6 +6,7 @@ import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.editor.PortalEditor;
 import net.mavenmc.portals.editor.PortalInfoPayload;
+import net.mavenmc.portals.frame.PortalFrames;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.label.LabelText;
 import net.mavenmc.portals.label.PortalLabel;
@@ -34,8 +35,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -518,6 +521,32 @@ public final class TruePortalsGameTest {
         LabelText toB = PortalLabels.text(level, PortalLabels.of(level, a).orElseThrow());
         helper.assertValueEqual("Village", toB.text(), "with frequency: the counterpart's name");
         helper.assertValueEqual(0xFF0000, PortalLabels.text(level, PortalLabels.of(level, b).orElseThrow()).rgb(), "red text");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theEditorChangesTheFrameAndThePortalStaysOpen(GameTestHelper helper) {
+        BlockPos portal = buildPortal(helper, 0, 1);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = playerIn(helper, portal.offset(0, 0, -2));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PortalEditor.stick()));
+        player.setGameMode(GameType.SURVIVAL);
+        helper.assertValueEqual(PortalFrames.Result.NOT_ALLOWED, PortalEditor.setFrame(player, portal, "minecraft:glowstone"),
+                "survival may not change the frame");
+        player.setGameMode(GameType.CREATIVE);
+        helper.assertValueEqual(PortalFrames.Result.NOT_ALLOWED, PortalEditor.setFrame(player, portal, "minecraft:sand"), "falling block");
+        helper.assertValueEqual(PortalFrames.Result.NOT_ALLOWED, PortalEditor.setFrame(player, portal, "minecraft:chest"), "block entity");
+        helper.assertValueEqual(PortalFrames.Result.CHANGED, PortalEditor.setFrame(player, portal, "minecraft:glowstone"), "glowstone frame");
+        helper.assertTrue(level.getBlockState(portal.below()).is(Blocks.GLOWSTONE), "bottom frame is glowstone");
+        helper.assertTrue(level.getBlockState(portal.offset(-1, 0, 0)).is(Blocks.GLOWSTONE), "side frame is glowstone");
+        // A shape update from the glowstone frame must not close the portal (vanilla would: it is no obsidian).
+        BlockState after = level.getBlockState(portal).updateShape(level, level, portal, Direction.DOWN, portal.below(),
+                level.getBlockState(portal.below()), level.getRandom());
+        helper.assertTrue(after.getBlock() instanceof NetherPortalBlock, "still open after a shape update");
+        helper.assertValueEqual("minecraft:glowstone", PortalEditor.info(level, portal).orElseThrow().frameBlock(), "editor shows the frame");
+        // Frame broken = portal gone (owner rule).
+        level.setBlock(portal.below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        helper.assertFalse(level.getBlockState(portal.above()).getBlock() instanceof NetherPortalBlock, "closed after the frame broke");
         helper.succeed();
     }
 }

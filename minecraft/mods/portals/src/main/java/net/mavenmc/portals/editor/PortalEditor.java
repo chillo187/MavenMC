@@ -8,6 +8,7 @@ import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.config.PortalsConfig;
+import net.mavenmc.portals.frame.PortalFrames;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.frequency.FrequencyEntry;
 import net.mavenmc.portals.label.PortalLabel;
@@ -20,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +29,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -54,6 +57,9 @@ public final class PortalEditor {
         ServerPlayNetworking.registerGlobalReceiver(SetFrequencyPayload.TYPE,
                 (payload, context) -> setFrequency(context.player(), payload.pos(), payload.code()));
         PayloadTypeRegistry.serverboundPlay().register(SetLabelPayload.TYPE, SetLabelPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SetFramePayload.TYPE, SetFramePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SetFramePayload.TYPE,
+                (payload, context) -> setFrame(context.player(), payload.pos(), payload.block()));
         ServerPlayNetworking.registerGlobalReceiver(SetLabelPayload.TYPE, (payload, context) ->
                 setLabel(context.player(), payload.pos(), payload.name(), payload.color(), payload.range(), payload.destination()));
     }
@@ -111,6 +117,25 @@ public final class PortalEditor {
         return done;
     }
 
+    /**
+     * The editor gives the portal another frame block (TP8d). Creative mode only for now: in survival it would turn
+     * obsidian into any block for free (survival players get frames through blueprints later).
+     */
+    public static PortalFrames.Result setFrame(ServerPlayer player, BlockPos pos, String blockId) {
+        if (!mayEdit(player, pos)) {
+            return PortalFrames.Result.NO_PORTAL;
+        }
+        if (!player.getAbilities().instabuild) {
+            open(player, pos, "true_portals.frame.creative_only");
+            return PortalFrames.Result.NOT_ALLOWED;
+        }
+        Identifier id = Identifier.tryParse(blockId);
+        Block block = id == null ? Blocks.AIR : BuiltInRegistries.BLOCK.getValue(id);
+        PortalFrames.Result result = PortalFrames.change(player.level(), pos, block);
+        open(player, pos, result == PortalFrames.Result.NOT_ALLOWED ? "true_portals.frame.not_allowed" : "");
+        return result;
+    }
+
     /** Portal Stick in a hand, block loaded, in reach and a portal. */
     private static boolean mayEdit(ServerPlayer player, BlockPos pos) {
         ServerLevel level = player.level();
@@ -147,6 +172,16 @@ public final class PortalEditor {
                 blocks++;
             }
         }
+        byte[] mask = new byte[(width * height + 7) / 8];
+        for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (level.getBlockState(p).is(block)) {
+                int u = lying || sizeZ == 1 ? p.getX() - box.minX() : p.getZ() - box.minZ();
+                int v = lying ? box.maxZ() - p.getZ() : p.getY() - box.minY();
+                int bit = v * width + u;
+                mask[bit / 8] |= (byte) (1 << (bit % 8));
+            }
+        }
+        String frameBlock = BuiltInRegistries.BLOCK.getKey(PortalFrames.frameOf(level, pos)).toString();
         PortalsConfig config = TruePortals.config();
         Optional<FixedLink> link = lying ? Optional.empty() : FixedPortalLinks.linkOf(level, pos);
         String targetDimension = link.map(FixedLink::targetDimension).orElse("");
@@ -161,6 +196,6 @@ public final class PortalEditor {
                 works, linked, frequency.map(FrequencyEntry::code).orElse(-1), partner.map(FrequencyEntry::dimension).orElse(""),
                 partner.map(p -> BlockPos.of(p.anchor())).orElse(BlockPos.ZERO), label.map(PortalLabel::name).orElse(""),
                 label.map(PortalLabel::color).orElse(PortalLabel.WHITE), label.map(PortalLabel::range).orElse(PortalLabel.DEFAULT_RANGE),
-                label.map(PortalLabel::destination).orElse(false), ""));
+                label.map(PortalLabel::destination).orElse(false), frameBlock, mask, ""));
     }
 }

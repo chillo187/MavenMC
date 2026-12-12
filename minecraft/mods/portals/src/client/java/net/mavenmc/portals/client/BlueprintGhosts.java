@@ -98,7 +98,6 @@ final class BlueprintGhosts {
         }
         if (clicked) {
             ClientPlayNetworking.send(new PlaceGhostBlockPayload(hover.cell().pos(), hover.hand() == InteractionHand.OFF_HAND ? 1 : 0));
-            minecraft.player.swing(hover.hand());
         }
     }
 

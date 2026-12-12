@@ -130,6 +130,7 @@ public final class PortalView {
 
     public static boolean debugThumbnail;
     public static boolean debugZeroOffset;
+    public static boolean debugNoIndirect;
 
     /** Time of the last second picture in milliseconds (0 without one). */
     public static double lastMillis() {
@@ -231,7 +232,18 @@ public final class PortalView {
                 globals = new GlobalSettingsUniform();
             }
             globals.update(gWidth, gHeight, gGlint, gTime, gPartial, gBlur, camera.position(), gRgss);
-            gameRenderer.renderLevel();
+            boolean indirect = state.shouldUseMultiDrawIndirectForTerrain;
+            if (debugNoIndirect) {
+                state.shouldUseMultiDrawIndirectForTerrain = false;
+            }
+            if (debugPasses < 3) {
+                LOGGER.info("indirect terrain: {}", indirect);
+            }
+            try {
+                gameRenderer.renderLevel();
+            } finally {
+                state.shouldUseMultiDrawIndirectForTerrain = indirect;
+            }
         } catch (RuntimeException e) {
             LOGGER.error("Portal view failed, switched off", e);
             enabled = false;

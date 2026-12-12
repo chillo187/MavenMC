@@ -344,6 +344,15 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
   portals (blueprints keep them, field `style`); free like every edit. A portal built at the destination takes the look
   and particles of the portal the traveller came from.
 
+### Blueprint blocks and preview (owner feedback 2026-12-12, second look)
+- Blueprint blocks are drawn in full block size.
+- With a block in hand, the blueprint under the crosshair lights up (white) when the block is its frame block and turns
+  red when it is another block. Right-click sets the block exactly into the aimed blueprint cell, also in the air, in
+  the blueprint's state (not turned by the view direction); a wrong block is set anyway. The server checks reach, the
+  blueprint cell, a free cell and the block item; one item is used up in survival (`PlaceGhostBlockPayload`).
+- Designer previews show colour, portal look and animated particles (the vanilla particle texture in the portal
+  colour). The portal block states use variants again (multipart showed the wrong texture in previews).
+
 ### TP5a / TP6a – destinations and network (owner 2026-12-12: "build as recommended")
 The designer's row "Destination" (◀ ▶) chooses **Standard** (overworld ↔ nether, same colour, Smart Return, fixed links),
 **Frequency** (TP8b), **Coordinates** (TP5a: a fixed place – dimension, x/y/z, view direction, "Use my position" as in

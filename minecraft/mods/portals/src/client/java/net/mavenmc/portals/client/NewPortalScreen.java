@@ -317,7 +317,7 @@ public final class NewPortalScreen extends Screen {
         // The control block blinks in the preview: there it becomes the middle of the bottom frame.
         PortalPreview.draw(graphics, this.left + PAD, this.top + PREVIEW_TOP, WIDTH - 2 * PAD, PREVIEW_HEIGHT,
                 (u, v) -> u >= 0 && v >= 0 && u < portalWidth && v < portalHeight && mask[u][v], portalWidth, portalHeight,
-                PortalColor.values()[color], surface, frameBlock(), (portalWidth - 1) / 2, -1);
+                PortalColor.values()[color], surface, particle, frameBlock(), (portalWidth - 1) / 2, -1);
         Component line = !message.isEmpty() ? Component.translatable(message)
                 : blueprintMode() ? Component.translatable("true_portals.designer.blueprint_progress", target.done(), target.total())
                 : null;

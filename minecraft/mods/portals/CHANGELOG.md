@@ -45,3 +45,6 @@
 - Lighting a blueprint with a bucket only empties the bucket, nothing is poured out.
 - Portal look: nether (colourable), water, lava or end portal, standing and lying; particles automatic per look or one
   of 16 vanilla particles, tinted in the portal colour.
+- Blueprint blocks in full size; with a block in hand the aimed blueprint lights up (right block) or turns red (wrong
+  block); right-click sets the block exactly into the blueprint, also in the air.
+- The designer previews show the colour, the portal look and the particles.

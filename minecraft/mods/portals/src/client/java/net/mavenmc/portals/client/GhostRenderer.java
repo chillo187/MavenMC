@@ -16,14 +16,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Draws see-through blueprint blocks (TP8g, owner feedback 2026-12-12): every ghost is a slightly smaller cube with the
+ * Draws see-through blueprint blocks (TP8g, owner feedback 2026-12-12): every ghost is a full-size cube with the
  * block's texture, tinted and half transparent, so the player sees which block goes where without it looking like a
  * real block. Drawn as custom geometry in the level's submit phase (Fabric {@code LevelRenderEvents.COLLECT_SUBMITS}).
  */
 final class GhostRenderer {
     private static final RenderType TYPE = RenderTypes.entityTranslucent(TextureAtlas.LOCATION_BLOCKS);
     private static final int FULL_BRIGHT = 0xF000F0;
-    private static final float INSET = 0.06F;
+    /** Full block size (owner feedback 2026-12-12), a hair bigger so the faces do not flicker against real blocks. */
+    private static final float INSET = -0.002F;
     /** Ghosts further away than this are not drawn. */
     private static final double RANGE = 96;
 

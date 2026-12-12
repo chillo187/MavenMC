@@ -54,6 +54,11 @@ public final class TruePortalsClient implements ClientModInitializer {
             BlueprintPlacement.cancel();
         });
         ClientTickEvents.START_CLIENT_TICK.register(BlueprintPlacement::tick);
+        ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
+            if (!BlueprintPlacement.active()) {
+                BlueprintGhosts.tick(minecraft);
+            }
+        });
         ClientTickEvents.END_CLIENT_TICK.register(AimLabelHud::tick);
         ClientPlayNetworking.registerGlobalReceiver(BlueprintGhostsPayload.TYPE, (payload, context) -> BlueprintGhosts.accept(payload));
         LevelRenderEvents.COLLECT_SUBMITS.register(GhostRenderer::collect);

@@ -317,7 +317,7 @@ public final class PortalEditorScreen extends Screen {
     private void extractPreview(GuiGraphicsExtractor graphics) {
         PortalPreview.draw(graphics, this.left + PAD, this.top + PREVIEW_TOP, WIDTH - 2 * PAD, PREVIEW_HEIGHT, info::portalAt,
                 info.width(), info.height(), PortalColor.values()[info.color()],
-                surface(), frameBlock());
+                surface(), particle(), frameBlock());
     }
 
     public String currentFrame() {

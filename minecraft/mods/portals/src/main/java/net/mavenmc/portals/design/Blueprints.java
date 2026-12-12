@@ -33,6 +33,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -327,7 +328,7 @@ public final class Blueprints {
             for (BlockPos pos : blueprint.plan().frame()) {
                 BlockState state = level.isLoaded(pos) ? level.getBlockState(pos) : null;
                 if (state == null || !(state.is(frame) || pos.equals(blueprint.controlPos()) && state.is(PortalDesigner.block()))) {
-                    list.add(new BlueprintGhostsPayload.Ghost(pos, id));
+                    list.add(new BlueprintGhostsPayload.Ghost(pos, id, blueprint.control()));
                 }
             }
         }
@@ -341,6 +342,44 @@ public final class Blueprints {
                 }
             }
         }
+    }
+
+    /** Result of right-clicking a blueprint block. */
+    public enum GhostResult { PLACED, WRONG_BLOCK_PLACED, INVALID }
+
+    /**
+     * Right-click on a blueprint block with a block in hand (owner feedback 2026-12-12): the block goes exactly into
+     * that cell – also in the air – the right one as the blueprint wants it (its default state, not turned by the view),
+     * another block anyway (the blueprint shows it red beforehand). Checked: reach, a missing frame cell of a blueprint
+     * in this dimension, a free cell and a block item; one item is used up in survival.
+     */
+    public static GhostResult placeGhost(ServerPlayer player, BlockPos pos, InteractionHand hand) {
+        ServerLevel level = player.level();
+        ItemStack stack = player.getItemInHand(hand);
+        if (!(stack.getItem() instanceof BlockItem item) || player.isSpectator() || !level.isLoaded(pos)
+                || player.getEyePosition().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos))
+                        > (player.blockInteractionRange() + 1) * (player.blockInteractionRange() + 1)) {
+            return GhostResult.INVALID;
+        }
+        BlockState there = level.getBlockState(pos);
+        if (!(there.isAir() || there.canBeReplaced()) || !level.mayInteract(player, pos)) {
+            return GhostResult.INVALID;
+        }
+        String dim = key(level.dimension());
+        for (Blueprint blueprint : BlueprintData.get(level.getServer()).blueprints()) {
+            if (!blueprint.dimension().equals(dim) || !blueprint.plan().frame().contains(pos)) {
+                continue;
+            }
+            Block frame = frame(blueprint);
+            boolean right = item.getBlock() == frame;
+            BlockState state = item.getBlock().defaultBlockState();
+            level.setBlock(pos, state, Block.UPDATE_ALL);
+            stack.consume(1, player);
+            level.playSound(null, pos, state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
+            sync(level.getServer());
+            return right ? GhostResult.PLACED : GhostResult.WRONG_BLOCK_PLACED;
+        }
+        return GhostResult.INVALID;
     }
 
     private static void sendGhosts(ServerPlayer player) {

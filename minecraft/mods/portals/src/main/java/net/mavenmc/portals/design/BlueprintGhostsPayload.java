@@ -18,15 +18,15 @@ public record BlueprintGhostsPayload(List<Ghost> ghosts) implements CustomPacket
     public static final StreamCodec<FriendlyByteBuf, BlueprintGhostsPayload> CODEC =
             CustomPacketPayload.codec(BlueprintGhostsPayload::write, BlueprintGhostsPayload::read);
 
-    /** One missing block: where and which block (id). */
-    public record Ghost(BlockPos pos, String block) {
+    /** One missing block: where, which block (id) and the blueprint it belongs to (its control block). */
+    public record Ghost(BlockPos pos, String block, long control) {
     }
 
     private static BlueprintGhostsPayload read(FriendlyByteBuf buf) {
         int size = Math.min(buf.readVarInt(), MAX);
         List<Ghost> ghosts = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            ghosts.add(new Ghost(buf.readBlockPos(), buf.readUtf(256)));
+            ghosts.add(new Ghost(buf.readBlockPos(), buf.readUtf(256), buf.readLong()));
         }
         return new BlueprintGhostsPayload(ghosts);
     }
@@ -37,6 +37,7 @@ public record BlueprintGhostsPayload(List<Ghost> ghosts) implements CustomPacket
         for (int i = 0; i < size; i++) {
             buf.writeBlockPos(ghosts.get(i).pos());
             buf.writeUtf(ghosts.get(i).block(), 256);
+            buf.writeLong(ghosts.get(i).control());
         }
     }
 

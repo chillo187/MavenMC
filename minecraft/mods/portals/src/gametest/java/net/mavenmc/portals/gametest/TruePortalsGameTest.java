@@ -45,6 +45,7 @@ import net.minecraft.util.BlockUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -720,6 +721,30 @@ public final class TruePortalsGameTest {
                 PortalOrientation.NORTH_SOUTH.ordinal(), 0, "minecraft:glowstone", "", -1, 0, "minecraft:flint_and_steel", control,
                 Direction.NORTH.get2DDataValue(), 0);
         helper.assertValueEqual(Blueprints.Result.BLOCKED, PortalDesigner.blueprint(player, onControl), "not over the control block");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void rightClickingABlueprintBlockSetsItExactlyThere(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos control = placeControl(helper, 3, 2);
+        ServerPlayer player = playerIn(helper, control.offset(0, 0, 3));
+        player.setGameMode(GameType.SURVIVAL);
+        PortalDesigner.blueprint(player, blueprint(control));
+        BlockPos right = control.north().offset(-1, 1, 0);
+        BlockPos wrong = control.north().offset(-1, 2, 0);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLOWSTONE, 2));
+        helper.assertValueEqual(Blueprints.GhostResult.PLACED, Blueprints.placeGhost(player, right, InteractionHand.MAIN_HAND), "right block");
+        helper.assertTrue(level.getBlockState(right).is(Blocks.GLOWSTONE), "set in its cell");
+        helper.assertValueEqual(1, player.getMainHandItem().getCount(), "one used up");
+        helper.assertValueEqual(Blueprints.GhostResult.INVALID, Blueprints.placeGhost(player, right, InteractionHand.MAIN_HAND), "cell taken");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
+        helper.assertValueEqual(Blueprints.GhostResult.WRONG_BLOCK_PLACED, Blueprints.placeGhost(player, wrong, InteractionHand.MAIN_HAND),
+                "a wrong block can be set anyway");
+        helper.assertTrue(level.getBlockState(wrong).is(Blocks.DIRT), "dirt set");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GLOWSTONE));
+        helper.assertValueEqual(Blueprints.GhostResult.INVALID, Blueprints.placeGhost(player, control.above(5), InteractionHand.MAIN_HAND),
+                "not a blueprint block");
         helper.succeed();
     }
 

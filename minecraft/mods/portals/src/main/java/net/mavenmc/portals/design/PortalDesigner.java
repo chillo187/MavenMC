@@ -50,6 +50,9 @@ public final class PortalDesigner {
         PayloadTypeRegistry.clientboundPlay().register(OpenDesignerPayload.TYPE, OpenDesignerPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(DesignerMessagePayload.TYPE, DesignerMessagePayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(BlueprintGhostsPayload.TYPE, BlueprintGhostsPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(PlaceGhostBlockPayload.TYPE, PlaceGhostBlockPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(PlaceGhostBlockPayload.TYPE, (payload, context) -> Blueprints.placeGhost(context.player(),
+                payload.pos(), payload.hand() == 1 ? net.minecraft.world.InteractionHand.OFF_HAND : net.minecraft.world.InteractionHand.MAIN_HAND));
         PayloadTypeRegistry.serverboundPlay().register(BuildPortalPayload.TYPE, BuildPortalPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(BuildPortalPayload.TYPE, (payload, context) -> handle(context.player(), payload));
         Blueprints.register();

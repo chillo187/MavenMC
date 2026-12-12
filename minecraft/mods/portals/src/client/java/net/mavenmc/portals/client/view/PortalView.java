@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.mavenmc.portals.TruePortals;
@@ -16,6 +17,8 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -51,6 +54,8 @@ public final class PortalView {
     private static PortalViewTexture texture;
     /** The portal whose surface shows the picture in this frame, or null. */
     private static ViewLinksPayload.Link shown;
+    private static final List<SectionRenderDispatcher.RenderSection> visibleBackup = new ArrayList<>();
+    private static final List<SectionRenderDispatcher.RenderSection> nearbyBackup = new ArrayList<>();
     private static long lastNanos;
     private static long totalNanos;
     private static int frames;
@@ -139,7 +144,6 @@ public final class PortalView {
             camera = new PortalCamera();
         }
         DeltaTracker delta = minecraft.getDeltaTracker();
-        float partial = delta.getGameTimeDeltaPartialTick(true);
         rendering = true;
         try {
             camera.setLevel(minecraft.level);
@@ -149,7 +153,17 @@ public final class PortalView {
             camera.extractRenderState(view, delta);
             view.fogType = main.fogType;
             view.fogData = main.fogData;
-            minecraft.levelExtractor.extract(delta, camera, partial);
+            // The level is not extracted a second time: that would move the section grid to the other end and back every
+            // frame. Only the list of sections to draw is taken for the portal camera's frustum from the same graph.
+            LevelRenderer levelRenderer = minecraft.levelRenderer;
+            visibleBackup.clear();
+            visibleBackup.addAll(levelRenderer.visibleSections());
+            nearbyBackup.clear();
+            nearbyBackup.addAll(levelRenderer.nearbyVisibleSections());
+            levelRenderer.visibleSections().clear();
+            levelRenderer.nearbyVisibleSections().clear();
+            levelRenderer.sectionOcclusionGraph().addSectionsInFrustum(camera.getCullFrustum(), levelRenderer.visibleSections(),
+                    levelRenderer.nearbyVisibleSections());
             state.cameraRenderState = view;
             gameRenderer.renderLevel();
         } catch (RuntimeException e) {
@@ -158,8 +172,11 @@ public final class PortalView {
         } finally {
             rendering = false;
             state.cameraRenderState = main;
-            minecraft.levelExtractor.extract(delta, gameRenderer.mainCamera(), partial);
-            state.cameraRenderState = main;
+            LevelRenderer levelRenderer = minecraft.levelRenderer;
+            levelRenderer.visibleSections().clear();
+            levelRenderer.visibleSections().addAll(visibleBackup);
+            levelRenderer.nearbyVisibleSections().clear();
+            levelRenderer.nearbyVisibleSections().addAll(nearbyBackup);
         }
         shown = best;
         lastNanos = System.nanoTime() - start;

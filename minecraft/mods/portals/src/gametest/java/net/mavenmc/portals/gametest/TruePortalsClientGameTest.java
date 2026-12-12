@@ -290,8 +290,12 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             net.mavenmc.portals.frequency.Frequencies.set(server.overworld(), new BlockPos(bx + 1, y + 1, z), 4242);
         });
         world.getServer().runCommand("tp @a " + (ax + 2) + " " + y + " " + (z + 7) + " 180 0");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
         context.waitTicks(80);
         world.getConnection().waitForChunksRender();
+        context.takeScreenshot("true_portals-view-0-off-first");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
+        context.waitTicks(40);
         context.takeScreenshot("true_portals-view-on");
         world.getServer().runCommand("tp @a " + (ax + 5) + " " + y + " " + (z + 5) + " 150 10");
         context.waitTicks(20);

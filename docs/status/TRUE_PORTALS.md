@@ -2,7 +2,7 @@
 _Owned by the True Portals chat. Only that chat edits this file._
 
 **Current (2026-12-11):** TP1 (Smart Return, piglin switch) checked by the owner. TP2 built: fixed links (setting,
-off by default, for players, mobs and items); admin commands removed again (owner 2026-12-11: editing comes later as an item with a GUI). TP3a built (free upright portal shapes, off by default). TP3b built and reworked (lying portals: vanilla's nether portal block 1:1 but lying, setting off by default, no restart). TP4a built (portal types from datapacks loaded and checked). TP4b built (portal colours with dyes; coloured particles, portal screen effect and loading screen). Owner rule 2026-12-11: only obsidian frames make portals in the game world; setting "Frame blocks" and the datapack ignition removed, TP4c/TP4d dropped. TP8a built: Portal Stick (creative only) opens the portal editor (portal info, 16 colours free, link display). Colour = counterpart built (portals only lead to portals of their colour; recolouring a linked portal removes the link after a warning). TP8b built: frequency codes in the editor (pairs, any dimension, no teleport without counterpart). TP8c built: name tags (name, colour, range or aim only, name or destination). TP8d built: portal designer (preview, rows, frame change in creative, stick recipe). TP8e built: block list with creative categories. TP8f built: Portal Control Block + designer for new portals (form, orientation, size, build directly in creative). Next: TP8g blueprints (plan TP8d–TP8h in the spec). Owner checks visually later, collected. Shared mixin targets:
+off by default, for players, mobs and items); admin commands removed again (owner 2026-12-11: editing comes later as an item with a GUI). TP3a built (free upright portal shapes, off by default). TP3b built and reworked (lying portals: vanilla's nether portal block 1:1 but lying, setting off by default, no restart). TP4a built (portal types from datapacks loaded and checked). TP4b built (portal colours with dyes; coloured particles, portal screen effect and loading screen). Owner rule 2026-12-11: only obsidian frames make portals in the game world; setting "Frame blocks" and the datapack ignition removed, TP4c/TP4d dropped. TP8a built: Portal Stick (creative only) opens the portal editor (portal info, 16 colours free, link display). Colour = counterpart built (portals only lead to portals of their colour; recolouring a linked portal removes the link after a warning). TP8b built: frequency codes in the editor (pairs, any dimension, no teleport without counterpart). TP8c built: name tags (name, colour, range or aim only, name or destination). TP8d built: portal designer (preview, rows, frame change in creative, stick recipe). TP8e built: block list with creative categories. TP8f built: Portal Control Block + designer for new portals (form, orientation, size, build directly in creative). TP8g built: blueprints (hologram, building block by block, lighting, finish now, cancel; control block recipe). Next: TP8h ignition per portal (plan in the spec). Owner checks visually later, collected. Shared mixin targets:
 `NetherPortalBlock.getExitPortal`, `NetherPortalBlock.randomTick`, `NetherPortalBlock.updateShape`, `NetherPortalBlock.createBlockStateDefinition/getPortalDestination/animateTick`, `BaseFireBlock.onPlace`,
 `PoiTypes.forState/hasPoi`; client: `Hud.extractPortalOverlay`, `LevelLoadingScreen.getNetherPortalSprite`, `PortalParticle.<init>`; `PortalForcer.findClosestPortalPosition` (colour filter); accessors `Display.setBillboardConstraints/setViewRange`, `TextDisplay.setText`.
 The resource file `assets/minecraft/blockstates/nether_portal.json` is overridden (colour variants).
@@ -19,3 +19,18 @@ public repositories.
 
 ## History
 - 2026-12-11: chat started; P0 analysis and spec draft; owner approved all recommendations; TP1 built and checked by the owner; TP2 built (fixed links off by default, for everything); commands removed on the owner's request; owner checks later in one go; TP3a and TP3b built; TP4a built; TP4b portal colours approved and built; obsidian-only rule, frame-block setting and ignition removed.
+
+## Visual tests for the owner (collected, run together at the end)
+The owner runs all visual tests in one go later (owner rule 2026-12-12: list them only at the end). Start:
+`cd D:\MavenMC` → `git pull` → `cd D:\MavenMC\minecraft` → `.\gradlew.bat :mods:modmenu:runClient`.
+1. Smart Return, piglin switch, boat/horse through a portal, fixed links (TP1/TP2).
+2. Free shapes (obsidian arch/circle, crying obsidian does not open) and lying portals (TP3).
+3. Colours with dye (particles, screen effect, loading screen, purple = original, dark colours), same colour = counterpart,
+   warning on a linked portal (TP4b).
+4. Portal Stick (creative tab and recipe) and designer: preview, colour arrows, frame change to glowstone (stays open,
+   breaking a frame block closes it), block list tabs and search, name tag settings, frequency (pairs, "in use", no
+   counterpart), name tags (floating, portal colour, only when aimed at, destination) (TP8a–TP8e).
+5. Portal Control Block: designer arrows and preview, build arch/circle/lying directly, "space taken" in front of a wall,
+   texture (TP8f).
+6. Blueprints: place in survival, holograms, build the frame, light it, finish now in creative, cancel, control block
+   recipe (TP8g).

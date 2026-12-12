@@ -97,6 +97,16 @@ public final class PortalBuilder {
                 return Result.BLOCKED;
             }
         }
+        place(level, plan, control, orientation, color, frameBlock);
+        return Result.BUILT;
+    }
+
+    /**
+     * Places frame and surface of a plan (no checks): missing frame blocks are set (the control block becomes one), the
+     * surface replaces air or fire. Used by "Build directly" and by finished blueprints.
+     */
+    public static void place(ServerLevel level, Plan plan, BlockPos control, PortalOrientation orientation, PortalColor color,
+                             Block frameBlock) {
         BlockState frame = frameBlock.defaultBlockState();
         BlockState surface = orientation == PortalOrientation.LYING
                 ? LyingPortals.block().defaultBlockState()
@@ -112,15 +122,16 @@ public final class PortalBuilder {
         data.frames().add(new PortalFrame(dim, box, plan.portal().get(0).asLong(), BuiltInRegistries.BLOCK.getKey(frameBlock).toString()));
         data.setDirty();
         for (BlockPos pos : plan.frame()) {
-            level.setBlock(pos, frame, Block.UPDATE_ALL);
+            if (!level.getBlockState(pos).is(frameBlock)) {
+                level.setBlock(pos, frame, Block.UPDATE_ALL);
+            }
         }
         for (BlockPos pos : plan.portal()) {
             level.setBlock(pos, surface, FLAGS);
         }
-        return Result.BUILT;
     }
 
-    private static boolean free(ServerLevel level, BlockPos pos, BlockPos control) {
+    static boolean free(ServerLevel level, BlockPos pos, BlockPos control) {
         if (pos.equals(control)) {
             return true;
         }

@@ -29,3 +29,5 @@
 - Frame block list with the creative inventory's categories as tabs, search inside a tab, current block marked (TP8e).
 - Portal Control Block (creative inventory): right-click opens the designer for a new portal – form (rectangle, arch,
   circle), orientation, size, colour, frame block, name and frequency – and "Build directly" in creative mode (TP8f).
+- Blueprints: "Place blueprint" shows the designed portal as a hologram; build the frame block by block and light it.
+  Creative: "Finish now". Portal Control Block recipe: obsidian corners, amethyst shard sides, ender pearl middle (TP8g).

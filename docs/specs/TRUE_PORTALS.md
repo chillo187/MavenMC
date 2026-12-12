@@ -279,7 +279,7 @@ tabs of type CATEGORY, contents rebuilt like the creative inventory does, only c
 "All blocks"; the search filters inside the chosen tab; the current frame block is marked.
 
 **TP8f (built, owner decisions 2026-12-12):** block `true_portals:portal_control` ("Portal-Control-Block", creative
-inventory only until the blueprints bring a recipe – C; drops itself, pickaxe). It stores the direction the player looked
+inventory, recipe since TP8g – C; drops itself, pickaxe). It stores the direction the player looked
 when placing it; right-click opens the designer for a **new** portal (`OpenDesignerPayload`): preview, ◀ ▶ for form
 (rectangle, arch, circle), orientation (north–south, east–west, lying; default = across the view direction – B), width
 and height (inner size 1–21; depth for lying), colour, frame block (block list), name and frequency. "Build directly"
@@ -288,6 +288,16 @@ block (A); an upright portal stands across the facing, a lying one lies on the c
 the player; frame = every in-plane neighbour of the form (corners included). Nothing is overwritten (every cell must be
 air or replaceable, else "space taken"). The portal is remembered in `true_portals:frames` (also obsidian), so designed
 arches and circles stay open without the free-shapes setting.
+
+**TP8g (built, owner decisions 2026-12-12):** "Place blueprint" in the designer for a new portal (survival and creative):
+the blueprint (SavedData `true_portals:blueprints`) is shown as a hologram of vanilla block display entities (tag
+`true_portals.blueprint`): every missing frame block as a small glowing copy, the surface as the portal block in its
+colour (decision A; a full-size ghost preview can follow later). Players set the real blocks (wrong blocks do not count);
+fire inside the finished frame (`BaseFireBlock.onPlace`, before free shapes and vanilla) opens the designed portal with
+colour, name and frequency, the control block becomes the bottom frame. Right-click on the control block shows the
+blueprint (read only) with its progress, "Finish now" (creative) and "Cancel blueprint"; breaking the control block ends
+the blueprint. Holograms are synced every 20 ticks for loaded blueprints. Recipe of the control block (decision B):
+obsidian in the corners, amethyst shards at the sides, an ender pearl in the middle.
 
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.

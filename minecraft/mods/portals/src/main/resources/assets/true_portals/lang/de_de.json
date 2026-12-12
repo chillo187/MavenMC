@@ -80,10 +80,17 @@
   "true_portals.designer.height": "Höhe: %s",
   "true_portals.designer.depth": "Tiefe: %s",
   "true_portals.designer.build": "Direkt bauen",
-  "true_portals.designer.creative_only": "Direkt bauen geht nur im Kreativ-Modus (Blaupausen folgen)",
+  "true_portals.designer.creative_only": "Geht nur im Kreativ-Modus",
   "true_portals.designer.invalid": "Diese Einstellungen lassen sich nicht bauen",
   "true_portals.designer.blocked": "Platz belegt: Das Portal würde Blöcke überschreiben",
   "true_portals.designer.built": "Portal gebaut",
   "true_portals.designer.built_frequency_in_use": "Portal gebaut – Frequenz schon belegt, nicht gesetzt",
-  "true_portals.designer.hint": "Der Control-Block wird zur Mitte der Unterkante"
+  "true_portals.designer.hint": "Der Control-Block wird zur Mitte der Unterkante",
+  "true_portals.designer.blueprint": "Blaupause setzen",
+  "true_portals.designer.blueprint_title": "Blaupause",
+  "true_portals.designer.blueprint_placed": "Blaupause gesetzt",
+  "true_portals.designer.blueprint_cancelled": "Blaupause abgebrochen",
+  "true_portals.designer.blueprint_cancel": "Blaupause abbrechen",
+  "true_portals.designer.finish_now": "Sofort fertigstellen",
+  "true_portals.designer.blueprint_progress": "%s von %s Rahmenblöcken gesetzt – fertig bauen und anzünden"
 }

@@ -80,10 +80,17 @@
   "true_portals.designer.height": "Height: %s",
   "true_portals.designer.depth": "Depth: %s",
   "true_portals.designer.build": "Build directly",
-  "true_portals.designer.creative_only": "Building directly is only possible in creative mode (blueprints come later)",
+  "true_portals.designer.creative_only": "Only possible in creative mode",
   "true_portals.designer.invalid": "These settings cannot be built",
   "true_portals.designer.blocked": "Space taken: the portal would overwrite blocks",
   "true_portals.designer.built": "Portal built",
   "true_portals.designer.built_frequency_in_use": "Portal built – frequency already in use, not set",
-  "true_portals.designer.hint": "The control block becomes the middle of the bottom frame"
+  "true_portals.designer.hint": "The control block becomes the middle of the bottom frame",
+  "true_portals.designer.blueprint": "Place blueprint",
+  "true_portals.designer.blueprint_title": "Blueprint",
+  "true_portals.designer.blueprint_placed": "Blueprint placed",
+  "true_portals.designer.blueprint_cancelled": "Blueprint cancelled",
+  "true_portals.designer.blueprint_cancel": "Cancel blueprint",
+  "true_portals.designer.finish_now": "Finish now",
+  "true_portals.designer.blueprint_progress": "%s of %s frame blocks set – complete the frame and light it"
 }

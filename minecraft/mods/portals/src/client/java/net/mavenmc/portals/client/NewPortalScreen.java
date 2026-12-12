@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.portals.color.PortalColor;
+import net.mavenmc.portals.design.Blueprint;
 import net.mavenmc.portals.design.BuildPortalPayload;
 import net.mavenmc.portals.design.OpenDesignerPayload;
 import net.mavenmc.portals.design.PortalForm;
@@ -24,8 +25,9 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * Designer for a new portal (TP8f), opened by right-clicking a Portal Control Block: live preview, then ◀ ▶ rows for
- * form, orientation, width, height and colour, the frame block (block list), name and frequency, and "Build directly"
- * (creative mode; blueprints for survival follow in TP8g). The server checks everything again before it builds.
+ * form, orientation, width, height and colour, the frame block (block list), name and frequency, "Build directly"
+ * (creative mode) and "Place blueprint" (TP8g). For a placed blueprint it shows its settings and progress with
+ * "Finish now" (creative) and "Cancel blueprint". The server checks everything again before it builds.
  */
 public final class NewPortalScreen extends Screen implements FramePickerHost {
     private static final int WIDTH = 300;
@@ -59,18 +61,35 @@ public final class NewPortalScreen extends Screen implements FramePickerHost {
     private int top;
 
     public NewPortalScreen(OpenDesignerPayload target) {
-        super(Component.translatable("true_portals.designer.title"));
+        super(Component.translatable(target.blueprint() != null ? "true_portals.designer.blueprint_title" : "true_portals.designer.title"));
         this.target = target;
         this.orientation = PortalOrientation.facing(target.facing());
+        Blueprint blueprint = target.blueprint();
+        if (blueprint != null) {
+            // A placed blueprint: show its settings (read only) and its progress.
+            this.form = blueprint.portalForm();
+            this.orientation = blueprint.portalOrientation();
+            this.portalWidth = blueprint.width();
+            this.portalHeight = blueprint.height();
+            this.color = Math.floorMod(blueprint.color(), PortalColor.values().length);
+            this.frame = blueprint.frame();
+            this.typedName = blueprint.name();
+            this.typedFrequency = blueprint.frequency() >= 0 ? String.format("%04d", blueprint.frequency()) : "";
+        }
+    }
+
+    private boolean blueprintMode() {
+        return target.blueprint() != null;
     }
 
     public OpenDesignerPayload target() {
         return target;
     }
 
-    /** Message from the server after "Build directly"; a finished build closes the designer. */
+    /** Message from the server after a button; a finished build, a placed or a cancelled blueprint close the designer. */
     public void showMessage(String key) {
-        if ("true_portals.designer.built".equals(key)) {
+        if ("true_portals.designer.built".equals(key) || "true_portals.designer.blueprint_placed".equals(key)
+                || "true_portals.designer.blueprint_cancelled".equals(key)) {
             this.onClose();
             return;
         }
@@ -124,13 +143,35 @@ public final class NewPortalScreen extends Screen implements FramePickerHost {
         y += ROW + 4;
 
         boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
-        Button build = Button.builder(Component.translatable("true_portals.designer.build"), b -> build()).bounds(x, y, half, 20).build();
-        build.active = creative;
+        int third = (inner - 8) / 3;
+        Button first = blueprintMode()
+                ? Button.builder(Component.translatable("true_portals.designer.finish_now"), b -> send(BuildPortalPayload.FINISH))
+                        .bounds(x, y, third, 20).build()
+                : Button.builder(Component.translatable("true_portals.designer.build"), b -> send(BuildPortalPayload.BUILD))
+                        .bounds(x, y, third, 20).build();
+        first.active = creative;
         if (!creative) {
-            build.setTooltip(Tooltip.create(Component.translatable("true_portals.designer.creative_only")));
+            first.setTooltip(Tooltip.create(Component.translatable("true_portals.designer.creative_only")));
         }
-        this.addRenderableWidget(build);
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> this.onClose()).bounds(x2, y, half, 20).build());
+        this.addRenderableWidget(first);
+        this.addRenderableWidget(blueprintMode()
+                ? Button.builder(Component.translatable("true_portals.designer.blueprint_cancel"), b -> send(BuildPortalPayload.CANCEL))
+                        .bounds(x + third + 4, y, third, 20).build()
+                : Button.builder(Component.translatable("true_portals.designer.blueprint"), b -> send(BuildPortalPayload.BLUEPRINT))
+                        .bounds(x + third + 4, y, third, 20).build());
+        this.addRenderableWidget(Button.builder(blueprintMode() ? CommonComponents.GUI_DONE : CommonComponents.GUI_CANCEL, b -> this.onClose())
+                .bounds(x + 2 * third + 8, y, inner - 2 * third - 8, 20).build());
+        if (blueprintMode()) {
+            // The settings of a placed blueprint cannot be changed; cancel it to design again.
+            for (var child : this.children()) {
+                if (child instanceof Button button && button.getY() < y) {
+                    button.active = false;
+                }
+                if (child instanceof EditBox box) {
+                    box.setEditable(false);
+                }
+            }
+        }
     }
 
     private void stepper(int x, int y, int w, Runnable previous, Runnable next, Supplier<Component> value) {
@@ -163,11 +204,11 @@ public final class NewPortalScreen extends Screen implements FramePickerHost {
         return id == null ? Blocks.OBSIDIAN : BuiltInRegistries.BLOCK.getValue(id);
     }
 
-    private void build() {
+    private void send(int action) {
         String digits = typedFrequency.replaceAll("[^0-9]", "");
         int frequency = digits.isEmpty() ? -1 : Integer.parseInt(digits);
-        ClientPlayNetworking.send(new BuildPortalPayload(target.pos(), form.ordinal(), portalWidth, portalHeight, orientation.ordinal(),
-                color, frame, typedName, frequency));
+        ClientPlayNetworking.send(new BuildPortalPayload(target.pos(), action, form.ordinal(), portalWidth, portalHeight,
+                orientation.ordinal(), color, frame, typedName, frequency));
     }
 
     @Override
@@ -200,7 +241,9 @@ public final class NewPortalScreen extends Screen implements FramePickerHost {
         PortalPreview.draw(graphics, this.left + PAD, this.top + PREVIEW_TOP, WIDTH - 2 * PAD, PREVIEW_HEIGHT,
                 (u, v) -> u >= 0 && v >= 0 && u < portalWidth && v < portalHeight && mask[u][v], portalWidth, portalHeight,
                 PortalColor.values()[color], frameBlock());
-        Component line = message.isEmpty() ? Component.translatable("true_portals.designer.hint") : Component.translatable(message);
+        Component line = !message.isEmpty() ? Component.translatable(message)
+                : blueprintMode() ? Component.translatable("true_portals.designer.blueprint_progress", target.done(), target.total())
+                : Component.translatable("true_portals.designer.hint");
         graphics.centeredText(this.font, line, this.left + WIDTH / 2, this.top + PREVIEW_TOP + PREVIEW_HEIGHT + 5,
                 message.isEmpty() ? TEXT : WARN);
         int rowY = this.top + ROWS_TOP + 3 * ROW;

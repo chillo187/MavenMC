@@ -28,8 +28,8 @@ import net.minecraft.world.level.material.MapColor;
 
 /**
  * Designer for new portals (TP8f): the Portal Control Block, its network messages and "Build directly" (creative mode
- * only; survival players get blueprints in TP8g). The control block is in the creative inventory only for now; its
- * recipe comes with the blueprints (owner decision C).
+ * only) and blueprints (TP8g, survival and creative). Recipe of the control block (owner decision 2026-12-12, B):
+ * obsidian in the corners, amethyst shards at the sides, an ender pearl in the middle.
  */
 public final class PortalDesigner {
     public static final ResourceKey<Block> BLOCK_KEY = ResourceKey.create(Registries.BLOCK, TruePortals.id("portal_control"));
@@ -49,7 +49,8 @@ public final class PortalDesigner {
         PayloadTypeRegistry.clientboundPlay().register(OpenDesignerPayload.TYPE, OpenDesignerPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(DesignerMessagePayload.TYPE, DesignerMessagePayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(BuildPortalPayload.TYPE, BuildPortalPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(BuildPortalPayload.TYPE, (payload, context) -> build(context.player(), payload));
+        ServerPlayNetworking.registerGlobalReceiver(BuildPortalPayload.TYPE, (payload, context) -> handle(context.player(), payload));
+        Blueprints.register();
     }
 
     public static Block block() {
@@ -59,7 +60,83 @@ public final class PortalDesigner {
     /** The control block was right-clicked: open the designer for a new portal on the player's client. */
     public static void open(ServerPlayer player, BlockPos pos, Direction facing) {
         if (ServerPlayNetworking.canSend(player, OpenDesignerPayload.TYPE)) {
-            ServerPlayNetworking.send(player, new OpenDesignerPayload(pos.immutable(), facing));
+            OpenDesignerPayload payload = Blueprints.at(player.level(), pos)
+                    .map(b -> {
+                        int[] progress = Blueprints.progress(player.level(), b);
+                        return new OpenDesignerPayload(pos.immutable(), facing, b, progress[0], progress[1]);
+                    })
+                    .orElse(new OpenDesignerPayload(pos.immutable(), facing));
+            ServerPlayNetworking.send(player, payload);
+        }
+    }
+
+    /** Handles the designer's buttons: build directly, place blueprint, finish now, cancel blueprint. */
+    public static void handle(ServerPlayer player, BuildPortalPayload p) {
+        switch (p.action()) {
+            case BuildPortalPayload.BUILD -> build(player, p);
+            case BuildPortalPayload.BLUEPRINT -> blueprint(player, p);
+            case BuildPortalPayload.FINISH, BuildPortalPayload.CANCEL -> blueprintAction(player, p.control(), p.action());
+            default -> {
+            }
+        }
+    }
+
+    /** "Place blueprint" (survival and creative): checks like building, then places the hologram. */
+    public static Blueprints.Result blueprint(ServerPlayer player, BuildPortalPayload p) {
+        ServerLevel level = player.level();
+        BlockPos control = p.control();
+        Blueprints.Result result;
+        if (!valid(player, p)) {
+            result = Blueprints.Result.INVALID;
+        } else {
+            Identifier id = Identifier.tryParse(p.frame());
+            Block frame = id == null ? Blocks.AIR : BuiltInRegistries.BLOCK.getValue(id);
+            result = Blueprints.place(level, control, level.getBlockState(control).getValue(PortalControlBlock.FACING),
+                    PortalForm.values()[p.form()], p.width(), p.height(), PortalOrientation.values()[p.orientation()],
+                    PortalColor.values()[p.color()], frame, p.name(), p.frequency());
+        }
+        tell(player, switch (result) {
+            case PLACED -> "true_portals.designer.blueprint_placed";
+            case BLOCKED -> "true_portals.designer.blocked";
+            default -> "true_portals.designer.invalid";
+        });
+        return result;
+    }
+
+    /** "Finish now" (creative only) or "Cancel blueprint" for the blueprint at this control block. */
+    public static Blueprints.Result blueprintAction(ServerPlayer player, BlockPos control, int action) {
+        ServerLevel level = player.level();
+        if (!level.isLoaded(control) || !player.isWithinBlockInteractionRange(control, 1.0) || !level.getBlockState(control).is(block)) {
+            tell(player, "true_portals.designer.invalid");
+            return Blueprints.Result.INVALID;
+        }
+        if (action == BuildPortalPayload.FINISH && !player.getAbilities().instabuild) {
+            tell(player, "true_portals.designer.creative_only");
+            return Blueprints.Result.INVALID;
+        }
+        Blueprints.Result result = action == BuildPortalPayload.FINISH ? Blueprints.finishNow(level, control) : Blueprints.cancel(level, control);
+        tell(player, switch (result) {
+            case FINISHED -> "true_portals.designer.built";
+            case CANCELLED -> "true_portals.designer.blueprint_cancelled";
+            case BLOCKED -> "true_portals.designer.blocked";
+            default -> "true_portals.designer.invalid";
+        });
+        return result;
+    }
+
+    private static boolean valid(ServerPlayer player, BuildPortalPayload p) {
+        ServerLevel level = player.level();
+        BlockPos control = p.control();
+        return level.isLoaded(control) && player.isWithinBlockInteractionRange(control, 1.0) && level.getBlockState(control).is(block)
+                && p.form() >= 0 && p.form() < PortalForm.values().length
+                && p.orientation() >= 0 && p.orientation() < PortalOrientation.values().length
+                && p.color() >= 0 && p.color() < PortalColor.values().length
+                && p.frequency() <= 9999 && p.name().strip().length() <= PortalLabel.MAX_NAME;
+    }
+
+    private static void tell(ServerPlayer player, String key) {
+        if (ServerPlayNetworking.canSend(player, DesignerMessagePayload.TYPE)) {
+            ServerPlayNetworking.send(player, new DesignerMessagePayload(key));
         }
     }
 
@@ -72,11 +149,7 @@ public final class PortalDesigner {
         if (!player.getAbilities().instabuild) {
             result = PortalBuilder.Result.INVALID;
             message = "true_portals.designer.creative_only";
-        } else if (!level.isLoaded(control) || !player.isWithinBlockInteractionRange(control, 1.0)
-                || !level.getBlockState(control).is(block) || p.form() < 0 || p.form() >= PortalForm.values().length
-                || p.orientation() < 0 || p.orientation() >= PortalOrientation.values().length
-                || p.color() < 0 || p.color() >= PortalColor.values().length
-                || p.frequency() > 9999 || (!p.name().isBlank() && p.name().strip().length() > PortalLabel.MAX_NAME)) {
+        } else if (!valid(player, p) || Blueprints.at(level, control).isPresent()) {
             result = PortalBuilder.Result.INVALID;
             message = "true_portals.designer.invalid";
         } else {
@@ -102,10 +175,7 @@ public final class PortalDesigner {
                 }
             }
         }
-        if (ServerPlayNetworking.canSend(player, DesignerMessagePayload.TYPE)) {
-            ServerPlayNetworking.send(player, new DesignerMessagePayload(result == PortalBuilder.Result.BUILT && message.isEmpty()
-                    ? "true_portals.designer.built" : message));
-        }
+        tell(player, result == PortalBuilder.Result.BUILT && message.isEmpty() ? "true_portals.designer.built" : message);
         return result;
     }
 }

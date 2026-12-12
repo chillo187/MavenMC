@@ -6,6 +6,7 @@ import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.editor.PortalEditor;
 import net.mavenmc.portals.editor.PortalInfoPayload;
+import net.mavenmc.portals.design.Blueprints;
 import net.mavenmc.portals.design.BuildPortalPayload;
 import net.mavenmc.portals.design.PortalBuilder;
 import net.mavenmc.portals.design.PortalControlBlock;
@@ -565,7 +566,8 @@ public final class TruePortalsGameTest {
 
     private static BuildPortalPayload design(BlockPos control, PortalForm form, int w, int h, PortalOrientation orientation, PortalColor color,
                                              String frame) {
-        return new BuildPortalPayload(control, form.ordinal(), w, h, orientation.ordinal(), color.ordinal(), frame, "Gate", -1);
+        return new BuildPortalPayload(control, BuildPortalPayload.BUILD, form.ordinal(), w, h, orientation.ordinal(), color.ordinal(), frame,
+                "Gate", -1);
     }
 
     @GameTest
@@ -636,6 +638,68 @@ public final class TruePortalsGameTest {
                 "lying built");
         helper.assertTrue(net.mavenmc.portals.lying.LyingPortals.is(level.getBlockState(control.north())), "lying portal north of the block");
         helper.assertTrue(net.mavenmc.portals.lying.LyingPortals.is(level.getBlockState(control.north(2).east())), "2 x 2");
+        helper.succeed();
+    }
+
+    private static BuildPortalPayload blueprint(BlockPos control) {
+        return new BuildPortalPayload(control, BuildPortalPayload.BLUEPRINT, PortalForm.RECTANGLE.ordinal(), 2, 3,
+                PortalOrientation.NORTH_SOUTH.ordinal(), PortalColor.BLUE.ordinal(), "minecraft:glowstone", "Camp", -1);
+    }
+
+    private static int holograms(GameTestHelper helper, BlockPos control) {
+        return helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.BlockDisplay.class,
+                new net.minecraft.world.phys.AABB(control).inflate(6), d -> d.entityTags().contains(Blueprints.ENTITY_TAG)).size();
+    }
+
+    @GameTest
+    public void aBlueprintIsBuiltBlockByBlockAndLit(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos control = placeControl(helper, 3, 2);
+        ServerPlayer player = playerIn(helper, control.offset(0, 0, 3));
+        player.setGameMode(GameType.SURVIVAL);
+        helper.assertValueEqual(Blueprints.Result.PLACED, PortalDesigner.blueprint(player, blueprint(control)), "survival places a blueprint");
+        // 2 x 3 rectangle: 4 x 5 frame ring = 14 cells, one of them the control block; 6 surface cells.
+        helper.assertValueEqual(13 + 6, holograms(helper, control), "holograms for the missing frame blocks and the surface");
+        helper.assertValueEqual(13, Blueprints.progress(level, Blueprints.at(level, control).orElseThrow())[1], "frame blocks to set");
+        level.setBlock(control.above(), Blocks.FIRE.defaultBlockState(), Block.UPDATE_ALL);
+        helper.assertFalse(level.getBlockState(control.above()).getBlock() instanceof NetherPortalBlock, "an unfinished frame does not open");
+        level.setBlock(control.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        for (BlockPos pos : Blueprints.at(level, control).orElseThrow().plan().frame()) {
+            if (!pos.equals(control)) {
+                level.setBlock(pos, Blocks.GLOWSTONE.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
+        Blueprints.sync(level.getServer());
+        helper.assertValueEqual(6, holograms(helper, control), "only the surface hologram is left");
+        level.setBlock(control.above(), Blocks.FIRE.defaultBlockState(), Block.UPDATE_ALL);
+        BlockState surface = level.getBlockState(control.above());
+        helper.assertTrue(surface.getBlock() instanceof NetherPortalBlock, "lit: the portal opened");
+        helper.assertValueEqual(PortalColor.BLUE, PortalColors.colorOf(surface), "blueprint colour");
+        helper.assertTrue(level.getBlockState(control).is(Blocks.GLOWSTONE), "the control block became the bottom frame");
+        helper.assertTrue(Blueprints.at(level, control).isEmpty(), "blueprint done");
+        helper.assertValueEqual(0, holograms(helper, control), "holograms gone");
+        helper.assertValueEqual("Camp", PortalLabels.of(level, control.above()).orElseThrow().name(), "named");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aBlueprintCanBeFinishedInCreativeOrCancelled(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos control = placeControl(helper, 3, 2);
+        ServerPlayer player = playerIn(helper, control.offset(0, 0, 3));
+        player.setGameMode(GameType.SURVIVAL);
+        PortalDesigner.blueprint(player, blueprint(control));
+        helper.assertValueEqual(Blueprints.Result.INVALID, PortalDesigner.blueprintAction(player, control, BuildPortalPayload.FINISH),
+                "survival cannot finish now");
+        helper.assertValueEqual(Blueprints.Result.CANCELLED, PortalDesigner.blueprintAction(player, control, BuildPortalPayload.CANCEL),
+                "cancelled");
+        helper.assertValueEqual(0, holograms(helper, control), "holograms gone after cancelling");
+        PortalDesigner.blueprint(player, blueprint(control));
+        player.setGameMode(GameType.CREATIVE);
+        helper.assertValueEqual(Blueprints.Result.FINISHED, PortalDesigner.blueprintAction(player, control, BuildPortalPayload.FINISH),
+                "finished now");
+        helper.assertTrue(level.getBlockState(control.above()).getBlock() instanceof NetherPortalBlock, "portal open");
+        helper.assertTrue(level.getBlockState(control.offset(-1, 1, 0)).is(Blocks.GLOWSTONE), "frame set");
         helper.succeed();
     }
 }

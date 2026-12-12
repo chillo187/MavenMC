@@ -5,7 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 /**
- * Portal name tags (TP8c) are vanilla text display entities, so every client draws them without own rendering code.
+ * Portal name tags (TP8c) and blueprint holograms (TP8g) are vanilla display entities, so every client draws them without own rendering code.
  * Their setters are private in 26.3 (vanilla only sets them from commands/NBT); this accessor calls them directly
  * instead of building NBT.
  */
@@ -16,4 +16,7 @@ public interface DisplayAccessor {
 
     @Invoker("setViewRange")
     void truePortals$setViewRange(float range);
+
+    @Invoker("setTransformation")
+    void truePortals$setTransformation(com.mojang.math.Transformation transformation);
 }

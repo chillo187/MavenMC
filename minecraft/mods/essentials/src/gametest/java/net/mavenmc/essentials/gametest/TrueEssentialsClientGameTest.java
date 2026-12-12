@@ -351,6 +351,29 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
                 .anyMatch(line -> line instanceof net.mavenmc.essentials.client.food.FoodTooltip.Line));
         check(foodLine, "steak tooltip has no food values line");
         dump(context, "gameplay-hud", true);
+        // Armor 33 and 34 of 40 health in the three displays (package G2).
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).addTransientModifier(
+                    new net.minecraft.world.entity.ai.attributes.AttributeModifier(net.mavenmc.essentials.TrueEssentials.id("test_health"), 20.0,
+                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+            player.setHealth(34.0F);
+        });
+        for (net.mavenmc.essentials.config.BarDisplay mode : net.mavenmc.essentials.config.BarDisplay.values()) {
+            context.runOnClient(client -> TrueEssentialsClient.CONFIG.save(TrueEssentialsClient.CONFIG.get().with(
+                    TrueEssentialsClient.CONFIG.get().gameplay().withArmorDisplay(mode).withHeartDisplay(mode))));
+            context.waitTicks(5);
+            dump(context, "bars-" + mode.name().toLowerCase(java.util.Locale.ROOT), true);
+        }
+        context.runOnClient(client -> TrueEssentialsClient.CONFIG.save(TrueEssentialsClient.CONFIG.get().with(
+                TrueEssentialsClient.CONFIG.get().gameplay().withArmorDisplay(net.mavenmc.essentials.config.BarDisplay.GOLDEN)
+                        .withHeartDisplay(net.mavenmc.essentials.config.BarDisplay.CLASSIC))));
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).removeModifier(
+                    net.mavenmc.essentials.TrueEssentials.id("test_health"));
+            player.setHealth(20.0F);
+        });
         world.getServer().runCommand("time set midnight");
         world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 18");
         context.waitTicks(10);

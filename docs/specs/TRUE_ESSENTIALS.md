@@ -269,11 +269,15 @@ saturation icons over it, flashing preview of hunger/saturation/health of held f
 matched with vanilla's random seed, F3 debug line; server syncs saturation, exhaustion and the natural regeneration rule
 (players without the mod get nothing). Same hooks as AppleSkin (`Hud.extractFood`, `extractHearts`, tooltip lines).
 Settings as AppleSkin's (flash alpha in percent). Not ported: AppleSkin's API events, JEI/REI plugins.
-**G2 – golden armor bar** (owner decisions 2026-12-10/12). The armor attribute allows 40 instead of 30 (mixin on
-`RangedAttribute.sanitizeValue`, only for armor, as server rule `armorLimit40` sent with `BuildRulesPayload`). Armor above
-20 is shown only as a gold outline on the vanilla armor icons (rework 2026-12-12: no filled gold icons): own sprites
-`hud/armor_outline_full/half`, made from the outline pixels of vanilla's armor icon in the colours of AppleSkin's
-saturation outline; one icon per 2 points above 20 (`goldenArmor`). Damage formula is vanilla's.
+**G2 – armor and hearts above 20** (owner decisions 2026-12-10/12). The armor attribute allows 40 instead of 30 (mixin
+on `RangedAttribute.sanitizeValue`, only for armor, as server rule `armorLimit40` sent with `BuildRulesPayload`). Separate
+settings `armorDisplay` (default Golden) and `heartDisplay` (default Classic), each Classic / Compressed / Golden:
+Classic = more rows directly above (hearts: vanilla's rows); Compressed = one row for the current layer of 20 with "2x",
+"3x" left of it; Golden = one row, the second layer as gold outline on the black contour only (sprites
+`hud/armor_outline_*`, `hud/heart_outline_*` from vanilla's contour pixels in AppleSkin's saturation colours; half icons
+without middle line), "3x" label from layer 3 on. Vanilla still draws every icon: `HudMixin` hands it the values of the
+visible row (max health local, health arguments, armor local) so rows and armor position stay vanilla's. Absorption
+(golden apple) stays vanilla (yellow hearts, shaking). Damage formula is vanilla's.
 **G3 – loot beams** – rebuilt after owner review 2026-12-11 ("copy the code, then optimise"): port of Loot Beams 0.1.3 by
 Vitral (MC 26.2), combined with LootBeams 3.6.1 and 1.2.6 (EnsoX). Owner decisions: base Vitral, additions 1–6 and
 improvements as recommended, names English by default (German only in `de_de`), settings in an own clear screen opened

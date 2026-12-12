@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.mavenmc.core.config.ConfigField;
 
 /**
- * Gameplay: food values (package G1, port of AppleSkin) and the armor bar (package G2).
+ * Gameplay: food values (package G1, port of AppleSkin) and the armor and heart bars (package G2).
  *
  * @param foodTooltip food values in the tooltip while holding Shift (AppleSkin)
  * @param foodTooltipAlways food values in the tooltip without Shift
@@ -18,7 +18,8 @@ import net.mavenmc.core.config.ConfigField;
  * @param hudAnimations overlays shake with Minecraft's icon animations
  * @param flashAlpha opacity of the flashing icons at their most visible point, in percent
  * @param foodDebug hunger, saturation and exhaustion in the debug screen (F3)
- * @param goldenArmor armor above 20 shown over the armor bar
+ * @param armorDisplay how armor above 20 is shown
+ * @param heartDisplay how health above 20 is shown
  * @param armorLimit40 armor value up to 40 instead of 30 (server rule)
  */
 public record GameplaySettings(boolean foodTooltip,
@@ -31,9 +32,10 @@ public record GameplaySettings(boolean foodTooltip,
         boolean hudAnimations,
         int flashAlpha,
         boolean foodDebug,
-        boolean goldenArmor,
+        BarDisplay armorDisplay,
+        BarDisplay heartDisplay,
         boolean armorLimit40) {
-    public static final GameplaySettings DEFAULTS = new GameplaySettings(true, true, true, true, true, true, true, true, 65, true, true, true);
+    public static final GameplaySettings DEFAULTS = new GameplaySettings(true, true, true, true, true, true, true, true, 65, true, BarDisplay.GOLDEN, BarDisplay.CLASSIC, true);
 
     static final MapCodec<GameplaySettings> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "foodTooltip", DEFAULTS.foodTooltip).forGetter(GameplaySettings::foodTooltip),
@@ -46,55 +48,60 @@ public record GameplaySettings(boolean foodTooltip,
             ConfigField.of(Codec.BOOL, "hudAnimations", DEFAULTS.hudAnimations).forGetter(GameplaySettings::hudAnimations),
             ConfigField.of(Codec.intRange(0, 100), "flashAlpha", DEFAULTS.flashAlpha).forGetter(GameplaySettings::flashAlpha),
             ConfigField.of(Codec.BOOL, "foodDebug", DEFAULTS.foodDebug).forGetter(GameplaySettings::foodDebug),
-            ConfigField.of(Codec.BOOL, "goldenArmor", DEFAULTS.goldenArmor).forGetter(GameplaySettings::goldenArmor),
+            ConfigField.of(ConfigField.enumCodec(BarDisplay.class), "armorDisplay", DEFAULTS.armorDisplay).forGetter(GameplaySettings::armorDisplay),
+            ConfigField.of(ConfigField.enumCodec(BarDisplay.class), "heartDisplay", DEFAULTS.heartDisplay).forGetter(GameplaySettings::heartDisplay),
             ConfigField.of(Codec.BOOL, "armorLimit40", DEFAULTS.armorLimit40).forGetter(GameplaySettings::armorLimit40)
     ).apply(instance, GameplaySettings::new));
 
     public GameplaySettings withFoodTooltip(boolean value) {
-        return new GameplaySettings(value, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, goldenArmor, armorLimit40);
+        return new GameplaySettings(value, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, armorDisplay, heartDisplay, armorLimit40);
     }
 
     public GameplaySettings withFoodTooltipAlways(boolean value) {
-        return new GameplaySettings(foodTooltip, value, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, goldenArmor, armorLimit40);
+        return new GameplaySettings(foodTooltip, value, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, armorDisplay, heartDisplay, armorLimit40);
     }
 
     public GameplaySettings withSaturationOverlay(boolean value) {
-        return new GameplaySettings(foodTooltip, foodTooltipAlways, value, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, goldenArmor, armorLimit40);
+        return new GameplaySettings(foodTooltip, foodTooltipAlways, value, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, armorDisplay, heartDisplay, armorLimit40);
     }
 
     public GameplaySettings withFoodPreview(boolean value) {
-        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, value, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, goldenArmor, armorLimit40);
+        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, value, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, armorDisplay, heartDisplay, armorLimit40);
     }
 
     public GameplaySettings withFoodPreviewOffhand(boolean value) {
-        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, value, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, goldenArmor, armorLimit40);
+        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, value, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, armorDisplay, heartDisplay, armorLimit40);
     }
 
     public GameplaySettings withExhaustionOverlay(boolean value) {
-        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, value, healthPreview, hudAnimations, flashAlpha, foodDebug, goldenArmor, armorLimit40);
+        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, value, healthPreview, hudAnimations, flashAlpha, foodDebug, armorDisplay, heartDisplay, armorLimit40);
     }
 
     public GameplaySettings withHealthPreview(boolean value) {
-        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, value, hudAnimations, flashAlpha, foodDebug, goldenArmor, armorLimit40);
+        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, value, hudAnimations, flashAlpha, foodDebug, armorDisplay, heartDisplay, armorLimit40);
     }
 
     public GameplaySettings withHudAnimations(boolean value) {
-        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, value, flashAlpha, foodDebug, goldenArmor, armorLimit40);
+        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, value, flashAlpha, foodDebug, armorDisplay, heartDisplay, armorLimit40);
     }
 
     public GameplaySettings withFlashAlpha(int value) {
-        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, value, foodDebug, goldenArmor, armorLimit40);
+        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, value, foodDebug, armorDisplay, heartDisplay, armorLimit40);
     }
 
     public GameplaySettings withFoodDebug(boolean value) {
-        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, value, goldenArmor, armorLimit40);
+        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, value, armorDisplay, heartDisplay, armorLimit40);
     }
 
-    public GameplaySettings withGoldenArmor(boolean value) {
-        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, value, armorLimit40);
+    public GameplaySettings withArmorDisplay(BarDisplay value) {
+        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, value, heartDisplay, armorLimit40);
+    }
+
+    public GameplaySettings withHeartDisplay(BarDisplay value) {
+        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, armorDisplay, value, armorLimit40);
     }
 
     public GameplaySettings withArmorLimit40(boolean value) {
-        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, goldenArmor, value);
+        return new GameplaySettings(foodTooltip, foodTooltipAlways, saturationOverlay, foodPreview, foodPreviewOffhand, exhaustionOverlay, healthPreview, hudAnimations, flashAlpha, foodDebug, armorDisplay, heartDisplay, value);
     }
 }

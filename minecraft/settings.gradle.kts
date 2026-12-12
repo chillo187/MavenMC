@@ -20,18 +20,8 @@ pluginManagement {
 
 rootProject.name = "mavenmc"
 
+// Port branch port/26.4-modmenu: only True ModMenu and what it bundles (main keeps all mods on 26.3).
 include("core")
-include("testmod")
 include("releasecheck")
 include(":mods:modmenu")
 include(":mods:modmenuapi")
-include(":mods:timber")
-include(":mods:hud")
-include(":mods:combat")
-include(":mods:weapons")
-include(":mods:backpacks")
-include(":mods:accessories")
-include(":mods:healthbar")
-include(":mods:perspective")
-include(":mods:essentials")
-include(":mods:portals")

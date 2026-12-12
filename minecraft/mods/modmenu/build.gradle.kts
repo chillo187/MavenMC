@@ -46,16 +46,6 @@ dependencies {
 
     // Development only: True Timber, True HUD and True Combat are loaded in runClient and the client game test, so all True settings can
     // be tried in one place. Not a code dependency (mods stay independent) and not part of the released jar.
-    localRuntime(project(":mods:timber"))
-    localRuntime(project(":mods:hud"))
-    localRuntime(project(":mods:combat"))
-    localRuntime(project(":mods:backpacks"))
-    localRuntime(project(":mods:weapons"))
-    localRuntime(project(":mods:accessories"))
-    localRuntime(project(":mods:healthbar"))
-    localRuntime(project(":mods:perspective"))
-    localRuntime(project(":mods:essentials"))
-    localRuntime(project(":mods:portals"))
 
     // Development only (owner decision 2026-12-10): every combined run also has Sodium and Iris, like many players.
     localRuntime("maven.modrinth:sodium:${providers.gradleProperty("sodium_version").get()}")

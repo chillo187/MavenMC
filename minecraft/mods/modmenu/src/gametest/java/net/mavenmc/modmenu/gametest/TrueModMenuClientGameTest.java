@@ -57,15 +57,7 @@ public final class TrueModMenuClientGameTest implements FabricClientGameTest {
         context.waitForScreen(ModsScreen.class);
         check(!TrueConfigs.anyRestartRequired(), "no restart may be required without changes");
 
-        // Development run includes True Timber: its settings open in the same unified screen.
-        check(TrueConfigs.find("true_timber").isPresent(), "True Timber config is not registered in the combined run");
-        context.runOnClient(client -> ((ModsScreen) client.gui.screen()).selectMod("true_timber"));
-        context.clickScreenButton("true_modmenu.settings.open");
-        context.waitForScreen(TrueSettingsScreen.class);
-        context.waitTicks(5);
-        context.takeScreenshot("true_modmenu-true-timber-settings");
-        context.clickScreenButton("gui.done");
-        context.waitForScreen(ModsScreen.class);
+        // Port branch 26.4: the other True mods (e.g. True Timber) are not part of this branch.
 
         // Without Mod Menu (ADR-0020): the bundled Mod Menu API lets other mods' settings open in True ModMenu.
         check(FabricLoader.getInstance().isModLoaded("true_modmenuapi"), "the bundled Mod Menu API must be loaded without Mod Menu");
@@ -124,7 +116,7 @@ public final class TrueModMenuClientGameTest implements FabricClientGameTest {
         context.waitForScreen(TitleScreen.class);
 
         List<String> ids = TrueConfigs.all().stream().map(ManagedConfig::modId).toList();
-        check(ids.contains("true_timber") && ids.contains(TrueModMenuClient.MOD_ID), "True configs missing: " + ids);
+        check(ids.contains(TrueModMenuClient.MOD_ID), "True configs missing: " + ids);
         for (String id : ids) {
             Screen screen = context.computeOnClient(client -> modMenuConfigScreen(id, client.gui.screen()));
             check(screen instanceof TrueSettingsScreen<?>, "Mod Menu did not open the True settings of " + id + ": " + screen);

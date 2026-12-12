@@ -249,10 +249,10 @@ and Handy Bookshelf (enchanted books in chiseled shelves glint; contents synced 
 (a bookshelf for every wood, works with the enchanting table).
 - **Sync:** chiseled bookshelves send their books like signs send their text (mixin: `getUpdatePacket`/`getUpdateTag` of
   `ChiseledBookShelfBlockEntity`). Clients without the mod just load the books into their copy.
-- **Glint** (`shelfGlint`): a block entity renderer draws the inside of each slot with an enchanted book again 0.01 block in
-  front of the shelf with vanilla's `chiseled_bookshelf_occupied` texture, then the item glint over it (cutout glint). Only
-  the slot's inside (texture pixels 1–15 / rows 1–7, 9–15, as vanilla's slot models), not the frame (rework 2026-12-12:
-  it flickered and covered the frame). Shelves without enchanted books draw nothing.
+- **Glint** (`shelfGlint`, rework 2026-12-12 as a port of Handy Bookshelf 2.4.0, MIT): one quad per slot with an enchanted
+  book, render type `itemCutoutGlintSpecial` with a mask texture that holds only the books (shelf back cut away); the glint is
+  composited in the same pass as on items, glint coordinates in UV3 at entity glint density. No second copy of the slot, so
+  no flicker with or without shaders, no grid pattern.
 - **Names** (`shelfNames`): below the crosshair the book's name and up to three stored enchantments. True HUD's inspector
   keeps its "books 3/6" line; no overlap.
 - **Bookshelves of every wood:** spruce, birch, jungle, acacia, dark oak, mangrove, cherry, pale oak, bamboo, crimson,

@@ -126,11 +126,20 @@
   "true_portals.network.summary": "Netzwerk mit %s Zielen",
   "true_portals.network.empty": "Dieser Hub hat noch keine Ziele",
   "true_portals.network.target_missing": "Dieses Ziel existiert nicht mehr",
-  "true_portals.designer.placing": "Rechtsklick: Blaupause hier setzen · Linksklick: abbrechen",
   "true_portals.designer.ignition.on": "Anzünden: an",
   "true_portals.designer.ignition.off": "Anzünden: aus (automatisch)",
   "true_portals.designer.ignition_category.tools": "Werkzeuge",
   "true_portals.designer.ignition_category.liquids": "Flüssigkeiten",
   "true_portals.designer.ignition_category.items": "Items",
-  "true_portals.designer.form.heart": "Herz"
+  "true_portals.designer.form.heart": "Herz",
+  "true_portals.designer.orientation.standing": "Stehend",
+  "true_portals.blueprint_control.title": "Blaupausen-Steuerung",
+  "true_portals.blueprint_control.place": "Rechtsklick: Blaupause setzen",
+  "true_portals.blueprint_control.turn": "Linksklick: drehen (%s)",
+  "true_portals.blueprint_control.height": "Hoch/runter schauen: höher/tiefer",
+  "true_portals.blueprint_control.cancel": "Mausrad drücken: abbrechen",
+  "true_portals.designer.reach.north": "nach Norden",
+  "true_portals.designer.reach.south": "nach Süden",
+  "true_portals.designer.reach.east": "nach Osten",
+  "true_portals.designer.reach.west": "nach Westen"
 }

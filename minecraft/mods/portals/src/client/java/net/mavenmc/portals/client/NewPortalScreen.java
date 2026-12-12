@@ -50,7 +50,8 @@ public final class NewPortalScreen extends Screen {
     private final OpenDesignerPayload target;
     private final List<Stepper> steppers = new ArrayList<>();
     private PortalForm form = PortalForm.RECTANGLE;
-    private PortalOrientation orientation;
+    /** "Standing" or "lying" (owner feedback 2026-12-12: the direction is set in the blueprint control or by the block). */
+    private boolean lyingPortal;
     private int portalWidth = 2;
     private int portalHeight = 3;
     private int color;
@@ -70,12 +71,12 @@ public final class NewPortalScreen extends Screen {
     public NewPortalScreen(OpenDesignerPayload target) {
         super(Component.translatable(target.blueprint() != null ? "true_portals.designer.blueprint_title" : "true_portals.designer.title"));
         this.target = target;
-        this.orientation = PortalOrientation.facing(target.facing());
+
         Blueprint blueprint = target.blueprint();
         if (blueprint != null) {
             // A placed blueprint: show its settings (read only) and its progress.
             this.form = blueprint.portalForm();
-            this.orientation = blueprint.portalOrientation();
+            this.lyingPortal = blueprint.portalOrientation() == PortalOrientation.LYING;
             this.portalWidth = blueprint.width();
             this.portalHeight = blueprint.height();
             this.color = Math.floorMod(blueprint.color(), PortalColor.values().length);
@@ -123,15 +124,13 @@ public final class NewPortalScreen extends Screen {
         stepper(x, y, half, () -> form = cycle(PortalForm.values(), form, -1), () -> form = cycle(PortalForm.values(), form, 1),
                 () -> Component.translatable("true_portals.designer.form", Component.translatable("true_portals.designer.form."
                         + form.name().toLowerCase(java.util.Locale.ROOT))));
-        stepper(x2, y, half, () -> orientation = cycle(PortalOrientation.values(), orientation, -1),
-                () -> orientation = cycle(PortalOrientation.values(), orientation, 1),
-                () -> Component.translatable("true_portals.designer.orientation", Component.translatable("true_portals.designer.orientation."
-                        + orientation.name().toLowerCase(java.util.Locale.ROOT))));
+        stepper(x2, y, half, () -> lyingPortal = !lyingPortal, () -> lyingPortal = !lyingPortal,
+                () -> Component.translatable(lyingPortal ? "true_portals.designer.orientation.lying" : "true_portals.designer.orientation.standing"));
         y += ROW;
         stepper(x, y, half, () -> portalWidth = clampSize(portalWidth - 1), () -> portalWidth = clampSize(portalWidth + 1),
                 () -> Component.translatable("true_portals.designer.width", portalWidth));
         stepper(x2, y, half, () -> portalHeight = clampSize(portalHeight - 1), () -> portalHeight = clampSize(portalHeight + 1),
-                () -> Component.translatable(orientation == PortalOrientation.LYING ? "true_portals.designer.depth" : "true_portals.designer.height",
+                () -> Component.translatable(lyingPortal ? "true_portals.designer.depth" : "true_portals.designer.height",
                         portalHeight));
         y += ROW;
         int count = PortalColor.values().length;
@@ -248,8 +247,13 @@ public final class NewPortalScreen extends Screen {
         String digits = typedFrequency.replaceAll("[^0-9]", "");
         int frequency = digits.isEmpty() ? -1 : Integer.parseInt(digits);
         ClientPlayNetworking.send(new BuildPortalPayload(target.pos(), action, form.ordinal(), portalWidth, portalHeight,
-                orientation.ordinal(), color, frame, typedName, frequency, ignition().ordinal(), item, target.pos(),
+                orientation().ordinal(), color, frame, typedName, frequency, ignition().ordinal(), item, target.pos(),
                 target.facing().get2DDataValue()));
+    }
+
+    /** Built directly: lying, or standing across the control block's direction. */
+    private PortalOrientation orientation() {
+        return lyingPortal ? PortalOrientation.LYING : PortalOrientation.facing(target.facing());
     }
 
     /** "Place blueprint": the designer closes and the blueprint follows the cursor until the player confirms a spot. */
@@ -257,8 +261,8 @@ public final class NewPortalScreen extends Screen {
         String digits = typedFrequency.replaceAll("[^0-9]", "");
         int frequency = digits.isEmpty() ? -1 : Integer.parseInt(digits);
         BlueprintPlacement.start(new BuildPortalPayload(target.pos(), BuildPortalPayload.BLUEPRINT, form.ordinal(), portalWidth,
-                portalHeight, orientation.ordinal(), color, frame, typedName, frequency, ignition().ordinal(), item, target.pos(),
-                target.facing().get2DDataValue()));
+                portalHeight, orientation().ordinal(), color, frame, typedName, frequency, ignition().ordinal(), item, target.pos(),
+                target.facing().get2DDataValue()), lyingPortal);
         this.onClose();
     }
 

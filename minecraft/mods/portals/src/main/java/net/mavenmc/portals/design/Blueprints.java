@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.portals.color.PortalColor;
@@ -64,6 +65,8 @@ public final class Blueprints {
 
     public static void register() {
         UseBlockCallback.EVENT.register(Blueprints::useItem);
+        UseItemCallback.EVENT.register((player, level, hand) ->
+                useInAir(player, level, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS);
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity.entityTags().contains(ENTITY_TAG)) {
                 entity.discard();
@@ -174,6 +177,27 @@ public final class Blueprints {
         return InteractionResult.PASS;
     }
 
+    /**
+     * Using the item in the air while looking into a finished blueprint (a bucket is used on its target, not on a block):
+     * the cells along the view up to 6 blocks are checked; the fluid is never poured out.
+     */
+    public static boolean useInAir(Player player, Level level, InteractionHand hand) {
+        if (!(level instanceof ServerLevel)) {
+            return false;
+        }
+        net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
+        net.minecraft.world.phys.Vec3 look = player.getLookAngle();
+        for (double d = 0.5; d <= 6.0; d += 0.25) {
+            BlockPos cell = BlockPos.containing(eye.add(look.scale(d)));
+            InteractionResult result = useItem(player, level, hand, new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(cell),
+                    Direction.UP, cell, false));
+            if (result != InteractionResult.PASS) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static boolean matches(Blueprint blueprint, ItemStack stack) {
         return switch (blueprint.ignitionMethod()) {
             case ITEM -> BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(blueprint.item());
@@ -244,6 +268,11 @@ public final class Blueprints {
 
     private static void finish(ServerLevel level, Blueprint blueprint) {
         remove(level, blueprint);
+        // The control block has done its job: it disappears with the finished portal (owner feedback 2026-12-12).
+        BlockPos control = blueprint.controlPos();
+        if (level.isLoaded(control) && level.getBlockState(control).is(PortalDesigner.block())) {
+            level.setBlock(control, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
         PortalBuilder.Plan plan = blueprint.plan();
         PortalBuilder.place(level, plan, blueprint.anchorPos(), blueprint.portalOrientation(),
                 PortalColor.values()[Math.floorMod(blueprint.color(), PortalColor.values().length)], frame(blueprint));

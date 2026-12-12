@@ -616,7 +616,7 @@ public final class TruePortalsGameTest {
         ServerPlayer player = playerIn(helper, control.offset(0, 0, 3));
         player.setGameMode(GameType.CREATIVE);
         helper.assertValueEqual(PortalBuilder.Result.BUILT, PortalDesigner.build(player,
-                design(control, PortalForm.ARCH, 5, 6, PortalOrientation.NORTH_SOUTH, PortalColor.VANILLA, "minecraft:obsidian")),
+                design(control, PortalForm.ARCH, 3, 4, PortalOrientation.NORTH_SOUTH, PortalColor.VANILLA, "minecraft:obsidian")),
                 "arch built");
         BlockPos inside = control.above();
         BlockState surface = level.getBlockState(inside);

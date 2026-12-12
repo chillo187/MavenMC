@@ -399,9 +399,6 @@ public final class PortalView {
             depthConvention = nz < -0.5F ? -1 : (nz < fz ? 0 : 1);
             LOGGER.info("portal view depth range: near {} far {} -> convention {}", nz, fz, depthConvention);
         }
-        if (depthConvention == 1) {
-            return projection;
-        }
         AABB box = aabb(to);
         Vec3 center = box.getCenter();
         // The portal plane and its normal, pointing away from the camera.
@@ -423,9 +420,24 @@ public final class PortalView {
             return projection;
         }
         Matrix4f inverse = new Matrix4f(projection).invert();
+        Matrix4f m = new Matrix4f(projection);
+        if (depthConvention == 1) {
+            // Reversed depth (near = 1, far = 0, far plane at infinity): near plane = row 4 - row 3, so row 3 becomes
+            // row 4 - a·plane; a puts the far plane through the farthest frustum corner (at a small depth value).
+            Vector4f q = inverse.transform(new Vector4f(Math.signum(plane.x), Math.signum(plane.y), 1.0E-4F, 1));
+            Vector4f row4 = new Vector4f(m.m03(), m.m13(), m.m23(), m.m33());
+            float a = row4.dot(q) / plane.dot(q);
+            if (!(a > 0) || !Float.isFinite(a)) {
+                return projection;
+            }
+            m.m02(row4.x - a * plane.x);
+            m.m12(row4.y - a * plane.y);
+            m.m22(row4.z - a * plane.z);
+            m.m32(row4.w - a * plane.w);
+            return m;
+        }
         Vector4f q = inverse.transform(new Vector4f(Math.signum(plane.x), Math.signum(plane.y), 1, 1));
         float dot = plane.dot(q);
-        Matrix4f m = new Matrix4f(projection);
         if (depthConvention == -1) {
             float scale = 2.0F / dot;
             m.m02(plane.x * scale - m.m03());

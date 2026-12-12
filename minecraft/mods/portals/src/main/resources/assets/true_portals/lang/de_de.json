@@ -164,5 +164,19 @@
   "true_portals.particle.electric_spark": "Elektrofunken",
   "true_portals.particle.glow": "Leuchten",
   "true_portals.particle.smoke": "Rauch",
-  "true_portals.particle.cherry_leaves": "Kirschblüten"
+  "true_portals.particle.cherry_leaves": "Kirschblüten",
+  "true_portals.ui.section.form": "Form",
+  "true_portals.ui.section.portal": "Portal-Block",
+  "true_portals.ui.section.particles": "Partikel",
+  "true_portals.ui.section.frame_ignition": "Rahmen & Zünden",
+  "true_portals.ui.section.name_frequency": "Name · Frequenz (4 Ziffern)",
+  "true_portals.ui.section.frame_name": "Rahmen & Namensschild",
+  "true_portals.ui.section.destination": "Ziel",
+  "true_portals.ui.zoom_hint": "Mausrad: Zoom",
+  "true_portals.ui.pick.portal_color": "Portal-Farbe",
+  "true_portals.ui.pick.particle_color": "Partikel-Farbe",
+  "true_portals.ui.pick.particle": "Partikel",
+  "true_portals.ui.portal_color": "Portal-Farbe: %s",
+  "true_portals.ui.particle_color": "Partikel-Farbe: %s",
+  "true_portals.editor.particle_color.same": "Wie Portal"
 }

@@ -164,5 +164,19 @@
   "true_portals.particle.electric_spark": "Electric sparks",
   "true_portals.particle.glow": "Glow",
   "true_portals.particle.smoke": "Smoke",
-  "true_portals.particle.cherry_leaves": "Cherry petals"
+  "true_portals.particle.cherry_leaves": "Cherry petals",
+  "true_portals.ui.section.form": "Form",
+  "true_portals.ui.section.portal": "Portal block",
+  "true_portals.ui.section.particles": "Particles",
+  "true_portals.ui.section.frame_ignition": "Frame & lighting",
+  "true_portals.ui.section.name_frequency": "Name · Frequency (4 digits)",
+  "true_portals.ui.section.frame_name": "Frame & name tag",
+  "true_portals.ui.section.destination": "Destination",
+  "true_portals.ui.zoom_hint": "Wheel: zoom",
+  "true_portals.ui.pick.portal_color": "Portal colour",
+  "true_portals.ui.pick.particle_color": "Particle colour",
+  "true_portals.ui.pick.particle": "Particles",
+  "true_portals.ui.portal_color": "Portal colour: %s",
+  "true_portals.ui.particle_color": "Particle colour: %s",
+  "true_portals.editor.particle_color.same": "Like the portal"
 }

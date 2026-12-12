@@ -11,6 +11,17 @@
     "true_essentials:pale_oak_bookshelf",
     "true_essentials:bamboo_bookshelf",
     "true_essentials:crimson_bookshelf",
-    "true_essentials:warped_bookshelf"
+    "true_essentials:warped_bookshelf",
+    "true_essentials:spruce_chiseled_bookshelf",
+    "true_essentials:birch_chiseled_bookshelf",
+    "true_essentials:jungle_chiseled_bookshelf",
+    "true_essentials:acacia_chiseled_bookshelf",
+    "true_essentials:dark_oak_chiseled_bookshelf",
+    "true_essentials:mangrove_chiseled_bookshelf",
+    "true_essentials:cherry_chiseled_bookshelf",
+    "true_essentials:pale_oak_chiseled_bookshelf",
+    "true_essentials:bamboo_chiseled_bookshelf",
+    "true_essentials:crimson_chiseled_bookshelf",
+    "true_essentials:warped_chiseled_bookshelf"
   ]
 }

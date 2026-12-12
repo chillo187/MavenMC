@@ -410,12 +410,19 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
             var level = player.level();
             List<Block> shelves = new ArrayList<>(Bookshelves.all());
             shelves.add(Blocks.BOOKSHELF);
+            List<Block> chiseledShelves = new ArrayList<>(Bookshelves.chiseled());
+            chiseledShelves.add(Blocks.CHISELED_BOOKSHELF);
             for (int i = 0; i < shelves.size(); i++) {
                 int x = i < 6 ? i - 6 : i - 5;
-                level.setBlockAndUpdate(front.offset(x, 0, 0), shelves.get(i).defaultBlockState());
                 level.setBlockAndUpdate(front.offset(x, 1, 0), shelves.get(i).defaultBlockState());
+                level.setBlockAndUpdate(front.offset(x, 0, 0), chiseledShelves.get(i).defaultBlockState()
+                        .setValue(ChiseledBookShelfBlock.FACING, Direction.NORTH));
+                if (level.getBlockEntity(front.offset(x, 0, 0)) instanceof ChiseledBookShelfBlockEntity other) {
+                    other.setItem(i % 6, new ItemStack(Items.BOOK));
+                    other.setItem((i + 3) % 6, new ItemStack(Items.BOOK));
+                }
             }
-            level.setBlockAndUpdate(front, Blocks.CHISELED_BOOKSHELF.defaultBlockState()
+            level.setBlockAndUpdate(front, Bookshelves.chiseled().get(0).defaultBlockState()
                     .setValue(ChiseledBookShelfBlock.FACING, Direction.NORTH));
             var shelf = (ChiseledBookShelfBlockEntity) level.getBlockEntity(front);
             shelf.setItem(0, new ItemStack(Items.BOOK));

@@ -29,8 +29,11 @@ public final class ShelfGlintRenderer implements BlockEntityRenderer<ChiseledBoo
     private static final Identifier BOOKS = Identifier.withDefaultNamespace("textures/block/chiseled_bookshelf_occupied.png");
     private static final RenderType BASE = RenderTypes.entityCutout(BOOKS);
     private static final RenderType GLINT = RenderTypes.itemCutoutGlint(BOOKS);
-    /** Just in front of the block face, so the copy does not flicker against the block itself. */
-    private static final float OUT = -0.002F;
+    /** In front of the block face, far enough that the copy never flickers against the block itself, even far away. */
+    private static final float OUT = -0.01F;
+    /** Inner edges of the slots in texture pixels (the frame of planks around them stays free). */
+    private static final float[] COLUMNS = {1, 6, 11, 15};
+    private static final float[][] ROWS = {{1, 7}, {9, 15}};
     private static final int SLOTS = 6;
 
     public static final class State extends BlockEntityRenderState {
@@ -89,16 +92,16 @@ public final class ShelfGlintRenderer implements BlockEntityRenderer<ChiseledBoo
     }
 
     /**
-     * One slot on the north face (z = 0, seen from the north). Columns are thirds and rows halves of the face, as in
-     * vanilla's slot hit test; the first column is on the viewer's left (east, x near 1).
+     * The inside of one slot on the north face (z = 0, seen from the north), as vanilla's slot models: columns from the
+     * viewer's left (east, x near 1), rows from the top; the frame around the slots is left out.
      */
     private static void slotQuad(PoseStack.Pose pose, VertexConsumer consumer, int slot, int light) {
         int column = slot % 3;
         int row = slot / 3;
-        float u0 = column / 3.0F;
-        float u1 = (column + 1) / 3.0F;
-        float v0 = row / 2.0F; // texture v grows downwards; row 0 is the top
-        float v1 = (row + 1) / 2.0F;
+        float u0 = COLUMNS[column] / 16.0F;
+        float u1 = COLUMNS[column + 1] / 16.0F;
+        float v0 = ROWS[row][0] / 16.0F;
+        float v1 = ROWS[row][1] / 16.0F;
         float x0 = 1.0F - u0;
         float x1 = 1.0F - u1;
         float y0 = 1.0F - v0;

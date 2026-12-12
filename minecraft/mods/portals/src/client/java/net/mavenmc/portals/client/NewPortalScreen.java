@@ -8,6 +8,7 @@ import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.design.Blueprint;
 import net.mavenmc.portals.design.BuildPortalPayload;
 import net.mavenmc.portals.design.Ignition;
+import net.mavenmc.portals.design.IgnitionItems;
 import net.mavenmc.portals.design.OpenDesignerPayload;
 import net.mavenmc.portals.design.PortalForm;
 import net.mavenmc.portals.design.PortalOrientation;
@@ -54,8 +55,9 @@ public final class NewPortalScreen extends Screen {
     private int portalHeight = 3;
     private int color;
     private String frame = "minecraft:obsidian";
-    private Ignition ignition = Ignition.FIRE;
+    private boolean ignitionOn = true;
     private String item = Ignition.DEFAULT_ITEM;
+    private Button frameButton;
     private String typedName = "";
     private String typedFrequency = "";
     private String message = "";
@@ -80,8 +82,13 @@ public final class NewPortalScreen extends Screen {
             this.frame = blueprint.frame();
             this.typedName = blueprint.name();
             this.typedFrequency = blueprint.frequency() >= 0 ? String.format("%04d", blueprint.frequency()) : "";
-            this.ignition = blueprint.ignitionMethod();
-            this.item = blueprint.item();
+            this.ignitionOn = blueprint.ignitionMethod() != Ignition.AUTOMATIC;
+            this.item = switch (blueprint.ignitionMethod()) {
+                case FIRE, AUTOMATIC -> Ignition.DEFAULT_ITEM;
+                case WATER -> "minecraft:water_bucket";
+                case LAVA -> "minecraft:lava_bucket";
+                case ITEM, LIQUID -> blueprint.item();
+            };
         }
     }
 
@@ -95,8 +102,7 @@ public final class NewPortalScreen extends Screen {
 
     /** Message from the server after a button; a finished build, a placed or a cancelled blueprint close the designer. */
     public void showMessage(String key) {
-        if ("true_portals.designer.built".equals(key) || "true_portals.designer.blueprint_placed".equals(key)
-                || "true_portals.designer.blueprint_cancelled".equals(key)) {
+        if ("true_portals.designer.built".equals(key) || "true_portals.designer.blueprint_cancelled".equals(key)) {
             this.onClose();
             return;
         }
@@ -131,9 +137,12 @@ public final class NewPortalScreen extends Screen {
         int count = PortalColor.values().length;
         stepper(x, y, half, () -> color = Math.floorMod(color - 1, count), () -> color = Math.floorMod(color + 1, count),
                 () -> Component.literal("    ").append(PortalEditorScreen.colorName(PortalColor.values()[color])));
-        this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frame.change", frameBlock().getName()),
-                b -> this.minecraft.gui.setScreen(new FramePickerScreen(this, FramePickerScreen.Mode.FRAME, frame, this::pickFrame)))
-                .bounds(x2, y, half, 20).build());
+        // Frame block: a button that shows the block (owner feedback 2026-12-12).
+        this.frameButton = Button.builder(Component.empty(),
+                        b -> this.minecraft.gui.setScreen(new FramePickerScreen(this, FramePickerScreen.Mode.FRAME, frame, this::pickFrame)))
+                .tooltip(Tooltip.create(Component.translatable("true_portals.editor.frame.change", frameBlock().getName())))
+                .bounds(x2, y, 44, 20).build();
+        this.addRenderableWidget(this.frameButton);
         y += ROW;
 
         int labelWidth = this.font.width(Component.translatable("true_portals.editor.row.name")) + 4;
@@ -150,16 +159,15 @@ public final class NewPortalScreen extends Screen {
         this.addRenderableWidget(this.frequencyBox);
         y += ROW;
 
-        // Ignition of the blueprint (TP8h); "Build directly" opens at once.
-        stepper(x, y, half, () -> ignition = cycle(Ignition.values(), ignition, -1), () -> ignition = cycle(Ignition.values(), ignition, 1),
-                () -> Component.translatable("true_portals.designer.ignition", Component.translatable("true_portals.designer.ignition."
-                        + ignition.name().toLowerCase(java.util.Locale.ROOT))));
-        Button itemButton = Button.builder(Component.translatable("true_portals.designer.item", itemName()),
-                b -> this.minecraft.gui.setScreen(new FramePickerScreen(this, FramePickerScreen.Mode.ITEM, item, this::pickItem)))
-                .bounds(x2, y, half, 20).build();
-        itemButton.visible = ignition == Ignition.ITEM;
-        this.addRenderableWidget(itemButton);
-        this.itemButton = itemButton;
+        // Ignition of the blueprint (TP8h): on (with the item shown on the button) or off (opens by itself).
+        stepper(x, y, half, () -> ignitionOn = !ignitionOn, () -> ignitionOn = !ignitionOn,
+                () -> Component.translatable(ignitionOn ? "true_portals.designer.ignition.on" : "true_portals.designer.ignition.off"));
+        this.itemButton = Button.builder(Component.empty(),
+                        b -> this.minecraft.gui.setScreen(new FramePickerScreen(this, FramePickerScreen.Mode.IGNITION, item, this::pickItem)))
+                .tooltip(Tooltip.create(Component.translatable("true_portals.designer.item", itemName())))
+                .bounds(x2, y, 44, 20).build();
+        this.itemButton.visible = ignitionOn;
+        this.addRenderableWidget(this.itemButton);
         y += ROW + 4;
 
         boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
@@ -177,7 +185,7 @@ public final class NewPortalScreen extends Screen {
         this.addRenderableWidget(blueprintMode()
                 ? Button.builder(Component.translatable("true_portals.designer.blueprint_cancel"), b -> send(BuildPortalPayload.CANCEL))
                         .bounds(x + third + 4, y, third, 20).build()
-                : Button.builder(Component.translatable("true_portals.designer.blueprint"), b -> send(BuildPortalPayload.BLUEPRINT))
+                : Button.builder(Component.translatable("true_portals.designer.blueprint"), b -> startPlacement())
                         .bounds(x + third + 4, y, third, 20).build());
         this.addRenderableWidget(Button.builder(blueprintMode() ? CommonComponents.GUI_DONE : CommonComponents.GUI_CANCEL, b -> this.onClose())
                 .bounds(x + 2 * third + 8, y, inner - 2 * third - 8, 20).build());
@@ -209,7 +217,7 @@ public final class NewPortalScreen extends Screen {
     private void changed() {
         message = "";
         if (itemButton != null) {
-            itemButton.visible = ignition == Ignition.ITEM;
+            itemButton.visible = ignitionOn;
         }
     }
 
@@ -240,7 +248,27 @@ public final class NewPortalScreen extends Screen {
         String digits = typedFrequency.replaceAll("[^0-9]", "");
         int frequency = digits.isEmpty() ? -1 : Integer.parseInt(digits);
         ClientPlayNetworking.send(new BuildPortalPayload(target.pos(), action, form.ordinal(), portalWidth, portalHeight,
-                orientation.ordinal(), color, frame, typedName, frequency, ignition.ordinal(), item));
+                orientation.ordinal(), color, frame, typedName, frequency, ignition().ordinal(), item, target.pos(),
+                target.facing().get2DDataValue()));
+    }
+
+    /** "Place blueprint": the designer closes and the blueprint follows the cursor until the player confirms a spot. */
+    private void startPlacement() {
+        String digits = typedFrequency.replaceAll("[^0-9]", "");
+        int frequency = digits.isEmpty() ? -1 : Integer.parseInt(digits);
+        BlueprintPlacement.start(new BuildPortalPayload(target.pos(), BuildPortalPayload.BLUEPRINT, form.ordinal(), portalWidth,
+                portalHeight, orientation.ordinal(), color, frame, typedName, frequency, ignition().ordinal(), item, target.pos(),
+                target.facing().get2DDataValue()));
+        this.onClose();
+    }
+
+    /** Off = automatic; on = the method of the chosen item (flint and steel = fire, a bucket = liquid, else item). */
+    private Ignition ignition() {
+        if (!ignitionOn) {
+            return Ignition.AUTOMATIC;
+        }
+        Ignition method = IgnitionItems.method(IgnitionItems.item(item));
+        return method == null ? Ignition.FIRE : method;
     }
 
     private void pickFrame(String blockId) {
@@ -263,23 +291,26 @@ public final class NewPortalScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         PortalEditorScreen.raised(graphics, this.left, this.top, this.left + WIDTH, this.top + HEIGHT);
-        graphics.centeredText(this.font, this.title, this.left + WIDTH / 2, this.top + 8, TEXT);
+        PortalEditorScreen.centered(graphics, this.font, this.title, this.left + WIDTH / 2, this.top + 8, TEXT);
         boolean[][] mask = form.mask(portalWidth, portalHeight);
+        // The control block blinks in the preview: there it becomes the middle of the bottom frame.
         PortalPreview.draw(graphics, this.left + PAD, this.top + PREVIEW_TOP, WIDTH - 2 * PAD, PREVIEW_HEIGHT,
                 (u, v) -> u >= 0 && v >= 0 && u < portalWidth && v < portalHeight && mask[u][v], portalWidth, portalHeight,
-                PortalColor.values()[color], frameBlock());
+                PortalColor.values()[color], frameBlock(), (portalWidth - 1) / 2, -1);
         Component line = !message.isEmpty() ? Component.translatable(message)
                 : blueprintMode() ? Component.translatable("true_portals.designer.blueprint_progress", target.done(), target.total())
-                : Component.translatable("true_portals.designer.hint");
-        graphics.centeredText(this.font, line, this.left + WIDTH / 2, this.top + PREVIEW_TOP + PREVIEW_HEIGHT + 5,
-                message.isEmpty() ? TEXT : WARN);
+                : null;
+        if (line != null) {
+            PortalEditorScreen.centered(graphics, this.font, line, this.left + WIDTH / 2, this.top + PREVIEW_TOP + PREVIEW_HEIGHT + 5,
+                    message.isEmpty() ? TEXT : WARN);
+        }
         int rowY = this.top + ROWS_TOP + 3 * ROW;
         graphics.text(this.font, Component.translatable("true_portals.editor.row.name"), this.left + PAD, rowY + 6, TEXT, false);
         int half = (WIDTH - 2 * PAD - 4) / 2;
         graphics.text(this.font, Component.translatable("true_portals.editor.row.frequency"), this.left + PAD + half + 4, rowY + 6, TEXT, false);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         for (Stepper stepper : steppers) {
-            graphics.centeredText(this.font, stepper.value().get(), stepper.x() + stepper.w() / 2, stepper.y() + 6, TEXT);
+            PortalEditorScreen.centered(graphics, this.font, stepper.value().get(), stepper.x() + stepper.w() / 2, stepper.y() + 6, TEXT);
         }
         // Colour swatch in front of the colour name (first stepper of the third row).
         Stepper colorStepper = steppers.get(4);
@@ -287,5 +318,10 @@ public final class NewPortalScreen extends Screen {
         int sx = colorStepper.x() + colorStepper.w() / 2 - (this.font.width(name) + 16) / 2;
         graphics.fill(sx - 1, colorStepper.y() + 4, sx + 11, colorStepper.y() + 16, 0xFF000000);
         graphics.fill(sx, colorStepper.y() + 5, sx + 10, colorStepper.y() + 15, PortalEditorScreen.SWATCH_COLORS[color]);
+        // Block and item on their buttons.
+        graphics.item(new ItemStack(frameBlock()), frameButton.getX() + (frameButton.getWidth() - 16) / 2, frameButton.getY() + 2);
+        if (itemButton.visible) {
+            graphics.item(new ItemStack(IgnitionItems.item(item)), itemButton.getX() + (itemButton.getWidth() - 16) / 2, itemButton.getY() + 2);
+        }
     }
 }

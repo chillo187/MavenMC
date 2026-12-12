@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
+import net.mavenmc.portals.design.IgnitionItems;
 import net.mavenmc.portals.frame.FrameBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -17,6 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -25,13 +27,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Block and item list of the portal designer (TP8d/TP8e, items for the ignition in TP8h): like the creative inventory –
- * one tab per creative category that holds allowed entries (same order and icons), plus "All" – with a search field
+ * Block and item list of the portal designer: frame blocks from the creative tabs "Building blocks", "Colored blocks" and
+ * "Natural blocks" (TP8e), or ignition items in the tabs tools, liquids and items (TP8h) – plus "All" and a search field
  * inside the chosen tab. The current choice is marked; a click chooses an entry and returns to the designer.
  */
 public final class FramePickerScreen extends Screen {
-    /** What the list offers: frame blocks (block ids) or any item (item ids). */
-    public enum Mode { FRAME, ITEM }
+    /** What the list offers: frame blocks (block ids) or ignition items (item ids). */
+    public enum Mode { FRAME, IGNITION }
 
     private static final int WIDTH = 236;
     private static final int HEIGHT = 250;
@@ -68,36 +70,54 @@ public final class FramePickerScreen extends Screen {
         this.mode = mode;
         this.current = current;
         this.onPick = onPick;
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level != null) {
-            // Same contents as the creative inventory (it rebuilds them the same way when it opens).
-            CreativeModeTabs.tryRebuildTabContents(minecraft.level.enabledFeatures(), false, minecraft.level.registryAccess());
-            for (CreativeModeTab tab : CreativeModeTabs.tabs()) {
-                if (tab.getType() != CreativeModeTab.Type.CATEGORY) {
-                    continue;
-                }
-                List<Item> items = new ArrayList<>();
-                for (ItemStack stack : tab.getDisplayItems()) {
-                    if (allowed(stack.getItem()) && !items.contains(stack.getItem())) {
-                        items.add(stack.getItem());
+        if (mode == Mode.IGNITION) {
+            // Ignition: only the agreed categories (owner decision 2026-12-12): tools, liquids, items.
+            ignitionCategory(IgnitionItems.Category.TOOLS, Items.FLINT_AND_STEEL);
+            ignitionCategory(IgnitionItems.Category.LIQUIDS, Items.WATER_BUCKET);
+            ignitionCategory(IgnitionItems.Category.ITEMS, Items.ENDER_EYE);
+        } else {
+            // Frames: only the building, coloured and natural blocks of the creative inventory (owner decision 2026-12-12).
+            Minecraft minecraft = Minecraft.getInstance();
+            if (minecraft.level != null) {
+                CreativeModeTabs.tryRebuildTabContents(minecraft.level.enabledFeatures(), false, minecraft.level.registryAccess());
+                for (ResourceKey<CreativeModeTab> key : FRAME_TABS) {
+                    CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(key);
+                    if (tab == null) {
+                        continue;
+                    }
+                    List<Item> items = new ArrayList<>();
+                    for (ItemStack stack : tab.getDisplayItems()) {
+                        if (allowed(stack.getItem()) && !items.contains(stack.getItem())) {
+                            items.add(stack.getItem());
+                        }
+                    }
+                    if (!items.isEmpty()) {
+                        categories.add(new Category(tab.getDisplayName(), tab.getIconItem(), items));
                     }
                 }
-                if (!items.isEmpty()) {
-                    categories.add(new Category(tab.getDisplayName(), tab.getIconItem(), items));
+            }
+        }
+        for (Category c : categories) {
+            for (Item item : c.items()) {
+                if (!all.contains(item)) {
+                    all.add(item);
                 }
             }
         }
-        for (Item item : BuiltInRegistries.ITEM) {
-            if (allowed(item)) {
-                all.add(item);
-            }
-        }
+    }
+
+    private static final List<ResourceKey<CreativeModeTab>> FRAME_TABS =
+            List.of(CreativeModeTabs.BUILDING_BLOCKS, CreativeModeTabs.COLORED_BLOCKS, CreativeModeTabs.NATURAL_BLOCKS);
+
+    private void ignitionCategory(IgnitionItems.Category category, Item icon) {
+        categories.add(new Category(Component.translatable("true_portals.designer.ignition_category." + category.name().toLowerCase(Locale.ROOT)),
+                new ItemStack(icon), new ArrayList<>(IgnitionItems.items(category))));
     }
 
     private boolean allowed(Item item) {
         return switch (mode) {
             case FRAME -> item instanceof BlockItem block && FrameBlocks.allowed(block.getBlock());
-            case ITEM -> item != Items.AIR;
+            case IGNITION -> IgnitionItems.method(item) != null;
         };
     }
 
@@ -255,7 +275,7 @@ public final class FramePickerScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         PortalEditorScreen.raised(graphics, this.left, this.top, this.left + WIDTH, this.top + HEIGHT);
-        graphics.centeredText(this.font, this.title, this.left + WIDTH / 2, this.top + 9, TEXT);
+        PortalEditorScreen.centered(graphics, this.font, this.title, this.left + WIDTH / 2, this.top + 9, TEXT);
         drawTab(graphics, -1, new ItemStack(Items.COMPASS));
         for (int i = 0; i < categories.size(); i++) {
             drawTab(graphics, i, categories.get(i).icon());

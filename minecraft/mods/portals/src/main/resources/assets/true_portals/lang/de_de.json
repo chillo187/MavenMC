@@ -18,7 +18,6 @@
   "true_portals.editor.title": "Portal-Editor",
   "true_portals.editor.upright": "Stehend, %s × %s (%s Portalblöcke)",
   "true_portals.editor.lying": "Liegend, %s × %s (%s Portalblöcke)",
-  "true_portals.editor.color.vanilla": "Original (Lila)",
   "true_portals.editor.dimension.overworld": "Oberwelt",
   "true_portals.editor.dimension.nether": "Nether",
   "true_portals.editor.dimension.end": "Das Ende",
@@ -85,7 +84,6 @@
   "true_portals.designer.blocked": "Platz belegt: Das Portal würde Blöcke überschreiben",
   "true_portals.designer.built": "Portal gebaut",
   "true_portals.designer.built_frequency_in_use": "Portal gebaut – Frequenz schon belegt, nicht gesetzt",
-  "true_portals.designer.hint": "Der Control-Block wird zur Mitte der Unterkante",
   "true_portals.designer.blueprint": "Blaupause setzen",
   "true_portals.designer.blueprint_title": "Blaupause",
   "true_portals.designer.blueprint_placed": "Blaupause gesetzt",
@@ -99,7 +97,7 @@
   "true_portals.designer.ignition.water": "Wasser",
   "true_portals.designer.ignition.lava": "Lava",
   "true_portals.designer.ignition.automatic": "Automatisch",
-  "true_portals.designer.item": "%s – ändern…",
+  "true_portals.designer.item": "Zünder: %s – ändern…",
   "true_portals.designer.item_title": "Zünd-Item wählen",
   "true_portals.destination.mode.standard": "Standard",
   "true_portals.destination.mode.frequency": "Frequenz",
@@ -127,5 +125,12 @@
   "true_portals.network.edit": "Ziele (%s) – bearbeiten…",
   "true_portals.network.summary": "Netzwerk mit %s Zielen",
   "true_portals.network.empty": "Dieser Hub hat noch keine Ziele",
-  "true_portals.network.target_missing": "Dieses Ziel existiert nicht mehr"
+  "true_portals.network.target_missing": "Dieses Ziel existiert nicht mehr",
+  "true_portals.designer.placing": "Rechtsklick: Blaupause hier setzen · Linksklick: abbrechen",
+  "true_portals.designer.ignition.on": "Anzünden: an",
+  "true_portals.designer.ignition.off": "Anzünden: aus (automatisch)",
+  "true_portals.designer.ignition_category.tools": "Werkzeuge",
+  "true_portals.designer.ignition_category.liquids": "Flüssigkeiten",
+  "true_portals.designer.ignition_category.items": "Items",
+  "true_portals.designer.form.heart": "Herz"
 }

@@ -115,7 +115,7 @@ public final class PortalLabels {
             BlockPos anchor = BlockPos.of(label.anchor());
             if (!level.isLoaded(anchor)) {
                 if (label.onlyWhenAimed()) {
-                    aim.computeIfAbsent(label.dimension(), d -> new ArrayList<>()).add(new AimLabelsPayload.Entry(label.box(), text(level, label)));
+                    aim.computeIfAbsent(label.dimension(), d -> new ArrayList<>()).add(new AimLabelsPayload.Entry(label.box(), text(level, label), label.lying()));
                 }
                 continue;
             }
@@ -129,7 +129,7 @@ public final class PortalLabels {
             LabelText text = text(level, label);
             if (label.onlyWhenAimed()) {
                 removeDisplays(level, label);
-                aim.computeIfAbsent(label.dimension(), d -> new ArrayList<>()).add(new AimLabelsPayload.Entry(label.box(), text));
+                aim.computeIfAbsent(label.dimension(), d -> new ArrayList<>()).add(new AimLabelsPayload.Entry(label.box(), text, label.lying()));
             } else {
                 updateDisplay(level, label, text);
             }
@@ -194,10 +194,14 @@ public final class PortalLabels {
 
     /** Where the floating text hangs: above the top frame of an upright portal, above the middle of a lying one. */
     static Vec3 position(PortalLabel label) {
-        PortalBox b = label.box();
+        return position(label.box(), label.lying());
+    }
+
+    /** Same position for a box (also used by the client for tags shown only when aimed at). */
+    public static Vec3 position(PortalBox b, boolean lying) {
         double x = (b.minX() + b.maxX() + 1) / 2.0;
         double z = (b.minZ() + b.maxZ() + 1) / 2.0;
-        return new Vec3(x, label.lying() ? b.minY() + 1.6 : b.maxY() + 2.3, z);
+        return new Vec3(x, lying ? b.minY() + 1.6 : b.maxY() + 2.3, z);
     }
 
     private static void updateDisplay(ServerLevel level, PortalLabel label, LabelText text) {
@@ -217,6 +221,9 @@ public final class PortalLabels {
             }
         }
         ((TextDisplayAccessor) display).truePortals$setText(text.component());
+        // No background box, only a text shadow: the box hid the translucent portal behind it (owner feedback 2026-12-12).
+        ((TextDisplayAccessor) display).truePortals$setBackgroundColor(0);
+        ((TextDisplayAccessor) display).truePortals$setFlags(Display.TextDisplay.FLAG_SHADOW);
         ((DisplayAccessor) display).truePortals$setViewRange(label.range() / 64.0F);
     }
 

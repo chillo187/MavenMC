@@ -7,7 +7,9 @@ package net.mavenmc.portals.design;
 public enum PortalForm {
     RECTANGLE,
     ARCH,
-    CIRCLE;
+    CIRCLE,
+    /** Owner request 2026-12-12: classic heart curve, tip at the bottom middle (where the control block is). */
+    HEART;
 
     public static final int MIN_SIZE = 1;
     public static final int MAX_SIZE = 21;
@@ -33,8 +35,18 @@ public enum PortalForm {
                         double cv = v + 0.5 - ry;
                         yield (cu * cu) / (rx * rx) + (cv * cv) / (ry * ry) <= 1.0001;
                     }
+                    case HEART -> {
+                        double hx = (cu / rx) * 1.2;
+                        double hy = (v + 0.5) / height * 2.35 - 1.1;
+                        double a = hx * hx + hy * hy - 1;
+                        yield a * a * a - hx * hx * hy * hy * hy <= 0;
+                    }
                 };
             }
+        }
+        if (this == HEART) {
+            // The tip always sits on the control block's column.
+            mask[(width - 1) / 2][0] = true;
         }
         // A one-wide column (or row) of a round form must not lose its ends.
         if (width <= 2 || height <= 2) {

@@ -33,8 +33,9 @@ jobs:
           echo "JAR=$JAR"
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
-          echo "===== ENTTAG"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -iE "tag|shouldBeSaved|setRemoved|isRemoved" || true
-          echo "===== LVL"; javap -cp "$CP" -public net.minecraft.world.level.Level | grep -E "getEntity|getEntities" || true
-          echo "===== EG"; javap -cp "$CP" -public net.minecraft.world.level.EntityGetter | grep -E "getEntit" || true
-          echo "===== SLE"; javap -cp "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "getEntit" || true
+          echo "===== CMTS"; javap -cp "$CP" -public net.minecraft.world.item.CreativeModeTabs || true
+          echo "===== CMT"; javap -cp "$CP" -public net.minecraft.world.item.CreativeModeTab || true
+          echo "===== CMTT"; javap -cp "$CP" -public 'net.minecraft.world.item.CreativeModeTab$Type' || true
+          echo "===== LP"; javap -cp "$CP" -public net.minecraft.client.player.LocalPlayer | grep -iE "permission|canUseGameMaster" || true
+          echo "===== CL"; javap -cp "$CP" -public net.minecraft.client.multiplayer.ClientLevel | grep -E "enabledFeatures|registryAccess" || true
           echo "===== END"

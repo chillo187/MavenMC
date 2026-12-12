@@ -9,6 +9,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -57,12 +58,21 @@ public final class TrueMonstersGameTest {
     /** Owner decision 2026-12-13: always aggressive – it targets a survival player it can see without being hurt. */
     @GameTest(maxTicks = 200)
     public void magmaMonitorHuntsPlayersOnSight(GameTestHelper helper) {
+        // Hostile mobs ignore players on Peaceful; the test server's difficulty is not guaranteed.
+        if (helper.getLevel().getDifficulty() == Difficulty.PEACEFUL) {
+            helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
+        }
         MagmaMonitor monitor = helper.spawn(MagmaMonitors.MAGMA_MONITOR, new BlockPos(2, 1, 2));
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         BlockPos at = helper.absolutePos(new BlockPos(2, 1, 6));
         player.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-        helper.succeedWhen(() -> helper.assertTrue(monitor.getTarget() == player, "the Magma Monitor does not target the player"));
+        helper.succeedWhen(() -> helper.assertTrue(monitor.getTarget() == player,
+                "the Magma Monitor does not target the player (target " + monitor.getTarget() + ", removed "
+                        + monitor.isRemoved() + ", difficulty " + helper.getLevel().getDifficulty() + ", creative "
+                        + player.isCreative() + ", invulnerable " + player.getAbilities().invulnerable + ", players "
+                        + helper.getLevel().players().size() + ", distance " + monitor.distanceTo(player) + ", sight "
+                        + monitor.hasLineOfSight(player) + ")"));
     }
 
     @GameTest

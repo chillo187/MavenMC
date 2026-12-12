@@ -31,11 +31,11 @@ jobs:
           CLIENT=$(find_jar net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.class)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="$COMMON:$CLIENT:$FAPI"
-          { javap -cp "$CP" -p net.minecraft.client.renderer.entity.ItemEntityRenderer; javap -cp "$CP" -p net.minecraft.client.renderer.entity.EntityRenderer | grep -iE "submit|nameTag|shouldShowName|extractRenderState"; javap -cp "$CP" -p net.minecraft.client.renderer.entity.state.EntityRenderState; javap -cp "$CP" -p net.minecraft.client.renderer.rendertype.RenderTypes | grep -iE "beacon|translucent|lightning|EntityTranslucentEmissive"; javap -cp "$CP" -p net.minecraft.client.particle.Particle | grep -iE "LightCoords|Lifetime"; javap -cp "$CP" -p net.minecraft.client.renderer.item.ItemModelResolver | grep -iE "update"; javap -cp "$CP" -p net.minecraft.client.renderer.item.ItemStackRenderState | grep -iE "layers|activeLayer|pickParticle"; javap -cp "$CP" -p net.minecraft.core.particles.DustParticleOptions | grep -iE "public"; javap -cp "$CP" -p net.minecraft.client.particle.ParticleEngine | grep -iE "createParticle"; javap -cp "$CP" -p net.minecraft.client.renderer.SubmitNodeCollector | grep -iE "NameTag|Text"; javap -cp "$CP" -p net.minecraft.client.renderer.entity.state.ItemEntityRenderState; } || true
+          { javap -cp "$CP" -p net.minecraft.client.gui.Hud | grep -iE "extract|Heart|armor|health"; javap -cp "$CP" -p 'net.minecraft.client.gui.Hud$HeartType'; } || true
           cat > /tmp/x.py <<'PY'
           import re,subprocess,sys
           cp=sys.argv[1]
-          W={'net.minecraft.client.renderer.entity.ItemEntityRenderer':['submit'],'net.minecraft.client.renderer.entity.EntityRenderer':['submit','extractRenderState']}
+          W={'net.minecraft.client.gui.Hud':['extractPlayerHealth','extractHearts','extractArmor','extractHeart']}
           for c,ms in W.items():
               t=subprocess.run(['javap','-cp',cp,'-c','-p',c],capture_output=True,text=True).stdout
               for b in t.split('\n\n'):

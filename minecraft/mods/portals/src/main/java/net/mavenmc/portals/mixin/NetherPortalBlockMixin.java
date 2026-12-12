@@ -4,8 +4,8 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.Optional;
 import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.color.PortalColors;
+import net.mavenmc.portals.destination.Destinations;
 import net.mavenmc.portals.frame.PortalFrames;
-import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.shape.FreeShapes;
 import net.minecraft.core.Direction;
@@ -80,12 +80,12 @@ public abstract class NetherPortalBlockMixin {
     }
 
     /**
-     * Portal frequencies (TP8b): a portal with a code leads to its counterpart in any dimension, or nowhere while the
-     * counterpart is missing. Declared before the colour journey so that a cancelled call leaves no journey state behind.
+     * Destinations (TP5a/TP6a) and frequencies (TP8b): a place portal leads to its coordinates, a hub offers its targets,
+     * a portal with a code leads to its counterpart in any dimension, or nowhere while the counterpart is missing. Declared before the colour journey so that a cancelled call leaves no journey state behind.
      */
     @Inject(method = "getPortalDestination", at = @At("HEAD"), cancellable = true)
     private void truePortals$frequency(ServerLevel level, Entity entity, BlockPos pos, CallbackInfoReturnable<TeleportTransition> cir) {
-        Frequencies.travel(level, entity, pos).ifPresent(travel -> cir.setReturnValue(travel.transition()));
+        Destinations.travel(level, entity, pos).ifPresent(travel -> cir.setReturnValue(travel.transition()));
     }
 
     /** Remembers the colour of the portal an entity leaves through, so a newly built exit portal gets it too. */

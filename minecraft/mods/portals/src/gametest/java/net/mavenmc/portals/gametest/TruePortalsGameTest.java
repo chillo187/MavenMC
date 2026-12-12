@@ -1,5 +1,6 @@
 package net.mavenmc.portals.gametest;
 
+import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.mavenmc.portals.color.PortalColor;
@@ -9,6 +10,9 @@ import net.mavenmc.portals.editor.PortalInfoPayload;
 import net.mavenmc.portals.design.Blueprints;
 import net.mavenmc.portals.design.BuildPortalPayload;
 import net.mavenmc.portals.design.Ignition;
+import net.mavenmc.portals.destination.DestinationMode;
+import net.mavenmc.portals.destination.Destinations;
+import net.mavenmc.portals.destination.Target;
 import net.mavenmc.portals.design.PortalBuilder;
 import net.mavenmc.portals.design.PortalControlBlock;
 import net.mavenmc.portals.design.PortalDesigner;
@@ -766,6 +770,50 @@ public final class TruePortalsGameTest {
         buildFrame(level, control);
         Blueprints.sync(level.getServer());
         helper.assertTrue(level.getBlockState(control.above()).getBlock() instanceof NetherPortalBlock, "opened by itself");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aPlacePortalTakesYouToItsCoordinates(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos portal = buildPortal(helper, 0, 1);
+        ServerPlayer player = playerIn(helper, portal.offset(0, 0, -2));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PortalEditor.stick()));
+        Target place = new Target("", "minecraft:the_nether", 10, 80, -20, 90.0F, false);
+        player.setGameMode(GameType.SURVIVAL);
+        helper.assertFalse(PortalEditor.setDestination(player, portal, DestinationMode.POSITION.ordinal(), List.of(place)),
+                "survival cannot set coordinates");
+        player.setGameMode(GameType.CREATIVE);
+        Frequencies.set(level, portal, 4714);
+        helper.assertTrue(PortalEditor.setDestination(player, portal, DestinationMode.POSITION.ordinal(), List.of(place)), "place set");
+        helper.assertTrue(Frequencies.of(level, portal).isEmpty(), "a place replaces the frequency");
+        helper.assertValueEqual(DestinationMode.POSITION, Destinations.mode(level, portal), "mode");
+        TeleportTransition travel = ((Portal) Blocks.NETHER_PORTAL).getPortalDestination(level, player, portal);
+        helper.assertTrue(travel != null && travel.newLevel().dimension() == Level.NETHER, "to the nether");
+        helper.assertTrue(Math.abs(travel.position().x() - 10.5) < 0.01 && Math.abs(travel.position().y() - 80) < 0.01, "to the coordinates");
+        helper.assertTrue(PortalEditor.setDestination(player, portal, DestinationMode.STANDARD.ordinal(), List.of()), "back to standard");
+        helper.assertValueEqual(DestinationMode.STANDARD, Destinations.mode(level, portal), "standard again");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aHubOffersItsTargetsAndTakesYouToThePickedOne(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos hub = buildPortal(helper, 0, 1);
+        BlockPos target = buildPortal(helper, 0, 6);
+        PortalLabels.set(level, target, "Market", PortalLabel.WHITE, 16, false);
+        ServerPlayer player = playerIn(helper, hub);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PortalEditor.stick()));
+        player.setGameMode(GameType.SURVIVAL);
+        Target market = Destinations.namedPortals(level.getServer()).stream().filter(t -> t.name().equals("Market")).findFirst().orElseThrow();
+        helper.assertTrue(PortalEditor.setDestination(player, hub, DestinationMode.NETWORK.ordinal(), List.of(market)),
+                "survival may build a hub with portals");
+        TeleportTransition none = ((Portal) Blocks.NETHER_PORTAL).getPortalDestination(level, player, hub);
+        helper.assertTrue(none == null, "a hub takes nobody by itself");
+        helper.assertFalse(Destinations.select(player, hub, 5), "unknown target");
+        helper.assertTrue(Destinations.select(player, hub, 0), "picked");
+        helper.assertTrue(Math.abs(player.getZ() - (target.getZ() + 0.5)) < 1.0 && Math.abs(player.getY() - target.getY()) < 0.01,
+                "arrived in the Market portal: " + player.position());
         helper.succeed();
     }
 }

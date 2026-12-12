@@ -1,7 +1,11 @@
 package net.mavenmc.portals.client;
 
+import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.portals.color.PortalColor;
+import net.mavenmc.portals.destination.DestinationMode;
+import net.mavenmc.portals.destination.SetDestinationPayload;
+import net.mavenmc.portals.destination.Target;
 import net.mavenmc.portals.editor.PortalInfoPayload;
 import net.mavenmc.portals.editor.SetFramePayload;
 import net.mavenmc.portals.editor.SetFrequencyPayload;
@@ -26,7 +30,7 @@ import net.minecraft.world.level.block.Blocks;
  * Portal designer (TP8d, owner concept 2026-12-12): opened by right-clicking a portal with the Portal Stick. In the
  * middle a live preview of the portal (front view, or top view for a lying portal, with the real block textures and the
  * animated portal surface in its colour), below it one row per property: colour (◀ ▶), frame block (block list,
- * creative mode), name (with name tag settings), frequency and destination. Every change goes to the server, which
+ * creative mode), name (with name tag settings) and destination (standard, frequency, place, network – TP5a/TP6a). Every change goes to the server, which
  * checks it and sends the portal's new state back. Fits a GUI of 270 pixels height.
  */
 public final class PortalEditorScreen extends Screen {
@@ -34,8 +38,8 @@ public final class PortalEditorScreen extends Screen {
     private static final int HEIGHT = 262;
     private static final int PAD = 10;
     private static final int PREVIEW_TOP = 22;
-    private static final int PREVIEW_HEIGHT = 84;
-    private static final int ROWS_TOP = 124;
+    private static final int PREVIEW_HEIGHT = 70;
+    private static final int ROWS_TOP = 110;
     private static final int ROW = 22;
     private static final int LABEL_WIDTH = 74;
     // Vanilla container colours.
@@ -55,10 +59,18 @@ public final class PortalEditorScreen extends Screen {
     private int top;
     private EditBox nameBox;
     private EditBox frequencyBox;
+    /** Destination mode shown in the designer (the server's until the player steps to another one). */
+    private DestinationMode shownMode;
 
     public PortalEditorScreen(PortalInfoPayload info) {
         super(Component.translatable("true_portals.editor.title"));
         this.info = info;
+        this.shownMode = DestinationMode.of(info.destination());
+    }
+
+    private void stepMode(int step) {
+        shownMode = DestinationMode.of(shownMode.ordinal() + step);
+        this.rebuildWidgets();
     }
 
     public PortalInfoPayload info() {
@@ -68,6 +80,7 @@ public final class PortalEditorScreen extends Screen {
     /** New portal state from the server (after a change). */
     public void update(PortalInfoPayload info) {
         this.info = info;
+        this.shownMode = DestinationMode.of(info.destination());
         this.nameBox = null;
         this.rebuildWidgets();
     }
@@ -108,17 +121,50 @@ public final class PortalEditorScreen extends Screen {
                 .tooltip(Tooltip.create(Component.translatable("true_portals.editor.label.settings"))).bounds(x + w - 22, y, 22, 20).build());
         y += ROW;
 
-        // Frequency: code, set, remove.
-        this.frequencyBox = new EditBox(this.font, x + 1, y + 1, 44, 18, Component.translatable("true_portals.editor.section.frequency"));
-        this.frequencyBox.setMaxLength(4);
-        this.frequencyBox.setValue(info.hasFrequency() ? FrequencyEntry.format(info.frequency()) : "");
-        this.addRenderableWidget(this.frequencyBox);
-        int half = (w - 50) / 2;
-        this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frequency.set"), b -> setFrequency())
-                .bounds(x + 48, y, half, 20).build());
-        this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frequency.clear"),
-                        b -> ClientPlayNetworking.send(new SetFrequencyPayload(info.pos(), -1)))
-                .bounds(x + 50 + half, y, w - 50 - half, 20).build());
+        // Destination: ◀ mode ▶ (TP5a/TP6a), below it the controls of the shown mode.
+        this.addRenderableWidget(Button.builder(Component.literal("◀"), b -> stepMode(-1)).bounds(x, y, 20, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal("▶"), b -> stepMode(1)).bounds(x + w - 20, y, 20, 20).build());
+        y += ROW;
+        boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
+        switch (shownMode) {
+            case STANDARD -> {
+                Button apply = Button.builder(Component.translatable("true_portals.editor.label.apply"), b -> ClientPlayNetworking.send(
+                        new SetDestinationPayload(info.pos(), DestinationMode.STANDARD.ordinal(), List.of()))).bounds(x, y, w, 20).build();
+                apply.active = DestinationMode.of(info.destination()) != DestinationMode.STANDARD;
+                this.addRenderableWidget(apply);
+            }
+            case FREQUENCY -> {
+                this.frequencyBox = new EditBox(this.font, x + 1, y + 1, 44, 18, Component.translatable("true_portals.editor.section.frequency"));
+                this.frequencyBox.setMaxLength(4);
+                this.frequencyBox.setValue(info.hasFrequency() ? FrequencyEntry.format(info.frequency()) : "");
+                this.addRenderableWidget(this.frequencyBox);
+                int half = (w - 50) / 2;
+                this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frequency.set"), b -> setFrequency())
+                        .bounds(x + 48, y, half, 20).build());
+                this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frequency.clear"),
+                                b -> ClientPlayNetworking.send(new SetFrequencyPayload(info.pos(), -1)))
+                        .bounds(x + 50 + half, y, w - 50 - half, 20).build());
+            }
+            case POSITION -> {
+                Target place = DestinationMode.of(info.destination()) == DestinationMode.POSITION && !info.targets().isEmpty()
+                        ? info.targets().get(0) : null;
+                Button edit = Button.builder(place == null ? Component.translatable("true_portals.destination.place_set")
+                                : Component.translatable("true_portals.editor.frame.change", HubTargetsScreen.describe(place)),
+                        b -> this.minecraft.gui.setScreen(new PlaceScreen(this, place, false, target -> ClientPlayNetworking.send(
+                                new SetDestinationPayload(info.pos(), DestinationMode.POSITION.ordinal(), List.of(target))))))
+                        .bounds(x, y, w, 20).build();
+                edit.active = creative;
+                if (!creative) {
+                    edit.setTooltip(Tooltip.create(Component.translatable("true_portals.destination.creative_only")));
+                }
+                this.addRenderableWidget(edit);
+            }
+            case NETWORK -> {
+                List<Target> current = DestinationMode.of(info.destination()) == DestinationMode.NETWORK ? info.targets() : List.of();
+                this.addRenderableWidget(Button.builder(Component.translatable("true_portals.network.edit", current.size()),
+                        b -> this.minecraft.gui.setScreen(new HubTargetsScreen(this, current))).bounds(x, y, w, 20).build());
+            }
+        }
 
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose())
                 .bounds(this.left + (WIDTH - 100) / 2, this.top + HEIGHT - 26, 100, 20).build());
@@ -194,7 +240,7 @@ public final class PortalEditorScreen extends Screen {
         graphics.centeredText(this.font, line, this.left + WIDTH / 2, this.top + PREVIEW_TOP + PREVIEW_HEIGHT + 5,
                 info.message().isEmpty() ? TEXT : WARN);
 
-        String[] rows = {"color", "frame", "name", "frequency", "destination"};
+        String[] rows = {"color", "frame", "name", "destination"};
         for (int i = 0; i < rows.length; i++) {
             graphics.text(this.font, Component.translatable("true_portals.editor.row." + rows[i]), this.left + PAD,
                     this.top + ROWS_TOP + i * ROW + 6, TEXT, false);
@@ -211,8 +257,11 @@ public final class PortalEditorScreen extends Screen {
         graphics.fill(cx, cy + 5, cx + 10, cy + 15, SWATCH_COLORS[info.color()]);
         graphics.text(this.font, colorName, cx + 14, cy + 6, TEXT, false);
 
-        // Destination (display; choosing it comes with more link modes).
-        graphics.text(this.font, destination(), x, this.top + ROWS_TOP + 4 * ROW + 6, TEXT, false);
+        // Destination: the shown mode between the arrows, the portal's current destination below the controls.
+        graphics.centeredText(this.font, Component.translatable("true_portals.destination.mode." + shownMode.name().toLowerCase(java.util.Locale.ROOT)),
+                x + w / 2, this.top + ROWS_TOP + 3 * ROW + 6, TEXT);
+        graphics.text(this.font, Component.translatable("true_portals.destination.now").append(destination()), this.left + PAD,
+                this.top + ROWS_TOP + 5 * ROW + 4, TEXT, false);
 
         super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
@@ -231,6 +280,13 @@ public final class PortalEditorScreen extends Screen {
     }
 
     private Component destination() {
+        DestinationMode mode = DestinationMode.of(info.destination());
+        if (mode == DestinationMode.POSITION && !info.targets().isEmpty()) {
+            return HubTargetsScreen.describe(info.targets().get(0));
+        }
+        if (mode == DestinationMode.NETWORK) {
+            return Component.translatable("true_portals.network.summary", info.targets().size());
+        }
         if (info.hasFrequency()) {
             return info.partnerDimension().isEmpty()
                     ? Component.translatable("true_portals.editor.frequency.waiting").withColor(WARN)

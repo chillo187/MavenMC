@@ -1,5 +1,6 @@
 package net.mavenmc.portals.editor;
 
+import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -8,6 +9,14 @@ import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.config.PortalsConfig;
+import net.mavenmc.portals.destination.DestinationEntry;
+import net.mavenmc.portals.destination.DestinationMode;
+import net.mavenmc.portals.destination.Destinations;
+import net.mavenmc.portals.destination.HubOpenPayload;
+import net.mavenmc.portals.destination.HubSelectPayload;
+import net.mavenmc.portals.destination.NamedPortalsPayload;
+import net.mavenmc.portals.destination.SetDestinationPayload;
+import net.mavenmc.portals.destination.Target;
 import net.mavenmc.portals.frame.PortalFrames;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.frequency.FrequencyEntry;
@@ -58,6 +67,21 @@ public final class PortalEditor {
                 (payload, context) -> setFrequency(context.player(), payload.pos(), payload.code()));
         PayloadTypeRegistry.serverboundPlay().register(SetLabelPayload.TYPE, SetLabelPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SetFramePayload.TYPE, SetFramePayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SetDestinationPayload.TYPE, SetDestinationPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SetDestinationPayload.TYPE,
+                (payload, context) -> setDestination(context.player(), payload.pos(), payload.mode(), payload.targets()));
+        PayloadTypeRegistry.serverboundPlay().register(NamedPortalsPayload.TYPE, NamedPortalsPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(NamedPortalsPayload.TYPE, NamedPortalsPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(NamedPortalsPayload.TYPE, (payload, context) -> {
+            if (mayEdit(context.player(), payload.hub())) {
+                ServerPlayNetworking.send(context.player(),
+                        new NamedPortalsPayload(payload.hub(), Destinations.namedPortals(context.player().level().getServer())));
+            }
+        });
+        PayloadTypeRegistry.clientboundPlay().register(HubOpenPayload.TYPE, HubOpenPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(HubSelectPayload.TYPE, HubSelectPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(HubSelectPayload.TYPE,
+                (payload, context) -> Destinations.select(context.player(), payload.hub(), payload.index()));
         ServerPlayNetworking.registerGlobalReceiver(SetFramePayload.TYPE,
                 (payload, context) -> setFrame(context.player(), payload.pos(), payload.block()));
         ServerPlayNetworking.registerGlobalReceiver(SetLabelPayload.TYPE, (payload, context) ->
@@ -102,6 +126,9 @@ public final class PortalEditor {
             return Frequencies.Result.NO_PORTAL;
         }
         Frequencies.Result result = Frequencies.set(level, pos, code);
+        if (result == Frequencies.Result.SET) {
+            Destinations.remove(level, pos);
+        }
         PortalLabels.refresh(level.getServer());
         open(player, pos, result == Frequencies.Result.IN_USE ? "true_portals.frequency.in_use" : "");
         return result;
@@ -134,6 +161,51 @@ public final class PortalEditor {
         PortalFrames.Result result = PortalFrames.change(player.level(), pos, block);
         open(player, pos, result == PortalFrames.Result.NOT_ALLOWED ? "true_portals.frame.not_allowed" : "");
         return result;
+    }
+
+    /**
+     * The designer sets the destination (TP5a/TP6a): standard, a place (creative only – in survival it would be a free
+     * teleport anywhere) or a network (portal targets for everyone, place targets in creative only).
+     */
+    public static boolean setDestination(ServerPlayer player, BlockPos pos, int modeIndex, List<Target> targets) {
+        if (!mayEdit(player, pos) || modeIndex < 0 || modeIndex >= DestinationMode.values().length) {
+            return false;
+        }
+        ServerLevel level = player.level();
+        boolean creative = player.getAbilities().instabuild;
+        DestinationMode mode = DestinationMode.of(modeIndex);
+        boolean places = targets.stream().anyMatch(t -> !t.portal());
+        boolean done;
+        String message = "";
+        if (places && !creative) {
+            done = false;
+            message = "true_portals.destination.creative_only";
+        } else {
+            done = switch (mode) {
+                case STANDARD -> Destinations.setStandard(level, pos);
+                case POSITION -> targets.size() == 1 && Destinations.setPlace(level, pos, targets.get(0));
+                case NETWORK -> Destinations.setNetwork(level, pos, targets);
+                case FREQUENCY -> false;
+            };
+            if (!done) {
+                message = "true_portals.destination.invalid";
+            }
+        }
+        PortalLabels.refresh(level.getServer());
+        open(player, pos, message);
+        return done;
+    }
+
+    /** The place (one entry) or the hub's targets with current names, for the designer. */
+    private static List<Target> destinationTargets(ServerLevel level, BlockPos pos) {
+        Optional<DestinationEntry> entry = Destinations.of(level, pos);
+        if (entry.isEmpty()) {
+            return List.of();
+        }
+        if (entry.get().destinationMode() == DestinationMode.POSITION) {
+            return entry.get().place().map(List::of).orElse(List.of());
+        }
+        return entry.get().targets().stream().map(t -> Destinations.withCurrentName(level.getServer(), t)).toList();
     }
 
     /** Portal Stick in a hand, block loaded, in reach and a portal. */
@@ -196,6 +268,7 @@ public final class PortalEditor {
                 works, linked, frequency.map(FrequencyEntry::code).orElse(-1), partner.map(FrequencyEntry::dimension).orElse(""),
                 partner.map(p -> BlockPos.of(p.anchor())).orElse(BlockPos.ZERO), label.map(PortalLabel::name).orElse(""),
                 label.map(PortalLabel::color).orElse(PortalLabel.WHITE), label.map(PortalLabel::range).orElse(PortalLabel.DEFAULT_RANGE),
-                label.map(PortalLabel::destination).orElse(false), frameBlock, mask, ""));
+                label.map(PortalLabel::destination).orElse(false), frameBlock, mask, Destinations.mode(level, pos).ordinal(),
+                destinationTargets(level, pos), ""));
     }
 }

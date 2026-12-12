@@ -32,3 +32,5 @@
 - Blueprints: "Place blueprint" shows the designed portal as a hologram; build the frame block by block and light it.
   Creative: "Finish now". Portal Control Block recipe: obsidian corners, amethyst shard sides, ender pearl middle (TP8g).
 - Ignition per blueprint: fire, a chosen item (used up in survival), water or lava (bucket emptied) or automatic (TP8h).
+- Destination row in the designer: standard, frequency, coordinates (creative) or network hub; a hub shows "Where to?"
+  with its hand-picked targets (named portals, coordinates) when a player stands in it (TP5a/TP6a).

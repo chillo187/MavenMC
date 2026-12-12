@@ -305,6 +305,19 @@ used up in survival), water or lava (pour a bucket into / on the finished frame;
 fluid is placed) or automatic (opens as soon as the last frame block is set, checked with the hologram sync). Methods as
 in Custom Portal API. "Build directly" opens at once; obsidian portals in the world keep vanilla fire.
 
+### TP5a / TP6a – destinations and network (owner 2026-12-12: "build as recommended")
+The designer's row "Destination" (◀ ▶) chooses **Standard** (overworld ↔ nether, same colour, Smart Return, fixed links),
+**Frequency** (TP8b), **Coordinates** (TP5a: a fixed place – dimension, x/y/z, view direction, "Use my position" as in
+Wormhole – without a counterpart portal, any dimension) or **Network (hub)** (TP6a). A place or network beats a
+frequency, which beats the standard; setting one removes the other. SavedData `true_portals:destinations`.
+Coordinates (also as hub targets) need creative mode – in survival they would be a free teleport anywhere (development
+decision, noted for the owner); named portals as hub targets work in survival.
+**Hub (owner decisions A and B):** the target list is put together by hand in the designer (named portals from a list
+the server sends, coordinates in creative; ▲ ▼ to sort, ✕ to remove; at most 32). A hub takes nobody by itself: a player
+who stands in it until vanilla would travel gets the selection screen "Where to?" (again at most every 100 ticks) and
+picks a target; the server checks that he stands at that hub and teleports him (inside an upright target portal, beside
+a lying one). Private/public and owners come with the permissions later.
+
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.
 
@@ -331,9 +344,9 @@ Planned, not built. Order and details are decided per package with the owner; ea
 | Same Colour | a portal leads only to portals of its colour | built (2026-12-12) |
 | Frequency | 4-digit code pairs two portals anywhere | built (TP8b) |
 | One Way | travel in one direction only | later |
-| Position Target | target coordinates without a partner portal | later (TP5) |
+| Position Target | target coordinates without a partner portal | built (TP5a) |
 | Dimension Target | target dimension with automatic search | TP4 (portal types) |
-| Network / Hub | one main portal, several selectable targets | later (TP6) |
+| Network / Hub | one main portal, several selectable targets | built (TP6a) |
 | Return Portal | back to the portal used last | later |
 | Conditional | target depends on player, item or rule | later (TP7) |
 | Random Target | random target from an allowed set | later |

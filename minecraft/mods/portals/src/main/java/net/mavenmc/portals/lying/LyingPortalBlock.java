@@ -2,6 +2,7 @@ package net.mavenmc.portals.lying;
 
 import java.util.Optional;
 import net.mavenmc.portals.color.PortalColors;
+import net.mavenmc.portals.destination.Destinations;
 import net.mavenmc.portals.frame.PortalFrames;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.shape.FreeShapes;
@@ -52,7 +53,7 @@ public final class LyingPortalBlock extends NetherPortalBlock {
 
     @Override
     public TeleportTransition getPortalDestination(ServerLevel level, Entity entity, BlockPos pos) {
-        Optional<Frequencies.Travel> frequency = Frequencies.travel(level, entity, pos);
+        Optional<Frequencies.Travel> frequency = Destinations.travel(level, entity, pos);
         if (frequency.isPresent()) {
             return frequency.get().transition();
         }

@@ -1,6 +1,9 @@
 package net.mavenmc.portals.editor;
 
+import java.util.List;
 import net.mavenmc.portals.TruePortals;
+import net.mavenmc.portals.destination.HubOpenPayload;
+import net.mavenmc.portals.destination.Target;
 import net.mavenmc.portals.label.PortalLabel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -32,13 +35,16 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param labelDestination name tag shows the destination
  * @param frameBlock       id of the frame block (obsidian or the editor-made one)
  * @param mask             portal blocks in the portal's plane, row by row from the bottom ({@code width} × {@code height} bits)
+ * @param destination      {@link net.mavenmc.portals.destination.DestinationMode} ordinal
+ * @param targets          the place (one entry) or the hub's targets
  * @param message          translation key of a message for the editor (e.g. "frequency already in use"), empty for none
  */
 public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, int width, int height, int blocks, int color,
                                 boolean smartReturn, boolean fixedLinks, String targetDimension, BlockPos target,
                                 boolean targetWorks, boolean linked, int frequency, String partnerDimension,
                                 BlockPos partner, String labelName, String labelColor, int labelRange, boolean labelDestination,
-                                String frameBlock, byte[] mask, String message) implements CustomPacketPayload {
+                                String frameBlock, byte[] mask, int destination, List<Target> targets,
+                                String message) implements CustomPacketPayload {
     public static final Type<PortalInfoPayload> TYPE = new Type<>(TruePortals.id("portal_info"));
     public static final StreamCodec<FriendlyByteBuf, PortalInfoPayload> CODEC =
             CustomPacketPayload.codec(PortalInfoPayload::write, PortalInfoPayload::read);
@@ -47,7 +53,8 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
         return new PortalInfoPayload(buf.readBlockPos(), buf.readUtf(256), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
                 buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readUtf(256), buf.readBlockPos(),
                 buf.readBoolean(), buf.readBoolean(), buf.readVarInt() - 1, buf.readUtf(256), buf.readBlockPos(), buf.readUtf(PortalLabel.MAX_NAME), buf.readUtf(32), buf.readVarInt(),
-                buf.readBoolean(), buf.readUtf(256), buf.readByteArray(MAX_MASK), buf.readUtf(256));
+                buf.readBoolean(), buf.readUtf(256), buf.readByteArray(MAX_MASK), buf.readVarInt(),
+                HubOpenPayload.readTargets(buf), buf.readUtf(256));
     }
 
     private void write(FriendlyByteBuf buf) {
@@ -73,6 +80,8 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
         buf.writeBoolean(labelDestination);
         buf.writeUtf(frameBlock, 256);
         buf.writeByteArray(mask);
+        buf.writeVarInt(destination);
+        HubOpenPayload.writeTargets(buf, targets);
         buf.writeUtf(message, 256);
     }
 
@@ -96,7 +105,7 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
     public PortalInfoPayload withMessage(String key) {
         return new PortalInfoPayload(pos, dimension, lying, width, height, blocks, color, smartReturn, fixedLinks, targetDimension,
                 target, targetWorks, linked, frequency, partnerDimension, partner, labelName, labelColor, labelRange,
-                labelDestination, frameBlock, mask, key);
+                labelDestination, frameBlock, mask, destination, targets, key);
     }
 
     public boolean hasFixedLink() {

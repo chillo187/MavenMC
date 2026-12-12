@@ -3,7 +3,7 @@ _Owned by the True Enchanting chat. Only that chat edits this file._
 
 **Current:** 0.1.0 in development. Spec approved 2026-12-12 (`docs/specs/TRUE_ENCHANTING.md`). E0 (mod
 skeleton) in `main`; E1 descriptions reworked after the owner review (short, no values, no max level); E2a (reroll button,
-descriptions on table hints) built, owner check pending. Not released.
+descriptions on table hints) checked by the owner; E2b (items stay in the table) built, owner check pending. Not released.
 
 ## Requests to other chats
 - (none)
@@ -21,3 +21,5 @@ descriptions on table hints) built, owner check pending. Not released.
   enchantments from the real 26.3 enchantment data).
 - 2026-12-12: owner review of E1: texts short and without values, dark grey, "(max. V)" removed. E2a: reroll button
   (replaces the book while an item lies in the table), hint descriptions, server game tests switched on.
+- 2026-12-12: owner checked E2a (button 25 % smaller requested). E2b: items stay in the table (shared slots kept by the
+  block entity, synced to clients, floating render extending the vanilla table renderer, dropped on removal).

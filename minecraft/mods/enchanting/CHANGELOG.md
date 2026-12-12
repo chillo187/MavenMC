@@ -12,3 +12,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - E2a: reroll button in the enchanting table (takes the book's place while an item lies in it; 1 lapis and
   5 experience points, settings; free in creative); the offer hint shows the description of the hinted
   enchantment.
+- E2b: item and lapis stay in the enchanting table after closing and circle above the book; all players at the
+  table share them; breaking the table drops them (setting). The reroll button is 25 % smaller.

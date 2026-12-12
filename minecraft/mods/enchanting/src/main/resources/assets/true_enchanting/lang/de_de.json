@@ -70,5 +70,7 @@
   "true_enchanting.config.rerollLapis": "Kosten: Lapislazuli",
   "true_enchanting.config.rerollLapis.tooltip": "Lapislazuli, die ein Neu-Würfeln aus dem Tisch nimmt.",
   "true_enchanting.config.rerollXp": "Kosten: Erfahrungspunkte",
-  "true_enchanting.config.rerollXp.tooltip": "Erfahrungspunkte (keine Level), die ein Neu-Würfeln kostet. Im Kreativmodus kostenlos."
+  "true_enchanting.config.rerollXp.tooltip": "Erfahrungspunkte (keine Level), die ein Neu-Würfeln kostet. Im Kreativmodus kostenlos.",
+  "true_enchanting.config.itemsStay": "Gegenstände bleiben im Tisch",
+  "true_enchanting.config.itemsStay.tooltip": "Gegenstand und Lapis bleiben nach dem Schließen im Zaubertisch liegen und schweben darüber. Wird der Tisch abgebaut, fallen sie heraus."
 }

@@ -70,5 +70,7 @@
   "true_enchanting.config.rerollLapis": "Reroll cost: lapis lazuli",
   "true_enchanting.config.rerollLapis.tooltip": "Lapis lazuli taken from the table for one reroll.",
   "true_enchanting.config.rerollXp": "Reroll cost: experience points",
-  "true_enchanting.config.rerollXp.tooltip": "Experience points (not levels) one reroll costs. Free in creative mode."
+  "true_enchanting.config.rerollXp.tooltip": "Experience points (not levels) one reroll costs. Free in creative mode.",
+  "true_enchanting.config.itemsStay": "Items stay in the table",
+  "true_enchanting.config.itemsStay.tooltip": "Item and lapis stay in the enchanting table after closing it and float above it. Breaking the table drops them."
 }

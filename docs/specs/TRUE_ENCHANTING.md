@@ -1,6 +1,6 @@
 # True Enchanting – specification
 
-_Status: approved by the owner 2026-12-12 (answers in section 9); E0, E1 done, E2a built._
+_Status: approved by the owner 2026-12-12 (answers in section 9); E0, E1, E2a done, E2b built._
 _Owned by the True Enchanting chat (see `docs/status/README.md`)._
 _Owner-facing analysis (German): claude.ai doc "True Enchanting – Analyse der Referenzmods und Konzept"._
 
@@ -47,10 +47,11 @@ Invent nothing beyond the references; own ideas only labelled "EIGENER VORSCHLAG
 - **The gamble stays** (owner 2026-12-12): never a free choice of a wanted enchantment. The table keeps the
   vanilla hint (one enchantment + "…?").
 - **Reroll button** (Easy Magic): while an item with offers lies in the table, a vanilla-style button with a reroll
-  icon takes the place of the book; a click gives new random offers for 1 lapis and 5 experience points (points, not
+  icon takes the place of the book (16 × 16, owner 2026-12-12: 25 % smaller); a click gives new random offers for 1 lapis and 5 experience points (points, not
   levels; server settings; free in creative); the tooltip shows the cost; server-validated. Built in E2a.
-- **Items stay** (Easy Magic, owner: yes): item and lapis stay in the table after closing and float above it;
-  dropped when the table is broken. Setting, default on.
+- **Items stay** (Easy Magic, owner: yes): item and lapis stay in the table after closing and slowly circle above the
+  book; everyone at the table shares the same two slots (no duplication); dropped when the table is removed. Server
+  setting, default on. Built in E2b.
 - **Descriptions** on the hint (3.1), client setting. Built in E2a.
 - **Choose the enchanting level** (E3, owner: variant a, after the Enchanter of Enhanced Enchanting): the player
   picks a level between 1 and the table's current maximum (bookshelves); the result is random like a vanilla

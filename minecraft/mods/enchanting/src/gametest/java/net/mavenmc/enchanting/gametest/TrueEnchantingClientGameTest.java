@@ -6,6 +6,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.enchanting.client.table.TableRules;
+import net.mavenmc.enchanting.table.TableItemsHolder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.world.inventory.EnchantmentMenu;
@@ -57,6 +61,19 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
             context.takeScreenshot("true_enchanting-table-screen");
             boolean rules = context.computeOnClient(client -> TableRules.get() != null && TableRules.get().enabled());
             context.runOnClient(client -> client.gui.setScreen(null));
+
+            // E2b: a table with a kept sword and lapis draws them floating above the book.
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos pos = player.blockPosition().relative(player.getDirection(), 2);
+                server.overworld().setBlockAndUpdate(pos, Blocks.ENCHANTING_TABLE.defaultBlockState());
+                if (server.overworld().getBlockEntity(pos) instanceof TableItemsHolder holder) {
+                    holder.trueEnchanting$items().setItem(0, new ItemStack(Items.DIAMOND_SWORD));
+                    holder.trueEnchanting$items().setItem(1, new ItemStack(Items.LAPIS_LAZULI, 3));
+                }
+            });
+            context.waitTicks(20);
+            context.takeScreenshot("true_enchanting-floating-items");
             if (!rules) {
                 throw new AssertionError("the server did not send the enchanting table rules");
             }

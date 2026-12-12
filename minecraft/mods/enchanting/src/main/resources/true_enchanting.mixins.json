@@ -3,7 +3,9 @@
   "package": "net.mavenmc.enchanting.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "EnchantingTableBlockEntityMixin",
     "EnchantmentMenuAccessor",
+    "EnchantmentMenuMixin",
     "PlayerAccessor"
   ],
   "injectors": {

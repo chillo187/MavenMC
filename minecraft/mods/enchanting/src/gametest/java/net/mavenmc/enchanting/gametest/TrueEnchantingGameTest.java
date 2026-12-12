@@ -3,6 +3,8 @@ package net.mavenmc.enchanting.gametest;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.mavenmc.enchanting.table.Experience;
 import net.mavenmc.enchanting.table.Reroll;
+import net.mavenmc.enchanting.table.TableItems;
+import net.mavenmc.enchanting.table.TableItemsHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -13,6 +15,7 @@ import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** Server game tests for True Enchanting (default settings: reroll on, 1 lapis and 5 experience points). */
 public final class TrueEnchantingGameTest {
@@ -85,5 +88,51 @@ public final class TrueEnchantingGameTest {
         check(Reroll.reroll(player) == Reroll.Result.DONE, "creative reroll refused");
         check(menu.getSlot(1).getItem().isEmpty(), "lapis appeared");
         helper.succeed();
+    }
+
+    @GameTest
+    public void itemsStayInTheTableAfterClosing(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        openTable(helper, player, 5);
+        player.closeContainer();
+        TableItems kept = tableItems(helper);
+        check(kept.getItem(0).is(Items.DIAMOND_SWORD) && kept.getItem(1).getCount() == 5, "table did not keep its items: " + kept);
+        check(!player.getInventory().contains(new ItemStack(Items.DIAMOND_SWORD)), "sword was given back to the player");
+
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new EnchantmentMenu(id, inventory,
+                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)))), Component.literal("table")));
+        EnchantmentMenu again = (EnchantmentMenu) player.containerMenu;
+        check(again.getSlot(0).getItem().is(Items.DIAMOND_SWORD), "reopened table is empty");
+        check(Reroll.hasOffers(again), "no offers for the kept sword");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void twoPlayersShareTheTableSlots(GameTestHelper helper) {
+        ServerPlayer first = helper.makeMockServerPlayerInLevel();
+        ServerPlayer second = helper.makeMockServerPlayerInLevel();
+        EnchantmentMenu one = openTable(helper, first, 2);
+        EnchantmentMenu two = openTable(helper, second, 2);
+        one.getSlot(0).set(ItemStack.EMPTY);
+        check(two.getSlot(0).getItem().isEmpty(), "second player still sees the sword (duplicate)");
+        check(!Reroll.hasOffers(two), "second player still has offers");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void breakingTheTableDropsTheKeptItems(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        openTable(helper, player, 4);
+        player.closeContainer();
+        helper.destroyBlock(new BlockPos(1, 1, 1));
+        helper.assertItemEntityPresent(Items.DIAMOND_SWORD, new BlockPos(1, 1, 1), 2.0);
+        helper.assertItemEntityPresent(Items.LAPIS_LAZULI, new BlockPos(1, 1, 1), 2.0);
+        helper.succeed();
+    }
+
+    private static TableItems tableItems(GameTestHelper helper) {
+        BlockEntity table = helper.getLevel().getBlockEntity(helper.absolutePos(new BlockPos(1, 1, 1)));
+        check(table instanceof TableItemsHolder, "enchanting table has no kept slots");
+        return ((TableItemsHolder) table).trueEnchanting$items();
     }
 }

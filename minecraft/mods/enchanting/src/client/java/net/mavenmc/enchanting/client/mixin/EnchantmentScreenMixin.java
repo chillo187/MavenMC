@@ -54,13 +54,13 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
     private static final Identifier ICON = TrueEnchanting.id("table/reroll");
     /** The reroll button, centred where vanilla draws the book (extractBook: leftPos + 14, topPos + 14, 38 × 31). */
     @Unique
-    private static final int BUTTON_X = 22;
+    private static final int BUTTON_X = 25;
     @Unique
-    private static final int BUTTON_Y = 18;
+    private static final int BUTTON_Y = 22;
     @Unique
-    private static final int BUTTON_WIDTH = 22;
+    private static final int BUTTON_WIDTH = 16;
     @Unique
-    private static final int BUTTON_HEIGHT = 22;
+    private static final int BUTTON_HEIGHT = 16;
 
     /** The enchantment of the hint that is being built, between the name and the line being added. */
     @Unique
@@ -102,7 +102,7 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
         Identifier sprite = !trueEnchanting$affordable(rules) ? BUTTON_DISABLED
                 : trueEnchanting$overButton(mouseX, mouseY) ? BUTTON_HIGHLIGHTED : BUTTON;
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, left, top, BUTTON_WIDTH, BUTTON_HEIGHT);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ICON, left + 3, top + 3, 16, 16);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ICON, left + 2, top + 2, 12, 12);
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))

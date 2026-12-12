@@ -52,3 +52,5 @@ The owner runs all visual tests in one go later (owner rule 2026-12-12: list the
 14. Compact designers: one stepping button each for form, standing/lying, block look, destination; "End"; no "Auto";
     particle colour independent of the portal colour ("Original" + 15 colours); water/lava/end portals coloured;
     particles visible in the 3D preview.
+15. Polish: colour fields without button background; labels above name/frequency, frame, lighting and name tag; gear
+    icon for the name tag settings; arm swing when setting a block into a blueprint.

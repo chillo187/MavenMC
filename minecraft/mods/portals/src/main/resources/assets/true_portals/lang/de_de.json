@@ -166,9 +166,6 @@
   "true_portals.ui.section.form": "Form",
   "true_portals.ui.section.portal": "Portal-Block",
   "true_portals.ui.section.particles": "Partikel",
-  "true_portals.ui.section.frame_ignition": "Rahmen & Zünden",
-  "true_portals.ui.section.name_frequency": "Name · Frequenz (4 Ziffern)",
-  "true_portals.ui.section.frame_name": "Rahmen & Namensschild",
   "true_portals.ui.section.destination": "Ziel",
   "true_portals.ui.zoom_hint": "Mausrad: Zoom",
   "true_portals.ui.pick.portal_color": "Portal-Farbe",
@@ -179,5 +176,8 @@
   "true_portals.ui.block": "Block: %s",
   "true_portals.ui.particle": "Partikel: %s",
   "true_portals.ui.destination": "Ziel: %s",
-  "true_portals.particle_color.original": "Original"
+  "true_portals.particle_color.original": "Original",
+  "true_portals.ui.label.frame": "Rahmen",
+  "true_portals.ui.label.name_tag": "Namensschild",
+  "true_portals.ui.label.ignition": "Anzünden"
 }

@@ -374,6 +374,8 @@ public final class Blueprints {
             boolean right = item.getBlock() == frame;
             BlockState state = item.getBlock().defaultBlockState();
             level.setBlock(pos, state, Block.UPDATE_ALL);
+            // The arm swings like when a block is placed normally (also seen by the player himself).
+            player.swing(hand, stack.getAttackAnimation(), true);
             stack.consume(1, player);
             level.playSound(null, pos, state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
             sync(level.getServer());

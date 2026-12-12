@@ -150,6 +150,40 @@ final class PortalUi {
     record Picker(Component title, List<Choice> choices, int current, IntConsumer pick) {
     }
 
+    /** Gear icon for settings buttons (the font's ⚙ looks like a sun). */
+    static final net.minecraft.resources.Identifier GEAR = net.mavenmc.portals.TruePortals.id("icon/gear");
+
+    /** Colour field without a button behind it: just the swatch, with a white frame when hovered. */
+    static final class SwatchButton extends AbstractWidget {
+        private final java.util.function.IntSupplier color;
+        private final Runnable onPress;
+
+        SwatchButton(int x, int y, int size, java.util.function.IntSupplier color, Component tooltip, Runnable onPress) {
+            super(x, y, size, size, tooltip);
+            this.color = color;
+            this.onPress = onPress;
+            this.setTooltip(Tooltip.create(tooltip));
+        }
+
+        @Override
+        protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+            int frame = this.isHoveredOrFocused() ? 0xFFFFFFFF : 0xFF000000;
+            g.fill(getX(), getY(), getX() + width, getY() + height, frame);
+            g.fill(getX() + 1, getY() + 1, getX() + width - 1, getY() + height - 1, 0xFF000000);
+            g.fill(getX() + 2, getY() + 2, getX() + width - 2, getY() + height - 2, this.color.getAsInt());
+        }
+
+        @Override
+        public void onClick(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+            this.onPress.run();
+        }
+
+        @Override
+        protected void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput output) {
+            this.defaultButtonNarrationText(output);
+        }
+    }
+
     /** A compact button that steps through values on every click; its text shows the current value. */
     static Button cycle(Component text, int x, int y, int w, Runnable next) {
         return Button.builder(text, b -> next.run()).bounds(x, y, w, BUTTON).build();

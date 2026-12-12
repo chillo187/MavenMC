@@ -70,8 +70,6 @@ public final class NewPortalScreen extends Screen {
 
     private PortalUi.Picker picker;
     private List<Object[]> pickerSwatches = List.of();
-    private Button colorButton;
-    private Button particleColorButton;
     private Button frameButton;
     private Button itemButton;
     private int left;
@@ -169,10 +167,9 @@ public final class NewPortalScreen extends Screen {
                     particle = surface.preset();
                     changed();
                 }));
-        this.colorButton = this.addRenderableWidget(Button.builder(Component.empty(), b -> openPicker(new PortalUi.Picker(
-                        Component.translatable("true_portals.ui.pick.portal_color"), PortalUi.portalColors(surface), color, v -> color = v)))
-                .tooltip(Tooltip.create(Component.translatable("true_portals.ui.portal_color", PortalUi.portalColorName(color, surface))))
-                .bounds(x + 150, y, 46, PortalUi.BUTTON).build());
+        this.addRenderableWidget(new PortalUi.SwatchButton(x + 164, y, PortalUi.BUTTON, () -> PortalUi.portalSwatch(color, surface),
+                Component.translatable("true_portals.ui.portal_color", PortalUi.portalColorName(color, surface)), () -> openPicker(new PortalUi.Picker(
+                        Component.translatable("true_portals.ui.pick.portal_color"), PortalUi.portalColors(surface), color, v -> color = v))));
 
         // Particles + their own colour.
         y = this.top + 110;
@@ -180,11 +177,10 @@ public final class NewPortalScreen extends Screen {
                         b -> openPicker(new PortalUi.Picker(Component.translatable("true_portals.ui.pick.particle"), PortalUi.particles(),
                                 particle.ordinal(), v -> particle = PortalParticle.values()[v])))
                 .bounds(x, y, 148, PortalUi.BUTTON).build());
-        this.particleColorButton = this.addRenderableWidget(Button.builder(Component.empty(), b -> openPicker(new PortalUi.Picker(
-                        Component.translatable("true_portals.ui.pick.particle_color"), PortalUi.particleColors(particle), particleColor,
-                        v -> particleColor = v)))
-                .tooltip(Tooltip.create(Component.translatable("true_portals.ui.particle_color", PortalUi.particleColorName(particleColor))))
-                .bounds(x + 150, y, 46, PortalUi.BUTTON).build());
+        this.addRenderableWidget(new PortalUi.SwatchButton(x + 164, y, PortalUi.BUTTON, () -> PortalUi.particleSwatch(particleColor, particle),
+                Component.translatable("true_portals.ui.particle_color", PortalUi.particleColorName(particleColor)), () -> openPicker(
+                        new PortalUi.Picker(Component.translatable("true_portals.ui.pick.particle_color"), PortalUi.particleColors(particle),
+                                particleColor, v -> particleColor = v))));
 
         // Frame block and ignition.
         y = this.top + 142;
@@ -192,7 +188,7 @@ public final class NewPortalScreen extends Screen {
                         b -> this.minecraft.gui.setScreen(new FramePickerScreen(this, FramePickerScreen.Mode.FRAME, frame, this::pickFrame)))
                 .tooltip(Tooltip.create(Component.translatable("true_portals.editor.frame.change", frameBlock().getName())))
                 .bounds(x, y, 36, PortalUi.BUTTON + 2).build());
-        this.addRenderableWidget(Button.builder(Component.translatable(ignitionOn ? "true_portals.designer.ignition.on" : "true_portals.designer.ignition.off"),
+        this.addRenderableWidget(Button.builder(Component.translatable(ignitionOn ? "options.on" : "options.off"),
                 b -> {
                     ignitionOn = !ignitionOn;
                     changed();
@@ -382,11 +378,11 @@ public final class NewPortalScreen extends Screen {
 
         PortalUi.header(graphics, this.font, Component.translatable("true_portals.ui.section.portal"), x, this.top + 68, LEFT_W);
         PortalUi.header(graphics, this.font, Component.translatable("true_portals.ui.section.particles"), x, this.top + 100, LEFT_W);
-        PortalUi.header(graphics, this.font, Component.translatable("true_portals.ui.section.frame_ignition"), x, this.top + 132, LEFT_W);
-        PortalUi.header(graphics, this.font, Component.translatable("true_portals.ui.section.name_frequency"), x, this.top + 166, LEFT_W);
+        graphics.text(this.font, Component.translatable("true_portals.ui.label.frame"), x + 1, this.top + 132, PortalUi.HEADER, false);
+        graphics.text(this.font, Component.translatable("true_portals.ui.label.ignition"), x + 41, this.top + 132, PortalUi.HEADER, false);
+        graphics.text(this.font, Component.translatable("true_portals.editor.row.name"), x + 1, this.top + 166, PortalUi.HEADER, false);
+        graphics.text(this.font, Component.translatable("true_portals.editor.row.frequency"), x + 134, this.top + 166, PortalUi.HEADER, false);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
-        PortalUi.swatch(graphics, colorButton.getX() + 16, colorButton.getY() + 4, 14, PortalUi.portalSwatch(color, surface));
-        PortalUi.swatch(graphics, particleColorButton.getX() + 16, particleColorButton.getY() + 4, 14, PortalUi.particleSwatch(particleColor, particle));
         graphics.item(new ItemStack(frameBlock()), frameButton.getX() + (frameButton.getWidth() - 16) / 2, frameButton.getY() + 2);
         if (itemButton.visible) {
             graphics.item(new ItemStack(IgnitionItems.item(item)), itemButton.getX() + (itemButton.getWidth() - 16) / 2, itemButton.getY() + 2);

@@ -166,9 +166,6 @@
   "true_portals.ui.section.form": "Form",
   "true_portals.ui.section.portal": "Portal block",
   "true_portals.ui.section.particles": "Particles",
-  "true_portals.ui.section.frame_ignition": "Frame & lighting",
-  "true_portals.ui.section.name_frequency": "Name · Frequency (4 digits)",
-  "true_portals.ui.section.frame_name": "Frame & name tag",
   "true_portals.ui.section.destination": "Destination",
   "true_portals.ui.zoom_hint": "Wheel: zoom",
   "true_portals.ui.pick.portal_color": "Portal colour",
@@ -179,5 +176,8 @@
   "true_portals.ui.block": "Block: %s",
   "true_portals.ui.particle": "Particles: %s",
   "true_portals.ui.destination": "Destination: %s",
-  "true_portals.particle_color.original": "Original"
+  "true_portals.particle_color.original": "Original",
+  "true_portals.ui.label.frame": "Frame",
+  "true_portals.ui.label.name_tag": "Name tag",
+  "true_portals.ui.label.ignition": "Lighting"
 }

@@ -8,15 +8,17 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.GameType;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Blocks;
@@ -55,24 +57,33 @@ public final class TrueMonstersGameTest {
         helper.succeed();
     }
 
-    /** Owner decision 2026-12-13: always aggressive – it targets a survival player it can see without being hurt. */
-    @GameTest(maxTicks = 200)
+    /**
+     * Owner decision 2026-12-13: always aggressive. Game-test mock players always count as creative (no mob targets
+     * them), so the test checks the target goals themselves: players on sight, and whoever hurts it.
+     */
+    @GameTest
     public void magmaMonitorHuntsPlayersOnSight(GameTestHelper helper) {
-        // Hostile mobs ignore players on Peaceful; the test server's difficulty is not guaranteed.
-        if (helper.getLevel().getDifficulty() == Difficulty.PEACEFUL) {
-            helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
+        MagmaMonitor monitor = monitor(helper);
+        boolean huntsPlayers = false;
+        boolean fightsBack = false;
+        try {
+            java.lang.reflect.Field field = Mob.class.getDeclaredField("targetSelector");
+            field.setAccessible(true);
+            GoalSelector targets = (GoalSelector) field.get(monitor);
+            java.lang.reflect.Field type = NearestAttackableTargetGoal.class.getDeclaredField("targetType");
+            type.setAccessible(true);
+            for (WrappedGoal wrapped : targets.getAvailableGoals()) {
+                if (wrapped.getGoal() instanceof NearestAttackableTargetGoal<?> goal && type.get(goal) == Player.class) {
+                    huntsPlayers = true;
+                }
+                fightsBack |= wrapped.getGoal() instanceof HurtByTargetGoal;
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("target goals not readable: " + e);
         }
-        MagmaMonitor monitor = helper.spawn(MagmaMonitors.MAGMA_MONITOR, new BlockPos(2, 1, 2));
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        player.setGameMode(GameType.SURVIVAL);
-        BlockPos at = helper.absolutePos(new BlockPos(2, 1, 6));
-        player.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-        helper.succeedWhen(() -> helper.assertTrue(monitor.getTarget() == player,
-                "the Magma Monitor does not target the player (target " + monitor.getTarget() + ", removed "
-                        + monitor.isRemoved() + ", difficulty " + helper.getLevel().getDifficulty() + ", creative "
-                        + player.isCreative() + ", invulnerable " + player.getAbilities().invulnerable + ", players "
-                        + helper.getLevel().players().size() + ", distance " + monitor.distanceTo(player) + ", sight "
-                        + monitor.hasLineOfSight(player) + ")"));
+        helper.assertTrue(huntsPlayers, "the Magma Monitor does not hunt players");
+        helper.assertTrue(fightsBack, "the Magma Monitor does not fight back");
+        helper.succeed();
     }
 
     @GameTest

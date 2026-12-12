@@ -9,7 +9,7 @@ import net.mavenmc.essentials.building.Bookshelves;
 import net.mavenmc.essentials.building.Climbing;
 import net.mavenmc.essentials.building.ItemFrames;
 import net.mavenmc.essentials.config.EssentialsConfig;
-import net.mavenmc.essentials.gameplay.ExhaustionSync;
+import net.mavenmc.essentials.gameplay.FoodSync;
 import net.mavenmc.essentials.inventory.InventoryActionPayload;
 import net.mavenmc.essentials.inventory.InventoryActions;
 import net.mavenmc.essentials.shulker.BoxActions;
@@ -41,6 +41,6 @@ public final class TrueEssentials implements ModInitializer {
         Climbing.register();
         ArmorStands.register();
         Bookshelves.register();
-        ExhaustionSync.register();
+        FoodSync.register();
     }
 }

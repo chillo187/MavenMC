@@ -48,7 +48,8 @@ public final class PortalView {
     private static final int SUBDIVISIONS = 4;
 
     private static List<ViewLinksPayload.Link> links = List.of();
-    private static boolean enabled = true;
+    /** Off by default (owner's test 2026-12-12 showed a broken picture on a real graphics card); key O switches it on. */
+    private static boolean enabled = false;
     /** True while the second picture is drawn (the main render target is swapped meanwhile). */
     private static boolean rendering;
     private static PortalCamera camera;
@@ -58,6 +59,7 @@ public final class PortalView {
     private static ViewLinksPayload.Link shown;
     private static final List<SectionRenderDispatcher.RenderSection> visibleBackup = new ArrayList<>();
     private static final List<SectionRenderDispatcher.RenderSection> nearbyBackup = new ArrayList<>();
+    private static int diagnostics;
     private static long lastNanos;
     private static long totalNanos;
     private static int frames;
@@ -77,6 +79,10 @@ public final class PortalView {
     public static boolean toggle() {
         enabled = !enabled;
         return enabled;
+    }
+
+    public static void setEnabled(boolean on) {
+        enabled = on;
     }
 
     public static boolean enabled() {
@@ -245,6 +251,12 @@ public final class PortalView {
             levelRenderer.nearbyVisibleSections().addAll(nearbyBackup);
         }
         shown = enabled ? best : null;
+        if (diagnostics < 3) {
+            diagnostics++;
+            LOGGER.info("portal view diagnostics: target {}x{} main {}x{} sections {} nearby {} indirect {} improvedTransparency {} camera {} offset link {} -> {}",
+                    target.width, target.height, mainTarget.width, mainTarget.height, visibleBackup.size(), nearbyBackup.size(),
+                    state.shouldUseMultiDrawIndirectForTerrain, gameRenderer.useImprovedTransparency(), camera.position(), best.from(), best.to());
+        }
         lastNanos = System.nanoTime() - start;
         totalNanos += lastNanos;
         frames++;
@@ -269,17 +281,26 @@ public final class PortalView {
         PoseStack poseStack = context.poseStack();
         poseStack.pushPose();
         poseStack.translate(-c.x, -c.y, -c.z);
+        net.minecraft.world.level.Level level = minecraft.level;
         context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, consumer) -> {
-            if (lying) {
-                double y = b.minY() + 0.5;
-                quads(consumer, pose, viewProj, c, b.minX(), y, b.minZ(), b.maxX() + 1 - b.minX(), 0, 0, 0, 0, b.maxZ() + 1 - b.minZ());
-            } else if (alongX) {
-                for (double z : new double[] {b.minZ() + 0.36, b.minZ() + 0.64}) {
-                    quads(consumer, pose, viewProj, c, b.minX(), b.minY(), z, b.maxX() + 1 - b.minX(), 0, 0, 0, b.maxY() + 1 - b.minY(), 0);
-                }
-            } else {
-                for (double x : new double[] {b.minX() + 0.36, b.minX() + 0.64}) {
-                    quads(consumer, pose, viewProj, c, x, b.minY(), b.minZ(), 0, 0, b.maxZ() + 1 - b.minZ(), 0, b.maxY() + 1 - b.minY(), 0);
+            // Only the portal's own cells (not the whole box: a heart or circle would get black corners).
+            for (int x = b.minX(); x <= b.maxX(); x++) {
+                for (int y = b.minY(); y <= b.maxY(); y++) {
+                    for (int z = b.minZ(); z <= b.maxZ(); z++) {
+                        if (level == null || !(level.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).getBlock()
+                                instanceof net.minecraft.world.level.block.NetherPortalBlock)) {
+                            continue;
+                        }
+                        if (lying) {
+                            quads(consumer, pose, viewProj, c, x, y + 0.5, z, 1, 0, 0, 0, 0, 1);
+                        } else if (alongX) {
+                            quads(consumer, pose, viewProj, c, x, y, z + 0.36, 1, 0, 0, 0, 1, 0);
+                            quads(consumer, pose, viewProj, c, x, y, z + 0.64, 1, 0, 0, 0, 1, 0);
+                        } else {
+                            quads(consumer, pose, viewProj, c, x + 0.36, y, z, 0, 0, 1, 0, 1, 0);
+                            quads(consumer, pose, viewProj, c, x + 0.64, y, z, 0, 0, 1, 0, 1, 0);
+                        }
+                    }
                 }
             }
         });

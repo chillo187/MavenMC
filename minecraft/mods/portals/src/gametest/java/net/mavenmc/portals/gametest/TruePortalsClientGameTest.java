@@ -290,29 +290,30 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             net.mavenmc.portals.frequency.Frequencies.set(server.overworld(), new BlockPos(bx + 1, y + 1, z), 4242);
         });
         world.getServer().runCommand("tp @a " + (ax + 2) + " " + y + " " + (z + 7) + " 180 0");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(false));
         context.waitTicks(80);
         world.getConnection().waitForChunksRender();
         context.takeScreenshot("true_portals-view-0-off-first");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(true));
         context.waitTicks(40);
         context.takeScreenshot("true_portals-view-on");
         world.getServer().runCommand("tp @a " + (bx + 2) + " " + y + " " + (z + 7) + " 180 0");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(false));
         context.waitTicks(40);
         world.getConnection().waitForChunksRender();
         context.takeScreenshot("true_portals-view-truth");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(true));
         world.getServer().runCommand("tp @a " + (ax + 5) + " " + y + " " + (z + 5) + " 150 10");
         context.waitTicks(20);
         context.takeScreenshot("true_portals-view-angle");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(false));
         context.waitTicks(5);
         context.takeScreenshot("true_portals-view-off");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(true));
         context.waitTicks(10);
         context.runOnClient(client -> LOGGER.info("[portal_view] last {} ms, average {} ms",
                 net.mavenmc.portals.client.view.PortalView.lastMillis(), net.mavenmc.portals.client.view.PortalView.averageMillis()));
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(false));
         world.getServer().runCommand("tp @a " + spawn.getX() + " " + y + " " + spawn.getZ() + " 0 0");
         context.waitTicks(20);
     }

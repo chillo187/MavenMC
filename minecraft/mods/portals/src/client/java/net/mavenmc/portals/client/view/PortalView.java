@@ -131,6 +131,10 @@ public final class PortalView {
     public static boolean debugThumbnail;
     public static boolean debugZeroOffset;
     public static boolean debugNoIndirect;
+    public static boolean debugPlainUv;
+    private static int debugUvLogs;
+    private static double plainU;
+    private static double plainV;
 
     /** Time of the last second picture in milliseconds (0 without one). */
     public static double lastMillis() {
@@ -321,9 +325,13 @@ public final class PortalView {
                 double s1 = (double) (i + 1) / nu;
                 double t0 = (double) j / nv;
                 double t1 = (double) (j + 1) / nv;
+                plain(s0, t0);
                 vertex(consumer, pose, viewProj, cam, ox + ux * s0 + vx * t0, oy + uy * s0 + vy * t0, oz + uz * s0 + vz * t0);
+                plain(s1, t0);
                 vertex(consumer, pose, viewProj, cam, ox + ux * s1 + vx * t0, oy + uy * s1 + vy * t0, oz + uz * s1 + vz * t0);
+                plain(s1, t1);
                 vertex(consumer, pose, viewProj, cam, ox + ux * s1 + vx * t1, oy + uy * s1 + vy * t1, oz + uz * s1 + vz * t1);
+                plain(s0, t1);
                 vertex(consumer, pose, viewProj, cam, ox + ux * s0 + vx * t1, oy + uy * s0 + vy * t1, oz + uz * s0 + vz * t1);
                 // The same quad seen from the other side (the render type may cull back faces).
                 vertex(consumer, pose, viewProj, cam, ox + ux * s0 + vx * t1, oy + uy * s0 + vy * t1, oz + uz * s0 + vz * t1);
@@ -334,11 +342,25 @@ public final class PortalView {
         }
     }
 
+    private static void plain(double s, double t) {
+        plainU = s;
+        plainV = 1 - t;
+    }
+
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, Matrix4f viewProj, Vec3 cam, double x, double y, double z) {
         Vector4f clip = viewProj.transform(new Vector4f((float) (x - cam.x), (float) (y - cam.y), (float) (z - cam.z), 1.0F));
         float w = Math.abs(clip.w) < 1.0E-4F ? 1.0E-4F : clip.w;
         float u = clip.x / w * 0.5F + 0.5F;
         float v = 0.5F - clip.y / w * 0.5F;
+        if (debugUvLogs < 4) {
+            debugUvLogs++;
+            LOGGER.info("uv debug: world {} {} {} clip {} -> u {} v {}", x, y, z, clip, u, v);
+        }
+        if (debugPlainUv) {
+            // Debug: the whole picture squeezed onto the portal, to see what it contains.
+            u = (float) plainU;
+            v = (float) plainV;
+        }
         consumer.addVertex(pose, (float) x, (float) y, (float) z).setColor(255, 255, 255, 255).setUv(u, v)
                 .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0, 1, 0);
     }

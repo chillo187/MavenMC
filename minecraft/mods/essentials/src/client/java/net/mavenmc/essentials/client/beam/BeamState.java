@@ -12,4 +12,11 @@ public interface BeamState {
     float trueEssentials$beamLength();
 
     void trueEssentials$setBeam(int colour, float time, float fade, float length);
+
+    /** Glowing motes of the shader mode (null if none) and the partial tick of the frame. */
+    java.util.List<Motes.Mote> trueEssentials$motes();
+
+    float trueEssentials$partialTick();
+
+    void trueEssentials$setMotes(java.util.List<Motes.Mote> motes, float partialTick);
 }

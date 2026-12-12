@@ -34,6 +34,7 @@ public final class LootBeams {
         BeamState beam = (BeamState) state;
         BeamSettings settings = TrueEssentialsClient.CONFIG.get().beams();
         ItemStack stack = entity.getItem();
+        beam.trueEssentials$setMotes(Motes.own(entity), partialTick);
         if (settings.groundOnly() && !entity.onGround() && !entity.isInWater()) {
             beam.trueEssentials$setBeam(0, 0, 0, 0);
             return;

@@ -29,6 +29,7 @@ public final class LootBeamsClient {
             while (TOGGLE_KEY.consumeClick()) {
                 toggle(minecraft);
             }
+            ShaderSupport.tick();
             Motes.tick(minecraft);
         });
     }

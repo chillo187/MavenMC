@@ -23,6 +23,7 @@ import net.mavenmc.core.config.ConfigField;
  * @param shorterCommon white beams of ordinary items are shorter
  * @param nameOnLook name and count of an item you look at
  * @param dropSound sound when a valuable item lands
+ * @param shaderMode how the beam is drawn: for shader packs (glowing) or vanilla; auto follows Iris
  */
 public record BeamSettings(boolean enabled,
         BeamMode mode,
@@ -38,14 +39,15 @@ public record BeamSettings(boolean enabled,
         boolean groundOnly,
         boolean shorterCommon,
         boolean nameOnLook,
-        boolean dropSound) {
+        boolean dropSound,
+        BeamShaderMode shaderMode) {
     public static final int MIN_RANGE = 4;
     public static final int MAX_RANGE = 256;
     public static final int MAX_HEIGHT = 32;
     public static final int MIN_WIDTH = 20;
     public static final int MAX_WIDTH = 400;
     public static final int MAX_SCALE = 300;
-    public static final BeamSettings DEFAULTS = new BeamSettings(true, BeamMode.ALL, BeamColorSource.TIER, 48, 1, 20, 25, 100, true, true, true, true, true, true, false);
+    public static final BeamSettings DEFAULTS = new BeamSettings(true, BeamMode.ALL, BeamColorSource.TIER, 48, 1, 20, 25, 100, true, true, true, true, true, true, false, BeamShaderMode.AUTO);
 
     static final MapCodec<BeamSettings> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ConfigField.of(Codec.BOOL, "enabled", DEFAULTS.enabled).forGetter(BeamSettings::enabled),
@@ -62,67 +64,73 @@ public record BeamSettings(boolean enabled,
             ConfigField.of(Codec.BOOL, "groundOnly", DEFAULTS.groundOnly).forGetter(BeamSettings::groundOnly),
             ConfigField.of(Codec.BOOL, "shorterCommon", DEFAULTS.shorterCommon).forGetter(BeamSettings::shorterCommon),
             ConfigField.of(Codec.BOOL, "nameOnLook", DEFAULTS.nameOnLook).forGetter(BeamSettings::nameOnLook),
-            ConfigField.of(Codec.BOOL, "dropSound", DEFAULTS.dropSound).forGetter(BeamSettings::dropSound)
+            ConfigField.of(Codec.BOOL, "dropSound", DEFAULTS.dropSound).forGetter(BeamSettings::dropSound),
+            ConfigField.of(ConfigField.enumCodec(BeamShaderMode.class), "shaderMode", DEFAULTS.shaderMode).forGetter(BeamSettings::shaderMode)
     ).apply(instance, BeamSettings::new));
 
     public BeamSettings withEnabled(boolean value) {
-        return new BeamSettings(value, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound);
+        return new BeamSettings(value, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withMode(BeamMode value) {
-        return new BeamSettings(enabled, value, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound);
+        return new BeamSettings(enabled, value, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withColorSource(BeamColorSource value) {
-        return new BeamSettings(enabled, mode, value, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound);
+        return new BeamSettings(enabled, mode, value, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withRange(int value) {
-        return new BeamSettings(enabled, mode, colorSource, value, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound);
+        return new BeamSettings(enabled, mode, colorSource, value, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withHeight(int value) {
-        return new BeamSettings(enabled, mode, colorSource, range, value, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound);
+        return new BeamSettings(enabled, mode, colorSource, range, value, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withWidth(int value) {
-        return new BeamSettings(enabled, mode, colorSource, range, height, value, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound);
+        return new BeamSettings(enabled, mode, colorSource, range, height, value, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withGroundGlow(int value) {
-        return new BeamSettings(enabled, mode, colorSource, range, height, width, value, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound);
+        return new BeamSettings(enabled, mode, colorSource, range, height, width, value, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withMotes(int value) {
-        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, value, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound);
+        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, value, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withShowBeam(boolean value) {
         return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, value, glowPulse, fadeNear, groundOnly,
-                shorterCommon, nameOnLook, dropSound);
+                shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withGlowPulse(boolean value) {
-        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, value, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound);
+        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, value, fadeNear, groundOnly, shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withFadeNear(boolean value) {
-        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, value, groundOnly, shorterCommon, nameOnLook, dropSound);
+        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, value, groundOnly, shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withGroundOnly(boolean value) {
-        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, value, shorterCommon, nameOnLook, dropSound);
+        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, value, shorterCommon, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withShorterCommon(boolean value) {
-        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, value, nameOnLook, dropSound);
+        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, value, nameOnLook, dropSound, shaderMode);
     }
 
     public BeamSettings withNameOnLook(boolean value) {
-        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, value, dropSound);
+        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, value, dropSound, shaderMode);
     }
 
     public BeamSettings withDropSound(boolean value) {
-        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, value);
+        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly, shorterCommon, nameOnLook, value, shaderMode);
+    }
+
+    public BeamSettings withShaderMode(BeamShaderMode value) {
+        return new BeamSettings(enabled, mode, colorSource, range, height, width, groundGlow, motes, showBeam, glowPulse, fadeNear, groundOnly,
+                shorterCommon, nameOnLook, dropSound, value);
     }
 }

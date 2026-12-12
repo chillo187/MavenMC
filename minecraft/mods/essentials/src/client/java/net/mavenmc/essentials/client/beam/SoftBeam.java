@@ -2,18 +2,27 @@ package net.mavenmc.essentials.client.beam;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
 import net.mavenmc.essentials.TrueEssentials;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
 import net.mavenmc.essentials.config.BeamSettings;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * The soft loot beam (port of Loot Beams by Vitral): three crossed planes with a soft texture and two narrow brighter
  * planes as core, scrolling slowly upwards and fading out to the top, plus a glowing circle on the ground. Full bright,
- * drawn with the beacon beam render type (translucent).
+ * drawn with the beacon beam render type (translucent). In the glowing mode for shader packs ({@link ShaderSupport}) the
+ * same geometry is drawn with the emissive "eyes" render type: shader packs draw beacon beams their own way (dithered,
+ * as a wide bell), but light emissive geometry up with bloom.
  */
 public final class SoftBeam {
     static final Identifier BEAM = TrueEssentials.id("textures/misc/loot_beam.png");
@@ -22,6 +31,8 @@ public final class SoftBeam {
     private static final float RADIUS = 0.22F;
     private static final int OUTER_ALPHA = 150;
     private static final int CORE_ALPHA = 210;
+    /** Half size of a glowing mote (blocks), about a dust particle. */
+    private static final float MOTE_SIZE = 0.06F;
 
     private SoftBeam() {
     }
@@ -44,7 +55,7 @@ public final class SoftBeam {
         int outerAlpha = Math.round(OUTER_ALPHA * fade);
         int coreAlpha = Math.round(CORE_ALPHA * fade);
         if (settings.showBeam()) {
-            collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BEAM, true), (pose, consumer) -> {
+            collector.submitCustomGeometry(poseStack, beamType(BEAM), (pose, consumer) -> {
                 for (int i = 0; i < 3; i++) {
                     double angle = Math.PI * i / 3.0;
                     plane(pose, consumer, (float) Math.cos(angle) * radius, (float) Math.sin(angle) * radius, height, rgb, outerAlpha, scroll);
@@ -60,7 +71,7 @@ public final class SoftBeam {
         if (glow <= 0) {
             return;
         }
-        collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(HALO, true), (pose, consumer) -> {
+        collector.submitCustomGeometry(poseStack, beamType(HALO), (pose, consumer) -> {
             float r = (0.42F + 0.05F * pulse) * glow;
             int alpha = (int) (95.0F + 60.0F * pulse);
             float y = 0.02F;
@@ -72,6 +83,35 @@ public final class SoftBeam {
             vertex(pose, consumer, r, y, r, rgb, alpha, 1, 1);
             vertex(pose, consumer, -r, y, r, rgb, alpha, 0, 1);
             vertex(pose, consumer, -r, y, -r, rgb, alpha, 0, 0);
+        });
+    }
+
+    private static RenderType beamType(Identifier texture) {
+        return ShaderSupport.glowing() ? RenderTypes.eyes(texture) : RenderTypes.beaconBeam(texture, true);
+    }
+
+    /** Glowing motes of the shader mode: small soft dots facing the camera, in the beam colour. */
+    public static void submitMotes(PoseStack poseStack, SubmitNodeCollector collector, int colour, List<Motes.Mote> motes, float partialTick) {
+        if (motes.isEmpty()) {
+            return;
+        }
+        int rgb = colour & 0xFFFFFF;
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+        Quaternionf facing = new Quaternionf().rotationYXZ((float) Math.PI - camera.yRot() * Mth.DEG_TO_RAD, -camera.xRot() * Mth.DEG_TO_RAD, 0.0F);
+        Vector3f right = facing.transform(new Vector3f(MOTE_SIZE, 0, 0));
+        Vector3f up = facing.transform(new Vector3f(0, MOTE_SIZE, 0));
+        List<Motes.Mote> snapshot = List.copyOf(motes);
+        collector.submitCustomGeometry(poseStack, RenderTypes.eyes(HALO), (pose, consumer) -> {
+            for (Motes.Mote mote : snapshot) {
+                float x = mote.x(partialTick);
+                float y = mote.y(partialTick);
+                float z = mote.z(partialTick);
+                int alpha = Math.round(255 * mote.strength());
+                vertex(pose, consumer, x - right.x - up.x, y - right.y - up.y, z - right.z - up.z, rgb, alpha, 0, 1);
+                vertex(pose, consumer, x + right.x - up.x, y + right.y - up.y, z + right.z - up.z, rgb, alpha, 1, 1);
+                vertex(pose, consumer, x + right.x + up.x, y + right.y + up.y, z + right.z + up.z, rgb, alpha, 1, 0);
+                vertex(pose, consumer, x - right.x + up.x, y - right.y + up.y, z - right.z + up.z, rgb, alpha, 0, 0);
+            }
         });
     }
 

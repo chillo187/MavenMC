@@ -1,6 +1,10 @@
 package net.mavenmc.essentials.client.beam;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import net.mavenmc.essentials.TrueEssentials;
@@ -17,7 +21,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 
 /**
  * Small lights in the beam colour that rise from items with a loot beam (port of Loot Beams by Vitral), and the drop
- * sound of valuable items (as LootBeams 1.2.6). Runs once per client tick.
+ * sound of valuable items (as LootBeams 1.2.6). Runs once per client tick. In the glowing mode for shader packs
+ * ({@link ShaderSupport}) the motes are not particles but glowing dots drawn with the item ({@link SoftBeam#submitMotes}),
+ * which shader packs light up like the beam.
  */
 public final class Motes {
     /** Motes and sounds only within this distance (blocks). */
@@ -30,6 +36,47 @@ public final class Motes {
     private static final Set<Particle> GLOWING = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<ItemEntity> SOUNDED = Collections.newSetFromMap(new WeakHashMap<>());
     private static final RandomSource RANDOM = RandomSource.create();
+    private static final Map<ItemEntity, List<Mote>> OWN = new WeakHashMap<>();
+
+    /** A glowing mote of the shader mode, in blocks from its item. */
+    public static final class Mote {
+        float x;
+        float y;
+        float z;
+        float vx;
+        float vy;
+        float vz;
+        int age;
+        final int life;
+
+        Mote(float x, float y, float z, float vx, float vy, float vz, int life) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.vx = vx;
+            this.vy = vy;
+            this.vz = vz;
+            this.life = life;
+        }
+
+        /** Position this frame, between the last and the next tick. */
+        float x(float partialTick) {
+            return this.x + this.vx * partialTick;
+        }
+
+        float y(float partialTick) {
+            return this.y + this.vy * partialTick;
+        }
+
+        float z(float partialTick) {
+            return this.z + this.vz * partialTick;
+        }
+
+        /** 1 while young, fading out over the last quarter of the life. */
+        float strength() {
+            return Math.min(1.0F, (this.life - this.age) / (this.life * 0.25F));
+        }
+    }
 
     private Motes() {
     }
@@ -38,10 +85,42 @@ public final class Motes {
         return GLOWING.contains(particle);
     }
 
+    /** The glowing motes of an item in the shader mode, or null. */
+    public static List<Mote> own(ItemEntity item) {
+        return OWN.get(item);
+    }
+
+    private static void moveOwn() {
+        for (Iterator<List<Mote>> lists = OWN.values().iterator(); lists.hasNext(); ) {
+            List<Mote> motes = lists.next();
+            for (Iterator<Mote> it = motes.iterator(); it.hasNext(); ) {
+                Mote mote = it.next();
+                mote.x += mote.vx;
+                mote.y += mote.vy;
+                mote.z += mote.vz;
+                mote.vx *= 0.96F;
+                mote.vy *= 0.96F;
+                mote.vz *= 0.96F;
+                if (++mote.age >= mote.life) {
+                    it.remove();
+                }
+            }
+            if (motes.isEmpty()) {
+                lists.remove();
+            }
+        }
+    }
+
     public static void tick(Minecraft minecraft) {
-        if (minecraft.level == null || minecraft.player == null || minecraft.isPaused()) {
+        if (minecraft.level == null || minecraft.player == null) {
+            OWN.clear();
             return;
         }
+        if (minecraft.isPaused()) {
+            return;
+        }
+        moveOwn();
+        boolean own = ShaderSupport.glowing();
         BeamSettings settings = TrueEssentialsClient.CONFIG.get().beams();
         float amount = settings.motes() / 100.0F;
         boolean sound = settings.dropSound();
@@ -74,7 +153,15 @@ public final class Motes {
                             0.9F + RANDOM.nextFloat() * 0.2F, false);
                 }
             }
-            for (int i = 0; i < count; i++) {
+            for (int i = 0; i < count && own; i++) {
+                double angle = RANDOM.nextDouble() * Math.PI * 2.0;
+                double radius = 0.2 + RANDOM.nextDouble() * 0.25;
+                OWN.computeIfAbsent(item, key -> new ArrayList<>()).add(new Mote((float) (Math.cos(angle) * radius),
+                        (float) (0.05 + RANDOM.nextDouble() * 0.2), (float) (Math.sin(angle) * radius), (float) RANDOM.nextGaussian() * 0.006F,
+                        0.02F + (float) RANDOM.nextGaussian() * 0.004F, (float) RANDOM.nextGaussian() * 0.006F, 24 + RANDOM.nextInt(12)));
+                spawned++;
+            }
+            for (int i = 0; i < count && !own; i++) {
                 double angle = RANDOM.nextDouble() * Math.PI * 2.0;
                 double radius = 0.2 + RANDOM.nextDouble() * 0.25;
                 Particle particle = minecraft.particleEngine.createParticle(new DustParticleOptions(look.color() & 0xFFFFFF, 0.55F),

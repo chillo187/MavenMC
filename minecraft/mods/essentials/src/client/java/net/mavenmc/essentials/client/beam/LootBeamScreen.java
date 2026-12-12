@@ -178,6 +178,11 @@ public final class LootBeamScreen extends Screen {
         y += ROW;
         toggleCell(x, y, cell, "name_on_look", b.nameOnLook(), s -> s.withNameOnLook(!s.nameOnLook()));
         toggleCell(x2, y, cell, "drop_sound", b.dropSound(), s -> s.withDropSound(!s.dropSound()));
+        y += ROW;
+        cycle(x, y, cell, Component.translatable("true_essentials.beams.shader_button",
+                text("shader." + b.shaderMode().name().toLowerCase(Locale.ROOT))), "shader.tooltip", s -> s.withShaderMode(next(s.shaderMode())));
+        this.rows.add(new ValueRow(x2, y, "", ShaderSupport.glowing() ? text("shader.active").getString() : text("shader.inactive").getString(),
+                x2, cell));
         y += ROW + 11;
         BeamItems items = config().beamItems();
         int quarter = (this.area - 6) / 4;
@@ -600,7 +605,7 @@ public final class LootBeamScreen extends Screen {
             preview(graphics, delta);
             graphics.disableScissor();
             int quarter = (this.area - 6) / 4;
-            int y = this.top + PAD + 18 + 7 * ROW + 1;
+            int y = this.top + PAD + 18 + 8 * ROW + 1;
             for (int i = 0; i < TIERS.length; i++) {
                 int cx = x + i * (quarter + 2);
                 graphics.text(this.font, text("choice." + TIERS[i]), cx, y, TEXT, false);

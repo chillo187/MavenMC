@@ -351,6 +351,13 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 18");
         context.waitTicks(10);
         dump(context, "loot-beams");
+        // The glowing mode for shader packs, forced (no shader pack in the test): beams, glow and motes still drawn.
+        context.runOnClient(client -> TrueEssentialsClient.CONFIG.save(TrueEssentialsClient.CONFIG.get().with(
+                TrueEssentialsClient.CONFIG.get().beams().withShaderMode(net.mavenmc.essentials.config.BeamShaderMode.ON))));
+        context.waitTicks(40);
+        dump(context, "loot-beams-glowing");
+        context.runOnClient(client -> TrueEssentialsClient.CONFIG.save(TrueEssentialsClient.CONFIG.get().with(
+                TrueEssentialsClient.CONFIG.get().beams().withShaderMode(net.mavenmc.essentials.config.BeamShaderMode.AUTO))));
         context.runOnClient(client -> client.gui.setScreen(new net.mavenmc.essentials.client.beam.LootBeamScreen(null)));
         context.waitTicks(5);
         dump(context, "loot-beam-screen");

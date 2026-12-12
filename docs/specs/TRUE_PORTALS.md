@@ -353,6 +353,22 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
 - Designer previews show colour, portal look and animated particles (the vanilla particle texture in the portal
   colour). The portal block states use variants again (multipart showed the wrong texture in previews).
 
+### Designer UI rework (owner feedback 2026-12-12, third look)
+- Both designers (Portal Stick and Portal Control Block) are 400 × 236: settings left in sections, a 3D preview right.
+- **New portal:** Form (one button per form), standing/lying buttons, width/height sliders · Portal block (look buttons
+  nether/water/lava/end + colour swatch) · Particles (particle button + own particle colour) · Frame & lighting (frame
+  block button, lighting on/off, ignition item) · Name and frequency · Build directly / Place blueprint / Cancel.
+- **Existing portal:** Portal block (look + colour) · Particles (particle + colour) · Frame & name tag (frame block in
+  creative, name, apply, tag settings) · Destination (one button per mode, the mode's controls, "Now:" line) · Done.
+- Colours and particles are picked in a grid that replaces the settings while open (selected entry framed in yellow).
+- **Two colours:** portal block colour and particle colour ("like the portal" by default, or any of the 16 colours).
+  Particle and particle colour are saved data per portal (`true_portals:particles`) sent to the players of the
+  dimension – not block-state properties, which would multiply the portal block's states. Blueprints keep both.
+- **3D preview:** frame blocks and portal surface with their real textures in a parallel view (each block face is one
+  sprite under an affine 2D transform, sorted back to front), turning slowly (16 s per turn), zoom with the mouse wheel
+  or − / +, particles in their colour. The blinking control block is gone.
+- Blueprint blocks: only the aimed-at block lights up (right block) or turns red (wrong block).
+
 ### TP5a / TP6a – destinations and network (owner 2026-12-12: "build as recommended")
 The designer's row "Destination" (◀ ▶) chooses **Standard** (overworld ↔ nether, same colour, Smart Return, fixed links),
 **Frequency** (TP8b), **Coordinates** (TP5a: a fixed place – dimension, x/y/z, view direction, "Use my position" as in

@@ -48,3 +48,5 @@
 - Blueprint blocks in full size; with a block in hand the aimed blueprint lights up (right block) or turns red (wrong
   block); right-click sets the block exactly into the blueprint, also in the air.
 - The designer previews show the colour, the portal look and the particles.
+- New designer look: settings in sections with buttons, sliders and colour grids, a turning 3D preview with zoom on the
+  right; particles get their own colour; only the aimed blueprint block lights up or turns red.

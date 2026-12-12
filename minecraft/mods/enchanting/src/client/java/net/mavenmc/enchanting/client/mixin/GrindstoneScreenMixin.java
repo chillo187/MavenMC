@@ -13,8 +13,8 @@ import net.minecraft.world.inventory.GrindstoneMenu;
 import org.spongepowered.asm.mixin.Mixin;
 
 /**
- * Shows the level cost of disenchanting under the grindstone result, in the anvil's style: green when the
- * player can pay, red otherwise (spec 3.3, Grind Enchantments shows it the same way). Why a mixin: the
+ * Shows the level cost of disenchanting right under the grindstone result, short ("Cost: 2") so it stays clear
+ * of the input slots: green when the player can pay, red otherwise (spec 3.3, Grind Enchantments shows it the same way). Why a mixin: the
  * grindstone screen has no label hook; this adds an override of the container screen's label drawing.
  */
 @Mixin(GrindstoneScreen.class)
@@ -39,7 +39,7 @@ abstract class GrindstoneScreenMixin extends AbstractContainerScreen<GrindstoneM
             return;
         }
         boolean affordable = Disenchanting.affordable(plan.get(), player);
-        Component text = Component.translatable("container.repair.cost", cost);
+        Component text = Component.translatable("true_enchanting.grindstone.cost", cost);
         int x = this.imageWidth - 8 - this.font.width(text) - 2;
         int y = 58;
         graphics.fill(x - 2, y - 2, this.imageWidth - 8, y + 10, 0x4F000000);

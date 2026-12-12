@@ -18,3 +18,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - E4: disenchanting at the grindstone – enchanted item + plain book gives an enchanted book with all enchantments
   (the item stays, curses stay on it); a book with several enchantments + plain book splits off one; 1 level per
   moved enchantment, shown like the anvil cost (settings).
+- The grindstone cost is shown shorter ("Cost: 2") right under the result, clear of the input slots.

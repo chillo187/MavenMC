@@ -77,5 +77,6 @@
   "true_enchanting.config.grindDisenchanting": "Disenchant onto books",
   "true_enchanting.config.grindDisenchanting.tooltip": "An enchanted item and a plain book in the grindstone give an enchanted book with all enchantments; the item stays. A book with several enchantments and a plain book split off one enchantment. Curses stay.",
   "true_enchanting.config.grindCost": "Cost per enchantment (levels)",
-  "true_enchanting.config.grindCost.tooltip": "Experience levels charged per enchantment moved onto the book. Free in creative mode."
+  "true_enchanting.config.grindCost.tooltip": "Experience levels charged per enchantment moved onto the book. Free in creative mode.",
+  "true_enchanting.grindstone.cost": "Cost: %s"
 }

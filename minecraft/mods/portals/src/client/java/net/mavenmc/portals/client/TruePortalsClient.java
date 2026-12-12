@@ -24,9 +24,9 @@ import net.minecraft.network.chat.Component;
 public final class TruePortalsClient implements ClientModInitializer {
     public static final net.minecraft.client.KeyMapping.Category KEY_CATEGORY =
             net.minecraft.client.KeyMapping.Category.register(net.mavenmc.portals.TruePortals.id("portals"));
-    /** Portal view feasibility test: switches the view through portals on and off (to compare the frame rate). */
+    /** Portal view feasibility test: switches the view through portals on and off (J; Iris uses O). */
     public static final net.minecraft.client.KeyMapping VIEW_KEY = new net.minecraft.client.KeyMapping("key.true_portals.view",
-            com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD, com.mojang.blaze3d.platform.InputConstants.KEY_O, KEY_CATEGORY);
+            com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD, com.mojang.blaze3d.platform.InputConstants.KEY_J, KEY_CATEGORY);
 
     @Override
     public void onInitializeClient() {
@@ -78,7 +78,8 @@ public final class TruePortalsClient implements ClientModInitializer {
                 boolean on = net.mavenmc.portals.client.view.PortalView.toggle();
                 if (client.player != null) {
                     client.player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
-                            on ? "true_portals.view.on" : "true_portals.view.off"));
+                            on ? "true_portals.view.on" : net.mavenmc.portals.client.view.PortalView.supported()
+                                    ? "true_portals.view.off" : "true_portals.view.unsupported"));
                 }
             }
         });

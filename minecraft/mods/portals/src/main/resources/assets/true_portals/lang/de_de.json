@@ -184,5 +184,6 @@
   "key.category.true_portals.portals": "True Portals",
   "true_portals.view.on": "Portal-Durchblick: an",
   "true_portals.view.off": "Portal-Durchblick: aus",
-  "true_portals.view.stats": "Portal-Durchblick: %s ms (Ø %s ms)"
+  "true_portals.view.stats": "Portal-Durchblick: %s ms (Ø %s ms)",
+  "true_portals.view.unsupported": "Portal-Durchblick geht mit Sodium/Iris noch nicht"
 }

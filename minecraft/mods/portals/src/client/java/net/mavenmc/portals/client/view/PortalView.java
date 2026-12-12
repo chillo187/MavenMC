@@ -56,6 +56,7 @@ public final class PortalView {
     private static ViewLinksPayload.Link shown;
     private static final List<SectionRenderDispatcher.RenderSection> visibleBackup = new ArrayList<>();
     private static final List<SectionRenderDispatcher.RenderSection> nearbyBackup = new ArrayList<>();
+    private static int debugLogs;
     private static long lastNanos;
     private static long totalNanos;
     private static int frames;
@@ -188,6 +189,10 @@ public final class PortalView {
     public static void collect(LevelRenderContext context) {
         ViewLinksPayload.Link link = shown;
         Minecraft minecraft = Minecraft.getInstance();
+        if (debugLogs < 6) {
+            debugLogs++;
+            LOGGER.info("collect: shown={} rendering={} texture={}", link != null, rendering, texture != null);
+        }
         if (link == null || rendering || texture == null) {
             return;
         }
@@ -234,6 +239,11 @@ public final class PortalView {
                 vertex(consumer, pose, viewProj, cam, ox + ux * s1 + vx * t0, oy + uy * s1 + vy * t0, oz + uz * s1 + vz * t0);
                 vertex(consumer, pose, viewProj, cam, ox + ux * s1 + vx * t1, oy + uy * s1 + vy * t1, oz + uz * s1 + vz * t1);
                 vertex(consumer, pose, viewProj, cam, ox + ux * s0 + vx * t1, oy + uy * s0 + vy * t1, oz + uz * s0 + vz * t1);
+                // The same quad seen from the other side (the render type may cull back faces).
+                vertex(consumer, pose, viewProj, cam, ox + ux * s0 + vx * t1, oy + uy * s0 + vy * t1, oz + uz * s0 + vz * t1);
+                vertex(consumer, pose, viewProj, cam, ox + ux * s1 + vx * t1, oy + uy * s1 + vy * t1, oz + uz * s1 + vz * t1);
+                vertex(consumer, pose, viewProj, cam, ox + ux * s1 + vx * t0, oy + uy * s1 + vy * t0, oz + uz * s1 + vz * t0);
+                vertex(consumer, pose, viewProj, cam, ox + ux * s0 + vx * t0, oy + uy * s0 + vy * t0, oz + uz * s0 + vz * t0);
             }
         }
     }

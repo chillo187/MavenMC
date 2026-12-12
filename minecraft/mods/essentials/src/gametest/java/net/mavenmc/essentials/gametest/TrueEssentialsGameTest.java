@@ -468,7 +468,9 @@ public final class TrueEssentialsGameTest {
     @GameTest
     public void armorStandMenu(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        net.minecraft.world.entity.decoration.ArmorStand stand = helper.spawn(net.minecraft.world.entity.EntityType.ARMOR_STAND, 1, 1, 1);
+        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1, 1, 1)));
+        ArmorStand stand = new ArmorStand(helper.getLevel(), at.x, at.y, at.z);
+        helper.getLevel().addFreshEntity(stand);
         player.setPos(stand.getX(), stand.getY(), stand.getZ() - 1);
         var menu = new net.mavenmc.essentials.building.ArmorStandMenu(1, player.getInventory(), stand);
         check(!menu.slots.get(0).mayPlace(new ItemStack(Items.IRON_BOOTS)), "boots fit the helmet slot");

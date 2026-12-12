@@ -34,6 +34,8 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          for j in $(echo "$CP" | tr ':' '\n'); do unzip -l "$j" 2>/dev/null | grep -oE '[A-Za-z/]*(SpecialGui|PictureInPicture|pip/)[A-Za-z$/]*\.class' ; done | sort -u | head -60
-          for c in net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry net.minecraft.client.gui.components.AbstractSliderButton net.minecraft.client.gui.components.AbstractWidget; do echo "===== $c"; javap -cp "$CP" -protected "$c" 2>&1 | grep -vE "^Compiled" | head -60; done
+          for j in $(echo "$CP" | tr ':' '\n'); do unzip -l "$j" 2>/dev/null | grep -oE '(com/mojang/blaze3d/pipeline|net/minecraft/client/renderer)/[A-Za-z]*(Target|LevelRenderer|GameRenderer|Camera|Frustum|SectionOcclusion|ViewArea|LevelTarget)[A-Za-z$]*\.class' ; done | sort -u | head -60
+          for c in net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.GameRenderer net.minecraft.client.Camera com.mojang.blaze3d.pipeline.RenderTarget com.mojang.blaze3d.pipeline.TextureTarget net.minecraft.client.renderer.LevelTargetBundle; do echo "===== $c"; javap -cp "$CP" -protected "$c" 2>&1 | grep -vE "^Compiled" | head -80; done
+          echo "===== FREV"; for j in $(echo "$CP" | tr ':' '\n' | grep -i fabric); do unzip -l "$j" 2>/dev/null | grep -oE 'net/fabricmc/fabric/api/client/rendering/v1/level/[A-Za-z$]*\.class'; done | sort -u
+          javap -cp "$CP" -public net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext 2>&1 | head -60
           echo "===== END"

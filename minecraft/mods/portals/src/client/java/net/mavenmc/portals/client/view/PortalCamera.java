@@ -8,14 +8,15 @@ import net.minecraft.world.phys.Vec3;
  * shifted by the offset between the two portals, so the picture lines up with the portal on screen.
  */
 public final class PortalCamera extends Camera {
-    private Vec3 offset = Vec3.ZERO;
+    private Vec3 target = Vec3.ZERO;
 
-    void offset(Vec3 offset) {
-        this.offset = offset;
+    /** Where the camera stands this frame: the main camera's position plus the offset between the portals. */
+    void target(Vec3 target) {
+        this.target = target;
     }
 
-    /** Called right after the camera took the player's position and view (see the camera mixin). */
+    /** Called right after the camera took the player's view (see the camera mixin); the eye height comes with the target. */
     public void moveToTarget() {
-        this.setPosition(this.position().add(offset));
+        this.setPosition(target);
     }
 }

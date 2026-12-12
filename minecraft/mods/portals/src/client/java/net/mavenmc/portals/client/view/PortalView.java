@@ -149,7 +149,10 @@ public final class PortalView {
         rendering = true;
         try {
             camera.setLevel(minecraft.level);
-            camera.offset(aabb(best.to()).getCenter().subtract(aabb(best.from()).getCenter()));
+            camera.target(eye.add(aabb(best.to()).getCenter().subtract(aabb(best.from()).getCenter())));
+            // The level renderer does not clear its target itself (the game clears the main one each frame).
+            RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(0, 0, 0, 1),
+                    target.getDepthTexture(), 1.0);
             camera.update(delta);
             CameraRenderState view = new CameraRenderState();
             camera.extractRenderState(view, delta);

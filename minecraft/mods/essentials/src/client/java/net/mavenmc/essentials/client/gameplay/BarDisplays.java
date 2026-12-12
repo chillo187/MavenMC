@@ -78,6 +78,18 @@ public final class BarDisplays {
         return Mth.clamp(value - ROW * (layer(health(player)) - 1), 0, ROW);
     }
 
+    /** A health value as it shows in the visible heart row (AppleSkin's health preview, package G1). */
+    public static float shownHealth(Player player, float value) {
+        BarDisplay mode = heartMode();
+        if (mode == BarDisplay.CLASSIC || player.getMaxHealth() <= ROW && value <= ROW) {
+            return value;
+        }
+        if (mode == BarDisplay.GOLDEN) {
+            return Math.min(value, ROW);
+        }
+        return Mth.clamp(value - ROW * (layer(health(player)) - 1), 0, ROW);
+    }
+
     /** After vanilla drew the hearts: gold outlines or the layer label. */
     public static void afterHearts(GuiGraphicsExtractor graphics, Player player, int left, int top, int regeneratingHeartIndex) {
         BarDisplay mode = heartMode();

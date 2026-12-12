@@ -50,7 +50,7 @@ final class GhostRenderer {
         poseStack.translate(-camera.x, -camera.y, -camera.z);
         List<Ghost> visible = new ArrayList<>();
         for (Ghost ghost : ghosts) {
-            if (ghost.pos().getCenter().distanceToSqr(camera) <= RANGE * RANGE) {
+            if (Vec3.atCenterOf(ghost.pos()).distanceToSqr(camera) <= RANGE * RANGE) {
                 visible.add(ghost);
             }
         }

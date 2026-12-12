@@ -88,7 +88,7 @@ public final class PortalDesigner {
         BlockPos control = p.control();
         Blueprints.Result result;
         // The preview may be moved away from the control block: the player must be near the spot he confirmed.
-        boolean near = level.isLoaded(p.anchor()) && player.position().distanceToSqr(p.anchor().getCenter()) <= 24 * 24;
+        boolean near = level.isLoaded(p.anchor()) && player.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(p.anchor())) <= 24 * 24;
         if (!near || !valid(player, p, false)) {
             result = Blueprints.Result.INVALID;
         } else {

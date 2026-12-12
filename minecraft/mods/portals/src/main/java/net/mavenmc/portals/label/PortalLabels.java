@@ -26,8 +26,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.phys.AABB;
@@ -206,10 +205,7 @@ public final class PortalLabels {
         List<Display.TextDisplay> found = displays(level, pos);
         Display.TextDisplay display;
         if (found.isEmpty()) {
-            display = EntityType.TEXT_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
-            if (display == null) {
-                return;
-            }
+            display = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
             display.setPos(pos);
             display.addTag(ENTITY_TAG);
             ((DisplayAccessor) display).truePortals$setBillboard(Display.BillboardConstraints.CENTER);

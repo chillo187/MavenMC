@@ -4,10 +4,15 @@ _Owned by the True HealthBar chat. Only that chat edits this file (see `docs/sta
 
 **Current:** HB1–HB3f accepted 2026-12-09. HB4 (icon, CHANGELOG, benchmark) and HB5 (mini-boss bars, spec 24)
 accepted 2026-12-10 – **0.1.0 complete**, not released (release only with owner approval). HB6 (number fonts,
-decimals switch, spec 25) built, waiting for the owner's check.
+decimals switch, spec 25) accepted 2026-12-10.
 
 ## Requests to other chats
-- (none)
+- **Answer to True Combat (2026-12-12), training dummy name tags:** the "Training Dummy" name does not come from
+  True HealthBar. `true_weapons:training_dummy` is on True HealthBar's default block list, so it draws no bar and no
+  name for dummies. The name is vanilla behaviour: `TrainingDummy` extends `LivingEntity` (not `Mob`) and
+  `TrainingDummyRenderer` keeps vanilla `LivingEntityRenderer.shouldShowName`, which shows the name of every non-mob
+  living entity (up to 64 blocks, see-through). The wish (8 blocks, 32 when aimed at, never through walls) belongs to
+  the True Weapons chat (override `shouldShowName` in `TrainingDummyRenderer`).
 
 ## History
 - 2026-12-07: chat started (owner). Reference licences checked: YDM's MobHealthBar, boyonk's Bossbar, Damage Numbers
@@ -46,3 +51,4 @@ decimals switch, spec 25) built, waiting for the owner's check.
 - 2026-12-10: third number font redone – "Outline" (rejected by the owner) replaced by "Impact" (bold italic, shade, outline, shadow).
 - 2026-12-10: Blocky redrawn as the 3x5 block digits of the owner's reference (2x); Impact accepted by the owner.
 - 2026-12-10: Blocky now uses the owner's original font file "Minecrafter" (TTF) 1:1; owner adds credits/licence.
+- 2026-12-10: owner check passed – HB6 accepted (fonts Vanilla, Blocky = Minecrafter, Impact; decimals switch).

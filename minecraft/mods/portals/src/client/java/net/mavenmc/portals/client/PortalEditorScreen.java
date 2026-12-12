@@ -125,7 +125,6 @@ public final class PortalEditorScreen extends Screen {
         this.addRenderableWidget(Button.builder(Component.literal("◀"), b -> stepMode(-1)).bounds(x, y, 20, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("▶"), b -> stepMode(1)).bounds(x + w - 20, y, 20, 20).build());
         y += ROW;
-        boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
         switch (shownMode) {
             case STANDARD -> {
                 Button apply = Button.builder(Component.translatable("true_portals.editor.label.apply"), b -> ClientPlayNetworking.send(

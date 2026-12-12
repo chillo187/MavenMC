@@ -520,14 +520,15 @@ public final class TruePortalsGameTest {
     }
 
     @GameTest
-    public void aNameTagFloatsAboveThePortalAndGoesWithIt(GameTestHelper helper) {
+    public void aNameTagFloatsInThePortalAndGoesWithIt(GameTestHelper helper) {
         BlockPos portal = buildPortal(helper, 0, 1);
         ServerLevel level = helper.getLevel();
         helper.assertFalse(PortalLabels.set(level, portal, "   ", PortalLabel.WHITE, 16, false) && PortalLabels.of(level, portal).isPresent(),
                 "an empty name makes no tag");
         helper.assertTrue(PortalLabels.set(level, portal, "Village", PortalLabel.PORTAL, 16, false), "tag set");
         helper.assertValueEqual(1, labelsNear(helper, portal).size(), "one floating text");
-        helper.assertTrue(labelsNear(helper, portal).get(0).getY() > portal.getY() + 3, "above the top frame");
+        double y = labelsNear(helper, portal).get(0).getY();
+        helper.assertTrue(y > portal.getY() && y < portal.getY() + 3, "in the middle of the portal");
         helper.assertTrue(PortalLabels.set(level, portal, "Village", PortalLabel.WHITE, 0, false), "only when aimed at");
         helper.assertValueEqual(0, labelsNear(helper, portal).size(), "no floating text when only aimed at");
         helper.assertTrue(PortalLabels.set(level, portal, "Village", PortalLabel.WHITE, 32, false), "visible again");
@@ -705,7 +706,7 @@ public final class TruePortalsGameTest {
         BlockState surface = level.getBlockState(inside);
         helper.assertTrue(surface.getBlock() instanceof NetherPortalBlock, "lit: the portal opened");
         helper.assertValueEqual(PortalColor.BLUE, PortalColors.colorOf(surface), "blueprint colour");
-        helper.assertTrue(level.getBlockState(control).is(PortalDesigner.block()), "the control block stays");
+        helper.assertTrue(level.getBlockState(control).isAir(), "the control block disappears with the finished portal");
         helper.assertTrue(Blueprints.at(level, control).isEmpty(), "blueprint done");
         helper.assertValueEqual("Camp", PortalLabels.of(level, inside).orElseThrow().name(), "named");
         helper.succeed();

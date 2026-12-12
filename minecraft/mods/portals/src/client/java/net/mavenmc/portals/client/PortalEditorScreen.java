@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.Blocks;
  * creative mode), name (with name tag settings), frequency and destination. Every change goes to the server, which
  * checks it and sends the portal's new state back. Fits a GUI of 270 pixels height.
  */
-public final class PortalEditorScreen extends Screen implements FramePickerHost {
+public final class PortalEditorScreen extends Screen {
     private static final int WIDTH = 300;
     private static final int HEIGHT = 262;
     private static final int PAD = 10;
@@ -222,19 +222,12 @@ public final class PortalEditorScreen extends Screen implements FramePickerHost 
                 info.width(), info.height(), PortalColor.values()[info.color()], frameBlock());
     }
 
-    @Override
     public String currentFrame() {
         return info.frameBlock();
     }
 
-    @Override
     public void pickFrame(String blockId) {
         ClientPlayNetworking.send(new SetFramePayload(info.pos(), blockId));
-    }
-
-    @Override
-    public Screen screen() {
-        return this;
     }
 
     private Component destination() {

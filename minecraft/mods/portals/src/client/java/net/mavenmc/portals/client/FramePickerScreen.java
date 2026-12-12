@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.mavenmc.portals.frame.FrameBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -19,46 +20,54 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
 
 /**
- * Frame block list of the portal designer (TP8d/TP8e): like the creative inventory – one tab per creative category that
- * holds allowed frame blocks (same order and icons), plus "All" – with a search field inside the chosen tab. The
- * current frame block is marked; a click on a block gives the portal that frame.
+ * Block and item list of the portal designer (TP8d/TP8e, items for the ignition in TP8h): like the creative inventory –
+ * one tab per creative category that holds allowed entries (same order and icons), plus "All" – with a search field
+ * inside the chosen tab. The current choice is marked; a click chooses an entry and returns to the designer.
  */
 public final class FramePickerScreen extends Screen {
+    /** What the list offers: frame blocks (block ids) or any item (item ids). */
+    public enum Mode { FRAME, ITEM }
+
     private static final int WIDTH = 236;
     private static final int HEIGHT = 250;
-    private static final int PAD = 10;
     private static final int SLOT = 18;
     private static final int COLUMNS = 12;
     private static final int VISIBLE_ROWS = 9;
-    private static final int TEXT = 0xFF404040;
-
-    private final FramePickerHost parent;
     private static final int TAB = 22;
     private static final int TABS_PER_ROW = 9;
+    private static final int TEXT = 0xFF404040;
 
-    private final List<Block> all = new ArrayList<>();
-    /** Creative categories with allowed blocks, in the creative inventory's order. */
+    private final Screen parent;
+    private final Mode mode;
+    private final String current;
+    private final Consumer<String> onPick;
+    private final List<Item> all = new ArrayList<>();
+    /** Creative categories with allowed entries, in the creative inventory's order. */
     private final List<Category> categories = new ArrayList<>();
     /** Chosen tab: -1 = all. */
     private int category = -1;
-    private List<Block> shown = List.of();
+    private List<Item> shown = List.of();
     private EditBox search;
     private int scroll;
     private int left;
     private int top;
 
+    /** Frame block list for the designer of an existing portal. */
     public FramePickerScreen(PortalEditorScreen parent) {
-        this((FramePickerHost) parent);
+        this(parent, Mode.FRAME, parent.currentFrame(), parent::pickFrame);
     }
 
-    FramePickerScreen(FramePickerHost parent) {
-        super(Component.translatable("true_portals.editor.frame.title"));
+    FramePickerScreen(Screen parent, Mode mode, String current, Consumer<String> onPick) {
+        super(Component.translatable(mode == Mode.FRAME ? "true_portals.editor.frame.title" : "true_portals.designer.item_title"));
         this.parent = parent;
+        this.mode = mode;
+        this.current = current;
+        this.onPick = onPick;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != null) {
             // Same contents as the creative inventory (it rebuilds them the same way when it opens).
@@ -67,26 +76,39 @@ public final class FramePickerScreen extends Screen {
                 if (tab.getType() != CreativeModeTab.Type.CATEGORY) {
                     continue;
                 }
-                List<Block> blocks = new ArrayList<>();
+                List<Item> items = new ArrayList<>();
                 for (ItemStack stack : tab.getDisplayItems()) {
-                    if (stack.getItem() instanceof BlockItem item && FrameBlocks.allowed(item.getBlock()) && !blocks.contains(item.getBlock())) {
-                        blocks.add(item.getBlock());
+                    if (allowed(stack.getItem()) && !items.contains(stack.getItem())) {
+                        items.add(stack.getItem());
                     }
                 }
-                if (!blocks.isEmpty()) {
-                    categories.add(new Category(tab.getDisplayName(), tab.getIconItem(), blocks));
+                if (!items.isEmpty()) {
+                    categories.add(new Category(tab.getDisplayName(), tab.getIconItem(), items));
                 }
             }
         }
-        for (Block block : BuiltInRegistries.BLOCK) {
-            if (FrameBlocks.allowed(block)) {
-                all.add(block);
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (allowed(item)) {
+                all.add(item);
             }
         }
     }
 
-    /** One creative category: name, icon and its allowed blocks. */
-    private record Category(Component name, ItemStack icon, List<Block> blocks) {
+    private boolean allowed(Item item) {
+        return switch (mode) {
+            case FRAME -> item instanceof BlockItem block && FrameBlocks.allowed(block.getBlock());
+            case ITEM -> item != Items.AIR;
+        };
+    }
+
+    private String idOf(Item item) {
+        return mode == Mode.FRAME && item instanceof BlockItem block
+                ? BuiltInRegistries.BLOCK.getKey(block.getBlock()).toString()
+                : BuiltInRegistries.ITEM.getKey(item).toString();
+    }
+
+    /** One creative category: name, icon and its allowed entries. */
+    private record Category(Component name, ItemStack icon, List<Item> items) {
     }
 
     @Override
@@ -107,11 +129,11 @@ public final class FramePickerScreen extends Screen {
 
     private void filter() {
         String query = this.search.getValue().toLowerCase(Locale.ROOT).strip();
-        List<Block> result = new ArrayList<>();
-        for (Block block : category < 0 ? all : categories.get(category).blocks()) {
-            if (query.isEmpty() || block.getName().getString().toLowerCase(Locale.ROOT).contains(query)
-                    || BuiltInRegistries.BLOCK.getKey(block).getPath().contains(query)) {
-                result.add(block);
+        List<Item> result = new ArrayList<>();
+        for (Item item : category < 0 ? all : categories.get(category).items()) {
+            if (query.isEmpty() || item.getName().getString().toLowerCase(Locale.ROOT).contains(query)
+                    || BuiltInRegistries.ITEM.getKey(item).getPath().contains(query)) {
+                result.add(item);
             }
         }
         this.shown = result;
@@ -153,7 +175,7 @@ public final class FramePickerScreen extends Screen {
         return index <= categories.size() ? index - 1 : -2;
     }
 
-    private void drawTab(GuiGraphicsExtractor graphics, int index, ItemStack icon, int mouseX, int mouseY) {
+    private void drawTab(GuiGraphicsExtractor graphics, int index, ItemStack icon) {
         int slot = index + 1;
         int x = gridLeft() + (slot % TABS_PER_ROW) * TAB;
         int y = tabsTop() + (slot / TABS_PER_ROW) * TAB;
@@ -182,16 +204,13 @@ public final class FramePickerScreen extends Screen {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             int tab = tabAt(event.x(), event.y());
             if (tab >= -1) {
-                this.category = tab;
-                this.scroll = 0;
-                filter();
+                selectCategory(tab);
                 return true;
             }
             int index = indexAt(event.x(), event.y());
             if (index >= 0) {
-                Block block = shown.get(index);
-                this.minecraft.gui.setScreen(parent.screen());
-                parent.pickFrame(BuiltInRegistries.BLOCK.getKey(block).toString());
+                this.minecraft.gui.setScreen(parent);
+                onPick.accept(idOf(shown.get(index)));
                 return true;
             }
         }
@@ -204,12 +223,7 @@ public final class FramePickerScreen extends Screen {
         return true;
     }
 
-    private Block currentFrame() {
-        Identifier id = Identifier.tryParse(parent.currentFrame());
-        return id == null ? null : BuiltInRegistries.BLOCK.getValue(id);
-    }
-
-    /** Selects a tab by index (-1 = all); used by the client game test. */
+    /** Selects a tab by index (-1 = all); also used by the client game test. */
     public void selectCategory(int index) {
         this.category = Math.max(-1, Math.min(index, categories.size() - 1));
         this.scroll = 0;
@@ -220,9 +234,17 @@ public final class FramePickerScreen extends Screen {
         return categories.size();
     }
 
+    private Item currentItem() {
+        Identifier id = Identifier.tryParse(current);
+        if (id == null) {
+            return null;
+        }
+        return mode == Mode.FRAME ? BuiltInRegistries.BLOCK.getValue(id).asItem() : BuiltInRegistries.ITEM.getValue(id);
+    }
+
     @Override
     public void onClose() {
-        this.minecraft.gui.setScreen(parent.screen());
+        this.minecraft.gui.setScreen(parent);
     }
 
     @Override
@@ -234,17 +256,18 @@ public final class FramePickerScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         PortalEditorScreen.raised(graphics, this.left, this.top, this.left + WIDTH, this.top + HEIGHT);
         graphics.centeredText(this.font, this.title, this.left + WIDTH / 2, this.top + 9, TEXT);
+        drawTab(graphics, -1, new ItemStack(Items.COMPASS));
+        for (int i = 0; i < categories.size(); i++) {
+            drawTab(graphics, i, categories.get(i).icon());
+        }
         int gx = gridLeft();
         int gy = gridTop();
-        graphics.fill(gx - 1, gy - 1, gx + COLUMNS * SLOT + 1, gy + visibleRows() * SLOT + 1, 0xFF373737);
-        graphics.fill(gx, gy, gx + COLUMNS * SLOT, gy + visibleRows() * SLOT, 0xFF8B8B8B);
-        drawTab(graphics, -1, new ItemStack(Items.COMPASS), mouseX, mouseY);
-        for (int i = 0; i < categories.size(); i++) {
-            drawTab(graphics, i, categories.get(i).icon(), mouseX, mouseY);
-        }
+        int rows = visibleRows();
+        graphics.fill(gx - 1, gy - 1, gx + COLUMNS * SLOT + 1, gy + rows * SLOT + 1, 0xFF373737);
+        graphics.fill(gx, gy, gx + COLUMNS * SLOT, gy + rows * SLOT, 0xFF8B8B8B);
         int hovered = indexAt(mouseX, mouseY);
-        Block current = currentFrame();
-        for (int row = 0; row < visibleRows(); row++) {
+        Item chosen = currentItem();
+        for (int row = 0; row < rows; row++) {
             for (int col = 0; col < COLUMNS; col++) {
                 int index = (row + scroll) * COLUMNS + col;
                 if (index >= shown.size()) {
@@ -252,7 +275,7 @@ public final class FramePickerScreen extends Screen {
                 }
                 int sx = gx + col * SLOT;
                 int sy = gy + row * SLOT;
-                if (shown.get(index) == current) {
+                if (shown.get(index) == chosen) {
                     graphics.fill(sx, sy, sx + SLOT, sy + SLOT, 0xFFFFFFFF);
                     graphics.fill(sx + 1, sy + 1, sx + SLOT - 1, sy + SLOT - 1, 0xFF5D9E3C);
                 }
@@ -264,7 +287,7 @@ public final class FramePickerScreen extends Screen {
         }
         if (shown.isEmpty()) {
             graphics.centeredText(this.font, Component.translatable("true_portals.editor.frame.none"), this.left + WIDTH / 2,
-                    gy + visibleRows() * SLOT / 2 - 4, 0xFFFFFFFF);
+                    gy + rows * SLOT / 2 - 4, 0xFFFFFFFF);
         }
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         if (hovered >= 0) {

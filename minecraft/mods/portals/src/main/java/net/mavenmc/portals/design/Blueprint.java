@@ -16,9 +16,11 @@ import net.minecraft.core.Direction;
  * @param color       {@link net.mavenmc.portals.color.PortalColor} ordinal
  * @param frame       frame block id
  * @param frequency   frequency code, -1 without
+ * @param ignition    {@link Ignition} ordinal (TP8h)
+ * @param item        item id for {@link Ignition#ITEM}
  */
 public record Blueprint(String dimension, long control, int facing, int form, int width, int height, int orientation, int color,
-                        String frame, String name, int frequency) {
+                        String frame, String name, int frequency, int ignition, String item) {
     public static final Codec<Blueprint> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("dimension").forGetter(Blueprint::dimension),
             Codec.LONG.fieldOf("control").forGetter(Blueprint::control),
@@ -30,8 +32,14 @@ public record Blueprint(String dimension, long control, int facing, int form, in
             Codec.INT.fieldOf("color").forGetter(Blueprint::color),
             Codec.STRING.fieldOf("frame").forGetter(Blueprint::frame),
             Codec.STRING.optionalFieldOf("name", "").forGetter(Blueprint::name),
-            Codec.INT.optionalFieldOf("frequency", -1).forGetter(Blueprint::frequency)
+            Codec.INT.optionalFieldOf("frequency", -1).forGetter(Blueprint::frequency),
+            Codec.INT.optionalFieldOf("ignition", 0).forGetter(Blueprint::ignition),
+            Codec.STRING.optionalFieldOf("item", Ignition.DEFAULT_ITEM).forGetter(Blueprint::item)
     ).apply(instance, Blueprint::new));
+
+    public Ignition ignitionMethod() {
+        return Ignition.of(ignition);
+    }
 
     public BlockPos controlPos() {
         return BlockPos.of(control);

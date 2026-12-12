@@ -31,3 +31,4 @@
   circle), orientation, size, colour, frame block, name and frequency – and "Build directly" in creative mode (TP8f).
 - Blueprints: "Place blueprint" shows the designed portal as a hologram; build the frame block by block and light it.
   Creative: "Finish now". Portal Control Block recipe: obsidian corners, amethyst shard sides, ender pearl middle (TP8g).
+- Ignition per blueprint: fire, a chosen item (used up in survival), water or lava (bucket emptied) or automatic (TP8h).

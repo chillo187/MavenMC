@@ -13,7 +13,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * the control block, sizes, frame block and free space.
  */
 public record BuildPortalPayload(BlockPos control, int action, int form, int width, int height, int orientation, int color, String frame,
-                                 String name, int frequency) implements CustomPacketPayload {
+                                 String name, int frequency, int ignition, String item) implements CustomPacketPayload {
     public static final int BUILD = 0;
     public static final int BLUEPRINT = 1;
     public static final int FINISH = 2;
@@ -24,7 +24,8 @@ public record BuildPortalPayload(BlockPos control, int action, int form, int wid
 
     private static BuildPortalPayload read(FriendlyByteBuf buf) {
         return new BuildPortalPayload(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                buf.readVarInt(), buf.readUtf(256), buf.readUtf(PortalLabel.MAX_NAME), buf.readVarInt() - 1);
+                buf.readVarInt(), buf.readUtf(256), buf.readUtf(PortalLabel.MAX_NAME), buf.readVarInt() - 1,
+                buf.readVarInt(), buf.readUtf(256));
     }
 
     private void write(FriendlyByteBuf buf) {
@@ -38,6 +39,8 @@ public record BuildPortalPayload(BlockPos control, int action, int form, int wid
         buf.writeUtf(frame, 256);
         buf.writeUtf(name, PortalLabel.MAX_NAME);
         buf.writeVarInt(frequency + 1);
+        buf.writeVarInt(ignition);
+        buf.writeUtf(item, 256);
     }
 
     @Override

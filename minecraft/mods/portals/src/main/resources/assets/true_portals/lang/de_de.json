@@ -92,5 +92,13 @@
   "true_portals.designer.blueprint_cancelled": "Blaupause abgebrochen",
   "true_portals.designer.blueprint_cancel": "Blaupause abbrechen",
   "true_portals.designer.finish_now": "Sofort fertigstellen",
-  "true_portals.designer.blueprint_progress": "%s von %s Rahmenblöcken gesetzt – fertig bauen und anzünden"
+  "true_portals.designer.blueprint_progress": "%s von %s Rahmenblöcken gesetzt – fertig bauen und anzünden",
+  "true_portals.designer.ignition": "Anzünden: %s",
+  "true_portals.designer.ignition.fire": "Feuer",
+  "true_portals.designer.ignition.item": "Item",
+  "true_portals.designer.ignition.water": "Wasser",
+  "true_portals.designer.ignition.lava": "Lava",
+  "true_portals.designer.ignition.automatic": "Automatisch",
+  "true_portals.designer.item": "%s – ändern…",
+  "true_portals.designer.item_title": "Zünd-Item wählen"
 }

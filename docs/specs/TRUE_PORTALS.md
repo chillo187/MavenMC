@@ -299,6 +299,12 @@ blueprint (read only) with its progress, "Finish now" (creative) and "Cancel blu
 the blueprint. Holograms are synced every 20 ticks for loaded blueprints. Recipe of the control block (decision B):
 obsidian in the corners, amethyst shards at the sides, an ender pearl in the middle.
 
+**TP8h (built, owner decision 2026-12-12):** the designer for a new portal has a row "Light" (◀ ▶) for the blueprint:
+fire (default, as before), item (chosen in an item list like the block list; right-click on the finished frame, one item
+used up in survival), water or lava (pour a bucket into / on the finished frame; the bucket is emptied in survival, no
+fluid is placed) or automatic (opens as soon as the last frame block is set, checked with the hologram sync). Methods as
+in Custom Portal API. "Build directly" opens at once; obsidian portals in the world keep vanilla fire.
+
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.
 

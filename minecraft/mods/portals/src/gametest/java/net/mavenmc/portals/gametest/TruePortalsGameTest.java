@@ -8,6 +8,7 @@ import net.mavenmc.portals.editor.PortalEditor;
 import net.mavenmc.portals.editor.PortalInfoPayload;
 import net.mavenmc.portals.design.Blueprints;
 import net.mavenmc.portals.design.BuildPortalPayload;
+import net.mavenmc.portals.design.Ignition;
 import net.mavenmc.portals.design.PortalBuilder;
 import net.mavenmc.portals.design.PortalControlBlock;
 import net.mavenmc.portals.design.PortalDesigner;
@@ -567,7 +568,7 @@ public final class TruePortalsGameTest {
     private static BuildPortalPayload design(BlockPos control, PortalForm form, int w, int h, PortalOrientation orientation, PortalColor color,
                                              String frame) {
         return new BuildPortalPayload(control, BuildPortalPayload.BUILD, form.ordinal(), w, h, orientation.ordinal(), color.ordinal(), frame,
-                "Gate", -1);
+                "Gate", -1, 0, "minecraft:ender_eye");
     }
 
     @GameTest
@@ -642,8 +643,21 @@ public final class TruePortalsGameTest {
     }
 
     private static BuildPortalPayload blueprint(BlockPos control) {
+        return blueprint(control, Ignition.FIRE);
+    }
+
+    private static BuildPortalPayload blueprint(BlockPos control, Ignition ignition) {
         return new BuildPortalPayload(control, BuildPortalPayload.BLUEPRINT, PortalForm.RECTANGLE.ordinal(), 2, 3,
-                PortalOrientation.NORTH_SOUTH.ordinal(), PortalColor.BLUE.ordinal(), "minecraft:glowstone", "Camp", -1);
+                PortalOrientation.NORTH_SOUTH.ordinal(), PortalColor.BLUE.ordinal(), "minecraft:glowstone", "Camp", -1,
+                ignition.ordinal(), "minecraft:ender_eye");
+    }
+
+    private static void buildFrame(ServerLevel level, BlockPos control) {
+        for (BlockPos pos : Blueprints.at(level, control).orElseThrow().plan().frame()) {
+            if (!pos.equals(control)) {
+                level.setBlock(pos, Blocks.GLOWSTONE.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        }
     }
 
     private static int holograms(GameTestHelper helper, BlockPos control) {
@@ -700,6 +714,58 @@ public final class TruePortalsGameTest {
                 "finished now");
         helper.assertTrue(level.getBlockState(control.above()).getBlock() instanceof NetherPortalBlock, "portal open");
         helper.assertTrue(level.getBlockState(control.offset(-1, 1, 0)).is(Blocks.GLOWSTONE), "frame set");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void anItemBlueprintOpensWithItsItemAndUsesItUp(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos control = placeControl(helper, 3, 2);
+        ServerPlayer player = playerIn(helper, control.offset(0, 0, 3));
+        player.setGameMode(GameType.SURVIVAL);
+        PortalDesigner.blueprint(player, blueprint(control, Ignition.ITEM));
+        buildFrame(level, control);
+        level.setBlock(control.above(), Blocks.FIRE.defaultBlockState(), Block.UPDATE_ALL);
+        helper.assertFalse(level.getBlockState(control.above()).getBlock() instanceof NetherPortalBlock, "fire does not open an item blueprint");
+        level.setBlock(control.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(control), Direction.UP, control, false);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("diamond"), 1));
+        helper.assertValueEqual(InteractionResult.PASS, Blueprints.useItem(player, level, InteractionHand.MAIN_HAND, hit), "wrong item");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("ender_eye"), 2));
+        helper.assertTrue(Blueprints.useItem(player, level, InteractionHand.MAIN_HAND, hit).consumesAction(), "ender eye opens it");
+        helper.assertTrue(level.getBlockState(control.above()).getBlock() instanceof NetherPortalBlock, "open");
+        helper.assertValueEqual(1, player.getMainHandItem().getCount(), "one ender eye used up");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aWaterBlueprintEmptiesTheBucket(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos control = placeControl(helper, 3, 2);
+        ServerPlayer player = playerIn(helper, control.offset(0, 0, 3));
+        player.setGameMode(GameType.SURVIVAL);
+        PortalDesigner.blueprint(player, blueprint(control, Ignition.WATER));
+        buildFrame(level, control);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("water_bucket")));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(control), Direction.UP, control, false);
+        helper.assertTrue(Blueprints.useItem(player, level, InteractionHand.MAIN_HAND, hit).consumesAction(), "water opens it");
+        helper.assertTrue(level.getBlockState(control.above()).getBlock() instanceof NetherPortalBlock, "open");
+        helper.assertTrue(player.getMainHandItem().is(item("bucket")), "empty bucket");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void anAutomaticBlueprintOpensWithTheLastFrameBlock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos control = placeControl(helper, 3, 2);
+        ServerPlayer player = playerIn(helper, control.offset(0, 0, 3));
+        player.setGameMode(GameType.SURVIVAL);
+        PortalDesigner.blueprint(player, blueprint(control, Ignition.AUTOMATIC));
+        Blueprints.sync(level.getServer());
+        helper.assertFalse(level.getBlockState(control.above()).getBlock() instanceof NetherPortalBlock, "not yet");
+        buildFrame(level, control);
+        Blueprints.sync(level.getServer());
+        helper.assertTrue(level.getBlockState(control.above()).getBlock() instanceof NetherPortalBlock, "opened by itself");
         helper.succeed();
     }
 }

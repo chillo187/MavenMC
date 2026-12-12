@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.frame.FrameBlocks;
@@ -22,14 +23,22 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.NetherPortalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -37,8 +46,9 @@ import org.joml.Vector3f;
  * Blueprints (TP8g, owner concept 2026-12-12): a designed portal placed as a hologram at its Portal Control Block. Every
  * missing frame block floats as a small glowing copy at its place, the portal surface as a see-through pane; the
  * holograms are vanilla block display entities (owner decision A: safe, looks the same everywhere; a full-size ghost
- * preview can come later). Players build the frame with real blocks (wrong blocks do not count); fire inside the
- * finished frame opens the designed portal (colour, name, frequency), the control block becomes the bottom frame.
+ * preview can come later). Players build the frame with real blocks (wrong blocks do not count); the blueprint's
+ * ignition (TP8h: fire, item, water, lava or automatic) opens the designed portal (colour, name, frequency), the control
+ * block becomes the bottom frame.
  * Creative players can "finish now". Every {@link #INTERVAL} ticks the holograms of loaded blueprints are synced.
  */
 public final class Blueprints {
@@ -56,6 +66,7 @@ public final class Blueprints {
     }
 
     public static void register() {
+        UseBlockCallback.EVENT.register(Blueprints::useItem);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % INTERVAL == 0) {
                 sync(server);
@@ -73,7 +84,8 @@ public final class Blueprints {
 
     /** Places a blueprint: same checks as building, but cells may already hold the right frame block. */
     public static Result place(ServerLevel level, BlockPos control, Direction facing, PortalForm form, int width, int height,
-                               PortalOrientation orientation, PortalColor color, Block frame, String name, int frequency) {
+                               PortalOrientation orientation, PortalColor color, Block frame, String name, int frequency,
+                               Ignition ignition, String item) {
         if (!PortalForm.validSize(width, height) || !FrameBlocks.allowed(frame) || at(level, control).isPresent()) {
             return Result.INVALID;
         }
@@ -90,7 +102,8 @@ public final class Blueprints {
         }
         BlueprintData data = BlueprintData.get(level.getServer());
         data.blueprints().add(new Blueprint(key(level.dimension()), control.asLong(), facing.get2DDataValue(), form.ordinal(), width,
-                height, orientation.ordinal(), color.ordinal(), BuiltInRegistries.BLOCK.getKey(frame).toString(), name.strip(), frequency));
+                height, orientation.ordinal(), color.ordinal(), BuiltInRegistries.BLOCK.getKey(frame).toString(), name.strip(), frequency,
+                ignition.ordinal(), item));
         data.setDirty();
         sync(level.getServer());
         return Result.PLACED;
@@ -114,6 +127,51 @@ public final class Blueprints {
         return new int[] {done, total};
     }
 
+    /**
+     * Right-click on a block of a finished blueprint (TP8h): the chosen item opens an "item" blueprint (one is used up in
+     * survival), a water or lava bucket a "water"/"lava" blueprint (the bucket is emptied in survival; no fluid is placed).
+     * The clicked block or the block in front of the clicked face must belong to the blueprint.
+     */
+    public static InteractionResult useItem(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (stack.isEmpty() || player.isSpectator() || !(level instanceof ServerLevel server)) {
+            return InteractionResult.PASS;
+        }
+        String dim = key(server.dimension());
+        BlockPos clicked = hit.getBlockPos();
+        BlockPos front = clicked.relative(hit.getDirection());
+        for (Blueprint blueprint : new ArrayList<>(BlueprintData.get(server.getServer()).blueprints())) {
+            if (!blueprint.dimension().equals(dim) || !server.isLoaded(blueprint.controlPos()) || !matches(blueprint, stack)) {
+                continue;
+            }
+            PortalBuilder.Plan plan = blueprint.plan();
+            boolean part = plan.frame().contains(clicked) || plan.portal().contains(clicked) || plan.portal().contains(front);
+            if (!part || !complete(server, blueprint)) {
+                continue;
+            }
+            finish(server, blueprint);
+            if (!player.getAbilities().instabuild) {
+                if (blueprint.ignitionMethod() == Ignition.ITEM) {
+                    stack.consume(1, player);
+                } else {
+                    player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+                }
+            }
+            level.playSound(null, front, SoundEvents.PORTAL_TRIGGER, SoundSource.BLOCKS, 0.5F, 1.2F);
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
+    }
+
+    private static boolean matches(Blueprint blueprint, ItemStack stack) {
+        return switch (blueprint.ignitionMethod()) {
+            case ITEM -> BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(blueprint.item());
+            case WATER -> stack.is(Items.WATER_BUCKET);
+            case LAVA -> stack.is(Items.LAVA_BUCKET);
+            default -> false;
+        };
+    }
+
     /** Fire appeared at {@code firePos}: opens a blueprint whose frame is complete and that has this cell. */
     public static boolean tryIgnite(Level level, BlockPos firePos) {
         if (!(level instanceof ServerLevel server)) {
@@ -121,7 +179,7 @@ public final class Blueprints {
         }
         String dim = key(server.dimension());
         for (Blueprint blueprint : new ArrayList<>(BlueprintData.get(server.getServer()).blueprints())) {
-            if (blueprint.dimension().equals(dim) && server.isLoaded(blueprint.controlPos())
+            if (blueprint.ignitionMethod() == Ignition.FIRE && blueprint.dimension().equals(dim) && server.isLoaded(blueprint.controlPos())
                     && blueprint.plan().portal().contains(firePos) && complete(server, blueprint)) {
                 finish(server, blueprint);
                 return true;
@@ -210,6 +268,11 @@ public final class Blueprints {
             }
             if (!level.getBlockState(blueprint.controlPos()).is(PortalDesigner.block())) {
                 remove(level, blueprint);
+                continue;
+            }
+            if (blueprint.ignitionMethod() == Ignition.AUTOMATIC && complete(level, blueprint)) {
+                // "Automatic": opens as soon as the last frame block is set.
+                finish(level, blueprint);
                 continue;
             }
             Block frame = frame(blueprint);

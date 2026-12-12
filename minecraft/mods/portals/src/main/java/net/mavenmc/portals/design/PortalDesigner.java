@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
@@ -93,7 +94,7 @@ public final class PortalDesigner {
             Block frame = id == null ? Blocks.AIR : BuiltInRegistries.BLOCK.getValue(id);
             result = Blueprints.place(level, control, level.getBlockState(control).getValue(PortalControlBlock.FACING),
                     PortalForm.values()[p.form()], p.width(), p.height(), PortalOrientation.values()[p.orientation()],
-                    PortalColor.values()[p.color()], frame, p.name(), p.frequency());
+                    PortalColor.values()[p.color()], frame, p.name(), p.frequency(), Ignition.of(p.ignition()), p.item());
         }
         tell(player, switch (result) {
             case PLACED -> "true_portals.designer.blueprint_placed";
@@ -131,7 +132,17 @@ public final class PortalDesigner {
                 && p.form() >= 0 && p.form() < PortalForm.values().length
                 && p.orientation() >= 0 && p.orientation() < PortalOrientation.values().length
                 && p.color() >= 0 && p.color() < PortalColor.values().length
-                && p.frequency() <= 9999 && p.name().strip().length() <= PortalLabel.MAX_NAME;
+                && p.frequency() <= 9999 && p.name().strip().length() <= PortalLabel.MAX_NAME
+                && p.ignition() >= 0 && p.ignition() < Ignition.values().length && validItem(p);
+    }
+
+    /** The ignition item must be a real item (not air) when the item method is chosen. */
+    private static boolean validItem(BuildPortalPayload p) {
+        if (Ignition.of(p.ignition()) != Ignition.ITEM) {
+            return true;
+        }
+        Identifier id = Identifier.tryParse(p.item());
+        return id != null && BuiltInRegistries.ITEM.getValue(id) != Items.AIR;
     }
 
     private static void tell(ServerPlayer player, String key) {

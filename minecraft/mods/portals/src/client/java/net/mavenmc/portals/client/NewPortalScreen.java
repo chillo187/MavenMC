@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.design.Blueprint;
 import net.mavenmc.portals.design.BuildPortalPayload;
+import net.mavenmc.portals.design.Ignition;
 import net.mavenmc.portals.design.OpenDesignerPayload;
 import net.mavenmc.portals.design.PortalForm;
 import net.mavenmc.portals.design.PortalOrientation;
@@ -26,16 +27,16 @@ import net.minecraft.world.level.block.Blocks;
 /**
  * Designer for a new portal (TP8f), opened by right-clicking a Portal Control Block: live preview, then ◀ ▶ rows for
  * form, orientation, width, height and colour, the frame block (block list), name and frequency, "Build directly"
- * (creative mode) and "Place blueprint" (TP8g). For a placed blueprint it shows its settings and progress with
+ * (creative mode) and "Place blueprint" (TP8g) with its ignition (TP8h). For a placed blueprint it shows its settings and progress with
  * "Finish now" (creative) and "Cancel blueprint". The server checks everything again before it builds.
  */
-public final class NewPortalScreen extends Screen implements FramePickerHost {
+public final class NewPortalScreen extends Screen {
     private static final int WIDTH = 300;
-    private static final int HEIGHT = 246;
+    private static final int HEIGHT = 256;
     private static final int PAD = 10;
     private static final int PREVIEW_TOP = 22;
-    private static final int PREVIEW_HEIGHT = 84;
-    private static final int ROWS_TOP = 124;
+    private static final int PREVIEW_HEIGHT = 74;
+    private static final int ROWS_TOP = 114;
     private static final int ROW = 22;
     private static final int TEXT = 0xFF404040;
     private static final int WARN = 0xFFAA0000;
@@ -52,9 +53,12 @@ public final class NewPortalScreen extends Screen implements FramePickerHost {
     private int portalHeight = 3;
     private int color;
     private String frame = "minecraft:obsidian";
+    private Ignition ignition = Ignition.FIRE;
+    private String item = Ignition.DEFAULT_ITEM;
     private String typedName = "";
     private String typedFrequency = "";
     private String message = "";
+    private Button itemButton;
     private EditBox nameBox;
     private EditBox frequencyBox;
     private int left;
@@ -75,6 +79,8 @@ public final class NewPortalScreen extends Screen implements FramePickerHost {
             this.frame = blueprint.frame();
             this.typedName = blueprint.name();
             this.typedFrequency = blueprint.frequency() >= 0 ? String.format("%04d", blueprint.frequency()) : "";
+            this.ignition = blueprint.ignitionMethod();
+            this.item = blueprint.item();
         }
     }
 
@@ -125,7 +131,8 @@ public final class NewPortalScreen extends Screen implements FramePickerHost {
         stepper(x, y, half, () -> color = Math.floorMod(color - 1, count), () -> color = Math.floorMod(color + 1, count),
                 () -> Component.literal("    ").append(PortalEditorScreen.colorName(PortalColor.values()[color])));
         this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frame.change", frameBlock().getName()),
-                b -> this.minecraft.gui.setScreen(new FramePickerScreen(this))).bounds(x2, y, half, 20).build());
+                b -> this.minecraft.gui.setScreen(new FramePickerScreen(this, FramePickerScreen.Mode.FRAME, frame, this::pickFrame)))
+                .bounds(x2, y, half, 20).build());
         y += ROW;
 
         int labelWidth = this.font.width(Component.translatable("true_portals.editor.row.name")) + 4;
@@ -140,6 +147,18 @@ public final class NewPortalScreen extends Screen implements FramePickerHost {
         this.frequencyBox.setValue(typedFrequency);
         this.frequencyBox.setResponder(text -> typedFrequency = text);
         this.addRenderableWidget(this.frequencyBox);
+        y += ROW;
+
+        // Ignition of the blueprint (TP8h); "Build directly" opens at once.
+        stepper(x, y, half, () -> ignition = cycle(Ignition.values(), ignition, -1), () -> ignition = cycle(Ignition.values(), ignition, 1),
+                () -> Component.translatable("true_portals.designer.ignition", Component.translatable("true_portals.designer.ignition."
+                        + ignition.name().toLowerCase(java.util.Locale.ROOT))));
+        Button itemButton = Button.builder(Component.translatable("true_portals.designer.item", itemName()),
+                b -> this.minecraft.gui.setScreen(new FramePickerScreen(this, FramePickerScreen.Mode.ITEM, item, this::pickItem)))
+                .bounds(x2, y, half, 20).build();
+        itemButton.visible = ignition == Ignition.ITEM;
+        this.addRenderableWidget(itemButton);
+        this.itemButton = itemButton;
         y += ROW + 4;
 
         boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
@@ -177,13 +196,20 @@ public final class NewPortalScreen extends Screen implements FramePickerHost {
     private void stepper(int x, int y, int w, Runnable previous, Runnable next, Supplier<Component> value) {
         this.addRenderableWidget(Button.builder(Component.literal("◀"), b -> {
             previous.run();
-            message = "";
+            changed();
         }).bounds(x, y, 20, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("▶"), b -> {
             next.run();
-            message = "";
+            changed();
         }).bounds(x + w - 20, y, 20, 20).build());
         this.steppers.add(new Stepper(x + 20, y, w - 40, value));
+    }
+
+    private void changed() {
+        message = "";
+        if (itemButton != null) {
+            itemButton.visible = ignition == Ignition.ITEM;
+        }
     }
 
     private static <T> T cycle(T[] values, T current, int step) {
@@ -199,6 +225,11 @@ public final class NewPortalScreen extends Screen implements FramePickerHost {
         return Math.max(PortalForm.MIN_SIZE, Math.min(PortalForm.MAX_SIZE, size));
     }
 
+    private Component itemName() {
+        Identifier id = Identifier.tryParse(item);
+        return id == null ? Component.literal(item) : BuiltInRegistries.ITEM.getValue(id).getName();
+    }
+
     private Block frameBlock() {
         Identifier id = Identifier.tryParse(frame);
         return id == null ? Blocks.OBSIDIAN : BuiltInRegistries.BLOCK.getValue(id);
@@ -208,24 +239,19 @@ public final class NewPortalScreen extends Screen implements FramePickerHost {
         String digits = typedFrequency.replaceAll("[^0-9]", "");
         int frequency = digits.isEmpty() ? -1 : Integer.parseInt(digits);
         ClientPlayNetworking.send(new BuildPortalPayload(target.pos(), action, form.ordinal(), portalWidth, portalHeight,
-                orientation.ordinal(), color, frame, typedName, frequency));
+                orientation.ordinal(), color, frame, typedName, frequency, ignition.ordinal(), item));
     }
 
-    @Override
-    public String currentFrame() {
-        return frame;
-    }
-
-    @Override
-    public void pickFrame(String blockId) {
+    private void pickFrame(String blockId) {
         this.frame = blockId;
         this.message = "";
         this.rebuildWidgets();
     }
 
-    @Override
-    public Screen screen() {
-        return this;
+    private void pickItem(String itemId) {
+        this.item = itemId;
+        this.message = "";
+        this.rebuildWidgets();
     }
 
     @Override

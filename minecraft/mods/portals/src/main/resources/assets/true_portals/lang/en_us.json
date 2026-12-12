@@ -92,5 +92,13 @@
   "true_portals.designer.blueprint_cancelled": "Blueprint cancelled",
   "true_portals.designer.blueprint_cancel": "Cancel blueprint",
   "true_portals.designer.finish_now": "Finish now",
-  "true_portals.designer.blueprint_progress": "%s of %s frame blocks set – complete the frame and light it"
+  "true_portals.designer.blueprint_progress": "%s of %s frame blocks set – complete the frame and light it",
+  "true_portals.designer.ignition": "Light: %s",
+  "true_portals.designer.ignition.fire": "Fire",
+  "true_portals.designer.ignition.item": "Item",
+  "true_portals.designer.ignition.water": "Water",
+  "true_portals.designer.ignition.lava": "Lava",
+  "true_portals.designer.ignition.automatic": "Automatic",
+  "true_portals.designer.item": "%s – change…",
+  "true_portals.designer.item_title": "Choose ignition item"
 }

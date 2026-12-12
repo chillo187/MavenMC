@@ -463,4 +463,26 @@ public final class TrueEssentialsGameTest {
         check(player.getArmorValue() == 40, "armor 55 became " + player.getArmorValue());
         helper.succeed();
     }
+
+    /** Package B4: the armor stand inventory puts armor and hand items on the stand and switches the pose. */
+    @GameTest
+    public void armorStandMenu(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        net.minecraft.world.entity.decoration.ArmorStand stand = helper.spawn(net.minecraft.world.entity.EntityType.ARMOR_STAND, 1, 1, 1);
+        player.setPos(stand.getX(), stand.getY(), stand.getZ() - 1);
+        var menu = new net.mavenmc.essentials.building.ArmorStandMenu(1, player.getInventory(), stand);
+        check(!menu.slots.get(0).mayPlace(new ItemStack(Items.IRON_BOOTS)), "boots fit the helmet slot");
+        menu.slots.get(0).set(new ItemStack(Items.IRON_HELMET));
+        menu.slots.get(5).set(new ItemStack(Items.SHIELD));
+        check(stand.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(Items.IRON_HELMET), "helmet not on the stand");
+        check(stand.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND).is(Items.SHIELD), "shield not in the off-hand");
+        check(stand.showArms(), "no arms after an item in a hand");
+        int before = menu.pose();
+        check(menu.clickMenuButton(player, net.mavenmc.essentials.building.ArmorStandMenu.NEXT_POSE), "pose button refused");
+        check(menu.pose() != before, "pose did not change");
+        player.getInventory().setItem(9, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        menu.quickMoveStack(player, 6 + 0);
+        check(stand.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(Items.DIAMOND_CHESTPLATE), "shift click did not equip the chestplate");
+        helper.succeed();
+    }
 }

@@ -462,6 +462,20 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         });
         context.waitTicks(20);
         dump(context, "armor-stand-poses");
+        // The armor stand inventory (owner request 2026-12-12), opened on the stand in the middle.
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            ArmorStand stand = player.level().getEntitiesOfClass(ArmorStand.class, player.getBoundingBox().inflate(16)).stream()
+                    .filter(s -> ArmorStands.current(s) == 3).findFirst().orElseThrow();
+            stand.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
+            stand.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+            player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) ->
+                    new net.mavenmc.essentials.building.ArmorStandMenu(id, inventory, stand), stand.getDisplayName()));
+        });
+        context.waitTicks(10);
+        dump(context, "armor-stand-menu");
+        world.getServer().runOnServer(server -> player(server).closeContainer());
+        context.waitTicks(3);
         world.getServer().runCommand("kill @e[tag=te_pose]");
         context.waitTicks(5);
     }

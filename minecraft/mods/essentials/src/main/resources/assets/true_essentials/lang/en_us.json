@@ -97,6 +97,8 @@
   "true_essentials.config.armorStandArms.tooltip": "Newly placed armor stands have arms and can hold items, as in Bedrock Edition.",
   "true_essentials.config.armorStandPoses": "Armor stand poses",
   "true_essentials.config.armorStandPoses.tooltip": "Shift + right click with an empty hand switches through the 13 poses of Bedrock Edition.",
+  "true_essentials.config.armorStandMenu": "Armor stand inventory",
+  "true_essentials.config.armorStandMenu.tooltip": "Right click on the base plate of an armor stand opens its inventory: armor, both hands and a button for the poses, with a live preview. Needs True Essentials on the server.",
   "true_essentials.pose": "Pose: %s",
   "true_essentials.pose.default": "Default",
   "true_essentials.pose.no_pose": "No pose",
@@ -268,5 +270,6 @@
   "block.true_essentials.crimson_chiseled_bookshelf": "Crimson Chiseled Bookshelf",
   "item.true_essentials.crimson_chiseled_bookshelf": "Crimson Chiseled Bookshelf",
   "block.true_essentials.warped_chiseled_bookshelf": "Warped Chiseled Bookshelf",
-  "item.true_essentials.warped_chiseled_bookshelf": "Warped Chiseled Bookshelf"
+  "item.true_essentials.warped_chiseled_bookshelf": "Warped Chiseled Bookshelf",
+  "true_essentials.pose.custom": "Custom"
 }

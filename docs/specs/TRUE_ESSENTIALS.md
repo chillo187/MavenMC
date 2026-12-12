@@ -244,6 +244,14 @@ texture (vanilla look stays).
   default pose has exactly Java's default arm and leg angles, so the values are used unchanged.
 - Only on the server: friends without the mod use it too (the action bar shows the English name for them).
 
+**Inventory (owner request 2026-12-12):** right click on the base plate opens the stand's inventory (`ArmorStandMenu`,
+`ArmorStandScreen`): helmet, chestplate, leggings, boots on the left, live preview of the stand in the middle (follows the
+mouse, pose changes show at once), main hand above the off-hand on the right, a button below with the pose name that
+switches to the next pose, then the player inventory. Armor slots take only matching armor; an item in a hand shows the
+arms; Shift click puts armor in its slot, a shield in the off-hand, anything else in the main hand. Server rule
+`armorStandMenu` (synced): only for players with True Essentials, not on markers, stands without base plate or with slots
+locked by a map maker (`DisabledSlots`). Shift + right click with an empty hand still switches poses.
+
 ## 11. Package B5 – bookshelves (owner 2026-12-11: "weiter mit B5")
 References: Chiseled Bookshelf Visualizer (book under the crosshair named, needs the mod on the server), Enchanted Bookshelves
 and Handy Bookshelf (enchanted books in chiseled shelves glint; contents synced by a mixin), Variant Bookshelves / Bookshelves+

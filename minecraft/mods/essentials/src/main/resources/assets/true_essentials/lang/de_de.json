@@ -97,6 +97,8 @@
   "true_essentials.config.armorStandArms.tooltip": "Neu aufgestellte Rüstungsständer haben Arme und können Items halten, wie in der Bedrock Edition.",
   "true_essentials.config.armorStandPoses": "Posen für Rüstungsständer",
   "true_essentials.config.armorStandPoses.tooltip": "Schleichen + Rechtsklick mit leerer Hand wechselt durch die 13 Posen der Bedrock Edition.",
+  "true_essentials.config.armorStandMenu": "Rüstungsständer-Inventar",
+  "true_essentials.config.armorStandMenu.tooltip": "Rechtsklick auf die Bodenplatte eines Rüstungsständers öffnet sein Inventar: Rüstung, beide Hände und ein Knopf für die Posen, mit Live-Vorschau. Braucht True Essentials auf dem Server.",
   "true_essentials.pose": "Pose: %s",
   "true_essentials.pose.default": "Standard",
   "true_essentials.pose.no_pose": "Keine Pose",
@@ -268,5 +270,6 @@
   "block.true_essentials.crimson_chiseled_bookshelf": "Gemeißeltes Karmesin-Bücherregal",
   "item.true_essentials.crimson_chiseled_bookshelf": "Gemeißeltes Karmesin-Bücherregal",
   "block.true_essentials.warped_chiseled_bookshelf": "Gemeißeltes Wirr-Bücherregal",
-  "item.true_essentials.warped_chiseled_bookshelf": "Gemeißeltes Wirr-Bücherregal"
+  "item.true_essentials.warped_chiseled_bookshelf": "Gemeißeltes Wirr-Bücherregal",
+  "true_essentials.pose.custom": "Eigene"
 }

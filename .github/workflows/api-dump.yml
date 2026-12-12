@@ -27,15 +27,15 @@ jobs:
         run: |
           set +e
           ./gradlew :mods:modmenu:compileGametestJava :releasecheck:compileGametestJava -PwithModMenu --continue --console=plain > /tmp/compile.txt 2>&1
-          echo "===== COMPILE"; grep -E "\.java:[0-9]+: error:" -A2 /tmp/compile.txt | sed 's|.*/minecraft/||' | head -400
+          echo "===== COMPILE"; grep -E "error:" /tmp/compile.txt | sed 's|.*/minecraft/||' | sort -u | head -300
           grep -E "FAILURE|What went wrong" -A4 /tmp/compile.txt | head -30
           exit 0
       - name: Dump
         run: |
           set +e
-          MM=$(find ~/.gradle/caches -name 'modmenu-22*.jar' | grep -v sources | head -1)
+          MM=$(find ~/.gradle/caches -name 'modmenu-hlDwy5VJ*.jar' | grep -v sources | head -1)
           echo "MM=$MM"; mkdir -p /tmp/mm && cd /tmp/mm && unzip -q -o "$MM"
-          MC=$(find ~/.gradle/caches /home/runner/work -name '*.jar' -path '*minecraft*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/screens/TitleScreen.class" && echo "{}"' | head -1)
+          MC=$(find ~/.gradle/caches /home/runner/work -name '*.jar' -path '*26.4*' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/screens/TitleScreen.class" && echo "{}"' | head -1)
           FAPI=$(find ~/.gradle/caches -name 'fabric-*.jar' | grep -v sources | tr '\n' ':')
           CP="/tmp/mm:$MC:$FAPI"
           echo "MC=$MC"
@@ -44,6 +44,6 @@ jobs:
           javap -cp "$CP" -p com.terraformersmc.modmenu.config.option.BooleanConfigOption | grep -E "setValue|getValue"
           echo "===== MODSSCREEN"; javap -cp "$CP" -p com.terraformersmc.modmenu.gui.ModsScreen | grep -E "class|previousScreen|ModsScreen\("
           echo "===== MIXINS"; cat *mixins*.json | grep -E '"[A-Z]' | head -30
-          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.components.AbstractTextAreaWidget net.minecraft.client.gui.components.AbstractScrollArea net.minecraft.client.gui.components.AbstractSelectionList 'net.minecraft.client.gui.components.AbstractSelectionList$Entry' 'net.minecraft.client.gui.components.ObjectSelectionList$Entry' net.minecraft.client.gui.components.Renderable net.minecraft.client.renderer.RenderPipelines; do echo "===== MC $c"; javap -cp "$CP" -protected "$c" 2>&1 | grep -viE "^\s*(static final|public static final) [a-z.]*(int|float) " | head -120; done
+          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.components.AbstractTextAreaWidget net.minecraft.client.gui.components.AbstractScrollArea net.minecraft.client.gui.components.AbstractSelectionList 'net.minecraft.client.gui.components.AbstractSelectionList$Entry' 'net.minecraft.client.gui.components.ObjectSelectionList$Entry' net.minecraft.client.gui.components.Renderable net.minecraft.client.renderer.RenderPipelines; do echo "===== MC $c"; javap -cp "$CP" -protected "$c" 2>&1 | grep -viE "^\s*(static final|public static final) [a-z.]*(int|float) " | grep -iE "class|interface|extract|render|Entry|blit|Pipeline|mouse|scroll|contents|Background|Border|Separator|defaultButtonWidth|getRowWidth|getRowLeft|addEntry|itemHeight|isMouseOver|visitWidgets" | head -120; done
           for c in $(unzip -l "$MC" | grep -oE "net/minecraft/client/[a-z/]*GuiPipeline[A-Za-z$]*\.class" | sed 's/\.class$//;s|/|.|g'); do echo "===== MC $c"; javap -cp "$CP" -public "$c" | head -60; done
           exit 0

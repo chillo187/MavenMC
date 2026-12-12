@@ -33,23 +33,13 @@ jobs:
           echo "JAR=$JAR"
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
-          for c in net.minecraft.client.particle.PortalParticle net.minecraft.client.particle.SingleQuadParticle net.minecraft.client.gui.screens.LevelLoadingScreen; do echo "===== $c"; javap -cp "$CP" -p "$c" | head -60 || true; done
-          echo "===== PARTICLE"; javap -cp "$CP" -p net.minecraft.client.particle.Particle | grep -E "setColor|rCol|gCol|bCol|alpha" || true
-          echo "===== GUI"; javap -cp "$CP" -p net.minecraft.client.gui.Gui | grep -iE "portal|nausea|confusion" || true
-          echo "===== DC"; javap -cp "$CP" -public net.minecraft.core.component.DataComponents | grep -E " DYE| DYED_COLOR" || true
-          echo "===== SE"; javap -cp "$CP" -public net.minecraft.sounds.SoundEvents | grep -E "DYE_USE|SIGN" || true
-          echo "===== DYE"; javap -cp "$CP" -public net.minecraft.world.item.DyeColor | grep -E "static|getSerializedName|getTextureDiffuseColor" || true
-          echo "===== UBC"; javap -cp "$CP" -public net.fabricmc.fabric.api.event.player.UseBlockCallback || true
-          echo "===== IS"; javap -cp "$CP" -public net.minecraft.world.item.ItemStack | grep -E "consume\(" || true
-          echo "===== PF"; javap -cp "$CP" -p net.minecraft.world.level.portal.PortalForcer | grep -E "createPortal" || true
-          echo "===== NPB"; javap -cp "$CP" -p net.minecraft.world.level.block.NetherPortalBlock | grep -E "animateTick|createBlockStateDefinition|<init>" || true
-          echo "===== SR"; javap -cp "$CP" -public net.minecraft.util.StringRepresentable | grep -E "getSerializedName" || true
-          echo "===== SL"; javap -cp "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "class |getDataStorage|getServer\(" || true
-          echo "===== MS"; javap -cp "$CP" -public net.minecraft.server.MinecraftServer | grep -E "overworld\(|getLevel\(|getAllLevels|levelKeys" || true
-          echo "===== ENT"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -E " pick\(|getEyePosition|getViewVector|level\(\)" || true
-          echo "===== CMD"; javap -cp "$CP" -public net.minecraft.commands.Commands | grep -E "hasPermission|LEVEL_|literal|argument" || true
-          echo "===== CSS"; javap -cp "$CP" -public net.minecraft.commands.CommandSourceStack | grep -E "getPlayer|sendSuccess|sendFailure|getLevel|getServer" || true
-          echo "===== BPA"; javap -cp "$CP" -public net.minecraft.commands.arguments.coordinates.BlockPosArgument | grep -E "static" || true
-          echo "===== DA"; javap -cp "$CP" -public net.minecraft.commands.arguments.DimensionArgument | grep -E "static" || true
-          echo "===== DFT"; javap -cp "$CP" -public net.minecraft.util.datafix.DataFixTypes | grep -E "LEVEL|SAVED" || true
-          echo "===== BHR"; javap -cp "$CP" -public net.minecraft.world.phys.BlockHitResult | grep -E "getBlockPos|getType" || true
+          for c in 'net.minecraft.world.entity.Display$TextDisplay' 'net.minecraft.world.entity.Display' 'net.minecraft.world.entity.Display$BillboardConstraints'; do echo "===== $c"; javap -cp "$CP" -p "$c" | grep -vE "lambda" | head -120 || true; done
+          echo "===== ET"; javap -cp "$CP" -public net.minecraft.world.entity.EntityType | grep -E "TEXT_DISPLAY|create\(" || true
+          echo "===== ENT"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -E "addTag|getTags|discard|setPos\(|moveOrInterpolateTo|snapTo|setNoGravity|getUUID" || true
+          echo "===== SL"; javap -cp "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "getEntity\(|addFreshEntity|players\(" || true
+          echo "===== HUD"; javap -cp "$CP" -public net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry || true
+          echo "===== HUDEL"; javap -cp "$CP" -public net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement || true
+          echo "===== SEL"; javap -cp "$CP" -public net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents || true
+          echo "===== CONN"; javap -cp "$CP" -public net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents | grep JOIN || true
+          echo "===== TC"; javap -cp "$CP" -public net.minecraft.network.chat.TextColor | grep -E "static|getValue" || true
+          echo "===== DYE"; javap -cp "$CP" -public net.minecraft.world.item.DyeColor | grep -E "getTextColor|getTextureDiffuseColor|getFireworkColor" || true

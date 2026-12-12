@@ -220,6 +220,9 @@ public final class PortalView {
             view.pos = own.pos;
             view.blockPos = own.blockPos;
             view.cullFrustum = own.cullFrustum;
+            // Nothing in front of the other portal may be drawn (its frame, its surface, things before it): the near
+            // plane of the projection is tilted onto the other portal's plane ("oblique near plane").
+            view.projectionMatrix = oblique(new Matrix4f(main.projectionMatrix), main.viewRotationMatrix, camera.position(), best.to());
             // The level is not extracted a second time: that would move the section grid to the other end and back every
             // frame. Only the list of sections to draw is taken for the portal camera's frustum from the same graph.
             LevelRenderer levelRenderer = minecraft.levelRenderer;
@@ -366,7 +369,8 @@ public final class PortalView {
         Vector4f clip = viewProj.transform(new Vector4f((float) (x - cam.x), (float) (y - cam.y), (float) (z - cam.z), 1.0F));
         float w = Math.abs(clip.w) < 1.0E-4F ? 1.0E-4F : clip.w;
         float u = clip.x / w * 0.5F + 0.5F;
-        float v = 0.5F - clip.y / w * 0.5F;
+        // Render targets start at the bottom row.
+        float v = 0.5F + clip.y / w * 0.5F;
         if (debugUvLogs < 4) {
             debugUvLogs++;
             LOGGER.info("uv debug: world {} {} {} clip {} -> u {} v {}", x, y, z, clip, u, v);
@@ -378,6 +382,64 @@ public final class PortalView {
         }
         consumer.addVertex(pose, (float) x, (float) y, (float) z).setColor(255, 255, 255, 255).setUv(u, v)
                 .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0, 1, 0);
+    }
+
+    private static int depthConvention = Integer.MIN_VALUE;
+
+    /**
+     * Oblique near plane (E. Lengyel): the projection keeps only what lies behind the plane of the portal {@code to},
+     * seen from {@code camera}. Works for both depth conventions (-1..1 and 0..1); a reversed depth range is left alone.
+     */
+    private static Matrix4f oblique(Matrix4f projection, Matrix4f viewRotation, Vec3 camera, PortalBox to) {
+        if (depthConvention == Integer.MIN_VALUE) {
+            Vector4f near = projection.transform(new Vector4f(0, 0, -0.06F, 1));
+            Vector4f far = projection.transform(new Vector4f(0, 0, -500F, 1));
+            float nz = near.z / near.w;
+            float fz = far.z / far.w;
+            depthConvention = nz < -0.5F ? -1 : (nz < fz ? 0 : 1);
+            LOGGER.info("portal view depth range: near {} far {} -> convention {}", nz, fz, depthConvention);
+        }
+        if (depthConvention == 1) {
+            return projection;
+        }
+        AABB box = aabb(to);
+        Vec3 center = box.getCenter();
+        // The portal plane and its normal, pointing away from the camera.
+        Vec3 normal;
+        if (to.minY() == to.maxY() && to.minX() != to.maxX() && to.minZ() != to.maxZ()) {
+            normal = new Vec3(0, camera.y < center.y ? 1 : -1, 0);
+        } else if (to.minZ() == to.maxZ()) {
+            normal = new Vec3(0, 0, camera.z < center.z ? 1 : -1);
+        } else {
+            normal = new Vec3(camera.x < center.x ? 1 : -1, 0, 0);
+        }
+        // Slightly towards the camera, so the far side of the portal blocks themselves is not cut.
+        Vec3 point = center.subtract(normal.scale(0.6));
+        Vector4f n = viewRotation.transform(new Vector4f((float) normal.x, (float) normal.y, (float) normal.z, 0));
+        Vector4f p = viewRotation.transform(new Vector4f((float) (point.x - camera.x), (float) (point.y - camera.y), (float) (point.z - camera.z), 1));
+        Vector4f plane = new Vector4f(n.x, n.y, n.z, -(n.x * p.x + n.y * p.y + n.z * p.z));
+        if (plane.w > 0) {
+            // The camera is already behind the plane: no clipping.
+            return projection;
+        }
+        Matrix4f inverse = new Matrix4f(projection).invert();
+        Vector4f q = inverse.transform(new Vector4f(Math.signum(plane.x), Math.signum(plane.y), 1, 1));
+        float dot = plane.dot(q);
+        Matrix4f m = new Matrix4f(projection);
+        if (depthConvention == -1) {
+            float scale = 2.0F / dot;
+            m.m02(plane.x * scale - m.m03());
+            m.m12(plane.y * scale - m.m13());
+            m.m22(plane.z * scale - m.m23());
+            m.m32(plane.w * scale - m.m33());
+        } else {
+            float scale = 1.0F / dot;
+            m.m02(plane.x * scale);
+            m.m12(plane.y * scale);
+            m.m22(plane.z * scale);
+            m.m32(plane.w * scale);
+        }
+        return m;
     }
 
     /** Field-by-field copy of a camera render state (the class has no copy method). */

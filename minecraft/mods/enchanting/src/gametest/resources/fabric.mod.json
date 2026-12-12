@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "true_enchanting_gametest",
+  "version": "1.0.0",
+  "name": "True Enchanting - Game Tests",
+  "description": "Automated in-world tests for True Enchanting. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.mavenmc.enchanting.gametest.TrueEnchantingGameTest"
+    ],
+    "fabric-client-gametest": [
+      "net.mavenmc.enchanting.gametest.TrueEnchantingClientGameTest"
+    ]
+  },
+  "depends": {
+    "true_enchanting": "*"
+  }
+}

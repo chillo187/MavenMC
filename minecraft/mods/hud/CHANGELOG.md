@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
-## [0.2.0+mc26.3] – unreleased
+## [0.2.0+mc26.3] – 2026-12-12 (internal)
 ### Changed
 - Armor HUD in the reference layout: main hand, helmet, chestplate and a quiver with all arrows left of the
   hotbar; off hand, leggings and boots right of it; empty slots as black outlines (config v5 moves an Armor
@@ -27,6 +27,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   partial pick-ups the game does not report.
 - Potion HUD style "Tiles with bars" after Status Effect Bars.
 - API: `InspectorProvider` via `HudModuleRegistrar.registerInspectorProvider` – own Inspector lines.
+- Server game tests on a dedicated server.
+
+### Notes
+- True HUD now has a server part: install it on the server too for container contents, entity data and
+  partial pick-ups; everything else works on vanilla servers as before.
+- Measured: all modules 0.077 ms, default modules 0.041 ms per frame (`docs/benchmarks/2026-12-12-true-hud.md`).
 
 ## [0.1.0+mc26.3] – 2026-12-04 (internal)
 ### Added

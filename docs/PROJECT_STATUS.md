@@ -18,7 +18,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True Core | 0.4.0 | bundled in every mod; changes need a lock (see below). 0.4.0 (2026-12-11): True settings screen + Mod Menu entrypoint (ADR-0019) | – |
 | True ModMenu | 0.3.0 | 0.3.0 done 2026-12-11 (owner check passed): works for every mod without Mod Menu, takes Mod Menu's place next to it (ADR-0020); CurseForge beta 0.3.0 prepared (owner uploads) | `docs/status/TRUE_MODMENU.md` |
 | True Timber | 0.1.0 | released internally | `docs/status/TRUE_TIMBER.md` |
-| True HUD | 0.1.0 (0.2.0 in development: Inspector, Pick-up Notifier) | released internally | `docs/status/TRUE_HUD.md` |
+| True HUD | 0.2.0 | released internally 2026-12-12 (Inspector, Pick-up Notifier, server part) | `docs/status/TRUE_HUD.md` |
 | True Combat | 0.8.0 | in development (own chat) | `docs/status/TRUE_COMBAT.md` |
 | True Weapons | 0.1.0 | 0.1.0 complete 2026-12-06 (W1–W5 checked by the owner); not released (own chat) | `docs/status/TRUE_WEAPONS.md` |
 | True Backpacks | 0.6.0 | 0.6.0 finished 2026-12-11: modules rework M1–M5 (quiver, tool belt, magnet as bay modules, wheel, models; spec section 13); not released (own chat) | `docs/status/TRUE_BACKPACKS.md` |
@@ -27,6 +27,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True Perspective | 0.2.0 | 0.2.0 complete 2026-12-10 (five F5 views, semi-transparent character, elytra flight, mount steering, happy ghast flight), checked by the owner; CurseForge beta prepared 2026-12-10 (owner uploads) (own chat) | `docs/status/TRUE_PERSPECTIVE.md` |
 | True Essentials | 0.1.0 (first version complete, not released) | 1.0 inventory, 2.0 building and 3.0 gameplay built and checked by the owner (2026-12-12); completion report in docs/status/TRUE_ESSENTIALS.md. Later: trash can, tooltip rework (owner), icon. |
 | True Portals | 0.1.0 (in development) | TP1 (Smart Return, piglin switch) checked 2026-12-11; TP2 (fixed links), TP3a (free portal shapes), TP3b (lying portals), TP4a (datapack types) and TP4b (portal colours) built; TP8a Portal Stick + editor built; colour links, TP8b frequencies and TP8c name tags and TP8d portal designer and TP8e block list and TP8f Portal Control Block and TP8g blueprints, TP8h ignition, TP5a coordinates and TP6a hub built; blueprint control, portal looks (water/lava/end) and particles built; owner checks TP2 onwards later in one go; not released (own chat) | `docs/status/TRUE_PORTALS.md` |
+| True Enchanting | 0.1.0 (in development) | spec approved 2026-12-12; E0 skeleton and E1 descriptions done, E2a–E2b table done, E4 grindstone built (owner check pending), E3 waits for an owner choice; not released (own chat) | `docs/status/TRUE_ENCHANTING.md` |
 
 **Parallel-chat locks** (one owner at a time; set and clear the entry in the same push as the work):
 

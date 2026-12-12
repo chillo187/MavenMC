@@ -462,6 +462,37 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         });
         context.waitTicks(20);
         dump(context, "armor-stand-poses");
+        // The armor stand inventory (owner request 2026-12-12), opened on the stand in the middle.
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            ArmorStand stand = player.level().getEntitiesOfClass(ArmorStand.class, player.getBoundingBox().inflate(16)).stream()
+                    .filter(s -> ArmorStands.current(s) == 3).findFirst().orElseThrow();
+            stand.teleportTo(player.getX(), player.getY(), player.getZ() + 3);
+            stand.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
+            stand.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+            player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) ->
+                    new net.mavenmc.essentials.building.ArmorStandMenu(id, inventory, stand), stand.getDisplayName()));
+        });
+        context.waitTicks(10);
+        dump(context, "armor-stand-menu");
+        world.getServer().runOnServer(server -> player(server).closeContainer());
+        context.waitTicks(3);
+        // A click on the edge of the base plate hits the block below the stand (boots cover the plate's middle).
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            ArmorStand stand = player.level().getEntitiesOfClass(ArmorStand.class, player.getBoundingBox().inflate(16)).stream()
+                    .filter(s -> ArmorStands.current(s) == 3).findFirst().orElseThrow();
+            stand.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
+            net.minecraft.core.BlockPos below = stand.blockPosition().below();
+            net.minecraft.world.phys.Vec3 edge = new net.minecraft.world.phys.Vec3(stand.getX() + 0.3, stand.getY(), stand.getZ() - 0.3);
+            player.gameMode.useItemOn(player, player.level(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(edge, net.minecraft.core.Direction.UP, below, false));
+            if (!(player.containerMenu instanceof net.mavenmc.essentials.building.ArmorStandMenu)) {
+                throw new AssertionError("a click on the base plate edge did not open the armor stand menu");
+            }
+            player.closeContainer();
+        });
+        context.waitTicks(3);
         world.getServer().runCommand("kill @e[tag=te_pose]");
         context.waitTicks(5);
     }

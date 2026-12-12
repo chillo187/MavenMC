@@ -68,6 +68,7 @@ jobs:
           - { name: True Perspective, task: ":mods:perspective:runClientGameTest", args: "", marker: "[client-gametest] True Perspective" }
           - { name: True Essentials, task: ":mods:essentials:runClientGameTest", args: "", marker: "[client-gametest] True Essentials" }
           - { name: True Portals, task: ":mods:portals:runClientGameTest", args: "", marker: "[client-gametest] True Portals" }
+          - { name: True Enchanting, task: ":mods:enchanting:runClientGameTest", args: "", marker: "[client-gametest] True Enchanting" }
     defaults:
       run:
         working-directory: minecraft

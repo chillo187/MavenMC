@@ -1,0 +1,21 @@
+# Changelog – True Enchanting
+
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
+
+## [Unreleased]
+### Added
+- E0: mod skeleton (loads on client and server, listed in True ModMenu), client game test.
+- E1: a description under every enchantment in tooltips – all 43 vanilla enchantments and the three True Combat
+  enchantments, English and German, short and without numbers (dark grey); books always, equipment while
+  Shift is held (settings); a grey Shift hint; description keys `.desc` / `.description` / `.info` of other
+  mods are shown too.
+- E2a: reroll button in the enchanting table (takes the book's place while an item lies in it; 1 lapis and
+  5 experience points, settings; free in creative); the offer hint shows the description of the hinted
+  enchantment.
+- E2b: item and lapis stay in the enchanting table after closing and circle above the book; all players at the
+  table share them; breaking the table drops them (setting). The reroll button is 25 % smaller.
+- Fix: lapis used up by rerolling no longer keeps floating above the table.
+- E4: disenchanting at the grindstone – enchanted item + plain book gives an enchanted book with all enchantments
+  (the item stays, curses stay on it); a book with several enchantments + plain book splits off one; 1 level per
+  moved enchantment, shown like the anvil cost (settings).
+- The grindstone cost is shown shorter ("Cost: 2") right under the result, clear of the input slots.

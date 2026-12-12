@@ -6,11 +6,14 @@ package net.mavenmc.essentials.building;
  * mod everything stays vanilla.
  */
 public final class BuildRules {
-    public static final Rules VANILLA = new Rules(false, false, false, false, false);
+    public static final Rules VANILLA = new Rules(false, false, false, false, false, false);
 
-    /** @param armorLimit40 armor value up to 40 (package G2) */
+    /**
+     * @param armorLimit40   armor value up to 40 (package G2)
+     * @param armorStandMenu right click on an armor stand's base plate opens its inventory (package B4)
+     */
     public record Rules(boolean freeLadders, boolean climbableChains, boolean extendDownward, boolean connectFences,
-                        boolean armorLimit40) {
+                        boolean armorLimit40, boolean armorStandMenu) {
     }
 
     private static volatile Rules current = VANILLA;

@@ -15,13 +15,14 @@ loom {
 }
 
 fabricApi {
-    // Client game tests (src/gametest): a real client enters a world and draws the HUD modules.
+    // Server game tests (src/gametest) run with every `build` on a headless dedicated server (server part, I3).
+    // Client game tests (same source set): a real client enters a world and draws the HUD modules.
     // Run: ./gradlew :mods:hud:runClientGameTest (CI wraps it in xvfb-run for a virtual display).
     // The owner accepted the Minecraft EULA for automated test runs on 2026-12-02.
     configureTests {
         createSourceSet = true
         modId = "true_hud_gametest"
-        enableGameTests = false
+        enableGameTests = true
         enableClientGameTests = true
         eula = true
     }

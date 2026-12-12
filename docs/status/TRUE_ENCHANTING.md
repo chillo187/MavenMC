@@ -1,0 +1,28 @@
+# True Enchanting – status
+_Owned by the True Enchanting chat. Only that chat edits this file._
+
+**Current:** 0.1.0 in development. Spec approved 2026-12-12 (`docs/specs/TRUE_ENCHANTING.md`). E0 (mod
+skeleton) in `main`; E1 descriptions reworked after the owner review (short, no values, no max level); E2a (reroll button,
+descriptions on table hints) checked by the owner; E2b (items stay in the table) checked by the owner; E4 (grindstone disenchanting) built, owner check pending.
+E3 (choose the level) waits for the owner's choice how the level is picked. Not released.
+
+## Requests to other chats
+- (none)
+
+## Notes for other chats
+- True Combat: our descriptions for `true_combat:acrobat`, `longfooted` and `stamina` live in our lang files;
+  True Combat needs no change.
+- True Accessories: the `auto_smelt` enchantment (E7) does not stack with the Pickaxe Heater.
+
+## History
+- 2026-12-12: chat started; 13 reference mods analysed (owner doc "True Enchanting – Analyse der Referenzmods und
+  Konzept"); owner decisions recorded in spec section 9; E0 skeleton (module, shared-file lines, client game test)
+  merged.
+- 2026-12-12: E1 descriptions (mixin on `ItemEnchantments.addToTooltip`, texts for 43 vanilla + 3 True Combat
+  enchantments from the real 26.3 enchantment data).
+- 2026-12-12: owner review of E1: texts short and without values, dark grey, "(max. V)" removed. E2a: reroll button
+  (replaces the book while an item lies in the table), hint descriptions, server game tests switched on.
+- 2026-12-12: owner checked E2a (button 25 % smaller requested). E2b: items stay in the table (shared slots kept by the
+  block entity, synced to clients, floating render extending the vanilla table renderer, dropped on removal).
+- 2026-12-12: owner checked E2b; fixed: lapis used up by rerolling kept floating. E4 grindstone disenchanting built
+  (after Grind Enchantments). E3 postponed until the owner picks the level-choice UI (question asked in chat).

@@ -85,6 +85,15 @@ Never upload a jar from your own build folder – only this file passed the rele
 | Environment | Client |
 | Relations | Fabric API – required dependency |
 
+## Second file: Minecraft 26.4 (owner exception 2026-12-12)
+Same page text. Upload as an additional file of True ModMenu:
+- File: `true_modmenu-0.3.0+mc26.4.jar` – built on branch `port/26.4-modmenu`, workflow "Release check", artifact
+  `release-jars` (run https://github.com/chillo187/MavenMC/actions/runs/49005051706), SHA-256
+  `8914c7b0156b9698ba1f80fff2afea0741f2798e56c639deeeca54a275bb30d7`.
+- Game version 26.4, Fabric, Java 25, Beta, Client; Fabric API (for 26.4) as required dependency.
+- Release check passed on 26.4: alone, with Sodium and Iris, with a shader pack, and with Mod Menu 22.0.0-rc.1.
+- File changelog: same as below, plus the line `- Available for Minecraft 26.4.`
+
 ## File changelog (0.3.0)
 ```markdown
 - Opens the settings of every mod that offers them for mod lists – no other mod needed; the Minecraft entry opens the game's options.

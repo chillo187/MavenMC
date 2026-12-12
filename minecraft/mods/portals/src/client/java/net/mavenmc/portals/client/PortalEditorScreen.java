@@ -11,6 +11,9 @@ import net.mavenmc.portals.editor.SetFramePayload;
 import net.mavenmc.portals.editor.SetFrequencyPayload;
 import net.mavenmc.portals.editor.SetLabelPayload;
 import net.mavenmc.portals.editor.SetPortalColorPayload;
+import net.mavenmc.portals.editor.SetPortalStylePayload;
+import net.mavenmc.portals.style.PortalParticle;
+import net.mavenmc.portals.style.PortalSurface;
 import net.mavenmc.portals.frequency.FrequencyEntry;
 import net.mavenmc.portals.label.PortalLabel;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -31,7 +34,7 @@ import net.minecraft.world.level.block.Blocks;
  * Portal designer (TP8d, owner concept 2026-12-12): opened by right-clicking a portal with the Portal Stick. In the
  * middle a live preview of the portal (front view, or top view for a lying portal, with the real block textures and the
  * animated portal surface in its colour), below it one row per property: colour (◀ ▶), frame block (block list,
- * creative mode), name (with name tag settings) and destination (standard, frequency, place, network – TP5a/TP6a). Every change goes to the server, which
+ * creative mode) with the portal block look (nether, water, lava, end), particles, name (with name tag settings) and destination (standard, frequency, place, network – TP5a/TP6a). Every change goes to the server, which
  * checks it and sends the portal's new state back. Fits a GUI of 270 pixels height.
  */
 public final class PortalEditorScreen extends Screen {
@@ -39,8 +42,8 @@ public final class PortalEditorScreen extends Screen {
     private static final int HEIGHT = 262;
     private static final int PAD = 10;
     private static final int PREVIEW_TOP = 22;
-    private static final int PREVIEW_HEIGHT = 70;
-    private static final int ROWS_TOP = 110;
+    private static final int PREVIEW_HEIGHT = 48;
+    private static final int ROWS_TOP = 88;
     private static final int ROW = 22;
     private static final int LABEL_WIDTH = 74;
     // Vanilla container colours.
@@ -110,6 +113,12 @@ public final class PortalEditorScreen extends Screen {
                 : Component.translatable("true_portals.frame.creative_only")));
         this.addRenderableWidget(frame);
         this.frameButton = frame;
+        // Portal block look next to the frame, particles in their own row (owner request 2026-12-12); free like every edit.
+        this.addRenderableWidget(Button.builder(Component.literal("◀"), b -> stepSurface(-1)).bounds(x + 48, y, 20, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal("▶"), b -> stepSurface(1)).bounds(x + w - 20, y, 20, 20).build());
+        y += ROW;
+        this.addRenderableWidget(Button.builder(Component.literal("◀"), b -> stepParticle(-1)).bounds(x, y, 20, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal("▶"), b -> stepParticle(1)).bounds(x + w - 20, y, 20, 20).build());
         y += ROW;
 
         // Name: text field, apply, name tag settings.
@@ -181,6 +190,37 @@ public final class PortalEditorScreen extends Screen {
         return id == null ? Blocks.OBSIDIAN : BuiltInRegistries.BLOCK.getValue(id);
     }
 
+    private PortalSurface surface() {
+        return PortalSurface.values()[Math.floorMod(info.surface(), PortalSurface.values().length)];
+    }
+
+    private PortalParticle particle() {
+        return PortalParticle.values()[Math.floorMod(info.particle(), PortalParticle.values().length)];
+    }
+
+    private void stepSurface(int step) {
+        PortalSurface[] all = PortalSurface.values();
+        ClientPlayNetworking.send(new SetPortalStylePayload(info.pos(), all[Math.floorMod(surface().ordinal() + step, all.length)].ordinal(),
+                particle().ordinal()));
+    }
+
+    private void stepParticle(int step) {
+        PortalParticle[] all = PortalParticle.values();
+        ClientPlayNetworking.send(new SetPortalStylePayload(info.pos(), surface().ordinal(),
+                all[Math.floorMod(particle().ordinal() + step, all.length)].ordinal()));
+    }
+
+    static Component surfaceName(PortalSurface surface) {
+        return Component.translatable("true_portals.surface." + surface.getSerializedName());
+    }
+
+    /** "Automatic" names the particles the surface brings along. */
+    static Component particleName(PortalParticle particle, PortalSurface surface) {
+        return particle == PortalParticle.AUTO
+                ? Component.translatable("true_portals.particle.auto", Component.translatable("true_portals.particle." + surface.preset().getSerializedName()))
+                : Component.translatable("true_portals.particle." + particle.getSerializedName());
+    }
+
     private void stepColor(int step) {
         int count = PortalColor.values().length;
         pickColor(Math.floorMod(info.color() + step, count));
@@ -242,7 +282,7 @@ public final class PortalEditorScreen extends Screen {
         centered(graphics, this.font, line, this.left + WIDTH / 2, this.top + PREVIEW_TOP + PREVIEW_HEIGHT + 5,
                 info.message().isEmpty() ? TEXT : WARN);
 
-        String[] rows = {"color", "frame", "name", "destination"};
+        String[] rows = {"color", "frame", "particles", "name", "destination"};
         for (int i = 0; i < rows.length; i++) {
             graphics.text(this.font, Component.translatable("true_portals.editor.row." + rows[i]), this.left + PAD,
                     this.top + ROWS_TOP + i * ROW + 6, TEXT, false);
@@ -259,11 +299,16 @@ public final class PortalEditorScreen extends Screen {
         graphics.fill(cx, cy + 5, cx + 10, cy + 15, SWATCH_COLORS[info.color()]);
         graphics.text(this.font, colorName, cx + 14, cy + 6, TEXT, false);
 
+        // Surface value right of the frame button, particles in their row.
+        centered(graphics, this.font, Component.translatable("true_portals.editor.surface", surfaceName(surface())),
+                x + 48 + (w - 48) / 2, this.top + ROWS_TOP + ROW + 6, TEXT);
+        centered(graphics, this.font, particleName(particle(), surface()), x + w / 2, this.top + ROWS_TOP + 2 * ROW + 6, TEXT);
+
         // Destination: the shown mode between the arrows, the portal's current destination below the controls.
         centered(graphics, this.font, Component.translatable("true_portals.destination.mode." + shownMode.name().toLowerCase(java.util.Locale.ROOT)),
-                x + w / 2, this.top + ROWS_TOP + 3 * ROW + 6, TEXT);
+                x + w / 2, this.top + ROWS_TOP + 4 * ROW + 6, TEXT);
         graphics.text(this.font, Component.translatable("true_portals.destination.now").append(destination()), this.left + PAD,
-                this.top + ROWS_TOP + 5 * ROW + 4, TEXT, false);
+                this.top + ROWS_TOP + 6 * ROW + 4, TEXT, false);
 
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         graphics.item(new ItemStack(frameBlock()), frameButton.getX() + (frameButton.getWidth() - 16) / 2, frameButton.getY() + 2);
@@ -271,7 +316,8 @@ public final class PortalEditorScreen extends Screen {
 
     private void extractPreview(GuiGraphicsExtractor graphics) {
         PortalPreview.draw(graphics, this.left + PAD, this.top + PREVIEW_TOP, WIDTH - 2 * PAD, PREVIEW_HEIGHT, info::portalAt,
-                info.width(), info.height(), PortalColor.values()[info.color()], frameBlock());
+                info.width(), info.height(), PortalColor.values()[info.color()],
+                surface(), frameBlock());
     }
 
     public String currentFrame() {

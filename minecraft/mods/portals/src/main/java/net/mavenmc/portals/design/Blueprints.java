@@ -18,6 +18,7 @@ import net.mavenmc.portals.frame.FrameBlocks;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.label.PortalLabel;
 import net.mavenmc.portals.label.PortalLabels;
+import net.mavenmc.portals.style.PortalStyles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -96,7 +97,7 @@ public final class Blueprints {
      */
     public static Result place(ServerLevel level, BlockPos control, BlockPos anchor, Direction facing, PortalForm form, int width,
                                int height, PortalOrientation orientation, PortalColor color, Block frame, String name, int frequency,
-                               Ignition ignition, String item) {
+                               Ignition ignition, String item, int style) {
         if (!PortalForm.validSize(width, height) || !FrameBlocks.allowed(frame) || at(level, control).isPresent()
                 || facing.getAxis().isVertical() || anchor.distSqr(control) > (double) MAX_DISTANCE * MAX_DISTANCE) {
             return Result.INVALID;
@@ -116,7 +117,7 @@ public final class Blueprints {
         BlueprintData data = BlueprintData.get(level.getServer());
         data.blueprints().add(new Blueprint(key(level.dimension()), control.asLong(), facing.get2DDataValue(), form.ordinal(), width,
                 height, orientation.ordinal(), color.ordinal(), BuiltInRegistries.BLOCK.getKey(frame).toString(), name.strip(), frequency,
-                ignition.ordinal(), item, anchor.asLong()));
+                ignition.ordinal(), item, anchor.asLong(), style));
         data.setDirty();
         sync(level.getServer());
         return Result.PLACED;
@@ -277,6 +278,7 @@ public final class Blueprints {
         PortalBuilder.place(level, plan, blueprint.anchorPos(), blueprint.portalOrientation(),
                 PortalColor.values()[Math.floorMod(blueprint.color(), PortalColor.values().length)], frame(blueprint));
         BlockPos inside = plan.portal().get(0);
+        PortalStyles.restyle(level, inside, PortalStyles.surfaceOf(blueprint.style()), PortalStyles.particleOf(blueprint.style()));
         if (!blueprint.name().isBlank()) {
             PortalLabels.set(level, inside, blueprint.name(), PortalLabel.WHITE, PortalLabel.DEFAULT_RANGE, false);
         }

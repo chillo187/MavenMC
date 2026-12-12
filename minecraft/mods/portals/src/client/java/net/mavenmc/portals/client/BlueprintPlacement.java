@@ -10,6 +10,7 @@ import net.mavenmc.portals.design.PortalBuilder;
 import net.mavenmc.portals.design.PortalForm;
 import net.mavenmc.portals.design.PortalOrientation;
 import net.mavenmc.portals.lying.LyingPortals;
+import net.mavenmc.portals.style.PortalStyles;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -135,7 +136,7 @@ final class BlueprintPlacement {
                 BuildPortalPayload d = design;
                 ClientPlayNetworking.send(new BuildPortalPayload(d.control(), BuildPortalPayload.BLUEPRINT, d.form(), d.width(), d.height(),
                         orientation().ordinal(), d.color(), d.frame(), d.name(), d.frequency(), d.ignition(), d.item(), anchor,
-                        facing().get2DDataValue()));
+                        facing().get2DDataValue(), d.style()));
                 cancel();
             }
         }
@@ -167,7 +168,8 @@ final class BlueprintPlacement {
                 ? LyingPortals.block().defaultBlockState()
                 : Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS,
                         orientation == PortalOrientation.NORTH_SOUTH ? Direction.Axis.X : Direction.Axis.Z);
-        surface = surface.setValue(PortalColors.COLOR, PortalColor.values()[Math.floorMod(d.color(), PortalColor.values().length)]);
+        surface = PortalStyles.with(surface.setValue(PortalColors.COLOR, PortalColor.values()[Math.floorMod(d.color(), PortalColor.values().length)]),
+                d.style());
         List<GhostRenderer.Ghost> ghosts = new ArrayList<>();
         for (BlockPos pos : plan.frame()) {
             ghosts.add(new GhostRenderer.Ghost(pos, frame.defaultBlockState(), 0xFFFFFF, 0.6F));

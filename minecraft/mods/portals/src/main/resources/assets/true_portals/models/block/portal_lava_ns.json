@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/nether_portal_ns",
+  "textures": {
+    "particle": "true_portals:block/portal_lava",
+    "portal": "true_portals:block/portal_lava"
+  }
+}

@@ -9,6 +9,7 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.mavenmc.portals.config.PortalsConfig;
 import net.mavenmc.portals.link.FixedPortalLinks;
+import net.mavenmc.portals.style.PortalStyles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -160,6 +161,7 @@ public final class PortalColors {
     /** Remembers the colour of the portal an entity is leaving through (called before the destination is prepared). */
     public static void startJourney(BlockState entryPortal) {
         travelling = colorOf(entryPortal);
+        PortalStyles.startJourney(entryPortal);
     }
 
     public static PortalColor travelling() {
@@ -168,6 +170,7 @@ public final class PortalColors {
 
     public static void endJourney() {
         travelling = PortalColor.VANILLA;
+        PortalStyles.endJourney();
     }
 
     /** A portal was just built at the destination: give it the traveller's colour. */
@@ -175,5 +178,6 @@ public final class PortalColors {
         if (travelling != PortalColor.VANILLA && created.isPresent()) {
             recolor(level, created.get().minCorner, travelling);
         }
+        created.ifPresent(rectangle -> PortalStyles.styleCreatedPortal(level, rectangle.minCorner));
     }
 }

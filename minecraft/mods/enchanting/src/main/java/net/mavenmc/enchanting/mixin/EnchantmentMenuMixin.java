@@ -17,7 +17,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Items stay in the enchanting table (spec 3.2, after Easy Magic): on the server, the menu works directly on the
@@ -46,6 +48,14 @@ abstract class EnchantmentMenuMixin {
             }
         }
         this.enchantSlots = slots;
+    }
+
+    /** A table that kept an item shows its offers right away (vanilla only computes them when a slot changes). */
+    @Inject(method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;)V", at = @At("TAIL"))
+    private void trueEnchanting$offersForKeptItem(int id, Inventory inventory, ContainerLevelAccess access, CallbackInfo ci) {
+        if (this.enchantSlots instanceof TableItems kept && !kept.isEmpty()) {
+            ((EnchantmentMenu) (Object) this).slotsChanged(kept);
+        }
     }
 
     @WrapOperation(method = "removed", at = @At(value = "INVOKE",

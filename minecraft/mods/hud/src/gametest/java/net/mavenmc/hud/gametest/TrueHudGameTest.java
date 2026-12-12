@@ -8,7 +8,7 @@ import net.mavenmc.hud.server.InspectorServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.item.ItemStack;
@@ -44,9 +44,9 @@ public final class TrueHudGameTest {
 
     @GameTest
     public void timerAccessorsWork(GameTestHelper helper) {
-        ZombieVillager zombie = helper.spawn(EntityType.ZOMBIE_VILLAGER, new BlockPos(1, 2, 1));
+        ZombieVillager zombie = helper.spawn(EntityTypes.ZOMBIE_VILLAGER, new BlockPos(1, 2, 1));
         check(((ZombieVillagerAccessor) zombie).trueHud$conversionTime() >= 0, "cure time not readable");
-        Armadillo armadillo = helper.spawn(EntityType.ARMADILLO, new BlockPos(2, 2, 2));
+        Armadillo armadillo = helper.spawn(EntityTypes.ARMADILLO, new BlockPos(2, 2, 2));
         check(((ArmadilloAccessor) armadillo).trueHud$scuteTime() > 0, "scute time not readable");
         helper.succeed();
     }

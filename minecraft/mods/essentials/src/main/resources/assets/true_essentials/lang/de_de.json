@@ -216,7 +216,7 @@
   "true_essentials.beams.shader.off": "Aus",
   "true_essentials.beams.shader.active": "Shader-Modus",
   "true_essentials.beams.shader.inactive": "Vanilla-Modus",
-  "true_essentials.beams.shader.tooltip": "Wie Strahlen gezeichnet werden. Auto: Shader-Modus, solange ein Shaderpack (Iris) an ist, damit es Strahl und Bodenschein sauber zeichnet und leuchten lässt. An / Aus: immer / nie.",
+  "true_essentials.beams.shader.tooltip": "Wie Strahlen gezeichnet werden. Auto: solange ein Shaderpack (Iris) an ist, ist der Strahl wie ein Vanilla-Leuchtfeuerstrahl aufgebaut (fester Kern, durchsichtiger Schein), damit das Pack ihm seinen eigenen Strahl-Effekt gibt. An / Aus: immer / nie.",
   "key.true_essentials.sort": "Inventar sortieren",
   "key.category.true_essentials.essentials": "True Essentials",
   "gui.true_essentials.sort": "Sortieren",

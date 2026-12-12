@@ -292,11 +292,11 @@ from True Essentials in True ModMenu (no extra mod menu). Licences are handled b
   one beam right (drawn like in the world: crossed planes fading to the top, core, ground glow, motes, item at true scale;
   button below cycles the tier); percentages (width, ground glow, motes) are sliders saved on release; switch "Beam" off
   hides only the beam (ground glow and motes stay; owner 2026-12-12). Tab Items: item list with "Add item in hand".
-- **Shader packs (owner 2026-12-12):** shader packs draw beacon-beam geometry their own way (dithered, wide bell). Setting
-  `shaderMode` Auto/On/Off: in the glowing mode (Auto while Iris reports a shader pack in use; Iris API looked up by
-  reflection, asked once per tick, no dependency) beam and ground glow use the emissive `eyes` render type, so packs draw them
-  cleanly and let them glow. The rising motes stay the same dust particles in both modes (owner 2026-12-12: no other
-  effects under shaders).
+- **Shader support (owner 2026-12-12):** no own effects – every shader pack must apply its own beam and particle effect.
+  Beams always use Minecraft's beacon beam render types (Iris: beacon beam program), motes are vanilla dust particles
+  (Iris: particle program). Setting `shaderMode` Auto/On/Off: while Iris reports a shader pack in use (API looked up by
+  reflection, asked once per tick, no dependency), the core is drawn as the solid beacon layer and the rest as the
+  translucent layer, like a vanilla beacon, so packs light it up as a beam; without shaders all translucent (Vitral).
 - **Defaults (owner 2026-12-11):** every item, by tier, range 48, height 1, width 20 %, ground glow 25 %, motes 100 %, all
   switches on except drop sound.
 - Client only; works on any server.

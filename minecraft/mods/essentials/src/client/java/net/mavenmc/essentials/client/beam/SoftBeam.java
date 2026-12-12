@@ -6,7 +6,6 @@ import net.mavenmc.essentials.TrueEssentials;
 import net.mavenmc.essentials.client.TrueEssentialsClient;
 import net.mavenmc.essentials.config.BeamSettings;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -14,9 +13,9 @@ import net.minecraft.resources.Identifier;
 /**
  * The soft loot beam (port of Loot Beams by Vitral): three crossed planes with a soft texture and two narrow brighter
  * planes as core, scrolling slowly upwards and fading out to the top, plus a glowing circle on the ground. Full bright,
- * drawn with the beacon beam render type (translucent). In the glowing mode for shader packs ({@link ShaderSupport}) the
- * same geometry is drawn with the emissive "eyes" render type: shader packs draw beacon beams their own way (dithered,
- * as a wide bell), but light emissive geometry up with bloom.
+ * drawn with Minecraft's beacon beam render types, so shader packs treat it as a beacon beam and give it their own beam
+ * effect. While a shader pack is in use ({@link ShaderSupport}) the core is drawn as the solid layer of a beacon beam and
+ * the rest as its translucent layer, like a vanilla beacon; without shaders everything is translucent (Vitral's look).
  */
 public final class SoftBeam {
     static final Identifier BEAM = TrueEssentials.id("textures/misc/loot_beam.png");
@@ -47,23 +46,28 @@ public final class SoftBeam {
         int outerAlpha = Math.round(OUTER_ALPHA * fade);
         int coreAlpha = Math.round(CORE_ALPHA * fade);
         if (settings.showBeam()) {
-            collector.submitCustomGeometry(poseStack, beamType(BEAM), (pose, consumer) -> {
+            boolean shader = ShaderSupport.glowing();
+            collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BEAM, true), (pose, consumer) -> {
                 for (int i = 0; i < 3; i++) {
                     double angle = Math.PI * i / 3.0;
                     plane(pose, consumer, (float) Math.cos(angle) * radius, (float) Math.sin(angle) * radius, height, rgb, outerAlpha, scroll);
                 }
-                for (int i = 0; i < 2; i++) {
-                    double angle = Math.PI / 4.0 + Math.PI * i / 2.0;
-                    plane(pose, consumer, (float) Math.cos(angle) * radius * 0.35F, (float) Math.sin(angle) * radius * 0.35F, height * 0.75F,
-                            rgb, coreAlpha, scroll * 1.6F);
+                if (!shader) {
+                    core(pose, consumer, radius, height, rgb, coreAlpha, scroll);
                 }
             });
+            if (shader) {
+                // Shader packs: the core as the solid part of a beacon beam, the outer planes as its translucent glow –
+                // the two layers every pack knows from beacons and gives its own beam effect.
+                collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BEAM, false),
+                        (pose, consumer) -> core(pose, consumer, radius, height, rgb, 255, scroll));
+            }
         }
         float glow = settings.groundGlow() / 100.0F;
         if (glow <= 0) {
             return;
         }
-        collector.submitCustomGeometry(poseStack, beamType(HALO), (pose, consumer) -> {
+        collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(HALO, true), (pose, consumer) -> {
             float r = (0.42F + 0.05F * pulse) * glow;
             int alpha = (int) (95.0F + 60.0F * pulse);
             float y = 0.02F;
@@ -78,8 +82,13 @@ public final class SoftBeam {
         });
     }
 
-    private static RenderType beamType(Identifier texture) {
-        return ShaderSupport.glowing() ? RenderTypes.eyes(texture) : RenderTypes.beaconBeam(texture, true);
+    /** The two narrow, brighter core planes. */
+    private static void core(PoseStack.Pose pose, VertexConsumer consumer, float radius, float height, int rgb, int alpha, float scroll) {
+        for (int i = 0; i < 2; i++) {
+            double angle = Math.PI / 4.0 + Math.PI * i / 2.0;
+            plane(pose, consumer, (float) Math.cos(angle) * radius * 0.35F, (float) Math.sin(angle) * radius * 0.35F, height * 0.75F, rgb,
+                    alpha, scroll * 1.6F);
+        }
     }
 
     /** One vertical plane through the middle, seen from both sides; transparent at the top. */

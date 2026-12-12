@@ -216,7 +216,7 @@
   "true_essentials.beams.shader.off": "Off",
   "true_essentials.beams.shader.active": "Shader mode",
   "true_essentials.beams.shader.inactive": "Vanilla mode",
-  "true_essentials.beams.shader.tooltip": "How beams are drawn. Auto: shader-compatible mode while a shader pack (Iris) is on, so the pack draws beam and ground glow cleanly and lets them glow. On / Off: always / never.",
+  "true_essentials.beams.shader.tooltip": "How beams are drawn. Auto: while a shader pack (Iris) is on, the beam is built like a vanilla beacon beam (solid core, translucent glow), so the pack gives it its own beam effect. On / Off: always / never.",
   "key.true_essentials.sort": "Sort inventory",
   "key.category.true_essentials.essentials": "True Essentials",
   "gui.true_essentials.sort": "Sort",

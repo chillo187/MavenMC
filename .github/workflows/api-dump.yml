@@ -44,6 +44,8 @@ jobs:
           javap -cp "$CP" -p com.terraformersmc.modmenu.config.option.BooleanConfigOption | grep -E "setValue|getValue"
           echo "===== MODSSCREEN"; javap -cp "$CP" -p com.terraformersmc.modmenu.gui.ModsScreen | grep -E "class|previousScreen|ModsScreen\("
           echo "===== MIXINS"; cat *mixins*.json | grep -E '"[A-Z]' | head -30
-          echo "===== SEP"; javap -cp "$CP" -p -constants net.minecraft.client.gui.screens.Screen | grep -iE "SEPARATOR|LIST_BACKGROUND"
-          javap -cp "$CP" -c -p net.minecraft.client.gui.screens.Screen | sed -n '/static void extractListSeparators(/,/return/p' | head -60
+          echo "===== TEX"; unzip -l "$MC" | grep -oE "net/minecraft/client/renderer/texture/[A-Za-z]*\.class" | sort
+          javap -cp "$CP" -public net.minecraft.client.renderer.texture.TextureManager | grep -E "register|release|getTexture"
+          for c in $(find com/terraformersmc/modmenu/util -name '*Icon*.class' | sed 's/\.class$//;s|/|.|g'); do echo "===== ICON $c"; javap -cp "$CP" -c -p "$c" | grep -E "Method |invoke|new " | grep -iE "texture|image|register|Method " | head -30; done
+          for c in $(unzip -l "$MC" | grep -oE "net/minecraft/client/renderer/texture/(Dynamic|Abstract|Simple|Image)[A-Za-z]*Texture\.class" | sed 's/\.class$//;s|/|.|g'); do echo "===== MC $c"; javap -cp "$CP" -public "$c" | head -20; done
           exit 0

@@ -5,7 +5,6 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import java.util.ArrayList;
 import java.util.List;
@@ -175,7 +174,12 @@ public final class PortalView {
             if (target != null) {
                 target.destroyBuffers();
             }
-            target = new TextureTarget("true_portals portal view", mainTarget.width, mainTarget.height, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
+            // Same formats as the main target: the level's pipelines are made for them.
+            net.mavenmc.portals.client.mixin.RenderTargetAccessor formats = (net.mavenmc.portals.client.mixin.RenderTargetAccessor) mainTarget;
+            target = new TextureTarget("true_portals portal view", mainTarget.width, mainTarget.height, formats.truePortals$colorFormat(),
+                    formats.truePortals$depthFormat());
+            LOGGER.info("portal view target {}x{} formats {} {}", mainTarget.width, mainTarget.height, formats.truePortals$colorFormat(),
+                    formats.truePortals$depthFormat());
             if (texture == null) {
                 texture = new PortalViewTexture();
                 minecraft.getTextureManager().register(TEXTURE_ID, texture);

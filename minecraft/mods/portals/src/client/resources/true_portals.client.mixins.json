@@ -9,7 +9,8 @@
     "HudMixin",
     "LevelLoadingScreenMixin",
     "PortalParticleMixin",
-    "PortalParticleTintMixin"
+    "PortalParticleTintMixin",
+    "RenderTargetAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -130,6 +130,17 @@ public final class TrueEnchantingGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void rerollUsingTheLastLapisEmptiesTheKeptSlot(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.giveExperienceLevels(5);
+        openTable(helper, player, 1);
+        check(Reroll.reroll(player) == Reroll.Result.DONE, "reroll refused");
+        player.closeContainer();
+        check(tableItems(helper).getItem(1).isEmpty(), "used-up lapis still kept: " + tableItems(helper).getItem(1));
+        helper.succeed();
+    }
+
     private static TableItems tableItems(GameTestHelper helper) {
         BlockEntity table = helper.getLevel().getBlockEntity(helper.absolutePos(new BlockPos(1, 1, 1)));
         check(table instanceof TableItemsHolder, "enchanting table has no kept slots");

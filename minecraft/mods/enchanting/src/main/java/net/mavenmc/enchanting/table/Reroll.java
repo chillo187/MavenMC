@@ -52,7 +52,9 @@ public final class Reroll {
         int seed = player.getRandom().nextInt();
         ((PlayerAccessor) player).trueEnchanting$setEnchantmentSeed(seed);
         access.trueEnchanting$enchantmentSeed().set(seed);
-        menu.slotsChanged(slots);
+        // setChanged (not only slotsChanged): saves and syncs the kept slots, so a used-up lapis disappears
+        // for everyone, and recomputes the offers of every open menu.
+        slots.setChanged();
         player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0f, 1.0f);
         return Result.DONE;
     }

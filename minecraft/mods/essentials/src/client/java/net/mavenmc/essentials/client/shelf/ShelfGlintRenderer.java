@@ -81,7 +81,7 @@ public final class ShelfGlintRenderer implements BlockEntityRenderer<ChiseledBoo
         }
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.0F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(state.turn));
+        poseStack.rotateDegrees(Axis.YP, state.turn);
         poseStack.translate(-0.5F, 0.0F, -0.5F);
         collector.submitCustomGeometry(poseStack, GLINT, (pose, consumer) -> {
             for (int slot = 0; slot < SLOTS; slot++) {

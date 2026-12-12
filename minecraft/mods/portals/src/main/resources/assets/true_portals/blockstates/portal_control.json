@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "true_portals:block/portal_control"
+    }
+  }
+}

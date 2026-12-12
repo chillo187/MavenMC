@@ -4,6 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.config.PortalsConfig;
+import net.mavenmc.portals.design.PortalDesigner;
 import net.mavenmc.portals.editor.PortalEditor;
 import net.mavenmc.portals.label.PortalLabels;
 import net.mavenmc.portals.link.PortalRouter;
@@ -43,6 +44,7 @@ public final class TruePortals implements ModInitializer {
         PortalColors.register();
         PortalEditor.register();
         PortalLabels.register();
+        PortalDesigner.register();
         LOGGER.info("[{}] Initialized (smart return {}, fixed links {}, piglin spawning {}).", MOD_ID,
                 onOff(config.get().smartReturn()), onOff(config.get().fixedLinks()), onOff(config.get().piglinSpawning()));
     }

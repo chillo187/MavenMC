@@ -6,6 +6,12 @@ import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.editor.PortalEditor;
 import net.mavenmc.portals.editor.PortalInfoPayload;
+import net.mavenmc.portals.design.BuildPortalPayload;
+import net.mavenmc.portals.design.PortalBuilder;
+import net.mavenmc.portals.design.PortalControlBlock;
+import net.mavenmc.portals.design.PortalDesigner;
+import net.mavenmc.portals.design.PortalForm;
+import net.mavenmc.portals.design.PortalOrientation;
 import net.mavenmc.portals.frame.PortalFrames;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.label.LabelText;
@@ -547,6 +553,89 @@ public final class TruePortalsGameTest {
         // Frame broken = portal gone (owner rule).
         level.setBlock(portal.below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         helper.assertFalse(level.getBlockState(portal.above()).getBlock() instanceof NetherPortalBlock, "closed after the frame broke");
+        helper.succeed();
+    }
+
+    private static BlockPos placeControl(GameTestHelper helper, int x, int z) {
+        BlockPos control = helper.absolutePos(new BlockPos(x, 1, z));
+        helper.getLevel().setBlock(control, PortalDesigner.block().defaultBlockState().setValue(PortalControlBlock.FACING, Direction.NORTH),
+                Block.UPDATE_ALL);
+        return control;
+    }
+
+    private static BuildPortalPayload design(BlockPos control, PortalForm form, int w, int h, PortalOrientation orientation, PortalColor color,
+                                             String frame) {
+        return new BuildPortalPayload(control, form.ordinal(), w, h, orientation.ordinal(), color.ordinal(), frame, "Gate", -1);
+    }
+
+    @GameTest
+    public void theDesignerBuildsAPortalAtTheControlBlock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos control = placeControl(helper, 3, 2);
+        ServerPlayer player = playerIn(helper, control.offset(0, 0, 3));
+        player.setGameMode(GameType.SURVIVAL);
+        helper.assertValueEqual(PortalBuilder.Result.INVALID, PortalDesigner.build(player,
+                design(control, PortalForm.RECTANGLE, 2, 3, PortalOrientation.NORTH_SOUTH, PortalColor.RED, "minecraft:glowstone")),
+                "survival cannot build directly");
+        player.setGameMode(GameType.CREATIVE);
+        helper.assertValueEqual(PortalBuilder.Result.BUILT, PortalDesigner.build(player,
+                design(control, PortalForm.RECTANGLE, 2, 3, PortalOrientation.NORTH_SOUTH, PortalColor.RED, "minecraft:glowstone")),
+                "built");
+        helper.assertTrue(level.getBlockState(control).is(Blocks.GLOWSTONE), "the control block became the bottom frame");
+        BlockState surface = level.getBlockState(control.above());
+        helper.assertTrue(surface.getBlock() instanceof NetherPortalBlock, "portal above the control block");
+        helper.assertValueEqual(Direction.Axis.X, surface.getValue(NetherPortalBlock.AXIS), "across the view direction");
+        helper.assertValueEqual(PortalColor.RED, PortalColors.colorOf(surface), "red");
+        helper.assertTrue(level.getBlockState(control.offset(1, 3, 0)).getBlock() instanceof NetherPortalBlock, "2 x 3");
+        helper.assertTrue(level.getBlockState(control.offset(0, 4, 0)).is(Blocks.GLOWSTONE), "top frame");
+        helper.assertValueEqual("Gate", PortalLabels.of(level, control.above()).orElseThrow().name(), "named");
+        BlockState after = surface.updateShape(level, level, control.above(), Direction.DOWN, control, level.getBlockState(control), level.getRandom());
+        helper.assertTrue(after.getBlock() instanceof NetherPortalBlock, "stays open after a shape update");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theDesignerOverwritesNothing(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos control = placeControl(helper, 3, 2);
+        level.setBlock(control.offset(0, 2, 0), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+        ServerPlayer player = playerIn(helper, control.offset(0, 0, 3));
+        player.setGameMode(GameType.CREATIVE);
+        helper.assertValueEqual(PortalBuilder.Result.BLOCKED, PortalDesigner.build(player,
+                design(control, PortalForm.RECTANGLE, 2, 3, PortalOrientation.NORTH_SOUTH, PortalColor.VANILLA, "minecraft:obsidian")),
+                "space taken");
+        helper.assertTrue(level.getBlockState(control).is(PortalDesigner.block()), "nothing changed");
+        helper.assertTrue(level.getBlockState(control.offset(0, 2, 0)).is(Blocks.STONE), "stone untouched");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void anObsidianArchFromTheDesignerStaysOpen(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos control = placeControl(helper, 4, 2);
+        ServerPlayer player = playerIn(helper, control.offset(0, 0, 3));
+        player.setGameMode(GameType.CREATIVE);
+        helper.assertValueEqual(PortalBuilder.Result.BUILT, PortalDesigner.build(player,
+                design(control, PortalForm.ARCH, 5, 6, PortalOrientation.NORTH_SOUTH, PortalColor.VANILLA, "minecraft:obsidian")),
+                "arch built");
+        BlockPos inside = control.above();
+        BlockState surface = level.getBlockState(inside);
+        BlockState after = surface.updateShape(level, level, inside, Direction.DOWN, control, level.getBlockState(control), level.getRandom());
+        helper.assertTrue(after.getBlock() instanceof NetherPortalBlock, "a designed obsidian arch stays open (free shapes are off)");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theDesignerBuildsALyingPortal(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos control = placeControl(helper, 3, 5);
+        ServerPlayer player = playerIn(helper, control.offset(0, 0, 2));
+        player.setGameMode(GameType.CREATIVE);
+        helper.assertValueEqual(PortalBuilder.Result.BUILT, PortalDesigner.build(player,
+                design(control, PortalForm.RECTANGLE, 2, 2, PortalOrientation.LYING, PortalColor.CYAN, "minecraft:obsidian")),
+                "lying built");
+        helper.assertTrue(net.mavenmc.portals.lying.LyingPortals.is(level.getBlockState(control.north())), "lying portal north of the block");
+        helper.assertTrue(net.mavenmc.portals.lying.LyingPortals.is(level.getBlockState(control.north(2).east())), "2 x 2");
         helper.succeed();
     }
 }

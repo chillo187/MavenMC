@@ -6,10 +6,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.client.FramePickerScreen;
 import net.mavenmc.portals.client.LabelSettingsScreen;
+import net.mavenmc.portals.client.NewPortalScreen;
 import net.mavenmc.portals.client.PortalEditorScreen;
 import net.mavenmc.portals.client.TruePortalsClient;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
+import net.mavenmc.portals.design.OpenDesignerPayload;
 import net.mavenmc.portals.editor.PortalEditor;
 import net.mavenmc.portals.editor.PortalInfoPayload;
 import net.mavenmc.portals.lying.LyingPortals;
@@ -128,6 +130,14 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             context.waitTicks(2);
             context.runOnClient(client -> client.gui.setScreen(null));
             context.waitTicks(2);
+            // Designer for a new portal (TP8f), as the Portal Control Block opens it.
+            context.runOnClient(client -> client.gui.setScreen(new NewPortalScreen(
+                    new OpenDesignerPayload(new BlockPos(ax, y, az - 6), net.minecraft.core.Direction.NORTH))));
+            context.waitTicks(2);
+            context.takeScreenshot("true_portals-designer-new");
+            context.runOnClient(client -> client.gui.setScreen(null));
+            context.waitTicks(2);
+
             // Back to the original colour: a portal only leads to portals of its own colour, and the travel checks
             // below use purple portals.
             world.getServer().runOnServer(server -> {

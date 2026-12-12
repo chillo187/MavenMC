@@ -278,6 +278,17 @@ an editor-made portal open while its frame is closed in its block; obsidian agai
 tabs of type CATEGORY, contents rebuilt like the creative inventory does, only categories with allowed blocks) plus
 "All blocks"; the search filters inside the chosen tab; the current frame block is marked.
 
+**TP8f (built, owner decisions 2026-12-12):** block `true_portals:portal_control` ("Portal-Control-Block", creative
+inventory only until the blueprints bring a recipe – C; drops itself, pickaxe). It stores the direction the player looked
+when placing it; right-click opens the designer for a **new** portal (`OpenDesignerPayload`): preview, ◀ ▶ for form
+(rectangle, arch, circle), orientation (north–south, east–west, lying; default = across the view direction – B), width
+and height (inner size 1–21; depth for lying), colour, frame block (block list), name and frequency. "Build directly"
+(creative only, checked again by the server): the control block is the middle of the bottom frame and becomes a frame
+block (A); an upright portal stands across the facing, a lying one lies on the control block's level and reaches away from
+the player; frame = every in-plane neighbour of the form (corners included). Nothing is overwritten (every cell must be
+air or replaceable, else "space taken"). The portal is remembered in `true_portals:frames` (also obsidian), so designed
+arches and circles stay open without the free-shapes setting.
+
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.
 

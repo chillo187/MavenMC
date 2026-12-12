@@ -5,6 +5,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.mavenmc.portals.TruePortals;
+import net.mavenmc.portals.design.DesignerMessagePayload;
+import net.mavenmc.portals.design.OpenDesignerPayload;
 import net.mavenmc.portals.editor.PortalInfoPayload;
 import net.mavenmc.portals.label.AimLabelsPayload;
 import net.minecraft.client.Minecraft;
@@ -15,6 +17,13 @@ public final class TruePortalsClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(PortalInfoPayload.TYPE, (payload, context) -> show(context.client(), payload));
         ClientPlayNetworking.registerGlobalReceiver(AimLabelsPayload.TYPE, (payload, context) -> AimLabelHud.accept(payload));
+        ClientPlayNetworking.registerGlobalReceiver(OpenDesignerPayload.TYPE,
+                (payload, context) -> context.client().gui.setScreen(new NewPortalScreen(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(DesignerMessagePayload.TYPE, (payload, context) -> {
+            if (context.client().gui.screen() instanceof NewPortalScreen designer) {
+                designer.showMessage(payload.message());
+            }
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> AimLabelHud.clear());
         HudElementRegistry.addLast(TruePortals.id("aim_label"), AimLabelHud::extract);
     }

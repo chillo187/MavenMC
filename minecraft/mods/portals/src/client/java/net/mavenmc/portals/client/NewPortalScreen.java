@@ -1,0 +1,221 @@
+package net.mavenmc.portals.client;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.mavenmc.portals.color.PortalColor;
+import net.mavenmc.portals.design.BuildPortalPayload;
+import net.mavenmc.portals.design.OpenDesignerPayload;
+import net.mavenmc.portals.design.PortalForm;
+import net.mavenmc.portals.design.PortalOrientation;
+import net.mavenmc.portals.label.PortalLabel;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * Designer for a new portal (TP8f), opened by right-clicking a Portal Control Block: live preview, then ◀ ▶ rows for
+ * form, orientation, width, height and colour, the frame block (block list), name and frequency, and "Build directly"
+ * (creative mode; blueprints for survival follow in TP8g). The server checks everything again before it builds.
+ */
+public final class NewPortalScreen extends Screen implements FramePickerHost {
+    private static final int WIDTH = 300;
+    private static final int HEIGHT = 246;
+    private static final int PAD = 10;
+    private static final int PREVIEW_TOP = 22;
+    private static final int PREVIEW_HEIGHT = 84;
+    private static final int ROWS_TOP = 124;
+    private static final int ROW = 22;
+    private static final int TEXT = 0xFF404040;
+    private static final int WARN = 0xFFAA0000;
+
+    /** A ◀ value ▶ control: the value is drawn between the arrow buttons. */
+    private record Stepper(int x, int y, int w, Supplier<Component> value) {
+    }
+
+    private final OpenDesignerPayload target;
+    private final List<Stepper> steppers = new ArrayList<>();
+    private PortalForm form = PortalForm.RECTANGLE;
+    private PortalOrientation orientation;
+    private int portalWidth = 2;
+    private int portalHeight = 3;
+    private int color;
+    private String frame = "minecraft:obsidian";
+    private String typedName = "";
+    private String typedFrequency = "";
+    private String message = "";
+    private EditBox nameBox;
+    private EditBox frequencyBox;
+    private int left;
+    private int top;
+
+    public NewPortalScreen(OpenDesignerPayload target) {
+        super(Component.translatable("true_portals.designer.title"));
+        this.target = target;
+        this.orientation = PortalOrientation.facing(target.facing());
+    }
+
+    public OpenDesignerPayload target() {
+        return target;
+    }
+
+    /** Message from the server after "Build directly"; a finished build closes the designer. */
+    public void showMessage(String key) {
+        if ("true_portals.designer.built".equals(key)) {
+            this.onClose();
+            return;
+        }
+        this.message = key;
+    }
+
+    @Override
+    protected void init() {
+        this.left = (this.width - WIDTH) / 2;
+        this.top = (this.height - HEIGHT) / 2;
+        this.steppers.clear();
+        int x = this.left + PAD;
+        int inner = WIDTH - 2 * PAD;
+        int half = (inner - 4) / 2;
+        int x2 = x + half + 4;
+        int y = this.top + ROWS_TOP;
+
+        stepper(x, y, half, () -> form = cycle(PortalForm.values(), form, -1), () -> form = cycle(PortalForm.values(), form, 1),
+                () -> Component.translatable("true_portals.designer.form", Component.translatable("true_portals.designer.form."
+                        + form.name().toLowerCase(java.util.Locale.ROOT))));
+        stepper(x2, y, half, () -> orientation = cycle(PortalOrientation.values(), orientation, -1),
+                () -> orientation = cycle(PortalOrientation.values(), orientation, 1),
+                () -> Component.translatable("true_portals.designer.orientation", Component.translatable("true_portals.designer.orientation."
+                        + orientation.name().toLowerCase(java.util.Locale.ROOT))));
+        y += ROW;
+        stepper(x, y, half, () -> portalWidth = clampSize(portalWidth - 1), () -> portalWidth = clampSize(portalWidth + 1),
+                () -> Component.translatable("true_portals.designer.width", portalWidth));
+        stepper(x2, y, half, () -> portalHeight = clampSize(portalHeight - 1), () -> portalHeight = clampSize(portalHeight + 1),
+                () -> Component.translatable(orientation == PortalOrientation.LYING ? "true_portals.designer.depth" : "true_portals.designer.height",
+                        portalHeight));
+        y += ROW;
+        int count = PortalColor.values().length;
+        stepper(x, y, half, () -> color = Math.floorMod(color - 1, count), () -> color = Math.floorMod(color + 1, count),
+                () -> Component.literal("    ").append(PortalEditorScreen.colorName(PortalColor.values()[color])));
+        this.addRenderableWidget(Button.builder(Component.translatable("true_portals.editor.frame.change", frameBlock().getName()),
+                b -> this.minecraft.gui.setScreen(new FramePickerScreen(this))).bounds(x2, y, half, 20).build());
+        y += ROW;
+
+        int labelWidth = this.font.width(Component.translatable("true_portals.editor.row.name")) + 4;
+        this.nameBox = new EditBox(this.font, x + labelWidth, y + 1, half - labelWidth, 18, Component.translatable("true_portals.editor.row.name"));
+        this.nameBox.setMaxLength(PortalLabel.MAX_NAME);
+        this.nameBox.setValue(typedName);
+        this.nameBox.setResponder(text -> typedName = text);
+        this.addRenderableWidget(this.nameBox);
+        int freqLabel = this.font.width(Component.translatable("true_portals.editor.row.frequency")) + 4;
+        this.frequencyBox = new EditBox(this.font, x2 + freqLabel, y + 1, 44, 18, Component.translatable("true_portals.editor.row.frequency"));
+        this.frequencyBox.setMaxLength(4);
+        this.frequencyBox.setValue(typedFrequency);
+        this.frequencyBox.setResponder(text -> typedFrequency = text);
+        this.addRenderableWidget(this.frequencyBox);
+        y += ROW + 4;
+
+        boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
+        Button build = Button.builder(Component.translatable("true_portals.designer.build"), b -> build()).bounds(x, y, half, 20).build();
+        build.active = creative;
+        if (!creative) {
+            build.setTooltip(Tooltip.create(Component.translatable("true_portals.designer.creative_only")));
+        }
+        this.addRenderableWidget(build);
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, b -> this.onClose()).bounds(x2, y, half, 20).build());
+    }
+
+    private void stepper(int x, int y, int w, Runnable previous, Runnable next, Supplier<Component> value) {
+        this.addRenderableWidget(Button.builder(Component.literal("◀"), b -> {
+            previous.run();
+            message = "";
+        }).bounds(x, y, 20, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal("▶"), b -> {
+            next.run();
+            message = "";
+        }).bounds(x + w - 20, y, 20, 20).build());
+        this.steppers.add(new Stepper(x + 20, y, w - 40, value));
+    }
+
+    private static <T> T cycle(T[] values, T current, int step) {
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] == current) {
+                return values[Math.floorMod(i + step, values.length)];
+            }
+        }
+        return values[0];
+    }
+
+    private static int clampSize(int size) {
+        return Math.max(PortalForm.MIN_SIZE, Math.min(PortalForm.MAX_SIZE, size));
+    }
+
+    private Block frameBlock() {
+        Identifier id = Identifier.tryParse(frame);
+        return id == null ? Blocks.OBSIDIAN : BuiltInRegistries.BLOCK.getValue(id);
+    }
+
+    private void build() {
+        String digits = typedFrequency.replaceAll("[^0-9]", "");
+        int frequency = digits.isEmpty() ? -1 : Integer.parseInt(digits);
+        ClientPlayNetworking.send(new BuildPortalPayload(target.pos(), form.ordinal(), portalWidth, portalHeight, orientation.ordinal(),
+                color, frame, typedName, frequency));
+    }
+
+    @Override
+    public String currentFrame() {
+        return frame;
+    }
+
+    @Override
+    public void pickFrame(String blockId) {
+        this.frame = blockId;
+        this.message = "";
+        this.rebuildWidgets();
+    }
+
+    @Override
+    public Screen screen() {
+        return this;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        PortalEditorScreen.raised(graphics, this.left, this.top, this.left + WIDTH, this.top + HEIGHT);
+        graphics.centeredText(this.font, this.title, this.left + WIDTH / 2, this.top + 8, TEXT);
+        boolean[][] mask = form.mask(portalWidth, portalHeight);
+        PortalPreview.draw(graphics, this.left + PAD, this.top + PREVIEW_TOP, WIDTH - 2 * PAD, PREVIEW_HEIGHT,
+                (u, v) -> u >= 0 && v >= 0 && u < portalWidth && v < portalHeight && mask[u][v], portalWidth, portalHeight,
+                PortalColor.values()[color], frameBlock());
+        Component line = message.isEmpty() ? Component.translatable("true_portals.designer.hint") : Component.translatable(message);
+        graphics.centeredText(this.font, line, this.left + WIDTH / 2, this.top + PREVIEW_TOP + PREVIEW_HEIGHT + 5,
+                message.isEmpty() ? TEXT : WARN);
+        int rowY = this.top + ROWS_TOP + 3 * ROW;
+        graphics.text(this.font, Component.translatable("true_portals.editor.row.name"), this.left + PAD, rowY + 6, TEXT, false);
+        int half = (WIDTH - 2 * PAD - 4) / 2;
+        graphics.text(this.font, Component.translatable("true_portals.editor.row.frequency"), this.left + PAD + half + 4, rowY + 6, TEXT, false);
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        for (Stepper stepper : steppers) {
+            graphics.centeredText(this.font, stepper.value().get(), stepper.x() + stepper.w() / 2, stepper.y() + 6, TEXT);
+        }
+        // Colour swatch in front of the colour name (first stepper of the third row).
+        Stepper colorStepper = steppers.get(4);
+        Component name = PortalEditorScreen.colorName(PortalColor.values()[color]);
+        int sx = colorStepper.x() + colorStepper.w() / 2 - (this.font.width(name) + 16) / 2;
+        graphics.fill(sx - 1, colorStepper.y() + 4, sx + 11, colorStepper.y() + 16, 0xFF000000);
+        graphics.fill(sx, colorStepper.y() + 5, sx + 10, colorStepper.y() + 15, PortalEditorScreen.SWATCH_COLORS[color]);
+    }
+}

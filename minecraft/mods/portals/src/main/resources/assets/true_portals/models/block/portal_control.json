@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "true_portals:block/portal_control_top",
+    "bottom": "minecraft:block/obsidian",
+    "side": "true_portals:block/portal_control_side"
+  }
+}

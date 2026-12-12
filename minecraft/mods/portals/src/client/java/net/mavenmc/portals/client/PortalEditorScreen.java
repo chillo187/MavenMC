@@ -2,29 +2,25 @@ package net.mavenmc.portals.client;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.portals.color.PortalColor;
-import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.editor.PortalInfoPayload;
+import net.mavenmc.portals.editor.SetFramePayload;
 import net.mavenmc.portals.editor.SetFrequencyPayload;
 import net.mavenmc.portals.editor.SetLabelPayload;
 import net.mavenmc.portals.editor.SetPortalColorPayload;
 import net.mavenmc.portals.frequency.FrequencyEntry;
 import net.mavenmc.portals.label.PortalLabel;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Portal designer (TP8d, owner concept 2026-12-12): opened by right-clicking a portal with the Portal Stick. In the
@@ -33,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * creative mode), name (with name tag settings), frequency and destination. Every change goes to the server, which
  * checks it and sends the portal's new state back. Fits a GUI of 270 pixels height.
  */
-public final class PortalEditorScreen extends Screen {
+public final class PortalEditorScreen extends Screen implements FramePickerHost {
     private static final int WIDTH = 300;
     private static final int HEIGHT = 262;
     private static final int PAD = 10;
@@ -49,7 +45,6 @@ public final class PortalEditorScreen extends Screen {
     private static final int OUTLINE = 0xFF000000;
     private static final int TEXT = 0xFF404040;
     private static final int WARN = 0xFFAA0000;
-    private static final int PREVIEW_BACKGROUND = 0xFF1B1B24;
     /** Swatch colours: the vanilla dye colours, the original portal's purple for VANILLA. */
     static final int[] SWATCH_COLORS = {
         0xFF8932B8, 0xFFF9FFFE, 0xFFF9801D, 0xFFC74EBD, 0xFF3AB3DA, 0xFFFED83D, 0xFF80C71F, 0xFFF38BAA,
@@ -222,49 +217,24 @@ public final class PortalEditorScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
     }
 
-    /** Live preview: the portal's blocks and its frame, with the real textures, as big as fits. */
     private void extractPreview(GuiGraphicsExtractor graphics) {
-        int px = this.left + PAD;
-        int py = this.top + PREVIEW_TOP;
-        int pw = WIDTH - 2 * PAD;
-        graphics.fill(px - 1, py - 1, px + pw + 1, py + PREVIEW_HEIGHT + 1, 0xFF373737);
-        graphics.fill(px, py, px + pw, py + PREVIEW_HEIGHT, PREVIEW_BACKGROUND);
-        int cols = info.width() + 2;
-        int rows = info.height() + 2;
-        int cell = Math.max(1, Math.min(16, Math.min((pw - 8) / cols, (PREVIEW_HEIGHT - 8) / rows)));
-        int gx = px + (pw - cols * cell) / 2;
-        int gy = py + (PREVIEW_HEIGHT - rows * cell) / 2;
-        TextureAtlasSprite portal = sprite(Blocks.NETHER_PORTAL.defaultBlockState()
-                .setValue(PortalColors.COLOR, PortalColor.values()[info.color()]));
-        TextureAtlasSprite frame = sprite(frameBlock().defaultBlockState());
-        for (int gv = 0; gv < rows; gv++) {
-            for (int gu = 0; gu < cols; gu++) {
-                int u = gu - 1;
-                int v = gv - 1;
-                int sx = gx + gu * cell;
-                int sy = gy + (rows - 1 - gv) * cell;
-                if (info.portalAt(u, v)) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, portal, sx, sy, cell, cell);
-                } else if (nextToPortal(u, v)) {
-                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, frame, sx, sy, cell, cell);
-                }
-            }
-        }
+        PortalPreview.draw(graphics, this.left + PAD, this.top + PREVIEW_TOP, WIDTH - 2 * PAD, PREVIEW_HEIGHT, info::portalAt,
+                info.width(), info.height(), PortalColor.values()[info.color()], frameBlock());
     }
 
-    private boolean nextToPortal(int u, int v) {
-        for (int du = -1; du <= 1; du++) {
-            for (int dv = -1; dv <= 1; dv++) {
-                if ((du != 0 || dv != 0) && info.portalAt(u + du, v + dv)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+    @Override
+    public String currentFrame() {
+        return info.frameBlock();
     }
 
-    private static TextureAtlasSprite sprite(BlockState state) {
-        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(state).sprite();
+    @Override
+    public void pickFrame(String blockId) {
+        ClientPlayNetworking.send(new SetFramePayload(info.pos(), blockId));
+    }
+
+    @Override
+    public Screen screen() {
+        return this;
     }
 
     private Component destination() {

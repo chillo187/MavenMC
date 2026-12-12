@@ -27,3 +27,5 @@
   destination; the frame block can be changed in creative mode (full solid blocks). Portal Stick recipe: stick +
   obsidian + ender pearl (TP8d).
 - Frame block list with the creative inventory's categories as tabs, search inside a tab, current block marked (TP8e).
+- Portal Control Block (creative inventory): right-click opens the designer for a new portal – form (rectangle, arch,
+  circle), orientation, size, colour, frame block, name and frequency – and "Build directly" in creative mode (TP8f).

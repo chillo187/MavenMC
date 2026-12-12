@@ -5,8 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.mavenmc.portals.editor.SetFramePayload;
 import net.mavenmc.portals.frame.FrameBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -39,7 +37,7 @@ public final class FramePickerScreen extends Screen {
     private static final int VISIBLE_ROWS = 9;
     private static final int TEXT = 0xFF404040;
 
-    private final PortalEditorScreen parent;
+    private final FramePickerHost parent;
     private static final int TAB = 22;
     private static final int TABS_PER_ROW = 9;
 
@@ -55,6 +53,10 @@ public final class FramePickerScreen extends Screen {
     private int top;
 
     public FramePickerScreen(PortalEditorScreen parent) {
+        this((FramePickerHost) parent);
+    }
+
+    FramePickerScreen(FramePickerHost parent) {
         super(Component.translatable("true_portals.editor.frame.title"));
         this.parent = parent;
         Minecraft minecraft = Minecraft.getInstance();
@@ -188,8 +190,8 @@ public final class FramePickerScreen extends Screen {
             int index = indexAt(event.x(), event.y());
             if (index >= 0) {
                 Block block = shown.get(index);
-                this.minecraft.gui.setScreen(parent);
-                ClientPlayNetworking.send(new SetFramePayload(parent.info().pos(), BuiltInRegistries.BLOCK.getKey(block).toString()));
+                this.minecraft.gui.setScreen(parent.screen());
+                parent.pickFrame(BuiltInRegistries.BLOCK.getKey(block).toString());
                 return true;
             }
         }
@@ -203,7 +205,7 @@ public final class FramePickerScreen extends Screen {
     }
 
     private Block currentFrame() {
-        Identifier id = Identifier.tryParse(parent.info().frameBlock());
+        Identifier id = Identifier.tryParse(parent.currentFrame());
         return id == null ? null : BuiltInRegistries.BLOCK.getValue(id);
     }
 
@@ -220,7 +222,7 @@ public final class FramePickerScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.gui.setScreen(parent);
+        this.minecraft.gui.setScreen(parent.screen());
     }
 
     @Override

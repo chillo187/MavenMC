@@ -19,7 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Editor-made portal frames (TP8d). In the game world only obsidian frames open portals; the editor can give an
- * existing portal another frame block (creative mode). Such a portal is remembered here so that it stays open while
+ * existing portal another frame block (creative mode), and the designer builds new portals (TP8f). Such a portal is
+ * remembered here so that it stays open while
  * its frame is closed in that block; a broken frame closes it like obsidian (owner decision C), and the entry is
  * dropped the next time the portal is looked up.
  */
@@ -69,9 +70,8 @@ public final class PortalFrames {
         String dim = level.dimension().identifier().toString();
         PortalFrameData data = PortalFrameData.get(level.getServer());
         data.frames().removeIf(f -> f.dimension().equals(dim) && f.box().overlaps(box.get()));
-        if (block != FreeShapes.FRAME) {
-            data.frames().add(new PortalFrame(dim, box.get(), pos.asLong(), BuiltInRegistries.BLOCK.getKey(block).toString()));
-        }
+        // Also obsidian is remembered: a designed arch or circle stays open even with free shapes switched off.
+        data.frames().add(new PortalFrame(dim, box.get(), pos.asLong(), BuiltInRegistries.BLOCK.getKey(block).toString()));
         data.setDirty();
         if (block == old) {
             return Result.CHANGED;

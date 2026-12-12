@@ -31,10 +31,6 @@ public abstract class ItemEntityRendererMixin {
     private void trueEssentials$submit(ItemEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera,
                                        CallbackInfo ci) {
         BeamState beam = (BeamState) state;
-        if (beam.trueEssentials$beamColour() != 0 && beam.trueEssentials$motes() != null) {
-            SoftBeam.submitMotes(poseStack, collector, beam.trueEssentials$beamColour(), beam.trueEssentials$motes(),
-                    beam.trueEssentials$partialTick());
-        }
         if (beam.trueEssentials$beamColour() != 0) {
             SoftBeam.submit(poseStack, collector, beam.trueEssentials$beamColour(), beam.trueEssentials$beamTime(),
                     beam.trueEssentials$beamFade(), beam.trueEssentials$beamLength());

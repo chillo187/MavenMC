@@ -141,7 +141,7 @@ public record EssentialsConfig(InventorySettings inventory, MouseSettings mouse,
         return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, build, gameplay, beams, value);
     }
 
-    private EssentialsConfig with(GameplaySettings value) {
+    public EssentialsConfig with(GameplaySettings value) {
         return new EssentialsConfig(inventory, mouse, refill, marker, box, stacks, build, value, beams, beamItems);
     }
 

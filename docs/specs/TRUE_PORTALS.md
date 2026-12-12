@@ -386,7 +386,9 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
 - Goal of the test: can a portal show live what is behind its partner on 26.3, and at what cost? Decision about the
   full feature (other dimension, seamless travel, portals in portals, performance profiles) only after the owner's test.
 - Scope: two portals with the **same frequency in the same dimension**; the nearest visible one within 48 blocks shows
-  the other end. Key **O** switches it on/off (to compare the frame rate); top left shows the time of the extra picture.
+  the other end. Off by default; key **J** switches it on/off (to compare the frame rate); top left shows the time of the
+  extra picture. With Sodium or Iris it stays off: both replace the renderer parts it uses (owner's test 2026-12-12 with
+  Sodium + Iris + shader pack: black portal and a broken world). Needs an own compatibility layer like Immersive Portals has.
 - How (compared with Immersive Portals 1.21.1, same principle, adapted to the 26.3 renderer): before the level picture,
   `GameRenderer.renderLevel` draws the level a second time into an own render target – camera shifted by the portal
   offset (state = copy of the main camera state with own position, frustum and projection), own section list for that

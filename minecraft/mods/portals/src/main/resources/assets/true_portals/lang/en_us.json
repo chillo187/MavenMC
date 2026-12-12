@@ -184,5 +184,6 @@
   "key.category.true_portals.portals": "True Portals",
   "true_portals.view.on": "Portal view: on",
   "true_portals.view.off": "Portal view: off",
-  "true_portals.view.stats": "Portal view: %s ms (avg %s ms)"
+  "true_portals.view.stats": "Portal view: %s ms (avg %s ms)",
+  "true_portals.view.unsupported": "Portal view does not work with Sodium/Iris yet"
 }

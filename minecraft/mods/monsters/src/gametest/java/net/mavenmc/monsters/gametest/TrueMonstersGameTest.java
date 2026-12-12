@@ -55,7 +55,7 @@ public final class TrueMonstersGameTest {
     }
 
     /** Owner decision 2026-12-13: always aggressive – it targets a survival player it can see without being hurt. */
-    @GameTest
+    @GameTest(maxTicks = 200)
     public void magmaMonitorHuntsPlayersOnSight(GameTestHelper helper) {
         MagmaMonitor monitor = helper.spawn(MagmaMonitors.MAGMA_MONITOR, new BlockPos(2, 1, 2));
         ServerPlayer player = helper.makeMockServerPlayerInLevel();

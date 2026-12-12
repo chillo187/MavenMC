@@ -36,9 +36,6 @@ public final class SoftBeam {
      */
     public static void submit(PoseStack poseStack, SubmitNodeCollector collector, int colour, float time, float fade, float length) {
         BeamSettings settings = TrueEssentialsClient.CONFIG.get().beams();
-        if (!settings.showBeam()) {
-            return;
-        }
         int rgb = colour & 0xFFFFFF;
         float height = settings.height() * length;
         float radius = RADIUS * settings.width() / 100.0F;
@@ -46,17 +43,19 @@ public final class SoftBeam {
         float pulse = settings.glowPulse() ? 0.5F + 0.5F * (float) Math.sin(time * 0.08F) : 0.5F;
         int outerAlpha = Math.round(OUTER_ALPHA * fade);
         int coreAlpha = Math.round(CORE_ALPHA * fade);
-        collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BEAM, true), (pose, consumer) -> {
-            for (int i = 0; i < 3; i++) {
-                double angle = Math.PI * i / 3.0;
-                plane(pose, consumer, (float) Math.cos(angle) * radius, (float) Math.sin(angle) * radius, height, rgb, outerAlpha, scroll);
-            }
-            for (int i = 0; i < 2; i++) {
-                double angle = Math.PI / 4.0 + Math.PI * i / 2.0;
-                plane(pose, consumer, (float) Math.cos(angle) * radius * 0.35F, (float) Math.sin(angle) * radius * 0.35F, height * 0.75F,
-                        rgb, coreAlpha, scroll * 1.6F);
-            }
-        });
+        if (settings.showBeam()) {
+            collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(BEAM, true), (pose, consumer) -> {
+                for (int i = 0; i < 3; i++) {
+                    double angle = Math.PI * i / 3.0;
+                    plane(pose, consumer, (float) Math.cos(angle) * radius, (float) Math.sin(angle) * radius, height, rgb, outerAlpha, scroll);
+                }
+                for (int i = 0; i < 2; i++) {
+                    double angle = Math.PI / 4.0 + Math.PI * i / 2.0;
+                    plane(pose, consumer, (float) Math.cos(angle) * radius * 0.35F, (float) Math.sin(angle) * radius * 0.35F, height * 0.75F,
+                            rgb, coreAlpha, scroll * 1.6F);
+                }
+            });
+        }
         float glow = settings.groundGlow() / 100.0F;
         if (glow <= 0) {
             return;

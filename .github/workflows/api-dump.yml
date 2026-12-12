@@ -33,13 +33,8 @@ jobs:
           echo "JAR=$JAR"
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
-          for c in 'net.minecraft.world.entity.Display$TextDisplay' 'net.minecraft.world.entity.Display' 'net.minecraft.world.entity.Display$BillboardConstraints'; do echo "===== $c"; javap -cp "$CP" -p "$c" | grep -vE "lambda" | head -120 || true; done
-          echo "===== ET"; javap -cp "$CP" -public net.minecraft.world.entity.EntityType | grep -E "TEXT_DISPLAY|create\(" || true
-          echo "===== ENT"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -E "addTag|getTags|discard|setPos\(|moveOrInterpolateTo|snapTo|setNoGravity|getUUID" || true
-          echo "===== SL"; javap -cp "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "getEntity\(|addFreshEntity|players\(" || true
-          echo "===== HUD"; javap -cp "$CP" -public net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry || true
-          echo "===== HUDEL"; javap -cp "$CP" -public net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement || true
-          echo "===== SEL"; javap -cp "$CP" -public net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents || true
-          echo "===== CONN"; javap -cp "$CP" -public net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents | grep JOIN || true
-          echo "===== TC"; javap -cp "$CP" -public net.minecraft.network.chat.TextColor | grep -E "static|getValue" || true
-          echo "===== DYE"; javap -cp "$CP" -public net.minecraft.world.item.DyeColor | grep -E "getTextColor|getTextureDiffuseColor|getFireworkColor" || true
+          echo "===== ENTTAG"; javap -cp "$CP" -public net.minecraft.world.entity.Entity | grep -iE "tag|shouldBeSaved|setRemoved|isRemoved" || true
+          echo "===== LVL"; javap -cp "$CP" -public net.minecraft.world.level.Level | grep -E "getEntity|getEntities" || true
+          echo "===== EG"; javap -cp "$CP" -public net.minecraft.world.level.EntityGetter | grep -E "getEntit" || true
+          echo "===== SLE"; javap -cp "$CP" -public net.minecraft.server.level.ServerLevel | grep -E "getEntit" || true
+          echo "===== END"

@@ -3,11 +3,8 @@ name: Portals screenshots (diagnostic)
 # Runs the True Portals client game test on a chosen branch and prints the screenshots, scaled down, as base64 in the
 # log, so the True Portals chat can look at them (artifact downloads are not reachable from its sandbox).
 on:
-  workflow_dispatch:
-    inputs:
-      ref:
-        description: Branch to test
-        required: true
+  push:
+    branches: ["tools/portals-shots"]
 
 permissions:
   contents: read
@@ -18,11 +15,19 @@ jobs:
     timeout-minutes: 30
     defaults:
       run:
-        working-directory: minecraft
+        working-directory: repo/minecraft
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.ref }}
+          path: tools
+      - name: Read branch to test
+        id: ref
+        working-directory: .
+        run: echo "ref=$(cat tools/.github/shots-ref)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.ref.outputs.ref }}
+          path: repo
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

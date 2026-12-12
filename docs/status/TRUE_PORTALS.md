@@ -25,5 +25,7 @@ public repositories.
   works as intended. New items start again from 1.
 1. Portal view (experiment): two portals in the same dimension, both with the same frequency (Portal Stick → Destination:
    Frequency). Looking at one shows live what is behind the other. Off by default, key J on/off, top left the extra time in ms; only without Sodium/Iris, so test with
-   `.\\gradlew.bat :mods:portals:runClient`;
+   `.\gradlew.bat :mods:portals:runClient`;
    compare the FPS (F3) with on and off, also with several chunks render distance.
+2. Travelling between two portals facing different ways (e.g. frequency or network hub): you come out facing the
+   opening and walk on out of the portal, not into the frame.

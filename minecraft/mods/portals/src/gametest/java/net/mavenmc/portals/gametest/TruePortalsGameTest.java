@@ -444,6 +444,36 @@ public final class TruePortalsGameTest {
     }
 
     @GameTest
+    public void travellingBetweenPortalsFacingDifferentWaysTurnsTheView(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos portal = buildPortal(helper, 0, 1);
+        // Second portal along z (2 x 3 inner blocks).
+        for (int dz = 0; dz <= 3; dz++) {
+            for (int dy = 0; dy <= 4; dy++) {
+                if (dz == 0 || dz == 3 || dy == 0 || dy == 4) {
+                    helper.setBlock(6, 1 + dy, 1 + dz, Blocks.OBSIDIAN);
+                }
+            }
+        }
+        for (int dz = 1; dz <= 2; dz++) {
+            for (int dy = 1; dy <= 3; dy++) {
+                helper.setBlock(6, 1 + dy, 1 + dz, Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, Direction.Axis.Z));
+            }
+        }
+        BlockPos other = helper.absolutePos(new BlockPos(6, 2, 2));
+        Frequencies.set(level, portal, 77);
+        Frequencies.set(level, other, 77);
+        ServerPlayer player = playerIn(helper, portal);
+        player.setYRot(180.0F);
+        player.setDeltaMovement(0, 0, -0.2);
+        TeleportTransition transition = Frequencies.travel(level, player, portal).orElseThrow().transition();
+        helper.assertTrue(transition != null, "partner found");
+        helper.assertValueEqual(-90.0F, transition.yRot(), "facing east, out of the opening");
+        helper.assertTrue(transition.deltaMovement().x > 0.1 && Math.abs(transition.deltaMovement().z) < 1.0E-6, "moving east");
+        helper.succeed();
+    }
+
+    @GameTest
     public void theSearchOnlyFindsPortalsOfTheSameColor(GameTestHelper helper) {
         BlockPos purple = buildPortal(helper, 0, 1);
         BlockPos red = buildPortal(helper, 0, 6);

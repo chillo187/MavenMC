@@ -426,16 +426,19 @@ public final class TruePortalsGameTest {
         ServerPlayer player = playerIn(helper, portal.offset(0, 0, -2));
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PortalEditor.stick()));
         helper.assertTrue(PortalStyles.particlesOf(level, portal).isEmpty(), "no own particles by default");
-        helper.assertFalse(PortalEditor.setStyle(player, portal, 99, 0, PortalStyles.SAME_COLOR), "unknown surface");
+        helper.assertFalse(PortalEditor.setStyle(player, portal, 99, 0, PortalStyles.ORIGINAL), "unknown surface");
         helper.assertFalse(PortalEditor.setStyle(player, portal, 0, 0, 99), "unknown particle colour");
-        helper.assertTrue(PortalEditor.setStyle(player, portal, PortalSurface.LAVA.ordinal(), PortalParticle.AUTO.ordinal(),
-                PortalStyles.SAME_COLOR), "lava");
+        helper.assertTrue(PortalEditor.setStyle(player, portal, PortalSurface.LAVA.ordinal(), PortalParticle.FLAME.ordinal(),
+                PortalStyles.ORIGINAL), "lava with its preset");
         helper.assertValueEqual(PortalSurface.LAVA, PortalStyles.surfaceOf(level.getBlockState(portal.above(2))), "every block of the portal");
-        helper.assertTrue(PortalStyles.particlesOf(level, portal).isEmpty(), "automatic particles need no entry");
+        helper.assertTrue(PortalStyles.particlesOf(level, portal).isEmpty(), "the preset in its original colour needs no entry");
         helper.assertTrue(PortalEditor.setStyle(player, portal, PortalSurface.LAVA.ordinal(), PortalParticle.SNOWFLAKE.ordinal(),
                 PortalColor.BLUE.ordinal()), "own particles in blue");
         helper.assertValueEqual(PortalParticle.SNOWFLAKE, PortalStyles.particlesOf(level, portal.above()).orElseThrow().particleType(), "particle");
         helper.assertValueEqual(PortalColor.BLUE.ordinal(), PortalStyles.particlesOf(level, portal).orElseThrow().color(), "particle colour");
+        helper.assertTrue(PortalEditor.setColor(player, portal, PortalColor.RED.ordinal()), "portal recoloured");
+        helper.assertValueEqual(PortalColor.BLUE.ordinal(), PortalStyles.particlesOf(level, portal).orElseThrow().color(),
+                "the particle colour stays when the portal colour changes");
         helper.assertTrue(level.getBlockState(portal).getBlock() instanceof NetherPortalBlock, "still a working portal");
         helper.succeed();
     }
@@ -681,7 +684,7 @@ public final class TruePortalsGameTest {
         return new BuildPortalPayload(control, BuildPortalPayload.BLUEPRINT, PortalForm.RECTANGLE.ordinal(), 2, 3,
                 PortalOrientation.NORTH_SOUTH.ordinal(), PortalColor.BLUE.ordinal(), "minecraft:glowstone", "Camp", -1,
                 ignition.ordinal(), item, control.north(), Direction.NORTH.get2DDataValue(),
-                PortalStyles.pack(PortalSurface.WATER, PortalParticle.AUTO, PortalStyles.SAME_COLOR));
+                PortalStyles.pack(PortalSurface.WATER, PortalParticle.SPLASH, PortalStyles.ORIGINAL));
     }
 
     private static void buildFrame(ServerLevel level, BlockPos control) {

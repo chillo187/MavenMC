@@ -130,7 +130,7 @@ public final class PortalEditor {
     /** The editor picked surface and particles (owner request 2026-12-12); checked like a colour, free like every edit. */
     public static boolean setStyle(ServerPlayer player, BlockPos pos, int surface, int particle, int particleColor) {
         if (surface < 0 || surface >= PortalSurface.values().length || particle < 0 || particle >= PortalParticle.values().length
-                || particleColor < PortalStyles.SAME_COLOR || particleColor >= PortalColor.values().length || !mayEdit(player, pos)) {
+                || particleColor < 0 || particleColor >= PortalColor.values().length || !mayEdit(player, pos)) {
             return false;
         }
         PortalStyles.restyle(player.level(), pos, PortalSurface.values()[surface]);
@@ -291,6 +291,7 @@ public final class PortalEditor {
                 label.map(PortalLabel::color).orElse(PortalLabel.WHITE), label.map(PortalLabel::range).orElse(PortalLabel.DEFAULT_RANGE),
                 label.map(PortalLabel::destination).orElse(false), frameBlock, mask, Destinations.mode(level, pos).ordinal(),
                 destinationTargets(level, pos), PortalStyles.surfaceOf(state).ordinal(),
-                particles.map(ParticleStyle::particle).orElse(0), particles.map(ParticleStyle::color).orElse(PortalStyles.SAME_COLOR), ""));
+                particles.map(ParticleStyle::particle).orElse(PortalStyles.surfaceOf(state).preset().ordinal()),
+                particles.map(ParticleStyle::color).orElse(PortalStyles.ORIGINAL), ""));
     }
 }

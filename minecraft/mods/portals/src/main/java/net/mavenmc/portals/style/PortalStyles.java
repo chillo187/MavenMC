@@ -14,7 +14,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.portals.color.PortalColor;
-import net.mavenmc.portals.color.PortalColors;
 import net.mavenmc.portals.config.PortalsConfig;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.link.PortalBox;
@@ -38,12 +37,12 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
  * property of the nether portal block and the lying portal, like the colour. Particle and particle colour are saved data
  * per portal ({@link ParticleStyleData}) that the server sends to the players of each dimension – as block-state
  * properties they would multiply the block's states. Portals without own particle settings show the look's preset in
- * the portal colour.
+ * its original colour; the particle colour is independent of the portal colour (owner feedback 2026-12-12).
  */
 public final class PortalStyles {
     public static final EnumProperty<PortalSurface> SURFACE = EnumProperty.create("portal_surface", PortalSurface.class);
-    /** Particle colour "like the portal". */
-    public static final int SAME_COLOR = -1;
+    /** Particle colour "original" (the particle's own colour, untinted). */
+    public static final int ORIGINAL = 0;
 
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final int INTERVAL = 40;
@@ -71,9 +70,9 @@ public final class PortalStyles {
 
     // ---- packed style (designer payloads and blueprints) ----
 
-    /** Look, particle and particle colour in one number; 0 = nether look, automatic particles, like the portal colour. */
+    /** Look, particle and particle colour in one number (designer payloads and blueprints). */
     public static int pack(PortalSurface surface, PortalParticle particle, int particleColor) {
-        return surface.ordinal() * 4096 + (particleColor + 1) * 64 + particle.ordinal();
+        return surface.ordinal() * 4096 + particleColor * 64 + particle.ordinal();
     }
 
     public static PortalSurface surfaceOf(int style) {
@@ -85,8 +84,8 @@ public final class PortalStyles {
     }
 
     public static int particleColorOf(int style) {
-        int color = (style / 64) % 64 - 1;
-        return color < SAME_COLOR || color >= PortalColor.values().length ? SAME_COLOR : color;
+        int color = (style / 64) % 64;
+        return color >= PortalColor.values().length ? ORIGINAL : color;
     }
 
     // ---- look (block state) ----
@@ -146,16 +145,16 @@ public final class PortalStyles {
                 .filter(s -> s.dimension().equals(dim) && s.box().overlaps(box.get())).findFirst();
     }
 
-    /** Sets the portal's particle and particle colour (automatic + like the portal removes the entry). */
+    /** Sets the portal's particle and particle colour (the look's preset in its original colour needs no entry). */
     public static boolean setParticles(ServerLevel level, BlockPos pos, PortalParticle particle, int color) {
         Optional<PortalBox> box = Frequencies.box(level, pos);
-        if (box.isEmpty() || color < SAME_COLOR || color >= PortalColor.values().length) {
+        if (box.isEmpty() || color < 0 || color >= PortalColor.values().length) {
             return false;
         }
         ParticleStyleData data = ParticleStyleData.get(level.getServer());
         String dim = key(level.dimension());
         data.styles().removeIf(s -> s.dimension().equals(dim) && s.box().overlaps(box.get()));
-        if (particle != PortalParticle.AUTO || color != SAME_COLOR) {
+        if (particle != surfaceOf(level.getBlockState(pos)).preset() || color != ORIGINAL) {
             data.styles().add(new ParticleStyle(dim, box.get(), pos.asLong(), particle.ordinal(), color));
         }
         data.setDirty();
@@ -203,24 +202,23 @@ public final class PortalStyles {
         }
     }
 
-    /** What a portal block shows (client): the particle (automatic resolved) and the colour to tint it with. */
+    /** What a portal block shows (client): the particle and the colour to tint it with (VANILLA = untinted). */
     public record Shown(PortalParticle particle, PortalColor color) {
     }
 
     public static Shown shown(BlockState state, BlockPos pos) {
-        PortalParticle particle = PortalParticle.AUTO;
-        int color = SAME_COLOR;
+        PortalParticle particle = surfaceOf(state).preset();
+        int color = ORIGINAL;
         for (PortalParticlesPayload.Entry entry : clientEntries) {
             PortalBox b = entry.box();
             if (pos.getX() >= b.minX() && pos.getX() <= b.maxX() && pos.getY() >= b.minY() && pos.getY() <= b.maxY()
                     && pos.getZ() >= b.minZ() && pos.getZ() <= b.maxZ()) {
                 particle = PortalParticle.values()[Math.floorMod(entry.particle(), PortalParticle.values().length)];
-                color = entry.color();
+                color = Math.max(ORIGINAL, entry.color());
                 break;
             }
         }
-        return new Shown(particle == PortalParticle.AUTO ? surfaceOf(state).preset() : particle,
-                color == SAME_COLOR ? PortalColors.colorOf(state) : PortalColor.values()[color]);
+        return new Shown(particle, PortalColor.values()[Math.floorMod(color, PortalColor.values().length)]);
     }
 
     // ---- travelling: a portal built at the destination takes the look and particles of the entry portal ----

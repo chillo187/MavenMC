@@ -1,0 +1,7 @@
+{
+  "parent": "true_portals:block/lying_nether_portal",
+  "textures": {
+    "particle": "true_portals:block/portal_water_black",
+    "portal": "true_portals:block/portal_water_black"
+  }
+}

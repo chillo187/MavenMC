@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/nether_portal_ew",
+  "textures": {
+    "particle": "true_portals:block/portal_end_light_gray",
+    "portal": "true_portals:block/portal_end_light_gray"
+  }
+}

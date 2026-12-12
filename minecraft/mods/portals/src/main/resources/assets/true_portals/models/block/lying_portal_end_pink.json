@@ -1,0 +1,7 @@
+{
+  "parent": "true_portals:block/lying_nether_portal",
+  "textures": {
+    "particle": "true_portals:block/portal_end_pink",
+    "portal": "true_portals:block/portal_end_pink"
+  }
+}

@@ -50,3 +50,5 @@
 - The designer previews show the colour, the portal look and the particles.
 - New designer look: settings in sections with buttons, sliders and colour grids, a turning 3D preview with zoom on the
   right; particles get their own colour; only the aimed blueprint block lights up or turns red.
+- Compact designers with one stepping button each; water, lava and end portals can be coloured; the particle colour is
+  independent of the portal colour; particles show in the 3D preview.

@@ -6,11 +6,10 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.StringRepresentable;
 
 /**
- * The particles a portal shows (owner request 2026-12-12): {@link #AUTO} follows the surface ({@link PortalSurface#preset()}),
- * the others are vanilla particles chosen in the editor. The portal colour tints them where the particle allows it.
+ * The particles a portal shows (owner request 2026-12-12): vanilla particles chosen in the editor; a portal without a choice
+ * shows its look's preset ({@link PortalSurface#preset()}). The particle colour tints them.
  */
 public enum PortalParticle implements StringRepresentable {
-    AUTO(null, false),
     PORTAL(ParticleTypes.PORTAL, false),
     REVERSE_PORTAL(ParticleTypes.REVERSE_PORTAL, false),
     FLAME(ParticleTypes.FLAME, true),

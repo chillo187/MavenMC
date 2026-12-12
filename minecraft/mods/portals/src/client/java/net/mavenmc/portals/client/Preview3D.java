@@ -85,8 +85,12 @@ final class Preview3D {
                 face(faces, p, c[0], c[1] + 1, c[2] + 0.5F, 1, 0, 0, 0, -1, 0, surfaceSprite, 0xD8FFFFFF, true);
             }
         }
-        addParticles(faces, p, model, portal, scale);
         faces.sort((a, b) -> Float.compare(a.depth(), b.depth()));
+        // Particles on top of everything, so they are always visible in the small preview.
+        List<Face> particles = new ArrayList<>();
+        addParticles(particles, p, model, portal, scale);
+        particles.sort((a, b) -> Float.compare(a.depth(), b.depth()));
+        faces.addAll(particles);
 
         graphics.enableScissor(x, y, x + w, y + h);
         var pose = graphics.pose();
@@ -202,9 +206,9 @@ final class Preview3D {
         int rgb = model.particleColor() == PortalColor.VANILLA ? PreviewParticles.defaultColor(model.particle())
                 : 0xFF000000 | Math.round(model.particleColor().red() * 255) << 16 | Math.round(model.particleColor().green() * 255) << 8
                         | Math.round(model.particleColor().blue() * 255);
-        int count = Math.min(40, Math.max(8, cells.size() * 2));
+        int count = Math.min(48, Math.max(12, cells.size() * 2));
         long now = System.currentTimeMillis();
-        float size = Math.max(2.0F, scale * 0.22F);
+        float size = Math.max(5.0F, scale * 0.45F);
         for (int k = 0; k < count; k++) {
             long clock = now + k * 613L;
             long cycle = clock / LIFE_MS;
@@ -224,7 +228,7 @@ final class Preview3D {
             float py = c[1] + fy + dy;
             float pz = c[2] + (model.lying() ? fz : 0.3F + fz * 0.4F);
             float[] s = p.apply(px, py, pz);
-            int alpha = Math.round((1.0F - t) * 255);
+            int alpha = Math.round(Math.min(1.0F, (1.0F - t) * 1.6F) * 255);
             faces.add(new Face(s[2] + 0.002F, s[0] - size / 2, s[1] - size / 2, size, 0, 0, size, sprite,
                     alpha << 24 | (rgb & 0xFFFFFF)));
         }

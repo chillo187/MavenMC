@@ -96,23 +96,293 @@
     "axis=z,portal_color=black,portal_surface=nether": {
       "model": "true_portals:block/nether_portal_black_ew"
     },
-    "axis=x,portal_surface=water": {
+    "axis=x,portal_color=vanilla,portal_surface=water": {
       "model": "true_portals:block/portal_water_ns"
     },
-    "axis=z,portal_surface=water": {
+    "axis=z,portal_color=vanilla,portal_surface=water": {
       "model": "true_portals:block/portal_water_ew"
     },
-    "axis=x,portal_surface=lava": {
+    "axis=x,portal_color=white,portal_surface=water": {
+      "model": "true_portals:block/portal_water_white_ns"
+    },
+    "axis=z,portal_color=white,portal_surface=water": {
+      "model": "true_portals:block/portal_water_white_ew"
+    },
+    "axis=x,portal_color=orange,portal_surface=water": {
+      "model": "true_portals:block/portal_water_orange_ns"
+    },
+    "axis=z,portal_color=orange,portal_surface=water": {
+      "model": "true_portals:block/portal_water_orange_ew"
+    },
+    "axis=x,portal_color=magenta,portal_surface=water": {
+      "model": "true_portals:block/portal_water_magenta_ns"
+    },
+    "axis=z,portal_color=magenta,portal_surface=water": {
+      "model": "true_portals:block/portal_water_magenta_ew"
+    },
+    "axis=x,portal_color=light_blue,portal_surface=water": {
+      "model": "true_portals:block/portal_water_light_blue_ns"
+    },
+    "axis=z,portal_color=light_blue,portal_surface=water": {
+      "model": "true_portals:block/portal_water_light_blue_ew"
+    },
+    "axis=x,portal_color=yellow,portal_surface=water": {
+      "model": "true_portals:block/portal_water_yellow_ns"
+    },
+    "axis=z,portal_color=yellow,portal_surface=water": {
+      "model": "true_portals:block/portal_water_yellow_ew"
+    },
+    "axis=x,portal_color=lime,portal_surface=water": {
+      "model": "true_portals:block/portal_water_lime_ns"
+    },
+    "axis=z,portal_color=lime,portal_surface=water": {
+      "model": "true_portals:block/portal_water_lime_ew"
+    },
+    "axis=x,portal_color=pink,portal_surface=water": {
+      "model": "true_portals:block/portal_water_pink_ns"
+    },
+    "axis=z,portal_color=pink,portal_surface=water": {
+      "model": "true_portals:block/portal_water_pink_ew"
+    },
+    "axis=x,portal_color=gray,portal_surface=water": {
+      "model": "true_portals:block/portal_water_gray_ns"
+    },
+    "axis=z,portal_color=gray,portal_surface=water": {
+      "model": "true_portals:block/portal_water_gray_ew"
+    },
+    "axis=x,portal_color=light_gray,portal_surface=water": {
+      "model": "true_portals:block/portal_water_light_gray_ns"
+    },
+    "axis=z,portal_color=light_gray,portal_surface=water": {
+      "model": "true_portals:block/portal_water_light_gray_ew"
+    },
+    "axis=x,portal_color=cyan,portal_surface=water": {
+      "model": "true_portals:block/portal_water_cyan_ns"
+    },
+    "axis=z,portal_color=cyan,portal_surface=water": {
+      "model": "true_portals:block/portal_water_cyan_ew"
+    },
+    "axis=x,portal_color=blue,portal_surface=water": {
+      "model": "true_portals:block/portal_water_blue_ns"
+    },
+    "axis=z,portal_color=blue,portal_surface=water": {
+      "model": "true_portals:block/portal_water_blue_ew"
+    },
+    "axis=x,portal_color=brown,portal_surface=water": {
+      "model": "true_portals:block/portal_water_brown_ns"
+    },
+    "axis=z,portal_color=brown,portal_surface=water": {
+      "model": "true_portals:block/portal_water_brown_ew"
+    },
+    "axis=x,portal_color=green,portal_surface=water": {
+      "model": "true_portals:block/portal_water_green_ns"
+    },
+    "axis=z,portal_color=green,portal_surface=water": {
+      "model": "true_portals:block/portal_water_green_ew"
+    },
+    "axis=x,portal_color=red,portal_surface=water": {
+      "model": "true_portals:block/portal_water_red_ns"
+    },
+    "axis=z,portal_color=red,portal_surface=water": {
+      "model": "true_portals:block/portal_water_red_ew"
+    },
+    "axis=x,portal_color=black,portal_surface=water": {
+      "model": "true_portals:block/portal_water_black_ns"
+    },
+    "axis=z,portal_color=black,portal_surface=water": {
+      "model": "true_portals:block/portal_water_black_ew"
+    },
+    "axis=x,portal_color=vanilla,portal_surface=lava": {
       "model": "true_portals:block/portal_lava_ns"
     },
-    "axis=z,portal_surface=lava": {
+    "axis=z,portal_color=vanilla,portal_surface=lava": {
       "model": "true_portals:block/portal_lava_ew"
     },
-    "axis=x,portal_surface=end": {
+    "axis=x,portal_color=white,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_white_ns"
+    },
+    "axis=z,portal_color=white,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_white_ew"
+    },
+    "axis=x,portal_color=orange,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_orange_ns"
+    },
+    "axis=z,portal_color=orange,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_orange_ew"
+    },
+    "axis=x,portal_color=magenta,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_magenta_ns"
+    },
+    "axis=z,portal_color=magenta,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_magenta_ew"
+    },
+    "axis=x,portal_color=light_blue,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_light_blue_ns"
+    },
+    "axis=z,portal_color=light_blue,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_light_blue_ew"
+    },
+    "axis=x,portal_color=yellow,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_yellow_ns"
+    },
+    "axis=z,portal_color=yellow,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_yellow_ew"
+    },
+    "axis=x,portal_color=lime,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_lime_ns"
+    },
+    "axis=z,portal_color=lime,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_lime_ew"
+    },
+    "axis=x,portal_color=pink,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_pink_ns"
+    },
+    "axis=z,portal_color=pink,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_pink_ew"
+    },
+    "axis=x,portal_color=gray,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_gray_ns"
+    },
+    "axis=z,portal_color=gray,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_gray_ew"
+    },
+    "axis=x,portal_color=light_gray,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_light_gray_ns"
+    },
+    "axis=z,portal_color=light_gray,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_light_gray_ew"
+    },
+    "axis=x,portal_color=cyan,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_cyan_ns"
+    },
+    "axis=z,portal_color=cyan,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_cyan_ew"
+    },
+    "axis=x,portal_color=blue,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_blue_ns"
+    },
+    "axis=z,portal_color=blue,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_blue_ew"
+    },
+    "axis=x,portal_color=brown,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_brown_ns"
+    },
+    "axis=z,portal_color=brown,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_brown_ew"
+    },
+    "axis=x,portal_color=green,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_green_ns"
+    },
+    "axis=z,portal_color=green,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_green_ew"
+    },
+    "axis=x,portal_color=red,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_red_ns"
+    },
+    "axis=z,portal_color=red,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_red_ew"
+    },
+    "axis=x,portal_color=black,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_black_ns"
+    },
+    "axis=z,portal_color=black,portal_surface=lava": {
+      "model": "true_portals:block/portal_lava_black_ew"
+    },
+    "axis=x,portal_color=vanilla,portal_surface=end": {
       "model": "true_portals:block/portal_end_ns"
     },
-    "axis=z,portal_surface=end": {
+    "axis=z,portal_color=vanilla,portal_surface=end": {
       "model": "true_portals:block/portal_end_ew"
+    },
+    "axis=x,portal_color=white,portal_surface=end": {
+      "model": "true_portals:block/portal_end_white_ns"
+    },
+    "axis=z,portal_color=white,portal_surface=end": {
+      "model": "true_portals:block/portal_end_white_ew"
+    },
+    "axis=x,portal_color=orange,portal_surface=end": {
+      "model": "true_portals:block/portal_end_orange_ns"
+    },
+    "axis=z,portal_color=orange,portal_surface=end": {
+      "model": "true_portals:block/portal_end_orange_ew"
+    },
+    "axis=x,portal_color=magenta,portal_surface=end": {
+      "model": "true_portals:block/portal_end_magenta_ns"
+    },
+    "axis=z,portal_color=magenta,portal_surface=end": {
+      "model": "true_portals:block/portal_end_magenta_ew"
+    },
+    "axis=x,portal_color=light_blue,portal_surface=end": {
+      "model": "true_portals:block/portal_end_light_blue_ns"
+    },
+    "axis=z,portal_color=light_blue,portal_surface=end": {
+      "model": "true_portals:block/portal_end_light_blue_ew"
+    },
+    "axis=x,portal_color=yellow,portal_surface=end": {
+      "model": "true_portals:block/portal_end_yellow_ns"
+    },
+    "axis=z,portal_color=yellow,portal_surface=end": {
+      "model": "true_portals:block/portal_end_yellow_ew"
+    },
+    "axis=x,portal_color=lime,portal_surface=end": {
+      "model": "true_portals:block/portal_end_lime_ns"
+    },
+    "axis=z,portal_color=lime,portal_surface=end": {
+      "model": "true_portals:block/portal_end_lime_ew"
+    },
+    "axis=x,portal_color=pink,portal_surface=end": {
+      "model": "true_portals:block/portal_end_pink_ns"
+    },
+    "axis=z,portal_color=pink,portal_surface=end": {
+      "model": "true_portals:block/portal_end_pink_ew"
+    },
+    "axis=x,portal_color=gray,portal_surface=end": {
+      "model": "true_portals:block/portal_end_gray_ns"
+    },
+    "axis=z,portal_color=gray,portal_surface=end": {
+      "model": "true_portals:block/portal_end_gray_ew"
+    },
+    "axis=x,portal_color=light_gray,portal_surface=end": {
+      "model": "true_portals:block/portal_end_light_gray_ns"
+    },
+    "axis=z,portal_color=light_gray,portal_surface=end": {
+      "model": "true_portals:block/portal_end_light_gray_ew"
+    },
+    "axis=x,portal_color=cyan,portal_surface=end": {
+      "model": "true_portals:block/portal_end_cyan_ns"
+    },
+    "axis=z,portal_color=cyan,portal_surface=end": {
+      "model": "true_portals:block/portal_end_cyan_ew"
+    },
+    "axis=x,portal_color=blue,portal_surface=end": {
+      "model": "true_portals:block/portal_end_blue_ns"
+    },
+    "axis=z,portal_color=blue,portal_surface=end": {
+      "model": "true_portals:block/portal_end_blue_ew"
+    },
+    "axis=x,portal_color=brown,portal_surface=end": {
+      "model": "true_portals:block/portal_end_brown_ns"
+    },
+    "axis=z,portal_color=brown,portal_surface=end": {
+      "model": "true_portals:block/portal_end_brown_ew"
+    },
+    "axis=x,portal_color=green,portal_surface=end": {
+      "model": "true_portals:block/portal_end_green_ns"
+    },
+    "axis=z,portal_color=green,portal_surface=end": {
+      "model": "true_portals:block/portal_end_green_ew"
+    },
+    "axis=x,portal_color=red,portal_surface=end": {
+      "model": "true_portals:block/portal_end_red_ns"
+    },
+    "axis=z,portal_color=red,portal_surface=end": {
+      "model": "true_portals:block/portal_end_red_ew"
+    },
+    "axis=x,portal_color=black,portal_surface=end": {
+      "model": "true_portals:block/portal_end_black_ns"
+    },
+    "axis=z,portal_color=black,portal_surface=end": {
+      "model": "true_portals:block/portal_end_black_ew"
     }
   }
 }

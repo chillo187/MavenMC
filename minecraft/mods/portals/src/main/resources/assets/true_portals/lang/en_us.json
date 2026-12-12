@@ -127,7 +127,7 @@
   "true_portals.network.empty": "This hub has no targets yet",
   "true_portals.network.target_missing": "This target no longer exists",
   "true_portals.designer.ignition.on": "Light: on",
-  "true_portals.designer.ignition.off": "Light: off (automatic)",
+  "true_portals.designer.ignition.off": "Light: off",
   "true_portals.designer.ignition_category.tools": "Tools",
   "true_portals.designer.ignition_category.liquids": "Liquids",
   "true_portals.designer.ignition_category.items": "Items",
@@ -143,12 +143,10 @@
   "true_portals.designer.reach.east": "to the east",
   "true_portals.designer.reach.west": "to the west",
   "true_portals.editor.row.particles": "Particles",
-  "true_portals.editor.surface": "Block: %s",
   "true_portals.surface.nether": "Nether",
   "true_portals.surface.water": "Water",
   "true_portals.surface.lava": "Lava",
-  "true_portals.surface.end": "End portal",
-  "true_portals.particle.auto": "Auto (%s)",
+  "true_portals.surface.end": "End",
   "true_portals.particle.portal": "Portal",
   "true_portals.particle.reverse_portal": "Reverse portal",
   "true_portals.particle.flame": "Fire",
@@ -178,5 +176,8 @@
   "true_portals.ui.pick.particle": "Particles",
   "true_portals.ui.portal_color": "Portal colour: %s",
   "true_portals.ui.particle_color": "Particle colour: %s",
-  "true_portals.editor.particle_color.same": "Like the portal"
+  "true_portals.ui.block": "Block: %s",
+  "true_portals.ui.particle": "Particles: %s",
+  "true_portals.ui.destination": "Destination: %s",
+  "true_portals.particle_color.original": "Original"
 }

@@ -3,10 +3,10 @@ package net.mavenmc.portals.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
-import java.util.function.IntFunction;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.style.PortalParticle;
 import net.mavenmc.portals.style.PortalStyles;
+import net.mavenmc.portals.style.PortalSurface;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Shared look of the portal designers (owner feedback 2026-12-12): section headers, selected-button frames, colour
- * swatches, size sliders and the choice grid (colours, particles) that replaces the controls while open.
+ * swatches, size sliders, cycling buttons and the choice grid (colours, particles) that replaces the controls while open.
  */
 final class PortalUi {
     static final int TEXT = 0xFF404040;
@@ -56,18 +56,32 @@ final class PortalUi {
         g.fill(x, y, x + size, y + size, argb);
     }
 
-    /** Swatch of a particle colour: "like the portal" shows the portal colour with an "=" on it. */
-    static void particleSwatch(GuiGraphicsExtractor g, Font font, int x, int y, int size, int particleColor, int portalColor) {
-        if (particleColor == PortalStyles.SAME_COLOR) {
-            swatch(g, x, y, size, PortalEditorScreen.SWATCH_COLORS[portalColor]);
-            g.text(font, Component.literal("="), x + (size - font.width("=")) / 2 + 1, y + (size - 8) / 2 + 1, 0xFFFFFFFF, true);
-        } else {
-            swatch(g, x, y, size, PortalEditorScreen.SWATCH_COLORS[particleColor]);
-        }
+    /** Natural colour of a look (the "vanilla" portal colour): purple for the nether portal. */
+    static int naturalColor(PortalSurface surface) {
+        return switch (surface) {
+            case NETHER -> PortalEditorScreen.SWATCH_COLORS[0];
+            case WATER -> 0xFF3F76E4;
+            case LAVA -> 0xFFE8701A;
+            case END -> 0xFF1A2A3A;
+        };
+    }
+
+    static int portalSwatch(int color, PortalSurface surface) {
+        return color == 0 ? naturalColor(surface) : PortalEditorScreen.SWATCH_COLORS[color];
+    }
+
+    /** Name of a portal colour: the natural look is "purple" for the nether portal, "original" for the others. */
+    static Component portalColorName(int color, PortalSurface surface) {
+        return color == 0 && surface != PortalSurface.NETHER ? Component.translatable("true_portals.particle_color.original")
+                : PortalEditorScreen.colorName(PortalColor.values()[color]);
+    }
+
+    static int particleSwatch(int particleColor, PortalParticle particle) {
+        return particleColor == PortalStyles.ORIGINAL ? PreviewParticles.defaultColor(particle) : PortalEditorScreen.SWATCH_COLORS[particleColor];
     }
 
     static Component particleColorName(int particleColor) {
-        return particleColor == PortalStyles.SAME_COLOR ? Component.translatable("true_portals.editor.particle_color.same")
+        return particleColor == PortalStyles.ORIGINAL ? Component.translatable("true_portals.particle_color.original")
                 : PortalEditorScreen.colorName(PortalColor.values()[particleColor]);
     }
 
@@ -106,27 +120,28 @@ final class PortalUi {
     record Choice(Component label, int swatch, int value) {
     }
 
-    /** The choices for a portal colour (original purple + 15 dyes). */
-    static List<Choice> portalColors() {
+    /** The choices for a portal colour (the look's natural colour + 15 dyes). */
+    static List<Choice> portalColors(PortalSurface surface) {
         List<Choice> list = new ArrayList<>();
         for (PortalColor color : PortalColor.values()) {
-            list.add(new Choice(PortalEditorScreen.colorName(color), PortalEditorScreen.SWATCH_COLORS[color.ordinal()], color.ordinal()));
+            list.add(new Choice(portalColorName(color.ordinal(), surface), portalSwatch(color.ordinal(), surface), color.ordinal()));
         }
         return list;
     }
 
-    /** The choices for a particle colour: "like the portal" first, then the colours. */
-    static List<Choice> particleColors(int portalColor) {
+    /** The choices for a particle colour: the particle's original colour + 15 dyes. */
+    static List<Choice> particleColors(PortalParticle particle) {
         List<Choice> list = new ArrayList<>();
-        list.add(new Choice(particleColorName(PortalStyles.SAME_COLOR), PortalEditorScreen.SWATCH_COLORS[portalColor], PortalStyles.SAME_COLOR));
-        list.addAll(portalColors());
+        for (PortalColor color : PortalColor.values()) {
+            list.add(new Choice(particleColorName(color.ordinal()), particleSwatch(color.ordinal(), particle), color.ordinal()));
+        }
         return list;
     }
 
-    static List<Choice> particles(IntFunction<Component> name) {
+    static List<Choice> particles() {
         List<Choice> list = new ArrayList<>();
         for (PortalParticle particle : PortalParticle.values()) {
-            list.add(new Choice(name.apply(particle.ordinal()), 0, particle.ordinal()));
+            list.add(new Choice(PortalEditorScreen.particleName(particle), 0, particle.ordinal()));
         }
         return list;
     }
@@ -135,11 +150,16 @@ final class PortalUi {
     record Picker(Component title, List<Choice> choices, int current, IntConsumer pick) {
     }
 
+    /** A compact button that steps through values on every click; its text shows the current value. */
+    static Button cycle(Component text, int x, int y, int w, Runnable next) {
+        return Button.builder(text, b -> next.run()).bounds(x, y, w, BUTTON).build();
+    }
+
     /** Adds the grid's buttons; returns the swatches to draw (button, colour). */
     static List<Object[]> addPicker(Picker picker, int x, int y, int w, int columns, java.util.function.Consumer<AbstractWidget> add,
                                     Runnable close) {
         List<Object[]> swatches = new ArrayList<>();
-        int gap = 3;
+        int gap = 2;
         int bw = (w - (columns - 1) * gap) / columns;
         int i = 0;
         for (Choice choice : picker.choices()) {

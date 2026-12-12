@@ -1,6 +1,5 @@
 package net.mavenmc.portals.client;
 
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.mavenmc.portals.color.PortalColor;
@@ -38,20 +37,20 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Portal designer (TP8d, reworked after the owner's look on 2026-12-12): opened by right-clicking a portal with the
- * Portal Stick. Left the settings in sections – portal look + colour, particles + their own colour, frame block (creative)
- * and name tag, destination (standard, frequency, place, network – TP5a/TP6a) – right a turning, zoomable 3D preview of
- * the portal. Colours and particles are chosen in a grid that takes the place of the settings while open. Every change
+ * Portal Stick, compact (owner feedback 2026-12-12). Left the settings in sections – portal block look + colour, particles
+ * + their own colour, frame block (creative) and name tag, destination (one button stepping through standard, frequency,
+ * place, network – TP5a/TP6a) – right a turning, zoomable 3D preview of the portal. Colours and particles are chosen in a grid that takes the place of the settings while open. Every change
  * goes to the server, which checks it and sends the portal's new state back. Fits a GUI of 270 pixels height.
  */
 public final class PortalEditorScreen extends Screen {
-    private static final int WIDTH = 400;
-    private static final int HEIGHT = 236;
+    private static final int WIDTH = 360;
+    private static final int HEIGHT = 234;
     private static final int PAD = 10;
-    private static final int LEFT_W = 236;
-    private static final int PREVIEW_X = 256;
+    private static final int LEFT_W = 196;
+    private static final int PREVIEW_X = 216;
     private static final int PREVIEW_W = 134;
-    private static final int PREVIEW_TOP = 22;
-    private static final int PREVIEW_H = 182;
+    private static final int PREVIEW_TOP = 20;
+    private static final int PREVIEW_H = 160;
     // Vanilla container colours.
     private static final int PANEL = 0xFFC6C6C6;
     private static final int LIGHT = 0xFFFFFFFF;
@@ -72,8 +71,6 @@ public final class PortalEditorScreen extends Screen {
     private Button frameButton;
     private Button colorButton;
     private Button particleColorButton;
-    private final List<Button> surfaceButtons = new ArrayList<>();
-    private final List<Button> modeButtons = new ArrayList<>();
     private PortalUi.Picker picker;
     private List<Object[]> pickerSwatches = List.of();
     private float zoom = 1.0F;
@@ -102,8 +99,6 @@ public final class PortalEditorScreen extends Screen {
     protected void init() {
         this.left = (this.width - WIDTH) / 2;
         this.top = (this.height - HEIGHT) / 2;
-        this.surfaceButtons.clear();
-        this.modeButtons.clear();
         this.pickerSwatches = List.of();
         int x = this.left + PAD;
         int bottom = this.top + HEIGHT - 28;
@@ -113,37 +108,37 @@ public final class PortalEditorScreen extends Screen {
         this.addRenderableWidget(Button.builder(Component.literal("+"), b -> zoom(0.25F)).bounds(px + 20, zy, 18, PortalUi.BUTTON).build());
 
         if (picker != null) {
-            this.pickerSwatches = PortalUi.addPicker(picker, x, this.top + 34, LEFT_W, 2, this::addRenderableWidget, this::closePicker);
+            this.pickerSwatches = PortalUi.addPicker(picker, x, this.top + 32, LEFT_W, 2, this::addRenderableWidget, this::closePicker);
             this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, b -> closePicker()).bounds(x, bottom, 76, 20).build());
             return;
         }
 
-        // Portal look + colour.
+        // Portal block: look + colour (every look can be coloured).
         int y = this.top + 42;
-        for (PortalSurface s : PortalSurface.values()) {
-            surfaceButtons.add(this.addRenderableWidget(Button.builder(surfaceName(s), b -> sendStyle(s, particle(), info.particleColor()))
-                    .bounds(x + s.ordinal() * 46, y, 44, PortalUi.BUTTON).build()));
-        }
+        this.addRenderableWidget(PortalUi.cycle(Component.translatable("true_portals.ui.block", surfaceName(surface())), x, y, 148, () -> {
+            PortalSurface next = PortalSurface.values()[(surface().ordinal() + 1) % PortalSurface.values().length];
+            // A new look brings its particles; they can be changed afterwards.
+            sendStyle(next, next.preset(), info.particleColor());
+        }));
         this.colorButton = this.addRenderableWidget(Button.builder(Component.empty(), b -> openPicker(new PortalUi.Picker(
-                        Component.translatable("true_portals.ui.pick.portal_color"), PortalUi.portalColors(), info.color(), this::pickColor)))
-                .tooltip(Tooltip.create(Component.translatable("true_portals.ui.portal_color", colorName(PortalColor.values()[info.color()]))))
-                .bounds(x + 186, y, 50, PortalUi.BUTTON).build());
+                        Component.translatable("true_portals.ui.pick.portal_color"), PortalUi.portalColors(surface()), info.color(), this::pickColor)))
+                .tooltip(Tooltip.create(Component.translatable("true_portals.ui.portal_color", PortalUi.portalColorName(info.color(), surface()))))
+                .bounds(x + 150, y, 46, PortalUi.BUTTON).build());
 
         // Particles + their own colour.
-        y += 32;
-        this.addRenderableWidget(Button.builder(particleName(particle(), surface()), b -> openPicker(new PortalUi.Picker(
-                        Component.translatable("true_portals.ui.pick.particle"),
-                        PortalUi.particles(i -> particleName(PortalParticle.values()[i], surface())), particle().ordinal(),
-                        v -> sendStyle(surface(), PortalParticle.values()[v], info.particleColor()))))
-                .bounds(x, y, 182, PortalUi.BUTTON).build());
+        y = this.top + 74;
+        this.addRenderableWidget(Button.builder(Component.translatable("true_portals.ui.particle", particleName(particle())),
+                        b -> openPicker(new PortalUi.Picker(Component.translatable("true_portals.ui.pick.particle"), PortalUi.particles(),
+                                particle().ordinal(), v -> sendStyle(surface(), PortalParticle.values()[v], info.particleColor()))))
+                .bounds(x, y, 148, PortalUi.BUTTON).build());
         this.particleColorButton = this.addRenderableWidget(Button.builder(Component.empty(), b -> openPicker(new PortalUi.Picker(
-                        Component.translatable("true_portals.ui.pick.particle_color"), PortalUi.particleColors(info.color()), info.particleColor(),
+                        Component.translatable("true_portals.ui.pick.particle_color"), PortalUi.particleColors(particle()), info.particleColor(),
                         v -> sendStyle(surface(), particle(), v))))
                 .tooltip(Tooltip.create(Component.translatable("true_portals.ui.particle_color", PortalUi.particleColorName(info.particleColor()))))
-                .bounds(x + 186, y, 50, PortalUi.BUTTON).build());
+                .bounds(x + 150, y, 46, PortalUi.BUTTON).build());
 
         // Frame block (creative) and name tag.
-        y += 32;
+        y = this.top + 106;
         boolean creative = this.minecraft.player != null && this.minecraft.player.getAbilities().instabuild;
         Button frame = Button.builder(Component.empty(), b -> this.minecraft.gui.setScreen(new FramePickerScreen(this)))
                 .bounds(x, y, 36, PortalUi.BUTTON + 2).build();
@@ -152,26 +147,23 @@ public final class PortalEditorScreen extends Screen {
                 : Component.translatable("true_portals.frame.creative_only")));
         this.frameButton = this.addRenderableWidget(frame);
         String typed = this.nameBox != null ? this.nameBox.getValue() : info.labelName();
-        this.nameBox = new EditBox(this.font, x + 41, y + 2, 145, 16, Component.translatable("true_portals.editor.label.name"));
+        this.nameBox = new EditBox(this.font, x + 41, y + 2, 105, 16, Component.translatable("true_portals.editor.label.name"));
         this.nameBox.setMaxLength(PortalLabel.MAX_NAME);
         this.nameBox.setValue(typed);
         this.addRenderableWidget(this.nameBox);
         this.addRenderableWidget(Button.builder(Component.literal("✔"), b -> applyName())
-                .tooltip(Tooltip.create(Component.translatable("true_portals.editor.label.apply"))).bounds(x + 190, y, 22, 20).build());
+                .tooltip(Tooltip.create(Component.translatable("true_portals.editor.label.apply"))).bounds(x + 150, y, 22, 20).build());
         this.addRenderableWidget(Button.builder(Component.literal("⚙"), b -> this.minecraft.gui.setScreen(new LabelSettingsScreen(this)))
-                .tooltip(Tooltip.create(Component.translatable("true_portals.editor.label.settings"))).bounds(x + 214, y, 22, 20).build());
+                .tooltip(Tooltip.create(Component.translatable("true_portals.editor.label.settings"))).bounds(x + 174, y, 22, 20).build());
 
-        // Destination: one button per mode (TP5a/TP6a), below it the controls of the chosen mode.
-        y += 34;
-        int mw = (LEFT_W - 3 * 2) / 4;
-        for (DestinationMode mode : DestinationMode.values()) {
-            modeButtons.add(this.addRenderableWidget(Button.builder(
-                    Component.translatable("true_portals.destination.mode." + mode.name().toLowerCase(java.util.Locale.ROOT)), b -> {
-                        shownMode = mode;
-                        this.rebuildWidgets();
-                    }).bounds(x + mode.ordinal() * (mw + 2), y, mw, PortalUi.BUTTON).build()));
-        }
-        y += PortalUi.BUTTON + 4;
+        // Destination: one button that steps through the modes (TP5a/TP6a), below it the controls of the shown mode.
+        y = this.top + 140;
+        this.addRenderableWidget(PortalUi.cycle(Component.translatable("true_portals.ui.destination",
+                Component.translatable("true_portals.destination.mode." + shownMode.name().toLowerCase(java.util.Locale.ROOT))), x, y, LEFT_W, () -> {
+                    shownMode = DestinationMode.of(shownMode.ordinal() + 1);
+                    this.rebuildWidgets();
+                }));
+        y += PortalUi.ROW;
         int w = LEFT_W;
         switch (shownMode) {
             case STANDARD -> {
@@ -213,7 +205,7 @@ public final class PortalEditorScreen extends Screen {
             }
         }
 
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose()).bounds(x, bottom, 76, 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose()).bounds(x, bottom, LEFT_W, 20).build());
     }
 
     private void zoom(float step) {
@@ -262,11 +254,8 @@ public final class PortalEditorScreen extends Screen {
         return Component.translatable("true_portals.surface." + surface.getSerializedName());
     }
 
-    /** "Automatic" names the particles the surface brings along. */
-    static Component particleName(PortalParticle particle, PortalSurface surface) {
-        return particle == PortalParticle.AUTO
-                ? Component.translatable("true_portals.particle.auto", Component.translatable("true_portals.particle." + surface.preset().getSerializedName()))
-                : Component.translatable("true_portals.particle." + particle.getSerializedName());
+    static Component particleName(PortalParticle particle) {
+        return Component.translatable("true_portals.particle." + particle.getSerializedName());
     }
 
     /** Sends a new colour; a linked portal asks first because the new colour removes its link. */
@@ -321,9 +310,8 @@ public final class PortalEditorScreen extends Screen {
         centered(graphics, this.font, this.title, this.left + WIDTH / 2, this.top + 8, TEXT);
         int x = this.left + PAD;
 
-        PortalParticle shownParticle = particle() == PortalParticle.AUTO ? surface().preset() : particle();
-        PortalColor shownColor = info.particleColor() == PortalStyles.SAME_COLOR ? PortalColor.values()[info.color()]
-                : PortalColor.values()[info.particleColor()];
+        PortalParticle shownParticle = particle();
+        PortalColor shownColor = PortalColor.values()[Math.floorMod(info.particleColor(), PortalColor.values().length)];
         Preview3D.draw(graphics, this.left + PREVIEW_X, this.top + PREVIEW_TOP, PREVIEW_W, PREVIEW_H,
                 new Preview3D.Model(info::portalAt, info.width(), info.height(), info.lying(), frameBlock(), surfaceState(), shownParticle,
                         shownColor), zoom);
@@ -354,11 +342,9 @@ public final class PortalEditorScreen extends Screen {
         graphics.textWithWordWrap(this.font, Component.translatable("true_portals.destination.now").append(destination()), x, this.top + 184,
                 LEFT_W, TEXT);
         super.extractRenderState(graphics, mouseX, mouseY, delta);
-        PortalUi.selected(graphics, surfaceButtons.get(surface().ordinal()));
-        PortalUi.selected(graphics, modeButtons.get(shownMode.ordinal()));
-        PortalUi.swatch(graphics, colorButton.getX() + 18, colorButton.getY() + 4, 14, SWATCH_COLORS[info.color()]);
-        PortalUi.particleSwatch(graphics, this.font, particleColorButton.getX() + 18, particleColorButton.getY() + 4, 14,
-                info.particleColor(), info.color());
+        PortalUi.swatch(graphics, colorButton.getX() + 16, colorButton.getY() + 4, 14, PortalUi.portalSwatch(info.color(), surface()));
+        PortalUi.swatch(graphics, particleColorButton.getX() + 16, particleColorButton.getY() + 4, 14,
+                PortalUi.particleSwatch(info.particleColor(), particle()));
         graphics.item(new ItemStack(frameBlock()), frameButton.getX() + (frameButton.getWidth() - 16) / 2, frameButton.getY() + 2);
     }
 

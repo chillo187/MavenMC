@@ -22,6 +22,12 @@ import net.minecraft.network.chat.Component;
 
 /** Client entry point of True Portals: the portal editor (TP8a) and name tags shown when aimed at (TP8c). */
 public final class TruePortalsClient implements ClientModInitializer {
+    public static final net.minecraft.client.KeyMapping.Category KEY_CATEGORY =
+            net.minecraft.client.KeyMapping.Category.register(net.mavenmc.portals.TruePortals.id("portals"));
+    /** Portal view feasibility test: switches the view through portals on and off (to compare the frame rate). */
+    public static final net.minecraft.client.KeyMapping VIEW_KEY = new net.minecraft.client.KeyMapping("key.true_portals.view",
+            com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD, com.mojang.blaze3d.platform.InputConstants.KEY_O, KEY_CATEGORY);
+
     @Override
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(PortalInfoPayload.TYPE, (payload, context) -> show(context.client(), payload));
@@ -52,6 +58,7 @@ public final class TruePortalsClient implements ClientModInitializer {
             AimLabelHud.clear();
             BlueprintGhosts.clear();
             net.mavenmc.portals.style.PortalStyles.clientEntries = List.of();
+            net.mavenmc.portals.client.view.PortalView.clear();
             BlueprintPlacement.cancel();
         });
         ClientTickEvents.START_CLIENT_TICK.register(BlueprintPlacement::tick);
@@ -62,10 +69,31 @@ public final class TruePortalsClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(AimLabelHud::tick);
         ClientPlayNetworking.registerGlobalReceiver(BlueprintGhostsPayload.TYPE, (payload, context) -> BlueprintGhosts.accept(payload));
+        ClientPlayNetworking.registerGlobalReceiver(net.mavenmc.portals.view.ViewLinksPayload.TYPE,
+                (payload, context) -> net.mavenmc.portals.client.view.PortalView.accept(payload));
+        LevelRenderEvents.COLLECT_SUBMITS.register(net.mavenmc.portals.client.view.PortalView::collect);
+        net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(VIEW_KEY);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (VIEW_KEY.consumeClick()) {
+                boolean on = net.mavenmc.portals.client.view.PortalView.toggle();
+                if (client.player != null) {
+                    client.player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
+                            on ? "true_portals.view.on" : "true_portals.view.off"));
+                }
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(net.mavenmc.portals.style.PortalParticlesPayload.TYPE,
                 (payload, context) -> net.mavenmc.portals.style.PortalStyles.clientEntries = List.copyOf(payload.entries()));
         LevelRenderEvents.COLLECT_SUBMITS.register(GhostRenderer::collect);
         HudElementRegistry.addLast(TruePortals.id("blueprint_placement"), BlueprintPlacement::hud);
+        HudElementRegistry.addLast(TruePortals.id("portal_view"), (graphics, delta) -> {
+            if (net.mavenmc.portals.client.view.PortalView.lastMillis() > 0) {
+                net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                graphics.text(mc.font, net.minecraft.network.chat.Component.translatable("true_portals.view.stats",
+                        String.format("%.1f", net.mavenmc.portals.client.view.PortalView.lastMillis()),
+                        String.format("%.1f", net.mavenmc.portals.client.view.PortalView.averageMillis())), 4, 4, 0xFFFFFF55, true);
+            }
+        });
     }
 
     /** Opens the editor, or refreshes it when it already shows this portal (after a change). */

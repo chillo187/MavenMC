@@ -1,0 +1,235 @@
+package net.mavenmc.portals.client.view;
+
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import java.util.List;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.mavenmc.portals.TruePortals;
+import net.mavenmc.portals.link.PortalBox;
+import net.mavenmc.portals.view.ViewLinksPayload;
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Portal view feasibility test (owner 2026-12-12): one portal shows live what is behind its partner portal.
+ *
+ * <p>How: before the normal level picture, the level is drawn a second time into an own render target, from a camera
+ * that stands where the player would stand relative to the partner portal. Then the portal's surface is drawn with that
+ * picture, each point taking the pixel at the same place on screen – so it looks like a window to the other end. Only
+ * the nearest visible linked portal is drawn, only in the same dimension, no portals inside portals.
+ */
+public final class PortalView {
+    private static final Logger LOGGER = LoggerFactory.getLogger("true_portals/portal_view");
+    private static final Identifier TEXTURE_ID = TruePortals.id("portal_view");
+    private static final double RANGE = 48;
+    private static final int SUBDIVISIONS = 4;
+
+    private static List<ViewLinksPayload.Link> links = List.of();
+    private static boolean enabled = true;
+    /** True while the second picture is drawn (the main render target is swapped meanwhile). */
+    private static boolean rendering;
+    private static PortalCamera camera;
+    private static TextureTarget target;
+    private static PortalViewTexture texture;
+    /** The portal whose surface shows the picture in this frame, or null. */
+    private static ViewLinksPayload.Link shown;
+    private static long lastNanos;
+    private static long totalNanos;
+    private static int frames;
+
+    private PortalView() {
+    }
+
+    public static void accept(ViewLinksPayload payload) {
+        links = List.copyOf(payload.links());
+    }
+
+    public static void clear() {
+        links = List.of();
+        shown = null;
+    }
+
+    public static boolean toggle() {
+        enabled = !enabled;
+        return enabled;
+    }
+
+    public static boolean enabled() {
+        return enabled;
+    }
+
+    public static boolean rendering() {
+        return rendering;
+    }
+
+    /** The render target the level is drawn into while the second picture is made. */
+    public static RenderTarget swappedTarget() {
+        return rendering ? target : null;
+    }
+
+    /** Time of the last second picture in milliseconds (0 without one). */
+    public static double lastMillis() {
+        return lastNanos / 1_000_000.0;
+    }
+
+    /** Average time per second picture since the start, in milliseconds. */
+    public static double averageMillis() {
+        return frames == 0 ? 0 : totalNanos / 1_000_000.0 / frames;
+    }
+
+    /** Called at the start of {@code GameRenderer.renderLevel}: draws the second picture if a linked portal is in view. */
+    public static void beforeLevel(GameRenderer gameRenderer) {
+        shown = null;
+        lastNanos = 0;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (rendering || !enabled || links.isEmpty() || minecraft.level == null || minecraft.player == null) {
+            return;
+        }
+        LevelRenderState state = gameRenderer.gameRenderState().levelRenderState;
+        CameraRenderState main = state.cameraRenderState;
+        if (main == null || main.cullFrustum == null) {
+            return;
+        }
+        Vec3 eye = gameRenderer.mainCamera().position();
+        ViewLinksPayload.Link best = null;
+        double bestDistance = RANGE * RANGE;
+        for (ViewLinksPayload.Link link : links) {
+            AABB box = aabb(link.from());
+            double distance = box.getCenter().distanceToSqr(eye);
+            if (distance < bestDistance && main.cullFrustum.isVisible(box)) {
+                best = link;
+                bestDistance = distance;
+            }
+        }
+        if (best == null) {
+            return;
+        }
+        long start = System.nanoTime();
+        RenderTarget mainTarget = gameRenderer.mainRenderTarget();
+        if (target == null || target.width != mainTarget.width || target.height != mainTarget.height) {
+            if (target != null) {
+                target.destroyBuffers();
+            }
+            target = new TextureTarget("true_portals portal view", mainTarget.width, mainTarget.height, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
+            if (texture == null) {
+                texture = new PortalViewTexture();
+                minecraft.getTextureManager().register(TEXTURE_ID, texture);
+            }
+            texture.bind(target, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+        }
+        if (camera == null) {
+            camera = new PortalCamera();
+        }
+        DeltaTracker delta = minecraft.getDeltaTracker();
+        float partial = delta.getGameTimeDeltaPartialTick(true);
+        rendering = true;
+        try {
+            camera.setLevel(minecraft.level);
+            camera.offset(aabb(best.to()).getCenter().subtract(aabb(best.from()).getCenter()));
+            camera.update(delta);
+            CameraRenderState view = new CameraRenderState();
+            camera.extractRenderState(view, delta);
+            view.fogType = main.fogType;
+            view.fogData = main.fogData;
+            minecraft.levelExtractor.extract(delta, camera, partial);
+            state.cameraRenderState = view;
+            gameRenderer.renderLevel();
+        } catch (RuntimeException e) {
+            LOGGER.error("Portal view failed, switched off", e);
+            enabled = false;
+        } finally {
+            rendering = false;
+            state.cameraRenderState = main;
+            minecraft.levelExtractor.extract(delta, gameRenderer.mainCamera(), partial);
+            state.cameraRenderState = main;
+        }
+        shown = best;
+        lastNanos = System.nanoTime() - start;
+        totalNanos += lastNanos;
+        frames++;
+    }
+
+    /** Draws the surface of the shown portal with the second picture (level submit phase of the main picture). */
+    public static void collect(LevelRenderContext context) {
+        ViewLinksPayload.Link link = shown;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (link == null || rendering || texture == null) {
+            return;
+        }
+        CameraRenderState cam = minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
+        Camera main = minecraft.gameRenderer.mainCamera();
+        Vec3 c = main.position();
+        Matrix4f viewProj = new Matrix4f(cam.projectionMatrix).mul(cam.viewRotationMatrix);
+        PortalBox b = link.from();
+        boolean alongX = b.minZ() == b.maxZ();
+        boolean lying = b.minY() == b.maxY() && !(b.minX() == b.maxX()) && !alongX;
+        RenderType type = RenderTypes.text(TEXTURE_ID);
+        PoseStack poseStack = context.poseStack();
+        poseStack.pushPose();
+        poseStack.translate(-c.x, -c.y, -c.z);
+        context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, consumer) -> {
+            if (lying) {
+                double y = b.minY() + 0.5;
+                quads(consumer, pose, viewProj, c, b.minX(), y, b.minZ(), b.maxX() + 1 - b.minX(), 0, 0, 0, 0, b.maxZ() + 1 - b.minZ());
+            } else if (alongX) {
+                for (double z : new double[] {b.minZ() + 0.36, b.minZ() + 0.64}) {
+                    quads(consumer, pose, viewProj, c, b.minX(), b.minY(), z, b.maxX() + 1 - b.minX(), 0, 0, 0, b.maxY() + 1 - b.minY(), 0);
+                }
+            } else {
+                for (double x : new double[] {b.minX() + 0.36, b.minX() + 0.64}) {
+                    quads(consumer, pose, viewProj, c, x, b.minY(), b.minZ(), 0, 0, b.maxZ() + 1 - b.minZ(), 0, b.maxY() + 1 - b.minY(), 0);
+                }
+            }
+        });
+        poseStack.popPose();
+    }
+
+    /** A grid of small quads over the area origin + s·u + t·v; texture coordinates = the vertex's place on screen. */
+    private static void quads(VertexConsumer consumer, PoseStack.Pose pose, Matrix4f viewProj, Vec3 cam, double ox, double oy, double oz,
+                              double ux, double uy, double uz, double vx, double vy, double vz) {
+        int nu = (int) Math.max(1, Math.round(Math.abs(ux + uy + uz))) * SUBDIVISIONS;
+        int nv = (int) Math.max(1, Math.round(Math.abs(vx + vy + vz))) * SUBDIVISIONS;
+        for (int i = 0; i < nu; i++) {
+            for (int j = 0; j < nv; j++) {
+                double s0 = (double) i / nu;
+                double s1 = (double) (i + 1) / nu;
+                double t0 = (double) j / nv;
+                double t1 = (double) (j + 1) / nv;
+                vertex(consumer, pose, viewProj, cam, ox + ux * s0 + vx * t0, oy + uy * s0 + vy * t0, oz + uz * s0 + vz * t0);
+                vertex(consumer, pose, viewProj, cam, ox + ux * s1 + vx * t0, oy + uy * s1 + vy * t0, oz + uz * s1 + vz * t0);
+                vertex(consumer, pose, viewProj, cam, ox + ux * s1 + vx * t1, oy + uy * s1 + vy * t1, oz + uz * s1 + vz * t1);
+                vertex(consumer, pose, viewProj, cam, ox + ux * s0 + vx * t1, oy + uy * s0 + vy * t1, oz + uz * s0 + vz * t1);
+            }
+        }
+    }
+
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, Matrix4f viewProj, Vec3 cam, double x, double y, double z) {
+        Vector4f clip = viewProj.transform(new Vector4f((float) (x - cam.x), (float) (y - cam.y), (float) (z - cam.z), 1.0F));
+        float w = Math.abs(clip.w) < 1.0E-4F ? 1.0E-4F : clip.w;
+        float u = clip.x / w * 0.5F + 0.5F;
+        float v = 0.5F - clip.y / w * 0.5F;
+        consumer.addVertex(pose, (float) x, (float) y, (float) z).setColor(255, 255, 255, 255).setUv(u, v).setLight(0xF000F0);
+    }
+
+    private static AABB aabb(PortalBox b) {
+        return new AABB(b.minX(), b.minY(), b.minZ(), b.maxX() + 1, b.maxY() + 1, b.maxZ() + 1);
+    }
+}

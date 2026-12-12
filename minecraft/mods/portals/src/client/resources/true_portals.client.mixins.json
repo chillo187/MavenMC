@@ -3,6 +3,8 @@
   "package": "net.mavenmc.portals.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "CameraViewMixin",
+    "GameRendererViewMixin",
     "HudMixin",
     "LevelLoadingScreenMixin",
     "PortalParticleMixin",

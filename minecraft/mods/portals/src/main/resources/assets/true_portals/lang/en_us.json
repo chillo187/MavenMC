@@ -179,5 +179,10 @@
   "true_portals.particle_color.original": "Original",
   "true_portals.ui.label.frame": "Frame",
   "true_portals.ui.label.name_tag": "Name tag",
-  "true_portals.ui.label.ignition": "Lighting"
+  "true_portals.ui.label.ignition": "Lighting",
+  "key.true_portals.view": "Portal view on/off (test)",
+  "key.category.true_portals.portals": "True Portals",
+  "true_portals.view.on": "Portal view: on",
+  "true_portals.view.off": "Portal view: off",
+  "true_portals.view.stats": "Portal view: %s ms (avg %s ms)"
 }

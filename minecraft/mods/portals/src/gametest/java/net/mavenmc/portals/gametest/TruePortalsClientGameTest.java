@@ -60,6 +60,7 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
 
             BlockPos spawn = world.getServer().computeOnServer(server -> player(server.getPlayerList().getPlayers()).blockPosition());
             int y = spawn.getY();
+            portalView(context, world, spawn);
             // Portal A: frame x+4..x+7, z+4; inner blocks x+5..x+6, y+1..y+3.
             int ax = spawn.getX() + 4;
             int az = spawn.getZ() + 4;
@@ -264,6 +265,46 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             waitForDimension(context, world, NETHER);
             LOGGER.info("[client-gametest] True Portals: smart return, fixed links, free and lying shapes, vanilla fallback and riding through portals work");
         }
+    }
+
+    /**
+     * Portal view feasibility test (owner 2026-12-12): two portals with the same frequency 50 blocks apart; behind the
+     * second one stands a gold wall with a diamond pillar. Looking at the first portal must show that wall.
+     */
+    private static void portalView(ClientGameTestContext context, TestSingleplayerContext world, BlockPos spawn) {
+        int y = spawn.getY();
+        int ax = spawn.getX() - 20;
+        int bx = spawn.getX() + 30;
+        int z = spawn.getZ() - 30;
+        world.getServer().runCommand("forceload add " + ax + " " + z + " " + bx + " " + z);
+        context.waitTicks(20);
+        world.getServer().runCommand(frame(ax, y, z));
+        world.getServer().runCommand(light(ax, y, z));
+        world.getServer().runCommand(frame(bx, y, z));
+        world.getServer().runCommand(light(bx, y, z));
+        world.getServer().runCommand("fill " + (bx - 3) + " " + y + " " + (z - 6) + " " + (bx + 7) + " " + (y + 6) + " " + (z - 6) + " minecraft:gold_block");
+        world.getServer().runCommand("fill " + (bx + 1) + " " + y + " " + (z - 4) + " " + (bx + 2) + " " + (y + 4) + " " + (z - 4) + " minecraft:diamond_block");
+        world.getServer().runCommand("fill " + (ax - 3) + " " + y + " " + (z - 6) + " " + (ax + 7) + " " + (y + 6) + " " + (z - 6) + " minecraft:redstone_block");
+        world.getServer().runOnServer(server -> {
+            net.mavenmc.portals.frequency.Frequencies.set(server.overworld(), new BlockPos(ax + 1, y + 1, z), 4242);
+            net.mavenmc.portals.frequency.Frequencies.set(server.overworld(), new BlockPos(bx + 1, y + 1, z), 4242);
+        });
+        world.getServer().runCommand("tp @a " + (ax + 2) + " " + y + " " + (z + 7) + " 180 0");
+        context.waitTicks(80);
+        world.getConnection().waitForChunksRender();
+        context.takeScreenshot("true_portals-view-on");
+        world.getServer().runCommand("tp @a " + (ax + 5) + " " + y + " " + (z + 5) + " 150 10");
+        context.waitTicks(20);
+        context.takeScreenshot("true_portals-view-angle");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
+        context.waitTicks(5);
+        context.takeScreenshot("true_portals-view-off");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
+        context.waitTicks(10);
+        context.runOnClient(client -> LOGGER.info("[portal_view] last {} ms, average {} ms",
+                net.mavenmc.portals.client.view.PortalView.lastMillis(), net.mavenmc.portals.client.view.PortalView.averageMillis()));
+        world.getServer().runCommand("tp @a " + spawn.getX() + " " + y + " " + spawn.getZ() + " 0 0");
+        context.waitTicks(20);
     }
 
     private static ServerPlayer player(java.util.List<ServerPlayer> players) {

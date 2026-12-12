@@ -179,5 +179,10 @@
   "true_portals.particle_color.original": "Original",
   "true_portals.ui.label.frame": "Rahmen",
   "true_portals.ui.label.name_tag": "Namensschild",
-  "true_portals.ui.label.ignition": "Anzünden"
+  "true_portals.ui.label.ignition": "Anzünden",
+  "key.true_portals.view": "Portal-Durchblick an/aus (Test)",
+  "key.category.true_portals.portals": "True Portals",
+  "true_portals.view.on": "Portal-Durchblick: an",
+  "true_portals.view.off": "Portal-Durchblick: aus",
+  "true_portals.view.stats": "Portal-Durchblick: %s ms (Ø %s ms)"
 }

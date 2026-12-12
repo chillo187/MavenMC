@@ -212,10 +212,14 @@ public final class PortalView {
             RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(0, 0, 0, 1),
                     target.getDepthTexture(), RenderSystem.DEFAULT_DEPTH_CLEAR_VALUE);
             camera.update(delta);
-            CameraRenderState view = new CameraRenderState();
-            camera.extractRenderState(view, delta);
-            view.fogType = main.fogType;
-            view.fogData = main.fogData;
+            // The main camera state with the portal camera's position and frustum: a freshly extracted state lacks values
+            // that the game fills in elsewhere (the level then draws only the sky).
+            CameraRenderState own = new CameraRenderState();
+            camera.extractRenderState(own, delta);
+            CameraRenderState view = copy(main);
+            view.pos = own.pos;
+            view.blockPos = own.blockPos;
+            view.cullFrustum = own.cullFrustum;
             // The level is not extracted a second time: that would move the section grid to the other end and back every
             // frame. Only the list of sections to draw is taken for the portal camera's frustum from the same graph.
             LevelRenderer levelRenderer = minecraft.levelRenderer;
@@ -374,6 +378,23 @@ public final class PortalView {
         }
         consumer.addVertex(pose, (float) x, (float) y, (float) z).setColor(255, 255, 255, 255).setUv(u, v)
                 .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0, 1, 0);
+    }
+
+    /** Field-by-field copy of a camera render state (the class has no copy method). */
+    private static CameraRenderState copy(CameraRenderState from) {
+        CameraRenderState to = new CameraRenderState();
+        for (java.lang.reflect.Field field : CameraRenderState.class.getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(field.getModifiers()) || java.lang.reflect.Modifier.isFinal(field.getModifiers())) {
+                continue;
+            }
+            try {
+                field.setAccessible(true);
+                field.set(to, field.get(from));
+            } catch (ReflectiveOperationException e) {
+                LOGGER.warn("Cannot copy camera field {}", field.getName());
+            }
+        }
+        return to;
     }
 
     private static AABB aabb(PortalBox b) {

@@ -7,7 +7,6 @@ accepted 2026-12-10 – **0.1.0 complete**, not released (release only with owne
 decimals switch, spec 25) accepted 2026-12-10.
 
 ## Requests to other chats
-- (none)
 - **Answer to True Combat (2026-12-12), training dummy name tags:** the "Training Dummy" name does not come from
   True HealthBar. `true_weapons:training_dummy` is on True HealthBar's default block list, so it draws no bar and no
   name for dummies. The name is vanilla behaviour: `TrainingDummy` extends `LivingEntity` (not `Mob`) and

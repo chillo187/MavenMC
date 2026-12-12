@@ -514,7 +514,7 @@ public final class TruePortalsGameTest {
         helper.assertValueEqual("true_portals.editor.dimension.nether", toNether.dimension(), "overworld portal leads to the nether");
         Frequencies.set(level, a, 4713);
         Frequencies.set(level, b, 4713);
-        PortalLabels.set(level, b, "Village", PortalLabel.RED, 16, false);
+        PortalLabels.set(level, b, "Village", "red", 16, false);
         LabelText toB = PortalLabels.text(level, PortalLabels.of(level, a).orElseThrow());
         helper.assertValueEqual("Village", toB.text(), "with frequency: the counterpart's name");
         helper.assertValueEqual(0xFF0000, PortalLabels.text(level, PortalLabels.of(level, b).orElseThrow()).rgb(), "red text");

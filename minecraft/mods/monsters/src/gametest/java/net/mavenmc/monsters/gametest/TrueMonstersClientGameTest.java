@@ -80,6 +80,25 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
                     client.player.getBoundingBox().inflate(16)).stream().anyMatch(MagmaMonitor::isBreathingFire));
             world.getServer().runOnServer(server -> monitor(server).stopFireBreath());
 
+            // Walk animation (owner feedback 2026-12-13): the monitor (no AI) is pushed along its facing, so the client
+            // plays the walk cycle from the movement.
+            turn(world, 90.0F);
+            world.getServer().runOnServer(server -> monitor(server).setPos(monitor(server).position().add(1.5, 0, 0)));
+            context.waitTicks(5);
+            for (int i = 0; i < 24; i++) {
+                world.getServer().runOnServer(server -> {
+                    MagmaMonitor walker = monitor(server);
+                    walker.setPos(walker.position().add(-0.12, 0, 0));
+                });
+                context.waitTicks(1);
+                if (i == 12 || i == 17) {
+                    dump(context, "magma-monitor-walk-" + i);
+                }
+            }
+            float walkSpeed = context.computeOnClient(client -> client.level.getEntitiesOfClass(MagmaMonitor.class,
+                    client.player.getBoundingBox().inflate(16)).getFirst().walkAnimation.speed());
+            LOGGER.info("[client-gametest] walk animation speed while moving: {}", walkSpeed);
+
             world.getServer().runOnServer(server -> command(server, "time set 18000"));
             turn(world, 135.0F);
             context.waitTicks(30);

@@ -8,6 +8,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -50,6 +52,17 @@ public final class TrueMonstersGameTest {
         helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(MagmaMonitors.spawnEgg), MagmaMonitors.MAGMA_MONITOR),
                 "spawn egg does not spawn the Magma Monitor");
         helper.succeed();
+    }
+
+    /** Owner decision 2026-12-13: always aggressive – it targets a survival player it can see without being hurt. */
+    @GameTest
+    public void magmaMonitorHuntsPlayersOnSight(GameTestHelper helper) {
+        MagmaMonitor monitor = helper.spawn(MagmaMonitors.MAGMA_MONITOR, new BlockPos(2, 1, 2));
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos at = helper.absolutePos(new BlockPos(2, 1, 6));
+        player.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        helper.succeedWhen(() -> helper.assertTrue(monitor.getTarget() == player, "the Magma Monitor does not target the player"));
     }
 
     @GameTest

@@ -311,8 +311,23 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             net.mavenmc.portals.client.view.PortalView.debugZeroOffset = false;
             net.mavenmc.portals.client.view.PortalView.debugMainTarget = true;
         });
+        context.runOnClient(client -> {
+            net.mavenmc.portals.client.view.PortalView.debugZeroOffset = true;
+            net.mavenmc.portals.client.view.PortalView.debugKeepLists = true;
+            net.mavenmc.portals.client.view.PortalView.debugMainCameraState = true;
+        });
         context.waitTicks(5);
-        context.takeScreenshot("true_portals-view-maintarget");
+        context.takeScreenshot("true_portals-view-mt-a-same");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.debugMainCameraState = false);
+        context.waitTicks(5);
+        context.takeScreenshot("true_portals-view-mt-b-camstate");
+        context.runOnClient(client -> {
+            net.mavenmc.portals.client.view.PortalView.debugMainCameraState = true;
+            net.mavenmc.portals.client.view.PortalView.debugKeepLists = false;
+        });
+        context.waitTicks(5);
+        context.takeScreenshot("true_portals-view-mt-c-lists");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.debugMainCameraState = false);
         context.runOnClient(client -> {
             net.mavenmc.portals.client.view.PortalView.debugZeroOffset = true;
             net.mavenmc.portals.client.view.PortalView.debugMainTarget = false;

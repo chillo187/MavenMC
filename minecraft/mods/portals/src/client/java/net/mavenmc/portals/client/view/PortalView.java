@@ -134,6 +134,8 @@ public final class PortalView {
     public static boolean debugPlainUv;
     /** Debug: draw the other end straight into the main picture and skip the normal level picture. */
     public static boolean debugMainTarget;
+    public static boolean debugKeepLists;
+    public static boolean debugMainCameraState;
     private static int debugUvLogs;
     private static double plainU;
     private static double plainV;
@@ -221,9 +223,11 @@ public final class PortalView {
             visibleBackup.addAll(levelRenderer.visibleSections());
             nearbyBackup.clear();
             nearbyBackup.addAll(levelRenderer.nearbyVisibleSections());
-            levelRenderer.visibleSections().clear();
-            levelRenderer.nearbyVisibleSections().clear();
-            levelRenderer.sectionOcclusionGraph().addSectionsInFrustum(camera.getCullFrustum(), levelRenderer.visibleSections(),
+            if (!debugKeepLists) {
+                levelRenderer.visibleSections().clear();
+                levelRenderer.nearbyVisibleSections().clear();
+            }
+            if (!debugKeepLists) levelRenderer.sectionOcclusionGraph().addSectionsInFrustum(camera.getCullFrustum(), levelRenderer.visibleSections(),
                     levelRenderer.nearbyVisibleSections());
             if (debugPasses < 3) {
                 LOGGER.info("sections: main {} / {}, portal {} / {}, camera {} frustum cam {} {} {}", visibleBackup.size(), nearbyBackup.size(),
@@ -235,7 +239,7 @@ public final class PortalView {
                 levelRenderer.visibleSections().addAll(visibleBackup);
                 levelRenderer.nearbyVisibleSections().addAll(nearbyBackup);
             }
-            state.cameraRenderState = view;
+            state.cameraRenderState = debugMainCameraState ? main : view;
             // Terrain is placed relative to the camera position in the global shader settings: give the second picture
             // its own copy with the portal camera's position, then switch back.
             mainGlobals = RenderSystem.getGlobalSettingsUniform();

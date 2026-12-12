@@ -26,3 +26,4 @@
 - Portal designer replaces the editor tabs: live preview of the portal, rows for colour, frame, name, frequency and
   destination; the frame block can be changed in creative mode (full solid blocks). Portal Stick recipe: stick +
   obsidian + ender pearl (TP8d).
+- Frame block list with the creative inventory's categories as tabs, search inside a tab, current block marked (TP8e).

@@ -64,5 +64,6 @@
   "true_portals.editor.destination.standard": "Oberwelt ↔ Nether (Smart Return %s)",
   "true_portals.editor.destination.frequency": "Gegenstück: %s · %s / %s / %s",
   "true_portals.frame.creative_only": "Rahmen ändern geht nur im Kreativ-Modus",
-  "true_portals.frame.not_allowed": "Dieser Block kann kein Portalrahmen sein"
+  "true_portals.frame.not_allowed": "Dieser Block kann kein Portalrahmen sein",
+  "true_portals.editor.frame.all": "Alle Blöcke"
 }

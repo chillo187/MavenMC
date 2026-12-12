@@ -424,10 +424,17 @@ public final class PortalView {
         if (depthConvention == 1) {
             // Reversed depth (near = 1, far = 0, far plane at infinity): near plane = row 4 - row 3, so row 3 becomes
             // row 4 - a·plane; a puts the far plane through the farthest frustum corner (at a small depth value).
-            Vector4f q = inverse.transform(new Vector4f(Math.signum(plane.x), Math.signum(plane.y), 1.0E-4F, 1));
             Vector4f row4 = new Vector4f(m.m03(), m.m13(), m.m23(), m.m33());
-            float a = row4.dot(q) / plane.dot(q);
-            if (!(a > 0) || !Float.isFinite(a)) {
+            // a may not cut off any far frustum corner that lies behind the portal plane: the smallest such value.
+            float a = Float.MAX_VALUE;
+            for (int corner = 0; corner < 4; corner++) {
+                Vector4f q = inverse.transform(new Vector4f((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, 1.0E-4F, 1));
+                float side = plane.dot(q);
+                if (side > 0) {
+                    a = Math.min(a, row4.dot(q) / side);
+                }
+            }
+            if (!(a > 0) || !Float.isFinite(a) || a == Float.MAX_VALUE) {
                 return projection;
             }
             m.m02(row4.x - a * plane.x);

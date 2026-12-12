@@ -20,6 +20,9 @@ import net.mavenmc.portals.design.PortalForm;
 import net.mavenmc.portals.design.PortalOrientation;
 import net.mavenmc.portals.frame.PortalFrames;
 import net.mavenmc.portals.frequency.Frequencies;
+import net.mavenmc.portals.style.PortalParticle;
+import net.mavenmc.portals.style.PortalStyles;
+import net.mavenmc.portals.style.PortalSurface;
 import net.mavenmc.portals.label.LabelText;
 import net.mavenmc.portals.label.PortalLabel;
 import net.mavenmc.portals.label.PortalLabels;
@@ -416,6 +419,24 @@ public final class TruePortalsGameTest {
     }
 
     @GameTest
+    public void theEditorChangesSurfaceAndParticlesOfTheWholePortal(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos portal = buildPortal(helper, 0, 1);
+        ServerPlayer player = playerIn(helper, portal.offset(0, 0, -2));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PortalEditor.stick()));
+        helper.assertValueEqual(PortalParticle.PORTAL, PortalStyles.effectiveParticle(level.getBlockState(portal)), "nether default");
+        helper.assertFalse(PortalEditor.setStyle(player, portal, 99, 0), "unknown surface");
+        helper.assertTrue(PortalEditor.setStyle(player, portal, PortalSurface.LAVA.ordinal(), PortalParticle.AUTO.ordinal()), "lava");
+        BlockState top = level.getBlockState(portal.above(2));
+        helper.assertValueEqual(PortalSurface.LAVA, PortalStyles.surfaceOf(top), "every block of the portal");
+        helper.assertValueEqual(PortalParticle.FLAME, PortalStyles.effectiveParticle(top), "lava preset: fire");
+        helper.assertTrue(PortalEditor.setStyle(player, portal, PortalSurface.LAVA.ordinal(), PortalParticle.SNOWFLAKE.ordinal()), "own particles");
+        helper.assertValueEqual(PortalParticle.SNOWFLAKE, PortalStyles.effectiveParticle(level.getBlockState(portal.above())), "chosen particles");
+        helper.assertTrue(level.getBlockState(portal).getBlock() instanceof NetherPortalBlock, "still a working portal");
+        helper.succeed();
+    }
+
+    @GameTest
     public void theSearchOnlyFindsPortalsOfTheSameColor(GameTestHelper helper) {
         BlockPos purple = buildPortal(helper, 0, 1);
         BlockPos red = buildPortal(helper, 0, 6);
@@ -499,14 +520,15 @@ public final class TruePortalsGameTest {
     }
 
     @GameTest
-    public void aNameTagFloatsAboveThePortalAndGoesWithIt(GameTestHelper helper) {
+    public void aNameTagFloatsInThePortalAndGoesWithIt(GameTestHelper helper) {
         BlockPos portal = buildPortal(helper, 0, 1);
         ServerLevel level = helper.getLevel();
         helper.assertFalse(PortalLabels.set(level, portal, "   ", PortalLabel.WHITE, 16, false) && PortalLabels.of(level, portal).isPresent(),
                 "an empty name makes no tag");
         helper.assertTrue(PortalLabels.set(level, portal, "Village", PortalLabel.PORTAL, 16, false), "tag set");
         helper.assertValueEqual(1, labelsNear(helper, portal).size(), "one floating text");
-        helper.assertTrue(labelsNear(helper, portal).get(0).getY() > portal.getY() + 3, "above the top frame");
+        double y = labelsNear(helper, portal).get(0).getY();
+        helper.assertTrue(y > portal.getY() && y < portal.getY() + 3, "in the middle of the portal");
         helper.assertTrue(PortalLabels.set(level, portal, "Village", PortalLabel.WHITE, 0, false), "only when aimed at");
         helper.assertValueEqual(0, labelsNear(helper, portal).size(), "no floating text when only aimed at");
         helper.assertTrue(PortalLabels.set(level, portal, "Village", PortalLabel.WHITE, 32, false), "visible again");
@@ -572,7 +594,7 @@ public final class TruePortalsGameTest {
     private static BuildPortalPayload design(BlockPos control, PortalForm form, int w, int h, PortalOrientation orientation, PortalColor color,
                                              String frame) {
         return new BuildPortalPayload(control, BuildPortalPayload.BUILD, form.ordinal(), w, h, orientation.ordinal(), color.ordinal(), frame,
-                "Gate", -1, 0, "minecraft:ender_eye", control, Direction.NORTH.get2DDataValue());
+                "Gate", -1, 0, "minecraft:ender_eye", control, Direction.NORTH.get2DDataValue(), 0);
     }
 
     @GameTest
@@ -654,7 +676,8 @@ public final class TruePortalsGameTest {
     private static BuildPortalPayload blueprint(BlockPos control, Ignition ignition, String item) {
         return new BuildPortalPayload(control, BuildPortalPayload.BLUEPRINT, PortalForm.RECTANGLE.ordinal(), 2, 3,
                 PortalOrientation.NORTH_SOUTH.ordinal(), PortalColor.BLUE.ordinal(), "minecraft:glowstone", "Camp", -1,
-                ignition.ordinal(), item, control.north(), Direction.NORTH.get2DDataValue());
+                ignition.ordinal(), item, control.north(), Direction.NORTH.get2DDataValue(),
+                PortalStyles.pack(PortalSurface.WATER, PortalParticle.AUTO));
     }
 
     private static void buildFrame(ServerLevel level, BlockPos control) {
@@ -683,7 +706,7 @@ public final class TruePortalsGameTest {
         BlockState surface = level.getBlockState(inside);
         helper.assertTrue(surface.getBlock() instanceof NetherPortalBlock, "lit: the portal opened");
         helper.assertValueEqual(PortalColor.BLUE, PortalColors.colorOf(surface), "blueprint colour");
-        helper.assertTrue(level.getBlockState(control).is(PortalDesigner.block()), "the control block stays");
+        helper.assertTrue(level.getBlockState(control).isAir(), "the control block disappears with the finished portal");
         helper.assertTrue(Blueprints.at(level, control).isEmpty(), "blueprint done");
         helper.assertValueEqual("Camp", PortalLabels.of(level, inside).orElseThrow().name(), "named");
         helper.succeed();
@@ -695,7 +718,7 @@ public final class TruePortalsGameTest {
         ServerPlayer player = playerIn(helper, control.offset(0, 0, 3));
         BuildPortalPayload onControl = new BuildPortalPayload(control, BuildPortalPayload.BLUEPRINT, PortalForm.RECTANGLE.ordinal(), 2, 3,
                 PortalOrientation.NORTH_SOUTH.ordinal(), 0, "minecraft:glowstone", "", -1, 0, "minecraft:flint_and_steel", control,
-                Direction.NORTH.get2DDataValue());
+                Direction.NORTH.get2DDataValue(), 0);
         helper.assertValueEqual(Blueprints.Result.BLOCKED, PortalDesigner.blueprint(player, onControl), "not over the control block");
         helper.succeed();
     }
@@ -718,6 +741,10 @@ public final class TruePortalsGameTest {
                 "finished now");
         helper.assertTrue(level.getBlockState(control.north().above()).getBlock() instanceof NetherPortalBlock, "portal open");
         helper.assertTrue(level.getBlockState(control.north().offset(-1, 1, 0)).is(Blocks.GLOWSTONE), "frame set");
+        helper.assertValueEqual(PortalSurface.WATER, PortalStyles.surfaceOf(level.getBlockState(control.north().above())), "water surface");
+        helper.assertValueEqual(PortalParticle.SPLASH, PortalStyles.effectiveParticle(level.getBlockState(control.north().above())),
+                "water preset particles");
+        helper.assertTrue(level.getBlockState(control).isAir(), "control block gone after the portal is finished");
         helper.succeed();
     }
 

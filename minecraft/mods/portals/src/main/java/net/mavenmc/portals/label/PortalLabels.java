@@ -192,21 +192,29 @@ public final class PortalLabels {
         }
     }
 
-    /** Where the floating text hangs: above the top frame of an upright portal, above the middle of a lying one. */
+    /** Where the floating text hangs: in the middle of the portal (owner feedback 2026-12-12), like an entity's name tag. */
     static Vec3 position(PortalLabel label) {
         return position(label.box(), label.lying());
+    }
+
+    /** Where the first version hung the text (above the top frame); used to take old tags over. */
+    private static Vec3 legacyPosition(PortalLabel label) {
+        PortalBox b = label.box();
+        return new Vec3((b.minX() + b.maxX() + 1) / 2.0, label.lying() ? b.minY() + 1.6 : b.maxY() + 2.3, (b.minZ() + b.maxZ() + 1) / 2.0);
     }
 
     /** Same position for a box (also used by the client for tags shown only when aimed at). */
     public static Vec3 position(PortalBox b, boolean lying) {
         double x = (b.minX() + b.maxX() + 1) / 2.0;
         double z = (b.minZ() + b.maxZ() + 1) / 2.0;
-        return new Vec3(x, lying ? b.minY() + 1.6 : b.maxY() + 2.3, z);
+        return new Vec3(x, lying ? b.minY() + 0.9 : (b.minY() + b.maxY() + 1) / 2.0, z);
     }
 
     private static void updateDisplay(ServerLevel level, PortalLabel label, LabelText text) {
         Vec3 pos = position(label);
-        List<Display.TextDisplay> found = displays(level, pos);
+        List<Display.TextDisplay> found = new ArrayList<>(displays(level, pos));
+        // Tags of the first version hung above the portal: take them over (moved to the middle).
+        found.addAll(displays(level, legacyPosition(label)));
         Display.TextDisplay display;
         if (found.isEmpty()) {
             display = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, level);
@@ -216,20 +224,25 @@ public final class PortalLabels {
             level.addFreshEntity(display);
         } else {
             display = found.get(0);
+            display.setPos(pos);
             for (int i = 1; i < found.size(); i++) {
-                found.get(i).discard();
+                if (found.get(i) != display) {
+                    found.get(i).discard();
+                }
             }
         }
         ((TextDisplayAccessor) display).truePortals$setText(text.component());
         // No background box, only a text shadow: the box hid the translucent portal behind it (owner feedback 2026-12-12).
         ((TextDisplayAccessor) display).truePortals$setBackgroundColor(0);
-        ((TextDisplayAccessor) display).truePortals$setFlags(Display.TextDisplay.FLAG_SHADOW);
+        // Shadow; "see through" so the text in the portal's middle is not hidden by the translucent portal surface.
+        ((TextDisplayAccessor) display).truePortals$setFlags((byte) (Display.TextDisplay.FLAG_SHADOW | Display.TextDisplay.FLAG_SEE_THROUGH));
         ((DisplayAccessor) display).truePortals$setViewRange(label.range() / 64.0F);
     }
 
     private static void removeDisplays(ServerLevel level, PortalLabel label) {
         if (level.isLoaded(BlockPos.of(label.anchor()))) {
             displays(level, position(label)).forEach(Display.TextDisplay::discard);
+            displays(level, legacyPosition(label)).forEach(Display.TextDisplay::discard);
         }
     }
 

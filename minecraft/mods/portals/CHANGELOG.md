@@ -38,3 +38,10 @@
   list limited to building/coloured/natural blocks, ignition from tools/liquids/items. Blueprints follow the cursor
   until confirmed and then show only the missing blocks as see-through ghosts. Name tags without background box;
   "only when aimed at" shows the tag above the portal. New control block texture.
+- Blueprint control: choose only standing or lying; the blueprint floats in front of you with a small control window
+  (right-click place, left-click turn, look up/down for the height, mouse wheel click cancel); other keys are paused.
+- The Portal Control Block disappears when its portal is finished; its texture works again.
+- Name tags hang in the middle of the portal.
+- Lighting a blueprint with a bucket only empties the bucket, nothing is poured out.
+- Portal look: nether (colourable), water, lava or end portal, standing and lying; particles automatic per look or one
+  of 16 vanilla particles, tinted in the portal colour.

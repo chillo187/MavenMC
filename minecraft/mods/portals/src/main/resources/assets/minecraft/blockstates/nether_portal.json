@@ -1,100 +1,378 @@
 {
-  "variants": {
-    "axis=x,portal_color=vanilla": {
-      "model": "minecraft:block/nether_portal_ns"
+  "multipart": [
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "vanilla",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "minecraft:block/nether_portal_ns"
+      }
     },
-    "axis=z,portal_color=vanilla": {
-      "model": "minecraft:block/nether_portal_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "vanilla",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "minecraft:block/nether_portal_ew"
+      }
     },
-    "axis=x,portal_color=white": {
-      "model": "true_portals:block/nether_portal_white_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "white",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_white_ns"
+      }
     },
-    "axis=z,portal_color=white": {
-      "model": "true_portals:block/nether_portal_white_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "white",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_white_ew"
+      }
     },
-    "axis=x,portal_color=orange": {
-      "model": "true_portals:block/nether_portal_orange_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "orange",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_orange_ns"
+      }
     },
-    "axis=z,portal_color=orange": {
-      "model": "true_portals:block/nether_portal_orange_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "orange",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_orange_ew"
+      }
     },
-    "axis=x,portal_color=magenta": {
-      "model": "true_portals:block/nether_portal_magenta_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "magenta",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_magenta_ns"
+      }
     },
-    "axis=z,portal_color=magenta": {
-      "model": "true_portals:block/nether_portal_magenta_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "magenta",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_magenta_ew"
+      }
     },
-    "axis=x,portal_color=light_blue": {
-      "model": "true_portals:block/nether_portal_light_blue_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "light_blue",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_light_blue_ns"
+      }
     },
-    "axis=z,portal_color=light_blue": {
-      "model": "true_portals:block/nether_portal_light_blue_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "light_blue",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_light_blue_ew"
+      }
     },
-    "axis=x,portal_color=yellow": {
-      "model": "true_portals:block/nether_portal_yellow_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "yellow",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_yellow_ns"
+      }
     },
-    "axis=z,portal_color=yellow": {
-      "model": "true_portals:block/nether_portal_yellow_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "yellow",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_yellow_ew"
+      }
     },
-    "axis=x,portal_color=lime": {
-      "model": "true_portals:block/nether_portal_lime_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "lime",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_lime_ns"
+      }
     },
-    "axis=z,portal_color=lime": {
-      "model": "true_portals:block/nether_portal_lime_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "lime",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_lime_ew"
+      }
     },
-    "axis=x,portal_color=pink": {
-      "model": "true_portals:block/nether_portal_pink_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "pink",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_pink_ns"
+      }
     },
-    "axis=z,portal_color=pink": {
-      "model": "true_portals:block/nether_portal_pink_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "pink",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_pink_ew"
+      }
     },
-    "axis=x,portal_color=gray": {
-      "model": "true_portals:block/nether_portal_gray_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "gray",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_gray_ns"
+      }
     },
-    "axis=z,portal_color=gray": {
-      "model": "true_portals:block/nether_portal_gray_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "gray",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_gray_ew"
+      }
     },
-    "axis=x,portal_color=light_gray": {
-      "model": "true_portals:block/nether_portal_light_gray_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "light_gray",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_light_gray_ns"
+      }
     },
-    "axis=z,portal_color=light_gray": {
-      "model": "true_portals:block/nether_portal_light_gray_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "light_gray",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_light_gray_ew"
+      }
     },
-    "axis=x,portal_color=cyan": {
-      "model": "true_portals:block/nether_portal_cyan_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "cyan",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_cyan_ns"
+      }
     },
-    "axis=z,portal_color=cyan": {
-      "model": "true_portals:block/nether_portal_cyan_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "cyan",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_cyan_ew"
+      }
     },
-    "axis=x,portal_color=blue": {
-      "model": "true_portals:block/nether_portal_blue_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "blue",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_blue_ns"
+      }
     },
-    "axis=z,portal_color=blue": {
-      "model": "true_portals:block/nether_portal_blue_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "blue",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_blue_ew"
+      }
     },
-    "axis=x,portal_color=brown": {
-      "model": "true_portals:block/nether_portal_brown_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "brown",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_brown_ns"
+      }
     },
-    "axis=z,portal_color=brown": {
-      "model": "true_portals:block/nether_portal_brown_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "brown",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_brown_ew"
+      }
     },
-    "axis=x,portal_color=green": {
-      "model": "true_portals:block/nether_portal_green_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "green",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_green_ns"
+      }
     },
-    "axis=z,portal_color=green": {
-      "model": "true_portals:block/nether_portal_green_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "green",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_green_ew"
+      }
     },
-    "axis=x,portal_color=red": {
-      "model": "true_portals:block/nether_portal_red_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "red",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_red_ns"
+      }
     },
-    "axis=z,portal_color=red": {
-      "model": "true_portals:block/nether_portal_red_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "red",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_red_ew"
+      }
     },
-    "axis=x,portal_color=black": {
-      "model": "true_portals:block/nether_portal_black_ns"
+    {
+      "when": {
+        "axis": "x",
+        "portal_color": "black",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_black_ns"
+      }
     },
-    "axis=z,portal_color=black": {
-      "model": "true_portals:block/nether_portal_black_ew"
+    {
+      "when": {
+        "axis": "z",
+        "portal_color": "black",
+        "portal_surface": "nether"
+      },
+      "apply": {
+        "model": "true_portals:block/nether_portal_black_ew"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "portal_surface": "water"
+      },
+      "apply": {
+        "model": "true_portals:block/portal_water_ns"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "portal_surface": "water"
+      },
+      "apply": {
+        "model": "true_portals:block/portal_water_ew"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "portal_surface": "lava"
+      },
+      "apply": {
+        "model": "true_portals:block/portal_lava_ns"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "portal_surface": "lava"
+      },
+      "apply": {
+        "model": "true_portals:block/portal_lava_ew"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "portal_surface": "end"
+      },
+      "apply": {
+        "model": "true_portals:block/portal_end_ns"
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "portal_surface": "end"
+      },
+      "apply": {
+        "model": "true_portals:block/portal_end_ew"
+      }
     }
-  }
+  ]
 }

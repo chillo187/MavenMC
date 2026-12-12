@@ -13,6 +13,9 @@ import net.mavenmc.portals.design.OpenDesignerPayload;
 import net.mavenmc.portals.design.PortalForm;
 import net.mavenmc.portals.design.PortalOrientation;
 import net.mavenmc.portals.label.PortalLabel;
+import net.mavenmc.portals.style.PortalParticle;
+import net.mavenmc.portals.style.PortalStyles;
+import net.mavenmc.portals.style.PortalSurface;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -28,17 +31,17 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * Designer for a new portal (TP8f), opened by right-clicking a Portal Control Block: live preview, then ◀ ▶ rows for
- * form, orientation, width, height and colour, the frame block (block list), name and frequency, "Build directly"
+ * form, standing/lying, width, height, colour, the frame block (block list), surface and particles, name and frequency, "Build directly"
  * (creative mode) and "Place blueprint" (TP8g) with its ignition (TP8h). For a placed blueprint it shows its settings and progress with
  * "Finish now" (creative) and "Cancel blueprint". The server checks everything again before it builds.
  */
 public final class NewPortalScreen extends Screen {
     private static final int WIDTH = 300;
-    private static final int HEIGHT = 256;
+    private static final int HEIGHT = 260;
     private static final int PAD = 10;
     private static final int PREVIEW_TOP = 22;
-    private static final int PREVIEW_HEIGHT = 74;
-    private static final int ROWS_TOP = 114;
+    private static final int PREVIEW_HEIGHT = 56;
+    private static final int ROWS_TOP = 96;
     private static final int ROW = 22;
     private static final int TEXT = 0xFF404040;
     private static final int WARN = 0xFFAA0000;
@@ -50,10 +53,14 @@ public final class NewPortalScreen extends Screen {
     private final OpenDesignerPayload target;
     private final List<Stepper> steppers = new ArrayList<>();
     private PortalForm form = PortalForm.RECTANGLE;
-    private PortalOrientation orientation;
+    /** "Standing" or "lying" (owner feedback 2026-12-12: the direction is set in the blueprint control or by the block). */
+    private boolean lyingPortal;
     private int portalWidth = 2;
     private int portalHeight = 3;
     private int color;
+    /** Portal block look and particles (owner request 2026-12-12). */
+    private PortalSurface surface = PortalSurface.NETHER;
+    private PortalParticle particle = PortalParticle.AUTO;
     private String frame = "minecraft:obsidian";
     private boolean ignitionOn = true;
     private String item = Ignition.DEFAULT_ITEM;
@@ -70,16 +77,18 @@ public final class NewPortalScreen extends Screen {
     public NewPortalScreen(OpenDesignerPayload target) {
         super(Component.translatable(target.blueprint() != null ? "true_portals.designer.blueprint_title" : "true_portals.designer.title"));
         this.target = target;
-        this.orientation = PortalOrientation.facing(target.facing());
+
         Blueprint blueprint = target.blueprint();
         if (blueprint != null) {
             // A placed blueprint: show its settings (read only) and its progress.
             this.form = blueprint.portalForm();
-            this.orientation = blueprint.portalOrientation();
+            this.lyingPortal = blueprint.portalOrientation() == PortalOrientation.LYING;
             this.portalWidth = blueprint.width();
             this.portalHeight = blueprint.height();
             this.color = Math.floorMod(blueprint.color(), PortalColor.values().length);
             this.frame = blueprint.frame();
+            this.surface = PortalStyles.surfaceOf(blueprint.style());
+            this.particle = PortalStyles.particleOf(blueprint.style());
             this.typedName = blueprint.name();
             this.typedFrequency = blueprint.frequency() >= 0 ? String.format("%04d", blueprint.frequency()) : "";
             this.ignitionOn = blueprint.ignitionMethod() != Ignition.AUTOMATIC;
@@ -123,15 +132,13 @@ public final class NewPortalScreen extends Screen {
         stepper(x, y, half, () -> form = cycle(PortalForm.values(), form, -1), () -> form = cycle(PortalForm.values(), form, 1),
                 () -> Component.translatable("true_portals.designer.form", Component.translatable("true_portals.designer.form."
                         + form.name().toLowerCase(java.util.Locale.ROOT))));
-        stepper(x2, y, half, () -> orientation = cycle(PortalOrientation.values(), orientation, -1),
-                () -> orientation = cycle(PortalOrientation.values(), orientation, 1),
-                () -> Component.translatable("true_portals.designer.orientation", Component.translatable("true_portals.designer.orientation."
-                        + orientation.name().toLowerCase(java.util.Locale.ROOT))));
+        stepper(x2, y, half, () -> lyingPortal = !lyingPortal, () -> lyingPortal = !lyingPortal,
+                () -> Component.translatable(lyingPortal ? "true_portals.designer.orientation.lying" : "true_portals.designer.orientation.standing"));
         y += ROW;
         stepper(x, y, half, () -> portalWidth = clampSize(portalWidth - 1), () -> portalWidth = clampSize(portalWidth + 1),
                 () -> Component.translatable("true_portals.designer.width", portalWidth));
         stepper(x2, y, half, () -> portalHeight = clampSize(portalHeight - 1), () -> portalHeight = clampSize(portalHeight + 1),
-                () -> Component.translatable(orientation == PortalOrientation.LYING ? "true_portals.designer.depth" : "true_portals.designer.height",
+                () -> Component.translatable(lyingPortal ? "true_portals.designer.depth" : "true_portals.designer.height",
                         portalHeight));
         y += ROW;
         int count = PortalColor.values().length;
@@ -143,6 +150,11 @@ public final class NewPortalScreen extends Screen {
                 .tooltip(Tooltip.create(Component.translatable("true_portals.editor.frame.change", frameBlock().getName())))
                 .bounds(x2, y, 44, 20).build();
         this.addRenderableWidget(this.frameButton);
+        y += ROW;
+        stepper(x, y, half, () -> surface = cycle(PortalSurface.values(), surface, -1), () -> surface = cycle(PortalSurface.values(), surface, 1),
+                () -> PortalEditorScreen.surfaceName(surface));
+        stepper(x2, y, half, () -> particle = cycle(PortalParticle.values(), particle, -1), () -> particle = cycle(PortalParticle.values(), particle, 1),
+                () -> PortalEditorScreen.particleName(particle, surface));
         y += ROW;
 
         int labelWidth = this.font.width(Component.translatable("true_portals.editor.row.name")) + 4;
@@ -248,8 +260,17 @@ public final class NewPortalScreen extends Screen {
         String digits = typedFrequency.replaceAll("[^0-9]", "");
         int frequency = digits.isEmpty() ? -1 : Integer.parseInt(digits);
         ClientPlayNetworking.send(new BuildPortalPayload(target.pos(), action, form.ordinal(), portalWidth, portalHeight,
-                orientation.ordinal(), color, frame, typedName, frequency, ignition().ordinal(), item, target.pos(),
-                target.facing().get2DDataValue()));
+                orientation().ordinal(), color, frame, typedName, frequency, ignition().ordinal(), item, target.pos(),
+                target.facing().get2DDataValue(), style()));
+    }
+
+    private int style() {
+        return PortalStyles.pack(surface, particle);
+    }
+
+    /** Built directly: lying, or standing across the control block's direction. */
+    private PortalOrientation orientation() {
+        return lyingPortal ? PortalOrientation.LYING : PortalOrientation.facing(target.facing());
     }
 
     /** "Place blueprint": the designer closes and the blueprint follows the cursor until the player confirms a spot. */
@@ -257,8 +278,8 @@ public final class NewPortalScreen extends Screen {
         String digits = typedFrequency.replaceAll("[^0-9]", "");
         int frequency = digits.isEmpty() ? -1 : Integer.parseInt(digits);
         BlueprintPlacement.start(new BuildPortalPayload(target.pos(), BuildPortalPayload.BLUEPRINT, form.ordinal(), portalWidth,
-                portalHeight, orientation.ordinal(), color, frame, typedName, frequency, ignition().ordinal(), item, target.pos(),
-                target.facing().get2DDataValue()));
+                portalHeight, orientation().ordinal(), color, frame, typedName, frequency, ignition().ordinal(), item, target.pos(),
+                target.facing().get2DDataValue(), style()), lyingPortal);
         this.onClose();
     }
 
@@ -296,7 +317,7 @@ public final class NewPortalScreen extends Screen {
         // The control block blinks in the preview: there it becomes the middle of the bottom frame.
         PortalPreview.draw(graphics, this.left + PAD, this.top + PREVIEW_TOP, WIDTH - 2 * PAD, PREVIEW_HEIGHT,
                 (u, v) -> u >= 0 && v >= 0 && u < portalWidth && v < portalHeight && mask[u][v], portalWidth, portalHeight,
-                PortalColor.values()[color], frameBlock(), (portalWidth - 1) / 2, -1);
+                PortalColor.values()[color], surface, frameBlock(), (portalWidth - 1) / 2, -1);
         Component line = !message.isEmpty() ? Component.translatable(message)
                 : blueprintMode() ? Component.translatable("true_portals.designer.blueprint_progress", target.done(), target.total())
                 : null;
@@ -304,7 +325,7 @@ public final class NewPortalScreen extends Screen {
             PortalEditorScreen.centered(graphics, this.font, line, this.left + WIDTH / 2, this.top + PREVIEW_TOP + PREVIEW_HEIGHT + 5,
                     message.isEmpty() ? TEXT : WARN);
         }
-        int rowY = this.top + ROWS_TOP + 3 * ROW;
+        int rowY = this.top + ROWS_TOP + 4 * ROW;
         graphics.text(this.font, Component.translatable("true_portals.editor.row.name"), this.left + PAD, rowY + 6, TEXT, false);
         int half = (WIDTH - 2 * PAD - 4) / 2;
         graphics.text(this.font, Component.translatable("true_portals.editor.row.frequency"), this.left + PAD + half + 4, rowY + 6, TEXT, false);

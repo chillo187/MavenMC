@@ -29,7 +29,7 @@ public record OpenDesignerPayload(BlockPos pos, Direction facing, Blueprint blue
         }
         Blueprint blueprint = new Blueprint("", pos.asLong(), facing.get2DDataValue(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
                 buf.readVarInt(), buf.readVarInt(), buf.readUtf(256), buf.readUtf(PortalLabel.MAX_NAME), buf.readVarInt() - 1,
-                buf.readVarInt(), buf.readUtf(256), Long.MIN_VALUE);
+                buf.readVarInt(), buf.readUtf(256), Long.MIN_VALUE, buf.readVarInt());
         return new OpenDesignerPayload(pos, facing, blueprint, buf.readVarInt(), buf.readVarInt());
     }
 
@@ -48,6 +48,7 @@ public record OpenDesignerPayload(BlockPos pos, Direction facing, Blueprint blue
             buf.writeVarInt(blueprint.frequency() + 1);
             buf.writeVarInt(blueprint.ignition());
             buf.writeUtf(blueprint.item(), 256);
+            buf.writeVarInt(blueprint.style());
             buf.writeVarInt(done);
             buf.writeVarInt(total);
         }

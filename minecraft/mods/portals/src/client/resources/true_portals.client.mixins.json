@@ -5,7 +5,8 @@
   "client": [
     "HudMixin",
     "LevelLoadingScreenMixin",
-    "PortalParticleMixin"
+    "PortalParticleMixin",
+    "PortalParticleTintMixin"
   ],
   "injectors": {
     "defaultRequire": 1

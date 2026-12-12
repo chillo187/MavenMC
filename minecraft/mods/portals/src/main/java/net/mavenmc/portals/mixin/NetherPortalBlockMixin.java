@@ -8,6 +8,11 @@ import net.mavenmc.portals.destination.Destinations;
 import net.mavenmc.portals.frame.PortalFrames;
 import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.shape.FreeShapes;
+import net.mavenmc.portals.style.PortalParticle;
+import net.mavenmc.portals.style.PortalStyles;
+import net.mavenmc.portals.style.PortalSurface;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -76,7 +81,7 @@ public abstract class NetherPortalBlockMixin {
      */
     @Inject(method = "createBlockStateDefinition", at = @At("TAIL"))
     private void truePortals$colorProperty(StateDefinition.Builder<Block, BlockState> builder, CallbackInfo ci) {
-        builder.add(PortalColors.COLOR);
+        builder.add(PortalColors.COLOR, PortalStyles.SURFACE, PortalStyles.PARTICLE);
     }
 
     /**
@@ -112,9 +117,41 @@ public abstract class NetherPortalBlockMixin {
      * so the colour is handed over for exactly its duration (client thread only); ender pearls, endermen and ender
      * chests use the same particle type and stay purple.
      */
-    @Inject(method = "animateTick", at = @At("HEAD"))
+    @Inject(method = "animateTick", at = @At("HEAD"), cancellable = true)
     private void truePortals$particleColorStart(BlockState state, Level level, BlockPos pos, RandomSource random, CallbackInfo ci) {
         PortalColors.particleColor = PortalColors.colorOf(state);
+        // Other particles or another surface (owner request 2026-12-12): the portal shows its own particles instead of
+        // vanilla's; the nether surface keeps vanilla's ambient sound.
+        PortalParticle particle = PortalStyles.effectiveParticle(state);
+        PortalSurface surface = PortalStyles.surfaceOf(state);
+        if (particle == PortalParticle.PORTAL && surface == PortalSurface.NETHER) {
+            return;
+        }
+        ci.cancel();
+        try {
+            if (surface == PortalSurface.NETHER && random.nextInt(100) == 0) {
+                level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.PORTAL_AMBIENT, SoundSource.BLOCKS,
+                        0.5F, random.nextFloat() * 0.4F + 0.8F, false);
+            }
+            for (int i = 0; i < 2; i++) {
+                double x = pos.getX() + random.nextDouble();
+                double y = pos.getY() + random.nextDouble();
+                double z = pos.getZ() + random.nextDouble();
+                double speed = particle.drifts() ? 0.02 : 0.0;
+                double xd = (random.nextDouble() - 0.5) * speed;
+                double yd = (random.nextDouble() - 0.5) * speed;
+                double zd = (random.nextDouble() - 0.5) * speed;
+                if (particle == PortalParticle.PORTAL || particle == PortalParticle.REVERSE_PORTAL || particle == PortalParticle.ENCHANT) {
+                    // These fly towards / away from their start point: give them vanilla's portal spread.
+                    xd = (random.nextDouble() - 0.5) * 0.5;
+                    yd = (random.nextDouble() - 0.5) * 0.5;
+                    zd = (random.nextDouble() - 0.5) * 0.5;
+                }
+                level.addParticle(particle.type(), x, y, z, xd, yd, zd);
+            }
+        } finally {
+            PortalColors.particleColor = null;
+        }
     }
 
     @Inject(method = "animateTick", at = @At("RETURN"))

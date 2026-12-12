@@ -8,6 +8,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
+import net.mavenmc.portals.style.PortalParticle;
+import net.mavenmc.portals.style.PortalStyles;
+import net.mavenmc.portals.style.PortalSurface;
 import net.mavenmc.portals.config.PortalsConfig;
 import net.mavenmc.portals.destination.DestinationEntry;
 import net.mavenmc.portals.destination.DestinationMode;
@@ -62,6 +65,9 @@ public final class PortalEditor {
         PayloadTypeRegistry.serverboundPlay().register(SetPortalColorPayload.TYPE, SetPortalColorPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SetPortalColorPayload.TYPE,
                 (payload, context) -> setColor(context.player(), payload.pos(), payload.color()));
+        PayloadTypeRegistry.serverboundPlay().register(SetPortalStylePayload.TYPE, SetPortalStylePayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SetPortalStylePayload.TYPE,
+                (payload, context) -> setStyle(context.player(), payload.pos(), payload.surface(), payload.particle()));
         PayloadTypeRegistry.serverboundPlay().register(SetFrequencyPayload.TYPE, SetFrequencyPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SetFrequencyPayload.TYPE,
                 (payload, context) -> setFrequency(context.player(), payload.pos(), payload.code()));
@@ -115,6 +121,17 @@ public final class PortalEditor {
         }
         PortalColors.recolorAndUnlink(level, pos, PortalColor.values()[colorIndex]);
         PortalLabels.refresh(level.getServer());
+        open(player, pos);
+        return true;
+    }
+
+    /** The editor picked surface and particles (owner request 2026-12-12); checked like a colour, free like every edit. */
+    public static boolean setStyle(ServerPlayer player, BlockPos pos, int surface, int particle) {
+        if (surface < 0 || surface >= PortalSurface.values().length || particle < 0 || particle >= PortalParticle.values().length
+                || !mayEdit(player, pos)) {
+            return false;
+        }
+        PortalStyles.restyle(player.level(), pos, PortalSurface.values()[surface], PortalParticle.values()[particle]);
         open(player, pos);
         return true;
     }
@@ -269,6 +286,6 @@ public final class PortalEditor {
                 partner.map(p -> BlockPos.of(p.anchor())).orElse(BlockPos.ZERO), label.map(PortalLabel::name).orElse(""),
                 label.map(PortalLabel::color).orElse(PortalLabel.WHITE), label.map(PortalLabel::range).orElse(PortalLabel.DEFAULT_RANGE),
                 label.map(PortalLabel::destination).orElse(false), frameBlock, mask, Destinations.mode(level, pos).ordinal(),
-                destinationTargets(level, pos), ""));
+                destinationTargets(level, pos), PortalStyles.surfaceOf(state).ordinal(), PortalStyles.particleOf(state).ordinal(), ""));
     }
 }

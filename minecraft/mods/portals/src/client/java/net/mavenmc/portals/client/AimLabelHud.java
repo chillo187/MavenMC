@@ -58,7 +58,7 @@ public final class AimLabelHud {
         ((DisplayAccessor) text).truePortals$setBillboard(Display.BillboardConstraints.CENTER);
         ((TextDisplayAccessor) text).truePortals$setText(aimed.text().component());
         ((TextDisplayAccessor) text).truePortals$setBackgroundColor(0);
-        ((TextDisplayAccessor) text).truePortals$setFlags(Display.TextDisplay.FLAG_SHADOW);
+        ((TextDisplayAccessor) text).truePortals$setFlags((byte) (Display.TextDisplay.FLAG_SHADOW | Display.TextDisplay.FLAG_SEE_THROUGH));
         level.addEntity(text);
         display = text;
         shown = aimed;

@@ -322,6 +322,28 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
   tag at the normal place above the portal's middle (a client-only text display), not under the crosshair.
 - Control block texture: vanilla obsidian with a dark round hole on every side (like the smoker's top), as an overlay.
 
+### Blueprint control, looks and particles (owner 2026-12-12: "erstmal umsetzen")
+- **Blueprint control:** the designer asks only "standing" or "lying" (no compass direction). "Place blueprint" starts
+  the blueprint control with a small control window (top left): the design floats in front of the player; right-click
+  places it, left-click turns it (standing: north–south / east–west; lying: the direction it reaches), looking up or down
+  moves it higher or lower (never into the ground: it rises until its bottom frame cell is free), pressing the mouse
+  wheel cancels. Using, attacking, picking, dropping, swapping, inventory and hotbar keys do nothing meanwhile; movement,
+  Esc, F1, F3 and F5 keep working. "Build directly" builds standing across the control block's direction.
+- **Control block:** disappears when its portal is finished (lit, automatic or "finish now"); with "build directly" it
+  becomes part of the frame as before.
+- **Name tags** hang in the middle of the portal (also "only when aimed at"), drawn through the portal surface; tags of
+  the first version are moved there.
+- **Ignition:** a bucket is only emptied, never poured out – also when it is used into the air while looking into the
+  blueprint's portal area (up to 6 blocks); items are used up in survival.
+- **Portal block look** (block-state property `portal_surface`): nether (default, coloured), water, lava, end portal –
+  upright and lying. Own animated textures (water, lava, starfield). Only the look changes; travelling is unchanged.
+- **Particles** (block-state property `portal_particle`): "automatic" follows the look (nether → portal, water →
+  splash, lava → fire, end → smoke) or one of 16 vanilla particles chosen separately. The portal colour tints the
+  particles (client mixin on `ParticleEngine.createParticle`, only while the portal spawns its particles).
+- Both are set in the portal designer (row "Frame" with the block look, row "Particles") and the designer for new
+  portals (blueprints keep them, field `style`); free like every edit. A portal built at the destination takes the look
+  and particles of the portal the traveller came from.
+
 ### TP5a / TP6a – destinations and network (owner 2026-12-12: "build as recommended")
 The designer's row "Destination" (◀ ▶) chooses **Standard** (overworld ↔ nether, same colour, Smart Return, fixed links),
 **Frequency** (TP8b), **Coordinates** (TP5a: a fixed place – dimension, x/y/z, view direction, "Use my position" as in

@@ -8,6 +8,7 @@ import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.label.PortalLabel;
 import net.mavenmc.portals.label.PortalLabels;
+import net.mavenmc.portals.style.PortalStyles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -96,7 +97,7 @@ public final class PortalDesigner {
             Block frame = id == null ? Blocks.AIR : BuiltInRegistries.BLOCK.getValue(id);
             result = Blueprints.place(level, control, p.anchor(), Direction.from2DDataValue(p.facing()), PortalForm.values()[p.form()],
                     p.width(), p.height(), PortalOrientation.values()[p.orientation()],
-                    PortalColor.values()[p.color()], frame, p.name(), p.frequency(), Ignition.of(p.ignition()), p.item());
+                    PortalColor.values()[p.color()], frame, p.name(), p.frequency(), Ignition.of(p.ignition()), p.item(), p.style());
         }
         tell(player, switch (result) {
             case PLACED -> "true_portals.designer.blueprint_placed";
@@ -185,6 +186,7 @@ public final class PortalDesigner {
             if (result == PortalBuilder.Result.BUILT) {
                 BlockPos inside = PortalBuilder.plan(control, facing, PortalForm.values()[p.form()], p.width(), p.height(), orientation)
                         .portal().get(0);
+                PortalStyles.restyle(level, inside, PortalStyles.surfaceOf(p.style()), PortalStyles.particleOf(p.style()));
                 if (!p.name().isBlank()) {
                     PortalLabels.set(level, inside, p.name(), PortalLabel.WHITE, PortalLabel.DEFAULT_RANGE, false);
                 }

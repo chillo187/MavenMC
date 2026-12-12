@@ -46,6 +46,8 @@ public final class PortalView {
     private static final Identifier TEXTURE_ID = TruePortals.id("portal_view");
     private static final double RANGE = 48;
     private static final int SUBDIVISIONS = 4;
+    /** Sections around the other end that the view may draw (chunks in every direction). */
+    private static final int MAX_SECTION_RADIUS = 12;
 
     private static List<ViewLinksPayload.Link> links = List.of();
     /** Off by default (owner's test 2026-12-12 showed a broken picture on a real graphics card); key O switches it on. */
@@ -221,8 +223,10 @@ public final class PortalView {
             nearbyBackup.addAll(levelRenderer.nearbyVisibleSections());
             levelRenderer.visibleSections().clear();
             levelRenderer.nearbyVisibleSections().clear();
-            levelRenderer.sectionOcclusionGraph().addSectionsInFrustum(camera.getCullFrustum(), levelRenderer.visibleSections(),
-                    levelRenderer.nearbyVisibleSections());
+            // Own section list for the portal camera: the occlusion graph only holds what the player can see, so the far
+            // side of the view was cut off (owner's test 2026-12-13). All sections of the grid around the other end that
+            // lie in the portal camera's frustum, near ones first.
+            collectSections(levelRenderer, camera, minecraft.options.getEffectiveRenderDistance());
             state.cameraRenderState = view;
             // Terrain is placed relative to the camera position in the global shader settings: give the second picture
             // its own copy with the portal camera's position, then switch back.
@@ -426,6 +430,44 @@ public final class PortalView {
             m.m32(plane.w * scale);
         }
         return m;
+    }
+
+    private static void collectSections(LevelRenderer levelRenderer, PortalCamera camera, int renderDistance) {
+        net.minecraft.client.renderer.ViewArea area = ((net.mavenmc.portals.client.mixin.LevelRendererViewAccessor) levelRenderer)
+                .truePortals$viewArea();
+        net.minecraft.client.renderer.culling.Frustum frustum = camera.getCullFrustum();
+        Vec3 pos = camera.position();
+        int cx = net.minecraft.core.SectionPos.blockToSectionCoord(pos.x);
+        int cy = net.minecraft.core.SectionPos.blockToSectionCoord(pos.y);
+        int cz = net.minecraft.core.SectionPos.blockToSectionCoord(pos.z);
+        int radius = Math.min(renderDistance, MAX_SECTION_RADIUS);
+        net.minecraft.world.level.Level level = Minecraft.getInstance().level;
+        int minY = net.minecraft.core.SectionPos.blockToSectionCoord(level.getMinY());
+        int maxY = net.minecraft.core.SectionPos.blockToSectionCoord(level.getMaxY());
+        List<SectionRenderDispatcher.RenderSection> found = new ArrayList<>();
+        for (int x = cx - radius; x <= cx + radius; x++) {
+            for (int z = cz - radius; z <= cz + radius; z++) {
+                for (int y = minY; y <= maxY; y++) {
+                    double ox = x * 16.0;
+                    double oy = y * 16.0;
+                    double oz = z * 16.0;
+                    if (!frustum.isVisible(new AABB(ox, oy, oz, ox + 16, oy + 16, oz + 16))) {
+                        continue;
+                    }
+                    SectionRenderDispatcher.RenderSection section = area.getRenderSection(net.minecraft.core.SectionPos.asLong(x, y, z));
+                    if (section != null) {
+                        found.add(section);
+                    }
+                }
+            }
+        }
+        found.sort(java.util.Comparator.comparingDouble(section -> section.getRenderOrigin().distToCenterSqr(pos)));
+        levelRenderer.visibleSections().addAll(found);
+        for (SectionRenderDispatcher.RenderSection section : found) {
+            if (section.getRenderOrigin().distToCenterSqr(pos) < 48 * 48) {
+                levelRenderer.nearbyVisibleSections().add(section);
+            }
+        }
     }
 
     /** Field-by-field copy of a camera render state (the class has no copy method). */

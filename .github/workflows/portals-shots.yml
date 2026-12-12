@@ -52,7 +52,7 @@ jobs:
           print("FILES", files)
           for f in files:
               im = Image.open(f).convert('RGB')
-              im.thumbnail((640, 360))
+              im.thumbnail((960, 540))
               buf = io.BytesIO(); im.save(buf, 'JPEG', quality=70)
               print("===== SHOT " + os.path.basename(f))
               data = base64.b64encode(buf.getvalue()).decode()

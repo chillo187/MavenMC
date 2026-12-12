@@ -34,6 +34,8 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          javap -cp "$CP" -p -c net.minecraft.client.renderer.LevelRenderer > /tmp/lr.txt
-          for m in 'private int extractSectionDrawGroups' 'private void lambda\$addMainPass\$0' 'private void addMainPass' 'private void compileSections' 'public net.minecraft.client.renderer.chunk.ChunkSectionsToRender prepareChunkRenders'; do echo "===== M $m"; awk -v pat="$m" 'index($0,pat){p=1} p&&/^$/{p=0} p' /tmp/lr.txt | grep -E 'invoke|getfield|putfield|getstatic' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | head -45; done
+          javap -cp "$CP" -p net.minecraft.client.renderer.GlobalSettingsUniform
+          javap -cp "$CP" -p -c net.minecraft.client.renderer.GameRenderer > /tmp/gr.txt
+          grep -n -B14 'GlobalSettingsUniform.update' /tmp/gr.txt | grep -E 'invoke|getfield|getstatic|aload|fload|iload' | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | tail -24
+          javap -cp "$CP" -p -c net.minecraft.client.renderer.GlobalSettingsUniform | grep -E 'invoke|getfield|putfield' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | head -40
           echo "===== END"

@@ -5,8 +5,11 @@
   "name": "True HUD - Game Tests",
   "description": "Automated in-world tests for True HUD. Never published.",
   "license": "All-Rights-Reserved",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
+    "fabric-gametest": [
+      "net.mavenmc.hud.gametest.TrueHudGameTest"
+    ],
     "fabric-client-gametest": [
       "net.mavenmc.hud.gametest.TrueHudClientGameTest"
     ],

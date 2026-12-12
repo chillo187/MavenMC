@@ -33,9 +33,13 @@ jobs:
           echo "JAR=$JAR"
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
-          echo "===== CMTS"; javap -cp "$CP" -public net.minecraft.world.item.CreativeModeTabs || true
-          echo "===== CMT"; javap -cp "$CP" -public net.minecraft.world.item.CreativeModeTab || true
-          echo "===== CMTT"; javap -cp "$CP" -public 'net.minecraft.world.item.CreativeModeTab$Type' || true
-          echo "===== LP"; javap -cp "$CP" -public net.minecraft.client.player.LocalPlayer | grep -iE "permission|canUseGameMaster" || true
-          echo "===== CL"; javap -cp "$CP" -public net.minecraft.client.multiplayer.ClientLevel | grep -E "enabledFeatures|registryAccess" || true
+          echo "===== FAPI"; for j in $(echo "$CP" | tr ':' '\n' | grep -iE 'rendering|fabric-api-[0-9]'); do unzip -l "$j" 2>/dev/null | grep -oE 'net/fabricmc/fabric/api/client/rendering/v1/[A-Za-z/]+\.class' ; done | sort -u | head -80
+          for c in net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext; do echo "===== $c"; javap -cp "$CP" -public "$c" 2>&1 | head -40; done
+          echo "===== TD"; javap -cp "$CP" -p 'net.minecraft.world.entity.Display$TextDisplay' | grep -E "set|FLAG|byte" || true
+          echo "===== BRD"; javap -cp "$CP" -public net.minecraft.client.renderer.block.BlockRenderDispatcher 2>&1 | head -20 || true
+          echo "===== SNC"; javap -cp "$CP" -public net.minecraft.client.renderer.SubmitNodeCollector 2>&1 | head -40 || true
+          echo "===== RTS"; javap -cp "$CP" -public net.minecraft.client.renderer.rendertype.RenderTypes | grep -iE "translucent|lines|ghost|outline" | head -20 || true
+          echo "===== SHEETS"; javap -cp "$CP" -public net.minecraft.client.renderer.Sheets | grep -iE "translucent" | head || true
+          echo "===== CLEV"; javap -cp "$CP" -public net.minecraft.client.multiplayer.ClientLevel | grep -E "addEntity|removeEntity|entitiesForRendering" || true
+          echo "===== BMS"; javap -cp "$CP" -public net.minecraft.client.renderer.block.BlockStateModelSet 2>&1 | head -20 || true
           echo "===== END"

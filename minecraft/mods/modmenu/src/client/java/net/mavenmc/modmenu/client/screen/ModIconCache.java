@@ -11,7 +11,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.modmenu.catalog.ModInfo;
 import net.mavenmc.modmenu.client.TrueModMenuClient;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -43,7 +44,9 @@ final class ModIconCache implements AutoCloseable {
             int width = image.getWidth();
             int height = image.getHeight();
             Identifier id = Identifier.fromNamespaceAndPath(TrueModMenuClient.MOD_ID, "mod_icon/" + sanitize(mod.id()));
-            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "true_modmenu icon " + mod.id(), image));
+            // 26.4: textures are registered as providers (as Mod Menu 22 does for its icons).
+            Minecraft.getInstance().getTextureManager().registerProvider(id,
+                    new ExternalTextureProvider(TextureResources.from2dImage(() -> "true_modmenu icon " + mod.id(), image)));
             return Optional.of(new Icon(id, width, height));
         } catch (Exception e) {
             TrueModMenuClient.LOGGER.debug("Cannot load icon of {}: {}", mod.id(), e.toString());

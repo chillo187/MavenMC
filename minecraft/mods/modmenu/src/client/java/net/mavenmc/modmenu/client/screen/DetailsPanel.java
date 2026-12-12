@@ -17,7 +17,6 @@ import net.minecraft.client.gui.components.AbstractTextAreaWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -220,10 +219,7 @@ final class DetailsPanel extends AbstractTextAreaWidget {
     @Override
     protected void extractBorder(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
         // Vanilla list separators above and below instead of a frame.
-        Identifier header = inWorld() ? Screen.INWORLD_HEADER_SEPARATOR : Screen.HEADER_SEPARATOR;
-        Identifier footer = inWorld() ? Screen.INWORLD_FOOTER_SEPARATOR : Screen.FOOTER_SEPARATOR;
-        graphics.blit(GuiPipeline.TEXTURED, header, x, y - 2, 0.0F, 0.0F, width, 2, 32, 2);
-        graphics.blit(GuiPipeline.TEXTURED, footer, x, y + height, 0.0F, 0.0F, width, 2, 32, 2);
+        Screen.extractListSeparators(graphics, x, y, y + height, width, 2, inWorld());
     }
 
     @Override

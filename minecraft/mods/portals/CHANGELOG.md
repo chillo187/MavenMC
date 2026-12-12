@@ -52,3 +52,4 @@
   right; particles get their own colour; only the aimed blueprint block lights up or turns red.
 - Compact designers with one stepping button each; water, lava and end portals can be coloured; the particle colour is
   independent of the portal colour; particles show in the 3D preview.
+- Experiment: two portals with the same frequency in the same dimension show live what is behind the other (key O on/off).

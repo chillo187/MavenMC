@@ -291,49 +291,11 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
         });
         world.getServer().runCommand("tp @a " + (ax + 2) + " " + y + " " + (z + 7) + " 180 0");
         context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.debugThumbnail = true);
         context.waitTicks(80);
         world.getConnection().waitForChunksRender();
         context.takeScreenshot("true_portals-view-0-off-first");
         context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
         context.waitTicks(40);
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.debugZeroOffset = true);
-        context.waitTicks(10);
-        context.takeScreenshot("true_portals-view-zero");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.debugNoIndirect = true);
-        context.waitTicks(10);
-        context.takeScreenshot("true_portals-view-zero-direct");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.debugPlainUv = true);
-        context.waitTicks(5);
-        context.takeScreenshot("true_portals-view-zero-plainuv");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.debugPlainUv = false);
-        context.runOnClient(client -> {
-            net.mavenmc.portals.client.view.PortalView.debugZeroOffset = false;
-            net.mavenmc.portals.client.view.PortalView.debugMainTarget = true;
-        });
-        context.runOnClient(client -> {
-            net.mavenmc.portals.client.view.PortalView.debugZeroOffset = true;
-            net.mavenmc.portals.client.view.PortalView.debugKeepLists = true;
-            net.mavenmc.portals.client.view.PortalView.debugMainCameraState = true;
-        });
-        context.waitTicks(5);
-        context.takeScreenshot("true_portals-view-mt-a-same");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.debugMainCameraState = false);
-        context.waitTicks(5);
-        context.takeScreenshot("true_portals-view-mt-b-camstate");
-        context.runOnClient(client -> {
-            net.mavenmc.portals.client.view.PortalView.debugMainCameraState = true;
-            net.mavenmc.portals.client.view.PortalView.debugKeepLists = false;
-        });
-        context.waitTicks(5);
-        context.takeScreenshot("true_portals-view-mt-c-lists");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.debugMainCameraState = false);
-        context.runOnClient(client -> {
-            net.mavenmc.portals.client.view.PortalView.debugZeroOffset = true;
-            net.mavenmc.portals.client.view.PortalView.debugMainTarget = false;
-        });
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.debugZeroOffset = false);
-        context.waitTicks(10);
         context.takeScreenshot("true_portals-view-on");
         world.getServer().runCommand("tp @a " + (bx + 2) + " " + y + " " + (z + 7) + " 180 0");
         context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());

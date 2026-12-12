@@ -16,11 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererViewMixin {
-    @Inject(method = "renderLevel", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "renderLevel", at = @At("HEAD"))
     private void truePortals$portalView(CallbackInfo ci) {
-        if (PortalView.beforeLevel((GameRenderer) (Object) this)) {
-            ci.cancel();
-        }
+        PortalView.beforeLevel((GameRenderer) (Object) this);
     }
 
     /** While the second picture is drawn, the level goes into the portal's render target. */

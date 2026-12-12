@@ -382,6 +382,20 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
 - Lighting button: "Light: on / off". The look button says "End" instead of "End portal".
 - Preview particles are drawn bigger and on top of the portal so they are always visible.
 
+### Portal view – feasibility test (owner 2026-12-12, EXPERIMENTAL)
+- Goal of the test: can a portal show live what is behind its partner on 26.3, and at what cost? Decision about the
+  full feature (other dimension, seamless travel, portals in portals, performance profiles) only after the owner's test.
+- Scope: two portals with the **same frequency in the same dimension**; the nearest visible one within 48 blocks shows
+  the other end. Key **O** switches it on/off (to compare the frame rate); top left shows the time of the extra picture.
+- How (compared with Immersive Portals 1.21.1, same principle, adapted to the 26.3 renderer): before the level picture,
+  `GameRenderer.renderLevel` draws the level a second time into an own render target – camera shifted by the portal
+  offset (state = copy of the main camera state with own position, frustum and projection), own section list for that
+  frustum from the same occlusion graph, own global shader settings (camera position for terrain), no section compiling
+  and no graph update in that pass, no hand. An oblique near plane (reversed depth) cuts away everything in front of the
+  partner portal. The portal surface is then drawn with that picture in screen space (opaque, unlit).
+- Known limits of the test: entities near the other end only if the player also sees them; no particles from the other
+  end; one portal per frame; same dimension only; no teleport-seamless walking.
+
 ### TP5a / TP6a – destinations and network (owner 2026-12-12: "build as recommended")
 The designer's row "Destination" (◀ ▶) chooses **Standard** (overworld ↔ nether, same colour, Smart Return, fixed links),
 **Frequency** (TP8b), **Coordinates** (TP5a: a fixed place – dimension, x/y/z, view direction, "Use my position" as in

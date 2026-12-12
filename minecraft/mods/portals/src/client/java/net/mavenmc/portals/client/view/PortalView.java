@@ -56,8 +56,6 @@ public final class PortalView {
     private static ViewLinksPayload.Link shown;
     private static final List<SectionRenderDispatcher.RenderSection> visibleBackup = new ArrayList<>();
     private static final List<SectionRenderDispatcher.RenderSection> nearbyBackup = new ArrayList<>();
-    private static int debugLogs;
-    private static int debugPasses;
     private static long lastNanos;
     private static long totalNanos;
     private static int frames;
@@ -89,7 +87,7 @@ public final class PortalView {
 
     /** The render target the level is drawn into while the second picture is made. */
     public static RenderTarget swappedTarget() {
-        return rendering && !debugMainTarget ? target : null;
+        return rendering ? target : null;
     }
 
     private static GlobalSettingsUniform globals;
@@ -117,28 +115,6 @@ public final class PortalView {
         gRgss = rgss;
     }
 
-    /** Debug for the feasibility test: the whole second picture as a small image (only while it is drawn). */
-    public static void debugHud(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
-        if (debugThumbnail && texture != null && lastNanos > 0) {
-            int w = 192;
-            int h = 108;
-            int x = graphics.guiWidth() - w - 4;
-            graphics.fill(x - 1, 3, x + w + 1, h + 5, 0xFFFFFFFF);
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TEXTURE_ID, x, 4, 0, 0, w, h, w, h);
-        }
-    }
-
-    public static boolean debugThumbnail;
-    public static boolean debugZeroOffset;
-    public static boolean debugNoIndirect;
-    public static boolean debugPlainUv;
-    /** Debug: draw the other end straight into the main picture and skip the normal level picture. */
-    public static boolean debugMainTarget;
-    public static boolean debugKeepLists;
-    public static boolean debugMainCameraState;
-    private static int debugUvLogs;
-    private static double plainU;
-    private static double plainV;
 
     /** Time of the last second picture in milliseconds (0 without one). */
     public static double lastMillis() {
@@ -151,12 +127,7 @@ public final class PortalView {
     }
 
     /** Called at the start of {@code GameRenderer.renderLevel}: draws the second picture if a linked portal is in view. */
-    public static boolean beforeLevel(GameRenderer gameRenderer) {
-        beforeLevelInner(gameRenderer);
-        return debugMainTarget && !rendering && shown != null;
-    }
-
-    private static void beforeLevelInner(GameRenderer gameRenderer) {
+    public static void beforeLevel(GameRenderer gameRenderer) {
         shown = null;
         lastNanos = 0;
         Minecraft minecraft = Minecraft.getInstance();
@@ -192,8 +163,6 @@ public final class PortalView {
             net.mavenmc.portals.client.mixin.RenderTargetAccessor formats = (net.mavenmc.portals.client.mixin.RenderTargetAccessor) mainTarget;
             target = new TextureTarget("true_portals portal view", mainTarget.width, mainTarget.height, formats.truePortals$colorFormat(),
                     formats.truePortals$depthFormat());
-            LOGGER.info("portal view target {}x{} formats {} {}", mainTarget.width, mainTarget.height, formats.truePortals$colorFormat(),
-                    formats.truePortals$depthFormat());
             if (texture == null) {
                 texture = new PortalViewTexture();
                 minecraft.getTextureManager().register(TEXTURE_ID, texture);
@@ -207,7 +176,7 @@ public final class PortalView {
         rendering = true;
         try {
             camera.setLevel(minecraft.level);
-            camera.target(debugZeroOffset ? eye : eye.add(aabb(best.to()).getCenter().subtract(aabb(best.from()).getCenter())));
+            camera.target(eye.add(aabb(best.to()).getCenter().subtract(aabb(best.from()).getCenter())));
             // The level renderer does not clear its target itself (the game clears the main one each frame).
             RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(0, 0, 0, 1),
                     target.getDepthTexture(), RenderSystem.DEFAULT_DEPTH_CLEAR_VALUE);
@@ -230,23 +199,11 @@ public final class PortalView {
             visibleBackup.addAll(levelRenderer.visibleSections());
             nearbyBackup.clear();
             nearbyBackup.addAll(levelRenderer.nearbyVisibleSections());
-            if (!debugKeepLists) {
-                levelRenderer.visibleSections().clear();
-                levelRenderer.nearbyVisibleSections().clear();
-            }
-            if (!debugKeepLists) levelRenderer.sectionOcclusionGraph().addSectionsInFrustum(camera.getCullFrustum(), levelRenderer.visibleSections(),
+            levelRenderer.visibleSections().clear();
+            levelRenderer.nearbyVisibleSections().clear();
+            levelRenderer.sectionOcclusionGraph().addSectionsInFrustum(camera.getCullFrustum(), levelRenderer.visibleSections(),
                     levelRenderer.nearbyVisibleSections());
-            if (debugPasses < 3) {
-                LOGGER.info("sections: main {} / {}, portal {} / {}, camera {} frustum cam {} {} {}", visibleBackup.size(), nearbyBackup.size(),
-                        levelRenderer.visibleSections().size(), levelRenderer.nearbyVisibleSections().size(), camera.position(),
-                        camera.getCullFrustum().getCamX(), camera.getCullFrustum().getCamY(), camera.getCullFrustum().getCamZ());
-            }
-            if (levelRenderer.visibleSections().isEmpty()) {
-                // Fallback for the test: the player's sections.
-                levelRenderer.visibleSections().addAll(visibleBackup);
-                levelRenderer.nearbyVisibleSections().addAll(nearbyBackup);
-            }
-            state.cameraRenderState = debugMainCameraState ? main : view;
+            state.cameraRenderState = view;
             // Terrain is placed relative to the camera position in the global shader settings: give the second picture
             // its own copy with the portal camera's position, then switch back.
             mainGlobals = RenderSystem.getGlobalSettingsUniform();
@@ -254,18 +211,7 @@ public final class PortalView {
                 globals = new GlobalSettingsUniform();
             }
             globals.update(gWidth, gHeight, gGlint, gTime, gPartial, gBlur, camera.position(), gRgss);
-            boolean indirect = state.shouldUseMultiDrawIndirectForTerrain;
-            if (debugNoIndirect) {
-                state.shouldUseMultiDrawIndirectForTerrain = false;
-            }
-            if (debugPasses < 3) {
-                LOGGER.info("indirect terrain: {}", indirect);
-            }
-            try {
-                gameRenderer.renderLevel();
-            } finally {
-                state.shouldUseMultiDrawIndirectForTerrain = indirect;
-            }
+            gameRenderer.renderLevel();
         } catch (RuntimeException e) {
             LOGGER.error("Portal view failed, switched off", e);
             enabled = false;
@@ -282,11 +228,7 @@ public final class PortalView {
             levelRenderer.nearbyVisibleSections().clear();
             levelRenderer.nearbyVisibleSections().addAll(nearbyBackup);
         }
-        shown = best;
-        if (debugPasses < 3) {
-            debugPasses++;
-            LOGGER.info("portal pass done: link {} -> {}", best.from(), best.to());
-        }
+        shown = enabled ? best : null;
         lastNanos = System.nanoTime() - start;
         totalNanos += lastNanos;
         frames++;
@@ -296,10 +238,6 @@ public final class PortalView {
     public static void collect(LevelRenderContext context) {
         ViewLinksPayload.Link link = shown;
         Minecraft minecraft = Minecraft.getInstance();
-        if (link != null && debugLogs < 4) {
-            debugLogs++;
-            LOGGER.info("collect: rendering={} texture={} thread={}", rendering, texture != null, Thread.currentThread().getName());
-        }
         if (link == null || rendering || texture == null) {
             return;
         }
@@ -343,13 +281,9 @@ public final class PortalView {
                 double s1 = (double) (i + 1) / nu;
                 double t0 = (double) j / nv;
                 double t1 = (double) (j + 1) / nv;
-                plain(s0, t0);
                 vertex(consumer, pose, viewProj, cam, ox + ux * s0 + vx * t0, oy + uy * s0 + vy * t0, oz + uz * s0 + vz * t0);
-                plain(s1, t0);
                 vertex(consumer, pose, viewProj, cam, ox + ux * s1 + vx * t0, oy + uy * s1 + vy * t0, oz + uz * s1 + vz * t0);
-                plain(s1, t1);
                 vertex(consumer, pose, viewProj, cam, ox + ux * s1 + vx * t1, oy + uy * s1 + vy * t1, oz + uz * s1 + vz * t1);
-                plain(s0, t1);
                 vertex(consumer, pose, viewProj, cam, ox + ux * s0 + vx * t1, oy + uy * s0 + vy * t1, oz + uz * s0 + vz * t1);
                 // The same quad seen from the other side (the render type may cull back faces).
                 vertex(consumer, pose, viewProj, cam, ox + ux * s0 + vx * t1, oy + uy * s0 + vy * t1, oz + uz * s0 + vz * t1);
@@ -360,26 +294,12 @@ public final class PortalView {
         }
     }
 
-    private static void plain(double s, double t) {
-        plainU = s;
-        plainV = 1 - t;
-    }
-
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, Matrix4f viewProj, Vec3 cam, double x, double y, double z) {
         Vector4f clip = viewProj.transform(new Vector4f((float) (x - cam.x), (float) (y - cam.y), (float) (z - cam.z), 1.0F));
         float w = Math.abs(clip.w) < 1.0E-4F ? 1.0E-4F : clip.w;
         float u = clip.x / w * 0.5F + 0.5F;
         // Render targets start at the bottom row.
         float v = 0.5F + clip.y / w * 0.5F;
-        if (debugUvLogs < 4) {
-            debugUvLogs++;
-            LOGGER.info("uv debug: world {} {} {} clip {} -> u {} v {}", x, y, z, clip, u, v);
-        }
-        if (debugPlainUv) {
-            // Debug: the whole picture squeezed onto the portal, to see what it contains.
-            u = (float) plainU;
-            v = (float) plainV;
-        }
         consumer.addVertex(pose, (float) x, (float) y, (float) z).setColor(255, 255, 255, 255).setUv(u, v)
                 .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, 0, 1, 0);
     }

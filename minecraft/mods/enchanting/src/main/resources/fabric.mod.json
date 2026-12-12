@@ -23,5 +23,11 @@
     "java": ">=25",
     "fabric-api": "*",
     "true_core": ">=0.4.0"
-  }
+  },
+  "mixins": [
+    {
+      "config": "true_enchanting.client.mixins.json",
+      "environment": "client"
+    }
+  ]
 }

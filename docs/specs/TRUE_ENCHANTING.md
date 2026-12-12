@@ -1,6 +1,6 @@
 # True Enchanting – specification
 
-_Status: approved by the owner 2026-12-12 (answers in section 9); E0 in progress._
+_Status: approved by the owner 2026-12-12 (answers in section 9); E0 done, E1 built._
 _Owned by the True Enchanting chat (see `docs/status/README.md`)._
 _Owner-facing analysis (German): claude.ai doc "True Enchanting – Analyse der Referenzmods und Konzept"._
 

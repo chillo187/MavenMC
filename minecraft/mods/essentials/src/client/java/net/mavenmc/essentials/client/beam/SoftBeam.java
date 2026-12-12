@@ -32,7 +32,7 @@ public final class SoftBeam {
     private static final int OUTER_ALPHA = 150;
     private static final int CORE_ALPHA = 210;
     /** Half size of a glowing mote (blocks), about a dust particle. */
-    private static final float MOTE_SIZE = 0.06F;
+    private static final float MOTE_SIZE = 0.045F;
 
     private SoftBeam() {
     }

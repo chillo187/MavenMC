@@ -292,6 +292,10 @@ from True Essentials in True ModMenu (no extra mod menu). Licences are handled b
   one beam right (drawn like in the world: crossed planes fading to the top, core, ground glow, motes, item at true scale;
   button below cycles the tier); percentages (width, ground glow, motes) are sliders saved on release; switch "Beam" off
   hides only the beam (ground glow and motes stay; owner 2026-12-12). Tab Items: item list with "Add item in hand".
+- **Shader packs (owner 2026-12-12):** shader packs draw beacon-beam geometry their own way (dithered, wide bell). Setting
+  `shaderMode` Auto/On/Off: in the glowing mode (Auto while Iris reports a shader pack in use; Iris API looked up by
+  reflection, asked once per tick, no dependency) beam and ground glow use the emissive `eyes` render type and the motes are
+  own camera-facing glowing dots drawn with the item instead of dust particles, so packs light them up with bloom.
 - **Defaults (owner 2026-12-11):** every item, by tier, range 48, height 1, width 20 %, ground glow 25 %, motes 100 %, all
   switches on except drop sound.
 - Client only; works on any server.

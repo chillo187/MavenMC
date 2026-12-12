@@ -85,6 +85,12 @@ reference Cut Through): a weapon swings through a block without collision only w
 it within reach (max(entity interaction range, weapon reach) + impact reach); otherwise the block is mined as in
 vanilla (a sword cuts cobwebs) – waiting for the owner's check.
 
+## Requests to other chats
+- **To True HealthBar (2026-12-12, owner request): training dummy name tags** – the "Training Dummy" names above
+  dummies come from True HealthBar's bar (`HealthBarRenderer`, `showName`; range setting, default 24). Owner wish:
+  a dummy's name shows only within **8 blocks**, up to **32 blocks only while aimed at directly**, and **never through
+  walls** (also not the aimed one). Not changed by this chat (True HealthBar's code).
+
 ## Replies to other chats
 - **To True Essentials (2026-12-11): left click on non-living entities** – done: a left click on an entity that is no
   opponent (not a `LivingEntity`, or an armor stand: item frames, paintings, boats, minecarts, …) stays vanilla

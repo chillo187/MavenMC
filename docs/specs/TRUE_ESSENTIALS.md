@@ -274,7 +274,8 @@ on `RangedAttribute.sanitizeValue`, only for armor, as server rule `armorLimit40
 settings `armorDisplay` (default Golden) and `heartDisplay` (default Classic), each Classic / Compressed / Golden:
 Classic = more rows directly above (hearts: vanilla's rows); Compressed = one row for the current layer of 20 with "2x",
 "3x" left of it; Golden = one row, the second layer as gold outline on the black contour only (sprites
-`hud/armor_outline_*`, `hud/heart_outline_*` from vanilla's contour pixels in AppleSkin's saturation colours; half icons
+`hud/armor_outline_*`, `hud/heart_outline_*` from vanilla's contour pixels, amber #E08A00 shaded to the bottom (owner choice
+2026-12-12, gold was too bright); half icons
 without middle line), "3x" label from layer 3 on. Vanilla still draws every icon: `HudMixin` hands it the values of the
 visible row (max health local, health arguments, armor local) so rows and armor position stay vanilla's. Absorption
 (golden apple) stays vanilla (yellow hearts, shaking). Damage formula is vanilla's.

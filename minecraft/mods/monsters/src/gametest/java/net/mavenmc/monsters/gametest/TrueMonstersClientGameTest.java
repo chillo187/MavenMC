@@ -1,0 +1,139 @@
+package net.mavenmc.monsters.gametest;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.Comparator;
+import java.util.stream.Stream;
+import javax.imageio.ImageIO;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.monsters.magmamonitor.MagmaMonitor;
+import net.mavenmc.monsters.magmamonitor.MagmaMonitors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Client game test: a real client enters a world and looks at a Magma Monitor (no AI) from the side, the front and
+ * at three quarters, during a bite, during the fire breath and at night (glow layer). The screenshots are also written
+ * into the log as base64 so the model, textures, animations and particles can be checked without CI artifacts.
+ */
+public final class TrueMonstersClientGameTest implements FabricClientGameTest {
+    private static final Logger LOGGER = LoggerFactory.getLogger("true_monsters/client_gametest");
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        if (!FabricLoader.getInstance().isModLoaded("true_monsters")) {
+            throw new AssertionError("true_monsters is not loaded");
+        }
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                command(server, "time set 6000");
+                BlockPos pos = player.blockPosition().south(5);
+                MagmaMonitor monitor = MagmaMonitors.MAGMA_MONITOR.create(player.level(), EntitySpawnReason.COMMAND);
+                if (monitor == null) {
+                    throw new AssertionError("Magma Monitor could not be created");
+                }
+                monitor.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                monitor.setNoAi(true);
+                face(monitor, 90.0F);
+                player.level().addFreshEntity(monitor);
+            });
+            context.runOnClient(client -> {
+                client.player.setYRot(0.0F);
+                client.player.setXRot(18.0F);
+            });
+            context.waitTicks(40);
+            dump(context, "magma-monitor-side");
+
+            turn(world, 180.0F);
+            context.waitTicks(10);
+            dump(context, "magma-monitor-front");
+
+            turn(world, 135.0F);
+            context.waitTicks(10);
+            dump(context, "magma-monitor-three-quarter");
+
+            turn(world, 90.0F);
+            context.waitTicks(5);
+            world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(monitor(server),
+                    MagmaMonitor.EVENT_BITE));
+            context.waitTicks(3);
+            dump(context, "magma-monitor-bite-windup");
+            context.waitTicks(5);
+            dump(context, "magma-monitor-bite-snap");
+
+            context.waitTicks(20);
+            world.getServer().runOnServer(server -> monitor(server).startFireBreath());
+            context.waitTicks(22);
+            dump(context, "magma-monitor-fire-breath");
+            boolean breathing = context.computeOnClient(client -> client.level.getEntitiesOfClass(MagmaMonitor.class,
+                    client.player.getBoundingBox().inflate(16)).stream().anyMatch(MagmaMonitor::isBreathingFire));
+            world.getServer().runOnServer(server -> monitor(server).stopFireBreath());
+
+            world.getServer().runOnServer(server -> command(server, "time set 18000"));
+            turn(world, 135.0F);
+            context.waitTicks(30);
+            dump(context, "magma-monitor-night-glow");
+            if (!breathing) {
+                throw new AssertionError("the client did not see the fire breath state");
+            }
+        }
+        LOGGER.info("[client-gametest] True Monsters: Magma Monitor rendered (side, front, bite, fire breath, glow)");
+    }
+
+    private static MagmaMonitor monitor(net.minecraft.server.MinecraftServer server) {
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        return player.level().getEntitiesOfClass(MagmaMonitor.class, player.getBoundingBox().inflate(16)).getFirst();
+    }
+
+    private static void command(net.minecraft.server.MinecraftServer server, String command) {
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+    }
+
+    private static void turn(TestSingleplayerContext world, float yaw) {
+        world.getServer().runOnServer(server -> face(monitor(server), yaw));
+    }
+
+    private static void face(MagmaMonitor monitor, float yaw) {
+        monitor.setYRot(yaw);
+        monitor.setYHeadRot(yaw);
+        monitor.setYBodyRot(yaw);
+        monitor.setXRot(0.0F);
+    }
+
+    /** Takes a screenshot and writes its middle part into the log as base64 (same helper as True Accessories). */
+    private static void dump(ClientGameTestContext context, String name) {
+        context.takeScreenshot(name);
+        try (Stream<Path> files = Files.list(FabricLoader.getInstance().getGameDir().resolve("screenshots"))) {
+            Path file = files.filter(p -> p.getFileName().toString().contains(name))
+                    .max(Comparator.comparingLong(p -> p.toFile().lastModified())).orElse(null);
+            if (file == null) {
+                LOGGER.warn("[shot] {} not found", name);
+                return;
+            }
+            BufferedImage image = ImageIO.read(file.toFile());
+            int w = Math.min(image.getWidth(), 640);
+            int h = Math.min(image.getHeight(), 400);
+            BufferedImage crop = image.getSubimage((image.getWidth() - w) / 2, (image.getHeight() - h) / 2, w, h);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(crop, "png", out);
+            String data = Base64.getEncoder().encodeToString(out.toByteArray());
+            int parts = (data.length() + 3999) / 4000;
+            for (int i = 0; i < parts; i++) {
+                LOGGER.info("[shot {} {}/{}] {}", name, i + 1, parts, data.substring(i * 4000, Math.min(data.length(), (i + 1) * 4000)));
+            }
+        } catch (Exception e) {
+            LOGGER.warn("[shot] {} failed: {}", name, e.toString());
+        }
+    }
+}

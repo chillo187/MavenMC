@@ -69,6 +69,7 @@ jobs:
           - { name: True Essentials, task: ":mods:essentials:runClientGameTest", args: "", marker: "[client-gametest] True Essentials" }
           - { name: True Portals, task: ":mods:portals:runClientGameTest", args: "", marker: "[client-gametest] True Portals" }
           - { name: True Enchanting, task: ":mods:enchanting:runClientGameTest", args: "", marker: "[client-gametest] True Enchanting" }
+          - { name: True Monsters, task: ":mods:monsters:runClientGameTest", args: "", marker: "[client-gametest] True Monsters" }
     defaults:
       run:
         working-directory: minecraft

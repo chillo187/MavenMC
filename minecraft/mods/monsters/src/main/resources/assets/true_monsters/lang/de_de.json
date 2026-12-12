@@ -1,0 +1,7 @@
+{
+  "entity.true_monsters.magma_monitor": "Feuerwaran",
+  "item.true_monsters.magma_monitor_spawn_egg": "Feuerwaran-Spawn-Ei",
+  "death.attack.true_monsters.fire_breath": "%1$s wurde von %2$s geröstet",
+  "death.attack.true_monsters.fire_breath.item": "%1$s wurde von %2$s mit %3$s geröstet",
+  "death.attack.true_monsters.fire_breath.player": "%1$s wurde im Kampf mit %2$s geröstet"
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "true_monsters",
+  "version": "${version}",
+  "name": "True Monsters",
+  "description": "New vanilla-style monsters with their own models, animations, attacks and effects.",
+  "authors": [
+    "MavenMC"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.mavenmc.monsters.TrueMonsters"
+    ],
+    "client": [
+      "net.mavenmc.monsters.client.TrueMonstersClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "true_core": ">=0.4.0"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "true_monsters_gametest",
+  "version": "1.0.0",
+  "name": "True Monsters - Game Tests",
+  "description": "Automated in-world tests for True Monsters. Never published.",
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.mavenmc.monsters.gametest.TrueMonstersGameTest"
+    ],
+    "fabric-client-gametest": [
+      "net.mavenmc.monsters.gametest.TrueMonstersClientGameTest"
+    ]
+  },
+  "depends": {
+    "true_monsters": "*"
+  }
+}

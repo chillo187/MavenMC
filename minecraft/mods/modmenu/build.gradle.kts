@@ -57,6 +57,7 @@ dependencies {
     localRuntime(project(":mods:essentials"))
     localRuntime(project(":mods:portals"))
     localRuntime(project(":mods:enchanting"))
+    localRuntime(project(":mods:monsters"))
 
     // Development only (owner decision 2026-12-10): every combined run also has Sodium and Iris, like many players.
     localRuntime("maven.modrinth:sodium:${providers.gradleProperty("sodium_version").get()}")

@@ -262,12 +262,13 @@ and Handy Bookshelf (enchanted books in chiseled shelves glint; contents synced 
   texture (`bookshelf_books.png`, drawn for this mod) – no vanilla texture is copied.
 
 ## 12. Packages G1 to G3 – gameplay (owner 2026-12-11: "fortfahren", tested together with B5)
-**G1 – food values** (reference AppleSkin: food tooltips, saturation and exhaustion on the HUD, preview of held food, health
-preview, F3 values, server sync of saturation/exhaustion). Built: tooltip icons (shanks, gold saturation), gold saturation
-outlines on the hunger bar, exhaustion as a light bar behind it (exhaustion is sent by the server, `ExhaustionPayload`; only
-changes of 0.02 or more), flashing preview of what the held food gives (hunger and saturation). Not built: health preview,
-F3 values. Saturation is known to the client in vanilla. Settings `foodValues`, `saturationOverlay`, `exhaustionOverlay`,
-`foodPreview`. Known: the vanilla hunger bar shakes when saturation is 0; the overlays do not shake with it.
+**G1 – food values** – rebuilt after owner review 2026-12-12 as a port of AppleSkin 26.3-fabric (public domain): tooltip
+row of hunger shanks (empty shanks behind, outline when values differ) and a row of small saturation icons, added as an
+own line at the end of the tooltip (Shift or always); HUD exhaustion bar behind the hunger bar (AppleSkin texture),
+saturation icons over it, flashing preview of hunger/saturation/health of held food (main or off-hand), vanilla shaking
+matched with vanilla's random seed, F3 debug line; server syncs saturation, exhaustion and the natural regeneration rule
+(players without the mod get nothing). Same hooks as AppleSkin (`Hud.extractFood`, `extractHearts`, tooltip lines).
+Settings as AppleSkin's (flash alpha in percent). Not ported: AppleSkin's API events, JEI/REI plugins.
 **G2 – golden armor bar** (owner decision 2026-12-10). The armor attribute allows 40 instead of 30 (mixin on
 `RangedAttribute.sanitizeValue`, only for armor, as server rule `armorLimit40` sent with `BuildRulesPayload`); armor above
 20 is drawn as gold (tinted vanilla) icons over the armor bar, at vanilla's position (`goldenArmor`). The damage formula is

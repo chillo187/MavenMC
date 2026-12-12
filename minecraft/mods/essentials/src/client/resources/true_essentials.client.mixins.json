@@ -5,6 +5,8 @@
   "client": [
     "AbstractContainerScreenMixin",
     "ClientPacketListenerMixin",
+    "ClientTooltipComponentMixin",
+    "HudMixin",
     "ItemEntityRenderStateMixin",
     "ItemEntityRendererMixin",
     "ItemStackMixin",

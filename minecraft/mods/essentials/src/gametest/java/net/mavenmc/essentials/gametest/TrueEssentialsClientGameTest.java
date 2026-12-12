@@ -346,6 +346,10 @@ public final class TrueEssentialsClientGameTest implements FabricClientGameTest 
         System.out.println("[te-beams] " + beams);
         check(beams.contains("diamond RARE ff3fa9ff") || beams.contains("diamond COMMON ff3fa9ff"), "diamond beam not blue: " + beams);
         check(beams.contains("dirt COMMON ffffffff;"), "dirt has no white beam (default every item): " + beams);
+        boolean foodLine = context.computeOnClient(client -> new ItemStack(Items.COOKED_BEEF).getTooltipLines(
+                net.minecraft.world.item.Item.TooltipContext.of(client.level), client.player, net.minecraft.world.item.TooltipFlag.NORMAL).stream()
+                .anyMatch(line -> line instanceof net.mavenmc.essentials.client.food.FoodTooltip.Line));
+        check(foodLine, "steak tooltip has no food values line");
         dump(context, "gameplay-hud", true);
         world.getServer().runCommand("time set midnight");
         world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 18");

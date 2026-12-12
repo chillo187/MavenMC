@@ -34,9 +34,10 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          echo "===== GR"; javap -cp "$CP" -p -c net.minecraft.client.renderer.GameRenderer > /tmp/gr.txt; awk '/ void renderLevel\(\);/,/^$/' /tmp/gr.txt | grep -E 'invoke|getfield|putfield|new ' | head -150
-          echo "===== GREX"; awk '/ void extract\(net.minecraft.client.DeltaTracker, boolean\);/,/^$/' /tmp/gr.txt | grep -E 'invoke|getfield|putfield' | head -80
-          echo "===== GRM"; grep -E '^  (private|protected|public).*\(' /tmp/gr.txt | head -60
-          echo "===== LR"; javap -cp "$CP" -p net.minecraft.client.renderer.LevelRenderer | grep -E '\(' | head -80
-          echo "===== MC"; javap -cp "$CP" -p net.minecraft.client.Minecraft | grep -iE 'renderTarget|gameRenderer|levelRenderer' | head
+          for c in net.minecraft.client.renderer.texture.AbstractTexture net.minecraft.client.renderer.texture.TextureManager com.mojang.renderpearl.api.GpuFormat net.minecraft.client.renderer.extract.LevelExtractor net.minecraft.client.renderer.state.level.CameraRenderState net.minecraft.client.renderer.state.level.LevelRenderState com.mojang.blaze3d.systems.RenderSystem; do echo "===== $c"; javap -cp "$CP" -p "$c" 2>&1 | grep -vE "^Compiled|lambda" | head -70; done
+          echo "===== GRF"; javap -cp "$CP" -p net.minecraft.client.renderer.GameRenderer | grep -vE '\(' | head -60
+          echo "===== CAMF"; javap -cp "$CP" -p net.minecraft.client.Camera | grep -vE '\(' | head -60
+          echo "===== CAMUPD"; javap -cp "$CP" -p -c net.minecraft.client.Camera > /tmp/cam.txt; awk '/ void update\(net.minecraft.client.DeltaTracker\);/,/^$/' /tmp/cam.txt | grep -E 'invoke|getfield|putfield' | sed -E 's/^ *[0-9]+: //' | head -60
+          echo "===== LEX"; javap -cp "$CP" -p -c net.minecraft.client.renderer.extract.LevelExtractor > /tmp/lex.txt; awk '/ void extract\(net.minecraft.client.DeltaTracker, net.minecraft.client.Camera, float\);/,/^$/' /tmp/lex.txt | grep -E 'invoke|getfield|putfield' | sed -E 's/^ *[0-9]+: //' | head -90
+          echo "===== LRR"; javap -cp "$CP" -p -c net.minecraft.client.renderer.LevelRenderer > /tmp/lr.txt; awk '/ void render\(com.mojang.blaze3d.resource.GraphicsResourceAllocator/,/^$/' /tmp/lr.txt | grep -E 'invoke|getfield|putfield' | sed -E 's/^ *[0-9]+: //' | head -90
           echo "===== END"

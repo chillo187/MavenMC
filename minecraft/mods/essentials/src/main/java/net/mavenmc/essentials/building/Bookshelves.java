@@ -2,11 +2,14 @@ package net.mavenmc.essentials.building;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.mavenmc.essentials.TrueEssentials;
+import net.mavenmc.essentials.mixin.BlockEntityTypeAccessor;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -48,9 +51,10 @@ public final class Bookshelves {
         register("crimson", Blocks.CRIMSON_PLANKS, false);
         register("warped", Blocks.WARPED_PLANKS, false);
         BlockEntityType<?> chiseledType = BuiltInRegistries.BLOCK_ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("chiseled_bookshelf"));
-        for (Block block : CHISELED) {
-            chiseledType.addSupportedBlock(block);
-        }
+        BlockEntityTypeAccessor accessor = (BlockEntityTypeAccessor) chiseledType;
+        Set<Block> valid = new HashSet<>(accessor.trueEssentials$validBlocks());
+        valid.addAll(CHISELED);
+        accessor.trueEssentials$setValidBlocks(Set.copyOf(valid));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
             output.insertAfter(Items.BOOKSHELF, BLOCKS.toArray(new Block[0]));
             output.insertAfter(Items.CHISELED_BOOKSHELF, CHISELED.toArray(new Block[0]));

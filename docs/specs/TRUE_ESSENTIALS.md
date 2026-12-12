@@ -263,7 +263,7 @@ and Handy Bookshelf (enchanted books in chiseled shelves glint; contents synced 
   rows/columns (texture rows 0, 7, 8, 15 and columns 0, 15) from the planks of the wood, the books from vanilla's
   `block/bookshelf` texture (books area only); no overlapping faces, so nothing flickers.
 - **Chiseled bookshelves of every wood** (rework 2026-12-12): `true_essentials:<wood>_chiseled_bookshelf`, vanilla's
-  `ChiseledBookShelfBlock` and block entity (Fabric `addSupportedBlock`), so slots, comparator, hoppers, glint and names
+  `ChiseledBookShelfBlock` and block entity (accessor adds them to its valid blocks), so slots, comparator, hoppers, glint and names
   work as for the vanilla one; drops itself with Silk Touch (as vanilla). Recipe: six planks and three slabs of the wood;
   the vanilla recipe now takes oak only. Model: frame and body from the planks, the six slot insides from vanilla's
   occupied/empty textures (shared slot models `chiseled_bookshelf_slot_<pos>_<state>`).

@@ -51,6 +51,7 @@ public final class TruePortalsClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             AimLabelHud.clear();
             BlueprintGhosts.clear();
+            net.mavenmc.portals.style.PortalStyles.clientEntries = List.of();
             BlueprintPlacement.cancel();
         });
         ClientTickEvents.START_CLIENT_TICK.register(BlueprintPlacement::tick);
@@ -61,6 +62,8 @@ public final class TruePortalsClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(AimLabelHud::tick);
         ClientPlayNetworking.registerGlobalReceiver(BlueprintGhostsPayload.TYPE, (payload, context) -> BlueprintGhosts.accept(payload));
+        ClientPlayNetworking.registerGlobalReceiver(net.mavenmc.portals.style.PortalParticlesPayload.TYPE,
+                (payload, context) -> net.mavenmc.portals.style.PortalStyles.clientEntries = List.copyOf(payload.entries()));
         LevelRenderEvents.COLLECT_SUBMITS.register(GhostRenderer::collect);
         HudElementRegistry.addLast(TruePortals.id("blueprint_placement"), BlueprintPlacement::hud);
     }

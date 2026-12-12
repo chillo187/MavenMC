@@ -58,6 +58,7 @@ public final class LyingPortalBlock extends NetherPortalBlock {
             return frequency.get().transition();
         }
         PortalColors.startJourney(level.getBlockState(pos));
+        net.mavenmc.portals.style.PortalStyles.startJourney(level, pos);
         try {
             return LyingTravel.destination(level, entity);
         } finally {

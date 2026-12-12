@@ -425,14 +425,17 @@ public final class TruePortalsGameTest {
         BlockPos portal = buildPortal(helper, 0, 1);
         ServerPlayer player = playerIn(helper, portal.offset(0, 0, -2));
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PortalEditor.stick()));
-        helper.assertValueEqual(PortalParticle.PORTAL, PortalStyles.effectiveParticle(level.getBlockState(portal)), "nether default");
-        helper.assertFalse(PortalEditor.setStyle(player, portal, 99, 0), "unknown surface");
-        helper.assertTrue(PortalEditor.setStyle(player, portal, PortalSurface.LAVA.ordinal(), PortalParticle.AUTO.ordinal()), "lava");
-        BlockState top = level.getBlockState(portal.above(2));
-        helper.assertValueEqual(PortalSurface.LAVA, PortalStyles.surfaceOf(top), "every block of the portal");
-        helper.assertValueEqual(PortalParticle.FLAME, PortalStyles.effectiveParticle(top), "lava preset: fire");
-        helper.assertTrue(PortalEditor.setStyle(player, portal, PortalSurface.LAVA.ordinal(), PortalParticle.SNOWFLAKE.ordinal()), "own particles");
-        helper.assertValueEqual(PortalParticle.SNOWFLAKE, PortalStyles.effectiveParticle(level.getBlockState(portal.above())), "chosen particles");
+        helper.assertTrue(PortalStyles.particlesOf(level, portal).isEmpty(), "no own particles by default");
+        helper.assertFalse(PortalEditor.setStyle(player, portal, 99, 0, PortalStyles.SAME_COLOR), "unknown surface");
+        helper.assertFalse(PortalEditor.setStyle(player, portal, 0, 0, 99), "unknown particle colour");
+        helper.assertTrue(PortalEditor.setStyle(player, portal, PortalSurface.LAVA.ordinal(), PortalParticle.AUTO.ordinal(),
+                PortalStyles.SAME_COLOR), "lava");
+        helper.assertValueEqual(PortalSurface.LAVA, PortalStyles.surfaceOf(level.getBlockState(portal.above(2))), "every block of the portal");
+        helper.assertTrue(PortalStyles.particlesOf(level, portal).isEmpty(), "automatic particles need no entry");
+        helper.assertTrue(PortalEditor.setStyle(player, portal, PortalSurface.LAVA.ordinal(), PortalParticle.SNOWFLAKE.ordinal(),
+                PortalColor.BLUE.ordinal()), "own particles in blue");
+        helper.assertValueEqual(PortalParticle.SNOWFLAKE, PortalStyles.particlesOf(level, portal.above()).orElseThrow().particleType(), "particle");
+        helper.assertValueEqual(PortalColor.BLUE.ordinal(), PortalStyles.particlesOf(level, portal).orElseThrow().color(), "particle colour");
         helper.assertTrue(level.getBlockState(portal).getBlock() instanceof NetherPortalBlock, "still a working portal");
         helper.succeed();
     }
@@ -678,7 +681,7 @@ public final class TruePortalsGameTest {
         return new BuildPortalPayload(control, BuildPortalPayload.BLUEPRINT, PortalForm.RECTANGLE.ordinal(), 2, 3,
                 PortalOrientation.NORTH_SOUTH.ordinal(), PortalColor.BLUE.ordinal(), "minecraft:glowstone", "Camp", -1,
                 ignition.ordinal(), item, control.north(), Direction.NORTH.get2DDataValue(),
-                PortalStyles.pack(PortalSurface.WATER, PortalParticle.AUTO));
+                PortalStyles.pack(PortalSurface.WATER, PortalParticle.AUTO, PortalStyles.SAME_COLOR));
     }
 
     private static void buildFrame(ServerLevel level, BlockPos control) {
@@ -767,8 +770,6 @@ public final class TruePortalsGameTest {
         helper.assertTrue(level.getBlockState(control.north().above()).getBlock() instanceof NetherPortalBlock, "portal open");
         helper.assertTrue(level.getBlockState(control.north().offset(-1, 1, 0)).is(Blocks.GLOWSTONE), "frame set");
         helper.assertValueEqual(PortalSurface.WATER, PortalStyles.surfaceOf(level.getBlockState(control.north().above())), "water surface");
-        helper.assertValueEqual(PortalParticle.SPLASH, PortalStyles.effectiveParticle(level.getBlockState(control.north().above())),
-                "water preset particles");
         helper.assertTrue(level.getBlockState(control).isAir(), "control block gone after the portal is finished");
         helper.succeed();
     }

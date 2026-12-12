@@ -168,8 +168,8 @@ final class BlueprintPlacement {
                 ? LyingPortals.block().defaultBlockState()
                 : Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS,
                         orientation == PortalOrientation.NORTH_SOUTH ? Direction.Axis.X : Direction.Axis.Z);
-        surface = PortalStyles.with(surface.setValue(PortalColors.COLOR, PortalColor.values()[Math.floorMod(d.color(), PortalColor.values().length)]),
-                d.style());
+        surface = PortalStyles.withSurface(surface.setValue(PortalColors.COLOR, PortalColor.values()[Math.floorMod(d.color(), PortalColor.values().length)]),
+                PortalStyles.surfaceOf(d.style()));
         List<GhostRenderer.Ghost> ghosts = new ArrayList<>();
         for (BlockPos pos : plan.frame()) {
             ghosts.add(new GhostRenderer.Ghost(pos, frame.defaultBlockState(), 0xFFFFFF, 0.6F));

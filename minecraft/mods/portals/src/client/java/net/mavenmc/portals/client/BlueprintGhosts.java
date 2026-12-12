@@ -24,8 +24,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The frame blocks still missing in the blueprints of the player's dimension (sent by the server), drawn as ghosts in
- * full block size. With a block in hand the blueprint under the crosshair lights up when the block is the right one and
- * turns red when it is another; a right-click sets the block exactly into the aimed blueprint cell – also in the air –
+ * full block size. With a block in hand the blueprint block under the crosshair lights up when the block is the right
+ * one and turns red when it is another; a right-click sets the block exactly into the aimed blueprint cell – also in the air –
  * as the blueprint wants it (owner feedback 2026-12-12). The server checks everything again.
  */
 final class BlueprintGhosts {
@@ -62,14 +62,15 @@ final class BlueprintGhosts {
         hover = null;
     }
 
-    /** The ghosts to draw; the aimed-at blueprint lit (right block in hand) or red (another block). */
+    /** The ghosts to draw; the aimed-at blueprint block lit (right block in hand) or red (another block). */
     static List<GhostRenderer.Ghost> ghosts() {
         List<GhostRenderer.Ghost> list = new ArrayList<>(cells.size());
         Hover h = hover;
         for (Cell cell : cells) {
             int rgb = TINT;
             float alpha = 0.55F;
-            if (h != null && h.cell().control() == cell.control()) {
+            // Only the aimed-at block changes (owner feedback 2026-12-12).
+            if (h != null && h.cell().pos().equals(cell.pos())) {
                 rgb = h.right() ? LIT : WRONG;
                 alpha = h.right() ? 0.8F : 0.6F;
             }

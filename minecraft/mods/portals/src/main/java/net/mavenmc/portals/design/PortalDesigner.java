@@ -189,7 +189,7 @@ public final class PortalDesigner {
             if (result == PortalBuilder.Result.BUILT) {
                 BlockPos inside = PortalBuilder.plan(control, facing, PortalForm.values()[p.form()], p.width(), p.height(), orientation)
                         .portal().get(0);
-                PortalStyles.restyle(level, inside, PortalStyles.surfaceOf(p.style()), PortalStyles.particleOf(p.style()));
+                PortalStyles.apply(level, inside, p.style());
                 if (!p.name().isBlank()) {
                     PortalLabels.set(level, inside, p.name(), PortalLabel.WHITE, PortalLabel.DEFAULT_RANGE, false);
                 }

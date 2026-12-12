@@ -81,7 +81,7 @@ public abstract class NetherPortalBlockMixin {
      */
     @Inject(method = "createBlockStateDefinition", at = @At("TAIL"))
     private void truePortals$colorProperty(StateDefinition.Builder<Block, BlockState> builder, CallbackInfo ci) {
-        builder.add(PortalColors.COLOR, PortalStyles.SURFACE, PortalStyles.PARTICLE);
+        builder.add(PortalColors.COLOR, PortalStyles.SURFACE);
     }
 
     /**
@@ -97,6 +97,7 @@ public abstract class NetherPortalBlockMixin {
     @Inject(method = "getPortalDestination", at = @At("HEAD"))
     private void truePortals$startJourney(ServerLevel level, Entity entity, BlockPos pos, CallbackInfoReturnable<TeleportTransition> cir) {
         PortalColors.startJourney(level.getBlockState(pos));
+        PortalStyles.startJourney(level, pos);
     }
 
     @Inject(method = "getPortalDestination", at = @At("RETURN"))
@@ -119,10 +120,11 @@ public abstract class NetherPortalBlockMixin {
      */
     @Inject(method = "animateTick", at = @At("HEAD"), cancellable = true)
     private void truePortals$particleColorStart(BlockState state, Level level, BlockPos pos, RandomSource random, CallbackInfo ci) {
-        PortalColors.particleColor = PortalColors.colorOf(state);
+        PortalStyles.Shown shown = PortalStyles.shown(state, pos);
+        PortalColors.particleColor = shown.color();
         // Other particles or another surface (owner request 2026-12-12): the portal shows its own particles instead of
         // vanilla's; the nether surface keeps vanilla's ambient sound.
-        PortalParticle particle = PortalStyles.effectiveParticle(state);
+        PortalParticle particle = shown.particle();
         PortalSurface surface = PortalStyles.surfaceOf(state);
         if (particle == PortalParticle.PORTAL && surface == PortalSurface.NETHER) {
             return;

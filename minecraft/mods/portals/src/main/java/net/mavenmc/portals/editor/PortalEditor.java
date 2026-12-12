@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.color.PortalColor;
 import net.mavenmc.portals.color.PortalColors;
+import net.mavenmc.portals.style.ParticleStyle;
 import net.mavenmc.portals.style.PortalParticle;
 import net.mavenmc.portals.style.PortalStyles;
 import net.mavenmc.portals.style.PortalSurface;
@@ -67,7 +68,8 @@ public final class PortalEditor {
                 (payload, context) -> setColor(context.player(), payload.pos(), payload.color()));
         PayloadTypeRegistry.serverboundPlay().register(SetPortalStylePayload.TYPE, SetPortalStylePayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SetPortalStylePayload.TYPE,
-                (payload, context) -> setStyle(context.player(), payload.pos(), payload.surface(), payload.particle()));
+                (payload, context) -> setStyle(context.player(), payload.pos(), payload.surface(), payload.particle(),
+                        payload.particleColor()));
         PayloadTypeRegistry.serverboundPlay().register(SetFrequencyPayload.TYPE, SetFrequencyPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SetFrequencyPayload.TYPE,
                 (payload, context) -> setFrequency(context.player(), payload.pos(), payload.code()));
@@ -126,12 +128,13 @@ public final class PortalEditor {
     }
 
     /** The editor picked surface and particles (owner request 2026-12-12); checked like a colour, free like every edit. */
-    public static boolean setStyle(ServerPlayer player, BlockPos pos, int surface, int particle) {
+    public static boolean setStyle(ServerPlayer player, BlockPos pos, int surface, int particle, int particleColor) {
         if (surface < 0 || surface >= PortalSurface.values().length || particle < 0 || particle >= PortalParticle.values().length
-                || !mayEdit(player, pos)) {
+                || particleColor < PortalStyles.SAME_COLOR || particleColor >= PortalColor.values().length || !mayEdit(player, pos)) {
             return false;
         }
-        PortalStyles.restyle(player.level(), pos, PortalSurface.values()[surface], PortalParticle.values()[particle]);
+        PortalStyles.restyle(player.level(), pos, PortalSurface.values()[surface]);
+        PortalStyles.setParticles(player.level(), pos, PortalParticle.values()[particle], particleColor);
         open(player, pos);
         return true;
     }
@@ -280,12 +283,14 @@ public final class PortalEditor {
         Optional<FrequencyEntry> frequency = Frequencies.of(level, pos);
         Optional<FrequencyEntry> partner = frequency.flatMap(f -> Frequencies.partner(level, f));
         Optional<PortalLabel> label = PortalLabels.of(level, pos);
+        Optional<ParticleStyle> particles = PortalStyles.particlesOf(level, pos);
         return Optional.of(new PortalInfoPayload(pos.immutable(), level.dimension().identifier().toString(), lying, width, height,
                 blocks, PortalColors.colorOf(state).ordinal(), config.smartReturn(), config.fixedLinks(), targetDimension, target,
                 works, linked, frequency.map(FrequencyEntry::code).orElse(-1), partner.map(FrequencyEntry::dimension).orElse(""),
                 partner.map(p -> BlockPos.of(p.anchor())).orElse(BlockPos.ZERO), label.map(PortalLabel::name).orElse(""),
                 label.map(PortalLabel::color).orElse(PortalLabel.WHITE), label.map(PortalLabel::range).orElse(PortalLabel.DEFAULT_RANGE),
                 label.map(PortalLabel::destination).orElse(false), frameBlock, mask, Destinations.mode(level, pos).ordinal(),
-                destinationTargets(level, pos), PortalStyles.surfaceOf(state).ordinal(), PortalStyles.particleOf(state).ordinal(), ""));
+                destinationTargets(level, pos), PortalStyles.surfaceOf(state).ordinal(),
+                particles.map(ParticleStyle::particle).orElse(0), particles.map(ParticleStyle::color).orElse(PortalStyles.SAME_COLOR), ""));
     }
 }

@@ -279,7 +279,7 @@ public final class Blueprints {
         PortalBuilder.place(level, plan, blueprint.anchorPos(), blueprint.portalOrientation(),
                 PortalColor.values()[Math.floorMod(blueprint.color(), PortalColor.values().length)], frame(blueprint));
         BlockPos inside = plan.portal().get(0);
-        PortalStyles.restyle(level, inside, PortalStyles.surfaceOf(blueprint.style()), PortalStyles.particleOf(blueprint.style()));
+        PortalStyles.apply(level, inside, blueprint.style());
         if (!blueprint.name().isBlank()) {
             PortalLabels.set(level, inside, blueprint.name(), PortalLabel.WHITE, PortalLabel.DEFAULT_RANGE, false);
         }

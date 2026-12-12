@@ -161,7 +161,6 @@ public final class PortalColors {
     /** Remembers the colour of the portal an entity is leaving through (called before the destination is prepared). */
     public static void startJourney(BlockState entryPortal) {
         travelling = colorOf(entryPortal);
-        PortalStyles.startJourney(entryPortal);
     }
 
     public static PortalColor travelling() {

@@ -39,6 +39,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param targets          the place (one entry) or the hub's targets
  * @param surface          {@link net.mavenmc.portals.style.PortalSurface} ordinal
  * @param particle         {@link net.mavenmc.portals.style.PortalParticle} ordinal
+ * @param particleColor    particle colour: -1 like the portal, else a {@link net.mavenmc.portals.color.PortalColor} ordinal
  * @param message          translation key of a message for the editor (e.g. "frequency already in use"), empty for none
  */
 public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, int width, int height, int blocks, int color,
@@ -46,7 +47,7 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
                                 boolean targetWorks, boolean linked, int frequency, String partnerDimension,
                                 BlockPos partner, String labelName, String labelColor, int labelRange, boolean labelDestination,
                                 String frameBlock, byte[] mask, int destination, List<Target> targets,
-                                int surface, int particle, String message) implements CustomPacketPayload {
+                                int surface, int particle, int particleColor, String message) implements CustomPacketPayload {
     public static final Type<PortalInfoPayload> TYPE = new Type<>(TruePortals.id("portal_info"));
     public static final StreamCodec<FriendlyByteBuf, PortalInfoPayload> CODEC =
             CustomPacketPayload.codec(PortalInfoPayload::write, PortalInfoPayload::read);
@@ -56,7 +57,7 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
                 buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readUtf(256), buf.readBlockPos(),
                 buf.readBoolean(), buf.readBoolean(), buf.readVarInt() - 1, buf.readUtf(256), buf.readBlockPos(), buf.readUtf(PortalLabel.MAX_NAME), buf.readUtf(32), buf.readVarInt(),
                 buf.readBoolean(), buf.readUtf(256), buf.readByteArray(MAX_MASK), buf.readVarInt(),
-                HubOpenPayload.readTargets(buf), buf.readVarInt(), buf.readVarInt(), buf.readUtf(256));
+                HubOpenPayload.readTargets(buf), buf.readVarInt(), buf.readVarInt(), buf.readVarInt() - 1, buf.readUtf(256));
     }
 
     private void write(FriendlyByteBuf buf) {
@@ -86,6 +87,7 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
         HubOpenPayload.writeTargets(buf, targets);
         buf.writeVarInt(surface);
         buf.writeVarInt(particle);
+        buf.writeVarInt(particleColor + 1);
         buf.writeUtf(message, 256);
     }
 
@@ -109,7 +111,7 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
     public PortalInfoPayload withMessage(String key) {
         return new PortalInfoPayload(pos, dimension, lying, width, height, blocks, color, smartReturn, fixedLinks, targetDimension,
                 target, targetWorks, linked, frequency, partnerDimension, partner, labelName, labelColor, labelRange,
-                labelDestination, frameBlock, mask, destination, targets, surface, particle, key);
+                labelDestination, frameBlock, mask, destination, targets, surface, particle, particleColor, key);
     }
 
     public boolean hasFixedLink() {

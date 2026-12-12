@@ -410,8 +410,8 @@ public final class PortalView {
         } else {
             normal = new Vec3(camera.x < center.x ? 1 : -1, 0, 0);
         }
-        // Slightly towards the camera, so the far side of the portal blocks themselves is not cut.
-        Vec3 point = center.subtract(normal.scale(0.6));
+        // Just behind the other portal's blocks: its surface and frame front are cut away, only what lies behind stays.
+        Vec3 point = center.add(normal.scale(0.55));
         Vector4f n = viewRotation.transform(new Vector4f((float) normal.x, (float) normal.y, (float) normal.z, 0));
         Vector4f p = viewRotation.transform(new Vector4f((float) (point.x - camera.x), (float) (point.y - camera.y), (float) (point.z - camera.z), 1));
         Vector4f plane = new Vector4f(n.x, n.y, n.z, -(n.x * p.x + n.y * p.y + n.z * p.z));

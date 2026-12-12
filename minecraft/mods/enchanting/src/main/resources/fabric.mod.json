@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "true_enchanting",
+  "version": "${version}",
+  "name": "True Enchanting",
+  "description": "A better enchanting experience, vanilla style: enchantment descriptions, a friendlier enchanting table and grindstone, new enchantments and visible enchantment effects.",
+  "authors": [
+    "MavenMC"
+  ],
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.mavenmc.enchanting.TrueEnchanting"
+    ],
+    "client": [
+      "net.mavenmc.enchanting.client.TrueEnchantingClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "true_core": ">=0.4.0"
+  }
+}

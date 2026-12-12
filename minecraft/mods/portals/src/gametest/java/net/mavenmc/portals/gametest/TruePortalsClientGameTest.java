@@ -335,6 +335,12 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
         context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.debugZeroOffset = false);
         context.waitTicks(10);
         context.takeScreenshot("true_portals-view-on");
+        world.getServer().runCommand("tp @a " + (bx + 2) + " " + y + " " + (z + 7) + " 180 0");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
+        context.waitTicks(40);
+        world.getConnection().waitForChunksRender();
+        context.takeScreenshot("true_portals-view-truth");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.toggle());
         world.getServer().runCommand("tp @a " + (ax + 5) + " " + y + " " + (z + 5) + " 150 10");
         context.waitTicks(20);
         context.takeScreenshot("true_portals-view-angle");

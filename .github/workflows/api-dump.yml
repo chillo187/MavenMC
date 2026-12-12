@@ -29,12 +29,13 @@ jobs:
         run: |
           JARS=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | grep -E 'minecraft|fabric' | grep -v sources)
           CP=$(echo "$JARS" | tr '\n' ':')
-          for c in net.minecraft.world.entity.player.Player net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.world.inventory.DataSlot net.minecraft.client.gui.components.SpriteIconButton 'net.minecraft.client.gui.components.SpriteIconButton$Builder' net.minecraft.client.gui.components.Button 'net.minecraft.client.gui.components.Button$Builder'; do
+          for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -o 'net/minecraft/client/renderer/blockentity/state/Enchant[A-Za-z$]*\.class\|net/minecraft/client/renderer/blockentity/Enchant[A-Za-z$]*\.class'; done | sort -u
+          for c in net.minecraft.client.renderer.blockentity.EnchantTableRenderer net.minecraft.client.renderer.blockentity.state.EnchantTableRenderState 'net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider$Context' net.minecraft.world.level.block.entity.BlockEntity net.minecraft.world.inventory.ContainerLevelAccess net.minecraft.world.SimpleContainer net.minecraft.world.Containers net.minecraft.client.renderer.blockentity.BlockEntityRenderer; do
             echo "===== $c"
-            javap -cp "$CP" -p "$c" 2>&1 | grep -v lambda | head -220 || echo "MISSING $c"
+            javap -cp "$CP" -p "$c" 2>&1 | grep -v lambda | head -120 || echo "MISSING $c"
           done
-          for c in net.minecraft.client.gui.screens.inventory.EnchantmentScreen net.minecraft.world.inventory.EnchantmentMenu; do
+          for c in net.minecraft.world.inventory.EnchantmentMenu net.minecraft.client.renderer.blockentity.EnchantTableRenderer; do
             echo "===== CODE $c"
-            javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-z].*\(|invoke|getstatic|getfield|putfield|ldc|bipush|iconst|if_|goto' | head -400
+            javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-z].*\(|invoke|getstatic|getfield|putfield|new |ldc' | head -260
           done
           exit 0

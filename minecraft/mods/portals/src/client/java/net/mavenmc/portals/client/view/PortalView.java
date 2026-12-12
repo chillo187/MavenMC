@@ -89,7 +89,7 @@ public final class PortalView {
 
     /** The render target the level is drawn into while the second picture is made. */
     public static RenderTarget swappedTarget() {
-        return rendering ? target : null;
+        return rendering && !debugMainTarget ? target : null;
     }
 
     private static GlobalSettingsUniform globals;
@@ -132,6 +132,8 @@ public final class PortalView {
     public static boolean debugZeroOffset;
     public static boolean debugNoIndirect;
     public static boolean debugPlainUv;
+    /** Debug: draw the other end straight into the main picture and skip the normal level picture. */
+    public static boolean debugMainTarget;
     private static int debugUvLogs;
     private static double plainU;
     private static double plainV;
@@ -147,7 +149,12 @@ public final class PortalView {
     }
 
     /** Called at the start of {@code GameRenderer.renderLevel}: draws the second picture if a linked portal is in view. */
-    public static void beforeLevel(GameRenderer gameRenderer) {
+    public static boolean beforeLevel(GameRenderer gameRenderer) {
+        beforeLevelInner(gameRenderer);
+        return debugMainTarget && !rendering && shown != null;
+    }
+
+    private static void beforeLevelInner(GameRenderer gameRenderer) {
         shown = null;
         lastNanos = 0;
         Minecraft minecraft = Minecraft.getInstance();

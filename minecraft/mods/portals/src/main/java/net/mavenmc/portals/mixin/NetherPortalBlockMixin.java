@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.Optional;
 import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.color.PortalColors;
+import net.mavenmc.portals.frame.PortalFrames;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.link.PortalRouter;
 import net.mavenmc.portals.shape.FreeShapes;
@@ -56,14 +57,14 @@ public abstract class NetherPortalBlockMixin {
 
     /**
      * Free shapes: vanilla closes a portal after a neighbour change unless it finds a full obsidian rectangle. A portal
-     * of any form (or with other frame blocks from the settings) stays open while its frame is still closed (as in
+     * of any form (or with a frame block set in the editor, TP8d) stays open while its frame is still closed (as in
      * Custom Nether Portals, but checked with the real shape instead of "neighbour is obsidian").
      */
     @Inject(method = "updateShape", at = @At("RETURN"), cancellable = true)
     private void truePortals$keepFreeShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
                                            BlockPos neighborPos, BlockState neighborState, RandomSource random,
                                            CallbackInfoReturnable<BlockState> cir) {
-        if (cir.getReturnValue().isAir() && FreeShapes.stillClosed(level, pos, state)) {
+        if (cir.getReturnValue().isAir() && (FreeShapes.stillClosed(level, pos, state) || PortalFrames.keepsOpen(level, pos, state))) {
             cir.setReturnValue(state);
         }
     }

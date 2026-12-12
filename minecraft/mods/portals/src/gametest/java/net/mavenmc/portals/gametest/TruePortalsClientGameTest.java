@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.mavenmc.portals.TruePortals;
+import net.mavenmc.portals.client.FramePickerScreen;
+import net.mavenmc.portals.client.LabelSettingsScreen;
 import net.mavenmc.portals.client.PortalEditorScreen;
 import net.mavenmc.portals.client.TruePortalsClient;
 import net.mavenmc.portals.color.PortalColor;
@@ -107,11 +109,16 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
                 throw new AssertionError("The portal editor did not open");
             }
             context.takeScreenshot("true_portals-editor");
-            for (PortalEditorScreen.Tab tab : new PortalEditorScreen.Tab[] {PortalEditorScreen.Tab.FREQUENCY, PortalEditorScreen.Tab.NAME}) {
-                context.runOnClient(client -> ((PortalEditorScreen) client.gui.screen()).showTab(tab));
-                context.waitTicks(2);
-                context.takeScreenshot("true_portals-editor-" + tab.name().toLowerCase(java.util.Locale.ROOT));
-            }
+            context.runOnClient(client -> client.gui.setScreen(new FramePickerScreen((PortalEditorScreen) client.gui.screen())));
+            context.waitTicks(2);
+            context.takeScreenshot("true_portals-editor-frames");
+            context.runOnClient(client -> client.gui.screen().onClose());
+            context.waitTicks(2);
+            context.runOnClient(client -> client.gui.setScreen(new LabelSettingsScreen((PortalEditorScreen) client.gui.screen())));
+            context.waitTicks(2);
+            context.takeScreenshot("true_portals-editor-name-tag");
+            context.runOnClient(client -> client.gui.screen().onClose());
+            context.waitTicks(2);
             context.runOnClient(client -> client.gui.setScreen(null));
             context.waitTicks(2);
             // Back to the original colour: a portal only leads to portals of its own colour, and the travel checks

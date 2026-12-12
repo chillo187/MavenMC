@@ -2,6 +2,7 @@ package net.mavenmc.portals.lying;
 
 import java.util.Optional;
 import net.mavenmc.portals.color.PortalColors;
+import net.mavenmc.portals.frame.PortalFrames;
 import net.mavenmc.portals.frequency.Frequencies;
 import net.mavenmc.portals.shape.FreeShapes;
 import net.minecraft.core.BlockPos;
@@ -42,7 +43,8 @@ public final class LyingPortalBlock extends NetherPortalBlock {
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
                                      BlockPos neighborPos, BlockState neighborState, RandomSource random) {
-        if (direction.getAxis().isHorizontal() && !neighborState.is(this) && !FreeShapes.closedLying(level, pos, state)) {
+        if (direction.getAxis().isHorizontal() && !neighborState.is(this) && !FreeShapes.closedLying(level, pos, state)
+                && !PortalFrames.keepsOpen(level, pos, state)) {
             return Blocks.AIR.defaultBlockState();
         }
         return state;

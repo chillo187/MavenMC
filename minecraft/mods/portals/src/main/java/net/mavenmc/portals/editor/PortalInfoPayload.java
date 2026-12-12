@@ -30,13 +30,15 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param labelColor       name tag colour choice ({@link net.mavenmc.portals.label.PortalLabel#COLORS})
  * @param labelRange       name tag range, 0 = only when aimed at
  * @param labelDestination name tag shows the destination
+ * @param frameBlock       id of the frame block (obsidian or the editor-made one)
+ * @param mask             portal blocks in the portal's plane, row by row from the bottom ({@code width} × {@code height} bits)
  * @param message          translation key of a message for the editor (e.g. "frequency already in use"), empty for none
  */
 public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, int width, int height, int blocks, int color,
                                 boolean smartReturn, boolean fixedLinks, String targetDimension, BlockPos target,
                                 boolean targetWorks, boolean linked, int frequency, String partnerDimension,
                                 BlockPos partner, String labelName, String labelColor, int labelRange, boolean labelDestination,
-                                String message) implements CustomPacketPayload {
+                                String frameBlock, byte[] mask, String message) implements CustomPacketPayload {
     public static final Type<PortalInfoPayload> TYPE = new Type<>(TruePortals.id("portal_info"));
     public static final StreamCodec<FriendlyByteBuf, PortalInfoPayload> CODEC =
             CustomPacketPayload.codec(PortalInfoPayload::write, PortalInfoPayload::read);
@@ -45,7 +47,7 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
         return new PortalInfoPayload(buf.readBlockPos(), buf.readUtf(256), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
                 buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readUtf(256), buf.readBlockPos(),
                 buf.readBoolean(), buf.readBoolean(), buf.readVarInt() - 1, buf.readUtf(256), buf.readBlockPos(), buf.readUtf(PortalLabel.MAX_NAME), buf.readUtf(32), buf.readVarInt(),
-                buf.readBoolean(), buf.readUtf(256));
+                buf.readBoolean(), buf.readUtf(256), buf.readByteArray(MAX_MASK), buf.readUtf(256));
     }
 
     private void write(FriendlyByteBuf buf) {
@@ -69,7 +71,21 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
         buf.writeUtf(labelColor, 32);
         buf.writeVarInt(labelRange);
         buf.writeBoolean(labelDestination);
+        buf.writeUtf(frameBlock, 256);
+        buf.writeByteArray(mask);
         buf.writeUtf(message, 256);
+    }
+
+    /** Mask bytes for the largest portal (1024 blocks). */
+    public static final int MAX_MASK = 1024 / 8 + 1;
+
+    /** Whether the cell (u right, v up) of the portal's plane is a portal block. */
+    public boolean portalAt(int u, int v) {
+        if (u < 0 || v < 0 || u >= width || v >= height) {
+            return false;
+        }
+        int bit = v * width + u;
+        return bit / 8 < mask.length && (mask[bit / 8] & (1 << (bit % 8))) != 0;
     }
 
     public boolean hasFrequency() {
@@ -80,7 +96,7 @@ public record PortalInfoPayload(BlockPos pos, String dimension, boolean lying, i
     public PortalInfoPayload withMessage(String key) {
         return new PortalInfoPayload(pos, dimension, lying, width, height, blocks, color, smartReturn, fixedLinks, targetDimension,
                 target, targetWorks, linked, frequency, partnerDimension, partner, labelName, labelColor, labelRange,
-                labelDestination, key);
+                labelDestination, frameBlock, mask, key);
     }
 
     public boolean hasFixedLink() {

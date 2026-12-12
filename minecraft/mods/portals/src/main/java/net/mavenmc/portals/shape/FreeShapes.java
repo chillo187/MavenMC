@@ -95,25 +95,35 @@ public final class FreeShapes {
 
     /** Whether the portal of {@code portalState} blocks around {@code pos} is enclosed by frame blocks. */
     public static boolean closedFrame(BlockGetter level, BlockPos pos, BlockState portalState, int maxBlocks) {
+        return closedFrame(level, pos, portalState, maxBlocks, FRAME);
+    }
+
+    /** Like {@link #closedFrame(BlockGetter, BlockPos, BlockState, int)} with another frame block (editor, TP8d). */
+    public static boolean closedFrame(BlockGetter level, BlockPos pos, BlockState portalState, int maxBlocks, Block frame) {
         Axis axis = portalState.getValue(NetherPortalBlock.AXIS) == Direction.Axis.Z ? Axis.Z : Axis.X;
         FrameShape.Classifier classifier = (x, y, z) -> {
             BlockState state = level.getBlockState(new BlockPos(x, y, z));
             if (state.equals(portalState)) {
                 return Kind.INSIDE;
             }
-            return state.is(FRAME) ? Kind.FRAME : Kind.OTHER;
+            return state.is(frame) ? Kind.FRAME : Kind.OTHER;
         };
         return FrameShape.detect(classifier, pos.getX(), pos.getY(), pos.getZ(), axis, maxBlocks).isPresent();
     }
 
     /** Whether the lying portal around {@code pos} is still enclosed by frame blocks in its floor plane. */
     public static boolean closedLying(BlockGetter level, BlockPos pos, BlockState portalState) {
+        return closedLying(level, pos, portalState, FRAME);
+    }
+
+    /** Like {@link #closedLying(BlockGetter, BlockPos, BlockState)} with another frame block (editor, TP8d). */
+    public static boolean closedLying(BlockGetter level, BlockPos pos, BlockState portalState, Block frame) {
         FrameShape.Classifier classifier = (x, y, z) -> {
             BlockState state = level.getBlockState(new BlockPos(x, y, z));
             if (state.equals(portalState)) {
                 return Kind.INSIDE;
             }
-            return state.is(FRAME) ? Kind.FRAME : Kind.OTHER;
+            return state.is(frame) ? Kind.FRAME : Kind.OTHER;
         };
         return FrameShape.detect(classifier, pos.getX(), pos.getY(), pos.getZ(), Axis.Y, TruePortals.config().maxPortalSize()).isPresent();
     }

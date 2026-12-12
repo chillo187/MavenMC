@@ -219,8 +219,8 @@ default 1), `color` (`#RRGGBB`, absent = vanilla look),
   (improvement C, owner 2026-12-11).
 
 ### TP8 – Portal Stick + GUI editor (owner 2026-12-11, step by step)
-**TP8a (built):** item `true_portals:portal_stick`, creative inventory only (tab "Tools & Utilities", no recipe – owner
-decision A). Right-click on a portal (upright or lying) → the server sends the portal's data (`PortalInfoPayload`), the
+**TP8a (built):** item `true_portals:portal_stick`, creative inventory (tab "Tools & Utilities"; at first without recipe – owner
+decision A; recipe since TP8d). Right-click on a portal (upright or lying) → the server sends the portal's data (`PortalInfoPayload`), the
 client opens the editor (basic mode):
 - Portal: upright/lying, width × height, number of portal blocks, dimension and position.
 - Colour: 16 swatches (original purple + 15 dye colours); a click recolours the whole portal, always free (owner decision
@@ -251,8 +251,28 @@ dimension; without frequency the other dimension). A tag with a range is a vanil
 lying portal's middle; "only when aimed at" has no entity: the client draws it under the crosshair (HUD element, the
 server sends the dimension's aim tags). SavedData `true_portals:labels`; every 40 ticks loaded tags are updated
 (colour, destination) and tags of destroyed portals are removed with their text. The editor now has three tabs
-(General, Frequency, Name tag) so it fits a GUI of 270 pixels height.
-**Later steps (each presented first):** frame/shape, advanced mode.
+(General, Frequency, Name tag) so it fits a GUI of 270 pixels height (replaced by the designer in TP8d).
+### TP8 designer plan (owner 2026-12-12)
+The editor becomes a **portal designer** (owner screenshots): a large live preview in the middle, below it rows with
+◀ ▶ for colour, frame block, form, destination, frequency, ignition (on/off/method) and name; the frame block is chosen
+in a block list like the creative inventory (categories, search). Two ways out: **"Place blueprint"** (hologram that
+survival players build block by block; in creative also **"Finish now"**) and **"Build directly"** at the marked spot.
+Opening: Portal Stick on an existing portal = edit it; a new **Portal Control Block** (placed, right-clicked) opens the
+designer for a **new** portal (owner decision 2026-12-12; replaces "no portal controllers" in 8.1 for this purpose).
+Portal Stick recipe (shapeless): stick + obsidian + ender pearl. Frame blocks (decision A): only full, solid cubes
+without block entity, not falling. A broken custom frame closes the portal like obsidian (decision C).
+Steps: **TP8d** designer for existing portals (built) · **TP8e** block list with creative categories · **TP8f** new
+portal: Portal Control Block, form/size/orientation, "Build directly" · **TP8g** blueprints (hologram, survival
+building, "Finish now") · **TP8h** ignition per portal. 3D preview later (first a flat front view – the GUI 3D block
+rendering of 26.3 is untested).
+
+**TP8d (built):** designer window (300 × 262): preview with the real textures (frame block sprite, animated portal
+texture in its colour; front view, top view for lying portals; the server sends a bit mask of the portal blocks), info
+line, rows colour ◀ ▶ (confirmation for linked portals), frame (block list with search, creative only – in survival it
+would turn obsidian into any block for free), name (✔ apply, ⚙ name tag settings screen), frequency, destination
+(display). Frame change: SavedData `true_portals:frames` (box + block); every in-plane neighbour (corners included) of
+the old frame block is replaced without neighbour shape updates; `NetherPortalBlock.updateShape` / the lying portal keep
+an editor-made portal open while its frame is closed in its block; obsidian again removes the entry.
 
 ## 8. Later features (owner concept additions 2026-12-11, from his screenshots)
 Planned, not built. Order and details are decided per package with the owner; each package is presented step by step.
@@ -263,7 +283,8 @@ Planned, not built. Order and details are decided per package with the owner; ea
   needed, not to fill every portal surface.
 - **Portal Stick / Portal Wand**: one tool to create, link, select, move, copy and edit portals (alternatively a vanilla
   stick with a server-side mark).
-- No portal controllers, frame blocks, energy cells or 16 portal blocks for colours.
+- No frame blocks, energy cells or 16 portal blocks for colours. Exception (owner 2026-12-12): one **Portal Control Block**
+  to open the designer for a new portal (TP8f).
 - Config: registered blocks and items are never removed from the registry at run time; switched-off content gets its
   recipes, creative-tab entries and use disabled. A registry-free server mode (vanilla clients without the mod) has to
   be supported separately.

@@ -12,17 +12,15 @@ import net.mavenmc.core.settings.SettingsSchema;
  *
  * @param bookDescriptions when enchanted books show the description of each enchantment
  * @param gearDescriptions when weapons, tools and armour show the description of each enchantment
- * @param showMaxLevel     "(max. V)" after the name whenever descriptions are shown
  * @param shiftHint        one grey hint line when descriptions wait for the Shift key
  */
-public record EnchantingConfig(DescriptionMode bookDescriptions, DescriptionMode gearDescriptions, boolean showMaxLevel, boolean shiftHint) {
+public record EnchantingConfig(DescriptionMode bookDescriptions, DescriptionMode gearDescriptions, boolean shiftHint) {
     public static final String MOD_ID = "true_enchanting";
-    public static final EnchantingConfig DEFAULTS = new EnchantingConfig(DescriptionMode.ALWAYS, DescriptionMode.SHIFT, true, true);
+    public static final EnchantingConfig DEFAULTS = new EnchantingConfig(DescriptionMode.ALWAYS, DescriptionMode.SHIFT, true);
 
     public static final Codec<EnchantingConfig> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ConfigField.of(ConfigField.enumCodec(DescriptionMode.class), "bookDescriptions", DEFAULTS.bookDescriptions()).forGetter(EnchantingConfig::bookDescriptions),
             ConfigField.of(ConfigField.enumCodec(DescriptionMode.class), "gearDescriptions", DEFAULTS.gearDescriptions()).forGetter(EnchantingConfig::gearDescriptions),
-            ConfigField.of(Codec.BOOL, "showMaxLevel", DEFAULTS.showMaxLevel()).forGetter(EnchantingConfig::showMaxLevel),
             ConfigField.of(Codec.BOOL, "shiftHint", DEFAULTS.shiftHint()).forGetter(EnchantingConfig::shiftHint)
     ).apply(instance, EnchantingConfig::new));
 
@@ -32,24 +30,19 @@ public record EnchantingConfig(DescriptionMode bookDescriptions, DescriptionMode
             .category("tooltip")
             .choice("bookDescriptions", DescriptionMode.class, EnchantingConfig::bookDescriptions, EnchantingConfig::withBookDescriptions)
             .choice("gearDescriptions", DescriptionMode.class, EnchantingConfig::gearDescriptions, EnchantingConfig::withGearDescriptions)
-            .toggle("showMaxLevel", EnchantingConfig::showMaxLevel, EnchantingConfig::withShowMaxLevel)
             .toggle("shiftHint", EnchantingConfig::shiftHint, EnchantingConfig::withShiftHint)
             .build();
 
     public EnchantingConfig withBookDescriptions(DescriptionMode value) {
-        return new EnchantingConfig(value, gearDescriptions, showMaxLevel, shiftHint);
+        return new EnchantingConfig(value, gearDescriptions, shiftHint);
     }
 
     public EnchantingConfig withGearDescriptions(DescriptionMode value) {
-        return new EnchantingConfig(bookDescriptions, value, showMaxLevel, shiftHint);
-    }
-
-    public EnchantingConfig withShowMaxLevel(boolean value) {
-        return new EnchantingConfig(bookDescriptions, gearDescriptions, value, shiftHint);
+        return new EnchantingConfig(bookDescriptions, value, shiftHint);
     }
 
     public EnchantingConfig withShiftHint(boolean value) {
-        return new EnchantingConfig(bookDescriptions, gearDescriptions, showMaxLevel, value);
+        return new EnchantingConfig(bookDescriptions, gearDescriptions, value);
     }
 
     /** The description mode for an enchanted book ({@code stored enchantments}) or for equipment. */

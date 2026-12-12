@@ -20,7 +20,6 @@ class EnchantingConfigTest {
     void defaultsMatchTheOwnerDecisions() {
         assertEquals(DescriptionMode.ALWAYS, EnchantingConfig.DEFAULTS.bookDescriptions());
         assertEquals(DescriptionMode.SHIFT, EnchantingConfig.DEFAULTS.gearDescriptions());
-        assertTrue(EnchantingConfig.DEFAULTS.showMaxLevel());
         assertTrue(EnchantingConfig.DEFAULTS.shiftHint());
     }
 
@@ -45,5 +44,10 @@ class EnchantingConfigTest {
         EnchantingConfig loaded = ConfigLoader.loadAndLog(file, EnchantingConfig.SPEC).value();
         assertEquals(DescriptionMode.NEVER, loaded.bookDescriptions());
         assertEquals(DescriptionMode.SHIFT, loaded.gearDescriptions());
+
+        // The removed "showMaxLevel" setting (E1 before the owner review) is dropped from old files.
+        Files.writeString(file, "{\"showMaxLevel\": true, \"shiftHint\": false}", StandardCharsets.UTF_8);
+        assertFalse(ConfigLoader.loadAndLog(file, EnchantingConfig.SPEC).value().shiftHint());
+        assertFalse(Files.readString(file, StandardCharsets.UTF_8).contains("showMaxLevel"));
     }
 }

@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Client game test: a real client with True Enchanting creates a singleplayer world and checks the tooltips
- * (E1): an enchanted book shows the description and the maximum level, a sword shows them only with Shift and
+ * (E1): an enchanted book shows the description, a sword shows them only with Shift and
  * otherwise the Shift hint.
  */
 public final class TrueEnchantingClientGameTest implements FabricClientGameTest {
@@ -42,10 +42,9 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
             LOGGER.info("[client-gametest] book tooltip: {}", book);
             LOGGER.info("[client-gametest] sword tooltip: {}", sword);
 
-            require(book.stream().anyMatch(line -> line.contains("Sharpness III") && line.contains("(max. V)")),
-                    "book: name with maximum level", book);
-            require(book.stream().anyMatch(line -> line.contains("+1 attack damage")), "book: description", book);
-            require(sword.stream().noneMatch(line -> line.contains("+1 attack damage")), "sword: no description without Shift", sword);
+            require(book.stream().anyMatch(line -> line.equals("Sharpness III")), "book: plain name", book);
+            require(book.stream().anyMatch(line -> line.contains("Increases attack damage.")), "book: description", book);
+            require(sword.stream().noneMatch(line -> line.contains("Increases attack damage.")), "sword: no description without Shift", sword);
             require(sword.stream().anyMatch(line -> line.contains("Hold Shift")), "sword: Shift hint", sword);
         }
         LOGGER.info("[client-gametest] True Enchanting: world entered, enchantment descriptions checked");

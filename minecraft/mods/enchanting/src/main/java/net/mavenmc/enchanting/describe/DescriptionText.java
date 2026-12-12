@@ -2,7 +2,6 @@ package net.mavenmc.enchanting.describe;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Pure helpers for enchantment descriptions (no Minecraft classes, unit-tested): which translation keys hold
@@ -16,7 +15,7 @@ public final class DescriptionText {
     public static final List<String> SUFFIXES = List.of(".desc", ".description", ".info");
 
     /** Characters per tooltip line before a description is wrapped. */
-    public static final int LINE_LENGTH = 42;
+    public static final int LINE_LENGTH = 50;
 
     private DescriptionText() {
     }
@@ -61,11 +60,5 @@ public final class DescriptionText {
             }
         }
         return lines;
-    }
-
-    /** Roman numeral for 1–10 (as vanilla level names), otherwise the plain number. */
-    public static String levelText(int level) {
-        String[] roman = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
-        return level >= 1 && level <= 10 ? roman[level - 1] : String.format(Locale.ROOT, "%d", level);
     }
 }

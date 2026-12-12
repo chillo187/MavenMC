@@ -36,14 +36,6 @@ class DescriptionTextTest {
     }
 
     @Test
-    void levelTextIsRomanUpToTen() {
-        assertEquals("I", DescriptionText.levelText(1));
-        assertEquals("V", DescriptionText.levelText(5));
-        assertEquals("X", DescriptionText.levelText(10));
-        assertEquals("11", DescriptionText.levelText(11));
-    }
-
-    @Test
     void everyVanillaAndTrueCombatEnchantmentHasEnglishAndGermanText() {
         JsonObject en = lang("en_us");
         JsonObject de = lang("de_de");

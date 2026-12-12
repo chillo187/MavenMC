@@ -39,21 +39,12 @@ public final class EnchantmentLines implements Consumer<Component> {
         this.shiftDown = Minecraft.getInstance().hasShiftDown();
     }
 
-    /**
-     * Called with each enchantment name before vanilla passes it on. Returns the name, with "(max. V)" when
-     * descriptions are shown for this tooltip.
-     */
-    public Component name(Holder<Enchantment> enchantment, Component name, boolean book) {
+    /** Called with each enchantment before vanilla passes its name on; remembers it for {@link #accept}. */
+    public void name(Holder<Enchantment> enchantment, boolean book) {
         DescriptionMode mode = config.descriptionsFor(book);
         pending = enchantment;
         pendingShown = mode.shows(shiftDown);
         waitedForShift |= mode.waitsForShift(shiftDown);
-        int max = enchantment.value().getMaxLevel();
-        if (!pendingShown || !config.showMaxLevel() || max <= 1) {
-            return name;
-        }
-        return name.copy().append(" ").append(Component.translatable("true_enchanting.tooltip.max_level",
-                DescriptionText.levelText(max)).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     @Override
@@ -65,7 +56,7 @@ public final class EnchantmentLines implements Consumer<Component> {
             if (pendingShown) {
                 description(enchantment).ifPresent(text -> {
                     for (String part : DescriptionText.wrap(text, DescriptionText.LINE_LENGTH)) {
-                        delegate.accept(Component.literal("  " + part).withStyle(ChatFormatting.GRAY));
+                        delegate.accept(Component.literal("  " + part).withStyle(ChatFormatting.DARK_GRAY));
                     }
                 });
             }

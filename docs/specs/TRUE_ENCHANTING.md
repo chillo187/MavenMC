@@ -33,8 +33,9 @@ Invent nothing beyond the references; own ideas only labelled "EIGENER VORSCHLAG
 ### 3.1 Descriptions (E1)
 - A description line under every enchantment in item tooltips: all 43 vanilla enchantments of 26.3, our own,
   and the three True Combat enchantments (texts shipped in our lang files – True Combat is not changed).
-- Exact values where vanilla has fixed numbers (e.g. Sharpness "+2 attack damage (+0.5 per level)").
-- Current and maximum level ("Sharpness III (max. V)").
+- **Short and plain, no values or formulas** (owner 2026-12-12): e.g. Fire Protection "Reduces fire damage.
+  Burning lasts shorter.", Flame "Arrows burn and set the target on fire.". Dark grey text, indented.
+- No maximum level after the name (owner 2026-12-12: removed).
 - Books: always. Equipment: while Shift is held. Both settings (client).
 - Other mods' enchantments: keys `enchantment.<ns>.<id>.desc`, `.description`, `.info` (same as Enchantment
   Descriptions), so existing description packs keep working. Missing description: no line, logged once.

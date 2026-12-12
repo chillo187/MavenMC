@@ -40,7 +40,7 @@ abstract class ItemEnchantmentsMixin {
         Component name = original.call(enchantment, level);
         if (consumer instanceof EnchantmentLines lines) {
             boolean book = components.get(DataComponents.STORED_ENCHANTMENTS) == (Object) this;
-            return lines.name(enchantment, name, book);
+            lines.name(enchantment, book);
         }
         return name;
     }

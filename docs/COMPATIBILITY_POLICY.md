@@ -12,6 +12,11 @@
   is ported together, then the primary target moves (new ADR). New features are developed only
   for the primary target; older targets get critical fixes only if explicitly decided.
 - Multiplayer servers always run a pinned, tested combination and may lag behind the newest drop.
+- **Exception (owner 2026-12-12): True ModMenu for 26.4.** True ModMenu 0.3.0 (with True Core 0.4.0 and the Mod Menu API
+  copy) is offered once as a download for Minecraft 26.4. It lives only on the branch `port/26.4-modmenu` (26.4 versions,
+  GUI API changes ported, only these projects built, same tests and release check). `main` and all other mods stay on
+  26.3. Later True ModMenu changes are ported to 26.4 only on the owner's request; the branch ends when the whole
+  catalog moves to 26.4.
 
 ## Version pinning
 Single source of truth (`minecraft/gradle.properties` / version catalog):

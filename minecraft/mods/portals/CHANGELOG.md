@@ -10,6 +10,8 @@
 - Portal view (experiment): draws only the part of the world that can be seen through the portal's opening.
 - Portal view (experiment): the picture no longer sways in the portal while walking (view bobbing, hurt tilt and
   nausea now move it together with its frame).
+- Portal view (experiment): seamless passage – walking into a portal that shows the other end goes straight on
+  there, without a break, warp or waiting time (upright portals in the same dimension).
 - Portal view (experiment): settings for it – on/off (also key J), the portal's own surface thinly over the picture
   (0–100 %), view distance through portals.
 - Smart Return: walking back through a nether portal leads to the portal you came from, even if another portal is

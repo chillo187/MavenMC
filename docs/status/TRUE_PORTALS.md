@@ -39,5 +39,8 @@ public repositories.
    2026-12-13 (steady + veil + settings): walk and sprint while looking at the portal – the picture must stay fixed in
    the frame (before: it swayed with the view bobbing). Mod settings → "Seeing through portals": switch (same as key J),
    portal surface over the picture 0–100 % (default 25), view distance through portals 2–12 chunks.
+   Seamless passage (2026-12-13): with J on, walk, sprint and jump through a frequency pair (upright portals) – no
+   flash of what lies behind the portal, no warp, no waiting time (also in survival); you simply walk on at the other
+   end. Also: turn around and walk straight back; walk in at an angle; pairs facing different ways.
 2. Travelling between two portals facing different ways (e.g. frequency or network hub): you come out facing the
    opening and walk on out of the portal, not into the frame.

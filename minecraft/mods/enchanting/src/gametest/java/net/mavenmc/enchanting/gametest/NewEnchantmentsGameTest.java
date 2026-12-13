@@ -124,14 +124,16 @@ public final class NewEnchantmentsGameTest {
 
     @GameTest
     public void ambushOnlyAgainstUnawareMobs(GameTestHelper helper) {
-        ServerPlayer player = player(helper);
+        // Attacker is a mob: test players can be untargetable (difficulty), the rule is the same for players.
+        Mob attacker = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(4, 2, 4));
         Mob zombie = helper.spawn(EntityTypes.ZOMBIE, MOB);
         ItemStack sword = enchanted(helper, Items.IRON_SWORD, "ambush", 1);
-        DamageSource source = helper.getLevel().damageSources().playerAttack(player);
+        DamageSource source = helper.getLevel().damageSources().mobAttack(attacker);
         float unaware = damage(helper, sword, zombie, source);
         check(Math.abs(unaware - 6.0f) < 0.001f, "Ambush I against an unaware mob: " + unaware);
-        zombie.setTarget(player);
-        check(damage(helper, sword, zombie, source) == 5.0f, "no bonus when the mob is after the player");
+        zombie.setTarget(attacker);
+        check(zombie.getTarget() == attacker, "test setup: the zombie should target the attacker");
+        check(damage(helper, sword, zombie, source) == 5.0f, "no bonus when the mob is after the attacker");
         helper.succeed();
     }
 

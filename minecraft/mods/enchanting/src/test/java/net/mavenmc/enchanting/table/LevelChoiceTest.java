@@ -6,17 +6,11 @@ import org.junit.jupiter.api.Test;
 
 class LevelChoiceTest {
     @Test
-    void maximumFollowsVanillasThirdRow() {
-        assertEquals(8, LevelChoice.maxLevel(0));
-        assertEquals(9, LevelChoice.maxLevel(1));
-        assertEquals(30, LevelChoice.maxLevel(15));
-        assertEquals(30, LevelChoice.maxLevel(40));
-    }
-
-    @Test
-    void chosenLevelsStayInRange() {
-        assertEquals(3, LevelChoice.clamp(1, 30));
-        assertEquals(17, LevelChoice.clamp(17, 30));
-        assertEquals(8, LevelChoice.clamp(50, 8));
+    void chosenShelvesStayInRange() {
+        assertEquals(0, LevelChoice.clamp(-3, 15));
+        assertEquals(7, LevelChoice.clamp(7, 15));
+        assertEquals(6, LevelChoice.clamp(9, 6));
+        assertEquals(15, LevelChoice.clamp(40, 32));
+        assertEquals(0, LevelChoice.clamp(5, 0));
     }
 }

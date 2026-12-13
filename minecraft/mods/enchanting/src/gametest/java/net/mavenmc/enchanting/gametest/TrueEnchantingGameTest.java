@@ -39,8 +39,11 @@ public final class TrueEnchantingGameTest {
 
     /** A survival player (mock players start with creative abilities) at an open enchanting table with a sword. */
     private static EnchantmentMenu openTable(GameTestHelper helper, ServerPlayer player, int lapis) {
+        return openTable(helper, player, lapis, helper.absolutePos(new BlockPos(1, 1, 1)));
+    }
+
+    private static EnchantmentMenu openTable(GameTestHelper helper, ServerPlayer player, int lapis, BlockPos table) {
         player.getAbilities().instabuild = false;
-        BlockPos table = helper.absolutePos(new BlockPos(1, 1, 1));
         helper.getLevel().setBlockAndUpdate(table, Blocks.ENCHANTING_TABLE.defaultBlockState());
         // Stand next to the table: the menu is only valid within reach.
         player.setPos(table.getX() + 0.5, table.getY(), table.getZ() + 1.5);
@@ -159,24 +162,41 @@ public final class TrueEnchantingGameTest {
         return ((TableItemsHolder) table).trueEnchanting$items();
     }
 
-    // ---- E3: level slider for the third offer ----
+    // ---- E3: level slider = how many bookshelves count ----
 
     @GameTest
-    public void sliderSetsTheLevelOfTheThirdOffer(GameTestHelper helper) {
+    public void sliderSetsHowManyBookshelvesCount(GameTestHelper helper) {
+        BlockPos table = helper.absolutePos(new BlockPos(2, 1, 2));
+        int placed = 0;
+        for (BlockPos offset : EnchantingTableBlock.BOOKSHELF_OFFSETS) {
+            if (placed++ == 15) {
+                break;
+            }
+            helper.getLevel().setBlockAndUpdate(table.offset(offset), Blocks.BOOKSHELF.defaultBlockState());
+        }
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        EnchantmentMenu menu = openTable(helper, player, 3);
+        player.giveExperienceLevels(30);
+        EnchantmentMenu menu = openTable(helper, player, 3, table);
         LevelChoiceHolder holder = (LevelChoiceHolder) menu;
-        check(holder.trueEnchanting$maxLevel().get() == 8, "max without bookshelves should be 8, is " + holder.trueEnchanting$maxLevel().get());
+        check(holder.trueEnchanting$maxShelves().get() == 15, "max should be 15 shelves, is " + holder.trueEnchanting$maxShelves().get());
+        check(holder.trueEnchanting$chosenShelves().get() == 0, "slider must start untouched (all shelves)");
+        check(menu.costs[2] == 30, "untouched slider must give vanilla's 30, is " + menu.costs[2]);
 
-        LevelChoice.choose(player, 6);
-        check(holder.trueEnchanting$chosenLevel().get() == 6, "chosen level not stored");
-        check(menu.costs[2] == 6, "third offer should cost level 6, is " + menu.costs[2]);
-        check(menu.enchantClue[2] >= 0, "third offer has no hint");
+        LevelChoice.choose(player, 0);
+        check(holder.trueEnchanting$chosenShelves().get() == 1, "chosen count not stored");
+        check(menu.costs[2] <= 8, "without shelves the third offer is at most 8, is " + java.util.Arrays.toString(menu.costs));
+        check(menu.costs[0] >= 1 && menu.costs[0] <= 3, "first offer without shelves: " + menu.costs[0]);
 
-        LevelChoice.choose(player, 50);
-        check(menu.costs[2] == 8, "level above the table's maximum: " + menu.costs[2]);
-        LevelChoice.choose(player, 1);
-        check(menu.costs[2] == 3, "level below 3: " + menu.costs[2]);
+        LevelChoice.choose(player, 99);
+        check(holder.trueEnchanting$chosenShelves().get() == 16, "count above the table's shelves not clamped");
+        check(menu.costs[2] == 30, "all shelves again should give 30, is " + menu.costs[2]);
+        LevelChoice.choose(player, -4);
+        check(holder.trueEnchanting$chosenShelves().get() == 1, "negative count not clamped");
+
+        // Enchanting uses the offers shown: first row, 1 level and 1 lapis like vanilla.
+        check(menu.clickMenuButton(player, 0), "enchanting the first offer refused");
+        check(menu.getSlot(0).getItem().isEnchanted(), "sword not enchanted");
+        check(player.experienceLevel == 29, "first row should cost 1 level, levels now " + player.experienceLevel);
         helper.succeed();
     }
 

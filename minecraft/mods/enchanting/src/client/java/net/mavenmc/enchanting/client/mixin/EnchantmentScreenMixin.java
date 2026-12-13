@@ -208,33 +208,32 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
         }
     }
 
-    /** The slider's highest level, or -1 when the slider is not shown (no offers, or not on this server). */
+    /** The slider's highest bookshelf count, or -1 when the slider is not shown (no offers, no shelves, or not on this server). */
     @Unique
     private int trueEnchanting$sliderMax() {
         RulesPayload rules = Rules.fromServer();
         if (rules == null || !rules.levelChoice() || !ClientPlayNetworking.canSend(LevelPayload.TYPE) || !Reroll.hasOffers(this.menu)) {
             return -1;
         }
-        return Math.max(LevelChoice.MIN_LEVEL, ((LevelChoiceHolder) this.menu).trueEnchanting$maxLevel().get());
+        int max = ((LevelChoiceHolder) this.menu).trueEnchanting$maxShelves().get();
+        return max > 0 ? max : -1;
     }
 
-    /** The level the knob stands on: while dragging the local value, otherwise the third offer's level. */
+    /** The count the knob stands on: while dragging the local value, otherwise the chosen count, else all shelves. */
     @Unique
     private int trueEnchanting$sliderLevel() {
         if (trueEnchanting$dragLevel >= 0) {
             return trueEnchanting$dragLevel;
         }
-        int chosen = ((LevelChoiceHolder) this.menu).trueEnchanting$chosenLevel().get();
-        if (chosen > 0) {
-            return chosen;
-        }
-        return this.menu.costs[2] > 0 ? this.menu.costs[2] : LevelChoice.MIN_LEVEL;
+        int chosen = ((LevelChoiceHolder) this.menu).trueEnchanting$chosenShelves().get();
+        int max = ((LevelChoiceHolder) this.menu).trueEnchanting$maxShelves().get();
+        return chosen > 0 ? LevelChoice.clamp(chosen - 1, max) : max;
     }
 
     @Unique
-    private int trueEnchanting$knobX(int level, int max) {
+    private int trueEnchanting$knobX(int shelves, int max) {
         int travel = SLIDER_WIDTH - KNOB_WIDTH;
-        float t = max <= LevelChoice.MIN_LEVEL ? 1.0f : (float) (LevelChoice.clamp(level, max) - LevelChoice.MIN_LEVEL) / (max - LevelChoice.MIN_LEVEL);
+        float t = max <= 0 ? 1.0f : (float) LevelChoice.clamp(shelves, max) / max;
         return this.leftPos + SLIDER_X + Math.round(t * travel);
     }
 
@@ -254,7 +253,7 @@ abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enchantmen
         }
         double travel = SLIDER_WIDTH - KNOB_WIDTH;
         double t = Math.max(0, Math.min(1, (x - (this.leftPos + SLIDER_X + KNOB_WIDTH / 2.0)) / travel));
-        int level = LevelChoice.MIN_LEVEL + (int) Math.round(t * (max - LevelChoice.MIN_LEVEL));
+        int level = (int) Math.round(t * max);
         trueEnchanting$dragLevel = level;
         trueEnchanting$send(level);
     }

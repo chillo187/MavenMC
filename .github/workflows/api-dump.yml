@@ -29,21 +29,6 @@ jobs:
         run: |
           JARS=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | grep -E 'minecraft|fabric' | grep -v sources)
           CP=$(echo "$JARS" | tr '\n' ':')
-          for c in 'net.fabricmc.fabric.api.loot.v3.LootTableEvents$ModifyDrops' net.minecraft.world.damagesource.DamageSource net.minecraft.world.level.storage.loot.LootTable net.minecraft.core.Holder; do
-            echo "===== $c"
-            javap -cp "$CP" -p "$c" 2>&1 | grep -v lambda | head -70
-          done
-          for c in net.minecraft.world.entity.projectile.arrow.AbstractArrow net.minecraft.world.entity.projectile.AbstractArrow; do
-            echo "===== CODE $c"
-            javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-z].*\(|EnchantmentHelper' | grep -B1 EnchantmentHelper | head -40
-          done
-          echo "===== CODE LivingEntity dropFromLootTable"
-          javap -cp "$CP" -p -c net.minecraft.world.entity.LivingEntity 2>&1 | grep -E '^  [a-z].*\(|invoke' | grep -A12 "dropFromLootTable\|void dropAllDeathLoot" | head -60
-          for j in $JARS; do
-            if unzip -l "$j" 2>/dev/null | grep -q 'data/minecraft/enchantment/sharpness.json'; then
-              for f in data/minecraft/tags/enchantment/tooltip_order.json data/minecraft/tags/enchantment/treasure.json data/minecraft/tags/enchantment/exclusive_set/bow.json data/minecraft/tags/enchantment/exclusive_set/crossbow.json data/minecraft/tags/enchantment/curse.json data/minecraft/tags/enchantment/trades/plains_common.json data/minecraft/tags/entity_type/freeze_immune_entity_types.json; do
-                echo "--- $f"; unzip -p "$j" "$f" 2>&1 | tr -d ' \n' | head -c 3000; echo
-              done
-            fi
-          done
+          echo "===== CODE Mob"
+          javap -cp "$CP" -p -c net.minecraft.world.entity.Mob 2>&1 | grep -E '^  [a-z].*\(|invoke|getfield|putfield|getstatic|instanceof|areturn' | grep -A14 "LivingEntity getTarget()\|void setTarget(\|LivingEntity getTargetUnchecked()" | head -70
           exit 0

@@ -3,16 +3,20 @@
   "package": "net.mavenmc.enchanting.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AnvilMenuMixin",
+    "BigDripleafBlockMixin",
     "BowItemMixin",
     "EnchantingTableBlockEntityMixin",
     "EnchantingTableBlockMixin",
     "EnchantmentMenuAccessor",
     "EnchantmentMenuMixin",
+    "FarmlandBlockMixin",
     "GrindstoneInputSlotMixin",
     "GrindstoneMenuAccessor",
     "GrindstoneMenuMixin",
     "GrindstoneResultSlotMixin",
-    "PlayerAccessor"
+    "PlayerAccessor",
+    "ServerLevelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

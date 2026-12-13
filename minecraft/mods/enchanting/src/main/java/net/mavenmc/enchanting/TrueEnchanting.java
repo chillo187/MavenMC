@@ -1,14 +1,20 @@
 package net.mavenmc.enchanting;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.enchanting.config.EnchantingConfig;
+import net.mavenmc.enchanting.effect.ArmorReactions;
+import net.mavenmc.enchanting.effect.AutoSmelt;
 import net.mavenmc.enchanting.effect.Beheading;
+import net.mavenmc.enchanting.effect.Replenish;
+import net.mavenmc.enchanting.effect.VeinMiner;
 import net.mavenmc.enchanting.effect.TrueEnchantments;
 import net.mavenmc.enchanting.network.LevelPayload;
 import net.mavenmc.enchanting.network.RerollPayload;
@@ -51,6 +57,13 @@ public final class TrueEnchanting implements ModInitializer {
         config = ManagedConfig.register(MOD_ID, EnchantingConfig.SPEC, EnchantingConfig.SETTINGS);
         TrueEnchantments.register();
         LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> Beheading.addHead(context, drops));
+        LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> AutoSmelt.smeltDrops(context, drops));
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            Replenish.afterBreak(level, player, pos, state);
+            VeinMiner.afterBreak(level, player, pos, state);
+        });
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) ->
+                ArmorReactions.afterDamage(entity, source, taken, blocked));
 
         PayloadTypeRegistry.serverboundPlay().register(RerollPayload.TYPE, RerollPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RulesPayload.TYPE, RulesPayload.CODEC);

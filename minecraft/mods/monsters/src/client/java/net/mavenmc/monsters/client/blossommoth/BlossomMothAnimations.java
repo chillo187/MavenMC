@@ -12,6 +12,36 @@ import net.minecraft.client.animation.KeyframeAnimations;
  */
 public final class BlossomMothAnimations {
     /**
+     * Resting on a trunk or wall: the wings stay raised and open and close slowly, the antennae move.
+     */
+    public static final AnimationDefinition REST = AnimationDefinition.Builder.withLength(3.0F).looping()
+            .addAnimation("right_wing", rotation(
+                    r(0.0F, 0.0F, 0.0F, 35.0F), r(0.375F, 0.0F, 0.0F, 39.9497F), r(0.75F, 0.0F, 0.0F, 42.0F),
+                    r(1.125F, 0.0F, 0.0F, 39.9497F), r(1.5F, 0.0F, 0.0F, 35.0F), r(1.875F, 0.0F, 0.0F, 30.0503F),
+                    r(2.25F, 0.0F, 0.0F, 28.0F), r(2.625F, 0.0F, 0.0F, 30.0503F), r(3.0F, 0.0F, 0.0F, 35.0F)))
+            .addAnimation("left_wing", rotation(
+                    r(0.0F, 0.0F, 0.0F, -35.0F), r(0.375F, 0.0F, 0.0F, -39.9497F), r(0.75F, 0.0F, 0.0F, -42.0F),
+                    r(1.125F, 0.0F, 0.0F, -39.9497F), r(1.5F, 0.0F, 0.0F, -35.0F), r(1.875F, 0.0F, 0.0F, -30.0503F),
+                    r(2.25F, 0.0F, 0.0F, -28.0F), r(2.625F, 0.0F, 0.0F, -30.0503F), r(3.0F, 0.0F, 0.0F, -35.0F)))
+            .addAnimation("right_lower_wing", rotation(
+                    r(0.0F, 0.0F, 0.0F, 26.4549F), r(0.375F, 0.0F, 0.0F, 30.27F), r(0.75F, 0.0F, 0.0F, 32.7553F),
+                    r(1.125F, 0.0F, 0.0F, 32.455F), r(1.5F, 0.0F, 0.0F, 29.5451F), r(1.875F, 0.0F, 0.0F, 25.73F),
+                    r(2.25F, 0.0F, 0.0F, 23.2447F), r(2.625F, 0.0F, 0.0F, 23.545F), r(3.0F, 0.0F, 0.0F, 26.4549F)))
+            .addAnimation("left_lower_wing", rotation(
+                    r(0.0F, 0.0F, 0.0F, -26.4549F), r(0.375F, 0.0F, 0.0F, -30.27F), r(0.75F, 0.0F, 0.0F, -32.7553F),
+                    r(1.125F, 0.0F, 0.0F, -32.455F), r(1.5F, 0.0F, 0.0F, -29.5451F), r(1.875F, 0.0F, 0.0F, -25.73F),
+                    r(2.25F, 0.0F, 0.0F, -23.2447F), r(2.625F, 0.0F, 0.0F, -23.545F), r(3.0F, 0.0F, 0.0F, -26.4549F)))
+            .addAnimation("right_antenna", rotation(
+                    r(0.0F, -5.7063F, 0.0F, 0.0F), r(0.375F, -5.346F, 0.0F, 0.0F), r(0.75F, -1.8541F, 0.0F, 0.0F),
+                    r(1.125F, 2.7239F, 0.0F, 0.0F), r(1.5F, 5.7063F, 0.0F, 0.0F), r(1.875F, 5.346F, 0.0F, 0.0F),
+                    r(2.25F, 1.8541F, 0.0F, 0.0F), r(2.625F, -2.7239F, 0.0F, 0.0F), r(3.0F, -5.7063F, 0.0F, 0.0F)))
+            .addAnimation("left_antenna", rotation(
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.375F, -4.2426F, 0.0F, 0.0F), r(0.75F, -6.0F, 0.0F, 0.0F),
+                    r(1.125F, -4.2426F, 0.0F, 0.0F), r(1.5F, 0.0F, 0.0F, 0.0F), r(1.875F, 4.2426F, 0.0F, 0.0F),
+                    r(2.25F, 6.0F, 0.0F, 0.0F), r(2.625F, 4.2426F, 0.0F, 0.0F), r(3.0F, 0.0F, 0.0F, 0.0F)))
+            .build();
+
+    /**
      * Flying (always running): slow, soft wing beats up and down round their root, the lower pair a little behind,
      * the body bobs, antennae and legs swing.
      */

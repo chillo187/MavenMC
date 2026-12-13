@@ -8,7 +8,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
  * The dive (sheet: "dive at the target"): the angry moth climbs to 3 blocks above its target, circles there for 2 to
- * 4 s, folds its wings and dives; the first touch hurts. Then it climbs again.
+ * 4 s, folds its wings and dives; the first touch hurts and blinds with pollen. Then it climbs again - after 1 to 3
+ * dives it leaves its target alone.
  */
 final class DiveGoal extends Goal {
     static final double HEIGHT = 3.0;
@@ -76,8 +77,10 @@ final class DiveGoal extends Goal {
                 <= reach * reach && moth.level() instanceof ServerLevel level) {
             moth.doHurtTarget(level, target);
             startCircling();
+            moth.diveDone();
         } else if (diveTicks > MAX_DIVE) {
             startCircling();
+            moth.diveDone();
         }
     }
 }

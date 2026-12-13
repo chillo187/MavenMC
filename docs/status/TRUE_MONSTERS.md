@@ -6,7 +6,8 @@ M2 (2026-12-13): Ash Guardian, Flame Ghost and Magma Beetle after the owner's co
 M3 (2026-12-13): Mud Blaze (vanilla blaze model, mud balls) and Lantern Slime (glowing, real light, neutral, swarms of
 up to 3) after the owner's reference pictures (owner: "Perfekt");
 M4 (2026-12-13): Forest Stag, Root Biter and Blossom Moth after the owner's Steckbrief and concept sheets; M4b after
-the owner's first look (two eyes, female stag, calm butterfly flight, burying fixed) - owner check pending.
+the owner's first look (two eyes, female stag, calm butterfly flight, burying fixed); M5 (2026-12-13): moth wings,
+rest on trunks and short pursuit; Forest Spider and Ghost Stump - owner check pending.
 Not released.
 
 ## Requests to other chats
@@ -29,3 +30,5 @@ Not released.
   stomp; burying, ambush and tunnelling; flower visits, dive and pollen blindness.
 - 2026-12-13: M4b - owner feedback: two eyes only, female Forest Stag, calm moth flight with up-and-down wings,
   Root Biters start buried and dig in reliably.
+- 2026-12-13: M5 - moth: petal wings, pointed abdomen, rests on trunks, gives up after 1-3 dives; new Forest Spider
+  (vanilla spider subclass with bent legs and a spider thread) and Ghost Stump (asleep by day, root grip).

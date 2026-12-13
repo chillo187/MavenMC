@@ -112,6 +112,22 @@ the detailed sheet.
 | Effects | grass and leaf block particles at the hooves while walking, more while charging; a burst on stomps and ram hits; grass bits while grazing | dirt particles of the ground below while digging in and coming out | yellow pollen dust drifting from it; a big cloud for the special |
 | Sounds | vanilla horse (deeper), ravager steps while stamping, iron golem hit for the ram, mace ground smash for the stomp | rooted dirt sounds, fox bite; silent while buried | bat hurt and death, phantom bite, bee pollinate for the cloud |
 
+## 3e. Monsters 10-11 (owner concept sheets 2026-12-13)
+Names are working names (English; German from the sheets in de_de). Spawning and drops: later (owner).
+
+| Topic | Forest Spider (Waldspinne) | Ghost Stump (Geisterbaumstumpf) |
+|---|---|---|
+| Owner note | like the vanilla spider; abdomen about 20 % bigger and covered with grass; texture from the sheet; legs bent at a knee; eyes where the vanilla spider has them, yellow and glowing at night; movable fangs; melee like the vanilla spider plus a spider thread every 10 s, skeleton reach, only when the player is at least 4 blocks away | look from the sheet; attributes and behaviour of development's choosing, vanilla-friendly and fitting the others |
+| Look | head 8 x 8 x 8, neck, abdomen 12 x 10 x 14 with sprouts, two fangs, eight legs of an upper leg and a shin (31 cuboids); dirt with grass top and drips, grass bands at knees and feet | square trunk 12 x 15 x 12 under a wider moss cap, grass blades, two branch arms with twig fingers, stubby legs (28 cuboids); the daisy is the game's own oxeye daisy block |
+| Size | hitbox 1.5 x 1.0 (vanilla spider 1.4 x 0.9) | 1.7 blocks with grass; hitbox 0.9 x 1.3 |
+| Texture | head, neck and abdomen read from the sheet's front, side and back views; legs, fangs and sprouts painted in its palette; eyes painted (vanilla layout), glow layer | trunk and cap read from the sheet; arms, legs, grass painted in its palette; eyes on the front only, glow layer |
+| Behaviour | it is a vanilla spider (subclass): climbs, neutral in daylight, leaps, bites, 16 health, vanilla sounds | **own proposal:** asleep by day (stands still, eyes glimmer, only fights back when hurt), awake at night (eyes glow, wanders, hostile to players) |
+| Attack | vanilla spider melee | slow, heavy branch swing: 5 damage, knockback |
+| Special | spider thread: target 4-15 blocks away and in sight -> the abdomen tips up, a thread (flies as the vanilla string item) is shot; 2 damage and Slowness II for 3 s; every 10 s; never places cobwebs | **own proposal:** root grip every 12 s, target within 8 blocks -> both branches slam down, roots burst under the target: Slowness III for 2 s; fire hurts it twice as much; never changes blocks |
+| Values | vanilla spider's | 30 health, armour 4, speed 0.2, knockback resistance 0.6 |
+| Animations | walk (legs in alternating groups, knees lift), idle (fangs click), bite (fangs spread and snap), shoot | walk, idle (only when awake), branch swing, root grip |
+| Sounds | vanilla spider; llama spit for the thread | creaking (ambient when awake, attack), wood hit/break/step; rooted dirt for the roots |
+
 ## 4. Packages
 - **M1** (2026-12-12): mod skeleton + Magma Monitor complete for the owner's look in game (everything in section 3).
 - **M1b** (2026-12-13, owner feedback): always aggressive, texture closer to the concept (chunky pixels, open cracks,
@@ -133,4 +149,7 @@ the detailed sheet.
   comes down when high up), its wings are flat plates beating up and down, and at a flower it hangs still for 6-12 s;
   Root Biters start buried on diggable ground, dig in after 5-8 s without a target and give up a target that stays
   more than 10 blocks away.
+- **M5** (2026-12-13, owner): Blossom Moth - petal-shaped wings one pixel thick instead of flat plates, abdomen
+  tapering to a point, rests on tree trunks (else walls) upright with slowly moving wings, leaves its attacker alone
+  after 1-3 dives (each hit blinds with pollen); new: Forest Spider and Ghost Stump (section 3e).
 - Later: spawning, drops, settings; next monsters and bosses.

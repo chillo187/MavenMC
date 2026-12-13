@@ -23,6 +23,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   bites at the feet and tunnels under the earth to come up next to its target; the Blossom Moth - a moth with flower
   wings that visits flowers, dives at whoever threatens it and blinds briefly with a pollen cloud. Half of the stags
   are females with very short antlers, a little smaller.
+- M5: two more monsters after the owner's concept sheets (working names, English and German): the Forest Spider - a
+  vanilla spider of dirt and grass with a bigger abdomen, bent legs, glowing yellow eyes and movable fangs that also
+  shoots a slowing spider thread from a distance; the Ghost Stump - a walking tree stump that sleeps by day, wakes at
+  night, swings its branches and holds its target with roots. The Blossom Moth now rests on tree trunks and leaves its
+  attacker alone after a few dives.
 ### Changed
 - M1b (owner feedback): the Magma Monitor is always aggressive; texture closer to the concept (chunky pixels, open
   lava cracks, dark face with big glowing eyes, orange jaw and lower flank, big claws); sprawling lizard legs (upper

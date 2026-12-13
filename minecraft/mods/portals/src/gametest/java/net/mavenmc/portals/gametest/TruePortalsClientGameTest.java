@@ -364,7 +364,16 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
                 }
             });
         }
-        // From the other side of C the view goes west out of D: the iron wall.
+        // Cost with and without picking the sections by the opening, portal small on screen (12 blocks away).
+        world.getServer().runCommand("tp @a " + (cx + 2) + " " + y + " " + (z + 12.5) + " 180 0");
+        for (boolean narrow : new boolean[] {false, true}) {
+            context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setNarrow(narrow));
+            context.waitTicks(40);
+            context.runOnClient(client -> LOGGER.info("[portal_view] pick by opening {}: {} sections, average {} ms", narrow,
+                    net.mavenmc.portals.client.view.PortalView.lastSections(), net.mavenmc.portals.client.view.PortalView.averageMillis()));
+        }
+        context.takeScreenshot("true_portals-view-turned-far");
+
         world.getServer().runCommand("tp @a " + (cx + 2.6) + " " + y + " " + (z - 4.5) + " 0 0");
         context.waitTicks(30);
         context.takeScreenshot("true_portals-view-turned-back");

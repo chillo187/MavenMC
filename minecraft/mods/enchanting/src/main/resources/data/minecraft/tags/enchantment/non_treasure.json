@@ -9,6 +9,17 @@
     "true_enchanting:frostshot",
     "true_enchanting:quickdraw",
     "true_enchanting:longshot",
-    "true_enchanting:steady_aim"
+    "true_enchanting:steady_aim",
+    "true_enchanting:replenish",
+    "true_enchanting:auto_smelt",
+    "true_enchanting:vein_miner",
+    "true_enchanting:steadfast",
+    "true_enchanting:cushioning",
+    "true_enchanting:featherstep",
+    "true_enchanting:silk_step",
+    "true_enchanting:last_stand",
+    "true_enchanting:smartstop",
+    "true_enchanting:glider",
+    "true_enchanting:counterguard"
   ]
 }

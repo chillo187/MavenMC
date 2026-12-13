@@ -29,3 +29,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   plain vanilla (owner review).
 - E6: nine new enchantments for weapons and ranged – Illager's Bane, Frostbite, Executioner, Ambush, Beheading,
   Frostshot, Quickdraw, Longshot, Steady Aim – obtainable like vanilla, with short descriptions (EN/DE).
+- E7: thirteen more enchantments – Replenish, Auto Smelt, Vein Miner, Steadfast, Cushioning, Featherstep, Silk Step,
+  Last Stand, Smartstop, Glider, Counterguard, Curse of Fragility, Curse of Irreparability (curses only from loot).

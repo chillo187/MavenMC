@@ -203,4 +203,154 @@ public final class NewEnchantmentsGameTest {
         check(steady == 2.5f, "Steady Aim III spread: " + steady);
         helper.succeed();
     }
+
+    // ---- E7 ----
+
+    @GameTest
+    public void e7EnchantmentsAreLoadedAndCursesStayOutOfTheTable(GameTestHelper helper) {
+        for (String name : new String[] {"replenish", "auto_smelt", "vein_miner", "steadfast", "cushioning", "featherstep",
+                "silk_step", "last_stand", "smartstop", "glider", "counterguard"}) {
+            check(ours(helper, name).is(net.minecraft.tags.EnchantmentTags.IN_ENCHANTING_TABLE), name + " is not offered by the table");
+        }
+        for (String curse : new String[] {"fragility_curse", "irreparability_curse"}) {
+            check(ours(helper, curse).is(net.minecraft.tags.EnchantmentTags.CURSE), curse + " is not a curse");
+            check(!ours(helper, curse).is(net.minecraft.tags.EnchantmentTags.IN_ENCHANTING_TABLE), curse + " must not be in the table");
+        }
+        check(!EnchantmentHelper.isEnchantmentCompatible(java.util.List.of(enchantment(helper, Enchantments.SILK_TOUCH)), ours(helper, "auto_smelt")),
+                "Auto Smelt must not combine with Silk Touch");
+        check(!EnchantmentHelper.isEnchantmentCompatible(java.util.List.of(enchantment(helper, Enchantments.MENDING)), ours(helper, "irreparability_curse")),
+                "Curse of Irreparability must not combine with Mending");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void replenishReplantsWithASeedFromTheInventory(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, enchanted(helper, Items.IRON_HOE, "replenish", 1));
+        player.getInventory().add(new ItemStack(Items.WHEAT_SEEDS, 2));
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.getLevel().setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState());
+        var wheat = (net.minecraft.world.level.block.CropBlock) net.minecraft.world.level.block.Blocks.WHEAT;
+        net.mavenmc.enchanting.effect.Replenish.afterBreak(helper.getLevel(), player, pos, wheat.getStateForAge(wheat.getMaxAge()));
+        check(helper.getLevel().getBlockState(pos).is(net.minecraft.world.level.block.Blocks.WHEAT), "wheat not replanted");
+        check(player.getInventory().countItem(Items.WHEAT_SEEDS) == 1, "one seed should be used");
+        helper.getLevel().setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        net.mavenmc.enchanting.effect.Replenish.afterBreak(helper.getLevel(), player, pos, wheat.getStateForAge(3));
+        check(helper.getLevel().getBlockState(pos).isAir(), "unripe wheat is not replanted");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void autoSmeltUsesFurnaceRecipes(GameTestHelper helper) {
+        ItemStack ingots = net.mavenmc.enchanting.effect.AutoSmelt.smelted(helper.getLevel(), new ItemStack(Items.RAW_IRON, 3));
+        check(ingots.is(Items.IRON_INGOT) && ingots.getCount() == 3, "raw iron should smelt to 3 ingots: " + ingots);
+        check(net.mavenmc.enchanting.effect.AutoSmelt.smelted(helper.getLevel(), new ItemStack(Items.IRON_INGOT)).is(Items.IRON_INGOT),
+                "ingots are not smelted again");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void veinMinerFindsConnectedOresUpToTheLimit(GameTestHelper helper) {
+        BlockPos start = helper.absolutePos(new BlockPos(0, 2, 1));
+        for (int x = 0; x < 7; x++) {
+            helper.getLevel().setBlockAndUpdate(start.east(x), net.minecraft.world.level.block.Blocks.IRON_ORE.defaultBlockState());
+        }
+        var found = net.mavenmc.enchanting.effect.VeinMiner.connected(helper.getLevel(), start, net.minecraft.world.level.block.Blocks.IRON_ORE, 4);
+        check(found.size() == 4, "Vein Miner I takes 4 more ores, found " + found.size());
+        check(!found.contains(start), "the first ore is not counted twice");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void steadfastAddsKnockbackResistance(GameTestHelper helper) {
+        Mob zombie = helper.spawn(EntityTypes.ZOMBIE, MOB);
+        zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, enchanted(helper, Items.IRON_LEGGINGS, "steadfast", 3));
+        helper.runAfterDelay(3, () -> {
+            double value = zombie.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+            check(Math.abs(value - 0.3) < 0.001, "Steadfast III knockback resistance: " + value);
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void cushioningProtectsFromWalls(GameTestHelper helper) {
+        Mob zombie = helper.spawn(EntityTypes.ZOMBIE, MOB);
+        zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, enchanted(helper, Items.IRON_CHESTPLATE, "cushioning", 3));
+        ServerLevel level = helper.getLevel();
+        check(EnchantmentHelper.getDamageProtection(level, zombie, level.damageSources().flyIntoWall()) == 9.0f, "Cushioning III against walls");
+        check(EnchantmentHelper.getDamageProtection(level, zombie, level.damageSources().generic()) == 0.0f, "no protection from other damage");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void silkStepKeepsFarmland(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        var farmland = net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState();
+        helper.getLevel().setBlockAndUpdate(pos, farmland);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, enchanted(helper, Items.IRON_BOOTS, "silk_step", 1));
+        farmland.getBlock().fallOn(helper.getLevel(), farmland, pos, player, 5.0);
+        check(helper.getLevel().getBlockState(pos).is(net.minecraft.world.level.block.Blocks.FARMLAND), "Silk Step must not trample");
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, ItemStack.EMPTY);
+        farmland.getBlock().fallOn(helper.getLevel(), farmland, pos, player, 5.0);
+        check(!helper.getLevel().getBlockState(pos).is(net.minecraft.world.level.block.Blocks.FARMLAND), "without Silk Step a fall tramples (vanilla)");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void lastStandGivesResistanceWithCooldown(GameTestHelper helper) {
+        Mob zombie = helper.spawn(EntityTypes.ZOMBIE, MOB);
+        zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, enchanted(helper, Items.IRON_CHESTPLATE, "last_stand", 2));
+        DamageSource source = helper.getLevel().damageSources().generic();
+        net.mavenmc.enchanting.effect.ArmorReactions.afterDamage(zombie, source, 2, false);
+        check(!zombie.hasEffect(MobEffects.RESISTANCE), "no Last Stand at full health");
+        zombie.setHealth(4);
+        net.mavenmc.enchanting.effect.ArmorReactions.afterDamage(zombie, source, 2, false);
+        var effect = zombie.getEffect(MobEffects.RESISTANCE);
+        check(effect != null && effect.getAmplifier() == 1 && effect.getDuration() == 60, "Last Stand II: Resistance II for 3 s, got " + effect);
+        zombie.removeEffect(MobEffects.RESISTANCE);
+        net.mavenmc.enchanting.effect.ArmorReactions.afterDamage(zombie, source, 2, false);
+        check(!zombie.hasEffect(MobEffects.RESISTANCE), "Last Stand waits for its cooldown");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void counterguardStrengthensAfterABlock(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, enchanted(helper, Items.SHIELD, "counterguard", 2));
+        player.startUsingItem(net.minecraft.world.InteractionHand.OFF_HAND);
+        net.mavenmc.enchanting.effect.ArmorReactions.afterDamage(player, helper.getLevel().damageSources().generic(), 0, true);
+        var effect = player.getEffect(MobEffects.STRENGTH);
+        check(effect != null && effect.getDuration() == 60, "Counterguard II: Strength for 3 s, got " + effect);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void fragilityDoublesWear(GameTestHelper helper) {
+        ItemStack sword = enchanted(helper, Items.IRON_SWORD, "fragility_curse", 1);
+        int wear = EnchantmentHelper.processDurabilityChange(helper.getLevel(), sword, 1);
+        check(wear == 2, "Curse of Fragility: one use costs 2, got " + wear);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void irreparabilityBlocksAnvilAndGrindstoneRepair(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        var access = net.minecraft.world.inventory.ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)));
+        ItemStack cursed = enchanted(helper, Items.IRON_SWORD, "irreparability_curse", 1);
+        cursed.setDamageValue(100);
+        var anvil = new net.minecraft.world.inventory.AnvilMenu(1, player.getInventory(), access);
+        anvil.getSlot(0).set(cursed.copy());
+        anvil.getSlot(1).set(new ItemStack(Items.IRON_INGOT, 4));
+        check(anvil.getSlot(2).getItem().isEmpty(), "a cursed sword must not be repaired at the anvil");
+        ItemStack plain = new ItemStack(Items.IRON_SWORD);
+        plain.setDamageValue(100);
+        anvil.getSlot(0).set(plain);
+        check(!anvil.getSlot(2).getItem().isEmpty(), "a normal sword is still repaired (vanilla)");
+        var grindstone = new net.minecraft.world.inventory.GrindstoneMenu(2, player.getInventory(), access);
+        grindstone.getSlot(0).set(cursed.copy());
+        grindstone.getSlot(1).set(cursed.copy());
+        check(grindstone.getSlot(2).getItem().isEmpty(), "two cursed swords are not combined at the grindstone");
+        helper.succeed();
+    }
 }

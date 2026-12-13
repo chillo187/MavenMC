@@ -127,4 +127,4 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
   checked against the Longbow mod's code (`LongbowItem.getCustomPowerForTime`: power over 45 ticks, minimum 0.1,
   velocity power × 4.5): the draw curve and speed are identical – intended, full strength only at 45 ticks. Found a
   deviation: the Longbow mod adds +1.5 to the arrow's base damage (2.0 → 3.5, +75 %), True Weapons uses ×1.25
-  (described as +25 % in the spec, owner balancing 2026-12-06). Owner to decide: keep +25 % or take the mod's +1.5.
+  (described as +25 % in the spec, owner balancing 2026-12-06). Owner decision 2026-12-13: keep ×1.25.

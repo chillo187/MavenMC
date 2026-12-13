@@ -70,8 +70,8 @@ public class ForestSpider extends Spider {
         double dx = target.getX() - thread.getX();
         double dy = target.getY(0.5) - thread.getY();
         double dz = target.getZ() - thread.getZ();
-        double arc = Math.sqrt(dx * dx + dz * dz) * 0.12;
-        thread.shoot(dx, dy + arc, dz, 1.5F, 4.0F);
+        double arc = Math.sqrt(dx * dx + dz * dz) * 0.06;     // a flat shot: the thread is light and fast
+        thread.shoot(dx, dy + arc, dz, 1.6F, 1.5F);
         server.addFreshEntity(thread);
         playSound(SoundEvents.LLAMA_SPIT, 1.0F, 1.4F);
     }

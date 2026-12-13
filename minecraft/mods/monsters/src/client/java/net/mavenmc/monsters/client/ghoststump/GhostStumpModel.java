@@ -21,7 +21,8 @@ import net.minecraft.util.Mth;
 public class GhostStumpModel extends EntityModel<GhostStumpRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(TrueMonsters.id("ghost_stump"), "main");
     private static final float WALK_POS_SCALE = 1.4F;
-    private static final float WALK_SPEED_SCALE = 1.8F;
+    /** High: it walks slowly, and its short legs still have to swing fully (owner 2026-12-13). */
+    private static final float WALK_SPEED_SCALE = 4.0F;
 
     /** Sitting: the trunk sinks by this many pixels, the legs stick out forward, the arms rest on the ground. */
     private static final float SIT_DROP = 4.0F;

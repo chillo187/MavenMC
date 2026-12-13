@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 
 /**
  * Vanilla-style cuboid model of the Forest Spider after the owner's concept sheet: the vanilla spider's head, neck and
- * abdomen (the abdomen 20 % bigger, sprouts on head and back), two movable fangs and eight legs bent at a knee - an
+ * abdomen (the abdomen 20 % bigger, sprouts on its back, none on the head), two movable fangs and eight legs bent at a knee - an
  * upper leg out from the body and a shin down to the ground. Geometry, textures and animations come from
  * tools/monsters/forest_spider.py.
  */
@@ -68,18 +68,14 @@ public class ForestSpiderModel extends EntityModel<ForestSpiderRenderState> {
         body.addOrReplaceChild("abdomen", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-6.0F, -5.0F, 0.0F, 12, 10, 14)
                 .texOffs(32, 35).addBox(-2.0F, -7.0F, 4.0F, 1, 2, 1)
-                .texOffs(48, 35).addBox(-3.0F, -7.0F, 4.0F, 1, 1, 1)
-                .texOffs(52, 35).addBox(-1.0F, -8.0F, 4.0F, 1, 1, 1)
+                .texOffs(36, 35).addBox(-3.0F, -7.0F, 4.0F, 1, 1, 1)
+                .texOffs(40, 35).addBox(-1.0F, -8.0F, 4.0F, 1, 1, 1)
                 .texOffs(28, 35).addBox(2.0F, -8.0F, 8.0F, 1, 3, 1)
-                .texOffs(56, 35).addBox(3.0F, -8.0F, 8.0F, 1, 1, 1)
-                .texOffs(60, 35).addBox(1.0F, -9.0F, 8.0F, 1, 1, 1),
+                .texOffs(44, 35).addBox(3.0F, -8.0F, 8.0F, 1, 1, 1)
+                .texOffs(48, 35).addBox(1.0F, -9.0F, 8.0F, 1, 1, 1),
                 PartPose.offset(0.0F, -1.0F, 1.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
-                .texOffs(52, 0).addBox(-4.0F, -4.0F, -8.0F, 8, 8, 8)
-                .texOffs(36, 35).addBox(-3.0F, -6.0F, -4.0F, 1, 2, 1)
-                .texOffs(64, 35).addBox(-4.0F, -6.0F, -4.0F, 1, 1, 1)
-                .texOffs(40, 35).addBox(2.0F, -6.0F, -3.0F, 1, 2, 1)
-                .texOffs(44, 35).addBox(3.0F, -7.0F, -3.0F, 1, 2, 1),
+                .texOffs(52, 0).addBox(-4.0F, -4.0F, -8.0F, 8, 8, 8),
                 PartPose.offset(0.0F, 0.0F, -2.0F));
         head.addOrReplaceChild("right_fang", CubeListBuilder.create()
                 .texOffs(20, 35).addBox(-1.0F, 0.0F, -1.0F, 2, 3, 2),

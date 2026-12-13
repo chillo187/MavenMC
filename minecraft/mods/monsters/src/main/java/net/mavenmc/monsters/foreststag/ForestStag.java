@@ -16,9 +16,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -31,6 +33,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * The Forest Stag (working name; owner concept sheet "Waldhirsch" 2026-12-13): a big stag with moss on its back and
@@ -44,6 +48,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * <li>effects: grass and leaf particles when it moves and when it stomps.</li>
  * </ul>
  * Values: 24 health, ram 6, stomp 3, sturdy (knockback resistance 0.4). Anger lasts 30 s.
+ * <p>Female variant (owner 2026-12-13): very short antlers and a little smaller (90 %). Half of the stags are female,
+ * chosen at random when one is created and saved with it (like the Mud Blaze's flower); same behaviour.
  */
 public class ForestStag extends PathfinderMob {
     public static final int ANGER_TICKS = 600;
@@ -54,6 +60,11 @@ public class ForestStag extends PathfinderMob {
     public static final double STOMP_RADIUS = 3.5;
     public static final float STOMP_DAMAGE = 3.0F;
 
+    /** Size of the female against the male. */
+    public static final float FEMALE_SCALE = 0.9F;
+
+    private static final EntityDataAccessor<Boolean> DATA_FEMALE = SynchedEntityData.defineId(ForestStag.class,
+            EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_CHARGING = SynchedEntityData.defineId(ForestStag.class,
             EntityDataSerializers.BOOLEAN);
 
@@ -65,6 +76,9 @@ public class ForestStag extends PathfinderMob {
 
     public ForestStag(EntityType<? extends ForestStag> type, Level level) {
         super(type, level);
+        if (!level.isClientSide()) {
+            setFemale(getRandom().nextBoolean());
+        }
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -96,6 +110,42 @@ public class ForestStag extends PathfinderMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_CHARGING, false);
+        builder.define(DATA_FEMALE, false);
+    }
+
+    public boolean isFemale() {
+        return entityData.get(DATA_FEMALE);
+    }
+
+    public void setFemale(boolean female) {
+        entityData.set(DATA_FEMALE, female);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_FEMALE.equals(accessor)) {
+            refreshDimensions();
+        }
+    }
+
+    /** The female is a little smaller, her hitbox too. */
+    @Override
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        EntityDimensions full = super.getDefaultDimensions(pose);
+        return isFemale() ? full.scale(FEMALE_SCALE) : full;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Female", isFemale() ? 1 : 0);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        setFemale(input.getIntOr("Female", 0) == 1);
     }
 
     /** Whether it is charging with lowered antlers (the model holds the ram pose). */

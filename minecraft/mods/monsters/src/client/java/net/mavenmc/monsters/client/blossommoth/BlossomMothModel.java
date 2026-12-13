@@ -59,45 +59,45 @@ public class BlossomMothModel extends EntityModel<BlossomMothRenderState> {
                 .texOffs(42, 0).addBox(-2.5F, -3.0F, -3.5F, 5, 4, 4),
                 PartPose.offset(0.0F, -1.5F, -3.0F));
         head.addOrReplaceChild("right_antenna", CubeListBuilder.create()
-                .texOffs(10, 15).addBox(-0.5F, -2.0F, -0.5F, 1, 2, 1)
-                .texOffs(0, 15).addBox(-1.5F, -3.0F, -1.5F, 1, 1, 2)
-                .texOffs(48, 8).addBox(-2.5F, -4.0F, -2.5F, 2, 1, 2),
+                .texOffs(32, 15).addBox(-0.5F, -2.0F, -0.5F, 1, 2, 1)
+                .texOffs(22, 15).addBox(-1.5F, -3.0F, -1.5F, 1, 1, 2)
+                .texOffs(8, 15).addBox(-2.5F, -4.0F, -2.5F, 2, 1, 2),
                 PartPose.offset(-1.5F, -3.0F, -1.5F));
         head.addOrReplaceChild("left_antenna", CubeListBuilder.create()
-                .texOffs(6, 15).addBox(-0.5F, -2.0F, -0.5F, 1, 2, 1)
-                .texOffs(56, 8).addBox(0.5F, -3.0F, -1.5F, 1, 1, 2)
-                .texOffs(40, 8).addBox(0.5F, -4.0F, -2.5F, 2, 1, 2),
+                .texOffs(28, 15).addBox(-0.5F, -2.0F, -0.5F, 1, 2, 1)
+                .texOffs(16, 15).addBox(0.5F, -3.0F, -1.5F, 1, 1, 2)
+                .texOffs(0, 15).addBox(0.5F, -4.0F, -2.5F, 2, 1, 2),
                 PartPose.offset(1.5F, -3.0F, -1.5F));
         body.addOrReplaceChild("right_leg0", CubeListBuilder.create()
-                .texOffs(14, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
+                .texOffs(36, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
                 PartPose.offset(-2.0F, 1.5F, -2.5F));
         body.addOrReplaceChild("left_leg0", CubeListBuilder.create()
-                .texOffs(14, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
+                .texOffs(36, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
                 PartPose.offset(2.0F, 1.5F, -2.5F));
         body.addOrReplaceChild("right_leg1", CubeListBuilder.create()
-                .texOffs(14, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
+                .texOffs(36, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
                 PartPose.offset(-2.0F, 1.5F, 0.0F));
         body.addOrReplaceChild("left_leg1", CubeListBuilder.create()
-                .texOffs(14, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
+                .texOffs(36, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
                 PartPose.offset(2.0F, 1.5F, 0.0F));
         body.addOrReplaceChild("right_leg2", CubeListBuilder.create()
-                .texOffs(14, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
+                .texOffs(36, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
                 PartPose.offset(-2.0F, 1.5F, 2.5F));
         body.addOrReplaceChild("left_leg2", CubeListBuilder.create()
-                .texOffs(14, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
+                .texOffs(36, 15).addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1),
                 PartPose.offset(2.0F, 1.5F, 2.5F));
         body.addOrReplaceChild("right_wing", CubeListBuilder.create()
-                .texOffs(0, 8).addBox(-11.0F, -5.0F, -0.5F, 11, 6, 1),
-                PartPose.offsetAndRotation(-2.5F, -1.5F, 0.0F, 0.0F, -0.8F, 0.0F));
+                .texOffs(0, 8).addBox(-11.0F, 0.0F, -3.0F, 11, 0, 7),
+                PartPose.offsetAndRotation(-2.5F, -1.5F, 1.0F, 0.25F, -0.15F, 0.6F));
         body.addOrReplaceChild("right_lower_wing", CubeListBuilder.create()
-                .texOffs(24, 8).addBox(-7.0F, -2.0F, -0.5F, 7, 4, 1),
-                PartPose.offsetAndRotation(-2.5F, 0.5F, 1.0F, 0.0F, -0.55F, 0.0F));
+                .texOffs(36, 8).addBox(-7.0F, 0.0F, -1.0F, 7, 0, 5),
+                PartPose.offsetAndRotation(-2.5F, 0.0F, 4.0F, 0.25F, -0.4F, 0.4F));
         body.addOrReplaceChild("left_wing", CubeListBuilder.create()
-                .texOffs(0, 8).addBox(0.0F, -5.0F, -0.5F, 11, 6, 1),
-                PartPose.offsetAndRotation(2.5F, -1.5F, 0.0F, 0.0F, 0.8F, 0.0F));
+                .texOffs(0, 8).addBox(0.0F, 0.0F, -3.0F, 11, 0, 7),
+                PartPose.offsetAndRotation(2.5F, -1.5F, 1.0F, 0.25F, 0.15F, -0.6F));
         body.addOrReplaceChild("left_lower_wing", CubeListBuilder.create()
-                .texOffs(24, 8).addBox(0.0F, -2.0F, -0.5F, 7, 4, 1),
-                PartPose.offsetAndRotation(2.5F, 0.5F, 1.0F, 0.0F, 0.55F, 0.0F));
+                .texOffs(36, 8).addBox(0.0F, 0.0F, -1.0F, 7, 0, 5),
+                PartPose.offsetAndRotation(2.5F, 0.0F, 4.0F, 0.25F, 0.4F, -0.4F));
         return LayerDefinition.create(mesh, 64, 64);
         // </generated-layer>
     }

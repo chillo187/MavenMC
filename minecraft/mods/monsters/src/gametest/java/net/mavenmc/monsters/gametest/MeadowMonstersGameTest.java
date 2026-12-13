@@ -8,9 +8,11 @@ import net.mavenmc.monsters.foreststag.ForestStags;
 import net.mavenmc.monsters.rootbiter.RootBiter;
 import net.mavenmc.monsters.rootbiter.RootBiters;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -93,7 +95,55 @@ public final class MeadowMonstersGameTest {
         helper.succeed();
     }
 
+    /** Female variant (owner 2026-12-13): half of the stags, chosen at random; a little smaller. */
+    @GameTest
+    public void forestStagsComeAsMalesAndFemales(GameTestHelper helper) {
+        boolean male = false;
+        boolean female = false;
+        for (int i = 0; i < 64; i++) {
+            ForestStag stag = ForestStags.FOREST_STAG.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+            helper.assertTrue(stag != null, "Forest Stag could not be created");
+            male |= !stag.isFemale();
+            female |= stag.isFemale();
+        }
+        helper.assertTrue(male && female, "males and females are not mixed: male " + male + ", female " + female);
+        ForestStag stag = spawn(helper, ForestStags.FOREST_STAG, 2.5F, 1.0F, 2.5F);
+        stag.setFemale(false);
+        float maleHeight = stag.getBbHeight();
+        stag.setFemale(true);
+        helper.assertTrue(stag.getBbHeight() < maleHeight, "the female is not smaller");
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------------ Root Biter
+
+    private static void dirtFloor(GameTestHelper helper) {
+        for (int x = 0; x <= 8; x++) {
+            for (int z = 0; z <= 8; z++) {
+                helper.setBlock(x, 0, z, Blocks.DIRT);
+            }
+        }
+    }
+
+    /** A new Root Biter on diggable ground starts buried, as a tuft of grass. */
+    @GameTest(maxTicks = 60)
+    public void newRootBiterStartsBuried(GameTestHelper helper) {
+        dirtFloor(helper);
+        RootBiter biter = spawn(helper, RootBiters.ROOT_BITER, 2.5F, 1.0F, 2.5F);
+        helper.succeedWhen(() -> helper.assertTrue(biter.phase() == RootBiter.Phase.BURIED,
+                "a new Root Biter on dirt did not start buried: " + biter.phase()));
+    }
+
+    /** One without a target digs itself in after a few seconds (owner 2026-12-13: none dug in). */
+    @GameTest(maxTicks = 260)
+    public void idleRootBiterDigsIn(GameTestHelper helper) {
+        dirtFloor(helper);
+        RootBiter biter = spawn(helper, RootBiters.ROOT_BITER, 2.5F, 1.0F, 2.5F);
+        biter.rise();                           // up and out, with nothing to hunt
+        helper.runAfterDelay(RootBiter.RISE_TICKS + 5, () -> helper.assertTrue(biter.isUp(), "it did not come up"));
+        helper.succeedWhen(() -> helper.assertTrue(biter.phase() == RootBiter.Phase.BURIED,
+                "an idle Root Biter did not dig itself in: " + biter.phase()));
+    }
 
     @GameTest
     public void rootBiterIsHostile(GameTestHelper helper) {
@@ -127,11 +177,7 @@ public final class MeadowMonstersGameTest {
     /** In a fight it dives under the earth (nothing reaches it there) and comes up close to its target. */
     @GameTest(maxTicks = 160)
     public void rootBiterTunnelsToItsTarget(GameTestHelper helper) {
-        for (int x = 0; x <= 8; x++) {
-            for (int z = 0; z <= 8; z++) {
-                helper.setBlock(x, 0, z, Blocks.DIRT);
-            }
-        }
+        dirtFloor(helper);
         RootBiter biter = spawn(helper, RootBiters.ROOT_BITER, 0.5F, 1.0F, 0.5F);
         LivingEntity husk = husk(helper, 4.5F, 4.5F);
         biter.setTarget(husk);
@@ -181,5 +227,34 @@ public final class MeadowMonstersGameTest {
         helper.assertTrue(!far.hasEffect(MobEffects.BLINDNESS), "the pollen reached too far");
         helper.assertTrue(!other.hasEffect(MobEffects.BLINDNESS), "the pollen blinded another moth");
         helper.succeed();
+    }
+
+    /** Slow like a butterfly (owner 2026-12-13: it was far too fast). */
+    @GameTest
+    public void blossomMothFliesSlowly(GameTestHelper helper) {
+        BlossomMoth moth = spawn(helper, BlossomMoths.BLOSSOM_MOTH, 2.5F, 2.0F, 2.5F);
+        helper.assertTrue(moth.getAttributeValue(Attributes.FLYING_SPEED) <= 0.15, "the moth flies too fast");
+        helper.succeed();
+    }
+
+    /** It flies to a flower and hangs still above it (owner 2026-12-13: no spinning, no rushing about). */
+    @GameTest(maxTicks = 600)
+    public void blossomMothHangsStillAboveAFlower(GameTestHelper helper) {
+        helper.setBlock(5, 0, 5, Blocks.GRASS_BLOCK);
+        helper.setBlock(5, 1, 5, Blocks.DANDELION);
+        BlossomMoth moth = helper.spawn(BlossomMoths.BLOSSOM_MOTH, 1.5F, 2.5F, 1.5F);
+        BlockPos flower = helper.absolutePos(new BlockPos(5, 1, 5));
+        float[] yaw = new float[1];
+        int[] still = new int[1];
+        helper.onEachTick(() -> {
+            double dx = moth.getX() - (flower.getX() + 0.5);
+            double dz = moth.getZ() - (flower.getZ() + 0.5);
+            double dy = moth.getY() - flower.getY();
+            boolean above = dx * dx + dz * dz < 0.7 * 0.7 && dy > 0.3 && dy < 1.3;
+            boolean calm = moth.getDeltaMovement().length() < 0.05 && Math.abs(moth.getYRot() - yaw[0]) < 1.0F;
+            still[0] = above && calm ? still[0] + 1 : 0;
+            yaw[0] = moth.getYRot();
+        });
+        helper.succeedWhen(() -> helper.assertTrue(still[0] >= 40, "the moth does not hang still above the flower"));
     }
 }

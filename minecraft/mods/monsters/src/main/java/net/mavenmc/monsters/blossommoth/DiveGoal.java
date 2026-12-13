@@ -7,12 +7,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 /**
- * The dive (sheet: "dive at the target"): the angry moth climbs to 3 blocks above its target, circles there for 1 to
- * 2 s, folds its wings and dives; the first touch hurts. Then it climbs again.
+ * The dive (sheet: "dive at the target"): the angry moth climbs to 3 blocks above its target, circles there for 2 to
+ * 4 s, folds its wings and dives; the first touch hurts. Then it climbs again.
  */
 final class DiveGoal extends Goal {
     static final double HEIGHT = 3.0;
-    static final int MAX_DIVE = 30;
+    static final int MAX_DIVE = 40;
     private final BlossomMoth moth;
     private int circleTicks;
     private int diveTicks;
@@ -36,7 +36,7 @@ final class DiveGoal extends Goal {
 
     private void startCircling() {
         diving = false;
-        circleTicks = 20 + moth.getRandom().nextInt(20);
+        circleTicks = 40 + moth.getRandom().nextInt(40);
     }
 
     @Override
@@ -57,7 +57,7 @@ final class DiveGoal extends Goal {
         }
         moth.getLookControl().setLookAt(target, 30.0F, 30.0F);
         if (!diving) {
-            float angle = (moth.tickCount + moth.getId()) * 0.15F;
+            float angle = (moth.tickCount + moth.getId()) * 0.05F;
             double x = target.getX() + Math.cos(angle) * 2.0;
             double z = target.getZ() + Math.sin(angle) * 2.0;
             moth.getMoveControl().setWantedPosition(x, target.getY() + HEIGHT, z, 1.0);
@@ -70,7 +70,7 @@ final class DiveGoal extends Goal {
         }
         diveTicks++;
         moth.getMoveControl().setWantedPosition(target.getX(), target.getY() + target.getBbHeight() * 0.5,
-                target.getZ(), 2.6);
+                target.getZ(), 3.0);
         double reach = moth.getBbWidth() * 0.5 + target.getBbWidth() * 0.5 + 0.5;
         if (moth.distanceToSqr(target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ())
                 <= reach * reach && moth.level() instanceof ServerLevel level) {

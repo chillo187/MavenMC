@@ -34,6 +34,13 @@ ANTLER = (
     (-8, -7, 30, 32, -1, 1),       # outer tine at the back
 )
 
+# The female's very short antlers (owner 2026-12-13): a small fork on the same base, same notation.
+SHORT_ANTLER = (
+    (-3, -1, 25, 27, -11, -9),     # base on the head
+    (-4, -3, 27, 29, -11, -10),    # short front tine
+    (-2, -1, 27, 28, -10, -9),     # stub
+)
+
 
 def build():
     r = mk.Rig()
@@ -52,6 +59,12 @@ def build():
         name = f"{side}_antler"
         r.part(name, "head", -sign * 2, 25, -10)
         for x0, x1, h0, h1, z0, z1 in ANTLER:
+            lo, hi = sorted((sign * x0, sign * x1))
+            r.box(name, lo, hi, h0, h1, z0, z1, "antler")
+    for side, sign in (("right", 1), ("left", -1)):
+        name = f"{side}_short_antler"
+        r.part(name, "head", -sign * 2, 25, -10)
+        for x0, x1, h0, h1, z0, z1 in SHORT_ANTLER:
             lo, hi = sorted((sign * x0, sign * x1))
             r.box(name, lo, hi, h0, h1, z0, z1, "antler")
     r.part("moss_strands", "left_antler", 7, 28, -2)                 # moss hanging from the left antler
@@ -141,16 +154,18 @@ def paint_where(parts, filled, part, index, face, colour, x=None, h=None, z=None
 
 
 def finish(parts, filled, palette):
-    """The sheet's dark eyes and nose fall under the reader's outline filter: painted after the sheet. The moss cape
-    keeps a closed band along the top of the back like in the sheet's side view."""
-    for face, xs in (("north", ((-3, -2), (2, 3))),):
-        for x in xs:
-            paint_where(parts, filled, "head", 0, face, EYE, x=x, h=(22, 23))
+    """The sheet's dark eyes and nose fall under the reader's outline filter: painted after the sheet - the eyes only on
+    the sides of the head (owner 2026-12-13: an animal has two eyes; the sheet's front view shows the same two eyes
+    from the front). The moss cape keeps a closed band along the top of the back like in the sheet's side view."""
     for face in ("west", "east"):
         paint_where(parts, filled, "head", 0, face, EYE, h=(22, 23), z=(-11.5, -10.5))
         paint_where(parts, filled, "head", 0, face, EYE_WHITE, h=(22, 23), z=(-10.5, -9.5))
         paint_where(parts, filled, "head", 1, face, NOSE, h=(21, 22), z=(-15.5, -14.5))
     paint_where(parts, filled, "head", 1, "north", NOSE, x=(-1, 1), h=(21, 22))
+    # The sheet's front view shows the eyes' white glint at the corners of the face: fur there, the eyes sit on the sides.
+    fur = sorted(_tones(palette, "fur"), key=sum)
+    for x in ((-3, -2), (2, 3)):
+        paint_where(parts, filled, "head", 0, "north", fur[len(fur) // 2], x=x, h=(22, 23))
     moss = _tones(palette, "moss")
     for face in ("west", "east", "north", "south"):
         grid = filled[mk.face_key("body", 0, face)]

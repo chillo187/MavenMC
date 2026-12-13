@@ -9,6 +9,7 @@ import net.mavenmc.monsters.dryad.Dryads;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
 import net.mavenmc.monsters.forestspider.ForestSpiders;
 import net.mavenmc.monsters.foreststag.ForestStags;
+import net.mavenmc.monsters.frilllizard.FrillLizards;
 import net.mavenmc.monsters.ghoststump.GhostStumps;
 import net.mavenmc.monsters.lanternslime.LanternSlimes;
 import net.mavenmc.monsters.magmabeetle.MagmaBeetles;
@@ -50,6 +51,7 @@ public final class TrueMonsters implements ModInitializer {
         GhostStumps.register();
         Dryads.register();
         CarnivorousPlants.register();
+        FrillLizards.register();
         // Spawn eggs sit in the vanilla spawn egg tab, like every other mob's.
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> {
             output.accept(MagmaMonitors.spawnEgg);
@@ -65,6 +67,7 @@ public final class TrueMonsters implements ModInitializer {
             output.accept(GhostStumps.spawnEgg);
             output.accept(Dryads.spawnEgg);
             output.accept(CarnivorousPlants.spawnEgg);
+            output.accept(FrillLizards.spawnEgg);
         });
         LOGGER.info("[{}] Common initialization complete.", MOD_ID);
     }

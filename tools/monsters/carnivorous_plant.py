@@ -149,12 +149,7 @@ def plate(part, box, face, world, palette, rock, hot):
     # The petals in patches of 2 x 2 texels, mostly the sheet's violet, as smooth as on the sheet.
     soft = lambda tones: tones[int(mk.hash01("petal", face, *[math.floor(v / 2) for v in world]) * len(tones))]  # noqa
     purple = [VIOLET, PURPLE, VIOLET, PURPLE, VIOLET, DARK_PURPLE]
-    if box.mat == "jaw":                                # the jaws: lips around the mouth, roof and floor dark red
-        upper = part == "head" and h > 24.5
-        if face == ("bottom" if upper else "top") and (upper or part == "jaw"):
-            return pick([(92, 26, 32), (110, 30, 38), (80, 22, 28)])
-        if face == "north" and (h < 26.5 if upper else part == "jaw"):
-            return pick([P_HI, LIGHT_PURPLE, P_HI])
+    if box.mat == "jaw":                                # the jaws' sides (their fronts are read: lips and teeth)
         if face == "top":
             return pick([P_MID, LIGHT_GREEN, P_MID, P_LO, LIGHT_GREEN, P_HI])
         return soft([P_MID, P_HI, P_MID]) if face != "bottom" else soft([P_DARK, P_LO])

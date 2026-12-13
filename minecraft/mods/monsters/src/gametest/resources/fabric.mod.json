@@ -12,7 +12,8 @@
       "net.mavenmc.monsters.gametest.MoreMonstersGameTest",
       "net.mavenmc.monsters.gametest.MudAndLanternGameTest",
       "net.mavenmc.monsters.gametest.MeadowMonstersGameTest",
-      "net.mavenmc.monsters.gametest.WoodlandMonstersGameTest"
+      "net.mavenmc.monsters.gametest.WoodlandMonstersGameTest",
+      "net.mavenmc.monsters.gametest.FrillLizardGameTest"
     ],
     "fabric-client-gametest": [
       "net.mavenmc.monsters.gametest.TrueMonstersClientGameTest"

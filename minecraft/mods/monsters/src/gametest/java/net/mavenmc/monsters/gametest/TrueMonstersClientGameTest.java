@@ -26,6 +26,8 @@ import net.mavenmc.monsters.forestspider.ForestSpider;
 import net.mavenmc.monsters.forestspider.ForestSpiders;
 import net.mavenmc.monsters.foreststag.ForestStag;
 import net.mavenmc.monsters.foreststag.ForestStags;
+import net.mavenmc.monsters.frilllizard.FrillLizard;
+import net.mavenmc.monsters.frilllizard.FrillLizards;
 import net.mavenmc.monsters.ghoststump.GhostStump;
 import net.mavenmc.monsters.ghoststump.GhostStumps;
 import net.mavenmc.monsters.lanternslime.LanternSlime;
@@ -489,6 +491,40 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             dump(context, "carnivorous-plant-windup");
             context.waitTicks(4);
             dump(context, "carnivorous-plant-snap");
+
+            // The Frill Lizard (concept sheet 2026-12-13): turnaround (standing: neck up, fan open), saddled, running
+            // (neck flat, fan folded), spitting, burying itself.
+            show(context, world, "frill-lizard", FrillLizards.FRILL_LIZARD, 7);
+            world.getServer().runOnServer(server -> {
+                FrillLizard lizard = (FrillLizard) mob(server);
+                lizard.setSaddle(true);
+                face(lizard, 120.0F);
+            });
+            context.waitTicks(10);
+            dump(context, "frill-lizard-saddled");
+            world.getServer().runOnServer(server -> {
+                FrillLizard lizard = (FrillLizard) mob(server);
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                lizard.tame(player);
+                lizard.setPos(lizard.getX() + 8.0, lizard.getY(), lizard.getZ());
+                lizard.setNoAi(false);
+                lizard.getNavigation().moveTo(lizard.getX() - 16.0, lizard.getY(), lizard.getZ(), 2.0);
+            });
+            context.waitTicks(16);
+            dump(context, "frill-lizard-running");
+            world.getServer().runOnServer(server -> {
+                FrillLizard lizard = (FrillLizard) mob(server);
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                lizard.setNoAi(true);
+                lizard.setPos(player.getX(), player.getY(), player.getZ() + 7.0);
+                face(lizard, 150.0F);
+                server.overworld().broadcastEntityEvent(lizard, FrillLizard.EVENT_SPIT);
+            });
+            context.waitTicks(6);
+            dump(context, "frill-lizard-spit");
+            world.getServer().runOnServer(server -> ((FrillLizard) mob(server)).startBurrow(FrillLizard.BURROW_GROUND));
+            context.waitTicks(16);
+            dump(context, "frill-lizard-burrowing");
         }
         LOGGER.info("[client-gametest] True Monsters: all monsters rendered (turnaround, attacks, glow, light)");
     }

@@ -20,6 +20,8 @@ import net.mavenmc.monsters.client.forestspider.ForestSpiderModel;
 import net.mavenmc.monsters.client.forestspider.ForestSpiderRenderer;
 import net.mavenmc.monsters.client.foreststag.ForestStagModel;
 import net.mavenmc.monsters.client.foreststag.ForestStagRenderer;
+import net.mavenmc.monsters.client.frilllizard.FrillLizardModel;
+import net.mavenmc.monsters.client.frilllizard.FrillLizardRenderer;
 import net.mavenmc.monsters.client.ghoststump.GhostStumpModel;
 import net.mavenmc.monsters.client.ghoststump.GhostStumpRenderer;
 import net.mavenmc.monsters.client.lanternslime.LanternSlimeModel;
@@ -35,6 +37,7 @@ import net.mavenmc.monsters.dryad.Dryads;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
 import net.mavenmc.monsters.forestspider.ForestSpiders;
 import net.mavenmc.monsters.foreststag.ForestStags;
+import net.mavenmc.monsters.frilllizard.FrillLizards;
 import net.mavenmc.monsters.ghoststump.GhostStumps;
 import net.mavenmc.monsters.lanternslime.LanternSlimes;
 import net.mavenmc.monsters.magmabeetle.MagmaBeetles;
@@ -74,5 +77,8 @@ public final class TrueMonstersClient implements ClientModInitializer {
         EntityRendererRegistry.register(Dryads.DRYAD, DryadRenderer::new);
         ModelLayerRegistry.registerModelLayer(CarnivorousPlantModel.LAYER, CarnivorousPlantModel::createBodyLayer);
         EntityRendererRegistry.register(CarnivorousPlants.CARNIVOROUS_PLANT, CarnivorousPlantRenderer::new);
+        ModelLayerRegistry.registerModelLayer(FrillLizardModel.LAYER, FrillLizardModel::createBodyLayer);
+        EntityRendererRegistry.register(FrillLizards.FRILL_LIZARD, FrillLizardRenderer::new);
+        EntityRendererRegistry.register(FrillLizards.LIZARD_SPIT, ThrownItemRenderer::new);
     }
 }

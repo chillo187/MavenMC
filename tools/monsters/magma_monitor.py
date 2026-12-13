@@ -157,7 +157,7 @@ SMALL = mk.Voronoi3(11, 2.2)    # blotches of the basalt plates
 MID = mk.Voronoi3(12, 3.4)      # runs of one colour along a crack
 CRACKS = mk.Voronoi3(13, 7.0, (2.9, 3.7, 1.3))   # the lava crack network (borders of these cells)
 # Share of the crack network's borders that glow, per material (an open, branching network like the concept).
-KEEP = {"torso": 0.64, "tail": 0.76, "neck": 0.45, "leg": 0.45, "shin": 0.36, "skull": 0.3, "brow": 0.35, "ridge": 0.64, "jowl": 0.25}
+KEEP = {"torso": 0.55, "tail": 0.62, "neck": 0.4, "leg": 0.42, "shin": 0.34, "skull": 0.25, "brow": 0.3, "ridge": 0.55, "jowl": 0.2}
 
 
 class Texel:
@@ -186,14 +186,14 @@ def _scales(t, shift=0.0):
             return LAVA_CORE, LAVA_CORE
         c = EMBER if r < 0.12 else (LAVA_HI if r < 0.45 else LAVA)
         return c, c
-    if t.wide and hash01("wide", MID.cell(t.world)) < 0.55:
+    if t.wide and hash01("wide", MID.cell(t.world)) < 0.36:
         r = hash01("wide2", t.part, t.box.u, t.face, t.a, t.b)
         if r < 0.55:
             return EMBER, EMBER
         if r < 0.8:
             return LAVA, LAVA
         return EMBER_DARK, None
-    if t.rim and hash01("halo", t.part, t.box.u, t.face, t.a, t.b) < 0.22:
+    if t.rim and hash01("halo", t.part, t.box.u, t.face, t.a, t.b) < 0.12:
         return HALO, None
     return _plate(t, shift), None
 
@@ -320,10 +320,11 @@ def _jaw(t, lx, ly, lz):
 # Eye sockets under the brow: a big yellow glowing eye that wraps around the head's front corner, shadowed at its
 # inner top (the angry look of the concept), orange towards the nose, dark red behind, an orange glow on the cheek.
 _EYE_FRONT = [[SOCKET, EYE, EYE], [LAVA, EYE_HI, EYE], [None, LAVA, EYE]]                       # inner -> outer
-_EYE_SIDE = [[EYE, EYE, LAVA, SOCKET], [EYE_HI, EYE, LAVA, EMBER_DARK], [EYE, LAVA, EMBER, SOCKET]]  # front -> back
-_CHEEK_FRONT = [[LAVA, LAVA_HI], [EMBER, LAVA], [None, EMBER_DARK], [None, None]]               # inner -> outer
-_CHEEK_SIDE = [[LAVA, LAVA_HI, LAVA, EMBER, None, None], [None, EMBER, LAVA, LAVA, EMBER_DARK, None],
-               [None, None, None, EMBER_DARK, None, None]]                                      # front -> back
+_EYE_SIDE = [[EYE, EYE, LAVA, SOCKET, SOCKET], [EYE_HI, EYE, EYE, EMBER_DARK, SOCKET],
+             [EYE, EYE, LAVA, EMBER_DARK, SOCKET]]                                              # front -> back
+_CHEEK_FRONT = [[SOCKET, SOCKET], [EMBER, LAVA], [None, EMBER_DARK], [None, None]]              # inner -> outer
+_CHEEK_SIDE = [[SOCKET, SOCKET, SOCKET, SOCKET, None, None], [LAVA, LAVA_HI, LAVA, EMBER, None, None],
+               [None, EMBER, LAVA, EMBER, EMBER_DARK, None]]                                    # front -> back
 
 
 def _lit(c):
@@ -344,7 +345,7 @@ def _skull(t, lx, ly, lz):
         return _plate(t, -0.4), None
     if face in ("west", "east"):
         col = int(lz + 8)        # 0 = front column
-        if col <= 3 and row <= 2:
+        if col <= 4 and row <= 2:
             return _lit(_EYE_SIDE[row][col])
         if 3 <= row <= 5 and col <= 5:
             c = _CHEEK_SIDE[row - 3][col]

@@ -14,6 +14,7 @@ import net.mavenmc.portals.link.ExitTurn;
 import net.mavenmc.portals.link.PortalBox;
 import net.mavenmc.portals.lying.LyingPortals;
 import net.mavenmc.portals.view.ViewPlace;
+import net.mavenmc.portals.view.ViewWindow;
 import net.mavenmc.portals.view.ViewLinksPayload;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -51,6 +52,13 @@ public final class PortalView {
     private static final Identifier TEXTURE_ID = TruePortals.id("portal_view");
     private static final double RANGE = 48;
     private static final int SUBDIVISIONS = 4;
+    /** Blocks the opening is taken larger by when picking the sections seen through it. */
+    private static final double WINDOW_MARGIN = 0.1;
+    /** How far in front of the portal block's middle the picture is drawn (the block's faces lie at 0.125). */
+    private static final double QUAD_OFFSET = 0.14;
+    /** Draw only the sections seen through the opening (off only for the game test's comparison). */
+    private static boolean narrow = true;
+    private static int lastSections;
     /** Sections around the other end that the view may draw (chunks in every direction). */
     private static final int MAX_SECTION_RADIUS = 12;
 
@@ -151,6 +159,18 @@ public final class PortalView {
     }
 
 
+    /** For the game test: compare the cost with and without picking sections by the opening. */
+    public static void setNarrow(boolean value) {
+        narrow = value;
+        totalNanos = 0;
+        frames = 0;
+    }
+
+    /** World sections drawn for the last second picture. */
+    public static int lastSections() {
+        return lastSections;
+    }
+
     /** Time of the last second picture in milliseconds (0 without one). */
     public static double lastMillis() {
         return lastNanos / 1_000_000.0;
@@ -247,6 +267,7 @@ public final class PortalView {
             view.projectionMatrix = oblique(new Matrix4f(main.projectionMatrix), view.viewRotationMatrix, camera.position(), cutNormal,
                     ViewPlace.cutPoint(toCenter, cutNormal));
             lastCamera = camera.position();
+            ViewWindow window = narrow ? window(eye, best.from(), fromState, fromCenter, toCenter, turned, cutNormal) : null;
             lastTurned = turned;
             // The level is not extracted a second time: that would move the section grid to the other end and back every
             // frame. Only the list of sections to draw is taken for the portal camera's frustum from the same graph.
@@ -260,7 +281,7 @@ public final class PortalView {
             // Own section list for the portal camera: the occlusion graph only holds what the player can see, so the far
             // side of the view was cut off (owner's test 2026-12-13). All sections of the grid around the other end that
             // lie in the portal camera's frustum, near ones first.
-            collectSections(levelRenderer, camera, minecraft.options.getEffectiveRenderDistance());
+            collectSections(levelRenderer, camera, minecraft.options.getEffectiveRenderDistance(), window);
             state.cameraRenderState = view;
             // Terrain is placed relative to the camera position in the global shader settings: give the second picture
             // its own copy with the portal camera's position, then switch back.
@@ -343,11 +364,13 @@ public final class PortalView {
                         if (lying) {
                             quads(consumer, pose, viewProj, c, x, y + 0.5, z, 1, 0, 0, 0, 0, 1);
                         } else if (alongX) {
-                            quads(consumer, pose, viewProj, c, x, y, z + 0.36, 1, 0, 0, 0, 1, 0);
-                            quads(consumer, pose, viewProj, c, x, y, z + 0.64, 1, 0, 0, 0, 1, 0);
+                            // Just in front of both faces of the portal block: its own surface is so dense that hardly
+                            // anything of the picture shows through it (tried 2026-12-13).
+                            quads(consumer, pose, viewProj, c, x, y, z + 0.5 - QUAD_OFFSET, 1, 0, 0, 0, 1, 0);
+                            quads(consumer, pose, viewProj, c, x, y, z + 0.5 + QUAD_OFFSET, 1, 0, 0, 0, 1, 0);
                         } else {
-                            quads(consumer, pose, viewProj, c, x + 0.36, y, z, 0, 0, 1, 0, 1, 0);
-                            quads(consumer, pose, viewProj, c, x + 0.64, y, z, 0, 0, 1, 0, 1, 0);
+                            quads(consumer, pose, viewProj, c, x + 0.5 - QUAD_OFFSET, y, z, 0, 0, 1, 0, 1, 0);
+                            quads(consumer, pose, viewProj, c, x + 0.5 + QUAD_OFFSET, y, z, 0, 0, 1, 0, 1, 0);
                         }
                     }
                 }
@@ -454,31 +477,76 @@ public final class PortalView {
         return m;
     }
 
-    private static void collectSections(LevelRenderer levelRenderer, PortalCamera camera, int renderDistance) {
+    /**
+     * The world behind the portal's opening as seen from the other end ({@link ViewWindow}); null while the eye is in
+     * the portal's plane (walking through), where no such pyramid exists.
+     */
+    private static ViewWindow window(Vec3 eye, PortalBox from, BlockState fromState, Vec3 fromCenter, Vec3 toCenter, boolean turned,
+                                     Vec3 cutNormal) {
+        Vec3 faces = normal(fromState, from);
+        double side = faces.dot(eye.subtract(fromCenter));
+        if (Math.abs(side) < QUAD_OFFSET + 0.15) {
+            return null;
+        }
+        // The opening where the picture is drawn: the surface nearer to the eye (the middle for lying portals), a little
+        // larger to be safe.
+        Vec3 surface = faces.y == 0 ? fromCenter.add(faces.scale(Math.signum(side) * QUAD_OFFSET)) : fromCenter;
+        AABB box = aabb(from).inflate(WINDOW_MARGIN);
+        Vec3[] corners;
+        if (faces.y != 0) {
+            corners = new Vec3[] {new Vec3(box.minX, surface.y, box.minZ), new Vec3(box.maxX, surface.y, box.minZ),
+                    new Vec3(box.maxX, surface.y, box.maxZ), new Vec3(box.minX, surface.y, box.maxZ)};
+        } else if (faces.z != 0) {
+            corners = new Vec3[] {new Vec3(box.minX, box.minY, surface.z), new Vec3(box.maxX, box.minY, surface.z),
+                    new Vec3(box.maxX, box.maxY, surface.z), new Vec3(box.minX, box.maxY, surface.z)};
+        } else {
+            corners = new Vec3[] {new Vec3(surface.x, box.minY, box.minZ), new Vec3(surface.x, box.minY, box.maxZ),
+                    new Vec3(surface.x, box.maxY, box.maxZ), new Vec3(surface.x, box.maxY, box.minZ)};
+        }
+        for (int i = 0; i < corners.length; i++) {
+            corners[i] = ViewPlace.carry(corners[i], fromCenter, toCenter, turned);
+        }
+        return ViewWindow.of(ViewPlace.camera(eye, fromCenter, toCenter, turned), corners,
+                ViewPlace.carry(surface, fromCenter, toCenter, turned), cutNormal,
+                ViewPlace.cutPoint(toCenter, cutNormal));
+    }
+
+    private static void collectSections(LevelRenderer levelRenderer, PortalCamera camera, int renderDistance, ViewWindow window) {
         net.minecraft.client.renderer.ViewArea area = ((net.mavenmc.portals.client.mixin.LevelRendererViewAccessor) levelRenderer)
                 .truePortals$viewArea();
         net.minecraft.client.renderer.culling.Frustum frustum = camera.getCullFrustum();
         Vec3 pos = camera.position();
         int cx = net.minecraft.core.SectionPos.blockToSectionCoord(pos.x);
-        int cy = net.minecraft.core.SectionPos.blockToSectionCoord(pos.y);
         int cz = net.minecraft.core.SectionPos.blockToSectionCoord(pos.z);
         int radius = Math.min(renderDistance, MAX_SECTION_RADIUS);
         net.minecraft.world.level.Level level = Minecraft.getInstance().level;
         int minY = net.minecraft.core.SectionPos.blockToSectionCoord(level.getMinY());
         int maxY = net.minecraft.core.SectionPos.blockToSectionCoord(level.getMaxY());
+        double bottom = minY * 16.0;
+        double top = maxY * 16.0 + 16;
         List<SectionRenderDispatcher.RenderSection> found = new ArrayList<>();
         for (int x = cx - radius; x <= cx + radius; x++) {
             for (int z = cz - radius; z <= cz + radius; z++) {
+                double ox = x * 16.0;
+                double oz = z * 16.0;
+                // The whole column first: most columns lie beside the opening and need no look at their sections.
+                if (window != null && !window.touches(ox, bottom, oz, ox + 16, top, oz + 16)) {
+                    continue;
+                }
+                if (!frustum.isVisible(new AABB(ox, bottom, oz, ox + 16, top, oz + 16))) {
+                    continue;
+                }
                 for (int y = minY; y <= maxY; y++) {
-                    double ox = x * 16.0;
                     double oy = y * 16.0;
-                    double oz = z * 16.0;
+                    if (window != null && !window.touches(ox, oy, oz, ox + 16, oy + 16, oz + 16)) {
+                        continue;
+                    }
                     if (!frustum.isVisible(new AABB(ox, oy, oz, ox + 16, oy + 16, oz + 16))) {
                         continue;
                     }
-                    SectionRenderDispatcher.RenderSection section = ((net.mavenmc.portals.client.mixin.ViewAreaInvoker) area)
-                            .truePortals$getRenderSection(net.minecraft.core.SectionPos.asLong(x, y, z));
                     long node = net.minecraft.core.SectionPos.asLong(x, y, z);
+                    SectionRenderDispatcher.RenderSection section = ((net.mavenmc.portals.client.mixin.ViewAreaInvoker) area)
+                            .truePortals$getRenderSection(node);
                     // The grid wraps around, so a slot can still hold a section of another position.
                     if (section != null && section.getSectionNode() == node) {
                         found.add(section);
@@ -486,6 +554,7 @@ public final class PortalView {
                 }
             }
         }
+        lastSections = found.size();
         found.sort(java.util.Comparator.comparingDouble(section -> section.getRenderOrigin().distToCenterSqr(pos)));
         compileMissing(found, level);
         levelRenderer.visibleSections().addAll(found);

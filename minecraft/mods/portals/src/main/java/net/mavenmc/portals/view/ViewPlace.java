@@ -18,7 +18,12 @@ public final class ViewPlace {
 
     /** The camera position at the other end for a player's eye near the portal {@code from}. */
     public static Vec3 camera(Vec3 eye, Vec3 fromCenter, Vec3 toCenter, boolean turned) {
-        Vec3 offset = eye.subtract(fromCenter);
+        return carry(eye, fromCenter, toCenter, turned);
+    }
+
+    /** Any point near the portal {@code from}, carried over to the other end like the camera. */
+    public static Vec3 carry(Vec3 point, Vec3 fromCenter, Vec3 toCenter, boolean turned) {
+        Vec3 offset = point.subtract(fromCenter);
         return toCenter.add(turned ? ExitTurn.quarter(offset) : offset);
     }
 

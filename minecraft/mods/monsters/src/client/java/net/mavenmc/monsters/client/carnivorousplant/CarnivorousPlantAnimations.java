@@ -67,14 +67,14 @@ public final class CarnivorousPlantAnimations {
      */
     public static final AnimationDefinition SNAP = AnimationDefinition.Builder.withLength(1.4F)
             .addAnimation("stem_lower", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, -15.0F, 0.0F, 0.0F), r(0.65F, 25.0F, 0.0F, 0.0F),
-                    r(0.85F, 25.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, -15.0F, 0.0F, 0.0F), r(0.65F, 30.0F, 0.0F, 0.0F),
+                    r(0.85F, 30.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("stem_lower_skin", scale(
                     s(0.0F, 1.0F, 1.0F, 1.0F), s(0.5F, 1.0F, 0.9F, 1.0F), s(0.65F, 1.0F, 2.5F, 1.0F),
                     s(0.85F, 1.0F, 2.5F, 1.0F), s(1.4F, 1.0F, 1.0F, 1.0F)))
             .addAnimation("stem_middle", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, -25.0F, 0.0F, 0.0F), r(0.65F, 25.0F, 0.0F, 0.0F),
-                    r(0.85F, 25.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, -25.0F, 0.0F, 0.0F), r(0.65F, 30.0F, 0.0F, 0.0F),
+                    r(0.85F, 30.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("stem_middle", position(
                     p(0.0F, 0.0F, 0.0F, 0.0F), p(0.5F, 0.0F, -0.625F, 0.0F), p(0.65F, 0.0F, 7.5F, 0.0F),
                     p(0.85F, 0.0F, 7.5F, 0.0F), p(1.4F, 0.0F, 0.0F, 0.0F)))
@@ -91,8 +91,8 @@ public final class CarnivorousPlantAnimations {
                     s(0.0F, 1.0F, 1.0F, 1.0F), s(0.5F, 1.0F, 0.9F, 1.0F), s(0.65F, 1.0F, 2.5F, 1.0F),
                     s(0.85F, 1.0F, 2.5F, 1.0F), s(1.4F, 1.0F, 1.0F, 1.0F)))
             .addAnimation("head", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, 30.0F, 0.0F, 0.0F), r(0.65F, -55.0F, 0.0F, 0.0F),
-                    r(0.85F, -55.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, 30.0F, 0.0F, 0.0F), r(0.65F, -65.0F, 0.0F, 0.0F),
+                    r(0.85F, -65.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("head", position(
                     p(0.0F, 0.0F, 0.0F, 0.0F), p(0.5F, 0.0F, -0.5F, 0.0F), p(0.65F, 0.0F, 6.0F, 0.0F),
                     p(0.85F, 0.0F, 6.0F, 0.0F), p(1.4F, 0.0F, 0.0F, 0.0F)))

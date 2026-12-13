@@ -38,7 +38,7 @@ import net.minecraft.world.level.Level;
  */
 public class CarnivorousPlant extends Monster {
     public static final byte EVENT_SNAP = 4;
-    /** Reach of the bite, from its centre to the prey's, horizontally (the stretched stem reaches about 2 blocks). */
+    /** Reach of the bite, from its centre to the prey's, horizontally (the stretched stem reaches about 2.2 blocks). */
     public static final double REACH = 2.5;
     /** Its head is about 1.5 blocks up; it bites prey whose feet are at most this far above or below its own. */
     public static final double REACH_UP = 2.0;

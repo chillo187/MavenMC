@@ -185,7 +185,7 @@ def animations():
             "left_low_leaf": {"rot": mk.wave(5.0, (0, 0, -4), 0.7, 10)}}
     # Snap: it rears back on its stem and opens its jaw wide (0 - 0.5 s), then whips forward - the stem bends and
     # stretches to 2.5 times its length - and bites shut (0.6 - 0.7 s), then draws back slowly. Stretched, the head
-    # reaches about 2 blocks out at the height of a player's head (CarnivorousPlant.REACH).
+    # reaches about 2.2 blocks out at the height of a player's head (CarnivorousPlant.REACH).
     t = (0, 0.5, 0.65, 0.85, 1.4)
 
     def lean(*angles):
@@ -197,10 +197,10 @@ def animations():
     def lift(px):
         return _keys(*[(t[i], 0, v, 0) for i, v in enumerate((0, -0.1 * px / 1.2, px, px, 0))])
 
-    snap = {"stem_lower": lean(0, -15, 25, 25, 0), "stem_lower_skin": stretch(2.5),
-            "stem_middle": dict(lean(0, -25, 25, 25, 0), pos=lift(7.5)), "stem_middle_skin": stretch(2.5),
+    snap = {"stem_lower": lean(0, -15, 30, 30, 0), "stem_lower_skin": stretch(2.5),
+            "stem_middle": dict(lean(0, -25, 30, 30, 0), pos=lift(7.5)), "stem_middle_skin": stretch(2.5),
             "stem_upper": dict(lean(0, -20, 15, 15, 0), pos=lift(6.0)), "stem_upper_skin": stretch(2.5),
-            "head": dict(lean(0, 30, -55, -55, 0), pos=lift(6.0)),
+            "head": dict(lean(0, 30, -65, -65, 0), pos=lift(6.0)),
             "jaw": {"rot": _keys((0, 0, 0, 0), (0.5, 35, 0, 0), (0.62, 35, 0, 0), (0.68, -22, 0, 0),
                                  (0.9, -22, 0, 0), (1.4, 0, 0, 0))}}
     return [

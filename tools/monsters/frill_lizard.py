@@ -34,8 +34,13 @@ EYE, PUPIL = (232, 186, 40), (20, 16, 12)
 # The fan of spikes around the back of the head: (angle from straight up towards its left in degrees, length, tilt
 # back in degrees, ring radius). An outer ring of long spikes and an inner ring of shorter ones between them.
 FAN_CENTRE = (0.0, 25.0, -6.5)
-OUTER = [(a, 11, 45, 3.2) for a in range(-150, 151, 25)]
-INNER = [(a + 12.5, 8, 60, 2.4) for a in range(-150, 150, 25)]
+# The spikes are longest on top and short below, where they would hide the neck (the sheet's side view).
+def _length(angle, top):
+    return top if abs(angle) <= 55 else top - 2 if abs(angle) <= 105 else top - 5
+
+
+OUTER = [(a, _length(a, 11), 45 if abs(a) <= 105 else 60, 3.2) for a in range(-150, 151, 25)]
+INNER = [(a + 12.5, _length(a + 12.5, 8), 60, 2.4) for a in range(-150, 150, 25)]
 SPIKES = OUTER + INNER
 SPIKE_PIVOTS = {}
 
@@ -69,14 +74,14 @@ def build():
     r.part("jaw", "head", 0, 22, -8)
     r.box("jaw", -2.5, 2.5, 20, 22, -17, -8, "face")
     r.part("bridle", "head", 0, 24, -9)
-    r.box("bridle", -3, 3, 21, 26, -15, -14, "strap")                   # noseband
+    r.box("bridle", -3, 3, 21.5, 25.5, -15, -14, "strap")               # noseband
     r.box("bridle", -3.5, -2.5, 22, 28, -10, -9, "strap")               # cheek straps
     r.box("bridle", 2.5, 3.5, 22, 28, -10, -9, "strap")
     for i, (angle, length, tilt, radius) in enumerate(SPIKES):
         a = math.radians(angle)
         px = FAN_CENTRE[0] + radius * math.sin(a)
         ph = FAN_CENTRE[1] + radius * math.cos(a)
-        pz = FAN_CENTRE[2] - (0.5 if length < 11 else 0.0)
+        pz = FAN_CENTRE[2] - (0.5 if radius < 3.0 else 0.0)
         name = f"spike{i}"
         r.part(name, "head", px, ph, pz, (-math.radians(tilt), 0.0, a))
         r.box(name, px - 1, px + 1, ph, ph + length, pz - 1, pz + 1, "crest")

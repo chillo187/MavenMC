@@ -33,6 +33,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   swordswoman with a wooden sword (acts like a wither skeleton) and does not burn in the sun; the Carnivorous Plant -
   a rooted purple flower with jaws on a long stem that rears back and snaps at whoever comes within reach and
   poisons them.
+- M7: the Frill Lizard (working name, English and German) after the owner's concept sheet - a big, long lizard with a
+  fan of blue-green spikes around its head: it runs away from players who do not sneak up on it, spits poison and
+  blindness at whoever attacks it and then buries itself and is gone; golden carrots tame it (10 % each); tamed it
+  can be ridden - with a saddle it is steered like a horse, without one it throws its rider off after 3 s. Running,
+  it stretches its neck flat forward and folds its fan back.
 ### Changed
 - M6b (owner feedback): the Dryad's hair is made of strands of different lengths (tufted crown, uneven fringe, locks,
   a full back of hair) instead of three flat walls; the Carnivorous Plant's head is a flower with rounded petals and a

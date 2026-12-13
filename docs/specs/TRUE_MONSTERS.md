@@ -144,6 +144,22 @@ attributes are development's choice; both are hostile, not neutral.
 | Animations | the vanilla skeleton model's (walk, bow drawn while aiming, arms raised while attacking, sword swing) | idle (the stem sways like a plant in the wind, the head bobs, the jaw works), snap |
 | Sounds | cherry leaves (ambient), wood hit / break, azalea step | big dripleaf (ambient), azalea leaves hit, azalea break, evoker fangs (bite) |
 
+## 3g. Monster 14: Frill Lizard (owner concept sheet and description 2026-12-13)
+Working name (English; German "Kragenechse" in de_de). Spawning and drops: later (owner). The sheet shows it with
+saddle and harness; it spawns without them.
+
+| Topic | Frill Lizard (Kragenechse) |
+|---|---|
+| Owner note | a bigger mob that can be tamed and ridden; neutral, runs very fast; runs away unless you sneak up on it; attacked, it spits (poison and blindness for 20 s), flees very fast, buries itself in the ground or a wall and despawns; tamed with golden carrots, 10 % per carrot; then it can be ridden but needs a saddle - without one the rider is thrown off after 3 s; tamed, it no longer flees; running it stretches head and neck flat forward and runs low over the ground, standing or passive the neck is up as on the sheet; the tail swings from side to side; the blue-green "hair" fans open and closed with its movement |
+| Look | long low body, sprawling legs (upper leg, lower leg, foot, pale claws), four-part tail, dorsal spines on back and tail, long neck, tan head (skull, snout, jaw), a fan of 25 blue-green spikes around the back of the head (outer ring long on top and short below, inner ring shorter); saddle (seat, pommel, cantle, flaps with buckles, girth) with chest and side straps and a bridle, drawn only while saddled (83 cuboids) |
+| Size | 1 block to its back, 2 blocks to the top of its fan, about 4 blocks long with the tail; hitbox 1.3 x 1.3 (head, fan and tail reach beyond, like the vanilla camel's neck); the rider sits 1.05 blocks up |
+| Texture | painted in the sheet's palette (body teals, greenish-beige belly, dark spines, crest dark blue-green to teal to accent green along each spike, tan face, saddle browns, grey buckles); eyes on the sides of the skull only, yellow with a black slit |
+| Behaviour | neutral animal (vanilla tameable animal); untamed it runs from every player within 10 blocks who does not sneak (sprinting when they are within 5), creative players included; attacked it spits at the attacker, flees at double speed for 2.5 s - or until it runs into a wall - and then buries itself (2 s, into the wall or the ground, block particles, invulnerable meanwhile) and is gone; golden carrot: 10 % chance to tame (hearts / smoke as vanilla), other food does nothing, no breeding; tamed it does not flee or bury itself, it still spits at others who attack it but never at its owner |
+| Riding | tamed: right-click with an empty hand (not sneaking) to get on; a saddle (right-click with a saddle) lets the rider steer it like a horse (sideways at half speed, backwards at a quarter); without a saddle it goes its own way and throws the rider off after 3 s; shears take the saddle off again (as on vanilla mounts); it drops its saddle when it dies; climbs full blocks like a horse |
+| Values | 24 health, speed 0.3 (a fast horse; strolling at 0.4 times that, fleeing at 1.4-2 times) |
+| Animations | walk/run (diagonal legs, body sway, tail swing), idle (tail swings slowly, head looks about), spit (head draws back and thrusts, jaw opens); in code: neck lean from 38 degrees (standing, strolling) to 82 degrees (running, flat forward) with the head held level and the body 3 px lower, the fan breathing slowly when standing, opening and folding with its steps when walking, folded back and closed up when running |
+| Sounds | armadillo (ambient, hurt, death, step, eating), llama spit, gravel while it digs, horse saddle / saddle unequip |
+
 ## 4. Packages
 - **M1** (2026-12-12): mod skeleton + Magma Monitor complete for the owner's look in game (everything in section 3).
 - **M1b** (2026-12-13, owner feedback): always aggressive, texture closer to the concept (chunky pixels, open cracks,
@@ -187,4 +203,5 @@ attributes are development's choice; both are hostile, not neutral.
 - **M6b** (2026-12-13, owner feedback): Dryad - hair of strands instead of three flat walls (it looked like a
   helmet); Carnivorous Plant - head rebuilt as a flower (round bulb, rounded petal lobes, calyx on the back) instead of
   a cap, reach 3.5 blocks (+1) and aggro range 12 blocks (+2).
+- **M7** (2026-12-13, owner): Frill Lizard - tameable, rideable mount (section 3g).
 - Later: spawning, drops, settings; next monsters and bosses.

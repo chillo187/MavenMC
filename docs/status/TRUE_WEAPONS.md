@@ -123,3 +123,8 @@ them at the end). Open request: Epic Fight Extra animations (True Combat chat).
 - 2026-12-12: owner request (via True HealthBar's status): the dummy's vanilla name tag (64 blocks, through walls)
   is now limited in `TrainingDummyRenderer.shouldShowName`: up to 8 blocks, up to 32 blocks while the crosshair ray
   hits the dummy, never through walls (block raycast from the camera to the dummy's head or centre).
+- 2026-12-13: True Combat's longbow measurement (no arrow below ~6 ticks; at 20 ticks 1.66 blocks/tick, 4.9 damage)
+  checked against the Longbow mod's code (`LongbowItem.getCustomPowerForTime`: power over 45 ticks, minimum 0.1,
+  velocity power × 4.5): the draw curve and speed are identical – intended, full strength only at 45 ticks. Found a
+  deviation: the Longbow mod adds +1.5 to the arrow's base damage (2.0 → 3.5, +75 %), True Weapons uses ×1.25
+  (described as +25 % in the spec, owner balancing 2026-12-06). Owner decision 2026-12-13: keep ×1.25.

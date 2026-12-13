@@ -81,7 +81,8 @@ Owner decision 2026-12-05: bow, longbow and crossbow each in four tiers by the h
 - Tier effects (proposal): arrow damage × 1.0 / 1.15 / 1.3 / 1.5, durability 384 / 500 / 700 / 1000 (bow and
   longbow; crossbow from its vanilla 465 upward in the same steps).
 - Longbow vs. bow of the same tier (owner decision 2026-12-06, values of the "Longbow" mod): 2.25× draw time
-  (45 ticks), +50 % arrow speed (range), spread 0.25 of a bow, +25 % damage; zoom while drawing.
+  (45 ticks), +50 % arrow speed (range), spread 0.25 of a bow, +25 % damage (×1.25 – the Longbow mod itself adds +1.5 base damage; owner kept ×1.25 on
+  2026-12-13); zoom while drawing. Full power only after 45 ticks; below ~6 ticks no arrow (as in the Longbow mod).
 - Looks (owner decision 2026-12-06): Extra Bows frames per tier (bamboo, blaze, breeze recoloured; blaze and breeze
   restrung), Extra Bows 3D composite models (3D arrow in the hand, loaded ammo incl. multishot on crossbows),
   longbow design of the Longbow mod recoloured per tier. All sources used with the owner's permission.

@@ -130,7 +130,7 @@ public class BlossomMoth extends PathfinderMob {
     /** The pollen cloud: yellow dust all around, everything living in it (except moths) is blinded briefly. */
     public void releasePollen(ServerLevel level) {
         playSound(SoundEvents.BEE_POLLINATE, 1.0F, 0.7F);
-        level.sendParticles(pollen(1.4F), getX(), getY() + 0.3, getZ(), 70, POLLEN_RADIUS * 0.4, 0.6,
+        level.sendParticles(pollen(1.0F), getX(), getY() + 0.3, getZ(), 70, POLLEN_RADIUS * 0.4, 0.6,
                 POLLEN_RADIUS * 0.4, 0.02);
         List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(POLLEN_RADIUS),
                 e -> e != this && e.isAlive() && !(e instanceof BlossomMoth)

@@ -14,7 +14,7 @@ import net.minecraft.util.Mth;
 public class RootBiterRenderer extends MobRenderer<RootBiter, RootBiterRenderState, RootBiterModel> {
     private static final Identifier TEXTURE = TrueMonsters.id("textures/entity/root_biter/root_biter.png");
     /** Tunnelling: deep enough that the tuft is under the ground too (13 px body + 8 px tuft). */
-    private static final float TUNNEL_SINK = 21.5F / RootBiterModel.BODY_HEIGHT;
+    private static final float TUNNEL_SINK = 21.5F / RootBiterModel.BURIED_DEPTH;
 
     public RootBiterRenderer(EntityRendererProvider.Context context) {
         super(context, new RootBiterModel(context.bakeLayer(RootBiterModel.LAYER)), 0.55F);

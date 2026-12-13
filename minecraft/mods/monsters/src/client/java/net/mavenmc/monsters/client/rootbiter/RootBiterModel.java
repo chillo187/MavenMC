@@ -18,8 +18,10 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
  */
 public class RootBiterModel extends EntityModel<RootBiterRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(TrueMonsters.id("root_biter"), "main");
-    /** Height of the body in pixels: buried, the model sinks this far. */
+    /** Height of the body in pixels. */
     public static final float BODY_HEIGHT = 13.0F;
+    /** Buried, the model sinks this far: the grass top half a pixel under the ground, so only the tuft shows. */
+    public static final float BURIED_DEPTH = BODY_HEIGHT + 0.5F;
     private static final float WALK_POS_SCALE = 2.0F;
     private static final float WALK_SPEED_SCALE = 2.5F;
 
@@ -40,7 +42,7 @@ public class RootBiterModel extends EntityModel<RootBiterRenderState> {
     public void setupAnim(RootBiterRenderState state) {
         super.setupAnim(state);
         resetPose();
-        root().y += state.sink * BODY_HEIGHT;
+        root().y += state.sink * BURIED_DEPTH;
         if (state.sink <= 0.0F) {
             walkAnimation.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, WALK_POS_SCALE, WALK_SPEED_SCALE);
         }

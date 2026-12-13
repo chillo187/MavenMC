@@ -252,7 +252,7 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             // The Forest Stag (concept sheet 2026-12-13): turnaround, grazing, the stomp, charging with lowered antlers.
             world.getServer().runOnServer(server -> command(server, "time set 6000"));
             context.runOnClient(client -> client.player.setXRot(10.0F));
-            show(context, world, "forest-stag", ForestStags.FOREST_STAG, 6);
+            show(context, world, "forest-stag", ForestStags.FOREST_STAG, 5);
             world.getServer().runOnServer(server -> {
                 face(mob(server), 90.0F);
                 server.overworld().broadcastEntityEvent(mob(server), ForestStag.EVENT_GRAZE);
@@ -288,7 +288,7 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             dump(context, "root-biter-bite");
 
             // The Blossom Moth (concept sheet 2026-12-13): turnaround in flight, the pollen cloud, the dive.
-            context.runOnClient(client -> client.player.setXRot(4.0F));
+            context.runOnClient(client -> client.player.setXRot(20.0F));
             show(context, world, "blossom-moth", BlossomMoths.BLOSSOM_MOTH, 3);
             world.getServer().runOnServer(server -> {
                 Mob moth = mob(server);

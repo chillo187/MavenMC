@@ -22,8 +22,9 @@ public class ForestStagModel extends EntityModel<ForestStagRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(TrueMonsters.id("forest_stag"), "main");
     private static final float MAX_HEAD_YAW = 30.0F;
     private static final float MAX_HEAD_PITCH = 20.0F;
-    /** Lowered antlers while it charges. */
-    private static final float CHARGE_NECK = 35.0F * Mth.DEG_TO_RAD;
+    /** Lowered antlers while it charges: the neck reaches forward, the head points the antlers ahead. */
+    private static final float CHARGE_NECK = 30.0F * Mth.DEG_TO_RAD;
+    private static final float CHARGE_HEAD = 50.0F * Mth.DEG_TO_RAD;
     private static final float WALK_POS_SCALE = 1.0F;
     private static final float WALK_SPEED_SCALE = 1.6F;
 
@@ -54,6 +55,7 @@ public class ForestStagModel extends EntityModel<ForestStagRenderState> {
         head.xRot += Mth.clamp(state.xRot, -MAX_HEAD_PITCH, MAX_HEAD_PITCH) * Mth.DEG_TO_RAD;
         if (state.charging) {
             neck.xRot += CHARGE_NECK;
+            head.xRot += CHARGE_HEAD;
         }
         walkAnimation.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, WALK_POS_SCALE, WALK_SPEED_SCALE);
         idleAnimation.apply(state.idleAnimationState, state.ageInTicks);

@@ -34,12 +34,9 @@ jobs:
           fq() { grep -E "\.$1\$" /tmp/classes.txt | head -3 || true; }
           dump() { for c in $(fq "$1"); do echo "===== $c"; javap -cp "$CP" -p "$c" 2>&1 | grep -v 'lambda\$' | head -${2:-200}; done; }
           code() { for c in $(fq "$1"); do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-zA-Z].*\(|invoke|getfield|putfield|getstatic|new |ldc|sipush|bipush|ifn|ifl|ifg|ife|if_' | head -${2:-260}; done; }
-          for n in BlazeModel BlazeRenderer SlimeRenderer SlimeOuterLayer SlimeModel LivingEntityEmissiveLayer RenderLayer ThrownItemRenderer Snowball ThrowableItemProjectile ThrowableProjectile LightBlock FlyingMoveControl FlyingPathNavigation Allay 'AnimationChannel\$Targets' KeyframeAnimations AnimationChannel ItemParticleOption BlockParticleOption MobEffectInstance RenderShape Shapes 'BlockBehaviour\$Properties' ModelLayers EntityModel Model; do dump "$n" 260; done
-          for n in BlazeModel BlazeRenderer SlimeRenderer SlimeOuterLayer LivingEntityEmissiveLayer Snowball LightBlock Allay Blaze SnowGolem ThrownItemRenderer 'HurtByTargetGoal' 'Bee\$BeeWanderGoal' WaterAvoidingRandomFlyingGoal; do code "$n" 400; done
-          echo "===== BlockBehaviour"
-          javap -cp "$CP" -p net.minecraft.world.level.block.state.BlockBehaviour | grep -E 'getShape|getCollisionShape|getRenderShape| tick\(|onPlace|onRemove|affectNeighborsAfterRemoval|randomTick|canBeReplaced|isPathfindable|getVisualShape|getInteractionShape'
+          set +e
           echo "===== Level writes"
-          for c in net.minecraft.world.level.Level net.minecraft.world.level.LevelWriter net.minecraft.world.level.LevelAccessor net.minecraft.world.level.ScheduledTickAccess net.minecraft.server.level.ServerLevel; do javap -cp "$CP" -p $c 2>/dev/null | grep -E 'setBlock|removeBlock|scheduleTick|destroyBlock|isEmptyBlock|getBlockState\(|setBlockAndUpdate'; done
+          for c in net.minecraft.world.level.ScheduledTickAccess net.minecraft.world.level.LevelAccessor net.minecraft.server.level.ServerLevel; do javap -cp "$CP" -p $c 2>/dev/null | grep -E 'scheduleTick|getBlockTicks'; done
           echo "===== MobEffects"
           javap -cp "$CP" -p net.minecraft.world.effect.MobEffects | grep -oE ' (SLOW[A-Z_]*|MOVEMENT[A-Z_]*|WEAKNESS|BLINDNESS|NAUSEA|DARKNESS);' | tr '\n' ' '; echo
           echo "===== Blocks"
@@ -56,7 +53,16 @@ jobs:
           javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -E ' remove\(|onRemoval|setRemoved|getRemovalReason|isRemoved|getId\(\)|getUUID|blockPosition|getEyePosition\(\)|discard'
           javap -cp "$CP" -p net.minecraft.world.entity.Mob | grep -E 'removeWhenFarAway|requiresCustomPersistence|setPersistenceRequired|getSensing|customServerAiStep|isSunBurnTick|getMaxSpawnClusterSize|getAmbientSoundInterval'
           javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -E 'addEffect|isSensitiveToWater|getLightLevelDependentMagicValue|canBreatheUnderwater|isAffectedByFluids|setNoGravity|onClimbable'
-          javap -cp "$CP" -p net.minecraft.world.entity.projectile.Projectile | grep -E 'shoot\(|getOwner|spawnProjectile|onHitEntity|onHit\(|onHitBlock|setOwner'
+          javap -cp "$CP" -p net.minecraft.world.entity.projectile.Projectile | grep -E 'shoot\(|getOwner|spawnProjectile|onHitEntity|onHit\(|onHitBlock|setOwner|shootFromRotation'
+          javap -cp "$CP" -p net.minecraft.world.entity.EntityType | grep -E 'Builder|noSummon|create\('
+          javap -cp "$CP" -p 'net.minecraft.world.entity.EntityType$Builder' | grep -E 'updateInterval|clientTrackingRange|noLootTable|sized|eyeHeight|build'
+          javap -cp "$CP" -p net.minecraft.world.entity.AnimationState | head -20
+          javap -cp "$CP" -p net.minecraft.world.entity.ai.goal.target.TargetGoal | grep -E 'unseenMemoryTicks|canContinueToUse|stop'
+          javap -cp "$CP" -p net.minecraft.world.entity.ai.control.MoveControl | grep -E 'setWantedPosition|hasWanted|getWanted'
+          javap -cp "$CP" -p net.minecraft.world.entity.ai.util.HoverRandomPos 2>/dev/null | head; javap -cp "$CP" -p net.minecraft.world.entity.ai.util.AirAndWaterRandomPos 2>/dev/null | head
+          javap -cp "$CP" -p net.minecraft.world.level.block.Block | grep -E 'Block\(|defaultBlockState|registerDefaultState'
+          javap -cp "$CP" -p net.minecraft.world.level.block.state.BlockState | grep -E ' is\(|isAir|canBeReplaced|getFluidState'
+          javap -cp "$CP" -p net.minecraft.world.level.material.FluidState | grep -E 'isEmpty|isSource'
           javap -cp "$CP" -p net.minecraft.world.damagesource.DamageSources | grep -E 'thrown|mobProjectile'
           javap -cp "$CP" -p net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal | grep -E 'setAlertOthers|HurtByTargetGoal\('
           javap -cp "$CP" -p net.minecraft.world.entity.PathfinderMob | head -30
@@ -85,4 +91,5 @@ jobs:
           javap -cp "$CP" -p net.minecraft.world.damagesource.DamageSources | grep -E 'mobAttack|fireball|onFire|inFire|lava|hotFloor|mobProjectile|explosion|generic'
           echo "===== gametest helper"
           for c in $(grep -E '\.GameTestHelper$' /tmp/classes.txt); do javap -cp "$CP" -public "$c" | grep -E 'spawn|setBlock|makeMockPlayer|succeed|assert|runAfterDelay|runAtTickTime|absolute|relative|getLevel|onEachTick|startSequence|fail|kill' | head -80; done
+          exit 0
           exit 0

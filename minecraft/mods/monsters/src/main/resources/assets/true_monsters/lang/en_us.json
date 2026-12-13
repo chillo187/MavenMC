@@ -1,6 +1,12 @@
 {
   "entity.true_monsters.magma_monitor": "Magma Monitor",
+  "entity.true_monsters.ash_guardian": "Ash Guardian",
+  "entity.true_monsters.flame_ghost": "Flame Ghost",
+  "entity.true_monsters.magma_beetle": "Magma Beetle",
   "item.true_monsters.magma_monitor_spawn_egg": "Magma Monitor Spawn Egg",
+  "item.true_monsters.ash_guardian_spawn_egg": "Ash Guardian Spawn Egg",
+  "item.true_monsters.flame_ghost_spawn_egg": "Flame Ghost Spawn Egg",
+  "item.true_monsters.magma_beetle_spawn_egg": "Magma Beetle Spawn Egg",
   "death.attack.true_monsters.fire_breath": "%1$s was scorched by %2$s",
   "death.attack.true_monsters.fire_breath.item": "%1$s was scorched by %2$s using %3$s",
   "death.attack.true_monsters.fire_breath.player": "%1$s was scorched whilst fighting %2$s"

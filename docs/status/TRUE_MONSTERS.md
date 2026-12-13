@@ -1,11 +1,10 @@
 # True Monsters – status
 _Owned by the True Monsters chat. Only that chat edits this file._
 
-**Current:** 0.1.0 in development. M1: mod skeleton and the first monster, the Magma Monitor (working name, concept
-"Feuerwaran") with model, textures, glow, animations, bite, fire breath, particles and spawn egg; M1b (owner feedback
-2026-12-13: always aggressive), M1c (rebuilt model, new animations, tooling `tools/monsters/monsterkit.py`) and M1d
-(owner: "model is good, rework the textures" - texture copied from the concept sheet, eyes with pupils, block claws;
-79 cuboids) – owner check pending.
+**Current:** 0.1.0 in development. M1: mod skeleton and the Magma Monitor (working name, concept "Feuerwaran");
+M2 (2026-12-13): Ash Guardian (heavy strike, ash shockwave), Flame Ghost (hovers, fireball) and Magma Beetle (nimble,
+climbs, bite) after the owner's three concept sheets - models, textures read from the sheets, glow, animations,
+behaviour, spawn eggs, tests. Owner check of M2 pending.
 Not released.
 
 ## Requests to other chats
@@ -20,3 +19,5 @@ Not released.
 - 2026-12-13: M1c after the owner's second look ("too blocky"): model, texture and animations rebuilt; monsterkit.
 - 2026-12-13: M1d after the owner's third look ("model good, textures not"): lava veins read from the concept sheet's
   side, front and back views (`magma_monitor_concept.json`), eye with slit pupil and glint, plain block claws.
+- 2026-12-13: M2 - three monsters at once (Ash Guardian, Flame Ghost, Magma Beetle); monsterkit reads textures from
+  the concept sheets' views (`Rig`, `View`, `read_concept`, `fill`).

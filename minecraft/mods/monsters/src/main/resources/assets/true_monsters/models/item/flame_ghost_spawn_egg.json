@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "true_monsters:item/flame_ghost_spawn_egg"
+  }
+}

@@ -12,11 +12,19 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.mavenmc.monsters.ashguardian.AshGuardian;
+import net.mavenmc.monsters.ashguardian.AshGuardians;
+import net.mavenmc.monsters.flameghost.FlameGhost;
+import net.mavenmc.monsters.flameghost.FlameGhosts;
+import net.mavenmc.monsters.magmabeetle.MagmaBeetle;
+import net.mavenmc.monsters.magmabeetle.MagmaBeetles;
 import net.mavenmc.monsters.magmamonitor.MagmaMonitor;
 import net.mavenmc.monsters.magmamonitor.MagmaMonitors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -114,8 +122,96 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             if (!breathing) {
                 throw new AssertionError("the client did not see the fire breath state");
             }
+
+            // The three monsters of 2026-12-13: turnaround in daylight, their attacks, then all three at night.
+            world.getServer().runOnServer(server -> command(server, "time set 6000"));
+            show(context, world, "ash-guardian", AshGuardians.ASH_GUARDIAN, 6);
+            world.getServer().runOnServer(server -> {
+                AshGuardian guardian = (AshGuardian) mob(server);
+                guardian.startStrike(server.overworld(), server.getPlayerList().getPlayers().getFirst());
+            });
+            context.waitTicks(7);
+            dump(context, "ash-guardian-strike");
+            context.waitTicks(30);
+            world.getServer().runOnServer(server -> ((AshGuardian) mob(server)).startShockwave());
+            context.waitTicks(19);
+            dump(context, "ash-guardian-shockwave");
+            boolean shockwave = context.computeOnClient(client -> client.level.getEntitiesOfClass(AshGuardian.class,
+                    client.player.getBoundingBox().inflate(16)).stream().anyMatch(AshGuardian::isShockwaving));
+            world.getServer().runOnServer(server -> ((AshGuardian) mob(server)).stopShockwave());
+
+            show(context, world, "flame-ghost", FlameGhosts.FLAME_GHOST, 4);
+            world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(mob(server),
+                    FlameGhost.EVENT_SHOOT));
+            context.waitTicks(4);
+            dump(context, "flame-ghost-shoot");
+
+            show(context, world, "magma-beetle", MagmaBeetles.MAGMA_BEETLE, 3);
+            world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(mob(server),
+                    MagmaBeetle.EVENT_BITE));
+            context.waitTicks(3);
+            dump(context, "magma-beetle-bite");
+            context.runOnClient(client -> client.player.setXRot(55.0F));
+            world.getServer().runOnServer(server -> mob(server).setPos(mob(server).position().add(0, 0, -1.2)));
+            context.waitTicks(10);
+            dump(context, "magma-beetle-from-above");
+            context.runOnClient(client -> client.player.setXRot(18.0F));
+
+            world.getServer().runOnServer(server -> {
+                command(server, "time set 18000");
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                mob(server).discard();
+                place(player, AshGuardians.ASH_GUARDIAN, 6, -2.5, 150.0F);
+                place(player, FlameGhosts.FLAME_GHOST, 5, 0.5, 180.0F);
+                place(player, MagmaBeetles.MAGMA_BEETLE, 4, 2.5, 210.0F);
+            });
+            context.waitTicks(30);
+            dump(context, "three-monsters-night-glow");
+            if (!shockwave) {
+                throw new AssertionError("the client did not see the shockwave state");
+            }
         }
-        LOGGER.info("[client-gametest] True Monsters: Magma Monitor rendered (side, front, bite, fire breath, glow)");
+        LOGGER.info("[client-gametest] True Monsters: all four monsters rendered (turnaround, attacks, glow)");
+    }
+
+    /** Replaces the monster in front of the player and takes the turnaround shots of the new one. */
+    private static void show(ClientGameTestContext context, TestSingleplayerContext world, String name,
+            EntityType<? extends Mob> type, int distance) {
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            for (Mob old : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24))) {
+                old.discard();
+            }
+            place(player, type, distance, 0.0, 135.0F);
+        });
+        context.waitTicks(25);
+        dump(context, name + "-three-quarter");
+        for (float[] view : new float[][] {{180.0F, 0}, {90.0F, 1}, {0.0F, 2}}) {
+            world.getServer().runOnServer(server -> face(mob(server), view[0]));
+            context.waitTicks(8);
+            dump(context, name + new String[] {"-front", "-side", "-back"}[(int) view[1]]);
+        }
+        world.getServer().runOnServer(server -> face(mob(server), 135.0F));
+        context.waitTicks(8);
+    }
+
+    private static void place(ServerPlayer player, EntityType<? extends Mob> type, int distance, double sideways,
+            float yaw) {
+        BlockPos pos = player.blockPosition().south(distance);
+        Mob mob = type.create(player.level(), EntitySpawnReason.COMMAND);
+        if (mob == null) {
+            throw new AssertionError(type + " could not be created");
+        }
+        mob.setPos(pos.getX() + 0.5 + sideways, pos.getY(), pos.getZ() + 0.5);
+        mob.setNoAi(true);
+        face(mob, yaw);
+        player.level().addFreshEntity(mob);
+    }
+
+    /** The monster the test is showing (the only mob near the player). */
+    private static Mob mob(net.minecraft.server.MinecraftServer server) {
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        return player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24)).getFirst();
     }
 
     private static MagmaMonitor monitor(net.minecraft.server.MinecraftServer server) {
@@ -131,7 +227,7 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
         world.getServer().runOnServer(server -> face(monitor(server), yaw));
     }
 
-    private static void face(MagmaMonitor monitor, float yaw) {
+    private static void face(Mob monitor, float yaw) {
         monitor.setYRot(yaw);
         monitor.setYHeadRot(yaw);
         monitor.setYBodyRot(yaw);

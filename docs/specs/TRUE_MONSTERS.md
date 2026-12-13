@@ -21,11 +21,17 @@ animations, attacks, effects, particles, attributes. Vanilla-friendly: looks and
 - Quality bar (owner 2026-12-13, "less blocky, high quality"): many small cuboids instead of a few big ones (the
   Magma Monitor has 79), stepped and rotated shapes, jointed limbs, separate claws/teeth/spikes, recessed eyes; lava
   veins are 1 pixel wide lines.
-- **The concept sheet is copied, not re-imagined** (owner 2026-12-13): the monster file marks the sheet's side, front
-  and back views as quads; `python3 tools/monsters/<monster>.py extract <sheet>` reads them per texel and stores the
-  result as `tools/monsters/<monster>_concept.json` (the sheet itself stays with the owner, the generator runs without
-  it). Details the sheet shows large (eye with pupil and glint, nostrils, mouth, claws) are painted as pixel maps
-  after it.
+- **The concept sheet is copied, not re-imagined** (owner 2026-12-13). Since M2 the kit does this for every monster
+  (`monsterkit.py`, section "concept sheet -> texture"): the model is built from measurements of the sheet (`Rig`:
+  x, height above the ground, z), an overlay of the model's cuboids on the sheet checks the fit, a `View` per sheet
+  view (front, back, side; posed parts with their own four-point fit) says where the model lies in it, and
+  `python3 tools/monsters/<monster>.py read <sheet>` reads one colour per texel that a view shows (hidden surfaces
+  excluded, the sheet's outlines and white background ignored, colours clustered into a palette). The result is stored
+  as `tools/monsters/<monster>_concept.json`; the sheet itself stays with the owner and the generator runs without it.
+  What no view shows is completed after the sheet: a lava line that reaches an edge runs on around it, the rest is rock
+  in the sheet's own main tones. Details that carry the look (eyes, crystals, feet, mandibles) are painted as pixel maps
+  after the sheet. The texel size follows the sheet: one sheet pixel is 2 model pixels for the Ash Guardian, about 1.4
+  for the Flame Ghost and 1 for the Magma Beetle - that sets each monster's size.
 
 ## 3. Monster 1: Magma Monitor (working name; concept "Feuerwaran", owner 2026-12-12)
 Owner decision 2026-12-12: build the finished monster first (spawn egg, model, textures, animations) so he can judge it
@@ -49,6 +55,25 @@ in game; size as recommended (~3.5 blocks instead of the concept's 6); names and
 
 Not yet decided (owner, later): final name, natural spawning (biomes, frequency), drops/XP.
 
+## 3b. Monsters 2-4 (owner concept sheets 2026-12-13)
+Owner: build all three at once; Flame Ghost and Magma Beetle only with the sheet's normal attack, no special attack.
+All three are hostile like the Magma Monitor (players on sight, and whoever hurts them), immune to fire and lava, have a
+glow layer (vanilla emissive layer) and a spawn egg in the vanilla spawn egg tab. Names: English from the owner's list,
+German only in de_de. Spawning and drops: later (owner).
+
+| Topic | Ash Guardian (Aschewächter) | Flame Ghost (Flammengeist) | Magma Beetle (Magmakäfer) |
+|---|---|---|---|
+| Owner note | slow and sluggish, very high damage, tanky | hovers, does not fly | a bit smaller, very nimble and annoying, can climb |
+| Look | broad basalt golem: stepped torso with a lava "Y", heavy brow and chin around glowing eyes, big shoulders, huge forearms and fists, glowing soles, lava crystals on hump and spine | horned head with big glowing eyes, slanted shoulder plates, burning arms, body ends in a flame of four segments | stepped dome of rock with broad lava cracks, plated head with nose plate and glowing eyes, two orange mandibles, six legs with glowing feet |
+| Size | about 2.5 blocks tall with crystals, 2.2 wide with arms; hitbox 1.6 x 2.4 | 2.4 blocks tall with horns, floats 3 px above the ground; hitbox 0.7 x 2.2 | 1 block wide, 1.1 tall, 1.3 long; hitbox 0.95 x 0.95 |
+| Values | 100 health, armour 12, speed 0.17, takes no knockback, follow range 24, step height 1 | 24 health, armour 2, speed 0.23, follow range 28 | 14 health, armour 4, speed 0.36 (spider 0.3), follow range 20 |
+| Attack | heavy strike: the fist goes up and lands 0.45 s later - 16 damage plus knockback, only if the target is still within 2 blocks (slow enough to dodge); every 2 s | vanilla small fireball from the right hand (like the blaze's: 5 damage, sets on fire; fire on blocks follows the mob griefing rule), one every 2.5 s, up to 14 blocks | bite with the mandibles, 4 damage |
+| Special | ash shockwave: target within 3.5 blocks -> both fists hit the ground after 0.75 s; 10 damage, 4 s burning and a throw-back for everything within 4.5 blocks, ring of flames, smoke and ash; never sets blocks on fire; every 10 s | none (owner) | none (owner) |
+| Movement | walks | walks over the ground (its model floats), sinks slowly over edges, no fall damage (tag `fall_damage_immune`), no footsteps | climbs walls like the vanilla spider (`WallClimberNavigation`, climbs while it runs into a wall) |
+| Animations | heavy walk with bending knees, breathing, strike, shockwave (crouch with both fists on the ground) | hover (bob, swaying flame, arms away from the body), glide (leans into the movement), fireball throw | scuttle in alternating tripods, standing with clicking mandibles, bite |
+| Effects | glow pulses, full during the shockwave; drifting ash, embers from the crystals | glow flickers; small flames from the flame below, a little smoke | glow pulses; a small flame from the dome now and then |
+| Sounds | vanilla iron golem (deeper), ravager roar for the shockwave | vanilla blaze (higher, quieter) | vanilla spider (higher) |
+
 ## 4. Packages
 - **M1** (2026-12-12): mod skeleton + Magma Monitor complete for the owner's look in game (everything in section 3).
 - **M1b** (2026-12-13, owner feedback): always aggressive, texture closer to the concept (chunky pixels, open cracks,
@@ -58,4 +83,6 @@ Not yet decided (owner, later): final name, natural spawning (biomes, frequency)
 - **M1d** (2026-12-13, owner feedback "model is good, rework the textures, copy the concept"): lava veins of flanks,
   tail and legs read from the concept sheet, eye with slit pupil and glint, calm basalt plates, plain block claws
   (79 cuboids).
+- **M2** (2026-12-13, owner: three more monsters at once, "work thoroughly from the start"): Ash Guardian, Flame Ghost
+  and Magma Beetle (section 3b); the kit learns to read a model's texture from the concept sheet's views (section 2).
 - Later: spawning, drops, settings; next monsters and bosses.

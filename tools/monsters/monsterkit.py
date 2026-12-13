@@ -53,6 +53,43 @@ def B(x, y, z, w, h, d, mat, skin=None, grow=(0.0, 0.0, 0.0)):
     return Box(x, y, z, w, h, d, mat, skin, grow)
 
 
+class Rig:
+    """Builds parts from absolute measurements, which is how a concept sheet is read: x (left of the monster is +x),
+    height above the ground and z (front is -z). The rig turns them into pivots relative to the parent and cuboids
+    relative to the pivot. A part with a rest rotation must not have children."""
+
+    def __init__(self):
+        self.parts, self.pivots, self.by_name = [], {"root": (0.0, 0.0, 0.0)}, {}
+
+    def part(self, name, parent, x, height, z, rot=(0.0, 0.0, 0.0)):
+        pivot = (x, 24.0 - height, z)
+        base = self.pivots[parent]
+        assert parent == "root" or not any(self.by_name[parent].rot), f"{parent} is rotated and cannot have children"
+        part = Part(name, parent, tuple(pivot[i] - base[i] for i in range(3)), rot)
+        self.parts.append(part)
+        self.pivots[name], self.by_name[name] = pivot, part
+        return part
+
+    def box(self, part, x0, x1, h0, h1, z0, z1, mat, skin=None, grow=(0.0, 0.0, 0.0)):
+        px, py, pz = self.pivots[part]
+        box = Box(x0 - px, (24.0 - h1) - py, z0 - pz, round(x1 - x0), round(h1 - h0), round(z1 - z0), mat, skin, grow)
+        assert abs(box.w - (x1 - x0)) < 1e-6 and abs(box.h - (h1 - h0)) < 1e-6 and abs(box.d - (z1 - z0)) < 1e-6, part
+        self.by_name[part].boxes.append(box)
+        return box
+
+    def mirror(self, part, parent=None, name=None):
+        """Left-side copy (+x) of a right-side part (-x) with its cuboids; 'right' in names becomes 'left'."""
+        src = self.by_name[part]
+        name = name or part.replace("right", "left")
+        parent = parent or src.parent.replace("right", "left")
+        px, py, pz = self.pivots[part]
+        copy = self.part(name, parent, -px, 24.0 - py, pz, (src.rot[0], -src.rot[1], -src.rot[2]))
+        for b in src.boxes:
+            copy.boxes.append(Box(-(b.x + b.w), b.y, b.z, b.w, b.h, b.d, b.mat,
+                                  b.skin.replace("right", "left") if b.skin else None, b.grow))
+        return copy
+
+
 # ---------------------------------------------------------------- deterministic hashing
 
 def hash01(*key):
@@ -308,6 +345,340 @@ def merge(*poses):
     return out
 
 
+# ---------------------------------------------------------------- concept sheet -> texture
+#
+# The owner's concept sheets are copied, not re-imagined: a monster file describes where the sheet's front, back and
+# side views lie (View) and `read_concept` reads a colour for every texel that the view shows. The result is stored as
+# JSON next to the monster file (the sheet itself stays with the owner; the generator runs without it). `fill` then
+# completes what no view shows: lava that reaches an edge runs on around it, the rest becomes rock in the sheet's own
+# dark tones.
+
+FACE_NORMAL = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0), "top": (0, -1, 0),
+               "bottom": (0, 1, 0)}
+
+
+@dataclass
+class View:
+    """One view of a concept sheet. kind "front" reads north faces, "back" south faces, "side" west and east faces
+    (the sheet shows the monster looking to the left). Positions are measured like in the Rig: h (x for the front,
+    -x for the back, z for the side) and the height above the ground.
+    fit = (ox, oy, sx, sy): image pixel of the ground point under the model's centre, image pixels per model pixel.
+    part_fits = {part or (part, box index): [((h, height), (px, py)) x 4]} for parts the sheet draws at another
+    scale or in another pose than the model's rest pose."""
+    kind: str
+    fit: tuple = None
+    part_fits: dict = field(default_factory=dict)
+    skip: tuple = ()      # parts or (part, box index) this view is not read for
+    only: tuple = None    # if set: only these parts or (part, box index)
+    open: tuple = ()      # parts read without the hidden-surface test (posed differently in the sheet)
+
+
+def face_key(part, index, face):
+    return f"{part}/{index}/{face}"
+
+
+def _plane(kind, p):
+    return (p[0] if kind == "front" else -p[0] if kind == "back" else p[2]), 24.0 - p[1]
+
+
+def _view_samples(parts, view):
+    """(key, a, b, world point, direction towards the viewer, image point, owner, hidden test) per readable texel."""
+    import cv2
+    mats = matrices(parts)
+    homography = {name: cv2.getPerspectiveTransform(np.float32([q[0] for q in pairs]), np.float32([q[1] for q in pairs]))
+                  for name, pairs in view.part_fits.items()}
+    for part in parts:
+        m = mats[part.name]
+        for index, box in enumerate(part.boxes):
+            owner = (part.name, index)
+            if part.name in view.skip or owner in view.skip:
+                continue
+            if view.only is not None and part.name not in view.only and owner not in view.only:
+                continue
+            fit = homography.get(owner, homography.get(part.name))
+            if fit is None and view.fit is None:
+                continue
+            for face, (_, _, fw, fh) in face_regions(box).items():
+                n = FACE_NORMAL[face]
+                wn = tuple(sum(m[i][k] * n[k] for k in range(3)) for i in range(3))
+                if view.kind == "front":
+                    facing, direction = -wn[2], (0, 0, -1)
+                elif view.kind == "back":
+                    facing, direction = wn[2], (0, 0, 1)
+                else:
+                    facing, direction = abs(wn[0]), (1 if wn[0] > 0 else -1, 0, 0)
+                if facing < 0.6:
+                    continue
+                for b in range(fh):
+                    for a in range(fw):
+                        world = apply(m, texel_point(box, face, a, b))
+                        h, height = _plane(view.kind, world)
+                        if fit is not None:
+                            q = fit @ np.array([h, height, 1.0])
+                            px = (q[0] / q[2], q[1] / q[2])
+                        else:
+                            ox, oy, sx, sy = view.fit
+                            px = (ox + h * sx, oy - height * sy)
+                        yield (face_key(part.name, index, face), a, b, world, direction, px, owner,
+                               part.name not in view.open)
+
+
+def _hidden(parts, points, directions, owners):
+    """True for every point that another cuboid covers when seen against its direction (rest pose)."""
+    mats = matrices(parts)
+    p = np.array(points, np.float64)
+    d = np.array(directions, np.float64)
+    hidden = np.zeros(len(p), bool)
+    for part in parts:
+        inv = np.linalg.inv(np.array(mats[part.name]))
+        lp = p @ inv[:3, :3].T + inv[:3, 3]
+        ld = d @ inv[:3, :3].T
+        for index, box in enumerate(part.boxes):
+            lo = np.array([box.x - box.grow[0], box.y - box.grow[1], box.z - box.grow[2]])
+            hi = lo + np.array([box.w + 2 * box.grow[0], box.h + 2 * box.grow[1], box.d + 2 * box.grow[2]])
+            with np.errstate(divide="ignore", invalid="ignore"):
+                t0 = (lo - lp) / ld
+                t1 = (hi - lp) / ld
+            parallel = np.abs(ld) < 1e-9
+            inside = (lp >= lo - 1e-6) & (lp <= hi + 1e-6)
+            tmin = np.where(parallel, np.where(inside, -1e18, 1e18), np.minimum(t0, t1)).max(axis=1)
+            tmax = np.where(parallel, np.where(inside, 1e18, -1e18), np.maximum(t0, t1)).min(axis=1)
+            hit = (tmax > np.maximum(tmin, 0.05)) & (tmax > 0.05)
+            own = np.array([o == (part.name, index) for o in owners])
+            hidden |= hit & ~own
+    return hidden
+
+
+def read_concept(sheet_path, parts, views, out_path, colours=20, window=0.3, view_scale=10.0, outline=85):
+    """Reads the sheet for every texel its views show and writes the JSON: a palette of `colours` tones clustered from
+    the sheet, their share of the surface, and one palette letter per texel ('.' = not shown)."""
+    import json
+
+    import cv2
+    raw = cv2.cvtColor(cv2.imread(str(sheet_path)), cv2.COLOR_BGR2RGB)
+    # Mean shift flattens the sheet's noise and soft shading inside its blocks and keeps the blocks' edges sharp.
+    img = cv2.pyrMeanShiftFiltering(raw, 5, 16).astype(np.int32)
+    rows, found = {}, []
+    for view in views:
+        samples = list(_view_samples(parts, view))
+        hidden = _hidden(parts, [s[3] for s in samples], [s[4] for s in samples], [s[6] for s in samples])
+        half = max(1, int(round(window * abs(view.fit[2] if view.fit else view_scale))))
+        by_name = {p.name: p for p in parts}
+        for (key, a, b, _, _, px, owner, hidden_test), is_hidden in zip(samples, hidden):
+            box = by_name[owner[0]].boxes[owner[1]]
+            face = key.rsplit("/", 1)[1]
+            fw, fh = face_regions(box)[face][2:]
+            grid = rows.setdefault(key, [[None] * fw for _ in range(fh)])
+            x, y = int(round(px[0])), int(round(px[1]))
+            if (is_hidden and hidden_test) or not (half <= x < img.shape[1] - half and half <= y < img.shape[0] - half):
+                continue
+            patch = img[y - half:y + half + 1, x - half:x + half + 1].reshape(-1, 3)
+            paper = patch.min(axis=1) > 205     # the sheet's white background: the model reaches past the drawing
+            ink = patch.sum(axis=1) < outline   # the sheet's dark outlines around its blocks are not texture
+            if (paper | ink).mean() > 0.5:
+                continue
+            c = np.median(patch[~(paper | ink)], axis=0)
+            grid[b][a] = len(found)
+            found.append(c)
+    data = np.float32(found)
+    cv2.setRNGSeed(7)
+    _, labels, centres = cv2.kmeans(data, colours, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 60, 0.2), 8,
+                                    cv2.KMEANS_PP_CENTERS)
+    order = sorted(range(colours), key=lambda i: tuple(centres[i]))
+    rank = {old: new for new, old in enumerate(order)}
+    labels = [rank[int(v)] for v in labels.ravel()]
+    palette = [[int(round(v)) for v in centres[i]] for i in order]
+    share = [labels.count(i) for i in range(colours)]
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    faces = {key: ["".join("." if v is None else letters[labels[v]] for v in row) for row in grid]
+             for key, grid in sorted(rows.items()) if any(v is not None for row in grid for v in row)}
+    lines = ["{", f'"palette": {json.dumps(palette)},', f'"share": {json.dumps(share)},', '"faces": {']
+    lines.append(",\n".join(f'"{key}": {json.dumps(value)}' for key, value in faces.items()))
+    lines += ["}", "}"]
+    out_path.write_text("\n".join(lines) + "\n")
+
+
+def load_concept(path):
+    """({face key: rows of colours or None}, palette, share) from the JSON written by read_concept."""
+    import json
+    data = json.loads(path.read_text())
+    palette = [tuple(c) for c in data["palette"]]
+    letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    faces = {key: [[None if ch == "." else palette[letters.index(ch)] for ch in row] for row in rows]
+             for key, rows in data["faces"].items()}
+    return faces, palette, data["share"]
+
+
+def _snap(p):
+    return tuple(round(v * 4) / 4 for v in p)
+
+
+def fill(parts, faces, plate, is_lava, reach=(1, 3), near=1, lava_on=lambda part, box, face: True):
+    """Completes the texture: {face key: rows of colours} for every face of every cuboid.
+    1. A lava line (at most two texels wide) that the sheet shows at an edge of a cuboid runs on around the edge for
+       reach[0]..reach[1] texels, or right across the face when a line arrives on the opposite edge too; broad lava
+       along an edge only turns the corner. 2. Small gaps next to texels read from the sheet take their neighbour's
+       colour. 3. Everything else is rock: plate(part, box, face, world point)."""
+    mats = matrices(parts)
+    out = {}
+    for part in parts:
+        m = mats[part.name]
+        for index, box in enumerate(part.boxes):
+            known = {}
+            grids = {}
+            for face, (_, _, fw, fh) in face_regions(box).items():
+                rows = faces.get(face_key(part.name, index, face))
+                grid = [list(row) for row in rows] if rows else [[None] * fw for _ in range(fh)]
+                grids[face] = grid
+                for b in range(fh):
+                    for a in range(fw):
+                        if grid[b][a] is not None:
+                            known[_snap(texel_point(box, face, a, b))] = grid[b][a]
+            lo, hi = (box.x, box.y, box.z), (box.x + box.w, box.y + box.h, box.z + box.d)
+
+            def hot(q):
+                c = known.get(_snap(q))
+                return c is not None and is_lava(c)
+
+            for face, grid in grids.items():
+                n = FACE_NORMAL[face]
+                axes = [i for i in range(3) if n[i] == 0]
+                sampled = [[v is not None for v in row] for row in grid]
+                for b, row in enumerate(grid):
+                    for a, value in enumerate(row):
+                        if value is not None or not lava_on(part, box, face):
+                            continue
+                        p = texel_point(box, face, a, b)
+                        best = None
+                        for axis in axes:
+                            other = [i for i in axes if i != axis][0]
+                            ends = []
+                            for sign in (1, -1):
+                                k = (hi[axis] - p[axis] if sign > 0 else p[axis] - lo[axis]) - 0.5
+                                q = list(p)
+                                q[axis] += sign * (k + 0.5)
+                                q = [q[i] - n[i] * 0.5 for i in range(3)]
+                                if not hot(q):
+                                    ends.append((k, None, False))
+                                    continue
+                                run = 1
+                                for step in (1, -1):
+                                    for d in (1, 2):
+                                        shifted = list(q)
+                                        shifted[other] += step * d
+                                        if not hot(shifted):
+                                            break
+                                        run += 1
+                                ends.append((k, known[_snap(q)], run <= 2))
+                            through = all(c is not None and line for _, c, line in ends)
+                            for k, c, line in ends:
+                                if c is None:
+                                    continue
+                                span = 1
+                                if line:
+                                    span = reach[0] + int(hash01("reach", part.name, index, face, axis,
+                                                                 int(p[other] // 2)) * (reach[1] - reach[0] + 1))
+                                if ((through and line) or k < span) and (best is None or k < best[0]):
+                                    best = (k, c)
+                        if best:
+                            row[a] = best[1]
+                for _ in range(near):
+                    snapshot = [list(row) for row in grid]
+                    for b, row in enumerate(grid):
+                        for a, value in enumerate(row):
+                            if value is None:
+                                around = [snapshot[y][x] for x, y in ((a - 1, b), (a + 1, b), (a, b - 1), (a, b + 1))
+                                          if 0 <= y < len(grid) and 0 <= x < len(row) and snapshot[y][x] is not None
+                                          and sampled[y][x]]
+                                if around:
+                                    row[a] = around[0]
+                for b, row in enumerate(grid):
+                    for a, value in enumerate(row):
+                        if value is None:
+                            row[a] = plate(part, box, face, apply(m, texel_point(box, face, a, b)))
+                out[face_key(part.name, index, face)] = grid
+    return out
+
+
+def paint_rows(filled, part, index, face, a, b, rows):
+    """Hand-painted pixels: rows of colours (None = keep) with their top left corner at texel (a, b) of a face."""
+    grid = filled[face_key(part, index, face)]
+    for j, row in enumerate(rows):
+        for i, c in enumerate(row):
+            if c is not None:
+                grid[b + j][a + i] = c
+
+
+def make_plate(colours, weights, seed, cell=1.0):
+    """Rock filler in the sheet's own tones: square blocks of `cell` texels, tones picked by their share."""
+    total = float(sum(weights))
+
+    def plate(part, box, face, world):
+        key = tuple(math.floor((v + 1e-4) / cell) for v in world)
+        r = hash01(seed, key) * total
+        for colour, weight in zip(colours, weights):
+            r -= weight
+            if r <= 0:
+                return colour
+        return colours[-1]
+
+    return plate
+
+
+def rock_tones(palette, share, lava, count=4, accept=lambda c: c[0] - c[1] < 45):
+    """The sheet's main rock tones: the most common tones that are neither lava, nor the dark outlines, nor (by
+    default) the dark red glow around lava."""
+    plain = [(n, c) for c, n in zip(palette, share) if not lava(c) and sum(c) > 120 and accept(c)]
+    plain.sort(reverse=True)
+    main = sum(plain[0][1])
+    plain = [(n, c) for n, c in plain if 0.72 * main <= sum(c) <= 1.35 * main]     # calm: no extremes
+    return [c for _, c in plain[:count]], [n for n, _ in plain[:count]]
+
+
+def bake(parts, filled, tex_w, tex_h, glows):
+    """Texture and glow layer from the filled faces; glows(part, box, face, colour) marks the emissive texels."""
+    base = Image.new("RGBA", (tex_w, tex_h), (0, 0, 0, 0))
+    glow = Image.new("RGBA", (tex_w, tex_h), (0, 0, 0, 0))
+    done = set()
+    for part in parts:
+        for index, box in enumerate(part.boxes):
+            if (box.u, box.v) in done:
+                continue
+            done.add((box.u, box.v))
+            for face, (fu, fv, fw, fh) in face_regions(box).items():
+                grid = filled[face_key(part.name, index, face)]
+                for b in range(fh):
+                    for a in range(fw):
+                        c = tuple(grid[b][a])
+                        base.putpixel((fu + a, fv + b), c + (255,))
+                        if glows(part, box, face, c):
+                            glow.putpixel((fu + a, fv + b), c + (255,))
+    return base, glow
+
+
+def overlay(sheet_path, parts, view, out_path, zoom=3, crop=None):
+    """Draws the outline of every cuboid face the view reads over the sheet - to fit a model to its concept."""
+    from PIL import ImageDraw
+    img = Image.open(sheet_path).convert("RGB")
+    x0, y0, x1, y1 = crop or (0, 0) + img.size
+    img = img.crop((x0, y0, x1, y1)).resize(((x1 - x0) * zoom, (y1 - y0) * zoom), Image.LANCZOS)
+    draw = ImageDraw.Draw(img)
+    seen = {}
+    for key, a, b, _, _, px, owner, _ in _view_samples(parts, view):
+        seen.setdefault(key, []).append(px)
+    scale = abs(view.fit[2]) / 2 if view.fit else 0
+    for key, pts in seen.items():
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        if key.split("/")[0] in view.part_fits or (key.split("/")[0], int(key.split("/")[1])) in view.part_fits:
+            hull = [min(pts, key=lambda p: p[0] + p[1]), max(pts, key=lambda p: p[0] - p[1]),
+                    max(pts, key=lambda p: p[0] + p[1]), min(pts, key=lambda p: p[0] - p[1])]
+            draw.polygon([((x - x0) * zoom, (y - y0) * zoom) for x, y in hull], outline=(0, 255, 255))
+            continue
+        draw.rectangle([(min(xs) - scale - x0) * zoom, (min(ys) - scale - y0) * zoom, (max(xs) + scale - x0) * zoom,
+                        (max(ys) + scale - y0) * zoom], outline=(0, 255, 255))
+    img.save(out_path)
+
+
 # ---------------------------------------------------------------- software preview
 
 def render(parts, tex, yaw, pitch, pose=None, scale=10, size=(900, 600), glow=None, night=False, centre=(0, 12, 6),
@@ -394,3 +765,132 @@ def sheet(images, columns, background=(40, 40, 40)):
     for i, im in enumerate(images):
         out.paste(im, ((i % columns) * w, (i // columns) * h))
     return out
+
+
+# ---------------------------------------------------------------- one monster, start to finish
+
+REPO = __import__("pathlib").Path(__file__).resolve().parents[2]
+MOD = REPO / "minecraft/mods/monsters/src"
+ASSETS = MOD / "main/resources/assets/true_monsters/textures"
+
+
+def is_lava(c):
+    """Glowing tones of the sheets: bright yellow, orange and red-orange (not the dark red rock)."""
+    return c[0] >= 180 and c[0] - c[2] >= 110 and c[2] < 110
+
+
+def textures(monster, parts):
+    """(base, glow, palette) of a monster module: sheet colours from its JSON, completed by fill()."""
+    here = __import__("pathlib").Path(monster.__file__).resolve().parent
+    faces, palette, share = load_concept(here / f"{monster.NAME}_concept.json")
+    lava = getattr(monster, "is_lava", is_lava)
+    hot = [(c, n) for c, n in zip(palette, share) if lava(c)]
+    cell = getattr(monster, "ROCK_CELL", 1.0)
+    rock_colours, rock_share = rock_tones(palette, share, lava, getattr(monster, "ROCK_TONES", 4),
+                                          getattr(monster, "is_rock", lambda c: c[0] - c[1] < 45))
+    rock_plate = make_plate(rock_colours, rock_share, monster.NAME, cell)
+    hot_plate = make_plate([c for c, _ in hot], [n for _, n in hot], monster.NAME + "/hot", cell)
+    custom = getattr(monster, "plate", None)
+
+    def plate(part, box, face, world):
+        if custom:
+            c = custom(part, box, face, world, palette, rock_plate, hot_plate)
+            if c is not None:
+                return c
+        return rock_plate(part, box, face, world)
+
+    # The sheet's darkest tones are its outlines and shadows: lift them to the darkest rock tone.
+    floor = min(rock_colours, key=sum)
+    for rows in faces.values():
+        for row in rows:
+            for i, c in enumerate(row):
+                if c is not None and not lava(c) and sum(c) < sum(floor):
+                    row[i] = floor
+    if hasattr(monster, "prepare"):
+        monster.prepare(parts, faces, palette)
+    filled = fill(parts, faces, plate, lava, getattr(monster, "REACH", (1, 3)), getattr(monster, "NEAR", 1),
+                  getattr(monster, "lava_on", lambda part, box, face: True))
+    if hasattr(monster, "finish"):
+        monster.finish(parts, filled, palette)
+    glows = getattr(monster, "glows", lambda part, box, face, c: lava(c))
+    base, glow = bake(parts, filled, monster.TEX_W, monster.TEX_H, glows)
+    return base, glow, palette
+
+
+def turnaround(monster, parts, base, glow, pose=None, scale=None, size=(560, 520), night=False):
+    """Front, three-quarter, side, back, top views of one pose."""
+    scale = scale or getattr(monster, "PREVIEW_SCALE", 10)
+    centre = getattr(monster, "PREVIEW_CENTRE", (0, 12, 0))
+    views = [(0, -4), (-40, -14), (-90, -4), (-140, -14), (180, -4), (-50, -55)]
+    return [render(parts, base, yaw * D, pitch * D, pose, scale, size, glow, night, centre, tex_w=monster.TEX_W)
+            for yaw, pitch in views]
+
+
+def run(monster, argv):
+    """Command line of a monster file: textures, Java, previews (see the monster files' headers)."""
+    from pathlib import Path
+    parts = monster.build()
+    here = Path(monster.__file__).resolve().parent
+    if "read" in argv:
+        read_concept(argv[argv.index("read") + 1], parts, monster.VIEWS, here / f"{monster.NAME}_concept.json",
+                     getattr(monster, "COLOURS", 20), view_scale=monster.SHEET_SCALE,
+                     outline=getattr(monster, "OUTLINE", 85))
+    base, glow, palette = textures(monster, parts)
+    folder = ASSETS / "entity" / monster.NAME
+    folder.mkdir(parents=True, exist_ok=True)
+    base.save(folder / f"{monster.NAME}.png")
+    glow.save(folder / f"{monster.NAME}_glow.png")
+    egg = monster.spawn_egg(palette)
+    (ASSETS / "item").mkdir(parents=True, exist_ok=True)
+    egg.save(ASSETS / "item" / f"{monster.NAME}_spawn_egg.png")
+    if "nojava" not in argv:
+        client = MOD / "client/java/net/mavenmc/monsters/client" / monster.PACKAGE
+        model = client / f"{monster.CLASS}Model.java"
+        s = model.read_text()
+        start, end = "        // <generated-layer>\n", "        // </generated-layer>\n"
+        a, b = s.index(start) + len(start), s.index(end)
+        model.write_text(s[:a] + java_layer(parts, monster.TEX_W, monster.TEX_H) + "\n" + s[b:])
+        (client / f"{monster.CLASS}Animations.java").write_text(java_animations(
+            f"net.mavenmc.monsters.client.{monster.PACKAGE}", f"{monster.CLASS}Animations", monster.ANIMATION_DOC,
+            monster.animations()))
+    if "preview" in argv:
+        i = argv.index("preview")
+        out = Path(argv[i + 1] if len(argv) > i + 1 and argv[i + 1] not in ("nojava", "read") else "/tmp/monster_preview")
+        out.mkdir(parents=True, exist_ok=True)
+        sheet(turnaround(monster, parts, base, glow), 3).save(out / f"{monster.NAME}_rest.png")
+        if hasattr(monster, "animations"):
+            for anim in monster.animations():
+                times = [anim["length"] * i / 6 for i in range(6)]
+                poses = [sample(anim, t) for t in times]
+                scale = getattr(monster, "PREVIEW_SCALE", 10)
+                centre = getattr(monster, "PREVIEW_CENTRE", (0, 12, 0))
+                frames = [render(parts, base, -60 * D, -12 * D, p, scale, (560, 520), glow, False, centre,
+                                 tex_w=monster.TEX_W) for p in poses]
+                sheet(frames, 3).save(out / f"{monster.NAME}_{anim['name'].lower()}.png")
+        big = Image.new("RGB", (base.width * 2, base.height), (40, 40, 40))
+        big.paste(base, (0, 0), base)
+        big.paste(glow, (base.width, 0), glow)
+        big.resize((big.width * 3, big.height * 3), Image.NEAREST).save(out / f"{monster.NAME}_texture.png")
+    print(f"{monster.NAME}: {sum(len(p.boxes) for p in parts)} cuboids in {len(parts)} parts")
+    return parts, base, glow
+
+
+def egg_from(base, colours, spots):
+    """Spawn egg icon in the vanilla egg shape: base colour with spots, shaded like the vanilla eggs."""
+    rows = ["......####......", ".....######.....", "....########....", "...##########...", "...##########...",
+            "..############..", "..############..", "..############..", "..############..", "..############..",
+            "..############..", "...##########...", "...##########...", "....########....", ".....######.....",
+            "................"]
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != "#":
+                continue
+            c = colours[min(len(colours) - 1, int(hash01("egg", base, x // 2, y // 2) * len(colours)))]
+            if (x, y) in spots:
+                c = spots[(x, y)]
+            edge = (x == 0 or row[x - 1] != "#" or x == 15 or row[x + 1] != "#" or y == 0 or rows[y - 1][x] != "#"
+                    or rows[y + 1][x] != "#")
+            k = 0.72 if edge and (x > 8 or y > 8) else (0.86 if edge else (1.12 if x < 7 and y < 6 else 1.0))
+            img.putpixel((x, y), tuple(min(255, int(v * k)) for v in c) + (255,))
+    return img

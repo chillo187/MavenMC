@@ -1,6 +1,12 @@
 {
   "entity.true_monsters.magma_monitor": "Feuerwaran",
+  "entity.true_monsters.ash_guardian": "Aschewächter",
+  "entity.true_monsters.flame_ghost": "Flammengeist",
+  "entity.true_monsters.magma_beetle": "Magmakäfer",
   "item.true_monsters.magma_monitor_spawn_egg": "Feuerwaran-Spawn-Ei",
+  "item.true_monsters.ash_guardian_spawn_egg": "Aschewächter-Spawn-Ei",
+  "item.true_monsters.flame_ghost_spawn_egg": "Flammengeist-Spawn-Ei",
+  "item.true_monsters.magma_beetle_spawn_egg": "Magmakäfer-Spawn-Ei",
   "death.attack.true_monsters.fire_breath": "%1$s wurde von %2$s geröstet",
   "death.attack.true_monsters.fire_breath.item": "%1$s wurde von %2$s mit %3$s geröstet",
   "death.attack.true_monsters.fire_breath.player": "%1$s wurde im Kampf mit %2$s geröstet"

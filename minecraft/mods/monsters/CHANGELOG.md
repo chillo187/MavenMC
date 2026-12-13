@@ -7,6 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - M1: the Magma Monitor (working name) – vanilla-style basalt lizard with glowing lava cracks: model, textures, glow
   layer, idle/walk/bite/fire breath animations, neutral behaviour, bite with embers, fire breath (cone, burning, never
   sets blocks on fire), smoke and lava particles, spawn egg (spawn egg tab), English and German names.
+- M2: three more monsters after the owner's concept sheets, each with model, texture read from its sheet, glow layer,
+  animations, sounds, particles and spawn egg (English and German names):
+  the Ash Guardian - a slow, very tough basalt golem with a heavy strike (the fist goes up first, slow enough to
+  dodge) and an ash shockwave (both fists hit the ground: damage, burning and a throw-back all around, no block fire);
+  the Flame Ghost - hovers over the ground, sinks slowly over edges, takes no fall damage and shoots vanilla small
+  fireballs from its hand; the Magma Beetle - small, fast, climbs walls like a spider and bites.
 ### Changed
 - M1b (owner feedback): the Magma Monitor is always aggressive; texture closer to the concept (chunky pixels, open
   lava cracks, dark face with big glowing eyes, orange jaw and lower flank, big claws); sprawling lizard legs (upper

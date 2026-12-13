@@ -42,6 +42,16 @@ public final class ViewLinks {
         ServerLifecycleEvents.SERVER_STARTING.register(server -> SENT.clear());
     }
 
+    /** The link whose near portal contains {@code pos} (as last worked out, at most a second old), or null. */
+    public static ViewLinksPayload.Link find(ServerLevel level, net.minecraft.core.BlockPos pos) {
+        for (ViewLinksPayload.Link link : SENT.getOrDefault(level.dimension().identifier().toString(), List.of())) {
+            if (ViewPortals.inside(link.from(), pos)) {
+                return link;
+            }
+        }
+        return null;
+    }
+
     /** Same-dimension frequency pairs, both directions. */
     public static void refresh(MinecraftServer server) {
         Map<String, List<ViewLinksPayload.Link>> now = new HashMap<>();

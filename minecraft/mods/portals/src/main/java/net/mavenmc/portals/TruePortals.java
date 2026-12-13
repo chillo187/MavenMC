@@ -47,6 +47,7 @@ public final class TruePortals implements ModInitializer {
         PortalDesigner.register();
         net.mavenmc.portals.style.PortalStyles.register();
         net.mavenmc.portals.view.ViewLinks.register();
+        net.mavenmc.portals.view.Seamless.register();
         LOGGER.info("[{}] Initialized (smart return {}, fixed links {}, piglin spawning {}).", MOD_ID,
                 onOff(config.get().smartReturn()), onOff(config.get().fixedLinks()), onOff(config.get().piglinSpawning()));
     }

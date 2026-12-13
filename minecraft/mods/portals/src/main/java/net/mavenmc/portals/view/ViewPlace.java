@@ -10,8 +10,17 @@ import net.minecraft.world.phys.Vec3;
  * other portal's plane and the picture was cut in half (owner's test 2026-12-13).
  */
 public final class ViewPlace {
-    /** How far behind the other portal's middle the cut lies: its surface and frame front are not drawn. */
-    public static final double BEHIND = 0.55;
+    /**
+     * Seamless passage: a portal block is a quarter block thick and the picture lies just in front of it, so the place
+     * where the picture "is" and the portal's middle differ. The passage is therefore defined between two surfaces: the
+     * entry surface {@link #TRIGGER} blocks in front of the near portal's middle (reached before the picture would be
+     * clipped away right in front of the eye) and the exit surface {@link #EXIT} blocks behind the other portal's
+     * middle (just behind its block). The camera at the other end is pushed forward by {@link #PUSH}; walking through
+     * moves the player by exactly the same step, so nothing jumps.
+     */
+    public static final double TRIGGER = 0.24;
+    public static final double EXIT = 0.15;
+    public static final double PUSH = TRIGGER + EXIT;
 
     private ViewPlace() {
     }
@@ -36,8 +45,16 @@ public final class ViewPlace {
         return turned ? ExitTurn.quarter(away) : away;
     }
 
-    /** A point on the cutting plane. */
+    /** A point on the cutting plane: the exit surface, just behind the other portal's block. */
     public static Vec3 cutPoint(Vec3 toCenter, Vec3 cutNormal) {
-        return toCenter.add(cutNormal.scale(BEHIND));
+        return toCenter.add(cutNormal.scale(EXIT));
+    }
+
+    /**
+     * The other portal's middle as used for carrying things over: pushed forward by {@link #PUSH}, so the entry
+     * surface lands on the exit surface. Pass it as {@code toCenter} to {@link #camera} and {@link #carry}.
+     */
+    public static Vec3 passage(Vec3 toCenter, Vec3 cutNormal) {
+        return toCenter.add(cutNormal.scale(PUSH));
     }
 }

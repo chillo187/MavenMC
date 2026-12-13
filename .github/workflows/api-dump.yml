@@ -34,12 +34,9 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          javap -cp "$CP" -p -c net.minecraft.client.renderer.LevelRenderer | awk 'index($0,"void compileSections("){p=1} p&&/^$/{p=0} p' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -vE '^(aload|iload|astore|istore|dup|pop|ifeq|ifne|goto|iconst|if_|return|areturn|ireturn|checkcast)' | head -80
-          echo "===== VIEWAREA"
-          javap -cp "$CP" -p -c net.minecraft.client.renderer.ViewArea | awk 'index($0,"getRenderSection(long)"){p=1} p&&/^$/{p=0} p' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | head -60
-          javap -cp "$CP" -p net.minecraft.client.renderer.ViewArea
-          echo "===== RS"
-          javap -cp "$CP" -p 'net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection'
-          echo "===== SRD"
-          javap -cp "$CP" -public net.minecraft.client.renderer.chunk.SectionRenderDispatcher
+          for c in net.minecraft.client.renderer.LevelExtractor net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.SectionOcclusionGraph; do
+            echo "== $c"; javap -cp "$CP" -p -c "$c" > /tmp/c.txt
+            grep -nE '^  [a-z].*\(|SectionUpdateRenderState|RenderRegionCache|RenderSectionRegion|isDirty|setNotDirty|setDirty|UNCOMPILED|compileAsync|createRegion|playerChanged|sectionUpdateRenderStates' /tmp/c.txt | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -B1 -E 'SectionUpdateRenderState|RenderRegionCache|RenderSectionRegion|isDirty|setNotDirty|setDirty|UNCOMPILED|compileAsync|createRegion|playerChanged|sectionUpdateRenderStates' | cut -c1-230
+          done
+          for c in net.minecraft.client.renderer.chunk.RenderRegionCache net.minecraft.client.renderer.state.level.SectionUpdateRenderState net.minecraft.client.renderer.chunk.SectionMesh net.minecraft.client.renderer.chunk.CompiledSectionMesh net.minecraft.client.renderer.chunk.RenderSectionRegion; do echo "== $c"; javap -cp "$CP" -p "$c" | cut -c1-230; done
           echo "===== END"

@@ -32,6 +32,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -47,7 +48,9 @@ import net.minecraft.world.level.storage.ValueOutput;
  * <li>effects: dirt particles when it digs in and comes out.</li>
  * </ul>
  * Values: 12 health, bite 3, nimble. Buried it is not pushed around; it comes up when it is hit or a player steps
- * within 2.5 blocks.
+ * within 2.5 blocks. A new Root Biter on diggable ground starts buried, one without a target digs in after 5 to 8 s,
+ * and one whose target stays more than 10 blocks away for 3 s gives up and digs in again (owner 2026-12-13: they
+ * should wait in the ground, not all run at the player at once).
  */
 public class RootBiter extends Monster {
     public static final byte EVENT_BITE = 4;
@@ -75,7 +78,11 @@ public class RootBiter extends Monster {
     private int phaseTicks;
     private boolean tunnelAfterDig;
     private int idleTicks;
+    private int idleDigAfter;
+    private int farTicks;
     private int nextTunnelAt;
+    /** Created just now (not loaded from a save): it settles into the ground right away. */
+    private boolean fresh = true;
 
     public RootBiter(EntityType<? extends RootBiter> type, Level level) {
         super(type, level);
@@ -155,6 +162,7 @@ public class RootBiter extends Monster {
     }
 
     void setPhase(Phase phase) {
+        fresh = false;
         entityData.set(DATA_PHASE, phase.ordinal());
     }
 
@@ -180,10 +188,15 @@ public class RootBiter extends Monster {
         return isUp() && super.isPushable();
     }
 
-    /** Diggable ground under it: dirt, grass, podzol, moss, mud and the like. */
+    /** Diggable ground under it: grass, dirt, podzol, mycelium, moss, mud and the like. */
     public boolean onDiggableGround() {
-        BlockState below = level().getBlockState(blockPosition().below());
-        return onGround() && below.is(BlockTags.DIRT);
+        if (!onGround()) {
+            return false;
+        }
+        BlockState below = getBlockStateOn();
+        return below.is(BlockTags.DIRT) || below.is(Blocks.GRASS_BLOCK) || below.is(Blocks.DIRT)
+                || below.is(Blocks.COARSE_DIRT) || below.is(Blocks.ROOTED_DIRT) || below.is(Blocks.PODZOL)
+                || below.is(Blocks.MYCELIUM) || below.is(Blocks.MOSS_BLOCK) || below.is(Blocks.MUD);
     }
 
     @Override
@@ -233,15 +246,31 @@ public class RootBiter extends Monster {
         if (isNoAi()) {
             return;
         }
+        if (fresh && tickCount > 2) {
+            fresh = false;
+            if (onDiggableGround()) {
+                setPhase(Phase.BURIED);         // starts camouflaged, like it has always been there
+                return;
+            }
+        }
         LivingEntity target = getTarget();
         if (target == null) {
+            if (idleDigAfter == 0) {
+                idleDigAfter = 100 + getRandom().nextInt(60);
+            }
             idleTicks++;
-            if (idleTicks > 100 && onDiggableGround() && getRandom().nextInt(60) == 0) {
+            if (idleTicks >= idleDigAfter && onDiggableGround()) {
                 dig(false);
             }
             return;
         }
         idleTicks = 0;
+        farTicks = distanceToSqr(target) > 10.0 * 10.0 ? farTicks + 1 : 0;
+        if (farTicks > 60 && onDiggableGround()) {
+            setTarget(null);                    // too far away: back into hiding
+            dig(false);
+            return;
+        }
         if (nextTunnelAt == 0) {
             nextTunnelAt = tickCount + 160 + getRandom().nextInt(100);
         }
@@ -268,6 +297,8 @@ public class RootBiter extends Monster {
     public void dig(boolean tunnel) {
         tunnelAfterDig = tunnel;
         idleTicks = 0;
+        idleDigAfter = 0;
+        farTicks = 0;
         setPhase(Phase.DIGGING);
         playSound(SoundEvents.ROOTED_DIRT_BREAK, 1.0F, 0.8F);
     }
@@ -368,6 +399,7 @@ public class RootBiter extends Monster {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        fresh = false;
         setPhase(input.getIntOr("Buried", 0) == 1 ? Phase.BURIED : Phase.UP);
     }
 

@@ -21,7 +21,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   Forest Stag - a mossy stag that keeps to its group, grazes, rams with its antlers when provoked and stomps enemies
   back; the Root Biter - a living grass block that buries itself as a tuft of grass, ambushes whoever comes close,
   bites at the feet and tunnels under the earth to come up next to its target; the Blossom Moth - a moth with flower
-  wings that visits flowers, dives at whoever threatens it and blinds briefly with a pollen cloud.
+  wings that visits flowers, dives at whoever threatens it and blinds briefly with a pollen cloud. Half of the stags
+  are females with very short antlers, a little smaller.
 ### Changed
 - M1b (owner feedback): the Magma Monitor is always aggressive; texture closer to the concept (chunky pixels, open
   lava cracks, dark face with big glowing eyes, orange jaw and lower flank, big claws); sprawling lizard legs (upper

@@ -5,8 +5,8 @@ _Owned by the True Monsters chat. Only that chat edits this file._
 M2 (2026-12-13): Ash Guardian, Flame Ghost and Magma Beetle after the owner's concept sheets (owner: "check");
 M3 (2026-12-13): Mud Blaze (vanilla blaze model, mud balls) and Lantern Slime (glowing, real light, neutral, swarms of
 up to 3) after the owner's reference pictures (owner: "Perfekt");
-M4 (2026-12-13): Forest Stag, Root Biter and Blossom Moth after the owner's Steckbrief and concept sheets - owner check
-pending.
+M4 (2026-12-13): Forest Stag, Root Biter and Blossom Moth after the owner's Steckbrief and concept sheets; M4b after
+the owner's first look (two eyes, female stag, calm butterfly flight, burying fixed) - owner check pending.
 Not released.
 
 ## Requests to other chats
@@ -27,3 +27,5 @@ Not released.
 - 2026-12-13: Mud Blaze flower variants (poppy or dandelion at random, saved with the mob).
 - 2026-12-13: M4 - Forest Stag, Root Biter, Blossom Moth (working names) after the Steckbrief: grazing herds, ram and
   stomp; burying, ambush and tunnelling; flower visits, dive and pollen blindness.
+- 2026-12-13: M4b - owner feedback: two eyes only, female Forest Stag, calm moth flight with up-and-down wings,
+  Root Biters start buried and dig in reliably.

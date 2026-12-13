@@ -11,8 +11,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
  * stops, claps its wings twice and shakes out a cloud of pollen; then it can do it again after 8 s.
  */
 final class PollenCloudGoal extends Goal {
-    static final int RELEASE_AT = 8;
-    static final int DURATION = 20;
+    static final int RELEASE_AT = 10;
+    static final int DURATION = 24;
     static final int COOLDOWN = 160;
     private final BlossomMoth moth;
     private int ticks;

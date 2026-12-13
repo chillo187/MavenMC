@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -75,6 +76,23 @@ public final class MudAndLanternGameTest {
         helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(MudBlazes.spawnEgg), MudBlazes.MUD_BLAZE), "spawn egg");
         boolean[] found = targets(blaze);
         helper.assertTrue(found[0] && found[1], "the Mud Blaze is not hostile");
+        helper.succeed();
+    }
+
+    /** Variety (owner 2026-12-13): Mud Blazes come with a poppy or a dandelion, chosen at random. */
+    @GameTest
+    public void mudBlazesWearPoppiesAndDandelions(GameTestHelper helper) {
+        boolean poppy = false;
+        boolean dandelion = false;
+        for (int i = 0; i < 64; i++) {
+            MudBlaze blaze = MudBlazes.MUD_BLAZE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+            helper.assertTrue(blaze != null, "Mud Blaze could not be created");
+            poppy |= blaze.getFlower() == MudBlaze.Flower.POPPY;
+            dandelion |= blaze.getFlower() == MudBlaze.Flower.DANDELION;
+        }
+        helper.assertTrue(poppy && dandelion, "the flowers are not mixed: poppy " + poppy + ", dandelion " + dandelion);
+        helper.assertTrue(MudBlaze.Flower.byName("dandelion") == MudBlaze.Flower.DANDELION
+                && MudBlaze.Flower.byName("unknown") == MudBlaze.Flower.POPPY, "saved flower names");
         helper.succeed();
     }
 

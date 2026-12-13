@@ -14,7 +14,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   the Flame Ghost - hovers over the ground, sinks slowly over edges, takes no fall damage and shoots vanilla small
   fireballs from its hand; the Magma Beetle - small, fast, climbs walls like a spider and bites.
 - M3: two more monsters after the owner's reference pictures (working names, English and German): the Mud Blaze - the
-  original blaze model with a texture of grass-topped dirt and the vanilla poppy on its head, hovering like a blaze and
+  original blaze model with a texture of grass-topped dirt and a vanilla poppy or dandelion on its head (random), hovering like a blaze and
   throwing bursts of three mud balls that hurt and slow; the Lantern Slime - a small, half see-through, glowing plant
   slime that flies slowly, lights up its surroundings for real, forms swarms of up to three and only defends itself.
 ### Changed

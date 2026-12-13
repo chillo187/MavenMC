@@ -25,6 +25,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -32,10 +34,39 @@ import net.minecraft.world.phys.Vec3;
  * grass-topped dirt and the vanilla poppy on its head. It behaves like the vanilla blaze (hovers, sinks slowly, rises to its
  * target, same values) but attacks with mud instead of fire: bursts of three {@link MudBall}s that hurt and slow.
  * Made of earth: it does not burn in the air like a blaze, is not immune to fire and does not mind water.
+ * Variety without another monster (owner 2026-12-13): every Mud Blaze is drawn with a red poppy or a yellow dandelion
+ * on its head, chosen at random when it is created and saved with it (like the mooshroom's and the frog's variants).
  */
 public class MudBlaze extends Monster {
     private static final EntityDataAccessor<Boolean> DATA_CHARGED = SynchedEntityData.defineId(MudBlaze.class,
             EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_FLOWER = SynchedEntityData.defineId(MudBlaze.class,
+            EntityDataSerializers.INT);
+
+    /** The flower on its head: the vanilla poppy (left of the middle) or the vanilla dandelion (right of it). */
+    public enum Flower {
+        POPPY("poppy"),
+        DANDELION("dandelion");
+
+        private final String serializedName;
+
+        Flower(String serializedName) {
+            this.serializedName = serializedName;
+        }
+
+        public String serializedName() {
+            return serializedName;
+        }
+
+        public static Flower byName(String name) {
+            for (Flower flower : values()) {
+                if (flower.serializedName.equals(name)) {
+                    return flower;
+                }
+            }
+            return POPPY;
+        }
+    }
 
     private float allowedHeightOffset = 0.5F;
     private int nextHeightOffsetChangeTick;
@@ -43,6 +74,9 @@ public class MudBlaze extends Monster {
     public MudBlaze(EntityType<? extends MudBlaze> type, Level level) {
         super(type, level);
         xpReward = 10;
+        if (!level.isClientSide()) {
+            setFlower(getRandom().nextBoolean() ? Flower.POPPY : Flower.DANDELION);
+        }
     }
 
     /** The vanilla blaze's values. */
@@ -68,6 +102,28 @@ public class MudBlaze extends Monster {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_CHARGED, false);
+        builder.define(DATA_FLOWER, Flower.POPPY.ordinal());
+    }
+
+    public Flower getFlower() {
+        int index = entityData.get(DATA_FLOWER);
+        return index >= 0 && index < Flower.values().length ? Flower.values()[index] : Flower.POPPY;
+    }
+
+    public void setFlower(Flower flower) {
+        entityData.set(DATA_FLOWER, flower.ordinal());
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putString("Flower", getFlower().serializedName());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        setFlower(Flower.byName(input.getStringOr("Flower", Flower.POPPY.serializedName())));
     }
 
     public boolean isCharged() {

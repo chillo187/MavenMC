@@ -22,3 +22,4 @@ Not released.
 - 2026-12-13: M2 - three monsters at once (Ash Guardian, Flame Ghost, Magma Beetle); monsterkit reads textures from
   the concept sheets' views (`Rig`, `View`, `read_concept`, `fill`).
 - 2026-12-13: M3 - Mud Blaze and Lantern Slime (working names); own invisible light block for the slime's light.
+- 2026-12-13: Mud Blaze flower variants (poppy or dandelion at random, saved with the mob).

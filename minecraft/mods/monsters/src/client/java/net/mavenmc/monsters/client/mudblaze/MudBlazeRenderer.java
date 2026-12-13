@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * Renders the Mud Blaze with the original blaze model (vanilla BlazeModel and model layer) and its own texture, plus
- * the vanilla poppy on its head. Unlike the vanilla blaze it is lit by its surroundings (it does not burn).
+ * its flower: the vanilla poppy or dandelion block on its head. Unlike the vanilla blaze it is lit by its surroundings (it does not burn).
  */
 public class MudBlazeRenderer extends MobRenderer<MudBlaze, MudBlazeRenderState, BlazeModel> {
     private static final Identifier TEXTURE = TrueMonsters.id("textures/entity/mud_blaze/mud_blaze.png");
@@ -23,7 +23,7 @@ public class MudBlazeRenderer extends MobRenderer<MudBlaze, MudBlazeRenderState,
     public MudBlazeRenderer(EntityRendererProvider.Context context) {
         super(context, new BlazeModel(context.bakeLayer(ModelLayers.BLAZE)), 0.5F);
         this.blockModelResolver = context.getBlockModelResolver();
-        addLayer(new MudBlazePoppyLayer(this));
+        addLayer(new MudBlazeFlowerLayer(this));
     }
 
     @Override
@@ -34,7 +34,9 @@ public class MudBlazeRenderer extends MobRenderer<MudBlaze, MudBlazeRenderState,
     @Override
     public void extractRenderState(MudBlaze blaze, MudBlazeRenderState state, float partialTicks) {
         super.extractRenderState(blaze, state, partialTicks);
-        blockModelResolver.update(state.poppy, Blocks.POPPY.defaultBlockState(), BLOCK_DISPLAY_CONTEXT);
+        state.flower = blaze.getFlower();
+        blockModelResolver.update(state.flowerBlock, state.flower == MudBlaze.Flower.DANDELION
+                ? Blocks.DANDELION.defaultBlockState() : Blocks.POPPY.defaultBlockState(), BLOCK_DISPLAY_CONTEXT);
     }
 
     @Override

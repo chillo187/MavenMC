@@ -35,14 +35,21 @@ jobs:
           dump() { for c in $(fq "$1"); do echo "===== $c"; javap -cp "$CP" -p "$c" 2>&1 | grep -v 'lambda\$' | head -${2:-200}; done; }
           code() { for c in $(fq "$1"); do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-zA-Z].*\(|invoke|getfield|putfield|getstatic|new |ldc|sipush|bipush|ifn|ifl|ifg|ife|if_' | head -${2:-260}; done; }
           set +e
-          for n in AbstractSkeleton WitherSkeleton Skeleton; do for c in $(grep -E "\.$n\$" /tmp/classes.txt); do echo "== $c"; javap -cp "$CP" -p $c | grep -v lambda; done; done
-          for n in SkeletonModel HumanoidModel SkeletonRenderState HumanoidRenderState ArmedRenderState AbstractSkeletonRenderer HumanoidMobRenderer ItemInHandLayer ArmedModel WitherSkeletonRenderer; do for c in $(grep -E "\.$n\$" /tmp/classes.txt); do echo "== $c"; javap -cp "$CP" -p $c | grep -v lambda | head -60; done; done
-          javap -cp "$CP" -p net.minecraft.world.entity.Mob | grep -E 'populateDefaultEquipment|setDropChance|isSunBurnTick|burnUndead|isSunSensitive|setItemSlot|getMainHandItem|finalizeSpawn|setCanPickUpLoot'
-          javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -E 'setItemSlot|getMainHandItem|isHolding'
-          javap -cp "$CP" -p net.minecraft.world.item.Items | grep -E ' (BOW|WOODEN_SWORD|ARROW)\b'
-          javap -cp "$CP" -p net.minecraft.world.entity.EquipmentSlot | grep -E 'MAINHAND|OFFHAND'
-          javap -cp "$CP" -p net.minecraft.world.level.ServerLevelAccessor | grep -E 'getCurrentDifficultyAt'
-          javap -cp "$CP" -p net.minecraft.world.level.Level | grep -E 'getCurrentDifficultyAt'
-          javap -cp "$CP" -p net.minecraft.sounds.SoundEvents | grep -E ' (SKELETON_[A-Z_]*|WITHER_SKELETON_[A-Z_]*|EVOKER_FANGS_ATTACK|BIG_DRIPLEAF_TILT_UP|SLIME_SQUISH_SMALL|SLIME_JUMP_SMALL|HONEY_BLOCK_[A-Z]*|MOSS_[A-Z_]*|CHERRY_LEAVES_[A-Z_]*|AZALEA_[A-Z_]*|FLOWERING_AZALEA_[A-Z_]*)\b'
-          javap -cp "$CP" -p net.minecraft.world.effect.MobEffects | grep -E ' (POISON|REGENERATION)\b'
+          for n in TamableAnimal AvoidEntityGoal DefaultRandomPos WalkAnimationState BlockParticleOption; do for c in $(grep -E "\.$n\$" /tmp/classes.txt); do echo "== $c"; javap -cp "$CP" -p $c | grep -v lambda; done; done
+          for c in $(grep -E "\.AbstractHorse\$" /tmp/classes.txt); do echo "== $c"; javap -cp "$CP" -p $c | grep -E "tickRidden|getRiddenInput|getRiddenSpeed|getControllingPassenger|getDismountLocation|PassengerAttachment|isSaddled|positionRider|mobInteract|doPlayerRide|dropCustomDeathLoot|canUseSlot|isEquippableInSlot"; done
+          javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -E "tickRidden|getRiddenInput|getRiddenSpeed|getControllingPassenger|travelRidden|dropCustomDeathLoot|getDismountLocation|PassengerAttachment|canUseSlot"
+          javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -E " startRiding|ejectPassengers|spawnAtLocation|isShiftKeyDown|isDiscrete|setShiftKeyDown|isVehicle|getFirstPassenger|noPhysics|canAddPassenger|getPassengers\(|isControlledByLocalInstance|getControllingPassenger"
+          javap -cp "$CP" -p net.minecraft.world.entity.Mob | grep -E "getControllingPassenger|mobInteract|interact\(|removeWhenFarAway|requiresCustomPersistence"
+          javap -cp "$CP" -p net.minecraft.world.entity.animal.Animal | grep -E "mobInteract|isFood|usePlayerItem"
+          javap -cp "$CP" -p net.minecraft.world.entity.AgeableMob | grep -E "getBreedOffspring"
+          for c in $(grep -E "EntityType\\\$Builder\$" /tmp/classes.txt); do javap -cp "$CP" -p $c | grep -E "passengerAttachments|ridingOffset|vehicleAttachment"; done
+          javap -cp "$CP" -p net.minecraft.world.InteractionResult | grep -E "static final"
+          javap -cp "$CP" -p net.minecraft.world.item.Items | grep -E " (GOLDEN_CARROT|SADDLE|SHEARS|SLIME_BALL)\b"
+          javap -cp "$CP" -p net.minecraft.sounds.SoundEvents | grep -E " (HORSE_SADDLE|SADDLE_[A-Z_]*|SHEEP_SHEAR|SHEARS_[A-Z_]*|GRAVEL_BREAK|ARMADILLO_[A-Z_]*|SNIFFER_DIGG[A-Z_]*|FROG_[A-Z_]*)\b"
+          javap -cp "$CP" -p net.minecraft.core.particles.ParticleTypes | grep -E " (SPIT|HEART|BLOCK|ANGRY_VILLAGER|SMOKE)\b"
+          javap -cp "$CP" -p net.minecraft.world.entity.ai.attributes.Attributes | grep -E " (STEP_HEIGHT|JUMP_STRENGTH|SAFE_FALL_DISTANCE)\b"
+          javap -cp "$CP" -p net.minecraft.gametest.framework.GameTestHelper | grep -E "MockPlayer|makeMock"
+          javap -cp "$CP" -p net.minecraft.server.level.ServerLevel | grep -E "sendParticles"
+          javap -cp "$CP" -p net.minecraft.world.entity.player.Player | grep -E "isCrouching|getAbilities|isCreative|isSpectator"
+          for c in $(grep -E "\.Pig\$|\.Camel\$" /tmp/classes.txt); do echo "== $c"; javap -cp "$CP" -p $c | grep -E "tickRidden|getRiddenInput|getRiddenSpeed|getControllingPassenger|PassengerAttachment|isSaddled|mobInteract|canUseSlot"; done
           exit 0

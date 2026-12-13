@@ -274,7 +274,7 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
     private static void portalView(ClientGameTestContext context, TestSingleplayerContext world, BlockPos spawn) {
         int y = spawn.getY();
         int ax = spawn.getX() - 20;
-        int bx = spawn.getX() + 115;
+        int bx = spawn.getX() + 190;
         int z = spawn.getZ() - 30;
         world.getServer().runCommand("forceload add " + ax + " " + z + " " + bx + " " + z);
         context.waitTicks(20);
@@ -289,7 +289,7 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             net.mavenmc.portals.frequency.Frequencies.set(server.overworld(), new BlockPos(ax + 1, y + 1, z), 4242);
             net.mavenmc.portals.frequency.Frequencies.set(server.overworld(), new BlockPos(bx + 1, y + 1, z), 4242);
         });
-        context.runOnClient(client -> client.options.renderDistance().set(8));
+        context.runOnClient(client -> LOGGER.info("[portal_view] render distance {}", client.options.getEffectiveRenderDistance()));
         world.getServer().runCommand("tp @a " + (ax + 2) + " " + y + " " + (z + 7) + " 180 0");
         context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(false));
         context.waitTicks(80);

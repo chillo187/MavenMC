@@ -367,28 +367,44 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             world.getServer().runOnServer(server -> command(server, "time set 18000"));
             context.waitTicks(30);
             dump(context, "forest-spider-night");
-            // Up a wall (owner 2026-12-13: it walks up walls, not like a lift): upright against a stone wall.
+            // Up a wall (owner 2026-12-13: it walks up walls, not like a lift): with its AI on, the spider climbs a
+            // stone wall towards a husk standing on top of it.
             world.getServer().runOnServer(server -> {
                 command(server, "time set 6000");
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                BlockPos base = player.blockPosition().south(4).west(1);
+                BlockPos base = player.blockPosition().south(5).west(3);
                 for (int y = 0; y < 4; y++) {
                     for (int dz = -1; dz <= 1; dz++) {
                         player.level().setBlock(base.above(y).south(dz), net.minecraft.world.level.block.Blocks.STONE
                                 .defaultBlockState(), 3);
                     }
                 }
-                ForestSpider spider = (ForestSpider) mob(server);
-                spider.setPos(base.getX() + 1.76, base.getY() + 1.2, base.getZ() + 0.5);
-                face(spider, 90.0F);
-                spider.setClimbing(true);
+                @SuppressWarnings("unchecked")
+                EntityType<Mob> huskType = (EntityType<Mob>) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace("husk"));
+                Mob husk = huskType.create(player.level(), EntitySpawnReason.COMMAND);
+                husk.setPos(base.getX() + 0.5, base.getY() + 4, base.getZ() + 0.5);
+                husk.setNoAi(true);
+                player.level().addFreshEntity(husk);
+                ForestSpider spider = (ForestSpider) player.level().getEntitiesOfClass(ForestSpider.class,
+                        player.getBoundingBox().inflate(24)).getFirst();
+                spider.setPos(base.getX() + 3.5, base.getY(), base.getZ() + 0.5);
+                spider.setNoAi(false);
+                spider.setTarget(husk);
             });
-            context.runOnClient(client -> client.player.setXRot(0.0F));
-            context.waitTicks(20);
+            context.runOnClient(client -> client.player.setXRot(5.0F));
+            context.waitTicks(30);
+            dump(context, "forest-spider-climbing-a");
+            context.waitTicks(8);
             dump(context, "forest-spider-climbing");
+            context.waitTicks(8);
+            dump(context, "forest-spider-climbing-c");
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                BlockPos base = player.blockPosition().south(4).west(1);
+                for (Mob old : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24))) {
+                    old.discard();
+                }
+                BlockPos base = player.blockPosition().south(5).west(3);
                 for (int y = 0; y < 4; y++) {
                     for (int dz = -1; dz <= 1; dz++) {
                         player.level().setBlock(base.above(y).south(dz), net.minecraft.world.level.block.Blocks.AIR

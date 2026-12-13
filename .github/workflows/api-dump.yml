@@ -29,38 +29,11 @@ jobs:
         run: |
           JARS=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | grep -E 'minecraft|fabric' | grep -v sources)
           CP=$(echo "$JARS" | tr '\n' ':')
-          sig() { echo "===== $1"; javap -cp "$CP" -p "$1" 2>&1 | grep -v lambda | head -${2:-60}; }
-          code() { echo "===== CODE $1 :: $2"; javap -cp "$CP" -p -c "$1" 2>&1 | grep -E '^  [a-z].*\(|invoke|getfield|putfield|getstatic|instanceof|ldc' | awk -v m="$2" 'BEGIN{p=0} /^  [a-z].*\(/{p=index($0,m)>0} p' | head -${3:-60}; }
-          sig net.minecraft.world.inventory.AnvilMenu 80
-          sig net.minecraft.world.inventory.ItemCombinerMenu 50
-          code net.minecraft.world.inventory.AnvilMenu "void createResult()" 50
-          code net.minecraft.world.level.block.FarmBlock "fallOn(" 40
-          code net.minecraft.world.level.block.BigDripleafBlock "entityInside(" 40
-          code net.minecraft.world.entity.Entity "void move(" 400 | grep -B2 -A2 "STEP\|gameEvent" | head -30
-          javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -i "gameEvent\|isShiftKeyDown\|isCrouching\|isSteppingCarefully"
-          javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -i "fallflying\|isGliding\|knockback(\|getItemBySlot"
-          javap -cp "$CP" -p net.minecraft.server.level.ServerPlayerGameMode | grep -i "destroyBlock"
-          javap -cp "$CP" -p net.minecraft.server.level.ServerLevel | grep -i "recipe"
-          sig net.minecraft.world.item.crafting.RecipeManager 40
-          sig net.minecraft.world.item.crafting.SingleRecipeInput 20
-          sig net.minecraft.world.item.crafting.AbstractCookingRecipe 40
-          sig net.minecraft.world.item.crafting.RecipeHolder 20
-          javap -cp "$CP" -p net.minecraft.world.item.crafting.Recipe | grep -i "assemble"
-          javap -cp "$CP" -p net.minecraft.world.item.crafting.RecipeType | grep -i "SMELTING"
-          sig 'net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents$After' 10
-          sig 'net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents$AfterDamage' 10
-          sig 'net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents$EndTick' 10
-          javap -cp "$CP" -p net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags | grep -i " ORES"
-          javap -cp "$CP" -p net.minecraft.world.level.block.CropBlock | grep -i "isMaxAge\|getStateForAge\|getAge"
-          javap -cp "$CP" -p net.minecraft.world.level.block.NetherWartBlock | grep -i "AGE"
-          javap -cp "$CP" -p net.minecraft.world.level.gameevent.GameEvent | grep -i " STEP\| HIT_GROUND"
-          javap -cp "$CP" -p net.minecraft.world.damagesource.DamageTypes | grep -i "FLY_INTO_WALL"
-          javap -cp "$CP" -p net.minecraft.world.effect.MobEffects | grep -i "RESISTANCE\|STRENGTH"
-          for j in $JARS; do
-            if unzip -l "$j" 2>/dev/null | grep -q 'data/minecraft/enchantment/sharpness.json'; then
-              for f in data/minecraft/enchantment/unbreaking.json data/minecraft/enchantment/feather_falling.json data/minecraft/enchantment/mending.json data/minecraft/enchantment/binding_curse.json data/minecraft/enchantment/swift_sneak.json data/minecraft/enchantment/silk_touch.json data/minecraft/tags/item/enchantable/durability.json data/minecraft/tags/item/enchantable/mining_loot.json data/minecraft/tags/item/enchantable/chest_armor.json data/minecraft/tags/item/enchantable/leg_armor.json data/minecraft/tags/item/enchantable/foot_armor.json data/minecraft/tags/item/hoes.json data/minecraft/tags/item/pickaxes.json data/minecraft/tags/enchantment/curse.json data/minecraft/tags/enchantment/treasure.json data/minecraft/tags/enchantment/exclusive_set/mining.json; do
-                echo "--- $f"; unzip -p "$j" "$f" 2>&1 | tr -d ' \n' | head -c 2500; echo
-              done
-            fi
-          done
+          for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -o 'net/minecraft/world/level/block/Farm[A-Za-z]*\.class'; done | sort -u
+          javap -cp "$CP" -p net.minecraft.server.level.ServerLevel | grep -i "gameEvent"
+          javap -cp "$CP" -p net.minecraft.world.level.LevelAccessor | grep -i "gameEvent"
+          javap -cp "$CP" -p 'net.minecraft.world.level.gameevent.GameEvent$Context' | grep -v lambda
+          javap -cp "$CP" -p net.minecraft.world.level.block.FarmlandBlock 2>&1 | grep -i "fallOn\|turnToDirt\|class"
+          javap -cp "$CP" -p net.minecraft.world.level.block.FarmBlock 2>&1 | grep -i "fallOn\|turnToDirt\|class"
+          javap -cp "$CP" -p -c net.minecraft.world.entity.Entity | grep -E '^  [a-z].*\(|GameEvent.STEP|gameEvent' | grep -B1 "GameEvent.STEP" | head
           exit 0

@@ -27,3 +27,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - The level slider now sets how many bookshelves count (0 up to all): all three offers change exactly as vanilla
   with that many shelves, costs stay 1/2/3 levels and lapis; it starts at the right end, so an untouched table is
   plain vanilla (owner review).
+- E6: nine new enchantments for weapons and ranged – Illager's Bane, Frostbite, Executioner, Ambush, Beheading,
+  Frostshot, Quickdraw, Longshot, Steady Aim – obtainable like vanilla, with short descriptions (EN/DE).

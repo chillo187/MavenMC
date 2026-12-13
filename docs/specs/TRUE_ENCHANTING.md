@@ -1,6 +1,6 @@
 # True Enchanting – specification
 
-_Status: approved by the owner 2026-12-12 (answers in section 9); E0–E4 done, E5 built._
+_Status: approved by the owner 2026-12-12 (answers in section 9); E0–E5 done, E6 built._
 _Owned by the True Enchanting chat (see `docs/status/README.md`)._
 _Owner-facing analysis (German): claude.ai doc "True Enchanting – Analyse der Referenzmods und Konzept"._
 
@@ -78,8 +78,9 @@ Invent nothing beyond the references; own ideas only labelled "EIGENER VORSCHLAG
   in vanilla. Rule-based, so new and modded blocks work without a list. Server setting, default on.
 
 ### 3.5 New enchantments (E6, E7)
-22 enchantments (owner 2026-12-12: core selection as recommended), data-driven 26.3 enchantments generated
-with DataGen, vanilla effect components wherever possible, small Java hooks only where 26.3 has no component.
+22 enchantments (owner 2026-12-12: core selection as recommended), data-driven 26.3 enchantments as data files
+(`data/true_enchanting/enchantment`, like True Combat), vanilla effect components wherever possible, small Java
+hooks only where 26.3 has no component.
 Obtainable like vanilla (table, trades, loot); curses only from loot and fishing.
 
 | # | Id | Item | Max | Effect | Source |
@@ -106,6 +107,16 @@ Obtainable like vanilla (table, trades, loot); curses only from loot and fishing
 | 20 | `counterguard` | shield | II | a successful block strengthens the next melee hit briefly | Reforged |
 | 21 | `fragility_curse` | durability | I | more durability loss | Enchanted! |
 | 22 | `irreparability_curse` | durability | I | cannot be repaired | Enhanced Enchanting |
+
+E6 values (built 2026-12-13, numbers after the reference mods where they have them): Illager's Bane +2.5 per
+level against `#minecraft:illager`; Frostbite/Frostshot 60 frozen ticks per level (at most fully frozen) plus
+Slowness I for 1.5 s per level (own effect type `true_enchanting:freeze`); Executioner +1 damage per level below
+30 % health (condition `true_enchanting:health_below`); Ambush ×1.2/1.4/1.6 against mobs not targeting the attacker
+(condition `true_enchanting:not_targeting_attacker`); Beheading 3 % per level for zombie, skeleton, wither skeleton,
+creeper, piglin and player heads, killed by a player, added to the death drops (Fabric loot event, no head twice);
+Quickdraw draws 15 % faster per level (bow power, pull animation and zoom); Longshot +0.5 per level at 16–32 blocks
+and +1 per level from 32 blocks (condition `true_enchanting:attacker_distance`); Steady Aim −2.5 Multishot spread per
+level (10 → 2.5 at III). All nine are in `#minecraft:non_treasure` (table, trades, loot like vanilla).
 
 `auto_smelt` and the Pickaxe Heater of True Accessories do not stack (smelted drops are not smelted again).
 The 18 optional enchantments and the rejected ones are listed in the owner doc; none is built unless the owner

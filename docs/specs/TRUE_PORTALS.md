@@ -412,12 +412,27 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
   (default 25: the portal's own texture drawn thinly over the picture, like Immersive Portals' nether portal overlay),
   `viewDistance` 2–12 chunks (default 12). Open for the next package: leave out clouds/particles/entities in the
   picture, half resolution (own proposal, approved as an option).
+- Seamless passage (owner 2026-12-13: "walking in must feel like walking on in the other place"; Immersive Portals
+  does the same): for a player who sees through portals, an upright frequency pair in the same dimension is passed
+  without a break. The client moves its own player before a picture is drawn, the moment the eye reaches the entry
+  surface (`ViewPlace.TRIGGER` in front of the portal's middle, through the opening): position, last tick's position,
+  view direction and speed are carried over (`PortalSeamless`, hook at `Camera.update` HEAD), then it sends
+  `SeamlessTravelPayload`. The server (`Seamless`) checks the request (player has the feature on, link exists, both
+  portals upright, its own idea of the player within 4 blocks of the portal, target loaded) and moves its player the
+  same way with `snapTo` + `resetPosition` – no position packet, a correction would jerk the client back. The camera at
+  the other end and the passage use the same step (entry surface → exit surface `ViewPlace.EXIT` behind the other
+  portal's block, where the picture's cut lies), so the picture does not change. The client reports
+  `SeamlessStatePayload(on, render distance)`; for such players `NetherPortalBlock.entityInside` is skipped at these
+  portals on both sides (no waiting time, warp or normal teleport – also in survival), one chunk short of the client's
+  own range so normal travel stays possible at the edge. After a passage the main picture's sections are filled in by
+  hand for 60 pictures while the game works out its visible sections anew. Not seamless: lying portals, vehicles,
+  other dimensions, clients without the picture (Sodium/Iris, setting off) – they travel as before.
 - Range (owner decision 2026-12-13, option A): the client only holds the world inside the player's render distance, so
   the view switches on only while the other portal lies inside it minus 2 chunks (`ViewRange`); farther portals stay
   normal. Seeing over any distance (server loads and sends the area around the other end, client keeps a second copy,
   like Immersive Portals) is a separate package (option B), not decided yet.
 - Known limits of the test: entities near the other end only if the player also sees them; no particles from the other
-  end; one portal per frame; same dimension only; no teleport-seamless walking.
+  end; one portal per frame; same dimension only.
 
 ### TP5a / TP6a – destinations and network (owner 2026-12-12: "build as recommended")
 The designer's row "Destination" (◀ ▶) chooses **Standard** (overworld ↔ nether, same colour, Smart Return, fixed links),

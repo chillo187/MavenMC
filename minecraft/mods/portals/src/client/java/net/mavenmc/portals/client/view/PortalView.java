@@ -12,8 +12,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.mavenmc.portals.TruePortals;
 import net.mavenmc.portals.link.ExitTurn;
 import net.mavenmc.portals.link.PortalBox;
-import net.mavenmc.portals.lying.LyingPortals;
 import net.mavenmc.portals.view.ViewPlace;
+import net.mavenmc.portals.view.ViewPortals;
 import net.mavenmc.portals.view.ViewWindow;
 import net.mavenmc.portals.view.ViewLinksPayload;
 import net.minecraft.client.Camera;
@@ -61,6 +61,8 @@ public final class PortalView {
     private static Vec3 cutPointNow;
     /** For the game test: veil strength in percent instead of the setting's (-1 = the setting). */
     private static int testVeil = -1;
+    private static final int ARRIVAL_FRAMES = 60;
+    private static int arrivalFrames;
     /** For the game test: place the picture without bobbing, tilt and warp, as before 2026-12-13 (comparison). */
     private static boolean testPlainPlacement;
     /** Blocks the opening is taken larger by when picking the sections seen through it. */
@@ -118,6 +120,15 @@ public final class PortalView {
 
     public static void setTestPlainPlacement(boolean plain) {
         testPlainPlacement = plain;
+    }
+
+    /** The player just walked through a portal seamlessly: help the main picture over the next pictures. */
+    public static void arrived() {
+        arrivalFrames = ARRIVAL_FRAMES;
+    }
+
+    public static List<ViewLinksPayload.Link> links() {
+        return links;
     }
 
     public static void setTestVeil(int percent) {
@@ -221,6 +232,10 @@ public final class PortalView {
         if (main == null || main.cullFrustum == null) {
             return;
         }
+        if (arrivalFrames > 0) {
+            arrivalFrames--;
+            fillMainSections(minecraft.levelRenderer, main, minecraft.options.getEffectiveRenderDistance());
+        }
         Vec3 eye = gameRenderer.mainCamera().position();
         ViewLinksPayload.Link best = null;
         double bestDistance = RANGE * RANGE;
@@ -270,7 +285,8 @@ public final class PortalView {
             BlockState toState = portalState(minecraft.level, best.to());
             boolean turned = fromState != null && toState != null && ExitTurn.turns(fromState, toState);
             Vec3 cutNormal = ViewPlace.cutNormal(eye, fromCenter, normal(fromState, best.from()), turned);
-            camera.target(ViewPlace.camera(eye, fromCenter, toCenter, turned), turned ? 90.0F : 0.0F);
+            // Pushed forward by the thickness of the passage, exactly like the player is when walking through (ViewPlace).
+            camera.target(ViewPlace.camera(eye, fromCenter, ViewPlace.passage(toCenter, cutNormal), turned), turned ? 90.0F : 0.0F);
             // The level renderer does not clear its target itself (the game clears the main one each frame).
             RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(0, 0, 0, 1),
                     target.getDepthTexture(), RenderSystem.DEFAULT_DEPTH_CLEAR_VALUE);
@@ -573,6 +589,7 @@ public final class PortalView {
         }
         // The opening where the picture is drawn (just in front of the portal block, on the eye's side), a little larger
         // to be safe.
+        Vec3 passage = ViewPlace.passage(toCenter, cutNormal);
         Vec3 surface = fromCenter.add(faces.scale(Math.signum(side) * QUAD_OFFSET));
         AABB box = aabb(from).inflate(WINDOW_MARGIN);
         Vec3[] corners;
@@ -587,21 +604,23 @@ public final class PortalView {
                     new Vec3(surface.x, box.maxY, box.maxZ), new Vec3(surface.x, box.maxY, box.minZ)};
         }
         for (int i = 0; i < corners.length; i++) {
-            corners[i] = ViewPlace.carry(corners[i], fromCenter, toCenter, turned);
+            corners[i] = ViewPlace.carry(corners[i], fromCenter, passage, turned);
         }
-        return ViewWindow.of(ViewPlace.camera(eye, fromCenter, toCenter, turned), corners,
-                ViewPlace.carry(surface, fromCenter, toCenter, turned), cutNormal,
+        return ViewWindow.of(ViewPlace.camera(eye, fromCenter, passage, turned), corners,
+                ViewPlace.carry(surface, fromCenter, passage, turned), cutNormal,
                 ViewPlace.cutPoint(toCenter, cutNormal));
     }
 
-    private static void collectSections(LevelRenderer levelRenderer, PortalCamera camera, int renderDistance, ViewWindow window) {
+    /**
+     * The sections of the grid around {@code pos} that lie in the frustum (and, if given, behind the opening), nearest
+     * first; sections that still have to be built are handed to the builder.
+     */
+    private static List<SectionRenderDispatcher.RenderSection> gather(LevelRenderer levelRenderer, net.minecraft.client.renderer.culling.Frustum frustum,
+                                                                      Vec3 pos, int radius, ViewWindow window) {
         net.minecraft.client.renderer.ViewArea area = ((net.mavenmc.portals.client.mixin.LevelRendererViewAccessor) levelRenderer)
                 .truePortals$viewArea();
-        net.minecraft.client.renderer.culling.Frustum frustum = camera.getCullFrustum();
-        Vec3 pos = camera.position();
         int cx = net.minecraft.core.SectionPos.blockToSectionCoord(pos.x);
         int cz = net.minecraft.core.SectionPos.blockToSectionCoord(pos.z);
-        int radius = Math.min(renderDistance, Math.min(MAX_SECTION_RADIUS, TruePortals.config().viewDistance()));
         net.minecraft.world.level.Level level = Minecraft.getInstance().level;
         int minY = net.minecraft.core.SectionPos.blockToSectionCoord(level.getMinY());
         int maxY = net.minecraft.core.SectionPos.blockToSectionCoord(level.getMaxY());
@@ -637,12 +656,41 @@ public final class PortalView {
                 }
             }
         }
-        lastSections = found.size();
         found.sort(java.util.Comparator.comparingDouble(section -> section.getRenderOrigin().distToCenterSqr(pos)));
         compileMissing(found, level);
+        return found;
+    }
+
+    private static void collectSections(LevelRenderer levelRenderer, PortalCamera camera, int renderDistance, ViewWindow window) {
+        Vec3 pos = camera.position();
+        int radius = Math.min(renderDistance, Math.min(MAX_SECTION_RADIUS, TruePortals.config().viewDistance()));
+        List<SectionRenderDispatcher.RenderSection> found = gather(levelRenderer, camera.getCullFrustum(), pos, radius, window);
+        lastSections = found.size();
         levelRenderer.visibleSections().addAll(found);
         for (SectionRenderDispatcher.RenderSection section : found) {
             if (section.getRenderOrigin().distToCenterSqr(pos) < 48 * 48) {
+                levelRenderer.nearbyVisibleSections().add(section);
+            }
+        }
+    }
+
+    /**
+     * After a seamless passage the game needs some pictures to work out anew which sections are visible from the new
+     * place; until then the area around the player would be missing. For those pictures the sections in view are added
+     * by hand (the ones the portal showed a moment ago are among them).
+     */
+    private static void fillMainSections(LevelRenderer levelRenderer, CameraRenderState main, int renderDistance) {
+        List<SectionRenderDispatcher.RenderSection> found = gather(levelRenderer, main.cullFrustum, main.pos,
+                Math.min(renderDistance, MAX_SECTION_RADIUS), null);
+        java.util.Set<SectionRenderDispatcher.RenderSection> have = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        have.addAll(levelRenderer.visibleSections());
+        java.util.Set<SectionRenderDispatcher.RenderSection> near = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        near.addAll(levelRenderer.nearbyVisibleSections());
+        for (SectionRenderDispatcher.RenderSection section : found) {
+            if (have.add(section)) {
+                levelRenderer.visibleSections().add(section);
+            }
+            if (section.getRenderOrigin().distToCenterSqr(main.pos) < 48 * 48 && near.add(section)) {
                 levelRenderer.nearbyVisibleSections().add(section);
             }
         }
@@ -700,39 +748,12 @@ public final class PortalView {
         return to;
     }
 
-    /** A portal block of the box (free shapes do not fill it), or null when that part of the world is not loaded here. */
     private static BlockState portalState(net.minecraft.world.level.Level level, PortalBox b) {
-        if (level == null) {
-            return null;
-        }
-        net.minecraft.core.BlockPos.MutableBlockPos pos = new net.minecraft.core.BlockPos.MutableBlockPos();
-        for (int y = b.minY(); y <= b.maxY(); y++) {
-            for (int x = b.minX(); x <= b.maxX(); x++) {
-                for (int z = b.minZ(); z <= b.maxZ(); z++) {
-                    BlockState state = level.getBlockState(pos.set(x, y, z));
-                    if (state.getBlock() instanceof NetherPortalBlock) {
-                        return state;
-                    }
-                }
-            }
-        }
-        return null;
+        return ViewPortals.state(level, b);
     }
 
-    /** The direction a portal's surface faces (unsigned): from its block, else from the shape of its box. */
     private static Vec3 normal(BlockState state, PortalBox b) {
-        if (state != null) {
-            if (LyingPortals.is(state)) {
-                return new Vec3(0, 1, 0);
-            }
-            if (state.hasProperty(NetherPortalBlock.AXIS)) {
-                return state.getValue(NetherPortalBlock.AXIS) == net.minecraft.core.Direction.Axis.X ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
-            }
-        }
-        if (b.minY() == b.maxY() && b.minX() != b.maxX() && b.minZ() != b.maxZ()) {
-            return new Vec3(0, 1, 0);
-        }
-        return b.minZ() == b.maxZ() ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
+        return ViewPortals.normal(state, b);
     }
 
     /** For the game test: where the portal camera stood in the last picture, and whether it was turned. */

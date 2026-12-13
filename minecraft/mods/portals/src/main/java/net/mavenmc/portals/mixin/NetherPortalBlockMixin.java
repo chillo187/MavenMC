@@ -85,6 +85,18 @@ public abstract class NetherPortalBlockMixin {
     }
 
     /**
+     * Seamless passage: a player who sees through this portal walks through it without a break; the usual handling
+     * (waiting time, warp on the client, teleport) is skipped for him here. Both sides, so the client shows no warp.
+     */
+    @Inject(method = "entityInside", at = @At("HEAD"), cancellable = true)
+    private void truePortals$seamless(BlockState state, Level level, BlockPos pos, Entity entity,
+                                      net.minecraft.world.entity.InsideBlockEffectApplier applier, boolean intersects, CallbackInfo ci) {
+        if (net.mavenmc.portals.view.Seamless.suppresses(level, entity, pos)) {
+            ci.cancel();
+        }
+    }
+
+    /**
      * Destinations (TP5a/TP6a) and frequencies (TP8b): a place portal leads to its coordinates, a hub offers its targets,
      * a portal with a code leads to its counterpart in any dimension, or nowhere while the counterpart is missing. Declared before the colour journey so that a cancelled call leaves no journey state behind.
      */

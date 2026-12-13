@@ -74,6 +74,9 @@ public final class TruePortalsClient implements ClientModInitializer {
         LevelRenderEvents.COLLECT_SUBMITS.register(net.mavenmc.portals.client.view.PortalView::collect);
         net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(VIEW_KEY);
         net.mavenmc.portals.client.view.PortalView.setEnabled(TruePortals.config().portalView());
+        net.mavenmc.portals.view.Seamless.clientCheck(net.mavenmc.portals.client.view.PortalSeamless::applies);
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> net.mavenmc.portals.client.view.PortalSeamless.reset());
+        ClientTickEvents.END_CLIENT_TICK.register(net.mavenmc.portals.client.view.PortalSeamless::tick);
         TruePortals.managedConfig().addListener(config -> net.mavenmc.portals.client.view.PortalView.setEnabled(config.portalView()));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (VIEW_KEY.consumeClick()) {

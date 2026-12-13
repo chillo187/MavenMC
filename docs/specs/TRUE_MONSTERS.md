@@ -92,6 +92,26 @@ Names are working names (owner decides later). Spawning and drops: later (owner)
 | Effects | falling dust of mud and dirt, more while charging; mud crumbs where a ball breaks | glow breathes slowly, fireflies drift around it |
 | Sounds | vanilla blaze voice (deeper), mud sounds for throws, hits and impacts | firefly bush hum (ambient), small slime sounds |
 
+## 3d. Monsters 7-9 (owner concept sheets 2026-12-13)
+Owner: three more mobs, attacks and behaviour from the Steckbrief (overview sheet), the look from the detailed
+turnaround sheets. Names are working names (English; German from the Steckbrief in de_de). Spawning and drops: later
+(owner). The Root Biter's overview thumbnail shows a daisy on top, its detailed sheet a tuft of tall grass: built after
+the detailed sheet.
+
+| Topic | Forest Stag (Waldhirsch) | Root Biter (Wurzelbeißer) | Blossom Moth (Blütenmotte) |
+|---|---|---|---|
+| Steckbrief | neutral, small groups, grazes on meadows; ram with the antlers when provoked; stomps the ground and knocks back nearby enemies; grass and leaf particles when moving and stomping | buries itself and camouflages as a plant; bites at the player's feet; dives under the earth and reappears elsewhere; dirt particles digging in and out | peaceful, flies between flowers and over meadows, aggressive when threatened; dive at the target; pollen cloud with brief blindness; yellow pollen particles |
+| Look | brown stag, beige chest, moss cape with drips, moss crosses on shoulder and hip, branching antlers with moss pads and hanging moss, white tail, dark hooves (31 cuboids) | grass-block body with dripping grass, pale eyes, dark mouth with two tusks, tuft of grass blades, four short splayed legs with grass tops (26 cuboids) | fuzzy beige body and head, big dark eyes, bent antennae, six legs, two pairs of flower wings: pink rim, rose petals, yellow centre, green leaf tips, cut-out petal corners (19 cuboids) |
+| Size | 2.0 blocks with antlers; hitbox 1.1 x 1.6 | 0.8 high, 1.1 long; hitbox 0.9 x 0.8 (buried 0.9 x 0.48) | wingspan 1.3; hitbox 0.8 x 0.6 |
+| Texture | read from the sheet's front, side and back views; eyes and nose painted (the reader skips black outlines) | body read from the sheet; tuft, legs, mouth and tusks painted in the sheet's tones | body read from the sheet and snapped to the sheet's palette; wings painted in the palette |
+| Values | 24 health, ram 6, stomp 3, knockback resistance 0.4, speed 0.25, category creature | 12 health, bite 3, speed 0.28, category monster | 8 health, dive 3, flying speed 0.4, category ambient |
+| Behaviour | neutral: whoever hurts one is fought by it and the stags around it, 30 s; keeps within 10 blocks of the nearest stag; grazes on grass now and then (head down 3 s, like the sheep, the grass stays) | hostile (players on sight, and whoever hurts it); with no target it digs in on dirt-like ground (`#minecraft:dirt`) after 5 s and waits as a tuft; comes up when hit or a player steps within 2.5 blocks | neutral like the bee: whoever hurts one is attacked by it and the moths around it, 20 s; visits flowers (`#minecraft:flowers`) within 10 blocks and hovers above them, else flies 1.5-4 blocks over the ground |
+| Attack | ram like the goat: 4-14 blocks away it stamps for 1 s, lowers the antlers and charges; the touch hurts and throws back; every 3 s | bite (melee) | dive: climbs 3 blocks above the target, circles 1-2 s, dives; the touch hurts |
+| Special | stomp: target within 2.6 blocks -> rears up and stomps after 0.5 s, 3 damage and a throw-back within 3.5 blocks (never other stags); every 4 s | tunnel: in a fight every 8-13 s (or sometimes when hurt below 60 %) it digs in, nothing reaches it under the earth for 1.5 s, and it comes up 2-4 blocks from its target | pollen cloud: target within 3 blocks -> claps its wings, yellow dust, Blindness 2.5 s for everything within 3 blocks (never moths); every 8 s |
+| Animations | walk, idle (tail flick, moss sways), graze, stomp, ram; held charge pose | waddle, idle (tuft sways), bite, hidden (legs tucked, tuft sways); the renderer sinks the body into the ground while digging, buried and tunnelling | flutter (always), dive, pollen |
+| Effects | grass and leaf block particles at the hooves while walking, more while charging; a burst on stomps and ram hits; grass bits while grazing | dirt particles of the ground below while digging in and coming out | yellow pollen dust drifting from it; a big cloud for the special |
+| Sounds | vanilla horse (deeper), ravager steps while stamping, iron golem hit for the ram, mace ground smash for the stomp | rooted dirt sounds, fox bite; silent while buried | bat hurt and death, phantom bite, bee pollinate for the cloud |
+
 ## 4. Packages
 - **M1** (2026-12-12): mod skeleton + Magma Monitor complete for the owner's look in game (everything in section 3).
 - **M1b** (2026-12-13, owner feedback): always aggressive, texture closer to the concept (chunky pixels, open cracks,
@@ -105,4 +125,6 @@ Names are working names (owner decides later). Spawning and drops: later (owner)
   and Magma Beetle (section 3b); the kit learns to read a model's texture from the concept sheet's views (section 2).
 - **M3** (2026-12-13, owner: two more monsters after reference pictures): Mud Blaze and Lantern Slime (section 3c);
   the kit learns translucent texels, scale keyframes and a translucent pass in the preview.
+- **M4** (2026-12-13, owner: three more mobs after the Steckbrief): Forest Stag, Root Biter and Blossom Moth
+  (section 3d).
 - Later: spawning, drops, settings; next monsters and bosses.

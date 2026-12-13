@@ -4,7 +4,9 @@ _Owned by the True Monsters chat. Only that chat edits this file._
 **Current:** 0.1.0 in development. M1: mod skeleton and the Magma Monitor (working name, concept "Feuerwaran");
 M2 (2026-12-13): Ash Guardian, Flame Ghost and Magma Beetle after the owner's concept sheets (owner: "check");
 M3 (2026-12-13): Mud Blaze (vanilla blaze model, mud balls) and Lantern Slime (glowing, real light, neutral, swarms of
-up to 3) after the owner's reference pictures - owner check of M3 pending.
+up to 3) after the owner's reference pictures (owner: "Perfekt");
+M4 (2026-12-13): Forest Stag, Root Biter and Blossom Moth after the owner's Steckbrief and concept sheets - owner check
+pending.
 Not released.
 
 ## Requests to other chats
@@ -23,3 +25,5 @@ Not released.
   the concept sheets' views (`Rig`, `View`, `read_concept`, `fill`).
 - 2026-12-13: M3 - Mud Blaze and Lantern Slime (working names); own invisible light block for the slime's light.
 - 2026-12-13: Mud Blaze flower variants (poppy or dandelion at random, saved with the mob).
+- 2026-12-13: M4 - Forest Stag, Root Biter, Blossom Moth (working names) after the Steckbrief: grazing herds, ram and
+  stomp; burying, ambush and tunnelling; flower visits, dive and pollen blindness.

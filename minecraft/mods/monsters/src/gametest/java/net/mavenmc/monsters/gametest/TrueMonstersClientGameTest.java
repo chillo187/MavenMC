@@ -14,16 +14,22 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.loader.api.FabricLoader;
 import net.mavenmc.monsters.ashguardian.AshGuardian;
 import net.mavenmc.monsters.ashguardian.AshGuardians;
+import net.mavenmc.monsters.blossommoth.BlossomMoth;
+import net.mavenmc.monsters.blossommoth.BlossomMoths;
 import net.mavenmc.monsters.flameghost.FlameGhost;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
-import net.mavenmc.monsters.magmabeetle.MagmaBeetle;
-import net.mavenmc.monsters.magmabeetle.MagmaBeetles;
+import net.mavenmc.monsters.foreststag.ForestStag;
+import net.mavenmc.monsters.foreststag.ForestStags;
 import net.mavenmc.monsters.lanternslime.LanternSlime;
 import net.mavenmc.monsters.lanternslime.LanternSlimes;
+import net.mavenmc.monsters.magmabeetle.MagmaBeetle;
+import net.mavenmc.monsters.magmabeetle.MagmaBeetles;
 import net.mavenmc.monsters.magmamonitor.MagmaMonitor;
 import net.mavenmc.monsters.magmamonitor.MagmaMonitors;
 import net.mavenmc.monsters.mudblaze.MudBlaze;
 import net.mavenmc.monsters.mudblaze.MudBlazes;
+import net.mavenmc.monsters.rootbiter.RootBiter;
+import net.mavenmc.monsters.rootbiter.RootBiters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -242,6 +248,68 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             if (!lit) {
                 throw new AssertionError("a Lantern Slime gives no light");
             }
+
+            // The Forest Stag (concept sheet 2026-12-13): turnaround, grazing, the stomp, charging with lowered antlers.
+            world.getServer().runOnServer(server -> command(server, "time set 6000"));
+            context.runOnClient(client -> client.player.setXRot(10.0F));
+            show(context, world, "forest-stag", ForestStags.FOREST_STAG, 5);
+            world.getServer().runOnServer(server -> {
+                face(mob(server), 90.0F);
+                server.overworld().broadcastEntityEvent(mob(server), ForestStag.EVENT_GRAZE);
+            });
+            context.waitTicks(25);
+            dump(context, "forest-stag-graze");
+            world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(mob(server),
+                    ForestStag.EVENT_STOMP));
+            context.waitTicks(8);
+            dump(context, "forest-stag-stomp");
+            world.getServer().runOnServer(server -> ((ForestStag) mob(server)).setCharging(true));
+            context.waitTicks(25);
+            dump(context, "forest-stag-charge");
+
+            // The Root Biter (concept sheet 2026-12-13): turnaround, buried as a tuft of grass, rising, biting.
+            context.runOnClient(client -> client.player.setXRot(22.0F));
+            show(context, world, "root-biter", RootBiters.ROOT_BITER, 3);
+            world.getServer().runOnServer(server -> ((RootBiter) mob(server)).dig(false));
+            context.waitTicks(RootBiter.DIG_TICKS + 10);
+            dump(context, "root-biter-buried");
+            boolean buried = world.getServer().computeOnServer(server -> ((RootBiter) mob(server)).phase()
+                    == RootBiter.Phase.BURIED);
+            if (!buried) {
+                throw new AssertionError("the Root Biter did not bury itself");
+            }
+            world.getServer().runOnServer(server -> ((RootBiter) mob(server)).rise());
+            context.waitTicks(7);
+            dump(context, "root-biter-rising");
+            context.waitTicks(RootBiter.RISE_TICKS);
+            world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(mob(server),
+                    RootBiter.EVENT_BITE));
+            context.waitTicks(4);
+            dump(context, "root-biter-bite");
+
+            // The Blossom Moth (concept sheet 2026-12-13): turnaround in flight, the pollen cloud, the dive.
+            context.runOnClient(client -> client.player.setXRot(20.0F));
+            show(context, world, "blossom-moth", BlossomMoths.BLOSSOM_MOTH, 3);
+            world.getServer().runOnServer(server -> {
+                Mob moth = mob(server);
+                moth.setPos(moth.getX(), moth.getY() + 1.0, moth.getZ());
+                face(moth, 180.0F);
+            });
+            context.waitTicks(10);
+            dump(context, "blossom-moth-flying");
+            world.getServer().runOnServer(server -> {
+                BlossomMoth moth = (BlossomMoth) mob(server);
+                server.overworld().broadcastEntityEvent(moth, BlossomMoth.EVENT_POLLEN);
+                moth.releasePollen(server.overworld());
+            });
+            context.waitTicks(5);
+            dump(context, "blossom-moth-pollen");
+            world.getServer().runOnServer(server -> {
+                face(mob(server), 90.0F);
+                server.overworld().broadcastEntityEvent(mob(server), BlossomMoth.EVENT_DIVE);
+            });
+            context.waitTicks(6);
+            dump(context, "blossom-moth-dive");
         }
         LOGGER.info("[client-gametest] True Monsters: all monsters rendered (turnaround, attacks, glow, light)");
     }

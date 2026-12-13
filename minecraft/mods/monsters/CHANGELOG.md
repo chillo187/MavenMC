@@ -17,6 +17,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   original blaze model with a texture of grass-topped dirt and a vanilla poppy or dandelion on its head (random), hovering like a blaze and
   throwing bursts of three mud balls that hurt and slow; the Lantern Slime - a small, half see-through, glowing plant
   slime that flies slowly, lights up its surroundings for real, forms swarms of up to three and only defends itself.
+- M4: three more creatures after the owner's Steckbrief and concept sheets (working names, English and German): the
+  Forest Stag - a mossy stag that keeps to its group, grazes, rams with its antlers when provoked and stomps enemies
+  back; the Root Biter - a living grass block that buries itself as a tuft of grass, ambushes whoever comes close,
+  bites at the feet and tunnels under the earth to come up next to its target; the Blossom Moth - a moth with flower
+  wings that visits flowers, dives at whoever threatens it and blinds briefly with a pollen cloud.
 ### Changed
 - M1b (owner feedback): the Magma Monitor is always aggressive; texture closer to the concept (chunky pixels, open
   lava cracks, dark face with big glowing eyes, orange jaw and lower flank, big claws); sprawling lizard legs (upper

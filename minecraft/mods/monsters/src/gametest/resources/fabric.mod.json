@@ -9,7 +9,8 @@
   "entrypoints": {
     "fabric-gametest": [
       "net.mavenmc.monsters.gametest.TrueMonstersGameTest",
-      "net.mavenmc.monsters.gametest.MoreMonstersGameTest"
+      "net.mavenmc.monsters.gametest.MoreMonstersGameTest",
+      "net.mavenmc.monsters.gametest.MudAndLanternGameTest"
     ],
     "fabric-client-gametest": [
       "net.mavenmc.monsters.gametest.TrueMonstersClientGameTest"

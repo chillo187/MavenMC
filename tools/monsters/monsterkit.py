@@ -135,15 +135,18 @@ def mat_mul(a, b):
     return [[sum(a[i][k] * b[k][j] for k in range(4)) for j in range(4)] for i in range(4)]
 
 
-def part_matrix(pivot, rot):
-    """ModelPart.translateAndRotate: translate(pivot) * rotationZYX(z, y, x)."""
+def part_matrix(pivot, rot, scale=(1.0, 1.0, 1.0)):
+    """ModelPart.translateAndRotate: translate(pivot) * rotationZYX(z, y, x) * scale."""
     x, y, z = rot
     cx, sx, cy, sy, cz, sz = math.cos(x), math.sin(x), math.cos(y), math.sin(y), math.cos(z), math.sin(z)
     rx = [[1, 0, 0, 0], [0, cx, -sx, 0], [0, sx, cx, 0], [0, 0, 0, 1]]
     ry = [[cy, 0, sy, 0], [0, 1, 0, 0], [-sy, 0, cy, 0], [0, 0, 0, 1]]
     rz = [[cz, -sz, 0, 0], [sz, cz, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
     t = [[1, 0, 0, pivot[0]], [0, 1, 0, pivot[1]], [0, 0, 1, pivot[2]], [0, 0, 0, 1]]
-    return mat_mul(t, mat_mul(rz, mat_mul(ry, rx)))
+    m = mat_mul(t, mat_mul(rz, mat_mul(ry, rx)))
+    if scale != (1.0, 1.0, 1.0):
+        m = mat_mul(m, [[scale[0], 0, 0, 0], [0, scale[1], 0, 0], [0, 0, scale[2], 0], [0, 0, 0, 1]])
+    return m
 
 
 def matrices(parts, pose=None):
@@ -155,9 +158,10 @@ def matrices(parts, pose=None):
     def get(name):
         if name not in cache:
             p = by_name[name]
-            e = pose.get(name, (0, 0, 0, 0, 0, 0))
+            e = tuple(pose.get(name, ())) + (0,) * 9
             m = part_matrix((p.pivot[0] + e[0], p.pivot[1] + e[1], p.pivot[2] + e[2]),
-                            (p.rot[0] + e[3], p.rot[1] + e[4], p.rot[2] + e[5]))
+                            (p.rot[0] + e[3], p.rot[1] + e[4], p.rot[2] + e[5]),
+                            (1.0 + e[6], 1.0 + e[7], 1.0 + e[8]))
             cache[name] = mat_mul(get(p.parent), m)
         return cache[name]
 
@@ -290,7 +294,7 @@ def java_animations(package, class_name, doc, anims):
         out.append(head + (".looping()" if anim.get("loop") else ""))
         for bone, channels in anim["bones"].items():
             for kind, keys in channels.items():
-                fn, key_fn = ("rotation", "r") if kind == "rot" else ("position", "p")
+                fn, key_fn = {"rot": ("rotation", "r"), "pos": ("position", "p"), "scale": ("scale", "s")}[kind]
                 items = [f"{key_fn}({f(k[0])}, {f(k[1])}, {f(k[2])}, {f(k[3])})" for k in keys]
                 rows = [", ".join(items[i:i + 3]) for i in range(0, len(items), 3)]
                 body = ",\n                    ".join(rows)
@@ -310,6 +314,14 @@ def java_animations(package, class_name, doc, anims):
             "        return new AnimationChannel(AnimationChannel.Targets.ROTATION, keyframes);", "    }", "",
             "    private static AnimationChannel position(Keyframe... keyframes) {",
             "        return new AnimationChannel(AnimationChannel.Targets.POSITION, keyframes);", "    }", "}", ""]
+    if any("scale" in channels for anim in anims for channels in anim["bones"].values()):
+        out[-2:-2] = ["",
+                      "    /** Scale keyframe (1 = unchanged), added to the part's rest scale. */",
+                      "    private static Keyframe s(float time, float x, float y, float z) {",
+                      "        return new Keyframe(time, KeyframeAnimations.scaleVec(x, y, z), "
+                      "AnimationChannel.Interpolations.LINEAR);", "    }", "",
+                      "    private static AnimationChannel scale(Keyframe... keyframes) {",
+                      "        return new AnimationChannel(AnimationChannel.Targets.SCALE, keyframes);", "    }"]
     return "\n".join(out)
 
 
@@ -322,7 +334,7 @@ def sample(anim, t, scale=1.0):
     """Pose {bone: (dx, dy, dz, rx, ry, rz)} of an animation at time t, interpolated like the game does."""
     pose = {}
     for bone, channels in anim["bones"].items():
-        v = [0.0] * 6
+        v = [0.0] * 9
         for kind, keys in channels.items():
             i = max([j for j, k in enumerate(keys) if k[0] <= t] or [0])
             n = min(len(keys) - 1, i + 1)
@@ -332,6 +344,9 @@ def sample(anim, t, scale=1.0):
                     p0, p3 = keys[max(0, i - 1)], keys[min(len(keys) - 1, n + 1)]
                     value = _catmullrom(delta, p0[axis + 1], keys[i][axis + 1], keys[n][axis + 1], p3[axis + 1])
                     v[3 + axis] += value * D * scale
+                elif kind == "scale":
+                    value = keys[i][axis + 1] + (keys[n][axis + 1] - keys[i][axis + 1]) * delta
+                    v[6 + axis] += (value - 1.0) * scale
                 else:
                     value = keys[i][axis + 1] + (keys[n][axis + 1] - keys[i][axis + 1]) * delta
                     v[axis] += (-value if axis == 1 else value) * scale
@@ -343,8 +358,9 @@ def merge(*poses):
     out = {}
     for pose in poses:
         for bone, v in pose.items():
-            old = out.get(bone, (0,) * 6)
-            out[bone] = tuple(old[i] + v[i] for i in range(6))
+            v = tuple(v) + (0,) * (9 - len(v))
+            old = out.get(bone, (0,) * 9)
+            out[bone] = tuple(old[i] + v[i] for i in range(9))
     return out
 
 
@@ -652,10 +668,13 @@ def bake(parts, filled, tex_w, tex_h, glows):
                 grid = filled[face_key(part.name, index, face)]
                 for b in range(fh):
                     for a in range(fw):
+                        if grid[b][a] is None:      # transparent texel
+                            continue
                         c = tuple(grid[b][a])
-                        base.putpixel((fu + a, fv + b), c + (255,))
+                        rgba = c if len(c) == 4 else c + (255,)
+                        base.putpixel((fu + a, fv + b), rgba)
                         if glows(part, box, face, c):
-                            glow.putpixel((fu + a, fv + b), c + (255,))
+                            glow.putpixel((fu + a, fv + b), rgba)
     return base, glow
 
 
@@ -713,6 +732,7 @@ def render(parts, tex, yaw, pitch, pose=None, scale=10, size=(900, 600), glow=No
 
     light = np.array([0.25, 1.0, -0.6])
     light /= np.linalg.norm(light)
+    tris = []
     for part in parts:
         m = mats[part.name]
         for box in part.boxes:
@@ -726,12 +746,17 @@ def render(parts, tex, yaw, pitch, pose=None, scale=10, size=(900, 600), glow=No
                 n /= np.linalg.norm(n)
                 shade = 1.0 if night else 0.78 + 0.22 * abs(float(n @ light))
                 for tri in ((0, 1, 2), (0, 2, 3)):
-                    _raster(color, zbuf, texa, [pts[i] for i in tri], [(uvs[i][0] * uv_scale, uvs[i][1] * uv_scale) for i in tri],
-                            shade, scale, w, h)
+                    tris.append(([pts[i] for i in tri], [(uvs[i][0] * uv_scale, uvs[i][1] * uv_scale) for i in tri],
+                                 shade))
+    for pts, uvs, shade in tris:            # opaque texels first, with the depth buffer
+        _raster(color, zbuf, texa, pts, uvs, shade, scale, w, h)
+    # Then translucent texels (like the game's translucent layers): far to near, blended, no depth writes.
+    for pts, uvs, shade in sorted(tris, key=lambda t: sum(q[2] for q in t[0])):
+        _raster(color, zbuf, texa, pts, uvs, shade, scale, w, h, translucent=True)
     return Image.fromarray(np.clip(color, 0, 255).astype(np.uint8))
 
 
-def _raster(color, zbuf, texa, pts, uvs, shade, scale, w, h):
+def _raster(color, zbuf, texa, pts, uvs, shade, scale, w, h, translucent=False):
     sx = [w / 2 + p[0] * scale for p in pts]
     sy = [h * 0.72 - p[1] * scale for p in pts]
     minx, maxx = int(max(0, math.floor(min(sx)))), int(min(w - 1, math.ceil(max(sx))))
@@ -755,9 +780,15 @@ def _raster(color, zbuf, texa, pts, uvs, shade, scale, w, h):
     vi = np.clip(np.floor(v).astype(int), 0, texa.shape[0] - 1)
     texel = texa[vi, ui]
     sub_z = zbuf[miny:maxy + 1, minx:maxx + 1]
-    ok = inside & (texel[..., 3] > 0) & (-z > sub_z)
-    sub_z[ok] = -z[ok]
     sub_c = color[miny:maxy + 1, minx:maxx + 1]
+    if translucent:
+        ok = inside & (texel[..., 3] > 0) & (texel[..., 3] < 255) & (-z > sub_z)
+        a = (texel[..., 3:4] / 255.0)
+        blended = sub_c * (1 - a) + texel[..., :3] * shade * a
+        sub_c[ok] = blended[ok]
+        return
+    ok = inside & (texel[..., 3] >= 255) & (-z > sub_z)
+    sub_z[ok] = -z[ok]
     sub_c[ok] = texel[..., :3][ok] * shade
 
 

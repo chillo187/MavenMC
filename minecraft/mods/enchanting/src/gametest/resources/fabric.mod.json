@@ -8,7 +8,8 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "net.mavenmc.enchanting.gametest.TrueEnchantingGameTest"
+      "net.mavenmc.enchanting.gametest.TrueEnchantingGameTest",
+      "net.mavenmc.enchanting.gametest.NewEnchantmentsGameTest"
     ],
     "fabric-client-gametest": [
       "net.mavenmc.enchanting.gametest.TrueEnchantingClientGameTest"

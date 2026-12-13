@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "true_enchanting:illagers_bane",
+    "true_enchanting:frostbite",
+    "true_enchanting:executioner",
+    "true_enchanting:ambush",
+    "true_enchanting:beheading",
+    "true_enchanting:frostshot",
+    "true_enchanting:quickdraw",
+    "true_enchanting:longshot",
+    "true_enchanting:steady_aim"
+  ]
+}

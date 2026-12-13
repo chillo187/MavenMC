@@ -2,11 +2,14 @@ package net.mavenmc.enchanting;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.mavenmc.core.settings.ManagedConfig;
 import net.mavenmc.enchanting.config.EnchantingConfig;
+import net.mavenmc.enchanting.effect.Beheading;
+import net.mavenmc.enchanting.effect.TrueEnchantments;
 import net.mavenmc.enchanting.network.LevelPayload;
 import net.mavenmc.enchanting.network.RerollPayload;
 import net.mavenmc.enchanting.network.RulesPayload;
@@ -46,6 +49,8 @@ public final class TrueEnchanting implements ModInitializer {
     @Override
     public void onInitialize() {
         config = ManagedConfig.register(MOD_ID, EnchantingConfig.SPEC, EnchantingConfig.SETTINGS);
+        TrueEnchantments.register();
+        LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> Beheading.addHead(context, drops));
 
         PayloadTypeRegistry.serverboundPlay().register(RerollPayload.TYPE, RerollPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(RulesPayload.TYPE, RulesPayload.CODEC);

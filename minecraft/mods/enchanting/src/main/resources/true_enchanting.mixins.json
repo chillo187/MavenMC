@@ -3,6 +3,7 @@
   "package": "net.mavenmc.enchanting.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BowItemMixin",
     "EnchantingTableBlockEntityMixin",
     "EnchantingTableBlockMixin",
     "EnchantmentMenuAccessor",

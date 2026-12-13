@@ -3,9 +3,11 @@
   "package": "net.mavenmc.enchanting.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AbstractClientPlayerMixin",
     "EnchantmentScreenMixin",
     "GrindstoneScreenMixin",
-    "ItemEnchantmentsMixin"
+    "ItemEnchantmentsMixin",
+    "UseDurationMixin"
   ],
   "injectors": {
     "defaultRequire": 1

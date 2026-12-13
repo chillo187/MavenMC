@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "true_monsters:item/mud_blaze_spawn_egg"
+  }
+}

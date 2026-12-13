@@ -74,6 +74,24 @@ German only in de_de. Spawning and drops: later (owner).
 | Effects | glow pulses, full during the shockwave; drifting ash, embers from the crystals | glow flickers; small flames from the flame below, a little smoke | glow pulses; a small flame from the dome now and then |
 | Sounds | vanilla iron golem (deeper), ravager roar for the shockwave | vanilla blaze (higher, quieter) | vanilla spider (higher) |
 
+## 3c. Monsters 5-6 (owner reference pictures 2026-12-13)
+Names are working names (owner decides later). Spawning and drops: later (owner).
+
+| Topic | Mud Blaze (Schlamm-Blaze) | Lantern Slime (Laternenschleim) |
+|---|---|---|
+| Owner note | use the original blaze model and change only the texture; earth/mud attack instead of fire | small, green, half see-through, flying, glowing lantern plant slimes; neutral, give light, swarms of up to 3 when several spawn, slow, atmospheric |
+| Model | the vanilla blaze mesh, rendered by the vanilla `BlazeModel` (same parts, texture offsets and animation), plus the picture's flower: two crossed flat planes on the head like a vanilla flower | translucent shell 8 x 10 x 8 with four glowing seed cubes inside, a crown of eight flat leaves, a curled stem on top, two lobes underneath |
+| Texture | read from the picture per texel (head front, four rods, flower; `mud_blaze_concept.json`): grass-topped dirt, white eyes, red flower | painted after the picture in its colours (a night shot with a shader, no turnaround); shell half transparent |
+| Rendering | normal light (no blaze glow) | inner parts, glow layer for seeds and lobes, glowing translucent shell (like the vanilla slime's outer layer) |
+| Values | the vanilla blaze's: 20 health, 6 melee, speed 0.23, follow range 48; not immune to fire, does not mind water | 8 health, bump 2, flying speed 0.12 (slow), category ambient |
+| Behaviour | hostile; like the vanilla blaze it hovers, sinks slowly and rises to its target | neutral: whoever hurts one is bumped by it and the Lantern Slimes around it (like bees) for 20 s |
+| Attack | the blaze's timing: 3 s charge (mud crumbles), three mud balls 0.3 s apart, 5 s rest; close up a body hit. Mud ball: thrown in an arc like the snowball, 4 damage and Slowness II for 3 s, breaks into mud crumbs, never changes blocks | bump (squash and lunge) |
+| Movement | like the vanilla blaze | flies like the allay (`FlyingMoveControl`, `FlyingPathNavigation`), drifts 2-5 blocks above the ground, no fall damage |
+| Light | - | real light level 12: an invisible, replaceable light block without collision or drops (`true_monsters:lantern_light`) where it floats, only placed into air, moved with it, removed when it dies; every block checks each second that a slime still claims it and removes itself otherwise |
+| Swarm | - | slimes within 12 blocks join an existing swarm first, else pair up; a leader with at most two followers that float around it; not saved, re-formed after loading |
+| Effects | falling dust of mud and dirt, more while charging; mud crumbs where a ball breaks | glow breathes slowly, fireflies drift around it |
+| Sounds | vanilla blaze voice (deeper), mud sounds for throws, hits and impacts | firefly bush hum (ambient), small slime sounds |
+
 ## 4. Packages
 - **M1** (2026-12-12): mod skeleton + Magma Monitor complete for the owner's look in game (everything in section 3).
 - **M1b** (2026-12-13, owner feedback): always aggressive, texture closer to the concept (chunky pixels, open cracks,
@@ -85,4 +103,6 @@ German only in de_de. Spawning and drops: later (owner).
   (79 cuboids).
 - **M2** (2026-12-13, owner: three more monsters at once, "work thoroughly from the start"): Ash Guardian, Flame Ghost
   and Magma Beetle (section 3b); the kit learns to read a model's texture from the concept sheet's views (section 2).
+- **M3** (2026-12-13, owner: two more monsters after reference pictures): Mud Blaze and Lantern Slime (section 3c);
+  the kit learns translucent texels, scale keyframes and a translucent pass in the preview.
 - Later: spawning, drops, settings; next monsters and bosses.

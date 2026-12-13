@@ -18,8 +18,12 @@ import net.mavenmc.monsters.flameghost.FlameGhost;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
 import net.mavenmc.monsters.magmabeetle.MagmaBeetle;
 import net.mavenmc.monsters.magmabeetle.MagmaBeetles;
+import net.mavenmc.monsters.lanternslime.LanternSlime;
+import net.mavenmc.monsters.lanternslime.LanternSlimes;
 import net.mavenmc.monsters.magmamonitor.MagmaMonitor;
 import net.mavenmc.monsters.magmamonitor.MagmaMonitors;
+import net.mavenmc.monsters.mudblaze.MudBlaze;
+import net.mavenmc.monsters.mudblaze.MudBlazes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -171,8 +175,62 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             if (!shockwave) {
                 throw new AssertionError("the client did not see the shockwave state");
             }
+
+            // The Mud Blaze (2026-12-13): turnaround, charging (mud crumbles), a mud ball in flight.
+            world.getServer().runOnServer(server -> command(server, "time set 6000"));
+            show(context, world, "mud-blaze", MudBlazes.MUD_BLAZE, 4);
+            world.getServer().runOnServer(server -> ((MudBlaze) mob(server)).setCharged(true));
+            context.waitTicks(20);
+            dump(context, "mud-blaze-charged");
+            world.getServer().runOnServer(server -> {
+                MudBlaze blaze = (MudBlaze) mob(server);
+                blaze.setCharged(false);
+                face(blaze, 180.0F);
+                blaze.throwMudBall(server.getPlayerList().getPlayers().getFirst());
+            });
+            context.waitTicks(4);
+            dump(context, "mud-blaze-throw");
+
+            // The Lantern Slimes (2026-12-13): a swarm of three floating at different heights, by day and by night
+            // (their own light on the ground around them).
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                for (Mob old : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24))) {
+                    old.discard();
+                }
+                float[][] spots = {{-1.3F, 0.9F, 0.0F}, {0.4F, 1.5F, 0.7F}, {1.4F, 1.1F, -0.4F}};
+                for (float[] spot : spots) {
+                    BlockPos pos = player.blockPosition().south(4);
+                    LanternSlime slime = LanternSlimes.LANTERN_SLIME.create(player.level(), EntitySpawnReason.COMMAND);
+                    if (slime == null) {
+                        throw new AssertionError("Lantern Slime could not be created");
+                    }
+                    slime.setPos(pos.getX() + 0.5 + spot[0], pos.getY() + spot[1], pos.getZ() + 0.5 + spot[2]);
+                    slime.setNoAi(true);
+                    face(slime, 160.0F + spot[0] * 20.0F);
+                    player.level().addFreshEntity(slime);
+                }
+            });
+            context.runOnClient(client -> client.player.setXRot(8.0F));
+            context.waitTicks(30);
+            dump(context, "lantern-slimes-day");
+            world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(mob(server),
+                    LanternSlime.EVENT_BUMP));
+            context.waitTicks(3);
+            dump(context, "lantern-slimes-bump");
+            world.getServer().runOnServer(server -> command(server, "time set 18000"));
+            context.waitTicks(40);
+            dump(context, "lantern-slimes-night");
+            boolean lit = world.getServer().computeOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                return player.level().getEntitiesOfClass(LanternSlime.class, player.getBoundingBox().inflate(16))
+                        .stream().allMatch(slime -> slime.lightPos() != null);
+            });
+            if (!lit) {
+                throw new AssertionError("a Lantern Slime gives no light");
+            }
         }
-        LOGGER.info("[client-gametest] True Monsters: all four monsters rendered (turnaround, attacks, glow)");
+        LOGGER.info("[client-gametest] True Monsters: all monsters rendered (turnaround, attacks, glow, light)");
     }
 
     /** Replaces the monster in front of the player and takes the turnaround shots of the new one. */

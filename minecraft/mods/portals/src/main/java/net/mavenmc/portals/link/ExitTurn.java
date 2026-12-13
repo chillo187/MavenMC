@@ -15,7 +15,8 @@ public final class ExitTurn {
     private ExitTurn() {
     }
 
-    private static boolean turns(BlockState from, BlockState to) {
+    /** Whether travelling between these two portal blocks turns by a quarter (both upright, different axes). */
+    public static boolean turns(BlockState from, BlockState to) {
         return from.getBlock() instanceof NetherPortalBlock && to.getBlock() instanceof NetherPortalBlock
                 && !LyingPortals.is(from) && !LyingPortals.is(to)
                 && from.hasProperty(NetherPortalBlock.AXIS) && to.hasProperty(NetherPortalBlock.AXIS)
@@ -29,6 +30,11 @@ public final class ExitTurn {
 
     /** The motion at the exit (turned like the view). */
     public static Vec3 motion(BlockState from, BlockState to, Vec3 motion) {
-        return turns(from, to) ? new Vec3(-motion.z, motion.y, motion.x) : motion;
+        return turns(from, to) ? quarter(motion) : motion;
+    }
+
+    /** A direction or offset turned like the view at the exit (yaw + 90°). */
+    public static Vec3 quarter(Vec3 v) {
+        return new Vec3(-v.z, v.y, v.x);
     }
 }

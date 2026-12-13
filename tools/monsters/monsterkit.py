@@ -884,9 +884,10 @@ def run(monster, argv):
         start, end = "        // <generated-layer>\n", "        // </generated-layer>\n"
         a, b = s.index(start) + len(start), s.index(end)
         model.write_text(s[:a] + java_layer(parts, monster.TEX_W, monster.TEX_H) + "\n" + s[b:])
-        (client / f"{monster.CLASS}Animations.java").write_text(java_animations(
-            f"net.mavenmc.monsters.client.{monster.PACKAGE}", f"{monster.CLASS}Animations", monster.ANIMATION_DOC,
-            monster.animations()))
+        if hasattr(monster, "animations"):       # a monster animated by a vanilla model has no keyframe file
+            (client / f"{monster.CLASS}Animations.java").write_text(java_animations(
+                f"net.mavenmc.monsters.client.{monster.PACKAGE}", f"{monster.CLASS}Animations", monster.ANIMATION_DOC,
+                monster.animations()))
     if "preview" in argv:
         i = argv.index("preview")
         out = Path(argv[i + 1] if len(argv) > i + 1 and argv[i + 1] not in ("nojava", "read") else "/tmp/monster_preview")

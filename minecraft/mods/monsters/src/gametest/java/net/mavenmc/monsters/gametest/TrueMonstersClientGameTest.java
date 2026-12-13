@@ -16,6 +16,10 @@ import net.mavenmc.monsters.ashguardian.AshGuardian;
 import net.mavenmc.monsters.ashguardian.AshGuardians;
 import net.mavenmc.monsters.blossommoth.BlossomMoth;
 import net.mavenmc.monsters.blossommoth.BlossomMoths;
+import net.mavenmc.monsters.carnivorousplant.CarnivorousPlant;
+import net.mavenmc.monsters.carnivorousplant.CarnivorousPlants;
+import net.mavenmc.monsters.dryad.Dryad;
+import net.mavenmc.monsters.dryad.Dryads;
 import net.mavenmc.monsters.flameghost.FlameGhost;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
 import net.mavenmc.monsters.forestspider.ForestSpider;
@@ -454,6 +458,37 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
             dump(context, "ghost-stump-swing");
+
+            // The Dryad (concept sheet 2026-12-13): turnaround, the archer drawing her bow (like a skeleton), the
+            // swordswoman with arms raised (like a wither skeleton).
+            show(context, world, "dryad", Dryads.DRYAD, 4);
+            world.getServer().runOnServer(server -> {
+                Dryad dryad = (Dryad) mob(server);
+                face(dryad, 160.0F);
+                dryad.setArcher(true);
+                dryad.setAggressive(true);
+            });
+            context.waitTicks(10);
+            dump(context, "dryad-archer-aiming");
+            world.getServer().runOnServer(server -> {
+                Dryad dryad = (Dryad) mob(server);
+                face(dryad, 200.0F);
+                dryad.setArcher(false);
+                dryad.setAggressive(true);
+            });
+            context.waitTicks(10);
+            dump(context, "dryad-sword");
+
+            // The Carnivorous Plant (concept sheet 2026-12-13): turnaround, rearing back, snapping forward.
+            show(context, world, "carnivorous-plant", CarnivorousPlants.CARNIVOROUS_PLANT, 5);
+            world.getServer().runOnServer(server -> face(mob(server), 90.0F));
+            context.waitTicks(10);
+            world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(mob(server),
+                    CarnivorousPlant.EVENT_SNAP));
+            context.waitTicks(9);
+            dump(context, "carnivorous-plant-windup");
+            context.waitTicks(4);
+            dump(context, "carnivorous-plant-snap");
         }
         LOGGER.info("[client-gametest] True Monsters: all monsters rendered (turnaround, attacks, glow, light)");
     }

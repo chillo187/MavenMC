@@ -4,6 +4,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.mavenmc.monsters.ashguardian.AshGuardians;
 import net.mavenmc.monsters.blossommoth.BlossomMoths;
+import net.mavenmc.monsters.carnivorousplant.CarnivorousPlants;
+import net.mavenmc.monsters.dryad.Dryads;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
 import net.mavenmc.monsters.forestspider.ForestSpiders;
 import net.mavenmc.monsters.foreststag.ForestStags;
@@ -46,6 +48,8 @@ public final class TrueMonsters implements ModInitializer {
         BlossomMoths.register();
         ForestSpiders.register();
         GhostStumps.register();
+        Dryads.register();
+        CarnivorousPlants.register();
         // Spawn eggs sit in the vanilla spawn egg tab, like every other mob's.
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> {
             output.accept(MagmaMonitors.spawnEgg);
@@ -59,6 +63,8 @@ public final class TrueMonsters implements ModInitializer {
             output.accept(BlossomMoths.spawnEgg);
             output.accept(ForestSpiders.spawnEgg);
             output.accept(GhostStumps.spawnEgg);
+            output.accept(Dryads.spawnEgg);
+            output.accept(CarnivorousPlants.spawnEgg);
         });
         LOGGER.info("[{}] Common initialization complete.", MOD_ID);
     }

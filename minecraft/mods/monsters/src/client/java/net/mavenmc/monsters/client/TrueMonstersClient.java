@@ -5,10 +5,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.mavenmc.monsters.ashguardian.AshGuardians;
 import net.mavenmc.monsters.blossommoth.BlossomMoths;
+import net.mavenmc.monsters.carnivorousplant.CarnivorousPlants;
 import net.mavenmc.monsters.client.ashguardian.AshGuardianModel;
 import net.mavenmc.monsters.client.ashguardian.AshGuardianRenderer;
 import net.mavenmc.monsters.client.blossommoth.BlossomMothModel;
 import net.mavenmc.monsters.client.blossommoth.BlossomMothRenderer;
+import net.mavenmc.monsters.client.carnivorousplant.CarnivorousPlantModel;
+import net.mavenmc.monsters.client.carnivorousplant.CarnivorousPlantRenderer;
+import net.mavenmc.monsters.client.dryad.DryadModel;
+import net.mavenmc.monsters.client.dryad.DryadRenderer;
 import net.mavenmc.monsters.client.flameghost.FlameGhostModel;
 import net.mavenmc.monsters.client.flameghost.FlameGhostRenderer;
 import net.mavenmc.monsters.client.forestspider.ForestSpiderModel;
@@ -26,6 +31,7 @@ import net.mavenmc.monsters.client.magmamonitor.MagmaMonitorRenderer;
 import net.mavenmc.monsters.client.mudblaze.MudBlazeRenderer;
 import net.mavenmc.monsters.client.rootbiter.RootBiterModel;
 import net.mavenmc.monsters.client.rootbiter.RootBiterRenderer;
+import net.mavenmc.monsters.dryad.Dryads;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
 import net.mavenmc.monsters.forestspider.ForestSpiders;
 import net.mavenmc.monsters.foreststag.ForestStags;
@@ -64,5 +70,9 @@ public final class TrueMonstersClient implements ClientModInitializer {
         EntityRendererRegistry.register(ForestSpiders.SPIDER_THREAD, ThrownItemRenderer::new);
         ModelLayerRegistry.registerModelLayer(GhostStumpModel.LAYER, GhostStumpModel::createBodyLayer);
         EntityRendererRegistry.register(GhostStumps.GHOST_STUMP, GhostStumpRenderer::new);
+        ModelLayerRegistry.registerModelLayer(DryadModel.LAYER, DryadModel::createBodyLayer);
+        EntityRendererRegistry.register(Dryads.DRYAD, DryadRenderer::new);
+        ModelLayerRegistry.registerModelLayer(CarnivorousPlantModel.LAYER, CarnivorousPlantModel::createBodyLayer);
+        EntityRendererRegistry.register(CarnivorousPlants.CARNIVOROUS_PLANT, CarnivorousPlantRenderer::new);
     }
 }

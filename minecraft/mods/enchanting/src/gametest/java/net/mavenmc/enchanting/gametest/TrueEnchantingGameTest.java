@@ -184,7 +184,10 @@ public final class TrueEnchantingGameTest {
 
         LevelChoice.choose(player, 0);
         check(holder.trueEnchanting$chosenShelves().get() == 1, "chosen count not stored");
-        check(menu.costs[2] <= 8, "without shelves the third offer is at most 8, is " + menu.costs[2]);
+        check(menu.costs[2] <= 8, "without shelves the third offer is at most 8, is " + java.util.Arrays.toString(menu.costs)
+                + " chosen=" + holder.trueEnchanting$chosenShelves().get() + " max=" + holder.trueEnchanting$maxShelves().get()
+                + " levelChoice=" + net.mavenmc.enchanting.TrueEnchanting.config().levelChoice()
+                + " open=" + (player.containerMenu == menu) + " item=" + menu.getSlot(0).getItem());
         check(menu.costs[0] >= 1 && menu.costs[0] <= 3, "first offer without shelves: " + menu.costs[0]);
 
         LevelChoice.choose(player, 99);

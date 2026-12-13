@@ -97,7 +97,7 @@ abstract class EnchantmentMenuMixin extends AbstractContainerMenu implements Lev
     @ModifyArg(method = "lambda$slotsChanged$0", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getEnchantmentCost(Lnet/minecraft/util/RandomSource;IILnet/minecraft/world/item/ItemStack;)I"),
             index = 2)
-    private int trueEnchanting$chosenShelves(int counted) {
+    private int trueEnchanting$shelvesForOffers(int counted) {
         return LevelChoice.shelvesForOffers((EnchantmentMenu) (Object) this, counted);
     }
 

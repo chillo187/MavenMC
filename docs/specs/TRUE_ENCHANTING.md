@@ -1,6 +1,6 @@
 # True Enchanting – specification
 
-_Status: approved by the owner 2026-12-12 (answers in section 9); E0–E5 done, E6 built._
+_Status: approved by the owner 2026-12-12 (answers in section 9); E0–E5 done, E6 and E7 built (all 22 enchantments)._
 _Owned by the True Enchanting chat (see `docs/status/README.md`)._
 _Owner-facing analysis (German): claude.ai doc "True Enchanting – Analyse der Referenzmods und Konzept"._
 
@@ -117,6 +117,18 @@ creeper, piglin and player heads, killed by a player, added to the death drops (
 Quickdraw draws 15 % faster per level (bow power, pull animation and zoom); Longshot +0.5 per level at 16–32 blocks
 and +1 per level from 32 blocks (condition `true_enchanting:attacker_distance`); Steady Aim −2.5 Multishot spread per
 level (10 → 2.5 at III). All nine are in `#minecraft:non_treasure` (table, trades, loot like vanilla).
+
+E7 values (built 2026-12-13): Replenish replants a ripe crop (wheat, carrots, potatoes, beetroot, nether wart)
+with one seed from the inventory; Auto Smelt uses the game's smelting recipes on block drops (rare, not with Silk
+Touch, no furnace experience); Vein Miner mines 4/8/12 connected ores of the same block (`#c:ores`) while
+sneaking, each like a normal break; Steadfast +0.1 knockback resistance per level; Cushioning protection 3 per
+level against flying into walls; Featherstep 25 % per level that a footstep causes no vibration; Silk Step stops
+farmland trampling and big dripleaf tilting; Last Stand Resistance II for 2/3/4 s at a quarter health, 60 s
+cooldown; Smartstop slows gliding to 90 % per tick while sneaking (client side, where vanilla computes flight);
+Glider keeps 98/96/94 % of the sinking speed per tick; Counterguard Strength I for 1.5/3 s after a shield block
+(simplified from "next hit"); Curse of Fragility doubles durability loss; Curse of Irreparability blocks anvil
+repair (material or second item) and grindstone combining, not with Mending. The two curses are only in loot and
+fishing (`#minecraft:curse`, `treasure`, `on_random_loot`).
 
 `auto_smelt` and the Pickaxe Heater of True Accessories do not stack (smelted drops are not smelted again).
 The 18 optional enchantments and the rejected ones are listed in the owner doc; none is built unless the owner

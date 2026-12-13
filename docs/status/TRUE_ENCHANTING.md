@@ -3,7 +3,7 @@ _Owned by the True Enchanting chat. Only that chat edits this file._
 
 **Current:** 0.1.0 in development. Spec approved 2026-12-12 (`docs/specs/TRUE_ENCHANTING.md`). E0 (mod
 skeleton) in `main`; E1 descriptions reworked after the owner review (short, no values, no max level); E2a (reroll button,
-descriptions on table hints) checked by the owner; E2b (items stay in the table) checked by the owner; E4 (grindstone disenchanting) checked by the owner; E3 (level slider) checked by the owner; E5 (Enchanter Fix) built, owner check pending; level slider reworked 2026-12-13 (shelf count) checked by the owner; E6 (enchantments 1–9) built, owner check pending. Next: E7 enchantments 10–22. Not released.
+descriptions on table hints) checked by the owner; E2b (items stay in the table) checked by the owner; E4 (grindstone disenchanting) checked by the owner; E3 (level slider) checked by the owner; E5 (Enchanter Fix) built, owner check pending; level slider reworked 2026-12-13 (shelf count) checked by the owner; E6 and E7 (all 22 enchantments) built, owner checks them together later. Next: E8 book look (owner details first). Not released.
 
 ## Requests to other chats
 - (none)
@@ -11,7 +11,7 @@ descriptions on table hints) checked by the owner; E2b (items stay in the table)
 ## Notes for other chats
 - True Combat: our descriptions for `true_combat:acrobat`, `longfooted` and `stamina` live in our lang files;
   True Combat needs no change.
-- True Accessories: the `auto_smelt` enchantment (E7) does not stack with the Pickaxe Heater.
+- True Accessories: `auto_smelt` (E7) smelts block drops with the game's smelting recipes in the Fabric loot drop event; drops the Pickaxe Heater already smelted have no recipe and stay, so both never double. No change needed in True Accessories.
 
 ## History
 - 2026-12-12: chat started; 13 reference mods analysed (owner doc "True Enchanting – Analyse der Referenzmods und
@@ -33,3 +33,7 @@ descriptions on table hints) checked by the owner; E2b (items stay in the table)
 - 2026-12-13: owner checked the slider rework. E6 built: nine enchantments as data files plus small Java parts
   (freeze effect, three conditions, Beheading via the Fabric loot drop event, Quickdraw mixins for bow power,
   pull animation and zoom). Next: E7 (enchantments 10–22).
+- 2026-12-13: E7 built on the owner's request ("alle weiteren Verzauberungen", checked together later): 13
+  enchantments; Java parts: block break event (Replenish, Vein Miner), loot drop event (Auto Smelt), damage event
+  (Last Stand, Counterguard), client tick (Smartstop, Glider), mixins for Featherstep (game events), Silk Step
+  (farmland, big dripleaf) and the Curse of Irreparability (anvil, grindstone).

@@ -1,6 +1,7 @@
 package net.mavenmc.monsters.client.frilllizard;
 
 import net.mavenmc.monsters.TrueMonsters;
+import net.mavenmc.monsters.frilllizard.FrillLizard;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -25,8 +26,6 @@ public class FrillLizardModel extends EntityModel<FrillLizardRenderState> {
     /** Neck lean: up and forward as on the sheet when it stands, almost flat forward when it runs. */
     private static final float NECK_UP = 38.0F * Mth.DEG_TO_RAD;
     private static final float NECK_FLAT = 82.0F * Mth.DEG_TO_RAD;
-    /** Running it presses its body this many pixels lower, over its bent legs. */
-    private static final float RUN_DROP = 3.0F;
     /** The fan folds back by up to this much when it runs, and its spikes close up towards each other. */
     private static final float FAN_FOLD = 40.0F * Mth.DEG_TO_RAD;
     private static final float FAN_CLOSE = 0.35F;
@@ -71,7 +70,7 @@ public class FrillLizardModel extends EntityModel<FrillLizardRenderState> {
         neck.xRot += lean;
         neck.yRot += state.yRot * Mth.DEG_TO_RAD * 0.5F * (1.0F - run);
         head.xRot += -lean + state.xRot * Mth.DEG_TO_RAD * 0.5F;
-        body.y += RUN_DROP * run;
+        body.y += FrillLizard.RUN_DROP_PIXELS * run;             // saddle and rider go down with it
         // The fan: open when it stands (breathing slowly), opening and folding with its steps while it walks, folded
         // back when it runs.
         float breathe = 0.12F * (0.5F + 0.5F * Mth.sin(state.ageInTicks * 0.08F));

@@ -15,6 +15,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -38,7 +40,8 @@ import net.minecraft.world.phys.Vec3;
  * The Frill Lizard (working name; owner concept sheet 2026-12-13): a big, long lizard with a fan of blue-green
  * spikes around its head that can be tamed and ridden. Owner 2026-12-13:
  * <ul>
- * <li>neutral and very fast; it runs away from players who do not sneak up on it ({@link FleePlayerGoal});</li>
+ * <li>neutral and very fast; it runs away from players who do not sneak up on it, not from players in creative mode
+ * ({@link FleePlayerGoal});</li>
  * <li>attacked, it spits at the attacker - poison and blindness for 20 s ({@link LizardSpit}) - flees very fast and
  * buries itself in the ground or in a wall, and is gone (despawns);</li>
  * <li>tamed with golden carrots: each one has a 10 % chance; tamed, it no longer runs away or buries itself;</li>
@@ -61,6 +64,10 @@ public class FrillLizard extends TamableAnimal {
     public static final byte BURROW_GROUND = 1;
     public static final byte BURROW_WALL = 2;
     static final double FLEE_SPEED = 2.0;
+    /** It is drawn this much larger than its model (owner 2026-12-13: about 20 % bigger). */
+    public static final float RENDER_SCALE = 1.15F;
+    /** Running, it presses its body this many model pixels lower; saddle and rider go down with it. */
+    public static final float RUN_DROP_PIXELS = 3.0F;
 
     private static final EntityDataAccessor<Boolean> DATA_SADDLE = SynchedEntityData.defineId(FrillLizard.class,
             EntityDataSerializers.BOOLEAN);
@@ -125,9 +132,13 @@ public class FrillLizard extends TamableAnimal {
         return burrowMode() != BURROW_NONE;
     }
 
-    /** Whether it runs from this player: untamed, from anyone who does not sneak (spectators aside). */
+    /**
+     * Whether it runs from this player: untamed, from anyone in survival or adventure who does not sneak (owner
+     * 2026-12-13: not from players in creative mode).
+     */
     public boolean fearsPlayer(Player player) {
-        return !isTame() && !player.isShiftKeyDown() && !player.isSpectator() && player.isAlive();
+        return !isTame() && !player.isShiftKeyDown() && !player.isSpectator() && !player.isCreative()
+                && player.isAlive();
     }
 
     // ------------------------------------------------------------------ taming, saddle, riding
@@ -207,6 +218,13 @@ public class FrillLizard extends TamableAnimal {
     protected Vec3 getRiddenInput(Player player, Vec3 travelVector) {
         float forward = player.zza <= 0.0F ? player.zza * 0.25F : player.zza;
         return new Vec3(player.xxa * 0.5F, 0.0, forward);
+    }
+
+    /** The rider sits on the saddle and goes down with the body when it runs low (owner 2026-12-13). */
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+        float drop = RUN_DROP_PIXELS / 16.0F * RENDER_SCALE * runAmount(walkAnimation.speed());
+        return super.getPassengerAttachmentPoint(passenger, dimensions, scale).subtract(0.0, drop * scale, 0.0);
     }
 
     @Override

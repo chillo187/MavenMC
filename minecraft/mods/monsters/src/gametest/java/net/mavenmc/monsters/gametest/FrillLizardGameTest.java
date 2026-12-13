@@ -27,7 +27,7 @@ public final class FrillLizardGameTest {
         return helper.spawnWithNoFreeWill(type, x, 1, z);
     }
 
-    /** Neutral: it never hunts; it runs from players who do not sneak, not from those who sneak up on it. */
+    /** Neutral: it never hunts; it runs from players who do not sneak, not from those who sneak or play creative. */
     @GameTest
     public void frillLizardFearsOnlyPlayersWhoDoNotSneak(GameTestHelper helper) {
         FrillLizard lizard = helper.spawn(FrillLizards.FRILL_LIZARD, 2.5F, 1.0F, 2.5F);
@@ -36,6 +36,8 @@ public final class FrillLizardGameTest {
         helper.assertTrue(lizard.fearsPlayer(player), "it does not run from a walking player");
         player.setShiftKeyDown(true);
         helper.assertTrue(!lizard.fearsPlayer(player), "it runs from a sneaking player");
+        Player creative = helper.makeMockPlayer(GameType.CREATIVE);
+        helper.assertTrue(!lizard.fearsPlayer(creative), "it runs from a player in creative mode");
         helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(FrillLizards.spawnEgg), FrillLizards.FRILL_LIZARD),
                 "spawn egg");
         helper.succeed();

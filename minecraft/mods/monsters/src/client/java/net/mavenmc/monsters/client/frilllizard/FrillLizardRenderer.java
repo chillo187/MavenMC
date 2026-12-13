@@ -1,8 +1,8 @@
 package net.mavenmc.monsters.client.frilllizard;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.mavenmc.monsters.TrueMonsters;
 import net.mavenmc.monsters.frilllizard.FrillLizard;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
@@ -12,7 +12,6 @@ import net.minecraft.resources.Identifier;
  * than its model (owner 2026-12-13: about 20 % bigger, above all longer - the model itself also grew longer).
  */
 public class FrillLizardRenderer extends MobRenderer<FrillLizard, FrillLizardRenderState, FrillLizardModel> {
-    public static final float SCALE = 1.15F;
     private static final Identifier TEXTURE = TrueMonsters.id("textures/entity/frill_lizard/frill_lizard.png");
 
     public FrillLizardRenderer(EntityRendererProvider.Context context) {
@@ -35,7 +34,7 @@ public class FrillLizardRenderer extends MobRenderer<FrillLizard, FrillLizardRen
 
     @Override
     protected void scale(FrillLizardRenderState state, PoseStack poseStack) {
-        poseStack.scale(SCALE, SCALE, SCALE);
+        poseStack.scale(FrillLizard.RENDER_SCALE, FrillLizard.RENDER_SCALE, FrillLizard.RENDER_SCALE);
     }
 
     @Override

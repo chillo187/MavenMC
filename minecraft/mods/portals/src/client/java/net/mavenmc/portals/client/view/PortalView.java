@@ -10,7 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.mavenmc.portals.TruePortals;
+import net.mavenmc.portals.link.ExitTurn;
 import net.mavenmc.portals.link.PortalBox;
+import net.mavenmc.portals.lying.LyingPortals;
+import net.mavenmc.portals.view.ViewPlace;
 import net.mavenmc.portals.view.ViewLinksPayload;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -26,6 +29,8 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.NetherPortalBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -209,7 +214,16 @@ public final class PortalView {
         rendering = true;
         try {
             camera.setLevel(minecraft.level);
-            camera.target(eye.add(aabb(best.to()).getCenter().subtract(aabb(best.from()).getCenter())));
+            // The camera keeps the player's place relative to the portal; between upright portals that face different
+            // ways it turns by a quarter like the player does when walking through. Without the turn it stood in the other
+            // portal's plane and half the picture was cut away (owner's test 2026-12-13).
+            Vec3 fromCenter = aabb(best.from()).getCenter();
+            Vec3 toCenter = aabb(best.to()).getCenter();
+            BlockState fromState = portalState(minecraft.level, best.from());
+            BlockState toState = portalState(minecraft.level, best.to());
+            boolean turned = fromState != null && toState != null && ExitTurn.turns(fromState, toState);
+            Vec3 cutNormal = ViewPlace.cutNormal(eye, fromCenter, normal(fromState, best.from()), turned);
+            camera.target(ViewPlace.camera(eye, fromCenter, toCenter, turned), turned ? 90.0F : 0.0F);
             // The level renderer does not clear its target itself (the game clears the main one each frame).
             RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(0, 0, 0, 1),
                     target.getDepthTexture(), RenderSystem.DEFAULT_DEPTH_CLEAR_VALUE);
@@ -222,9 +236,18 @@ public final class PortalView {
             view.pos = own.pos;
             view.blockPos = own.blockPos;
             view.cullFrustum = own.cullFrustum;
+            if (turned) {
+                // The main view turned by a quarter (new objects: the copy shares the main state's).
+                view.viewRotationMatrix = new Matrix4f(main.viewRotationMatrix).rotateY((float) (Math.PI / 2));
+                view.orientation = new org.joml.Quaternionf().rotationY((float) (-Math.PI / 2)).mul(main.orientation);
+                view.yRot = main.yRot + 90.0F;
+            }
             // Nothing in front of the other portal may be drawn (its frame, its surface, things before it): the near
             // plane of the projection is tilted onto the other portal's plane ("oblique near plane").
-            view.projectionMatrix = oblique(new Matrix4f(main.projectionMatrix), main.viewRotationMatrix, camera.position(), best.to());
+            view.projectionMatrix = oblique(new Matrix4f(main.projectionMatrix), view.viewRotationMatrix, camera.position(), cutNormal,
+                    ViewPlace.cutPoint(toCenter, cutNormal));
+            lastCamera = camera.position();
+            lastTurned = turned;
             // The level is not extracted a second time: that would move the section grid to the other end and back every
             // frame. Only the list of sections to draw is taken for the portal camera's frustum from the same graph.
             LevelRenderer levelRenderer = minecraft.levelRenderer;
@@ -299,8 +322,9 @@ public final class PortalView {
         Vec3 c = main.position();
         Matrix4f viewProj = new Matrix4f(cam.projectionMatrix).mul(cam.viewRotationMatrix);
         PortalBox b = link.from();
-        boolean alongX = b.minZ() == b.maxZ();
-        boolean lying = b.minY() == b.maxY() && !(b.minX() == b.maxX()) && !alongX;
+        Vec3 faces = normal(portalState(minecraft.level, b), b);
+        boolean alongX = faces.z != 0;
+        boolean lying = faces.y != 0;
         // Opaque, unlit: the level picture's alpha is not meaningful, and the window must not be shaded like a block face.
         RenderType type = RenderTypes.beaconBeam(TEXTURE_ID, false);
         PoseStack poseStack = context.poseStack();
@@ -369,10 +393,10 @@ public final class PortalView {
     private static int depthConvention = Integer.MIN_VALUE;
 
     /**
-     * Oblique near plane (E. Lengyel): the projection keeps only what lies behind the plane of the portal {@code to},
-     * seen from {@code camera}. Works for both depth conventions (-1..1 and 0..1); a reversed depth range is left alone.
+     * Oblique near plane (E. Lengyel): the projection keeps only what lies behind the plane through {@code point} with
+     * the {@code normal} (pointing away from the camera), seen from {@code camera}. Works for both depth conventions (-1..1 and 0..1); a reversed depth range is left alone.
      */
-    private static Matrix4f oblique(Matrix4f projection, Matrix4f viewRotation, Vec3 camera, PortalBox to) {
+    private static Matrix4f oblique(Matrix4f projection, Matrix4f viewRotation, Vec3 camera, Vec3 normal, Vec3 point) {
         if (depthConvention == Integer.MIN_VALUE) {
             Vector4f near = projection.transform(new Vector4f(0, 0, -0.06F, 1));
             Vector4f far = projection.transform(new Vector4f(0, 0, -500F, 1));
@@ -381,19 +405,6 @@ public final class PortalView {
             depthConvention = nz < -0.5F ? -1 : (nz < fz ? 0 : 1);
             LOGGER.info("portal view depth range: near {} far {} -> convention {}", nz, fz, depthConvention);
         }
-        AABB box = aabb(to);
-        Vec3 center = box.getCenter();
-        // The portal plane and its normal, pointing away from the camera.
-        Vec3 normal;
-        if (to.minY() == to.maxY() && to.minX() != to.maxX() && to.minZ() != to.maxZ()) {
-            normal = new Vec3(0, camera.y < center.y ? 1 : -1, 0);
-        } else if (to.minZ() == to.maxZ()) {
-            normal = new Vec3(0, 0, camera.z < center.z ? 1 : -1);
-        } else {
-            normal = new Vec3(camera.x < center.x ? 1 : -1, 0, 0);
-        }
-        // Just behind the other portal's blocks: its surface and frame front are cut away, only what lies behind stays.
-        Vec3 point = center.add(normal.scale(0.55));
         Vector4f n = viewRotation.transform(new Vector4f((float) normal.x, (float) normal.y, (float) normal.z, 0));
         Vector4f p = viewRotation.transform(new Vector4f((float) (point.x - camera.x), (float) (point.y - camera.y), (float) (point.z - camera.z), 1));
         Vector4f plane = new Vector4f(n.x, n.y, n.z, -(n.x * p.x + n.y * p.y + n.z * p.z));
@@ -536,6 +547,53 @@ public final class PortalView {
         }
         return to;
     }
+
+    /** A portal block of the box (free shapes do not fill it), or null when that part of the world is not loaded here. */
+    private static BlockState portalState(net.minecraft.world.level.Level level, PortalBox b) {
+        if (level == null) {
+            return null;
+        }
+        net.minecraft.core.BlockPos.MutableBlockPos pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int y = b.minY(); y <= b.maxY(); y++) {
+            for (int x = b.minX(); x <= b.maxX(); x++) {
+                for (int z = b.minZ(); z <= b.maxZ(); z++) {
+                    BlockState state = level.getBlockState(pos.set(x, y, z));
+                    if (state.getBlock() instanceof NetherPortalBlock) {
+                        return state;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The direction a portal's surface faces (unsigned): from its block, else from the shape of its box. */
+    private static Vec3 normal(BlockState state, PortalBox b) {
+        if (state != null) {
+            if (LyingPortals.is(state)) {
+                return new Vec3(0, 1, 0);
+            }
+            if (state.hasProperty(NetherPortalBlock.AXIS)) {
+                return state.getValue(NetherPortalBlock.AXIS) == net.minecraft.core.Direction.Axis.X ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
+            }
+        }
+        if (b.minY() == b.maxY() && b.minX() != b.maxX() && b.minZ() != b.maxZ()) {
+            return new Vec3(0, 1, 0);
+        }
+        return b.minZ() == b.maxZ() ? new Vec3(0, 0, 1) : new Vec3(1, 0, 0);
+    }
+
+    /** For the game test: where the portal camera stood in the last picture, and whether it was turned. */
+    public static Vec3 lastCamera() {
+        return lastCamera;
+    }
+
+    public static boolean lastTurned() {
+        return lastTurned;
+    }
+
+    private static Vec3 lastCamera = Vec3.ZERO;
+    private static boolean lastTurned;
 
     private static AABB aabb(PortalBox b) {
         return new AABB(b.minX(), b.minY(), b.minZ(), b.maxX() + 1, b.maxY() + 1, b.maxZ() + 1);

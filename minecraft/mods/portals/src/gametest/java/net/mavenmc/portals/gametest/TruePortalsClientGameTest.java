@@ -320,8 +320,55 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
         context.runOnClient(client -> LOGGER.info("[portal_view] last {} ms, average {} ms",
                 net.mavenmc.portals.client.view.PortalView.lastMillis(), net.mavenmc.portals.client.view.PortalView.averageMillis()));
         context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(false));
+        portalViewTurned(context, world, spawn);
         world.getServer().runCommand("tp @a " + spawn.getX() + " " + y + " " + spawn.getZ() + " 0 0");
         context.waitTicks(20);
+    }
+
+    /**
+     * Portal view between portals that face different ways (owner's test 2026-12-13: only half the window showed the
+     * other side, and the half switched when stepping left or right). Portal C runs along x, portal D along z; east of
+     * D stands a lapis wall with an emerald pillar to its right, west of D an iron wall. Looking north into C must show
+     * the lapis wall over the whole window – from the left, the middle and the right.
+     */
+    private static void portalViewTurned(ClientGameTestContext context, TestSingleplayerContext world, BlockPos spawn) {
+        int y = spawn.getY();
+        int cx = spawn.getX() - 20;
+        int dx = spawn.getX() + 12;
+        int z = spawn.getZ() + 30;
+        world.getServer().runCommand("forceload add " + cx + " " + z + " " + dx + " " + (z + 3));
+        context.waitTicks(20);
+        world.getServer().runCommand(frame(cx, y, z));
+        world.getServer().runCommand(light(cx, y, z));
+        world.getServer().runCommand("fill " + dx + " " + y + " " + z + " " + dx + " " + (y + 4) + " " + (z + 3) + " minecraft:obsidian");
+        world.getServer().runCommand("fill " + dx + " " + (y + 1) + " " + (z + 1) + " " + dx + " " + (y + 3) + " " + (z + 2) + " minecraft:nether_portal[axis=z]");
+        world.getServer().runCommand("fill " + (dx + 7) + " " + y + " " + (z - 4) + " " + (dx + 7) + " " + (y + 6) + " " + (z + 8) + " minecraft:lapis_block");
+        world.getServer().runCommand("fill " + (dx + 5) + " " + y + " " + (z + 3) + " " + (dx + 5) + " " + (y + 4) + " " + (z + 3) + " minecraft:emerald_block");
+        world.getServer().runCommand("fill " + (dx - 7) + " " + y + " " + (z - 4) + " " + (dx - 7) + " " + (y + 6) + " " + (z + 8) + " minecraft:iron_block");
+        world.getServer().runOnServer(server -> {
+            net.mavenmc.portals.frequency.Frequencies.set(server.overworld(), new BlockPos(cx + 1, y + 1, z), 4343);
+            net.mavenmc.portals.frequency.Frequencies.set(server.overworld(), new BlockPos(dx, y + 1, z + 1), 4343);
+        });
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(true));
+        String[] names = {"left", "middle", "right"};
+        double[] sides = {-0.9, 0.0, 0.9};
+        for (int i = 0; i < sides.length; i++) {
+            world.getServer().runCommand("tp @a " + (cx + 2 + sides[i]) + " " + y + " " + (z + 5.5) + " 180 0");
+            context.waitTicks(i == 0 ? 60 : 20);
+            context.takeScreenshot("true_portals-view-turned-" + names[i]);
+            context.runOnClient(client -> {
+                net.minecraft.world.phys.Vec3 camera = net.mavenmc.portals.client.view.PortalView.lastCamera();
+                if (!net.mavenmc.portals.client.view.PortalView.lastTurned() || Math.abs(camera.x - (dx + 0.5 - 5.0)) > 0.01) {
+                    throw new AssertionError("Portal view between turned portals: camera at " + camera + ", turned "
+                            + net.mavenmc.portals.client.view.PortalView.lastTurned() + " – expected 5 blocks west of the other portal");
+                }
+            });
+        }
+        // From the other side of C the view goes west out of D: the iron wall.
+        world.getServer().runCommand("tp @a " + (cx + 2.6) + " " + y + " " + (z - 4.5) + " 0 0");
+        context.waitTicks(30);
+        context.takeScreenshot("true_portals-view-turned-back");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(false));
     }
 
     private static ServerPlayer player(java.util.List<ServerPlayer> players) {

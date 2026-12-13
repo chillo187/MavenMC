@@ -61,6 +61,8 @@ public final class PortalView {
     private static Vec3 cutPointNow;
     /** For the game test: veil strength in percent instead of the setting's (-1 = the setting). */
     private static int testVeil = -1;
+    /** For the game test: place the picture without bobbing, tilt and warp, as before 2026-12-13 (comparison). */
+    private static boolean testPlainPlacement;
     /** Blocks the opening is taken larger by when picking the sections seen through it. */
     private static final double WINDOW_MARGIN = 0.1;
     /** How far in front of the portal block's middle the picture is drawn (the block's faces lie at 0.125). */
@@ -112,6 +114,10 @@ public final class PortalView {
 
     public static void setEnabled(boolean on) {
         enabled = on && supported();
+    }
+
+    public static void setTestPlainPlacement(boolean plain) {
+        testPlainPlacement = plain;
     }
 
     public static void setTestVeil(int percent) {
@@ -368,7 +374,8 @@ public final class PortalView {
         Vec3 c = main.position();
         // The projection the main picture is really drawn with (bobbing, tilt and warp included): with the plain one the
         // picture swayed against the portal's frame while walking.
-        Matrix4f viewProj = new Matrix4f(shownProjectionKnown ? shownProjection : cam.projectionMatrix).mul(cam.viewRotationMatrix);
+        Matrix4f viewProj = new Matrix4f(shownProjectionKnown && !testPlainPlacement ? shownProjection : cam.projectionMatrix)
+                .mul(cam.viewRotationMatrix);
         PortalBox b = link.from();
         Vec3 faces = normal(portalState(minecraft.level, b), b);
         // The picture lies just in front of the portal block's face on the viewer's side: the block's own surface is so

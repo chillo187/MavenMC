@@ -304,14 +304,18 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             context.takeScreenshot("true_portals-view-veil-" + veil);
         }
-        // Hurt tilt: the game tilts the whole picture; the picture in the portal must tilt with its frame (the same way
-        // view bobbing moves it while walking – owner's test 2026-12-13: the picture swayed in the portal).
-        world.getServer().runCommand("gamemode survival @a");
-        world.getServer().runCommand("damage @a 1");
-        context.waitTicks(3);
-        context.takeScreenshot("true_portals-view-hurt");
-        world.getServer().runCommand("gamemode creative @a");
-        context.waitTicks(20);
+        // Nausea warps the whole picture through the projection – the same place where view bobbing moves it while
+        // walking. The picture in the portal must warp with its frame ("steady"); "plain" shows the old placement for
+        // comparison (owner's test 2026-12-13: the picture swayed in the portal while walking).
+        world.getServer().runCommand("effect give @a minecraft:nausea 30 0 true");
+        context.waitTicks(120);
+        context.takeScreenshot("true_portals-view-warp-steady");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setTestPlainPlacement(true));
+        context.waitTicks(2);
+        context.takeScreenshot("true_portals-view-warp-plain");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setTestPlainPlacement(false));
+        world.getServer().runCommand("effect clear @a");
+        context.waitTicks(100);
         // The area behind the second portal lies outside the player's own view here, so vanilla would not rebuild it:
         // the emerald pillar must still show up in the portal (owner's test 2026-12-13, window cut off / stale).
         world.getServer().runCommand("fill " + (bx + 1) + " " + y + " " + (z - 4) + " " + (bx + 2) + " " + (y + 4) + " " + (z - 4) + " minecraft:emerald_block");

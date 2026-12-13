@@ -8,6 +8,10 @@
 - Portal view (experiment): between portals that face different ways only half the window showed the other side
   (the half switched when stepping left or right); the view now turns with the portals like the player does.
 - Portal view (experiment): draws only the part of the world that can be seen through the portal's opening.
+- Portal view (experiment): the picture no longer sways in the portal while walking (view bobbing, hurt tilt and
+  nausea now move it together with its frame).
+- Portal view (experiment): settings for it – on/off (also key J), the portal's own surface thinly over the picture
+  (0–100 %), view distance through portals.
 - Smart Return: walking back through a nether portal leads to the portal you came from, even if another portal is
   closer (TP1).
 - Setting to switch off piglins spawning from nether portals (TP1).

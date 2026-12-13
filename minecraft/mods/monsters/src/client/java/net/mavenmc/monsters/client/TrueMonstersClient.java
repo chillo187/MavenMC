@@ -14,6 +14,10 @@ import net.mavenmc.monsters.client.carnivorousplant.CarnivorousPlantModel;
 import net.mavenmc.monsters.client.carnivorousplant.CarnivorousPlantRenderer;
 import net.mavenmc.monsters.client.dryad.DryadModel;
 import net.mavenmc.monsters.client.dryad.DryadRenderer;
+import net.mavenmc.monsters.client.elderent.ElderEntModel;
+import net.mavenmc.monsters.client.elderent.ElderEntRenderer;
+import net.mavenmc.monsters.client.elderent.GraspingRootsModel;
+import net.mavenmc.monsters.client.elderent.GraspingRootsRenderer;
 import net.mavenmc.monsters.client.flameghost.FlameGhostModel;
 import net.mavenmc.monsters.client.flameghost.FlameGhostRenderer;
 import net.mavenmc.monsters.client.forestspider.ForestSpiderModel;
@@ -31,9 +35,14 @@ import net.mavenmc.monsters.client.magmabeetle.MagmaBeetleRenderer;
 import net.mavenmc.monsters.client.magmamonitor.MagmaMonitorModel;
 import net.mavenmc.monsters.client.magmamonitor.MagmaMonitorRenderer;
 import net.mavenmc.monsters.client.mudblaze.MudBlazeRenderer;
+import net.mavenmc.monsters.client.nagaqueen.NagaQueenModel;
+import net.mavenmc.monsters.client.nagaqueen.NagaQueenRenderer;
+import net.mavenmc.monsters.client.nagaqueen.NagaSegmentModel;
+import net.mavenmc.monsters.client.nagaqueen.NagaSegmentRenderer;
 import net.mavenmc.monsters.client.rootbiter.RootBiterModel;
 import net.mavenmc.monsters.client.rootbiter.RootBiterRenderer;
 import net.mavenmc.monsters.dryad.Dryads;
+import net.mavenmc.monsters.elderent.ElderEnts;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
 import net.mavenmc.monsters.forestspider.ForestSpiders;
 import net.mavenmc.monsters.foreststag.ForestStags;
@@ -43,6 +52,7 @@ import net.mavenmc.monsters.lanternslime.LanternSlimes;
 import net.mavenmc.monsters.magmabeetle.MagmaBeetles;
 import net.mavenmc.monsters.magmamonitor.MagmaMonitors;
 import net.mavenmc.monsters.mudblaze.MudBlazes;
+import net.mavenmc.monsters.nagaqueen.NagaQueens;
 import net.mavenmc.monsters.rootbiter.RootBiters;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 
@@ -80,5 +90,13 @@ public final class TrueMonstersClient implements ClientModInitializer {
         ModelLayerRegistry.registerModelLayer(FrillLizardModel.LAYER, FrillLizardModel::createBodyLayer);
         EntityRendererRegistry.register(FrillLizards.FRILL_LIZARD, FrillLizardRenderer::new);
         EntityRendererRegistry.register(FrillLizards.LIZARD_SPIT, ThrownItemRenderer::new);
+        ModelLayerRegistry.registerModelLayer(ElderEntModel.LAYER, ElderEntModel::createBodyLayer);
+        EntityRendererRegistry.register(ElderEnts.ELDER_ENT, ElderEntRenderer::new);
+        ModelLayerRegistry.registerModelLayer(GraspingRootsModel.LAYER, GraspingRootsModel::createBodyLayer);
+        EntityRendererRegistry.register(ElderEnts.GRASPING_ROOTS, GraspingRootsRenderer::new);
+        ModelLayerRegistry.registerModelLayer(NagaQueenModel.LAYER, NagaQueenModel::createBodyLayer);
+        EntityRendererRegistry.register(NagaQueens.NAGA_QUEEN, NagaQueenRenderer::new);
+        ModelLayerRegistry.registerModelLayer(NagaSegmentModel.LAYER, NagaSegmentModel::createBodyLayer);
+        EntityRendererRegistry.register(NagaQueens.NAGA_SEGMENT, NagaSegmentRenderer::new);
     }
 }

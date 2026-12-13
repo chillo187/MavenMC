@@ -20,6 +20,9 @@ import net.mavenmc.monsters.carnivorousplant.CarnivorousPlant;
 import net.mavenmc.monsters.carnivorousplant.CarnivorousPlants;
 import net.mavenmc.monsters.dryad.Dryad;
 import net.mavenmc.monsters.dryad.Dryads;
+import net.mavenmc.monsters.elderent.ElderEnt;
+import net.mavenmc.monsters.elderent.ElderEnts;
+import net.mavenmc.monsters.elderent.GraspingRoots;
 import net.mavenmc.monsters.flameghost.FlameGhost;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
 import net.mavenmc.monsters.forestspider.ForestSpider;
@@ -38,6 +41,8 @@ import net.mavenmc.monsters.magmamonitor.MagmaMonitor;
 import net.mavenmc.monsters.magmamonitor.MagmaMonitors;
 import net.mavenmc.monsters.mudblaze.MudBlaze;
 import net.mavenmc.monsters.mudblaze.MudBlazes;
+import net.mavenmc.monsters.nagaqueen.NagaQueen;
+import net.mavenmc.monsters.nagaqueen.NagaQueens;
 import net.mavenmc.monsters.rootbiter.RootBiter;
 import net.mavenmc.monsters.rootbiter.RootBiters;
 import net.minecraft.core.BlockPos;
@@ -531,6 +536,63 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             world.getServer().runOnServer(server -> ((FrillLizard) mob(server)).startBurrow(FrillLizard.BURROW_GROUND));
             context.waitTicks(16);
             dump(context, "frill-lizard-burrowing");
+
+            // The Elder Ent (boss, concept sheet 2026-12-13): turnaround, roaring, a root strike, grasping roots.
+            show(context, world, "elder-ent", ElderEnts.ELDER_ENT, 12);
+            world.getServer().runOnServer(server -> {
+                ElderEnt ent = ent(server);
+                face(ent, 180.0F);
+                ent.roar();
+            });
+            context.waitTicks(8);
+            dump(context, "elder-ent-roar");
+            world.getServer().runOnServer(server -> {
+                ElderEnt ent = ent(server);
+                face(ent, 150.0F);
+                server.overworld().broadcastEntityEvent(ent, (byte) (ElderEnt.EVENT_SLAM + 3));
+            });
+            context.waitTicks(8);
+            dump(context, "elder-ent-root-lifted");
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                for (Mob old : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24))) {
+                    old.discard();
+                }
+                GraspingRoots roots = new GraspingRoots(ElderEnts.GRASPING_ROOTS, player.level());
+                BlockPos at = player.blockPosition().south(4);
+                roots.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                player.level().addFreshEntity(roots);
+            });
+            context.waitTicks(12);
+            dump(context, "grasping-roots");
+
+            // The Naga Queen (boss, concept sheet 2026-12-13): her head and fore-body with the body behind her,
+            // hissing and biting.
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                for (Mob old : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24))) {
+                    old.discard();
+                }
+                place(player, NagaQueens.NAGA_QUEEN, 9, 0.0, 120.0F);
+            });
+            context.waitTicks(25);
+            dump(context, "naga-queen-three-quarter");
+            for (float[] view : new float[][] {{180.0F, 0}, {90.0F, 1}, {0.0F, 2}}) {
+                world.getServer().runOnServer(server -> face(naga(server), view[0]));
+                context.waitTicks(14);
+                dump(context, "naga-queen" + new String[] {"-front", "-side", "-back"}[(int) view[1]]);
+            }
+            world.getServer().runOnServer(server -> {
+                NagaQueen naga = naga(server);
+                face(naga, 160.0F);
+                naga.hiss();
+            });
+            context.waitTicks(6);
+            dump(context, "naga-queen-hiss");
+            world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(naga(server),
+                    NagaQueen.EVENT_BITE));
+            context.waitTicks(4);
+            dump(context, "naga-queen-bite");
         }
         LOGGER.info("[client-gametest] True Monsters: all monsters rendered (turnaround, attacks, glow, light)");
     }
@@ -576,6 +638,16 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
     private static Mob mob(net.minecraft.server.MinecraftServer server) {
         ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
         return player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24)).getFirst();
+    }
+
+    private static ElderEnt ent(net.minecraft.server.MinecraftServer server) {
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        return player.level().getEntitiesOfClass(ElderEnt.class, player.getBoundingBox().inflate(24)).getFirst();
+    }
+
+    private static NagaQueen naga(net.minecraft.server.MinecraftServer server) {
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        return player.level().getEntitiesOfClass(NagaQueen.class, player.getBoundingBox().inflate(24)).getFirst();
     }
 
     private static MagmaMonitor monitor(net.minecraft.server.MinecraftServer server) {

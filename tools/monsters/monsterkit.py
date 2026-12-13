@@ -875,8 +875,9 @@ def run(monster, argv):
     base.save(folder / f"{monster.NAME}.png")
     glow.save(folder / f"{monster.NAME}_glow.png")
     egg = monster.spawn_egg(palette)
-    (ASSETS / "item").mkdir(parents=True, exist_ok=True)
-    egg.save(ASSETS / "item" / f"{monster.NAME}_spawn_egg.png")
+    if egg is not None:                         # a body part (a boss's segment) has no spawn egg
+        (ASSETS / "item").mkdir(parents=True, exist_ok=True)
+        egg.save(ASSETS / "item" / f"{monster.NAME}_spawn_egg.png")
     if "nojava" not in argv:
         client = MOD / "client/java/net/mavenmc/monsters/client" / monster.PACKAGE
         model = client / f"{monster.CLASS}Model.java"

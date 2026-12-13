@@ -12,7 +12,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -93,7 +92,8 @@ public final class MoreMonstersGameTest {
 
         FlameGhost ghost = spawn(helper, FlameGhosts.FLAME_GHOST, 2.5F, 2.5F);
         assertValues(helper, ghost, "Flame Ghost", 24.0, 2.0, 0.7F, 2.2F, FlameGhosts.spawnEgg);
-        helper.assertTrue(ghost.getType().is(EntityTypeTags.FALL_DAMAGE_IMMUNE), "Flame Ghost: takes fall damage");
+        helper.assertTrue(!ghost.causeFallDamage(12.0, 1.0F, ghost.damageSources().generic())
+                && ghost.getHealth() == ghost.getMaxHealth(), "Flame Ghost: takes fall damage");
         assertHostile(helper, ghost, "the Flame Ghost");
         ghost.discard();
 

@@ -695,8 +695,6 @@ public final class PortalView {
             }
         }
     }
-        }
-    }
 
     /**
      * Vanilla builds (compiles) only the sections the player can see, so the area around the other portal stayed empty

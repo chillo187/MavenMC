@@ -352,7 +352,7 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
     private static void portalViewTurned(ClientGameTestContext context, TestSingleplayerContext world, BlockPos spawn) {
         int y = spawn.getY();
         int cx = spawn.getX() - 20;
-        int dx = spawn.getX() + 12;
+        int dx = spawn.getX() + 2;
         int z = spawn.getZ() + 30;
         world.getServer().runCommand("forceload add " + cx + " " + z + " " + dx + " " + (z + 3));
         context.waitTicks(20);
@@ -376,9 +376,10 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("true_portals-view-turned-" + names[i]);
             context.runOnClient(client -> {
                 net.minecraft.world.phys.Vec3 camera = net.mavenmc.portals.client.view.PortalView.lastCamera();
-                if (!net.mavenmc.portals.client.view.PortalView.lastTurned() || Math.abs(camera.x - (dx + 0.5 - 5.0)) > 0.01) {
+                if (!net.mavenmc.portals.client.view.PortalView.lastTurned()
+                        || Math.abs(camera.x - (dx + 0.5 - 5.0 + net.mavenmc.portals.view.ViewPlace.PUSH)) > 0.01) {
                     throw new AssertionError("Portal view between turned portals: camera at " + camera + ", turned "
-                            + net.mavenmc.portals.client.view.PortalView.lastTurned() + " – expected 5 blocks west of the other portal");
+                            + net.mavenmc.portals.client.view.PortalView.lastTurned() + " – expected 5 blocks west of the other portal (plus the passage)");
                 }
             });
         }
@@ -392,6 +393,26 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
         }
         context.takeScreenshot("true_portals-view-turned-far");
 
+        // Seamless passage (owner 2026-12-13): walking north into C must go on eastwards out of D without a break. The
+        // client moves itself the moment its eye reaches the portal; the server follows without pushing it back.
+        world.getServer().runCommand("tp @a " + (cx + 2.3) + " " + y + " " + (z + 2.5) + " 180 0");
+        context.waitTicks(20);
+        context.getInput().holdKey(options -> options.keyUp);
+        context.waitTicks(16);
+        context.getInput().releaseKey(options -> options.keyUp);
+        context.waitTicks(10);
+        context.takeScreenshot("true_portals-view-walked-through");
+        net.minecraft.world.phys.Vec3 walked = context.computeOnClient(client -> client.player.position());
+        float walkedYaw = context.computeOnClient(client -> net.minecraft.util.Mth.wrapDegrees(client.player.getYRot()));
+        net.minecraft.world.phys.Vec3 onServer = world.getServer().computeOnServer(server -> player(server.getPlayerList().getPlayers()).position());
+        LOGGER.info("[portal_view] walked through: client {} yaw {}, server {}", walked, walkedYaw, onServer);
+        if (walked.x < dx + 0.6 || walked.x > dx + 6 || Math.abs(walked.z - (z + 2.0)) > 0.8 || Math.abs(walkedYaw + 90.0F) > 1.0F) {
+            throw new AssertionError("Seamless passage: the player should have walked out of the other portal eastwards, but is at "
+                    + walked + " looking " + walkedYaw);
+        }
+        if (walked.distanceTo(onServer) > 0.5) {
+            throw new AssertionError("Seamless passage: the server did not follow – client " + walked + ", server " + onServer);
+        }
         world.getServer().runCommand("tp @a " + (cx + 2.6) + " " + y + " " + (z - 4.5) + " 0 0");
         context.waitTicks(30);
         context.takeScreenshot("true_portals-view-turned-back");

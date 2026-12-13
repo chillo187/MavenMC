@@ -17,11 +17,11 @@ public final class ForestSpiders {
             TrueMonsters.id("forest_spider"));
     public static final ResourceKey<EntityType<?>> THREAD_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
             TrueMonsters.id("spider_thread"));
-    /** Hitbox 1.5 x 1.0 blocks: a little bigger than the vanilla spider's (1.4 x 0.9) for the bigger abdomen. */
+    /** Hitbox 1.5 x 0.9 blocks: a little wider than the vanilla spider's (1.4 x 0.9) for the bigger abdomen. */
     public static final EntityType<ForestSpider> FOREST_SPIDER = EntityType.Builder
             .<ForestSpider>of(ForestSpider::new, MobCategory.MONSTER)
-            .sized(1.5F, 1.0F)
-            .eyeHeight(0.65F)
+            .sized(1.5F, 0.9F)
+            .eyeHeight(0.55F)
             .clientTrackingRange(8)
             .build(KEY);
     /** The spider thread flies as the vanilla string item, like the snowball flies as its item. */

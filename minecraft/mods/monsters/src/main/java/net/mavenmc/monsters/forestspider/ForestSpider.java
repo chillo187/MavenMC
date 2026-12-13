@@ -6,6 +6,7 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -16,7 +17,10 @@ import net.minecraft.world.level.Level;
  * Everything a vanilla spider does it does too - it is one (climbs walls, neutral in daylight, leaps, bites, same
  * values and sounds). Owner: in addition every 10 s it shoots a spider thread at its target, with a skeleton's reach,
  * but only when the target is at least 4 blocks away ({@link ThreadShotGoal}). The thread hurts a little and slows
- * (Slowness II, 3 s).
+ * (Slowness II, 3 s); its bite does not (owner 2026-12-13: only the thread slows).
+ * <p>Owner 2026-12-13: it runs after its target instead of leaping at it (the vanilla spider's leap goal is left out),
+ * and it walks up walls - the renderer turns it upright against the wall while it climbs (see
+ * {@link #climbAmount(float)}).
  */
 public class ForestSpider extends Spider {
     public static final byte EVENT_BITE = 4;
@@ -30,10 +34,19 @@ public class ForestSpider extends Spider {
         super(type, level);
     }
 
+    private float climb;
+    private float climbBefore;
+
     @Override
     protected void registerGoals() {
         super.registerGoals();
+        goalSelector.removeAllGoals(goal -> goal instanceof LeapAtTargetGoal);   // runs, does not leap
         goalSelector.addGoal(2, new ThreadShotGoal(this));
+    }
+
+    /** How far it is turned upright against a wall it climbs (0 level, 1 upright), between ticks. */
+    public float climbAmount(float partialTicks) {
+        return climbBefore + (climb - climbBefore) * partialTicks;
     }
 
     @Override
@@ -41,6 +54,9 @@ public class ForestSpider extends Spider {
         super.tick();
         if (level().isClientSide()) {
             idleAnimationState.startIfStopped(tickCount);
+            climbBefore = climb;
+            boolean upTheWall = isClimbing() && !onGround();         // climbing flag: synced by the vanilla spider
+            climb = upTheWall ? Math.min(1.0F, climb + 0.2F) : Math.max(0.0F, climb - 0.2F);
         }
     }
 

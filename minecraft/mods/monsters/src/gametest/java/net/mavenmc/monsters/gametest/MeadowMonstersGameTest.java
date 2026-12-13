@@ -306,6 +306,26 @@ public final class MeadowMonstersGameTest {
         helper.succeed();
     }
 
+    /** It runs after its target instead of leaping (owner 2026-12-13), and its bite does not slow. */
+    @GameTest
+    public void forestSpiderRunsAndItsBiteDoesNotSlow(GameTestHelper helper) {
+        ForestSpider spider = helper.spawn(ForestSpiders.FOREST_SPIDER, 2.5F, 1.0F, 2.5F);
+        try {
+            java.lang.reflect.Field field = Mob.class.getDeclaredField("goalSelector");
+            field.setAccessible(true);
+            GoalSelector selector = (GoalSelector) field.get(spider);
+            boolean leaps = selector.getAvailableGoals().stream()
+                    .anyMatch(w -> w.getGoal() instanceof net.minecraft.world.entity.ai.goal.LeapAtTargetGoal);
+            helper.assertTrue(!leaps, "the Forest Spider still leaps at its target");
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("goals not readable: " + e);
+        }
+        LivingEntity husk = husk(helper, 3.5F, 2.5F);
+        spider.doHurtTarget(helper.getLevel(), husk);
+        helper.assertTrue(!husk.hasEffect(MobEffects.SLOWNESS), "the bite slows - only the thread may");
+        helper.succeed();
+    }
+
     /** The spider thread flies at its target, hurts a little and slows. */
     @GameTest
     public void forestSpiderThreadSlows(GameTestHelper helper) {

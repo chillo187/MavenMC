@@ -22,11 +22,13 @@ TEX_W, TEX_H = 128, 64
 PACKAGE, CLASS = "forestspider", "ForestSpider"
 # Legs (front to back): hip (x, height, z) at the side of the neck, knee out and a little higher, foot on the ground
 # - measured in the sheet's front view (spread) and side view (where the feet stand).
+# Owner 2026-12-13: closer to the ground (the body 1.5 px lower, about 12 %), knees lower and further out.
+DROP = 1.5
 LEGS = (
-    ((3.5, 11, -2.5), (9.0, 9.0, -5.0), (6.5, 0, -7.5)),
-    ((3.5, 11, -0.8), (12.0, 11.0, -1.0), (10.5, 0, -0.5)),
-    ((3.5, 11, 0.8), (13.5, 12.0, 3.5), (13.5, 0, 6.5)),
-    ((3.5, 11, 2.5), (13.0, 11.5, 8.0), (14.5, 0, 13.0)),
+    ((3.5, 9.5, -2.5), (9.5, 7.5, -5.0), (7.0, 0, -7.5)),
+    ((3.5, 9.5, -0.8), (12.5, 9.5, -1.0), (11.0, 0, -0.5)),
+    ((3.5, 9.5, 0.8), (14.0, 10.0, 3.5), (14.0, 0, 6.5)),
+    ((3.5, 9.5, 2.5), (13.5, 9.5, 8.0), (15.0, 0, 13.0)),
 )
 LEG = 3          # leg thickness in pixels
 GRASS = [(90, 130, 38), (112, 156, 52), (128, 170, 64), (78, 112, 34)]
@@ -73,21 +75,22 @@ def _leg_parts(index, side):
 
 
 def build():
+    d = DROP
     r = mk.Rig()
-    r.part("body", "root", 0, 12, 0)
-    r.box("body", -3, 3, 9, 15, -2.5, 1.5, "dirt")                    # neck
-    r.part("abdomen", "body", 0, 13, 1)
-    r.box("abdomen", -6, 6, 8, 18, 1, 15, "dirt")                    # abdomen, 20 % bigger than the vanilla one
+    r.part("body", "root", 0, 12 - d, 0)
+    r.box("body", -3, 3, 9 - d, 15 - d, -2.5, 1.5, "dirt")                    # neck
+    r.part("abdomen", "body", 0, 13 - d, 1)
+    r.box("abdomen", -6, 6, 8 - d, 18 - d, 1, 15, "dirt")                    # abdomen, 20 % bigger than the vanilla one
     for x0, x1, h0, h1, z0, z1 in ((-2, -1, 18, 20, 5, 6), (-3, -2, 19, 20, 5, 6), (-1, 0, 20, 21, 5, 6),
                                    (2, 3, 18, 21, 9, 10), (3, 4, 20, 21, 9, 10), (1, 2, 21, 22, 9, 10)):
-        r.box("abdomen", x0, x1, h0, h1, z0, z1, "sprout")
-    r.part("head", "body", 0, 12, -2)
-    r.box("head", -4, 4, 8, 16, -10, -2, "dirt")
+        r.box("abdomen", x0, x1, h0 - d, h1 - d, z0, z1, "sprout")
+    r.part("head", "body", 0, 12 - d, -2)
+    r.box("head", -4, 4, 8 - d, 16 - d, -10, -2, "dirt")
     for x0, x1, h0, h1, z0, z1 in ((-3, -2, 16, 18, -6, -5), (-4, -3, 17, 18, -6, -5), (2, 3, 16, 18, -5, -4),
                                    (3, 4, 17, 19, -5, -4)):
-        r.box("head", x0, x1, h0, h1, z0, z1, "sprout")
-    r.part("right_fang", "head", -2, 8, -9.5)
-    r.box("right_fang", -3, -1, 5, 8, -10.5, -8.5, "fang", skin="fang")
+        r.box("head", x0, x1, h0 - d, h1 - d, z0, z1, "sprout")
+    r.part("right_fang", "head", -2, 8 - d, -9.5)
+    r.box("right_fang", -3, -1, 5 - d, 8 - d, -10.5, -8.5, "fang", skin="fang")
     r.mirror("right_fang", parent="head")
     parts = r.parts
     for i in range(len(LEGS)):
@@ -103,11 +106,14 @@ SHEET_SCALE = 21.0
 SHEET = "/mnt/user-data/uploads/09dc9484-image.png"
 _ONLY = ("body", "abdomen", ("head", 0))
 # The sheet's front view looks slightly down on the spider: its head sits lower there than in the side view.
-FRONT = View("front", (301.5, 570.0, 21.0, 21.0), only=_ONLY,
-             part_fits={("head", 0): [((-4, 8), (225, 435)), ((4, 8), (380, 435)), ((4, 16), (380, 262)),
-                                      ((-4, 16), (225, 262))]})
-SIDE = View("side", (836.0, 570.0, 21.0, 21.0), only=_ONLY)
-BACK = View("back", (1474.5, 570.0, 21.0, 21.0), only=_ONLY)
+# The model stands DROP px lower than the sheet's spider: the fits' ground moves up by as much, so the same sheet
+# pixels are read.
+_GROUND = 570.0 - 1.5 * 21.0
+FRONT = View("front", (301.5, _GROUND, 21.0, 21.0), only=_ONLY,
+             part_fits={("head", 0): [((-4, 6.5), (225, 435)), ((4, 6.5), (380, 435)), ((4, 14.5), (380, 262)),
+                                      ((-4, 14.5), (225, 262))]})
+SIDE = View("side", (836.0, _GROUND, 21.0, 21.0), only=_ONLY)
+BACK = View("back", (1474.5, _GROUND, 21.0, 21.0), only=_ONLY)
 VIEWS = [FRONT, SIDE, BACK]
 CROPS = {"front": (0, 100, 600, 600), "side": (600, 100, 1180, 600), "back": (1170, 100, 1774, 600)}
 PREVIEW_SCALE, PREVIEW_CENTRE = 16, (0, 14, 3)

@@ -118,10 +118,10 @@ Names are working names (English; German from the sheets in de_de). Spawning and
 | Topic | Forest Spider (Waldspinne) | Ghost Stump (Geisterbaumstumpf) |
 |---|---|---|
 | Owner note | like the vanilla spider; abdomen about 20 % bigger and covered with grass; texture from the sheet; legs bent at a knee; eyes where the vanilla spider has them, yellow and glowing at night; movable fangs; melee like the vanilla spider plus a spider thread every 10 s, skeleton reach, only when the player is at least 4 blocks away | look from the sheet; attributes and behaviour of development's choosing, vanilla-friendly and fitting the others |
-| Look | head 8 x 8 x 8, neck, abdomen 12 x 10 x 14 with sprouts, two fangs, eight legs of an upper leg and a shin (31 cuboids); dirt with grass top and drips, grass bands at knees and feet | square trunk 12 x 15 x 12 under a wider moss cap, grass blades, two branch arms with twig fingers, stubby legs (28 cuboids); the daisy is the game's own oxeye daisy block |
+| Look | head 8 x 8 x 8, neck, abdomen 12 x 10 x 14 with sprouts, two fangs, eight legs of an upper leg and a shin (31 cuboids); dirt with grass top and drips, grass bands at knees and feet | square trunk 12 x 15 x 12 under a wider moss cap, grass blades, two branch arms with twig fingers, stubby legs (28 cuboids); no flower (owner) |
 | Size | hitbox 1.5 x 1.0 (vanilla spider 1.4 x 0.9) | 1.7 blocks with grass; hitbox 0.9 x 1.3 |
 | Texture | head, neck and abdomen read from the sheet's front, side and back views; legs, fangs and sprouts painted in its palette; eyes painted (vanilla layout), glow layer | trunk and cap read from the sheet; arms, legs, grass painted in its palette; eyes on the front only, glow layer |
-| Behaviour | it is a vanilla spider (subclass): climbs, neutral in daylight, leaps, bites, 16 health, vanilla sounds | **own proposal:** asleep by day (stands still, eyes glimmer, only fights back when hurt), awake at night (eyes glow, wanders, hostile to players) |
+| Behaviour | it is a vanilla spider (subclass): climbs (drawn upright on the wall), neutral in daylight, bites, 16 health, vanilla sounds; it runs after its target instead of leaping (owner) | **own proposal:** asleep by day (sits down to rest (owner), eyes glimmer, only fights back when hurt), awake at night (eyes glow, wanders, hostile to players) |
 | Attack | vanilla spider melee | slow, heavy branch swing: 5 damage, knockback |
 | Special | spider thread: target 4-15 blocks away and in sight -> the abdomen tips up, a thread (flies as the vanilla string item) is shot; 2 damage and Slowness II for 3 s; every 10 s; never places cobwebs | **own proposal:** root grip every 12 s, target within 8 blocks -> both branches slam down, roots burst under the target: Slowness III for 2 s; fire hurts it twice as much; never changes blocks |
 | Values | vanilla spider's | 30 health, armour 4, speed 0.2, knockback resistance 0.6 |
@@ -152,4 +152,9 @@ Names are working names (English; German from the sheets in de_de). Spawning and
 - **M5** (2026-12-13, owner): Blossom Moth - petal-shaped wings one pixel thick instead of flat plates, abdomen
   tapering to a point, rests on tree trunks (else walls) upright with slowly moving wings, leaves its attacker alone
   after 1-3 dives (each hit blinds with pollen); new: Forest Spider and Ghost Stump (section 3e).
+- **M5b** (2026-12-13, owner feedback): moth - sits 0.46 blocks off the wall (outside its hitbox) and takes no
+  suffocation damage while it clings, leaf tips painted into the wings as accents; Forest Spider - 1.5 px lower
+  (about 12 %) with lower knees, no leaping (runs after its target), drawn upright while it climbs a wall with its
+  legs walking, shoots only if the target is still 4+ blocks away; Ghost Stump - no flower, sits down while it is
+  peaceful (by day), texture with the sheet's dark contours (eye sockets, furrows, shadows under the moss).
 - Later: spawning, drops, settings; next monsters and bosses.

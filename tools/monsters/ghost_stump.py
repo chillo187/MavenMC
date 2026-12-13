@@ -1,9 +1,9 @@
 """Ghost Stump - model, textures and animations (single source, see monsterkit.py).
 
 Owner concept sheet "Geisterbaumstumpf" (2026-12-13): a walking tree stump - a square trunk of wood with dark bark
-furrows, a cap of moss dripping down its sides, tall grass blades and a daisy on top, two glowing eyes, two branch
-arms with twig fingers and moss, two stubby legs. One model pixel is 20.4 sheet pixels (about 1.7 blocks with the
-grass). The daisy on its head is the game's own oxeye daisy block, drawn by the renderer.
+furrows, a cap of moss dripping down its sides, tall grass blades on top (owner: no flower), two glowing eyes in dark
+sockets, two branch arms with twig fingers and moss, two stubby legs. One model pixel is 20.4 sheet pixels (about 1.7
+blocks with the grass).
 
   python3 tools/monsters/ghost_stump.py                  textures + Java (layer, animations)
   python3 tools/monsters/ghost_stump.py read <sheet>     read the texture from the concept sheet again
@@ -69,8 +69,11 @@ VIEWS = [FRONT, SIDE, BACK]
 CROPS = {"front": (30, 120, 580, 710), "side": (600, 120, 950, 710), "back": (980, 120, 1520, 710)}
 PREVIEW_SCALE, PREVIEW_CENTRE = 13, (0, 10, 0)
 CMP_SCALE = 18
-COLOURS = 18
-OUTLINE = 60
+COLOURS = 24
+OUTLINE = 25
+# The sheet's dark bark furrows, eye sockets and the shadows under the moss are part of the texture (owner
+# 2026-12-13: the dark contours were missing, above all in the face).
+KEEP_DARK = True
 REACH = (0, 0)
 
 
@@ -135,9 +138,14 @@ def prepare(parts, faces, palette):
 def finish(parts, filled, palette):
     """Two glowing eyes on the front of the trunk where the sheet has them (its dark sockets are read from it)."""
     grid = filled[mk.face_key("body", 0, "north")]
+    socket = (58, 38, 24)
     for a in (4, 8):
+        for b in range(5, 10):           # dark sockets one texel round the eyes, like the sheet's
+            for aa in (a - 1, a, a + 1):
+                grid[b][aa] = socket
         for b in (6, 7):                 # trunk top at h 20: rows 6-7 are h 14 to 12
             grid[b][a] = GLOW
+        grid[10][a] = socket             # the dark furrow running down from each socket
 
 
 def glows(part, box, face, c):

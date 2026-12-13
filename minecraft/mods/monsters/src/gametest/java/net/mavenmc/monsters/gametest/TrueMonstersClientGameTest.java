@@ -335,7 +335,7 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
                             .defaultBlockState(), 3);
                 }
                 BlossomMoth moth = (BlossomMoth) mob(server);
-                moth.setPos(log.getX() + 1.32, log.getY() + 1.5, log.getZ() + 0.5);
+                moth.setPos(log.getX() + 1.46, log.getY() + 1.5, log.getZ() + 0.5);
                 face(moth, 90.0F);
                 moth.setClinging(true);
             });
@@ -367,11 +367,43 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             world.getServer().runOnServer(server -> command(server, "time set 18000"));
             context.waitTicks(30);
             dump(context, "forest-spider-night");
+            // Up a wall (owner 2026-12-13: it walks up walls, not like a lift): upright against a stone wall.
+            world.getServer().runOnServer(server -> {
+                command(server, "time set 6000");
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos base = player.blockPosition().south(4).west(1);
+                for (int y = 0; y < 4; y++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        player.level().setBlock(base.above(y).south(dz), net.minecraft.world.level.block.Blocks.STONE
+                                .defaultBlockState(), 3);
+                    }
+                }
+                ForestSpider spider = (ForestSpider) mob(server);
+                spider.setPos(base.getX() + 1.76, base.getY() + 1.2, base.getZ() + 0.5);
+                face(spider, 90.0F);
+                spider.setClimbing(true);
+            });
+            context.runOnClient(client -> client.player.setXRot(0.0F));
+            context.waitTicks(20);
+            dump(context, "forest-spider-climbing");
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos base = player.blockPosition().south(4).west(1);
+                for (int y = 0; y < 4; y++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        player.level().setBlock(base.above(y).south(dz), net.minecraft.world.level.block.Blocks.AIR
+                                .defaultBlockState(), 3);
+                    }
+                }
+            });
 
             // The Ghost Stump (concept sheet 2026-12-13): turnaround (asleep by day), awake at night, its attacks.
             world.getServer().runOnServer(server -> command(server, "time set 6000"));
             context.runOnClient(client -> client.player.setXRot(10.0F));
             show(context, world, "ghost-stump", GhostStumps.GHOST_STUMP, 4);
+            world.getServer().runOnServer(server -> face(mob(server), 150.0F));
+            context.waitTicks(10);
+            dump(context, "ghost-stump-sitting");
             world.getServer().runOnServer(server -> {
                 face(mob(server), 180.0F);
                 ((GhostStump) mob(server)).setAwake(true);

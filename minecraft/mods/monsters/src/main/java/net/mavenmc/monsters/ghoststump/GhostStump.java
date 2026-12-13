@@ -36,8 +36,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * The Ghost Stump (working name; owner concept sheet "Geisterbaumstumpf" 2026-12-13). Owner: attributes and behaviour
  * of my own choosing, vanilla-friendly and fitting the other monsters. Own proposal:
  * <ul>
- * <li>by day it sleeps like an ordinary tree stump - it stands still, its eyes only glimmer, and it leaves players
- * alone unless they hurt it (then it fights back);</li>
+ * <li>by day it rests like an ordinary tree stump - it sits down (owner 2026-12-13), its eyes only glimmer, and it
+ * leaves players alone unless they hurt it (then it stands up and fights back);</li>
  * <li>at night it wakes: its eyes glow, it wanders slowly and attacks players (like the vanilla spider's day and
  * night rule, the other way round for the day);</li>
  * <li>attack: a slow, heavy branch swing (5 damage, knockback);</li>
@@ -45,8 +45,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * roots burst from the ground under the target and hold it (Slowness III for 2 s). It never changes blocks;</li>
  * <li>it is wood: fire hurts it twice as much.</li>
  * </ul>
- * Values: 30 health, armour 4, branch swing 5, slow (0.2), sturdy (knockback resistance 0.6). The daisy on its head is
- * the game's own oxeye daisy (drawn by the renderer).
+ * Values: 30 health, armour 4, branch swing 5, slow (0.2), sturdy (knockback resistance 0.6).
+ * Only grass grows on its head (owner 2026-12-13: no flower).
  */
 public class GhostStump extends Monster {
     public static final byte EVENT_SWING = 4;
@@ -58,6 +58,8 @@ public class GhostStump extends Monster {
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState swingAnimationState = new AnimationState();
     public final AnimationState rootsAnimationState = new AnimationState();
+    private float sit;
+    private float sitBefore;
 
     public GhostStump(EntityType<? extends GhostStump> type, Level level) {
         super(type, level);
@@ -126,6 +128,8 @@ public class GhostStump extends Monster {
         super.tick();
         if (level().isClientSide()) {
             idleAnimationState.startIfStopped(tickCount);
+            sitBefore = sit;
+            sit = isAwake() ? Math.max(0.0F, sit - 0.1F) : Math.min(1.0F, sit + 0.05F);   // sits down slowly
             return;
         }
         if ((tickCount + getId()) % 20 == 0 && !isNoAi()) {
@@ -135,6 +139,11 @@ public class GhostStump extends Monster {
             }
             setAwake(level().isDarkOutside() || getTarget() != null);
         }
+    }
+
+    /** How far it sits (0 standing, 1 sitting), between ticks. */
+    public float sitAmount(float partialTicks) {
+        return sitBefore + (sit - sitBefore) * partialTicks;
     }
 
     /** Roots burst from the ground under the target and hold it. */

@@ -27,11 +27,12 @@ GOLD = (240, 182, 52)
 # flat plates out from the body, raised a little, the back edge higher, swept back a touch.
 WING_REST = (0.25, -0.15, 0.6)
 # Wing plates (owner 2026-12-13: shaped and thick like the sheet's wings): u = out from the body, z front to back.
-UPPER_PLATES = ((1, 10, -1, 4, "wing"), (2, 9, -2, -1, "wing"), (2, 8, 4, 5, "wing"), (10, 11, 0, 3, "wing"),
-                (0, 1, 0, 3, "wing"), (8, 11, 5, 7, "leaf"))
+# The sheet's green leaf tips are painted into the back outer petals as an accent (owner 2026-12-13), not separate.
+UPPER_PLATES = ((1, 10, -1, 4, "wing"), (2, 9, -2, -1, "wing"), (2, 9, 4, 5, "wing"), (10, 11, 0, 3, "wing"),
+                (0, 1, 0, 3, "wing"))
 UPPER_SPAN = (11, -2, 5)          # length out, front z, back z (of the petals)
-LOWER_PLATES = ((1, 6, 4, 7, "wing"), (2, 5, 3, 4, "wing"), (2, 5, 7, 8, "wing"), (6, 7, 4, 6, "wing"),
-                (0, 1, 4, 7, "wing"), (5, 8, 8, 10, "leaf"))
+LOWER_PLATES = ((1, 6, 4, 7, "wing"), (2, 5, 3, 4, "wing"), (2, 6, 7, 8, "wing"), (6, 7, 4, 6, "wing"),
+                (0, 1, 4, 7, "wing"))
 LOWER_SPAN = (7, 3, 8)
 # Abdomen tapering to a point like the sheet's (x0, x1, h0, h1, z0, z1).
 ABDOMEN = ((-2.5, 2.5, 2, 5, 2, 4), (-2, 2, 2.5, 4.5, 4, 6), (-1, 1, 3, 4, 6, 8))
@@ -107,6 +108,8 @@ def _wing(u, v, span, upper, top):
     length, depth = span[0], span[2] - span[1]
     cu, cv = length * 0.55, depth * 0.45
     du, dv = abs(u - cu) / (length / 2), abs(v - cv) / (depth / 2)
+    if u > length - (4.0 if upper else 3.0) and v > depth - 2.0:          # leaf accent at the back outer corner
+        return LIGHT_GREEN if (math.floor(u) + math.floor(v)) % 3 else GREEN
     if max(du, dv) > 0.82 or not top:
         return PINK
     if upper and abs(u - cu) + abs(v - cv) < 1.3:

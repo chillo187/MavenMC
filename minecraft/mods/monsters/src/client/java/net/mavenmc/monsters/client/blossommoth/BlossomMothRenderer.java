@@ -16,7 +16,7 @@ public class BlossomMothRenderer extends MobRenderer<BlossomMoth, BlossomMothRen
     /** Upright on the wall the moth is lifted by this much (blocks; model space points down). */
     private static final float CLING_LIFT = -0.3F;
     /** ...and moved towards the wall it faces, so its legs touch the bark (model front is -z). */
-    private static final float CLING_TO_WALL = -0.3F;
+    private static final float CLING_TO_WALL = -0.44F;
     private static final Identifier TEXTURE = TrueMonsters.id("textures/entity/blossom_moth/blossom_moth.png");
 
     public BlossomMothRenderer(EntityRendererProvider.Context context) {

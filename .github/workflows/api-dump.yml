@@ -34,8 +34,32 @@ jobs:
           fq() { grep -E "\.$1\$" /tmp/classes.txt | head -3 || true; }
           dump() { for c in $(fq "$1"); do echo "===== $c"; javap -cp "$CP" -p "$c" 2>&1 | grep -v 'lambda\$' | head -${2:-200}; done; }
           code() { for c in $(fq "$1"); do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-zA-Z].*\(|invoke|getfield|putfield|getstatic|new |ldc|sipush|bipush|ifn|ifl|ifg|ife|if_' | head -${2:-260}; done; }
-          for n in Spider WallClimberNavigation Blaze Chicken Strider SmallFireball Fireball AbstractHurtingProjectile Projectile RangedAttackGoal RangedAttackMob IronGolem Ravager MeshTransformer LayerDefinition EntityTypeTags LeapAtTargetGoal MoveControl Silverfish Endermite MagmaCube Vex Allay; do dump "$n" 160; done
-          for n in 'Blaze\$BlazeAttackGoal' 'Ravager' Spider IronGolem Chicken RangedAttackGoal SmallFireball MeshTransformer 'Ravager' SnowGolem SpiderModel IronGolemModel BlazeModel SpiderRenderer IronGolemRenderer GhastRenderer GiantMobRenderer WallClimberNavigation; do code "$n" 300; done
+          for n in BlazeModel BlazeRenderer SlimeRenderer SlimeOuterLayer SlimeModel LivingEntityEmissiveLayer RenderLayer ThrownItemRenderer Snowball ThrowableItemProjectile ThrowableProjectile LightBlock FlyingMoveControl FlyingPathNavigation Allay 'AnimationChannel\$Targets' KeyframeAnimations AnimationChannel ItemParticleOption BlockParticleOption MobEffectInstance RenderShape Shapes 'BlockBehaviour\$Properties' ModelLayers EntityModel Model; do dump "$n" 260; done
+          for n in BlazeModel BlazeRenderer SlimeRenderer SlimeOuterLayer LivingEntityEmissiveLayer Snowball LightBlock Allay Blaze SnowGolem ThrownItemRenderer 'HurtByTargetGoal' 'Bee\$BeeWanderGoal' WaterAvoidingRandomFlyingGoal; do code "$n" 400; done
+          echo "===== BlockBehaviour"
+          javap -cp "$CP" -p net.minecraft.world.level.block.state.BlockBehaviour | grep -E 'getShape|getCollisionShape|getRenderShape| tick\(|onPlace|onRemove|affectNeighborsAfterRemoval|randomTick|canBeReplaced|isPathfindable|getVisualShape|getInteractionShape'
+          echo "===== Level writes"
+          for c in net.minecraft.world.level.Level net.minecraft.world.level.LevelWriter net.minecraft.world.level.LevelAccessor net.minecraft.world.level.ScheduledTickAccess net.minecraft.server.level.ServerLevel; do javap -cp "$CP" -p $c 2>/dev/null | grep -E 'setBlock|removeBlock|scheduleTick|destroyBlock|isEmptyBlock|getBlockState\(|setBlockAndUpdate'; done
+          echo "===== MobEffects"
+          javap -cp "$CP" -p net.minecraft.world.effect.MobEffects | grep -oE ' (SLOW[A-Z_]*|MOVEMENT[A-Z_]*|WEAKNESS|BLINDNESS|NAUSEA|DARKNESS);' | tr '\n' ' '; echo
+          echo "===== Blocks"
+          javap -cp "$CP" -p net.minecraft.world.level.block.Blocks | grep -oE ' (MUD|DIRT|PACKED_MUD|ROOTED_DIRT|GRASS_BLOCK|MOSS_BLOCK|COARSE_DIRT|LIGHT|AIR);' | tr '\n' ' '; echo
+          echo "===== Items class"
+          javap -cp "$CP" -p net.minecraft.world.item.Items 2>&1 | grep -oE ' (MUD|SNOWBALL|DIRT);' | tr '\n' ' '; echo
+          echo "===== Particles2"
+          javap -cp "$CP" -p net.minecraft.core.particles.ParticleTypes | grep -oE ' (FIREFLY|GLOW|FALLING_DUST|ITEM|BLOCK|SPORE_BLOSSOM_AIR|FALLING_SPORE_BLOSSOM|ITEM_SLIME|HAPPY_VILLAGER|COMPOSTER|DUST_PLUME|BLOCK_CRUMBLE|ITEM_SNOWBALL|MYCELIUM|WAX_ON|SCRAPE|SQUID_INK|GLOW_SQUID_INK|ELECTRIC_SPARK|END_ROD|SNEEZE|FALLING_NECTAR|DRIPPING_HONEY);' | tr '\n' ' '; echo
+          echo "===== Sounds2"
+          javap -cp "$CP" -p net.minecraft.sounds.SoundEvents | grep -oE ' (MUD[A-Z_]*|ROOTED_DIRT[A-Z_]*|SLIME[A-Z_]*|SNOWBALL_THROW|GRAVEL_BREAK|SNIFFER_DIGGING|AMETHYST_BLOCK_CHIME|FIREFLY_BUSH[A-Z_]*|ALLAY_AMBIENT[A-Z_]*|GLOW_SQUID[A-Z_]*|FROGLIGHT[A-Z_]*|BLAZE[A-Z_]*|GRASS_BREAK|MOSS_BREAK|BIG_DRIPLEAF[A-Z_]*);' | tr '\n' ' '; echo
+          echo "===== ModelPart"
+          javap -cp "$CP" -p net.minecraft.client.model.geom.ModelPart | grep -E 'Scale|visible|skipDraw|offsetScale|getChild|hasChild|resetPose|getAllParts'
+          echo "===== Entity misc"
+          javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -E ' remove\(|onRemoval|setRemoved|getRemovalReason|isRemoved|getId\(\)|getUUID|blockPosition|getEyePosition\(\)|discard'
+          javap -cp "$CP" -p net.minecraft.world.entity.Mob | grep -E 'removeWhenFarAway|requiresCustomPersistence|setPersistenceRequired|getSensing|customServerAiStep|isSunBurnTick|getMaxSpawnClusterSize|getAmbientSoundInterval'
+          javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -E 'addEffect|isSensitiveToWater|getLightLevelDependentMagicValue|canBreatheUnderwater|isAffectedByFluids|setNoGravity|onClimbable'
+          javap -cp "$CP" -p net.minecraft.world.entity.projectile.Projectile | grep -E 'shoot\(|getOwner|spawnProjectile|onHitEntity|onHit\(|onHitBlock|setOwner'
+          javap -cp "$CP" -p net.minecraft.world.damagesource.DamageSources | grep -E 'thrown|mobProjectile'
+          javap -cp "$CP" -p net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal | grep -E 'setAlertOthers|HurtByTargetGoal\('
+          javap -cp "$CP" -p net.minecraft.world.entity.PathfinderMob | head -30
           echo "===== FIELDS LivingEntity"
           javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -E 'knockback|causeFallDamage|aiStep|travel|onClimbable|getGravity|getDefaultGravity|setLastHurtByMob|hasLineOfSight|getAttributeValue|isAlive|hurtServer|doHurtTarget|getJumpPower|jumpFromGround|checkFallDamage|calculateFallDamage|getVoicePitch|swing\('
           echo "===== FIELDS Entity"

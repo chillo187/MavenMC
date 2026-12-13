@@ -23,9 +23,11 @@ PACKAGE, CLASS = "blossommoth", "BlossomMoth"
 DARK_BROWN, BROWN, BEIGE, LIGHT_BEIGE = (101, 73, 55), (155, 113, 82), (206, 176, 135), (243, 222, 182)
 YELLOW, ROSE, PINK, GREEN, LIGHT_GREEN = (254, 212, 90), (234, 160, 178), (212, 108, 142), (113, 131, 42), (180, 198, 99)
 GOLD = (240, 182, 52)
-UPPER = (11, 6)       # upper wing: length out from the body, height
-LOWER = (7, 4)
-SWEEP_UPPER, SWEEP_LOWER = 0.8, 0.55       # how far the wings sweep back (radians)
+UPPER = (11, 7)       # upper wing: length out from the body, depth front to back
+LOWER = (7, 5)
+# Wings at rest (owner 2026-12-13: the body flies level, so the wings beat up and down like a bird's or a dragon's):
+# flat plates out from the body, raised a little, the back edge higher, swept back a touch.
+WING_REST = (0.25, -0.15, 0.6)
 
 
 def build():
@@ -46,11 +48,12 @@ def build():
         r.part(name, "body", -2, 2, z)
         r.box(name, -2.5, -1.5, 0, 2, z - 0.5, z + 0.5, "leg", skin="leg")
         r.mirror(name, parent="body")
-    # Wings: thin flower-shaped plates out from the body, swept back; they flap round their root at the body.
-    r.part("right_wing", "body", -2.5, 5, 0, (0.0, -SWEEP_UPPER, 0.0))
-    r.box("right_wing", -2.5 - UPPER[0], -2.5, 4, 4 + UPPER[1], -0.5, 0.5, "wing", skin="upper_wing")
-    r.part("right_lower_wing", "body", -2.5, 3, 1, (0.0, -SWEEP_LOWER, 0.0))
-    r.box("right_lower_wing", -2.5 - LOWER[0], -2.5, 1, 1 + LOWER[1], 0.5, 1.5, "wing", skin="lower_wing")
+    # Wings: flat flower-shaped plates (no thickness, cut-out petal corners) out from the body; they beat up and down
+    # round their root.
+    r.part("right_wing", "body", -2.5, 5, 1, WING_REST)
+    r.box("right_wing", -2.5 - UPPER[0], -2.5, 5, 5, -2, -2 + UPPER[1], "wing", skin="upper_wing")
+    r.part("right_lower_wing", "body", -2.5, 3.5, 4, (WING_REST[0], WING_REST[1] - 0.25, WING_REST[2] - 0.2))
+    r.box("right_lower_wing", -2.5 - LOWER[0], -2.5, 3.5, 3.5, 3, 3 + LOWER[1], "wing", skin="lower_wing")
     r.mirror("right_wing", parent="body")
     r.mirror("right_lower_wing", parent="body")
     parts = r.parts
@@ -90,7 +93,7 @@ def _local(part, world):
 
 
 def _wing(u, v, size):
-    """Flower-shaped wing seen flat: u = distance out from the body, v = height from the wing's lower edge.
+    """Flower-shaped wing seen flat: u = distance out from the body, v = distance from the wing's back edge.
     Rounded petals (transparent corners), a dark pink rim, rose petals, a yellow centre and green leaf tips at the
     outer lower corner - like the sheet's wings."""
     length, height = size
@@ -124,12 +127,9 @@ def plate(part, box, face, world, palette, rock, hot):
     if box.mat == "wing":
         local = _local(part, world)
         u = abs(local[0] - (box.x + box.w if part.name.startswith("right") else box.x))
-        v = (box.y + box.h) - local[1]
+        v = (box.z + box.d) - local[2]
         size = UPPER if box.w == UPPER[0] else LOWER
-        if face in ("north", "south"):
-            return _wing(u, v, size)
-        c = _wing(min(max(u, 0.01), size[0] - 0.01), min(max(v, 0.01), size[1] - 0.01), size)
-        return PINK if c is not None and c not in (GREEN, LIGHT_GREEN) else c
+        return _wing(u, v, size)
     if box.mat == "antenna":
         local = _local(part, world)
         return BROWN if local[1] > -3 else (140, 100, 72)
@@ -194,38 +194,39 @@ def _keys(*rows):
 
 
 def animations():
-    # Flutter: the wings beat up and down round their root, the lower pair a little behind; the body bobs.
-    flutter = {"right_wing": {"rot": mk.wave(0.5, (0, 0, 32), 0.0, 8)},
-               "left_wing": {"rot": mk.wave(0.5, (0, 0, -32), 0.0, 8)},
-               "right_lower_wing": {"rot": mk.wave(0.5, (0, 0, 24), 0.1, 8)},
-               "left_lower_wing": {"rot": mk.wave(0.5, (0, 0, -24), 0.1, 8)},
-               "body": {"pos": mk.wave(0.5, (0, 0.6, 0), 0.25, 8)},
-               "right_antenna": {"rot": mk.wave(0.5, (5, 0, 0), 0.3, 8)},
-               "left_antenna": {"rot": mk.wave(0.5, (5, 0, 0), 0.3, 8)}}
+    # Flutter: slow, soft wing beats up and down round their root like a butterfly's (0.8 s), the lower pair a little
+    # behind; the body bobs gently, antennae and legs swing.
+    flutter = {"right_wing": {"rot": mk.wave(0.8, (0, 0, 40), 0.0, 8)},
+               "left_wing": {"rot": mk.wave(0.8, (0, 0, -40), 0.0, 8)},
+               "right_lower_wing": {"rot": mk.wave(0.8, (0, 0, 30), 0.08, 8)},
+               "left_lower_wing": {"rot": mk.wave(0.8, (0, 0, -30), 0.08, 8)},
+               "body": {"pos": mk.wave(0.8, (0, 0.8, 0), 0.25, 8)},
+               "right_antenna": {"rot": mk.wave(0.8, (5, 0, 0), 0.3, 8)},
+               "left_antenna": {"rot": mk.wave(0.8, (5, 0, 0), 0.3, 8)}}
     for i in range(3):
-        flutter[f"right_leg{i}"] = {"rot": mk.wave(0.5, (8, 0, 0), 0.1 * i, 8)}
-        flutter[f"left_leg{i}"] = {"rot": mk.wave(0.5, (8, 0, 0), 0.1 * i, 8)}
-    # Dive: wings fold back, the moth tips its head down; then the wings snap open again.
+        flutter[f"right_leg{i}"] = {"rot": mk.wave(0.8, (8, 0, 0), 0.1 * i, 8)}
+        flutter[f"left_leg{i}"] = {"rot": mk.wave(0.8, (8, 0, 0), 0.1 * i, 8)}
+    # Dive: the wings fold up over the back, the moth tips its head down; then the wings open again.
     dive = {"body": {"rot": _keys((0, 0, 0, 0), (0.15, 30, 0, 0), (0.6, 30, 0, 0), (0.8, 0, 0, 0))},
-            "right_wing": {"rot": _keys((0, 0, 0, 0), (0.15, 0, -30, -40), (0.6, 0, -30, -40), (0.8, 0, 0, 0))},
-            "left_wing": {"rot": _keys((0, 0, 0, 0), (0.15, 0, 30, 40), (0.6, 0, 30, 40), (0.8, 0, 0, 0))},
-            "right_lower_wing": {"rot": _keys((0, 0, 0, 0), (0.15, 0, -25, -30), (0.6, 0, -25, -30), (0.8, 0, 0, 0))},
-            "left_lower_wing": {"rot": _keys((0, 0, 0, 0), (0.15, 0, 25, 30), (0.6, 0, 25, 30), (0.8, 0, 0, 0))}}
-    # Pollen: the wings clap wide twice and shake the pollen out.
-    pollen = {"right_wing": {"rot": _keys((0, 0, 0, 0), (0.2, 0, 0, 50), (0.35, 0, 0, -20), (0.55, 0, 0, 50),
-                                          (0.7, 0, 0, -20), (1.0, 0, 0, 0))},
-              "left_wing": {"rot": _keys((0, 0, 0, 0), (0.2, 0, 0, -50), (0.35, 0, 0, 20), (0.55, 0, 0, -50),
-                                         (0.7, 0, 0, 20), (1.0, 0, 0, 0))},
-              "body": {"pos": _keys((0, 0, 0, 0), (0.2, 0, 1.0, 0), (0.35, 0, -0.5, 0), (0.55, 0, 1.0, 0),
-                                    (0.7, 0, -0.5, 0), (1.0, 0, 0, 0))}}
+            "right_wing": {"rot": _keys((0, 0, 0, 0), (0.15, 0, 0, 50), (0.6, 0, 0, 50), (0.8, 0, 0, 0))},
+            "left_wing": {"rot": _keys((0, 0, 0, 0), (0.15, 0, 0, -50), (0.6, 0, 0, -50), (0.8, 0, 0, 0))},
+            "right_lower_wing": {"rot": _keys((0, 0, 0, 0), (0.15, 0, 0, 45), (0.6, 0, 0, 45), (0.8, 0, 0, 0))},
+            "left_lower_wing": {"rot": _keys((0, 0, 0, 0), (0.15, 0, 0, -45), (0.6, 0, 0, -45), (0.8, 0, 0, 0))}}
+    # Pollen: two slow, wide wing beats shake the pollen out.
+    pollen = {"right_wing": {"rot": _keys((0, 0, 0, 0), (0.25, 0, 0, 55), (0.5, 0, 0, -35), (0.75, 0, 0, 55),
+                                          (1.0, 0, 0, -35), (1.2, 0, 0, 0))},
+              "left_wing": {"rot": _keys((0, 0, 0, 0), (0.25, 0, 0, -55), (0.5, 0, 0, 35), (0.75, 0, 0, -55),
+                                         (1.0, 0, 0, 35), (1.2, 0, 0, 0))},
+              "body": {"pos": _keys((0, 0, 0, 0), (0.25, 0, 1.0, 0), (0.5, 0, -0.5, 0), (0.75, 0, 1.0, 0),
+                                    (1.0, 0, -0.5, 0), (1.2, 0, 0, 0))}}
     return [
-        {"name": "FLUTTER", "length": 0.5, "loop": True, "bones": flutter,
-         "doc": "Flying (always running): the wings beat round their root, the lower pair a little behind, the body "
-                "bobs, antennae and legs swing."},
+        {"name": "FLUTTER", "length": 0.8, "loop": True, "bones": flutter,
+         "doc": "Flying (always running): slow, soft wing beats up and down round their root, the lower pair a "
+                "little behind, the body bobs, antennae and legs swing."},
         {"name": "DIVE", "length": 0.8, "bones": dive,
-         "doc": "Dive: the wings fold back, the moth tips down onto its target, then the wings snap open again."},
-        {"name": "POLLEN", "length": 1.0, "bones": pollen,
-         "doc": "Pollen cloud: the wings clap wide twice and shake the pollen out."},
+         "doc": "Dive: the wings fold up over the back, the moth tips down onto its target, then the wings open again."},
+        {"name": "POLLEN", "length": 1.2, "bones": pollen,
+         "doc": "Pollen cloud: two slow, wide wing beats shake the pollen out."},
     ]
 
 

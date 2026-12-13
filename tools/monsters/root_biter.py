@@ -64,7 +64,7 @@ CMP_SCALE = 23
 COLOURS = 16
 OUTLINE = 60
 REACH = (0, 0)
-EYE, EYE_SHADE = (240, 226, 178), (214, 196, 140)
+EYE = (240, 226, 178)
 TUSK = [(222, 210, 176), (204, 190, 152), (236, 226, 196)]
 MOUTH = [(52, 34, 22), (62, 42, 26)]
 GRASS = [(96, 140, 36), (110, 156, 44), (128, 172, 52), (84, 124, 30), (142, 184, 64)]
@@ -125,11 +125,20 @@ def paint_where(parts, filled, part, index, face, colour, x=None, h=None, z=None
 
 
 def finish(parts, filled, palette):
-    """Pale square eyes like the sheet's, reaching round the front corners."""
+    """Pale square eyes like the sheet's on the front only (owner 2026-12-13: an animal has two eyes; the sheet's side
+    view shows the same eye from the side) - the pale texels the reader took from there become dirt again."""
     for x in ((-4, -2), (2, 4)):
         paint_where(parts, filled, "body", 0, "north", EYE, x=x, h=(7, 9))
+    dirt = [c for c in palette if is_rock(c) and 150 < sum(c) < 420]
+    mats = mk.matrices(parts)
+    box = parts[0].boxes[0]
     for face in ("west", "east"):
-        paint_where(parts, filled, "body", 0, face, EYE_SHADE, h=(7, 9), z=(-9, -8))
+        grid = filled[mk.face_key("body", 0, face)]
+        for b, row in enumerate(grid):
+            for a, c in enumerate(row):
+                wx, wy, wz = mk.apply(mats["body"], mk.texel_point(box, face, a, b))
+                if wz < -6 and 24.0 - wy > 5 and sum(c[:3]) > 420 and not c[1] > c[0] + 5:
+                    row[a] = dirt[int(mk.hash01("eye", face, a, b) * len(dirt))]
 
 
 def spawn_egg(palette):

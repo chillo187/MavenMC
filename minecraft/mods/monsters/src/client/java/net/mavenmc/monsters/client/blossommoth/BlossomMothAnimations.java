@@ -12,98 +12,98 @@ import net.minecraft.client.animation.KeyframeAnimations;
  */
 public final class BlossomMothAnimations {
     /**
-     * Flying (always running): the wings beat round their root, the lower pair a little behind, the body bobs,
-     * antennae and legs swing.
+     * Flying (always running): slow, soft wing beats up and down round their root, the lower pair a little behind,
+     * the body bobs, antennae and legs swing.
      */
-    public static final AnimationDefinition FLUTTER = AnimationDefinition.Builder.withLength(0.5F).looping()
+    public static final AnimationDefinition FLUTTER = AnimationDefinition.Builder.withLength(0.8F).looping()
             .addAnimation("right_wing", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.0625F, 0.0F, 0.0F, 22.6274F), r(0.125F, 0.0F, 0.0F, 32.0F),
-                    r(0.1875F, 0.0F, 0.0F, 22.6274F), r(0.25F, 0.0F, 0.0F, 0.0F), r(0.3125F, 0.0F, 0.0F, -22.6274F),
-                    r(0.375F, 0.0F, 0.0F, -32.0F), r(0.4375F, 0.0F, 0.0F, -22.6274F), r(0.5F, 0.0F, 0.0F, 0.0F)))
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.1F, 0.0F, 0.0F, 28.2843F), r(0.2F, 0.0F, 0.0F, 40.0F),
+                    r(0.3F, 0.0F, 0.0F, 28.2843F), r(0.4F, 0.0F, 0.0F, 0.0F), r(0.5F, 0.0F, 0.0F, -28.2843F),
+                    r(0.6F, 0.0F, 0.0F, -40.0F), r(0.7F, 0.0F, 0.0F, -28.2843F), r(0.8F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("left_wing", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.0625F, 0.0F, 0.0F, -22.6274F), r(0.125F, 0.0F, 0.0F, -32.0F),
-                    r(0.1875F, 0.0F, 0.0F, -22.6274F), r(0.25F, 0.0F, 0.0F, 0.0F), r(0.3125F, 0.0F, 0.0F, 22.6274F),
-                    r(0.375F, 0.0F, 0.0F, 32.0F), r(0.4375F, 0.0F, 0.0F, 22.6274F), r(0.5F, 0.0F, 0.0F, 0.0F)))
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.1F, 0.0F, 0.0F, -28.2843F), r(0.2F, 0.0F, 0.0F, -40.0F),
+                    r(0.3F, 0.0F, 0.0F, -28.2843F), r(0.4F, 0.0F, 0.0F, 0.0F), r(0.5F, 0.0F, 0.0F, 28.2843F),
+                    r(0.6F, 0.0F, 0.0F, 40.0F), r(0.7F, 0.0F, 0.0F, 28.2843F), r(0.8F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("right_lower_wing", rotation(
-                    r(0.0F, 0.0F, 0.0F, -14.1068F), r(0.0625F, 0.0F, 0.0F, 3.7544F), r(0.125F, 0.0F, 0.0F, 19.4164F),
-                    r(0.1875F, 0.0F, 0.0F, 23.7045F), r(0.25F, 0.0F, 0.0F, 14.1068F), r(0.3125F, 0.0F, 0.0F, -3.7544F),
-                    r(0.375F, 0.0F, 0.0F, -19.4164F), r(0.4375F, 0.0F, 0.0F, -23.7045F), r(0.5F, 0.0F, 0.0F, -14.1068F)))
+                    r(0.0F, 0.0F, 0.0F, -14.4526F), r(0.1F, 0.0F, 0.0F, 8.3697F), r(0.2F, 0.0F, 0.0F, 26.2892F),
+                    r(0.3F, 0.0F, 0.0F, 28.8088F), r(0.4F, 0.0F, 0.0F, 14.4526F), r(0.5F, 0.0F, 0.0F, -8.3697F),
+                    r(0.6F, 0.0F, 0.0F, -26.2892F), r(0.7F, 0.0F, 0.0F, -28.8088F), r(0.8F, 0.0F, 0.0F, -14.4526F)))
             .addAnimation("left_lower_wing", rotation(
-                    r(0.0F, 0.0F, 0.0F, 14.1068F), r(0.0625F, 0.0F, 0.0F, -3.7544F), r(0.125F, 0.0F, 0.0F, -19.4164F),
-                    r(0.1875F, 0.0F, 0.0F, -23.7045F), r(0.25F, 0.0F, 0.0F, -14.1068F), r(0.3125F, 0.0F, 0.0F, 3.7544F),
-                    r(0.375F, 0.0F, 0.0F, 19.4164F), r(0.4375F, 0.0F, 0.0F, 23.7045F), r(0.5F, 0.0F, 0.0F, 14.1068F)))
+                    r(0.0F, 0.0F, 0.0F, 14.4526F), r(0.1F, 0.0F, 0.0F, -8.3697F), r(0.2F, 0.0F, 0.0F, -26.2892F),
+                    r(0.3F, 0.0F, 0.0F, -28.8088F), r(0.4F, 0.0F, 0.0F, -14.4526F), r(0.5F, 0.0F, 0.0F, 8.3697F),
+                    r(0.6F, 0.0F, 0.0F, 26.2892F), r(0.7F, 0.0F, 0.0F, 28.8088F), r(0.8F, 0.0F, 0.0F, 14.4526F)))
             .addAnimation("body", position(
-                    p(0.0F, 0.0F, -0.6F, 0.0F), p(0.0625F, 0.0F, -0.4243F, 0.0F), p(0.125F, 0.0F, 0.0F, 0.0F),
-                    p(0.1875F, 0.0F, 0.4243F, 0.0F), p(0.25F, 0.0F, 0.6F, 0.0F), p(0.3125F, 0.0F, 0.4243F, 0.0F),
-                    p(0.375F, 0.0F, 0.0F, 0.0F), p(0.4375F, 0.0F, -0.4243F, 0.0F), p(0.5F, 0.0F, -0.6F, 0.0F)))
+                    p(0.0F, 0.0F, -0.8F, 0.0F), p(0.1F, 0.0F, -0.5657F, 0.0F), p(0.2F, 0.0F, 0.0F, 0.0F),
+                    p(0.3F, 0.0F, 0.5657F, 0.0F), p(0.4F, 0.0F, 0.8F, 0.0F), p(0.5F, 0.0F, 0.5657F, 0.0F),
+                    p(0.6F, 0.0F, 0.0F, 0.0F), p(0.7F, 0.0F, -0.5657F, 0.0F), p(0.8F, 0.0F, -0.8F, 0.0F)))
             .addAnimation("right_antenna", rotation(
-                    r(0.0F, -4.7553F, 0.0F, 0.0F), r(0.0625F, -4.455F, 0.0F, 0.0F), r(0.125F, -1.5451F, 0.0F, 0.0F),
-                    r(0.1875F, 2.27F, 0.0F, 0.0F), r(0.25F, 4.7553F, 0.0F, 0.0F), r(0.3125F, 4.455F, 0.0F, 0.0F),
-                    r(0.375F, 1.5451F, 0.0F, 0.0F), r(0.4375F, -2.27F, 0.0F, 0.0F), r(0.5F, -4.7553F, 0.0F, 0.0F)))
+                    r(0.0F, -4.7553F, 0.0F, 0.0F), r(0.1F, -4.455F, 0.0F, 0.0F), r(0.2F, -1.5451F, 0.0F, 0.0F),
+                    r(0.3F, 2.27F, 0.0F, 0.0F), r(0.4F, 4.7553F, 0.0F, 0.0F), r(0.5F, 4.455F, 0.0F, 0.0F),
+                    r(0.6F, 1.5451F, 0.0F, 0.0F), r(0.7F, -2.27F, 0.0F, 0.0F), r(0.8F, -4.7553F, 0.0F, 0.0F)))
             .addAnimation("left_antenna", rotation(
-                    r(0.0F, -4.7553F, 0.0F, 0.0F), r(0.0625F, -4.455F, 0.0F, 0.0F), r(0.125F, -1.5451F, 0.0F, 0.0F),
-                    r(0.1875F, 2.27F, 0.0F, 0.0F), r(0.25F, 4.7553F, 0.0F, 0.0F), r(0.3125F, 4.455F, 0.0F, 0.0F),
-                    r(0.375F, 1.5451F, 0.0F, 0.0F), r(0.4375F, -2.27F, 0.0F, 0.0F), r(0.5F, -4.7553F, 0.0F, 0.0F)))
+                    r(0.0F, -4.7553F, 0.0F, 0.0F), r(0.1F, -4.455F, 0.0F, 0.0F), r(0.2F, -1.5451F, 0.0F, 0.0F),
+                    r(0.3F, 2.27F, 0.0F, 0.0F), r(0.4F, 4.7553F, 0.0F, 0.0F), r(0.5F, 4.455F, 0.0F, 0.0F),
+                    r(0.6F, 1.5451F, 0.0F, 0.0F), r(0.7F, -2.27F, 0.0F, 0.0F), r(0.8F, -4.7553F, 0.0F, 0.0F)))
             .addAnimation("right_leg0", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.0625F, 5.6569F, 0.0F, 0.0F), r(0.125F, 8.0F, 0.0F, 0.0F),
-                    r(0.1875F, 5.6569F, 0.0F, 0.0F), r(0.25F, 0.0F, 0.0F, 0.0F), r(0.3125F, -5.6569F, 0.0F, 0.0F),
-                    r(0.375F, -8.0F, 0.0F, 0.0F), r(0.4375F, -5.6569F, 0.0F, 0.0F), r(0.5F, 0.0F, 0.0F, 0.0F)))
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.1F, 5.6569F, 0.0F, 0.0F), r(0.2F, 8.0F, 0.0F, 0.0F),
+                    r(0.3F, 5.6569F, 0.0F, 0.0F), r(0.4F, 0.0F, 0.0F, 0.0F), r(0.5F, -5.6569F, 0.0F, 0.0F),
+                    r(0.6F, -8.0F, 0.0F, 0.0F), r(0.7F, -5.6569F, 0.0F, 0.0F), r(0.8F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("left_leg0", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.0625F, 5.6569F, 0.0F, 0.0F), r(0.125F, 8.0F, 0.0F, 0.0F),
-                    r(0.1875F, 5.6569F, 0.0F, 0.0F), r(0.25F, 0.0F, 0.0F, 0.0F), r(0.3125F, -5.6569F, 0.0F, 0.0F),
-                    r(0.375F, -8.0F, 0.0F, 0.0F), r(0.4375F, -5.6569F, 0.0F, 0.0F), r(0.5F, 0.0F, 0.0F, 0.0F)))
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.1F, 5.6569F, 0.0F, 0.0F), r(0.2F, 8.0F, 0.0F, 0.0F),
+                    r(0.3F, 5.6569F, 0.0F, 0.0F), r(0.4F, 0.0F, 0.0F, 0.0F), r(0.5F, -5.6569F, 0.0F, 0.0F),
+                    r(0.6F, -8.0F, 0.0F, 0.0F), r(0.7F, -5.6569F, 0.0F, 0.0F), r(0.8F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("right_leg1", rotation(
-                    r(0.0F, -4.7023F, 0.0F, 0.0F), r(0.0625F, 1.2515F, 0.0F, 0.0F), r(0.125F, 6.4721F, 0.0F, 0.0F),
-                    r(0.1875F, 7.9015F, 0.0F, 0.0F), r(0.25F, 4.7023F, 0.0F, 0.0F), r(0.3125F, -1.2515F, 0.0F, 0.0F),
-                    r(0.375F, -6.4721F, 0.0F, 0.0F), r(0.4375F, -7.9015F, 0.0F, 0.0F), r(0.5F, -4.7023F, 0.0F, 0.0F)))
+                    r(0.0F, -4.7023F, 0.0F, 0.0F), r(0.1F, 1.2515F, 0.0F, 0.0F), r(0.2F, 6.4721F, 0.0F, 0.0F),
+                    r(0.3F, 7.9015F, 0.0F, 0.0F), r(0.4F, 4.7023F, 0.0F, 0.0F), r(0.5F, -1.2515F, 0.0F, 0.0F),
+                    r(0.6F, -6.4721F, 0.0F, 0.0F), r(0.7F, -7.9015F, 0.0F, 0.0F), r(0.8F, -4.7023F, 0.0F, 0.0F)))
             .addAnimation("left_leg1", rotation(
-                    r(0.0F, -4.7023F, 0.0F, 0.0F), r(0.0625F, 1.2515F, 0.0F, 0.0F), r(0.125F, 6.4721F, 0.0F, 0.0F),
-                    r(0.1875F, 7.9015F, 0.0F, 0.0F), r(0.25F, 4.7023F, 0.0F, 0.0F), r(0.3125F, -1.2515F, 0.0F, 0.0F),
-                    r(0.375F, -6.4721F, 0.0F, 0.0F), r(0.4375F, -7.9015F, 0.0F, 0.0F), r(0.5F, -4.7023F, 0.0F, 0.0F)))
+                    r(0.0F, -4.7023F, 0.0F, 0.0F), r(0.1F, 1.2515F, 0.0F, 0.0F), r(0.2F, 6.4721F, 0.0F, 0.0F),
+                    r(0.3F, 7.9015F, 0.0F, 0.0F), r(0.4F, 4.7023F, 0.0F, 0.0F), r(0.5F, -1.2515F, 0.0F, 0.0F),
+                    r(0.6F, -6.4721F, 0.0F, 0.0F), r(0.7F, -7.9015F, 0.0F, 0.0F), r(0.8F, -4.7023F, 0.0F, 0.0F)))
             .addAnimation("right_leg2", rotation(
-                    r(0.0F, -7.6085F, 0.0F, 0.0F), r(0.0625F, -3.6319F, 0.0F, 0.0F), r(0.125F, 2.4721F, 0.0F, 0.0F),
-                    r(0.1875F, 7.1281F, 0.0F, 0.0F), r(0.25F, 7.6085F, 0.0F, 0.0F), r(0.3125F, 3.6319F, 0.0F, 0.0F),
-                    r(0.375F, -2.4721F, 0.0F, 0.0F), r(0.4375F, -7.1281F, 0.0F, 0.0F), r(0.5F, -7.6085F, 0.0F, 0.0F)))
+                    r(0.0F, -7.6085F, 0.0F, 0.0F), r(0.1F, -3.6319F, 0.0F, 0.0F), r(0.2F, 2.4721F, 0.0F, 0.0F),
+                    r(0.3F, 7.1281F, 0.0F, 0.0F), r(0.4F, 7.6085F, 0.0F, 0.0F), r(0.5F, 3.6319F, 0.0F, 0.0F),
+                    r(0.6F, -2.4721F, 0.0F, 0.0F), r(0.7F, -7.1281F, 0.0F, 0.0F), r(0.8F, -7.6085F, 0.0F, 0.0F)))
             .addAnimation("left_leg2", rotation(
-                    r(0.0F, -7.6085F, 0.0F, 0.0F), r(0.0625F, -3.6319F, 0.0F, 0.0F), r(0.125F, 2.4721F, 0.0F, 0.0F),
-                    r(0.1875F, 7.1281F, 0.0F, 0.0F), r(0.25F, 7.6085F, 0.0F, 0.0F), r(0.3125F, 3.6319F, 0.0F, 0.0F),
-                    r(0.375F, -2.4721F, 0.0F, 0.0F), r(0.4375F, -7.1281F, 0.0F, 0.0F), r(0.5F, -7.6085F, 0.0F, 0.0F)))
+                    r(0.0F, -7.6085F, 0.0F, 0.0F), r(0.1F, -3.6319F, 0.0F, 0.0F), r(0.2F, 2.4721F, 0.0F, 0.0F),
+                    r(0.3F, 7.1281F, 0.0F, 0.0F), r(0.4F, 7.6085F, 0.0F, 0.0F), r(0.5F, 3.6319F, 0.0F, 0.0F),
+                    r(0.6F, -2.4721F, 0.0F, 0.0F), r(0.7F, -7.1281F, 0.0F, 0.0F), r(0.8F, -7.6085F, 0.0F, 0.0F)))
             .build();
 
     /**
-     * Dive: the wings fold back, the moth tips down onto its target, then the wings snap open again.
+     * Dive: the wings fold up over the back, the moth tips down onto its target, then the wings open again.
      */
     public static final AnimationDefinition DIVE = AnimationDefinition.Builder.withLength(0.8F)
             .addAnimation("body", rotation(
                     r(0.0F, 0.0F, 0.0F, 0.0F), r(0.15F, 30.0F, 0.0F, 0.0F), r(0.6F, 30.0F, 0.0F, 0.0F),
                     r(0.8F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("right_wing", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.15F, 0.0F, -30.0F, -40.0F), r(0.6F, 0.0F, -30.0F, -40.0F),
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.15F, 0.0F, 0.0F, 50.0F), r(0.6F, 0.0F, 0.0F, 50.0F),
                     r(0.8F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("left_wing", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.15F, 0.0F, 30.0F, 40.0F), r(0.6F, 0.0F, 30.0F, 40.0F),
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.15F, 0.0F, 0.0F, -50.0F), r(0.6F, 0.0F, 0.0F, -50.0F),
                     r(0.8F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("right_lower_wing", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.15F, 0.0F, -25.0F, -30.0F), r(0.6F, 0.0F, -25.0F, -30.0F),
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.15F, 0.0F, 0.0F, 45.0F), r(0.6F, 0.0F, 0.0F, 45.0F),
                     r(0.8F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("left_lower_wing", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.15F, 0.0F, 25.0F, 30.0F), r(0.6F, 0.0F, 25.0F, 30.0F),
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.15F, 0.0F, 0.0F, -45.0F), r(0.6F, 0.0F, 0.0F, -45.0F),
                     r(0.8F, 0.0F, 0.0F, 0.0F)))
             .build();
 
     /**
-     * Pollen cloud: the wings clap wide twice and shake the pollen out.
+     * Pollen cloud: two slow, wide wing beats shake the pollen out.
      */
-    public static final AnimationDefinition POLLEN = AnimationDefinition.Builder.withLength(1.0F)
+    public static final AnimationDefinition POLLEN = AnimationDefinition.Builder.withLength(1.2F)
             .addAnimation("right_wing", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.2F, 0.0F, 0.0F, 50.0F), r(0.35F, 0.0F, 0.0F, -20.0F),
-                    r(0.55F, 0.0F, 0.0F, 50.0F), r(0.7F, 0.0F, 0.0F, -20.0F), r(1.0F, 0.0F, 0.0F, 0.0F)))
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.25F, 0.0F, 0.0F, 55.0F), r(0.5F, 0.0F, 0.0F, -35.0F),
+                    r(0.75F, 0.0F, 0.0F, 55.0F), r(1.0F, 0.0F, 0.0F, -35.0F), r(1.2F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("left_wing", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.2F, 0.0F, 0.0F, -50.0F), r(0.35F, 0.0F, 0.0F, 20.0F),
-                    r(0.55F, 0.0F, 0.0F, -50.0F), r(0.7F, 0.0F, 0.0F, 20.0F), r(1.0F, 0.0F, 0.0F, 0.0F)))
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.25F, 0.0F, 0.0F, -55.0F), r(0.5F, 0.0F, 0.0F, 35.0F),
+                    r(0.75F, 0.0F, 0.0F, -55.0F), r(1.0F, 0.0F, 0.0F, 35.0F), r(1.2F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("body", position(
-                    p(0.0F, 0.0F, 0.0F, 0.0F), p(0.2F, 0.0F, 1.0F, 0.0F), p(0.35F, 0.0F, -0.5F, 0.0F),
-                    p(0.55F, 0.0F, 1.0F, 0.0F), p(0.7F, 0.0F, -0.5F, 0.0F), p(1.0F, 0.0F, 0.0F, 0.0F)))
+                    p(0.0F, 0.0F, 0.0F, 0.0F), p(0.25F, 0.0F, 1.0F, 0.0F), p(0.5F, 0.0F, -0.5F, 0.0F),
+                    p(0.75F, 0.0F, 1.0F, 0.0F), p(1.0F, 0.0F, -0.5F, 0.0F), p(1.2F, 0.0F, 0.0F, 0.0F)))
             .build();
 
     private BlossomMothAnimations() {

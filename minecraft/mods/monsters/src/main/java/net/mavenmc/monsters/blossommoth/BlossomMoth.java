@@ -39,6 +39,8 @@ import net.minecraft.world.phys.Vec3;
  * <li>effects: yellow pollen in the air.</li>
  * </ul>
  * Values: 8 health, dive 3, blindness 2.5 s. Anger lasts 20 s.
+ * <p>Flight (owner 2026-12-13): slow and calm like a butterfly - a low flying speed, short flights close over the
+ * ground with rests in between, soft wing beats up and down; at a flower it hangs still above it.
  */
 public class BlossomMoth extends PathfinderMob {
     public static final int ANGER_TICKS = 400;
@@ -62,8 +64,8 @@ public class BlossomMoth extends PathfinderMob {
     public static AttributeSupplier.Builder createAttributes() {
         return PathfinderMob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 8.0)
-                .add(Attributes.FLYING_SPEED, 0.4)
-                .add(Attributes.MOVEMENT_SPEED, 0.2)
+                .add(Attributes.FLYING_SPEED, 0.12)
+                .add(Attributes.MOVEMENT_SPEED, 0.1)
                 .add(Attributes.ATTACK_DAMAGE, 3.0)
                 .add(Attributes.FOLLOW_RANGE, 16.0);
     }
@@ -112,8 +114,8 @@ public class BlossomMoth extends PathfinderMob {
         super.tick();
         if (level().isClientSide()) {
             flutterAnimationState.startIfStopped(tickCount);
-            if (getRandom().nextInt(6) == 0) {
-                level().addParticle(pollen(0.6F), getRandomX(0.9), getY() + getRandom().nextDouble() * 0.6,
+            if (getRandom().nextInt(10) == 0) {
+                level().addParticle(pollen(0.5F), getRandomX(0.9), getY() + getRandom().nextDouble() * 0.6,
                         getRandomZ(0.9), 0.0, -0.02, 0.0);
             }
             return;

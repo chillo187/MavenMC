@@ -266,6 +266,18 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             world.getServer().runOnServer(server -> ((ForestStag) mob(server)).setCharging(true));
             context.waitTicks(25);
             dump(context, "forest-stag-charge");
+            // The female (owner 2026-12-13): very short antlers, a little smaller.
+            world.getServer().runOnServer(server -> {
+                ForestStag stag = (ForestStag) mob(server);
+                stag.setCharging(false);
+                stag.setFemale(true);
+                face(stag, 135.0F);
+            });
+            context.waitTicks(15);
+            dump(context, "forest-stag-female");
+            world.getServer().runOnServer(server -> face(mob(server), 90.0F));
+            context.waitTicks(10);
+            dump(context, "forest-stag-female-side");
 
             // The Root Biter (concept sheet 2026-12-13): turnaround, buried as a tuft of grass, rising, biting.
             context.runOnClient(client -> client.player.setXRot(22.0F));
@@ -344,6 +356,9 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
         }
         mob.setPos(pos.getX() + 0.5 + sideways, pos.getY(), pos.getZ() + 0.5);
         mob.setNoAi(true);
+        if (mob instanceof ForestStag stag) {
+            stag.setFemale(false);              // the turnaround shows the male; the female gets her own shots
+        }
         face(mob, yaw);
         player.level().addFreshEntity(mob);
     }

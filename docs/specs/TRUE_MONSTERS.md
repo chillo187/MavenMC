@@ -100,9 +100,9 @@ the detailed sheet.
 
 | Topic | Forest Stag (Waldhirsch) | Root Biter (Wurzelbeißer) | Blossom Moth (Blütenmotte) |
 |---|---|---|---|
-| Steckbrief | neutral, small groups, grazes on meadows; ram with the antlers when provoked; stomps the ground and knocks back nearby enemies; grass and leaf particles when moving and stomping | buries itself and camouflages as a plant; bites at the player's feet; dives under the earth and reappears elsewhere; dirt particles digging in and out | peaceful, flies between flowers and over meadows, aggressive when threatened; dive at the target; pollen cloud with brief blindness; yellow pollen particles |
+| Steckbrief | neutral, small groups, grazes on meadows; ram with the antlers when provoked; stomps the ground and knocks back nearby enemies; grass and leaf particles when moving and stomping | buries itself and camouflages as a plant (starts buried); bites at the player's feet; dives under the earth and reappears elsewhere; dirt particles digging in and out | peaceful, flies between flowers and over meadows, aggressive when threatened; dive at the target; pollen cloud with brief blindness; yellow pollen particles |
 | Look | brown stag, beige chest, moss cape with drips, moss crosses on shoulder and hip, branching antlers with moss pads and hanging moss, white tail, dark hooves (31 cuboids) | grass-block body with dripping grass, pale eyes, dark mouth with two tusks, tuft of grass blades, four short splayed legs with grass tops (26 cuboids) | fuzzy beige body and head, big dark eyes, bent antennae, six legs, two pairs of flower wings: pink rim, rose petals, yellow centre, green leaf tips, cut-out petal corners (19 cuboids) |
-| Size | 2.0 blocks with antlers; hitbox 1.1 x 1.6 | 0.8 high, 1.1 long; hitbox 0.9 x 0.8 (buried 0.9 x 0.48) | wingspan 1.3; hitbox 0.8 x 0.6 |
+| Size | 2.0 blocks with antlers; hitbox 1.1 x 1.6; the female (half of them, random) 90 % with very short antlers | 0.8 high, 1.1 long; hitbox 0.9 x 0.8 (buried 0.9 x 0.48) | wingspan 1.3; hitbox 0.8 x 0.6 |
 | Texture | read from the sheet's front, side and back views; eyes and nose painted (the reader skips black outlines) | body read from the sheet; tuft, legs, mouth and tusks painted in the sheet's tones | body read from the sheet and snapped to the sheet's palette; wings painted in the palette |
 | Values | 24 health, ram 6, stomp 3, knockback resistance 0.4, speed 0.25, category creature | 12 health, bite 3, speed 0.28, category monster | 8 health, dive 3, flying speed 0.4, category ambient |
 | Behaviour | neutral: whoever hurts one is fought by it and the stags around it, 30 s; keeps within 10 blocks of the nearest stag; grazes on grass now and then (head down 3 s, like the sheep, the grass stays) | hostile (players on sight, and whoever hurts it); with no target it digs in on dirt-like ground (`#minecraft:dirt`) after 5 s and waits as a tuft; comes up when hit or a player steps within 2.5 blocks | neutral like the bee: whoever hurts one is attacked by it and the moths around it, 20 s; visits flowers (`#minecraft:flowers`) within 10 blocks and hovers above them, else flies 1.5-4 blocks over the ground |
@@ -127,4 +127,10 @@ the detailed sheet.
   the kit learns translucent texels, scale keyframes and a translucent pass in the preview.
 - **M4** (2026-12-13, owner: three more mobs after the Steckbrief): Forest Stag, Root Biter and Blossom Moth
   (section 3d).
+- **M4b** (2026-12-13, owner feedback): two eyes only (the stag's on the sides of the head, the Root Biter's on its
+  front); a female Forest Stag variant (half of them, random, saved: very short antlers, 90 % size); the Blossom Moth
+  flies slowly and calmly like a butterfly (flying speed 0.12, short flights 1-2.5 blocks over the ground with rests,
+  comes down when high up), its wings are flat plates beating up and down, and at a flower it hangs still for 6-12 s;
+  Root Biters start buried on diggable ground, dig in after 5-8 s without a target and give up a target that stays
+  more than 10 blocks away.
 - Later: spawning, drops, settings; next monsters and bosses.

@@ -15,8 +15,8 @@ import net.minecraft.util.Mth;
 /**
  * Vanilla-style cuboid model of the Forest Stag after the owner's concept sheet: torso under a moss cape, a neck with
  * the beige chest, head with snout and ears, two branching antlers with moss hanging from the left one, a white tail
- * and four long legs. Two blocks tall with the antlers. Geometry, textures and animations come from
- * tools/monsters/forest_stag.py.
+ * and four long legs. Two blocks tall with the antlers. The female has very short antlers instead (owner 2026-12-13).
+ * Geometry, textures and animations come from tools/monsters/forest_stag.py.
  */
 public class ForestStagModel extends EntityModel<ForestStagRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(TrueMonsters.id("forest_stag"), "main");
@@ -30,6 +30,8 @@ public class ForestStagModel extends EntityModel<ForestStagRenderState> {
 
     private final ModelPart neck;
     private final ModelPart head;
+    private final ModelPart[] antlers;
+    private final ModelPart[] shortAntlers;
     private final KeyframeAnimation walkAnimation;
     private final KeyframeAnimation idleAnimation;
     private final KeyframeAnimation grazeAnimation;
@@ -40,6 +42,8 @@ public class ForestStagModel extends EntityModel<ForestStagRenderState> {
         super(root);
         this.neck = root.getChild("body").getChild("neck");
         this.head = neck.getChild("head");
+        this.antlers = new ModelPart[] {head.getChild("right_antler"), head.getChild("left_antler")};
+        this.shortAntlers = new ModelPart[] {head.getChild("right_short_antler"), head.getChild("left_short_antler")};
         this.walkAnimation = ForestStagAnimations.WALK.bake(root);
         this.idleAnimation = ForestStagAnimations.IDLE.bake(root);
         this.grazeAnimation = ForestStagAnimations.GRAZE.bake(root);
@@ -51,6 +55,12 @@ public class ForestStagModel extends EntityModel<ForestStagRenderState> {
     public void setupAnim(ForestStagRenderState state) {
         super.setupAnim(state);
         resetPose();
+        for (ModelPart antler : antlers) {
+            antler.visible = !state.female;     // the moss strands hang from the left antler and go with it
+        }
+        for (ModelPart antler : shortAntlers) {
+            antler.visible = state.female;
+        }
         neck.yRot += Mth.clamp(state.yRot, -MAX_HEAD_YAW, MAX_HEAD_YAW) * Mth.DEG_TO_RAD;
         head.xRot += Mth.clamp(state.xRot, -MAX_HEAD_PITCH, MAX_HEAD_PITCH) * Mth.DEG_TO_RAD;
         if (state.charging) {
@@ -85,24 +95,34 @@ public class ForestStagModel extends EntityModel<ForestStagRenderState> {
                 .texOffs(58, 36).addBox(3.0F, -5.0F, 0.0F, 3, 2, 3),
                 PartPose.offset(0.0F, -7.0F, -2.0F));
         head.addOrReplaceChild("right_antler", CubeListBuilder.create()
-                .texOffs(112, 36).addBox(-1.0F, -2.0F, -1.0F, 2, 2, 2)
+                .texOffs(120, 36).addBox(-1.0F, -2.0F, -1.0F, 2, 2, 2)
                 .texOffs(94, 36).addBox(-3.0F, -3.0F, 0.0F, 3, 2, 2)
-                .texOffs(18, 44).addBox(-2.0F, -5.0F, 0.0F, 1, 2, 2)
+                .texOffs(32, 44).addBox(-2.0F, -5.0F, 0.0F, 1, 2, 2)
                 .texOffs(76, 25).addBox(-4.0F, -3.0F, 1.0F, 3, 2, 7)
-                .texOffs(24, 44).addBox(-2.0F, -5.0F, 4.0F, 1, 2, 2)
+                .texOffs(38, 44).addBox(-2.0F, -5.0F, 4.0F, 1, 2, 2)
                 .texOffs(96, 25).addBox(-6.0F, -5.0F, 4.0F, 3, 2, 7)
-                .texOffs(30, 44).addBox(-5.0F, -7.0F, 7.0F, 1, 2, 2)
-                .texOffs(36, 44).addBox(-6.0F, -7.0F, 9.0F, 1, 2, 2),
+                .texOffs(44, 44).addBox(-5.0F, -7.0F, 7.0F, 1, 2, 2)
+                .texOffs(50, 44).addBox(-6.0F, -7.0F, 9.0F, 1, 2, 2),
                 PartPose.offset(-2.0F, -5.0F, -1.0F));
         PartDefinition leftAntler = head.addOrReplaceChild("left_antler", CubeListBuilder.create()
                 .texOffs(104, 36).addBox(-1.0F, -2.0F, -1.0F, 2, 2, 2)
                 .texOffs(84, 36).addBox(0.0F, -3.0F, 0.0F, 3, 2, 2)
-                .texOffs(120, 36).addBox(1.0F, -5.0F, 0.0F, 1, 2, 2)
+                .texOffs(8, 44).addBox(1.0F, -5.0F, 0.0F, 1, 2, 2)
                 .texOffs(36, 25).addBox(1.0F, -3.0F, 1.0F, 3, 2, 7)
-                .texOffs(0, 44).addBox(1.0F, -5.0F, 4.0F, 1, 2, 2)
+                .texOffs(14, 44).addBox(1.0F, -5.0F, 4.0F, 1, 2, 2)
                 .texOffs(56, 25).addBox(3.0F, -5.0F, 4.0F, 3, 2, 7)
-                .texOffs(6, 44).addBox(4.0F, -7.0F, 7.0F, 1, 2, 2)
-                .texOffs(12, 44).addBox(5.0F, -7.0F, 9.0F, 1, 2, 2),
+                .texOffs(20, 44).addBox(4.0F, -7.0F, 7.0F, 1, 2, 2)
+                .texOffs(26, 44).addBox(5.0F, -7.0F, 9.0F, 1, 2, 2),
+                PartPose.offset(2.0F, -5.0F, -1.0F));
+        head.addOrReplaceChild("right_short_antler", CubeListBuilder.create()
+                .texOffs(0, 44).addBox(-1.0F, -2.0F, -1.0F, 2, 2, 2)
+                .texOffs(60, 44).addBox(-2.0F, -4.0F, -1.0F, 1, 2, 1)
+                .texOffs(68, 44).addBox(0.0F, -3.0F, 0.0F, 1, 1, 1),
+                PartPose.offset(-2.0F, -5.0F, -1.0F));
+        head.addOrReplaceChild("left_short_antler", CubeListBuilder.create()
+                .texOffs(112, 36).addBox(-1.0F, -2.0F, -1.0F, 2, 2, 2)
+                .texOffs(56, 44).addBox(1.0F, -4.0F, -1.0F, 1, 2, 1)
+                .texOffs(64, 44).addBox(-1.0F, -3.0F, 0.0F, 1, 1, 1),
                 PartPose.offset(2.0F, -5.0F, -1.0F));
         leftAntler.addOrReplaceChild("moss_strands", CubeListBuilder.create()
                 .texOffs(42, 36).addBox(-0.5F, 0.0F, -0.5F, 1, 6, 1)

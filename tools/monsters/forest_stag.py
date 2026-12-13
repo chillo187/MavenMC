@@ -162,6 +162,10 @@ def finish(parts, filled, palette):
         paint_where(parts, filled, "head", 0, face, EYE_WHITE, h=(22, 23), z=(-10.5, -9.5))
         paint_where(parts, filled, "head", 1, face, NOSE, h=(21, 22), z=(-15.5, -14.5))
     paint_where(parts, filled, "head", 1, "north", NOSE, x=(-1, 1), h=(21, 22))
+    # The sheet's front view shows the eyes' white glint at the corners of the face: fur there, the eyes sit on the sides.
+    fur = sorted(_tones(palette, "fur"), key=sum)
+    for x in ((-3, -2), (2, 3)):
+        paint_where(parts, filled, "head", 0, "north", fur[len(fur) // 2], x=x, h=(22, 23))
     moss = _tones(palette, "moss")
     for face in ("west", "east", "north", "south"):
         grid = filled[mk.face_key("body", 0, face)]

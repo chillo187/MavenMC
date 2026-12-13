@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The Mud Blaze (working name; owner 2026-12-13): a blaze made of earth - the original blaze model with a texture of
- * grass-topped dirt and a flower on its head. It behaves like the vanilla blaze (hovers, sinks slowly, rises to its
+ * grass-topped dirt and the vanilla poppy on its head. It behaves like the vanilla blaze (hovers, sinks slowly, rises to its
  * target, same values) but attacks with mud instead of fire: bursts of three {@link MudBall}s that hurt and slow.
  * Made of earth: it does not burn in the air like a blaze, is not immune to fire and does not mind water.
  */

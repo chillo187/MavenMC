@@ -2,30 +2,43 @@ package net.mavenmc.monsters.client.mudblaze;
 
 import net.mavenmc.monsters.TrueMonsters;
 import net.mavenmc.monsters.mudblaze.MudBlaze;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.monster.blaze.BlazeModel;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Blocks;
 
 /**
- * Renders the Mud Blaze with the original BlazeModel and its own texture. Unlike the vanilla blaze it is lit by its
- * surroundings (it does not burn).
+ * Renders the Mud Blaze with the original blaze model (vanilla BlazeModel and model layer) and its own texture, plus
+ * the vanilla poppy on its head. Unlike the vanilla blaze it is lit by its surroundings (it does not burn).
  */
-public class MudBlazeRenderer extends MobRenderer<MudBlaze, LivingEntityRenderState, BlazeModel> {
+public class MudBlazeRenderer extends MobRenderer<MudBlaze, MudBlazeRenderState, BlazeModel> {
     private static final Identifier TEXTURE = TrueMonsters.id("textures/entity/mud_blaze/mud_blaze.png");
+    private static final BlockDisplayContext BLOCK_DISPLAY_CONTEXT = BlockDisplayContext.create();
+    private final BlockModelResolver blockModelResolver;
 
     public MudBlazeRenderer(EntityRendererProvider.Context context) {
-        super(context, new BlazeModel(context.bakeLayer(MudBlazeLayer.LAYER)), 0.5F);
+        super(context, new BlazeModel(context.bakeLayer(ModelLayers.BLAZE)), 0.5F);
+        this.blockModelResolver = context.getBlockModelResolver();
+        addLayer(new MudBlazePoppyLayer(this));
     }
 
     @Override
-    public LivingEntityRenderState createRenderState() {
-        return new LivingEntityRenderState();
+    public MudBlazeRenderState createRenderState() {
+        return new MudBlazeRenderState();
     }
 
     @Override
-    public Identifier getTextureLocation(LivingEntityRenderState state) {
+    public void extractRenderState(MudBlaze blaze, MudBlazeRenderState state, float partialTicks) {
+        super.extractRenderState(blaze, state, partialTicks);
+        blockModelResolver.update(state.poppy, Blocks.POPPY.defaultBlockState(), BLOCK_DISPLAY_CONTEXT);
+    }
+
+    @Override
+    public Identifier getTextureLocation(MudBlazeRenderState state) {
         return TEXTURE;
     }
 }

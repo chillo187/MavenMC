@@ -27,5 +27,6 @@ public repositories.
    Frequency). Looking at one shows live what is behind the other. Off by default, key J on/off, top left the extra time in ms; only without Sodium/Iris, so test with
    `.\gradlew.bat :mods:portals:runClient`;
    compare the FPS (F3) with on and off, also with several chunks render distance.
+   Since 2026-12-13 the whole window shows the other side, also from the side (before: cut off at a line, only sky).
 2. Travelling between two portals facing different ways (e.g. frequency or network hub): you come out facing the
    opening and walk on out of the portal, not into the frame.

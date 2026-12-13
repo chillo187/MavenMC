@@ -13,7 +13,8 @@ import net.minecraft.resources.Identifier;
 /**
  * Renders the Forest Spider: texture read from the owner's concept sheet, plus a glow layer for its yellow eyes
  * (vanilla emissive layer: they shine in the dark like the vanilla spider's red eyes). Dies on its back like the
- * vanilla spider. Climbing it is drawn upright against the wall, its legs walking.
+ * vanilla spider. Climbing it is drawn upright against the wall, its legs walking; abseiling, its thread runs up from
+ * its back to where it hangs from.
  */
 public class ForestSpiderRenderer extends MobRenderer<ForestSpider, ForestSpiderRenderState, ForestSpiderModel> {
     /** Upright on a wall: turned round this height (blocks; model space points down) and moved this far to the wall. */
@@ -46,6 +47,11 @@ public class ForestSpiderRenderer extends MobRenderer<ForestSpider, ForestSpider
         state.biteAnimationState.copyFrom(spider.biteAnimationState);
         state.shootAnimationState.copyFrom(spider.shootAnimationState);
         state.climb = spider.climbAmount(partialTicks);
+        state.climbMoving = spider.isClimbMoving();
+        float anchor = spider.threadAnchor();
+        double y = spider.yo + (spider.getY() - spider.yo) * partialTicks;
+        state.thread = Float.isNaN(anchor) ? 0.0F
+                : (float) Math.max(0.0, anchor - y - ForestSpider.SPINNERET_HEIGHT);
     }
 
     /**

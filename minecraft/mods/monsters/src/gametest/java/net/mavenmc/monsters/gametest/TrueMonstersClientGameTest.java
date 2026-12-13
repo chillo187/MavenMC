@@ -399,6 +399,27 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             dump(context, "forest-spider-climbing");
             context.waitTicks(8);
             dump(context, "forest-spider-climbing-c");
+            // Abseiling (owner 2026-12-13): high in the air with nothing to hold on to, it lets itself down on a thread.
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                ForestSpider spider = player.level().getEntitiesOfClass(ForestSpider.class,
+                        player.getBoundingBox().inflate(24)).getFirst();
+                spider.setTarget(null);
+                BlockPos at = player.blockPosition().south(5);
+                spider.setPos(at.getX() + 0.5, at.getY() + 6.0, at.getZ() + 0.5);
+                face(spider, 160.0F);
+            });
+            context.runOnClient(client -> client.player.setXRot(-25.0F));
+            context.waitTicks(22);
+            dump(context, "forest-spider-abseil");
+            boolean abseiling = world.getServer().computeOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                return player.level().getEntitiesOfClass(ForestSpider.class, player.getBoundingBox().inflate(24))
+                        .getFirst().isAbseiling();
+            });
+            if (!abseiling) {
+                throw new AssertionError("the Forest Spider does not abseil when it falls");
+            }
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                 for (Mob old : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24))) {

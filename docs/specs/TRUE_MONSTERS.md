@@ -121,7 +121,7 @@ Names are working names (English; German from the sheets in de_de). Spawning and
 | Look | head 8 x 8 x 8, neck, abdomen 12 x 10 x 14 with sprouts, two fangs, eight legs of an upper leg and a shin (31 cuboids); dirt with grass top and drips, grass bands at knees and feet | square trunk 12 x 15 x 12 under a wider moss cap, grass blades, two branch arms with twig fingers, stubby legs (28 cuboids); no flower (owner) |
 | Size | hitbox 1.5 x 1.0 (vanilla spider 1.4 x 0.9) | 1.7 blocks with grass; hitbox 0.9 x 1.3 |
 | Texture | head, neck and abdomen read from the sheet's front, side and back views; legs, fangs and sprouts painted in its palette; eyes painted (vanilla layout), glow layer | trunk and cap read from the sheet; arms, legs, grass painted in its palette; eyes on the front only, glow layer |
-| Behaviour | it is a vanilla spider (subclass): climbs (drawn upright on the wall), neutral in daylight, bites, 16 health, vanilla sounds; it runs after its target instead of leaping (owner) | **own proposal:** asleep by day (sits down to rest (owner), eyes glimmer, only fights back when hurt), awake at night (eyes glow, wanders, hostile to players) |
+| Behaviour | it is a vanilla spider (subclass): neutral in daylight, bites, 16 health, vanilla sounds; it runs after its target instead of leaping (owner); climbs drawn upright on the wall - wandering only now and then part of the way up a trunk or wall (about 20 % of its time), hunting like the vanilla spider; abseils on a thread when it falls (no fall damage) | **own proposal:** asleep by day (sits down to rest (owner), eyes glimmer, only fights back when hurt), awake at night (eyes glow, wanders, hostile to players) |
 | Attack | vanilla spider melee | slow, heavy branch swing: 5 damage, knockback |
 | Special | spider thread: target 4-15 blocks away and in sight -> the abdomen tips up, a thread (flies as the vanilla string item) is shot; 2 damage and Slowness II for 3 s; every 10 s; never places cobwebs | **own proposal:** root grip every 12 s, target within 8 blocks -> both branches slam down, roots burst under the target: Slowness III for 2 s; fire hurts it twice as much; never changes blocks |
 | Values | vanilla spider's | 30 health, armour 4, speed 0.2, knockback resistance 0.6 |
@@ -159,4 +159,9 @@ Names are working names (English; German from the sheets in de_de). Spawning and
   peaceful (by day), texture with the sheet's dark contours (eye sockets, furrows, shadows under the moss).
 - **M5c** (2026-12-13, owner feedback): Ghost Stump - bigger, visible steps (legs swing 50 degrees and lift), eyes
   closed while it sits and rests by day (second texture, no glow); Forest Spider - no sprouts on its head.
+- **M5d** (2026-12-13, owner): Ghost Stump - woken by day it stays awake and after whoever woke it until they are
+  dead, gone or 24+ blocks away (it no longer falls asleep sitting while it chases); Forest Spider - abseils on a
+  silk thread whenever it falls (slow descent, no fall damage, the thread drawn up to where it hangs from); wandering
+  it no longer climbs every wall it touches, but now and then climbs a trunk or wall 1.5-4 blocks (never over the
+  top), waits 4-10 s and climbs down (about 20 % of its time); hunting it climbs like the vanilla spider.
 - Later: spawning, drops, settings; next monsters and bosses.

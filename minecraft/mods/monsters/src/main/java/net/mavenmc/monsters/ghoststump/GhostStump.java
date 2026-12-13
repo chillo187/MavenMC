@@ -37,7 +37,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * of my own choosing, vanilla-friendly and fitting the other monsters. Own proposal:
  * <ul>
  * <li>by day it rests like an ordinary tree stump - it sits down (owner 2026-12-13), its eyes only glimmer, and it
- * leaves players alone unless they hurt it (then it stands up and fights back);</li>
+ * leaves players alone unless they hurt it - then it wakes, stands up and keeps fighting whoever woke it until
+ * they are dead, gone or more than 24 blocks away;</li>
  * <li>at night it wakes: its eyes glow, it wanders slowly and attacks players (like the vanilla spider's day and
  * night rule, the other way round for the day);</li>
  * <li>attack: a slow, heavy branch swing (5 damage, knockback);</li>
@@ -60,6 +61,8 @@ public class GhostStump extends Monster {
     public final AnimationState rootsAnimationState = new AnimationState();
     private float sit;
     private float sitBefore;
+    /** Whoever woke it by day: it keeps fighting them (owner 2026-12-13) until they are gone, dead or far away. */
+    private LivingEntity provokedBy;
 
     public GhostStump(EntityType<? extends GhostStump> type, Level level) {
         super(type, level);
@@ -80,7 +83,17 @@ public class GhostStump extends Monster {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new RootGripGoal(this));
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false));
+        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false) {
+            @Override
+            public boolean canUse() {
+                return isAwake() && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return isAwake() && super.canContinueToUse();
+            }
+        });
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6) {
             @Override
             public boolean canUse() {
@@ -133,11 +146,19 @@ public class GhostStump extends Monster {
             return;
         }
         if ((tickCount + getId()) % 20 == 0 && !isNoAi()) {
-            LivingEntity target = getTarget();
-            if (!level().isDarkOutside() && target != null && target != getLastHurtByMob()) {
-                setTarget(null);                    // by day it only fights whoever hurt it
+            if (provokedBy != null && (!provokedBy.isAlive() || provokedBy.isRemoved()
+                    || distanceToSqr(provokedBy) > 24.0 * 24.0
+                    || provokedBy instanceof Player player && (player.isCreative() || player.isSpectator()))) {
+                provokedBy = null;
             }
-            setAwake(level().isDarkOutside() || getTarget() != null);
+            if (provokedBy != null && getTarget() == null && getSensing().hasLineOfSight(provokedBy)) {
+                setTarget(provokedBy);              // lost sight for a moment: back after them
+            }
+            LivingEntity target = getTarget();
+            if (!level().isDarkOutside() && target != null && target != provokedBy) {
+                setTarget(null);                    // by day it only fights whoever woke it
+            }
+            setAwake(level().isDarkOutside() || getTarget() != null || provokedBy != null);
         }
     }
 
@@ -160,7 +181,12 @@ public class GhostStump extends Monster {
     /** Wood: fire hurts it twice as much. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        return super.hurtServer(level, source, source.is(DamageTypeTags.IS_FIRE) ? amount * 2.0F : amount);
+        boolean hurt = super.hurtServer(level, source, source.is(DamageTypeTags.IS_FIRE) ? amount * 2.0F : amount);
+        if (hurt && source.getEntity() instanceof LivingEntity attacker && attacker != this) {
+            provokedBy = attacker;                  // woken up: it stands up at once and stays awake while it fights
+            setAwake(true);
+        }
+        return hurt;
     }
 
     @Override

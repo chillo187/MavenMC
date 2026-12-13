@@ -37,6 +37,7 @@ DIRT = [(92, 64, 44), (112, 78, 52), (78, 54, 38), (136, 100, 72)]
 DARK = (70, 50, 36)
 EYE, EYE_HI = (250, 212, 70), (255, 238, 140)
 FANG = [(78, 68, 56), (64, 56, 46), (90, 80, 66)]
+SILK = [(236, 236, 230), (222, 222, 216)]
 
 
 def _leg_parts(index, side):
@@ -86,6 +87,10 @@ def build():
         r.box("abdomen", x0, x1, h0 - d, h1 - d, z0, z1, "sprout")
     r.part("head", "body", 0, 12 - d, -2)
     r.box("head", -4, 4, 8 - d, 16 - d, -10, -2, "dirt")
+    # Abseiling thread (owner 2026-12-13): one block of silk from the spinnerets upwards, stretched by the model to the
+    # point it hangs from; only shown while the spider lets itself down.
+    r.part("thread", "root", 0, 18 - d, 13)
+    r.box("thread", -0.5, 0.5, 18 - d, 34 - d, 12.5, 13.5, "silk")
     r.part("right_fang", "head", -2, 8 - d, -9.5)
     r.box("right_fang", -3, -1, 5 - d, 8 - d, -10.5, -8.5, "fang", skin="fang")
     r.mirror("right_fang", parent="head")
@@ -138,6 +143,8 @@ def plate(part, box, face, world, palette, rock, hot):
     pick = lambda tones, *k: tones[int(mk.hash01("spider", face, *k, *[math.floor(v) for v in world]) * len(tones))]  # noqa
     if box.mat == "sprout":
         return pick(GRASS[1:3] + [GRASS_LIGHT])
+    if box.mat == "silk":
+        return pick(SILK)
     if box.mat == "fang":
         return pick(FANG)
     if box.mat == "leg":

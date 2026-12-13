@@ -326,6 +326,19 @@ public final class MeadowMonstersGameTest {
         helper.succeed();
     }
 
+    /** Falling, it lets itself down on a thread and lands unhurt (owner 2026-12-13: it died from falls). */
+    @GameTest(maxTicks = 200)
+    public void forestSpiderAbseilsInsteadOfFalling(GameTestHelper helper) {
+        ForestSpider spider = spawn(helper, ForestSpiders.FOREST_SPIDER, 2.5F, 7.0F, 2.5F);
+        boolean[] seen = new boolean[1];
+        helper.onEachTick(() -> seen[0] |= spider.isAbseiling());
+        helper.succeedWhen(() -> {
+            helper.assertTrue(spider.onGround(), "still in the air");
+            helper.assertTrue(seen[0], "it fell without abseiling");
+            helper.assertTrue(spider.getHealth() == spider.getMaxHealth(), "it was hurt by the fall");
+        });
+    }
+
     /** The spider thread flies at its target, hurts a little and slows. */
     @GameTest
     public void forestSpiderThreadSlows(GameTestHelper helper) {
@@ -363,6 +376,20 @@ public final class MeadowMonstersGameTest {
         helper.assertTrue(husk.hasEffect(MobEffects.SLOWNESS)
                 && husk.getEffect(MobEffects.SLOWNESS).getAmplifier() == 2, "the roots did not hold the target");
         helper.succeed();
+    }
+
+    /** Woken by a hit (owner 2026-12-13): it stays awake and after its attacker, not only for the first seconds. */
+    @GameTest(maxTicks = 200)
+    public void ghostStumpStaysAwakeWhileItFights(GameTestHelper helper) {
+        GhostStump stump = spawn(helper, GhostStumps.GHOST_STUMP, 2.5F, 1.0F, 1.5F);
+        LivingEntity husk = husk(helper, 2.5F, 4.5F);
+        stump.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(husk), 1.0F);
+        helper.assertTrue(stump.isAwake(), "a hit did not wake it");
+        helper.runAfterDelay(150, () -> {
+            helper.assertTrue(stump.isAwake(), "it fell asleep again while it was fighting");
+            helper.assertTrue(stump.getTarget() == husk, "it gave up on whoever woke it");
+            helper.succeed();
+        });
     }
 
     /** It is wood: fire hurts it more than other damage. */

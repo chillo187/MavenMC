@@ -35,4 +35,6 @@ Not released.
 - 2026-12-13: M5b - owner feedback: moth off the wall and no suffocation, leaf accents in the wings; spider lower,
   no leaping, upright when climbing; Ghost Stump without flower, sits by day, dark contours in the texture.
 - 2026-12-13: M5c - Ghost Stump walks with visible steps and closes its eyes while resting; spider without head
-  sprouts. Open: owner decision on the spider's fall damage.
+  sprouts.
+- 2026-12-13: M5d - Ghost Stump stays awake while it fights; Forest Spider abseils on a thread (owner choice 1)
+  and climbs walls only now and then, part of the way.

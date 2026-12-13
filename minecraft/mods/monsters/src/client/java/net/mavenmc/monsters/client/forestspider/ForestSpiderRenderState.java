@@ -10,4 +10,8 @@ public class ForestSpiderRenderState extends LivingEntityRenderState {
     public final AnimationState shootAnimationState = new AnimationState();
     /** 0 level, 1 upright against a wall it climbs. */
     public float climb;
+    /** Moving up or down the wall (legs walk) or holding still. */
+    public boolean climbMoving;
+    /** Length of the abseiling thread in blocks, 0 when there is none. */
+    public float thread;
 }

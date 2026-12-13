@@ -19,8 +19,13 @@ animations, attacks, effects, particles, attributes. Vanilla-friendly: looks and
   animations are compared with the concept sheet before a game test. The client game test then writes real in-game
   screenshots into the CI log.
 - Quality bar (owner 2026-12-13, "less blocky, high quality"): many small cuboids instead of a few big ones (the
-  Magma Monitor has 91), stepped and rotated shapes, jointed limbs, separate claws/teeth/spikes, recessed eyes; lava
-  veins are 1 pixel wide lines that run on across cuboid edges (a 3D cell pattern evaluated on the posed model).
+  Magma Monitor has 79), stepped and rotated shapes, jointed limbs, separate claws/teeth/spikes, recessed eyes; lava
+  veins are 1 pixel wide lines.
+- **The concept sheet is copied, not re-imagined** (owner 2026-12-13): the monster file marks the sheet's side, front
+  and back views as quads; `python3 tools/monsters/<monster>.py extract <sheet>` reads them per texel and stores the
+  result as `tools/monsters/<monster>_concept.json` (the sheet itself stays with the owner, the generator runs without
+  it). Details the sheet shows large (eye with pupil and glint, nostrils, mouth, claws) are painted as pixel maps
+  after it.
 
 ## 3. Monster 1: Magma Monitor (working name; concept "Feuerwaran", owner 2026-12-12)
 Owner decision 2026-12-12: build the finished monster first (spawn egg, model, textures, animations) so he can judge it
@@ -31,7 +36,7 @@ in game; size as recommended (~3.5 blocks instead of the concept's 6); names and
 | Look | basalt lizard after the concept's turnaround: mottled charcoal/basalt plates, an open network of thin glowing lava veins (orange, yellow where veins meet, ember red edges), orange band along the belly edge, orange belly scutes, dewlap and lower jaw, bone horns, spikes, claws and teeth |
 | Head | skull with a sloped brow plate over recessed yellow eyes (angry: shadowed inner top), cheek glow, nose bridge, snout with nose pad and two nostrils, dark red mouth line, glowing lower lip, jaw with teeth and tongue, two-step horns, crest |
 | Size | about 4 blocks long incl. tail, 1.2 blocks wide, 1.1 high at the back (1.5 with horns), hitbox 1.5 x 1.3 |
-| Legs | sturdy upright legs outside the body like the concept: thigh, shin and flat paw (jointed), three separate claws per paw, each a thick base and a tip |
+| Legs | sturdy upright legs outside the body like the concept: thigh, shin and flat paw (jointed), three separate block claws per paw |
 | Animations | idle (breathing, nod, tail sway), walk (diagonal pairs; a leg folds, lifts its paw 2 px and travels forward, paws stay level; shoulders and hips swing against each other; tail wave), bite (rear up with open jaw, lunge, snap), fire breath (wind-up, braced legs, jaw wide open, raised tail, sweeping head) |
 | Behaviour | always aggressive (owner decision 2026-12-13, differs from the concept's "neutral"): hunts every player it sees and whoever hurts it |
 | Bite | 7 damage, ember particles |
@@ -50,4 +55,7 @@ Not yet decided (owner, later): final name, natural spawning (biomes, frequency)
   dark face, orange jaw and flank), sprawling three-part legs with a new walk cycle and big claws.
 - **M1c** (2026-12-13, owner feedback "too blocky, claws one line, eyes/nose/mouth/belly"): model rebuilt from 26 to
   91 cuboids, new texture and animations from the new one-source tooling (section 2).
+- **M1d** (2026-12-13, owner feedback "model is good, rework the textures, copy the concept"): lava veins of flanks,
+  tail and legs read from the concept sheet, eye with slit pupil and glint, calm basalt plates, plain block claws
+  (79 cuboids).
 - Later: spawning, drops, settings; next monsters and bosses.

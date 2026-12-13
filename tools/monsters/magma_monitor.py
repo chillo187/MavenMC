@@ -2,11 +2,12 @@
 
   python3 tools/monsters/magma_monitor.py            writes the textures, the Java layer and the Java animations
   python3 tools/monsters/magma_monitor.py preview [dir]   also writes preview sheets (rest views, animation frames)
+  python3 tools/monsters/magma_monitor.py extract <concept sheet>   re-samples the concept sheet first
 
 Model after the concept's turnaround: skull with a sloped brow plate over recessed glowing eyes, a nose bridge, snout
 with nose pad and nostrils, lower jaw with teeth, two-step bone horns, a neck with an orange dewlap, a torso of chest
 and hips with a spine ridge, belly scutes and stepped dorsal spikes, upright legs of thigh, shin and paw with three
-separate two-step claws, and a tail of four tapering segments.
+separate block claws, and a tail of four tapering segments.
 """
 import math
 import sys
@@ -23,19 +24,16 @@ MOD = ROOT / "minecraft/mods/monsters/src"
 ASSETS = MOD / "main/resources/assets/true_monsters/textures"
 CLIENT = MOD / "client/java/net/mavenmc/monsters/client/magmamonitor"
 TEX_W, TEX_H = 128, 128
-
+TEX_SCALE = 1   # texture pixels per texel of the layout
 
 # ================================================================ model
 
 def _leg(prefix, side, parent, pivot, front):
     """Thigh, shin and paw of one leg; side -1 = right (model -x), +1 = left. Sturdy like the concept's columns, but
     jointed: front legs carry the elbow slightly back, hind legs the knee slightly forward, the paw stays flat. Three
-    separate claws per paw, each a thick base and a smaller tip."""
+    separate block claws per paw, like the concept's."""
     xs = -2 if side > 0 else -3
-    claws = []
-    for cx in (-2.25, -0.5, 1.25):
-        claws += [B(cx, 0, -6, 1, 2, 2, "claw", "claw", (0.2, 0, 0)),
-                  B(cx, 1, -7, 1, 1, 1, "claw_tip", "claw_tip", (0.05, 0, 0))]
+    claws = [B(cx, 0.75, -5.5, 1, 1, 2, "claw", "claw", (0.1, 0.25, 0)) for cx in (-2.25, -0.5, 1.25)]
     if front:
         thigh = Part(prefix + "_leg", parent, pivot, (0.08, 0, -side * 0.04), [B(xs, -1, -3, 5, 6, 6, "leg")])
         shin = Part(prefix + "_shin", prefix + "_leg", (side * 0.5, 4.5, 0), (-0.16, 0, 0),
@@ -133,148 +131,288 @@ def _stand_on_ground(parts):
 
 # ================================================================ texture
 
-# Palette sampled from the concept sheet.
-BASALT = [(52, 46, 49), (66, 59, 63), (80, 72, 77), (96, 87, 92), (112, 102, 107)]
-CHARCOAL = [(32, 28, 30), (40, 35, 37), (48, 42, 44)]
-HALO = (96, 38, 32)
-LAVA = (248, 104, 10)
-LAVA_HI = (253, 148, 14)
-LAVA_CORE = (255, 208, 44)
-EMBER = (206, 44, 34)
-EMBER_DARK = (140, 30, 28)
-BONE = [(246, 238, 212), (236, 224, 190), (220, 204, 166), (196, 178, 140), (164, 146, 112)]
-EYE = (252, 210, 24)
-EYE_HI = (255, 244, 150)
-SCUTE = [(255, 176, 84), (246, 150, 62), (226, 124, 50), (196, 100, 44)]
-SOCKET = (22, 16, 18)
-BLACK = (14, 12, 13)
-LIP = (44, 22, 24)
-MOUTH = (58, 14, 16)
-GUM = (132, 28, 30)
-TONGUE = (220, 74, 40)
+# The texture is copied from the owner's concept sheet, not invented: the big surfaces (flanks, tail, legs) are
+# projected from the sheet's side, front and back view (extract() samples the sheet once per texel and stores the
+# colours in magma_monitor_concept.json, so the generator runs without the image); the head, claws, horns and belly
+# are painted by hand from the sheet's own colours and shapes; faces the sheet does not show (tops, insides) continue
+# its style. The basalt between the veins is painted as calm blotches in the sheet's greys (brightened a little on side
+# faces because the game shades them darker than the sheet's light).
+CONCEPT_JSON = Path(__file__).resolve().parent / "magma_monitor_concept.json"
+FULL = (0.0, 0.0, 1.0, 1.0)
+# Quads in the concept sheet (pixels of the 1448 x 1086 image): top-left, top-right, bottom-right, bottom-left.
+FLANK = [(551, 207), (785, 222), (785, 338), (553, 336)]
+TAIL = [[(786, 246), (866, 260), (866, 347), (786, 345)], [(866, 266), (922, 279), (922, 350), (866, 348)],
+        [(922, 286), (1005, 297), (1005, 355), (922, 352)], [(1005, 307), (1060, 318), (1060, 355), (1005, 355)],
+        [(1060, 318), (1101, 326), (1101, 355), (1060, 355)]]
+SIDE_LEG = {True: {"leg": [(560, 277), (625, 277), (625, 330), (560, 330)],
+                   "shin": [(563, 325), (625, 325), (625, 377), (563, 377)],
+                   "paw": [(548, 380), (625, 380), (625, 398), (548, 398)]},
+            False: {"leg": [(725, 277), (805, 277), (805, 350), (725, 350)],
+                    "shin": [(747, 352), (812, 352), (812, 382), (747, 382)],
+                    "paw": [(740, 385), (812, 385), (812, 400), (740, 400)]}}
+FRONT_LEG = {"leg": [(60, 272), (109, 272), (109, 349), (60, 349)], "shin": [(57, 351), (127, 351), (127, 392), (57, 392)]}
+BACK_LEG = {"leg": [(1163, 274), (1210, 274), (1210, 349), (1163, 349)],
+            "shin": [(1157, 352), (1213, 352), (1213, 400), (1157, 400)]}
 
-SMALL = mk.Voronoi3(11, 2.2)    # blotches of the basalt plates
-MID = mk.Voronoi3(12, 3.4)      # runs of one colour along a crack
-CRACKS = mk.Voronoi3(13, 7.0, (2.9, 3.7, 1.3))   # the lava crack network (borders of these cells)
-# Share of the crack network's borders that glow, per material (an open, branching network like the concept).
-KEEP = {"torso": 0.55, "tail": 0.62, "neck": 0.4, "leg": 0.42, "shin": 0.34, "skull": 0.25, "brow": 0.3, "ridge": 0.55, "jowl": 0.2}
+
+def projections():
+    """{(part, box index, face kind): (quad, sub rectangle, mirrored)} for every face copied from the concept."""
+    out = {("chest", 0, "side"): (FLANK, (0.0, 0.0, 0.6, 0.952), False),
+           ("hips", 0, "side"): (FLANK, (0.5, 0.143, 1.0, 1.0), False),
+           ("tail_base", 0, "side"): (TAIL[0], FULL, False), ("tail_mid", 0, "side"): (TAIL[1], FULL, False),
+           ("tail_end", 0, "side"): (TAIL[2], FULL, False), ("tail_tip", 0, "side"): (TAIL[3], FULL, False),
+           ("tail_tip", 1, "side"): (TAIL[4], FULL, False)}
+    for prefix, front, right in (("right_front", True, True), ("left_front", True, False),
+                                 ("right_hind", False, True), ("left_hind", False, False)):
+        for suffix in ("leg", "shin", "paw"):
+            out[(f"{prefix}_{suffix}", 0, "side")] = (SIDE_LEG[front][suffix], FULL, False)
+        for suffix in ("leg", "shin"):
+            out[(f"{prefix}_{suffix}", 0, "north")] = (FRONT_LEG[suffix], FULL, not right)
+            out[(f"{prefix}_{suffix}", 0, "south")] = (BACK_LEG[suffix], FULL, right)
+    return out
+
+
+SUB = 4  # samples per texel and axis when reading the concept sheet
+
+
+def extract(concept_path, parts):
+    """Reads the concept sheet for every projected face: 4 x 4 samples per texel, each snapped to the sheet's palette;
+    a texel becomes lava (or belly tan) when enough of its samples are, in the most common such colour - so the
+    veins keep the sheet's layout as clean one-texel pixel art. Everything else is basalt plate -> JSON."""
+    import json
+
+    import cv2
+    import numpy as np
+    # Mean shift flattens the sheet's noise and soft shading inside its blocks and keeps the blocks' edges sharp.
+    img = cv2.pyrMeanShiftFiltering(np.array(Image.open(concept_path).convert("RGB")), 6, 18).astype(int)
+    by_name = {p.name: p for p in parts}
+    palette = snap_palette()
+    lava = {palette.index(c) for c in (VEIN_YELLOW, ORANGE_HI, ORANGE, RED, MAROON)}
+    tan = {i for i, c in enumerate(palette) if c in TAN or c == (150, 74, 34)}
+    data = {"palette": palette}
+    for (part, index, kind), (quad, (u0, v0, u1, v1), mirrored) in projections().items():
+        box = by_name[part].boxes[index]
+        fw, fh = (box.d if kind == "side" else box.w), box.h
+        rows = []
+        for b in range(fh):
+            row = ""
+            for a in range(fw):
+                found = []
+                for j in range(SUB):
+                    for i in range(SUB):
+                        u = (a + (i + 0.5) / SUB) / fw
+                        u = 1.0 - u if mirrored else u
+                        u, v = u0 + u * (u1 - u0), v0 + (b + (j + 0.5) / SUB) / fh * (v1 - v0)
+                        top = [quad[0][k] + (quad[1][k] - quad[0][k]) * u for k in (0, 1)]
+                        bottom = [quad[3][k] + (quad[2][k] - quad[3][k]) * u for k in (0, 1)]
+                        c = img[round(top[1] + (bottom[1] - top[1]) * v), round(top[0] + (bottom[0] - top[0]) * v)]
+                        found.append(min(range(len(palette)),
+                                         key=lambda n: sum((palette[n][k] - c[k]) ** 2 for k in range(3))))
+                hot = [n for n in found if n in lava]
+                warm = [n for n in found if n in tan]
+                if len(hot) >= 7:
+                    pick = max(set(hot), key=hot.count)
+                elif len(warm) + len(hot) >= 9 and warm:
+                    pick = max(set(warm), key=warm.count)
+                else:
+                    pick = None
+                row += "." if pick is None else chr(65 + pick)
+            rows.append(row)
+        data[f"{part}/{index}/{kind}"] = rows
+    CONCEPT_JSON.write_text(json.dumps(data, indent=0, separators=(",", ":")) + "\n")
+
+
+def _concept():
+    """{face key: rows of colours, one per texel; None = basalt plate}."""
+    import json
+    data = json.loads(CONCEPT_JSON.read_text())
+    palette = [tuple(c) for c in data.pop("palette")]
+    return {key: [[None if ch == "." else palette[ord(ch) - 65] for ch in row] for row in rows]
+            for key, rows in data.items()}
+
+
+# Colours measured on the concept sheet.
+PLATE = [(42, 38, 41), (54, 47, 50), (67, 59, 63), (80, 70, 74), (94, 84, 91)]
+PLATE_TOP = [(84, 75, 80), (96, 86, 92), (108, 97, 102), (120, 108, 113)]
+YELLOW, GLINT, GOLD = (253, 226, 10), (255, 246, 170), (251, 200, 3)
+ORANGE, ORANGE_HI, RED, MAROON = (248, 100, 6), (255, 142, 20), (223, 44, 17), (150, 36, 30)
+PUPIL, SOCKET, SOCKET_RED = (64, 14, 5), (40, 14, 12), (93, 12, 9)
+LIP, MOUTH_LINE, MOUTH, GUM, TONGUE = (218, 37, 18), (78, 16, 20), (58, 14, 16), (132, 28, 30), (220, 74, 40)
+TAN = [(232, 146, 70), (214, 123, 53), (199, 107, 50), (170, 88, 40)]
+BONE_TOP, BONE_FRONT, BONE_SIDE, BONE_DARK = (244, 232, 202), (238, 216, 176), (220, 196, 154), (180, 156, 118)
+VEIN_YELLOW, DARK_MAROON = (253, 190, 20), (100, 24, 22)
+BLACK = (16, 12, 13)
+GLOWING = {YELLOW, GLINT, GOLD, ORANGE, ORANGE_HI, RED}
+SIDE_GAIN = 1.15  # the game shades side faces a little darker than the concept's soft light
+
+
+def is_lava(c):
+    r, g, b = c
+    return (r > 200 and b < 36) or (r > 170 and g < 75 and b < 60)
+
+
+def lit(c):
+    """Concept colour -> texture colour for a side face: greys are brightened, lava and saturated colours stay."""
+    r, g, b = c
+    if is_lava(c) or r - b > 60:
+        return c
+    return tuple(min(255, round(v * SIDE_GAIN)) for v in c)
+
+
+def snap_palette():
+    """The concept's own palette (plates, lava, belly tan): every colour sampled from the sheet snaps to one of these,
+    so the copy is as clean as the sheet's flat blocks."""
+    return PLATE + [VEIN_YELLOW, ORANGE_HI, ORANGE, RED, MAROON, DARK_MAROON] + TAN + [(150, 74, 34)]
+
+
+BLOTCH = mk.Voronoi3(21, 1.9, (0.7, 1.1, 0.3))
+
+
+def plate(t, shift=0):
+    """Calm basalt like the concept's flat blocks: blotches of neighbouring greys, lighter on top faces."""
+    r = hash01("plate", BLOTCH.cell(t.world))
+    if t.face == "top":
+        return PLATE_TOP[min(3, max(0, int(r * 3.2) + shift))]
+    if t.face == "bottom":
+        return lit(PLATE[int(r * 2)])
+    i = 1 + (r > 0.3) + (r > 0.72) + shift - (r < 0.08)
+    return lit(PLATE[min(4, max(0, i))])
 
 
 class Texel:
     """Everything a painter needs to know about one texel."""
-    __slots__ = ("part", "box", "face", "a", "b", "fw", "fh", "local", "world", "crack", "hot", "wide", "rim")
-
-
-def _plate(t, shift=0.0):
-    """Mottled basalt like the concept: blotches of charcoal and a few greys, lighter on top, darker underneath."""
-    r = hash01("tone", SMALL.cell(t.world))
-    j = hash01("j", t.part, t.box.u, t.face, t.a, t.b)
-    if r < 0.24 and shift < 0.3:
-        return CHARCOAL[1 + (j < 0.5)]
-    centre = 3.9 * max(0.0, (r - 0.24) / 0.76) ** 1.2 + shift + (0.5 if t.face == "top" else 0) \
-        - (1.2 if t.face == "bottom" else 0) + (j - 0.5) * 0.8
-    return BASALT[min(4, max(0, round(centre)))]
-
-
-def _scales(t, shift=0.0):
-    """Basalt plates with the lava veins of the concept: a hot 1 pixel core (yellow where veins meet, orange, some
-    ember red) with a cooler ember red edge beside it on about half of its length, and a faint dark red glow on the
-    plates next to it."""
-    if t.crack:
-        r = hash01("run", MID.cell(t.world))
-        if t.hot and r < 0.75:
-            return LAVA_CORE, LAVA_CORE
-        c = EMBER if r < 0.12 else (LAVA_HI if r < 0.45 else LAVA)
-        return c, c
-    if t.wide and hash01("wide", MID.cell(t.world)) < 0.36:
-        r = hash01("wide2", t.part, t.box.u, t.face, t.a, t.b)
-        if r < 0.55:
-            return EMBER, EMBER
-        if r < 0.8:
-            return LAVA, LAVA
-        return EMBER_DARK, None
-    if t.rim and hash01("halo", t.part, t.box.u, t.face, t.a, t.b) < 0.12:
-        return HALO, None
-    return _plate(t, shift), None
+    __slots__ = ("part", "index", "box", "face", "a", "b", "fw", "fh", "local", "world")
 
 
 def _bone(t):
     if t.face == "top":
-        return BONE[0 if hash01("b", t.box.u, t.a, t.b) < 0.8 else 1], None
+        return BONE_TOP
     if t.face == "bottom":
-        return BONE[4], None
-    row = t.b / max(1, t.fh - 1) if t.fh > 1 else 0.5
-    i = 0 if row < 0.25 else (1 if row < 0.7 else 2)
-    if hash01("bn", t.box.u, t.face, t.a, t.b) < 0.12:
-        i += 1
-    return BONE[min(4, i)], None
+        return BONE_DARK
+    c = BONE_FRONT if t.face == "north" else BONE_SIDE
+    if t.fh >= 3 and t.b == t.fh - 1:
+        return BONE_DARK if t.face != "north" else BONE_SIDE
+    return c
 
 
-def _belly_rows(t):
-    """Orange scute bands across the belly: every band light at its front edge, dark at its back edge."""
-    k = int(math.floor(t.world[2])) % 3
-    return SCUTE[(0, 1, 3)[k]], None
+def _belly(t):
+    """Scute bands across the underside: every band light at its front edge, darker behind."""
+    return TAN[(1, 2, 3)[int(math.floor(t.world[2])) % 3]]
+
+
+def _map(rows, col, row):
+    """Colour of a hand-painted pixel map (rows of strings / colour tuples); None = not covered."""
+    if 0 <= row < len(rows) and 0 <= col < len(rows[row]):
+        return rows[row][col]
+    return None
+
+
+_ = None
+# Eye after the concept: under the brow a gold front part, the dark slit pupil, the big yellow eye with a glint and the
+# dark red back of the socket; below it the cheek's lava glow running back and down.
+EYE_SIDE = [[SOCKET, SOCKET, SOCKET, SOCKET, SOCKET, _, _, _],          # columns: front -> back
+            [GOLD, PUPIL, GLINT, YELLOW, SOCKET_RED, _, _, _],
+            [ORANGE_HI, PUPIL, YELLOW, YELLOW, SOCKET_RED, _, _, _],
+            [_, _, _, MAROON, RED, ORANGE, ORANGE, _],
+            [_, _, _, ORANGE, RED, _, _, _]]
+EYE_FRONT = [[SOCKET, SOCKET, SOCKET],                                   # columns: outer -> inner
+             [SOCKET_RED, YELLOW, PUPIL],
+             [SOCKET_RED, GOLD, PUPIL]]
+CHEEK_FRONT = [[SOCKET_RED, GOLD], [ORANGE, ORANGE_HI], [ORANGE, _], [RED, _], [_, _]]   # rows 2.., outer -> inner
+
+
+def _skull(t, lx, ly, lz):
+    row = int(ly + 4)
+    if t.face == "north":
+        outer = int(5 - abs(lx))            # 0 = outermost column
+        if row <= 1 and outer <= 2:
+            return EYE_FRONT[row][outer]
+        if row >= 2 and outer <= 1:
+            c = CHEEK_FRONT[row - 2][outer]
+            if c:
+                return c
+        return plate(t)
+    if t.face in ("west", "east"):
+        c = _map(EYE_SIDE, int(lz + 8), row)
+        if c:
+            return c
+        return plate(t, -1 if row == 6 else 0)
+    if t.face == "bottom":
+        return MOUTH if lz < -5 else lit(PLATE[0])
+    return plate(t)
+
+
+def _snout(t, lx, ly, lz):
+    if t.face == "bottom":      # palate
+        return GUM if abs(lx) > 2 or lz < -13 else MOUTH
+    if t.face == "north":
+        if t.b == t.fh - 1:
+            return MOUTH_LINE if abs(lx) < 2 else lit(PLATE[1])
+        if t.b == 2 and abs(lx) == 1.5:
+            return BLACK                     # nostrils
+        return lit(PLATE[4] if t.b == 0 else PLATE[3])
+    if t.face in ("west", "east"):
+        if t.b == 2 and -13 < lz < -12:
+            return BLACK                     # nostril on the side
+        if t.b == t.fh - 1:
+            return lit(PLATE[1])
+        return lit(PLATE[3] if (t.b == 0 or hash01("sn", BLOTCH.cell(t.world)) < 0.35) else PLATE[2])
+    return plate(t)
+
+
+def _jaw(t, lx, ly, lz):
+    if t.face == "top":         # mouth floor: gums, tongue, a glow deep in the throat
+        if abs(lx) > 2 or lz < -7:
+            return GUM
+        if abs(lx) < 1:
+            return ORANGE_HI if lz > -2 else TONGUE
+        return MOUTH
+    if t.face == "bottom":
+        return _belly(t)
+    if t.face == "north":
+        return LIP if t.b == 0 else TAN[1]
+    if t.b == 0:                # glowing lower lip, red at the front corner like the concept
+        return LIP if lz < -7 else ORANGE
+    return TAN[2] if lz > -3 else TAN[1]
 
 
 def paint_texel(t):
     mat, face = t.box.mat, t.face
     lx, ly, lz = t.local
-    if mat in ("torso", "tail"):
-        if face == "bottom":
-            return _belly_rows(t)
-        if face in ("west", "east") or (mat == "tail" and face == "south"):
-            # Glowing lower flank of the concept: an orange band along the belly edge, ember red above it in places.
-            if t.b == t.fh - 1:
-                return SCUTE[1 if hash01("band", t.box.u, t.a) < 0.7 else 0], None
-            if t.b == t.fh - 2 and not t.crack:
-                r = hash01("band2", MID.cell(t.world))
-                if r < 0.35:
-                    return EMBER, None
-                if r < 0.6:
-                    return SCUTE[2], None
-        return _scales(t)
-    if mat in ("neck", "leg", "shin", "jowl"):
-        if face == "bottom":
-            return CHARCOAL[0], None
-        return _scales(t)
+    if mat in ("torso", "tail", "leg", "shin", "ridge") and face == "top":
+        return plate(t, -1 if mat == "ridge" else 0)
+    if mat in ("torso", "tail") and face == "bottom":
+        return _belly(t)
+    if mat in ("torso", "tail", "neck", "leg", "shin", "jowl", "ridge", "bridge"):
+        if mat == "tail" and face == "south" and t.part == "tail_tip":      # glowing bands, like the sheet's back view
+            if t.b % 2 == 0:
+                return plate(t, -1)
+            return RED if t.a in (0, t.fw - 1) and t.fw > 2 else ORANGE
+        return plate(t)
     if mat == "paw":
-        if face == "bottom":
-            return CHARCOAL[0], None
-        c = _plate(t, -0.9)
-        return (CHARCOAL[1] if face != "top" and t.b == t.fh - 1 else c), None
-    if mat == "ridge":
-        return _scales(t, -0.5)
+        return lit(PLATE[0]) if face in ("bottom", "north") else plate(t, -1 if face != "top" else 0)
     if mat == "scute":
-        if face == "bottom":
-            return _belly_rows(t)
-        return SCUTE[1 if hash01("sc", t.box.u, t.face, t.a) < 0.6 else 2], None
+        return _belly(t) if face == "bottom" else TAN[1 if t.a % 3 else 0]
     if mat == "dewlap":
-        if face == "bottom":
-            return _belly_rows(t)
-        return SCUTE[min(3, t.b + (hash01("dw", t.box.u, t.face, t.a, t.b) < 0.3))], None
-    if mat in ("bone", "claw", "claw_tip", "tooth"):
-        if mat == "claw_tip" and face in ("north", "top"):
-            return BONE[0], None
+        return _belly(t) if face == "bottom" else TAN[min(3, 1 + t.b)]
+    if mat in ("bone", "claw", "tooth"):
         return _bone(t)
     if mat == "crest_dark":
-        return CHARCOAL[1 if face == "top" else 0], None
+        return PLATE_TOP[0] if face == "top" else lit(PLATE[0])
     if mat == "crest_hot":
-        c = LAVA_HI if face == "top" else (LAVA if face == "north" else EMBER)
-        return c, c
+        return ORANGE_HI if face == "top" else (ORANGE if face == "north" else RED)
     if mat == "brow":
         if face == "bottom":
-            return SOCKET, None
+            return SOCKET
         if face == "top":
-            return _scales(t, 0.2)
-        if abs(lx) > 3.5 and lz < -5 and t.b == 1:
-            return EMBER, EMBER                      # the eyes' glow on the brow's edge
-        return (_plate(t, 0.3) if t.b == 0 else CHARCOAL[2]), None
-    if mat == "bridge":
-        if face in ("west", "east"):
-            return (HALO if t.b >= 1 and t.a == (t.fw - 1 if face == "west" else 0) else CHARCOAL[0]), None
-        return _plate(t, 0.2), None
+            if abs(lx) > 3.5 and -6 < lz < -3:
+                return RED if abs(lx) > 4.5 else ORANGE      # lava glow on the brow's front corners
+            return plate(t)
+        if face == "north":
+            return RED if abs(lx) > 4.5 and t.b == 1 else lit(PLATE[4] if t.b == 0 else PLATE[2])
+        return lit(PLATE[3] if t.b == 0 else PLATE[1])
     if mat == "nosepad":
-        return BASALT[3 if face == "top" else 2], None
+        return PLATE_TOP[2] if face == "top" else lit(PLATE[4])
     if mat == "snout":
         return _snout(t, lx, ly, lz)
     if mat == "jaw":
@@ -284,124 +422,79 @@ def paint_texel(t):
     raise ValueError(mat)
 
 
-def _snout(t, lx, ly, lz):
-    face = t.face
-    if face == "bottom":  # palate
-        edge = abs(lx) > 2 or lz < -13
-        return (GUM if edge else MOUTH), None
-    if face == "north":
-        if t.b == t.fh - 1:
-            return ((112, 26, 26) if abs(lx) < 2 else LIP), None    # mouth line
-        if t.b == 2 and abs(lx) == 1.5:
-            return BLACK, None                      # nostrils
-        return _plate(t, 0.3), None
-    if face in ("west", "east"):
-        if t.b == t.fh - 1:
-            return CHARCOAL[1], None
-        return _plate(t, 0.0), None
-    return _plate(t, 0.2), None
+WARM = set(TAN) | {(150, 74, 34)}
 
 
-def _jaw(t, lx, ly, lz):
-    face = t.face
-    if face == "top":      # mouth floor: gums, tongue, a glow deep in the throat
-        if abs(lx) > 2 or lz < -7:
-            return GUM, None
-        if abs(lx) < 1:
-            return (LAVA_HI, LAVA_HI) if lz > -2 else (TONGUE, None)
-        return MOUTH, None
-    if face == "bottom":
-        return _belly_rows(t)
-    if t.b == 0:
-        return (EMBER if face == "north" or hash01("lip", t.face, t.a) < 0.6 else LAVA), None   # glowing lower lip
-    return SCUTE[0 if face == "north" else 1], None
+def _copied(t, c):
+    """Colour of a texel read from the concept sheet: its lava vein, the orange band along the belly edge, else plate."""
+    mat = t.box.mat
+    band = mat in ("torso", "tail") and t.face in ("west", "east") and t.b >= t.fh - (2 if t.part == "tail_base" else 1)
+    if c in WARM:
+        c = c if band else (ORANGE if mat in ("leg", "shin") else None)
+    if band and (c is None or t.b == t.fh - 1) and t.box.h > 3:
+        return TAN[1] if hash01("band", t.part, t.a // 2) < 0.6 else TAN[0]
+    if c is None or mat == "paw":
+        return plate(t, -1 if mat == "paw" else 0)
+    if c == MAROON and t.face in ("north", "south"):
+        return RED          # the sheet's front and back views are lit brighter than its side view
+    return c
 
 
-# Eye sockets under the brow: a big yellow glowing eye that wraps around the head's front corner, shadowed at its
-# inner top (the angry look of the concept), orange towards the nose, dark red behind, an orange glow on the cheek.
-_EYE_FRONT = [[SOCKET, EYE, EYE], [LAVA, EYE_HI, EYE], [None, LAVA, EYE]]                       # inner -> outer
-_EYE_SIDE = [[EYE, EYE, LAVA, SOCKET, SOCKET], [EYE_HI, EYE, EYE, EMBER_DARK, SOCKET],
-             [EYE, EYE, LAVA, EMBER_DARK, SOCKET]]                                              # front -> back
-_CHEEK_FRONT = [[SOCKET, SOCKET], [EMBER, LAVA], [None, EMBER_DARK], [None, None]]              # inner -> outer
-_CHEEK_SIDE = [[SOCKET, SOCKET, SOCKET, SOCKET, None, None], [LAVA, LAVA_HI, LAVA, EMBER, None, None],
-               [None, EMBER, LAVA, EMBER, EMBER_DARK, None]]                                    # front -> back
+CONCEPT_PIXEL = 1.27  # width of one pixel of the concept sheet in model pixels
 
 
-def _lit(c):
-    return (c, c) if c in (LAVA, LAVA_HI, LAVA_CORE, EYE, EYE_HI, EMBER) else (c, None)
-
-
-def _skull(t, lx, ly, lz):
-    face = t.face
-    row = int(ly + 4)            # 0 = top row of the skull
-    if face == "north":
-        col = int(abs(lx) - 2)   # 0 = next to the nose bridge
-        if col >= 0 and row <= 2 and _EYE_FRONT[row][col]:
-            return _lit(_EYE_FRONT[row][col])
-        if abs(lx) > 3 and row >= 3:
-            c = _CHEEK_FRONT[row - 3][int(abs(lx) - 3)]
-            if c:
-                return _lit(c)
-        return _plate(t, -0.4), None
-    if face in ("west", "east"):
-        col = int(lz + 8)        # 0 = front column
-        if col <= 4 and row <= 2:
-            return _lit(_EYE_SIDE[row][col])
-        if 3 <= row <= 5 and col <= 5:
-            c = _CHEEK_SIDE[row - 3][col]
-            if c:
-                return _lit(c)
-        if row == 6:
-            return CHARCOAL[1], None
-        return _scales(t, -0.2)
-    if face == "bottom":
-        return (MOUTH if lz < -5 else CHARCOAL[0]), None
-    return _scales(t, -0.2)
+def _top_vein(box, part, edge, x, z):
+    """Lava veins that reach the upper edge of a flank run on over the back for one to three concept pixels (the
+    concept's veins glow on the top faces too). edge = the flank's top row of samples; x, z = point on the top face."""
+    col = min(len(edge) - 1, max(0, int((z - box.z) * TEX_SCALE)))
+    if edge[col] is None or not is_lava(edge[col]):
+        return None
+    reach = CONCEPT_PIXEL * (1 + int(hash01("reach", part, int((z - box.z) / CONCEPT_PIXEL)) * 3))
+    return edge[col] if min(x - box.x, box.x + box.w - x) < reach else None
 
 
 def paint(parts):
-    base = Image.new("RGBA", (TEX_W, TEX_H), (0, 0, 0, 0))
-    glow = Image.new("RGBA", (TEX_W, TEX_H), (0, 0, 0, 0))
+    s = TEX_SCALE
+    base = Image.new("RGBA", (TEX_W * s, TEX_H * s), (0, 0, 0, 0))
+    glow = Image.new("RGBA", (TEX_W * s, TEX_H * s), (0, 0, 0, 0))
+    concept = _concept()
     mats = mk.matrices(parts)
     painted = set()
+
+    def put(x, y, color, emissive):
+        base.putpixel((x, y), color + (255,))
+        if emissive:
+            glow.putpixel((x, y), color + (255,))
+
     for part in parts:
         m = mats[part.name]
-        for box in part.boxes:
+        for index, box in enumerate(part.boxes):
             if (box.u, box.v) in painted:
                 continue
             painted.add((box.u, box.v))
-            keep = KEEP.get(box.mat, 0.0)
+            side = concept.get(f"{part.name}/{index}/side")
             for face, (fu, fv, fw, fh) in mk.face_regions(box).items():
-                cells = {}
-                if keep:
-                    for b in range(-1, fh + 1):
-                        for a in range(-1, fw + 1):
-                            cells[(a, b)] = CRACKS.cell(mk.apply(m, mk.texel_point(box, face, a, b)))
-
-                def crack(a, b):
-                    """A texel is a crack if its right or lower neighbour lies in another cell: 1 pixel wide lines."""
-                    me = cells[(a, b)]
-                    others = {cells[(a + 1, b)], cells[(a, b + 1)]} - {me}
-                    return any(hash01("keep", tuple(sorted((me, o)))) < keep for o in others)
-
-                mask = {(a, b) for b in range(-1, fh) for a in range(-1, fw) if crack(a, b)} if keep else set()
-                wide = {(a, b) for b in range(fh) for a in range(fw)
-                        if (a, b) not in mask and ((a - 1, b) in mask or (a, b - 1) in mask)}
+                rows = concept.get(f"{part.name}/{index}/{'side' if face in ('west', 'east') else face}")
                 for b in range(fh):
                     for a in range(fw):
                         t = Texel()
-                        t.part, t.box, t.face, t.a, t.b, t.fw, t.fh = part.name, box, face, a, b, fw, fh
+                        t.part, t.index, t.box, t.face, t.a, t.b, t.fw, t.fh = part.name, index, box, face, a, b, fw, fh
                         t.local = mk.texel_point(box, face, a, b)
                         t.world = mk.apply(m, t.local)
-                        t.crack = (a, b) in mask
-                        t.hot = t.crack and len({cells[(a + i, b + j)] for i in (0, 1) for j in (0, 1)}) >= 3
-                        t.wide = (a, b) in wide
-                        t.rim = not t.crack and any((a + i, b + j) in mask or (a + i, b + j) in wide
-                                                    for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                        color, light = paint_texel(t)
-                        base.putpixel((fu + a, fv + b), color + (255,))
-                        if light:
-                            glow.putpixel((fu + a, fv + b), light + (255,))
+                        own = None if rows else paint_texel(t)
+                        for j in range(s):
+                            for i in range(s):
+                                if rows:        # copied from the concept sheet
+                                    sa = a * s + i
+                                    color = _copied(t, rows[b * s + j][fw * s - 1 - sa if face == "west" else sa])
+                                else:
+                                    color = own
+                                    if face == "top" and side and box.mat in ("torso", "tail", "leg"):
+                                        x = box.x + a + (i + 0.5) / s
+                                        z = box.z + box.d - b - (j + 0.5) / s
+                                        color = _top_vein(box, part.name, side[0], x, z) or own
+                                emissive = color in GLOWING or (is_lava(color) and box.mat not in ("jaw", "dewlap", "scute"))
+                                put((fu + a) * s + i, (fv + b) * s + j, color, emissive)
     return base, glow
 
 
@@ -426,17 +519,17 @@ def spawn_egg():
             if right or bottom:
                 c = BLACK
             elif left or top:
-                c = CHARCOAL[0]
+                c = PLATE[0]
             elif (x, y) in core:
-                c = LAVA_CORE
+                c = YELLOW
             elif (x, y) in cracks:
-                c = LAVA
+                c = ORANGE
             elif x <= 3 or y <= 3:
-                c = BASALT[4]
+                c = PLATE_TOP[2]
             elif x >= 12 or y >= 13:
-                c = BASALT[0]
+                c = lit(PLATE[1])
             else:
-                c = BASALT[2] if (x * 7 + y * 3) % 5 else BASALT[1]
+                c = lit(PLATE[3]) if (x * 7 + y * 3) % 5 else lit(PLATE[2])
             img.putpixel((x, y), c + (255,))
     return img
 
@@ -576,14 +669,16 @@ def previews(parts, base, glow, out):
     mk.sheet([view(90, 0, p) for p in bite] + [view(90, 0, p) for p in breath], 4).save(out / "attacks.png")
     mk.sheet([view(150, 12, bite[1], scale=16, centre=(0, 10, -10)), view(120, 10, breath[2], scale=16, centre=(0, 10, -10)),
               view(180, 0, scale=16, centre=(0, 10, 0)), view(110, 8, scale=16, centre=(0, 10, -8))], 2).save(out / "head.png")
-    big = Image.new("RGB", (TEX_W * 6 * 2, TEX_H * 6), (40, 40, 40))
-    big.paste(base.resize((TEX_W * 6, TEX_H * 6), Image.NEAREST), (0, 0), base.resize((TEX_W * 6, TEX_H * 6), Image.NEAREST))
-    big.paste(glow.resize((TEX_W * 6, TEX_H * 6), Image.NEAREST), (TEX_W * 6, 0), glow.resize((TEX_W * 6, TEX_H * 6), Image.NEAREST))
+    big = Image.new("RGB", (base.width * 2, base.height), (40, 40, 40))
+    big.paste(base, (0, 0), base)
+    big.paste(glow, (base.width, 0), glow)
     big.save(out / "texture.png")
 
 
 def main():
     parts = build()
+    if "extract" in sys.argv:
+        extract(sys.argv[sys.argv.index("extract") + 1], parts)
     base, glow = paint(parts)
     folder = ASSETS / "entity/magma_monitor"
     folder.mkdir(parents=True, exist_ok=True)

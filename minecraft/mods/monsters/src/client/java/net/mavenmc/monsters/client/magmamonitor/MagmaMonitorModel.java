@@ -85,7 +85,7 @@ public class MagmaMonitorModel extends EntityModel<MagmaMonitorRenderState> {
                 .texOffs(90, 71).addBox(-2.0F, -5.0F, 2.0F, 4, 1, 7)
                 .texOffs(0, 87).addBox(-4.0F, 5.0F, -1.0F, 8, 1, 5)
                 .texOffs(26, 87).addBox(-4.0F, 5.0F, 4.0F, 8, 1, 5)
-                .texOffs(32, 93).addBox(-1.0F, -6.0F, 3.0F, 2, 1, 2)
+                .texOffs(26, 93).addBox(-1.0F, -6.0F, 3.0F, 2, 1, 2)
                 .texOffs(84, 87).addBox(-1.0F, -8.0F, 5.0F, 2, 3, 2),
                 PartPose.offset(0.0F, 0.0F, 1.0F));
         PartDefinition neck = chest.addOrReplaceChild("neck", CubeListBuilder.create()
@@ -96,19 +96,19 @@ public class MagmaMonitorModel extends EntityModel<MagmaMonitorRenderState> {
                 .texOffs(86, 0).addBox(-5.0F, -4.0F, -8.0F, 10, 7, 8)
                 .texOffs(92, 87).addBox(-2.0F, -4.0F, -10.0F, 4, 2, 2)
                 .texOffs(40, 49).addBox(-3.0F, -2.0F, -14.0F, 6, 5, 6)
-                .texOffs(12, 93).addBox(-2.0F, -3.0F, -14.0F, 4, 1, 2)
+                .texOffs(6, 93).addBox(-2.0F, -3.0F, -14.0F, 4, 1, 2)
                 .texOffs(52, 87).addBox(-4.0F, 3.0F, -4.0F, 8, 2, 4)
-                .texOffs(50, 93).addBox(-2.75F, 2.75F, -12.75F, 1, 1, 1)
-                .texOffs(50, 93).addBox(-2.75F, 2.75F, -10.75F, 1, 1, 1)
-                .texOffs(50, 93).addBox(-2.75F, 2.75F, -8.75F, 1, 1, 1)
-                .texOffs(50, 93).addBox(1.75F, 2.75F, -12.75F, 1, 1, 1)
-                .texOffs(50, 93).addBox(1.75F, 2.75F, -10.75F, 1, 1, 1)
-                .texOffs(50, 93).addBox(1.75F, 2.75F, -8.75F, 1, 1, 1),
+                .texOffs(46, 93).addBox(-2.75F, 2.75F, -12.75F, 1, 1, 1)
+                .texOffs(46, 93).addBox(-2.75F, 2.75F, -10.75F, 1, 1, 1)
+                .texOffs(46, 93).addBox(-2.75F, 2.75F, -8.75F, 1, 1, 1)
+                .texOffs(46, 93).addBox(1.75F, 2.75F, -12.75F, 1, 1, 1)
+                .texOffs(46, 93).addBox(1.75F, 2.75F, -10.75F, 1, 1, 1)
+                .texOffs(46, 93).addBox(1.75F, 2.75F, -8.75F, 1, 1, 1),
                 PartPose.offsetAndRotation(0.0F, -0.4F, -2.5F, 0.15F, 0.0F, 0.0F));
         head.addOrReplaceChild("brow", CubeListBuilder.create()
                 .texOffs(0, 49).addBox(-5.5F, -2.0F, -7.0F, 11, 2, 9)
                 .texOffs(104, 87).addBox(-1.0F, -4.0F, -3.0F, 2, 2, 2)
-                .texOffs(24, 93).addBox(-1.0F, -3.0F, -5.0F, 2, 1, 2),
+                .texOffs(18, 93).addBox(-1.0F, -3.0F, -5.0F, 2, 1, 2),
                 PartPose.offsetAndRotation(0.0F, -4.0F, -2.0F, 0.08F, 0.0F, 0.0F));
         head.addOrReplaceChild("left_horn", CubeListBuilder.create()
                 .texOffs(78, 80).addBox(-2.0F, -4.0F, -2.0F, 3, 4, 3)
@@ -120,29 +120,29 @@ public class MagmaMonitorModel extends EntityModel<MagmaMonitorRenderState> {
                 PartPose.offsetAndRotation(-3.5F, -5.5F, -1.5F, -0.04F, 0.0F, -0.12F));
         head.addOrReplaceChild("jaw", CubeListBuilder.create()
                 .texOffs(36, 60).addBox(-3.0F, 0.0F, -8.0F, 6, 2, 8)
-                .texOffs(50, 93).addBox(-2.75F, -0.75F, -7.0F, 1, 1, 1)
-                .texOffs(50, 93).addBox(-2.75F, -0.75F, -5.0F, 1, 1, 1)
-                .texOffs(50, 93).addBox(-2.75F, -0.75F, -3.0F, 1, 1, 1)
-                .texOffs(50, 93).addBox(1.75F, -0.75F, -7.0F, 1, 1, 1)
-                .texOffs(50, 93).addBox(1.75F, -0.75F, -5.0F, 1, 1, 1)
-                .texOffs(50, 93).addBox(1.75F, -0.75F, -3.0F, 1, 1, 1)
-                .texOffs(50, 93).addBox(-1.5F, -0.75F, -7.75F, 1, 1, 1)
-                .texOffs(50, 93).addBox(0.5F, -0.75F, -7.75F, 1, 1, 1),
+                .texOffs(46, 93).addBox(-2.75F, -0.75F, -7.0F, 1, 1, 1)
+                .texOffs(46, 93).addBox(-2.75F, -0.75F, -5.0F, 1, 1, 1)
+                .texOffs(46, 93).addBox(-2.75F, -0.75F, -3.0F, 1, 1, 1)
+                .texOffs(46, 93).addBox(1.75F, -0.75F, -7.0F, 1, 1, 1)
+                .texOffs(46, 93).addBox(1.75F, -0.75F, -5.0F, 1, 1, 1)
+                .texOffs(46, 93).addBox(1.75F, -0.75F, -3.0F, 1, 1, 1)
+                .texOffs(46, 93).addBox(-1.5F, -0.75F, -7.75F, 1, 1, 1)
+                .texOffs(46, 93).addBox(0.5F, -0.75F, -7.75F, 1, 1, 1),
                 PartPose.offset(0.0F, 3.0F, -5.0F));
         PartDefinition tailBase = hips.addOrReplaceChild("tail_base", CubeListBuilder.create()
                 .texOffs(0, 22).addBox(-4.0F, -3.0F, 0.0F, 8, 7, 7)
-                .texOffs(32, 93).addBox(-1.0F, -4.0F, 1.0F, 2, 1, 2)
+                .texOffs(26, 93).addBox(-1.0F, -4.0F, 1.0F, 2, 1, 2)
                 .texOffs(84, 87).addBox(-1.0F, -6.0F, 3.0F, 2, 3, 2),
                 PartPose.offsetAndRotation(0.0F, 0.0F, 8.5F, -0.04F, 0.0F, 0.0F));
         PartDefinition tailMid = tailBase.addOrReplaceChild("tail_mid", CubeListBuilder.create()
                 .texOffs(90, 22).addBox(-3.5F, -2.5F, 0.0F, 7, 6, 7)
-                .texOffs(32, 93).addBox(-1.0F, -3.5F, 1.0F, 2, 1, 2)
+                .texOffs(26, 93).addBox(-1.0F, -3.5F, 1.0F, 2, 1, 2)
                 .texOffs(120, 87).addBox(-1.0F, -4.5F, 3.0F, 2, 2, 2),
                 PartPose.offset(0.0F, 0.25F, 6.5F));
         PartDefinition tailEnd = tailMid.addOrReplaceChild("tail_end", CubeListBuilder.create()
                 .texOffs(64, 49).addBox(-2.5F, -2.0F, 0.0F, 5, 5, 6)
                 .texOffs(40, 93).addBox(-0.5F, -3.0F, 1.0F, 1, 1, 2)
-                .texOffs(6, 93).addBox(-0.5F, -4.0F, 3.0F, 1, 2, 2),
+                .texOffs(0, 93).addBox(-0.5F, -4.0F, 3.0F, 1, 2, 2),
                 PartPose.offsetAndRotation(0.0F, 0.5F, 6.5F, 0.04F, 0.0F, 0.0F));
         tailEnd.addOrReplaceChild("tail_tip", CubeListBuilder.create()
                 .texOffs(48, 71).addBox(-2.0F, -1.5F, 0.0F, 4, 4, 5)
@@ -157,12 +157,9 @@ public class MagmaMonitorModel extends EntityModel<MagmaMonitorRenderState> {
                 PartPose.offsetAndRotation(-0.5F, 4.5F, 0.0F, -0.16F, 0.0F, 0.0F));
         rightFrontShin.addOrReplaceChild("right_front_paw", CubeListBuilder.create()
                 .texOffs(0, 71).addBox(-2.5F, 0.0F, -4.0F, 5, 2, 7)
-                .texOffs(0, 93).addBox(-2.25F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(-2.25F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F))
-                .texOffs(0, 93).addBox(-0.5F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(-0.5F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F))
-                .texOffs(0, 93).addBox(1.25F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(1.25F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F)),
+                .texOffs(34, 93).addBox(-2.25F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F))
+                .texOffs(34, 93).addBox(-0.5F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F))
+                .texOffs(34, 93).addBox(1.25F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F)),
                 PartPose.offsetAndRotation(0.0F, 4.6F, 0.0F, 0.08F, 0.0F, -0.04F));
         PartDefinition leftFrontLeg = chest.addOrReplaceChild("left_front_leg", CubeListBuilder.create()
                 .texOffs(48, 36).addBox(-2.0F, -1.0F, -3.0F, 5, 6, 6),
@@ -172,12 +169,9 @@ public class MagmaMonitorModel extends EntityModel<MagmaMonitorRenderState> {
                 PartPose.offsetAndRotation(0.5F, 4.5F, 0.0F, -0.16F, 0.0F, 0.0F));
         leftFrontShin.addOrReplaceChild("left_front_paw", CubeListBuilder.create()
                 .texOffs(64, 60).addBox(-2.5F, 0.0F, -4.0F, 5, 2, 7)
-                .texOffs(0, 93).addBox(-2.25F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(-2.25F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F))
-                .texOffs(0, 93).addBox(-0.5F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(-0.5F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F))
-                .texOffs(0, 93).addBox(1.25F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(1.25F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F)),
+                .texOffs(34, 93).addBox(-2.25F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F))
+                .texOffs(34, 93).addBox(-0.5F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F))
+                .texOffs(34, 93).addBox(1.25F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F)),
                 PartPose.offsetAndRotation(0.0F, 4.6F, 0.0F, 0.08F, 0.0F, 0.04F));
         PartDefinition rightHindLeg = hips.addOrReplaceChild("right_hind_leg", CubeListBuilder.create()
                 .texOffs(24, 36).addBox(-3.0F, -1.0F, -3.5F, 5, 6, 7),
@@ -187,12 +181,9 @@ public class MagmaMonitorModel extends EntityModel<MagmaMonitorRenderState> {
                 PartPose.offsetAndRotation(-0.5F, 4.5F, 0.0F, 0.28F, 0.0F, 0.0F));
         rightHindShin.addOrReplaceChild("right_hind_paw", CubeListBuilder.create()
                 .texOffs(24, 71).addBox(-2.5F, 0.0F, -4.0F, 5, 2, 7)
-                .texOffs(0, 93).addBox(-2.25F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(-2.25F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F))
-                .texOffs(0, 93).addBox(-0.5F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(-0.5F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F))
-                .texOffs(0, 93).addBox(1.25F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(1.25F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F)),
+                .texOffs(34, 93).addBox(-2.25F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F))
+                .texOffs(34, 93).addBox(-0.5F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F))
+                .texOffs(34, 93).addBox(1.25F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F)),
                 PartPose.offsetAndRotation(0.0F, 4.6F, 0.0F, -0.14F, 0.0F, -0.04F));
         PartDefinition leftHindLeg = hips.addOrReplaceChild("left_hind_leg", CubeListBuilder.create()
                 .texOffs(0, 36).addBox(-2.0F, -1.0F, -3.5F, 5, 6, 7),
@@ -202,12 +193,9 @@ public class MagmaMonitorModel extends EntityModel<MagmaMonitorRenderState> {
                 PartPose.offsetAndRotation(0.5F, 4.5F, 0.0F, 0.28F, 0.0F, 0.0F));
         leftHindShin.addOrReplaceChild("left_hind_paw", CubeListBuilder.create()
                 .texOffs(88, 60).addBox(-2.5F, 0.0F, -4.0F, 5, 2, 7)
-                .texOffs(0, 93).addBox(-2.25F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(-2.25F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F))
-                .texOffs(0, 93).addBox(-0.5F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(-0.5F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F))
-                .texOffs(0, 93).addBox(1.25F, 0.0F, -6.0F, 1, 2, 2, new CubeDeformation(0.2F, 0.0F, 0.0F))
-                .texOffs(46, 93).addBox(1.25F, 1.0F, -7.0F, 1, 1, 1, new CubeDeformation(0.05F, 0.0F, 0.0F)),
+                .texOffs(34, 93).addBox(-2.25F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F))
+                .texOffs(34, 93).addBox(-0.5F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F))
+                .texOffs(34, 93).addBox(1.25F, 0.75F, -5.5F, 1, 1, 2, new CubeDeformation(0.1F, 0.25F, 0.0F)),
                 PartPose.offsetAndRotation(0.0F, 4.6F, 0.0F, -0.14F, 0.0F, 0.04F));
         return LayerDefinition.create(mesh, 128, 128);
         // </generated-layer>

@@ -15,3 +15,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   bridge, nose pad, jaw with teeth, two-step horns, dewlap, spine ridge, belly scutes, stepped spikes, jointed legs with
   three separate claws, four-part tail; new texture with thin lava veins; new walk, idle, bite and fire breath
   animations.
+- M1d (owner feedback): the Magma Monitor's texture now follows the concept sheet - the lava veins of flanks, tail and
+  legs are read from the sheet's side, front and back views, the eyes have a slit pupil and a glint, calmer basalt
+  plates; the claws are three plain bone blocks per paw (79 cuboids).

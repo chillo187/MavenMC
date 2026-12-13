@@ -311,7 +311,7 @@ def merge(*poses):
 # ---------------------------------------------------------------- software preview
 
 def render(parts, tex, yaw, pitch, pose=None, scale=10, size=(900, 600), glow=None, night=False, centre=(0, 12, 6),
-           sky=(150, 190, 230)):
+           sky=(150, 190, 230), tex_w=128):
     """Orthographic preview with vanilla-like face shading. night=True: dark base plus the glow layer at full light."""
     texa = np.array(tex.convert("RGBA")).astype(np.float32)
     if night:
@@ -323,6 +323,7 @@ def render(parts, tex, yaw, pitch, pose=None, scale=10, size=(900, 600), glow=No
             lit[mask, :3] = g[mask, :3]
         texa = lit
         sky = (10, 12, 24)
+    uv_scale = texa.shape[1] / tex_w    # texture pixels per texel of the layout
     w, h = size
     color = np.zeros((h, w, 3), np.float32)
     color[:] = sky
@@ -349,9 +350,10 @@ def render(parts, tex, yaw, pitch, pose=None, scale=10, size=(900, 600), glow=No
                 if np.linalg.norm(n) < 1e-6:
                     continue
                 n /= np.linalg.norm(n)
-                shade = 1.0 if night else 0.58 + 0.42 * abs(float(n @ light))
+                shade = 1.0 if night else 0.78 + 0.22 * abs(float(n @ light))
                 for tri in ((0, 1, 2), (0, 2, 3)):
-                    _raster(color, zbuf, texa, [pts[i] for i in tri], [uvs[i] for i in tri], shade, scale, w, h)
+                    _raster(color, zbuf, texa, [pts[i] for i in tri], [(uvs[i][0] * uv_scale, uvs[i][1] * uv_scale) for i in tri],
+                            shade, scale, w, h)
     return Image.fromarray(np.clip(color, 0, 255).astype(np.uint8))
 
 

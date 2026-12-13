@@ -72,7 +72,9 @@ public final class BossesGameTest {
         barked.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 10.0F);
         float barkHit = before - barked.getHealth();
         helper.assertTrue(faceHit > 0.0F && faceHit > barkHit * 5.0F,
-                "face " + faceHit + " is not far more than bark " + barkHit);
+                "face " + faceHit + " is not far more than bark " + barkHit + " (eye " + player.getEyePosition()
+                        + ", look " + player.getViewVector(1.0F) + ", face " + faced.faceCentre() + ", ent "
+                        + faced.position() + ", yaw " + faced.getYRot() + ")");
         helper.succeed();
     }
 
@@ -127,13 +129,14 @@ public final class BossesGameTest {
     public void nagaQueenGetsShorter(GameTestHelper helper) {
         NagaQueen naga = helper.spawnWithNoFreeWill(NagaQueens.NAGA_QUEEN, 4.5F, 1.0F, 4.5F);
         naga.setHealth(naga.getMaxHealth() * 0.3F);
+        java.util.List<NagaSegment> body = new java.util.ArrayList<>();
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(naga.segments().size() == 4, "segments at 30 % health: " + naga.segments().size());
+            body.addAll(naga.segments());
             naga.discard();
         });
         helper.runAfterDelay(10, () -> {
-            helper.assertTrue(helper.getLevel().getEntitiesOfClass(NagaSegment.class,
-                    naga.getBoundingBox().inflate(20.0)).isEmpty(), "her body stayed behind");
+            helper.assertTrue(body.stream().allMatch(NagaSegment::isRemoved), "her body stayed behind");
             helper.succeed();
         });
     }

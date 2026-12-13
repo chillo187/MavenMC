@@ -24,14 +24,24 @@ PACKAGE, CLASS = "dryad", "Dryad"
 # The sheet's palette.
 DARK_WOOD, WOOD, LIGHT_WOOD, BARK = (92, 64, 44), (126, 86, 52), (166, 120, 78), (196, 160, 118)
 RED, LIGHT_RED, LEAF, LIGHT_LEAF, EYE = (148, 48, 48), (178, 64, 64), (108, 134, 44), (160, 190, 64), (255, 228, 140)
+HAIR_DARK, HAIR_LIGHT = (112, 32, 36), (200, 84, 80)
+# Hair of red petals (owner 2026-12-13: it has to look like hair, not like a helmet): a rounded crown, a fringe of
+# strands of different lengths that leaves the eyes free, locks of different lengths falling past the face to the
+# shoulders (the left ones a little shorter, as on the sheet) and a full back of hair whose strands end unevenly.
 # The head sits forward of the spine like the sheet's (its face 4 px in front of the legs' middle).
-HAIR = ((-4.5, 4.5, 28, 32, -5, 4),          # crown of petals over the head
-        (-3.5, 3.5, 28, 29, -5, -4),         # fringe
-        (-5, -3, 20, 29, -4, 2),             # right side, falling to the shoulder
-        (3, 5, 20, 29, -4, 2),               # left side
-        (-4.5, 4.5, 19, 28, 2.5, 5.5),       # down the back
-        (-5, -4, 17, 20, -3.5, -1.5),        # strands hanging in front of the shoulders
-        (4, 5, 17, 20, -3.5, -1.5))
+HAIR = ((-4, 4, 29, 31, -4.5, 4.5),                                                                # crown
+        (-3, -1, 31, 32, -3, 1), (-1, 2, 31, 33, -2, 2), (2, 4, 31, 32, -1, 3), (-4, -2, 31, 32, 1, 4),  # petal tufts
+        (0, 3, 31, 32, -4, -2), (-2, 1, 31, 32, 2, 5),
+        (-3.5, -2.5, 27, 29, -5, -4), (-2.5, -0.5, 28, 29, -5, -4), (-0.5, 0.5, 27, 29, -5, -4),     # fringe
+        (0.5, 2.5, 28, 29, -5, -4), (2.5, 3.5, 26, 29, -5, -4), (-1.5, 1.5, 29, 30, -5.5, -4.5),
+        (-4.5, -3.5, 21, 29, -4.5, -3.5), (-5, -4, 23, 29, -1.5, 0.5), (-5.5, -4.5, 24, 28, -1, 1),  # right locks
+        (-5.5, -4.5, 20, 27, 1, 3), (-4.5, -3.5, 18, 21, -4, -3),
+        (3.5, 4.5, 23, 29, -4.5, -3.5), (4, 5, 21, 29, -1.5, 0.5), (4.5, 5.5, 25, 28, -1, 1),        # left locks
+        (4.5, 5.5, 22, 27, 1, 3),
+        (-4.5, -2.5, 20, 29, 1, 5), (-2.5, -0.5, 18, 30, 1, 6), (-0.5, 1.5, 21, 30, 1.5, 6.5),       # back: clumps
+        (1.5, 3.5, 19, 29, 0.5, 5.5), (3.5, 4.5, 21, 29, 1, 5),                                      # of strands
+        (-3.5, -2.5, 17, 20, 2, 4), (0, 1, 19, 21, 3, 5), (2.5, 3.5, 17, 19, 2, 4),                 # loose ends
+        (-5.5, -4.5, 23, 26, 3, 4), (4.5, 5.5, 24, 26, 3.5, 4.5))
 
 
 def build():
@@ -42,7 +52,7 @@ def build():
     r.box("head", -3, 3, 24, 30, -4, 1, "face")
     for x0, x1, h0, h1, z0, z1 in HAIR:
         r.box("head", x0, x1, h0, h1, z0, z1, "hair")
-    r.box("head", -1, 0, 32, 34, -1, 0, "leaf")                        # sprouts in the hair
+    r.box("head", -0.5, 0.5, 33, 35, -0.5, 0.5, "leaf")                      # sprouts in the hair
     r.box("head", 4, 6, 30, 31, -2, -1, "leaf")
     r.box("head", -7, -5, 27, 29, -2, -1, "leaf")
     r.part("hat", "head", 0, 24, 0)
@@ -73,8 +83,7 @@ def build():
 
 SHEET_SCALE = 22.8
 SHEET = "/mnt/user-data/uploads/2a81ccd1-image.png"
-_READ = (("head", 0), ("head", 1), ("head", 2), ("head", 3), ("head", 4), ("head", 5), ("head", 6), ("head", 7),
-         ("body", 1), ("body", 2), ("body", 3), ("right_arm", 0), ("left_arm", 0), ("right_leg", 0), ("left_leg", 0))
+_READ = (("head", 0), ("body", 1), ("body", 2), ("body", 3), ("right_arm", 0), ("left_arm", 0), ("right_leg", 0), ("left_leg", 0))
 FRONT = View("front", (352.5, 780.0, 22.8, 22.8), only=_READ)
 SIDE = View("side", (768.5, 780.0, 22.8, 22.8), only=_READ)
 BACK = View("back", (1179.0, 780.0, 22.8, 22.8), only=_READ)
@@ -103,10 +112,29 @@ def plate(part, box, face, world, palette, rock, hot):
     if box.mat == "twig":
         return pick([WOOD, LIGHT_WOOD, DARK_WOOD])
     if box.mat == "hair":
-        return pick([RED, LIGHT_RED, RED, (130, 40, 42)])
+        return _hair(box, face, world)
     if box.mat in ("wood", "face") and face in ("top", "bottom"):
         return pick([WOOD, DARK_WOOD, LIGHT_WOOD])
     return None
+
+
+def _hair(box, face, world):
+    """Strands: every texel column keeps one tone along its length (streaks of petals), lighter at the top, darker at
+    the tip; the top of the hair has single petals."""
+    if face in ("top", "bottom"):
+        tones = [RED, LIGHT_RED, RED, HAIR_LIGHT] if face == "top" else [HAIR_DARK, RED]
+        return tones[int(mk.hash01("hair", face, *[math.floor(v) for v in world]) * len(tones))]
+    column = math.floor(world[2] if face in ("east", "west") else world[0])
+    # one strand in three lies deeper and shows dark: the hair reads as separate strands
+    tone = [RED, LIGHT_RED, HAIR_DARK][int(mk.hash01("strand", face, box.x, box.z, column) * 3)]
+    if mk.hash01("petal", face, *[math.floor(v) for v in world]) < 0.16:
+        return [HAIR_LIGHT, LIGHT_RED][int(mk.hash01("petal2", *world) * 2)]   # single petals catching the light
+    bottom = box.y + box.h                 # model y grows downwards: the strand's tip
+    if bottom - world[1] < 1.0:
+        return HAIR_DARK if tone != HAIR_DARK else (90, 26, 30)
+    if world[1] - box.y < 1.0 and mk.hash01("shine", face, box.x, column) < 0.4:
+        return HAIR_LIGHT
+    return tone
 
 
 def prepare(parts, faces, palette):

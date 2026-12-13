@@ -123,13 +123,13 @@ public final class WoodlandMonstersGameTest {
     @GameTest(maxTicks = 120)
     public void carnivorousPlantSnapsAndPoisons(GameTestHelper helper) {
         CarnivorousPlant plant = helper.spawn(CarnivorousPlants.CARNIVOROUS_PLANT, 2.5F, 1.0F, 2.5F);
-        LivingEntity husk = mob(helper, "cow", 2.5F, 4.5F);
+        LivingEntity husk = mob(helper, "cow", 2.5F, 5.5F);
         float before = husk.getHealth();
         plant.setTarget(husk);
         boolean poisons = helper.getLevel().getDifficulty() == Difficulty.NORMAL
                 || helper.getLevel().getDifficulty() == Difficulty.HARD;
         helper.succeedWhen(() -> {
-            helper.assertTrue(husk.getHealth() < before, "it has not bitten its prey 2 blocks away");
+            helper.assertTrue(husk.getHealth() < before, "it has not bitten its prey 3 blocks away (reach 3.5)");
             helper.assertTrue(!poisons || husk.hasEffect(MobEffects.POISON), "the bite did not poison");
         });
     }

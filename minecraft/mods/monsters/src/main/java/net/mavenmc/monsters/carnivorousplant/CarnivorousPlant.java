@@ -29,7 +29,8 @@ import net.minecraft.world.level.Level;
  * carnivorous plant. Behaviour:
  * <ul>
  * <li>it never moves from its spot (no walking, cannot be pushed or knocked back); it only turns towards its prey;</li>
- * <li>it attacks players who come within 2.5 blocks (centre to centre): it rears back and opens its jaw, then whips
+ * <li>it notices players 12 blocks away and attacks those who come within 3.5 blocks (centre to centre; owner
+ * 2026-12-13: one block more reach, two blocks more aggro range): it rears back and opens its jaw, then whips
  * forward on its stretching stem and bites ({@link SnapGoal}); the bite poisons like the vanilla cave spider's -
  * 7 s on normal, 15 s on hard, none on easy;</li>
  * <li>poison drool drips from its mouth; poison does not harm it.</li>
@@ -38,8 +39,8 @@ import net.minecraft.world.level.Level;
  */
 public class CarnivorousPlant extends Monster {
     public static final byte EVENT_SNAP = 4;
-    /** Reach of the bite, from its centre to the prey's, horizontally (the stretched stem reaches about 2.2 blocks). */
-    public static final double REACH = 2.5;
+    /** Reach of the bite, from its centre to the prey's, horizontally (the stretched stem reaches about 3 blocks). */
+    public static final double REACH = 3.5;
     /** Its head is about 1.5 blocks up; it bites prey whose feet are at most this far above or below its own. */
     public static final double REACH_UP = 2.0;
     private static final int POISON_GREEN = 0xD6EE44;
@@ -58,7 +59,7 @@ public class CarnivorousPlant extends Monster {
                 .add(Attributes.ATTACK_DAMAGE, 4.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.0)
-                .add(Attributes.FOLLOW_RANGE, 10.0);
+                .add(Attributes.FOLLOW_RANGE, 12.0);
     }
 
     @Override

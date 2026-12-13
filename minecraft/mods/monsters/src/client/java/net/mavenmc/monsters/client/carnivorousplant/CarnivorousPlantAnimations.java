@@ -67,35 +67,35 @@ public final class CarnivorousPlantAnimations {
      */
     public static final AnimationDefinition SNAP = AnimationDefinition.Builder.withLength(1.4F)
             .addAnimation("stem_lower", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, -15.0F, 0.0F, 0.0F), r(0.65F, 30.0F, 0.0F, 0.0F),
-                    r(0.85F, 30.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, -15.0F, 0.0F, 0.0F), r(0.65F, 40.0F, 0.0F, 0.0F),
+                    r(0.85F, 40.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("stem_lower_skin", scale(
-                    s(0.0F, 1.0F, 1.0F, 1.0F), s(0.5F, 1.0F, 0.9F, 1.0F), s(0.65F, 1.0F, 2.5F, 1.0F),
-                    s(0.85F, 1.0F, 2.5F, 1.0F), s(1.4F, 1.0F, 1.0F, 1.0F)))
+                    s(0.0F, 1.0F, 1.0F, 1.0F), s(0.5F, 1.0F, 0.9F, 1.0F), s(0.65F, 1.0F, 3.5F, 1.0F),
+                    s(0.85F, 1.0F, 3.5F, 1.0F), s(1.4F, 1.0F, 1.0F, 1.0F)))
             .addAnimation("stem_middle", rotation(
                     r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, -25.0F, 0.0F, 0.0F), r(0.65F, 30.0F, 0.0F, 0.0F),
                     r(0.85F, 30.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("stem_middle", position(
-                    p(0.0F, 0.0F, 0.0F, 0.0F), p(0.5F, 0.0F, -0.625F, 0.0F), p(0.65F, 0.0F, 7.5F, 0.0F),
-                    p(0.85F, 0.0F, 7.5F, 0.0F), p(1.4F, 0.0F, 0.0F, 0.0F)))
+                    p(0.0F, 0.0F, 0.0F, 0.0F), p(0.5F, 0.0F, -0.5F, 0.0F), p(0.65F, 0.0F, 12.5F, 0.0F),
+                    p(0.85F, 0.0F, 12.5F, 0.0F), p(1.4F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("stem_middle_skin", scale(
-                    s(0.0F, 1.0F, 1.0F, 1.0F), s(0.5F, 1.0F, 0.9F, 1.0F), s(0.65F, 1.0F, 2.5F, 1.0F),
-                    s(0.85F, 1.0F, 2.5F, 1.0F), s(1.4F, 1.0F, 1.0F, 1.0F)))
+                    s(0.0F, 1.0F, 1.0F, 1.0F), s(0.5F, 1.0F, 0.9F, 1.0F), s(0.65F, 1.0F, 3.5F, 1.0F),
+                    s(0.85F, 1.0F, 3.5F, 1.0F), s(1.4F, 1.0F, 1.0F, 1.0F)))
             .addAnimation("stem_upper", rotation(
                     r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, -20.0F, 0.0F, 0.0F), r(0.65F, 15.0F, 0.0F, 0.0F),
                     r(0.85F, 15.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("stem_upper", position(
-                    p(0.0F, 0.0F, 0.0F, 0.0F), p(0.5F, 0.0F, -0.5F, 0.0F), p(0.65F, 0.0F, 6.0F, 0.0F),
-                    p(0.85F, 0.0F, 6.0F, 0.0F), p(1.4F, 0.0F, 0.0F, 0.0F)))
+                    p(0.0F, 0.0F, 0.0F, 0.0F), p(0.5F, 0.0F, -0.4F, 0.0F), p(0.65F, 0.0F, 10.0F, 0.0F),
+                    p(0.85F, 0.0F, 10.0F, 0.0F), p(1.4F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("stem_upper_skin", scale(
-                    s(0.0F, 1.0F, 1.0F, 1.0F), s(0.5F, 1.0F, 0.9F, 1.0F), s(0.65F, 1.0F, 2.5F, 1.0F),
-                    s(0.85F, 1.0F, 2.5F, 1.0F), s(1.4F, 1.0F, 1.0F, 1.0F)))
+                    s(0.0F, 1.0F, 1.0F, 1.0F), s(0.5F, 1.0F, 0.9F, 1.0F), s(0.65F, 1.0F, 3.5F, 1.0F),
+                    s(0.85F, 1.0F, 3.5F, 1.0F), s(1.4F, 1.0F, 1.0F, 1.0F)))
             .addAnimation("head", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, 30.0F, 0.0F, 0.0F), r(0.65F, -65.0F, 0.0F, 0.0F),
-                    r(0.85F, -65.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
+                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, 30.0F, 0.0F, 0.0F), r(0.65F, -80.0F, 0.0F, 0.0F),
+                    r(0.85F, -80.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("head", position(
-                    p(0.0F, 0.0F, 0.0F, 0.0F), p(0.5F, 0.0F, -0.5F, 0.0F), p(0.65F, 0.0F, 6.0F, 0.0F),
-                    p(0.85F, 0.0F, 6.0F, 0.0F), p(1.4F, 0.0F, 0.0F, 0.0F)))
+                    p(0.0F, 0.0F, 0.0F, 0.0F), p(0.5F, 0.0F, -0.4F, 0.0F), p(0.65F, 0.0F, 10.0F, 0.0F),
+                    p(0.85F, 0.0F, 10.0F, 0.0F), p(1.4F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("jaw", rotation(
                     r(0.0F, 0.0F, 0.0F, 0.0F), r(0.5F, 35.0F, 0.0F, 0.0F), r(0.62F, 35.0F, 0.0F, 0.0F),
                     r(0.68F, -22.0F, 0.0F, 0.0F), r(0.9F, -22.0F, 0.0F, 0.0F), r(1.4F, 0.0F, 0.0F, 0.0F)))

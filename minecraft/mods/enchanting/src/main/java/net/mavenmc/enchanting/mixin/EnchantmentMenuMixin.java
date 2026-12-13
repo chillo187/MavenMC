@@ -10,11 +10,13 @@ import net.mavenmc.enchanting.table.TableItems;
 import net.mavenmc.enchanting.table.TableItemsHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,7 +25,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -94,11 +95,10 @@ abstract class EnchantmentMenuMixin extends AbstractContainerMenu implements Lev
      * all counted shelves. Why a mixin: the count is a local value inside the offer computation; Fabric API has
      * no hook there.
      */
-    @ModifyArg(method = "lambda$slotsChanged$0", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getEnchantmentCost(Lnet/minecraft/util/RandomSource;IILnet/minecraft/world/item/ItemStack;)I"),
-            index = 2)
-    private int trueEnchanting$shelvesForOffers(int counted) {
-        return LevelChoice.shelvesForOffers((EnchantmentMenu) (Object) this, counted);
+    @WrapOperation(method = "lambda$slotsChanged$0", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getEnchantmentCost(Lnet/minecraft/util/RandomSource;IILnet/minecraft/world/item/ItemStack;)I"))
+    private int trueEnchanting$shelvesForOffers(RandomSource random, int slot, int counted, ItemStack item, Operation<Integer> original) {
+        return original.call(random, slot, LevelChoice.shelvesForOffers((EnchantmentMenu) (Object) this, counted), item);
     }
 
     @WrapOperation(method = "removed", at = @At(value = "INVOKE",

@@ -3,7 +3,7 @@
 Owner 2026-12-13: use the original blaze model and change only the texture; earth/mud attacks instead of fire; a
 vanilla poppy on its head. The owner's reference picture shows a blaze of grass-topped dirt with white eyes. So the
 game renders the vanilla blaze model (vanilla BlazeModel and model layer) with this texture, and the vanilla poppy
-block on the head (MudBlazePoppyLayer, like the iron golem's flower). This file only paints the texture, at the
+or dandelion block on the head (MudBlazeFlowerLayer, like the iron golem's flower). This file only paints the texture, at the
 vanilla texture offsets (head 8 x 8 x 8 at 0/0, the twelve rods 2 x 8 x 2 share 0/16), and previews the blaze.
 
 The reference is one front view at about 12 picture pixels per model pixel, so its colours are read per texel:

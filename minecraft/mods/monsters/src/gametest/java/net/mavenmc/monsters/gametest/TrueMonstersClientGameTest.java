@@ -179,6 +179,19 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             // The Mud Blaze (2026-12-13): turnaround, charging (mud crumbles), a mud ball in flight.
             world.getServer().runOnServer(server -> command(server, "time set 6000"));
             show(context, world, "mud-blaze", MudBlazes.MUD_BLAZE, 4);
+            // Both flower variants (owner 2026-12-13): the poppy, then the dandelion further right.
+            world.getServer().runOnServer(server -> {
+                ((MudBlaze) mob(server)).setFlower(MudBlaze.Flower.POPPY);
+                face(mob(server), 180.0F);
+            });
+            context.waitTicks(10);
+            dump(context, "mud-blaze-poppy");
+            world.getServer().runOnServer(server -> ((MudBlaze) mob(server)).setFlower(MudBlaze.Flower.DANDELION));
+            context.waitTicks(10);
+            dump(context, "mud-blaze-dandelion");
+            world.getServer().runOnServer(server -> face(mob(server), 135.0F));
+            context.waitTicks(10);
+            dump(context, "mud-blaze-dandelion-three-quarter");
             world.getServer().runOnServer(server -> ((MudBlaze) mob(server)).setCharged(true));
             context.waitTicks(20);
             dump(context, "mud-blaze-charged");

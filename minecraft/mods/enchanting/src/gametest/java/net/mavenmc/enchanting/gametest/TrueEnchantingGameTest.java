@@ -157,8 +157,16 @@ public final class TrueEnchantingGameTest {
     }
 
     private static String recompute(EnchantmentMenu menu) {
+        LevelChoiceHolder holder = (LevelChoiceHolder) menu;
+        holder.trueEnchanting$maxShelves().set(99);
         menu.slotsChanged(((net.mavenmc.enchanting.mixin.EnchantmentMenuAccessor) menu).trueEnchanting$enchantSlots());
-        return java.util.Arrays.toString(menu.costs);
+        net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1);
+        StringBuilder vanilla = new StringBuilder();
+        for (int i = 0; i < 6; i++) {
+            vanilla.append(net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentCost(random, 2, 0, menu.getSlot(0).getItem())).append(',');
+        }
+        return java.util.Arrays.toString(menu.costs) + " handlerRan=" + (holder.trueEnchanting$maxShelves().get() != 99)
+                + " vanilla0shelves=" + vanilla;
     }
 
     private static TableItems tableItemsAt(GameTestHelper helper, BlockPos pos) {

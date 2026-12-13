@@ -34,15 +34,13 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          javap -cp "$CP" -p -c net.minecraft.client.renderer.GameRenderer > /tmp/gr.txt
-          echo "== renderLevel"
-          awk 'index($0," void renderLevel("){p=1} p&&/^$/{p=0} p' /tmp/gr.txt | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -E 'renderLevel|Field|Method|ldc|fmul|fdiv' | cut -c1-210
-          echo "== bob"
-          for m in bobView bobHurt; do awk -v m=" $m(" 'index($0,m){p=1} p&&/^$/{p=0} p' /tmp/gr.txt | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -E "$m|Field|Method|ldc|fmul|fneg|fadd|fsub" | cut -c1-210; done
-          echo "== GR methods"
-          javap -cp "$CP" -p net.minecraft.client.renderer.GameRenderer | grep -iE 'bob|nausea|spin|projection|renderLevel|Matrix' | cut -c1-230
-          echo "== LR"
-          javap -cp "$CP" -p net.minecraft.client.renderer.LevelRenderer | grep -E 'Pass\(|void render\(|Cloud|Particle|Weather|Sky' | cut -c1-260
-          echo "== LRS"
-          javap -cp "$CP" -p net.minecraft.client.renderer.state.level.LevelRenderState | cut -c1-200
+          echo "== Entity"; javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -E ' (xo|yo|zo|xOld|yOld|zOld|yRotO|xRotO);|snapTo|absSnapTo|moveTo\(|setAsInsidePortal|setPortalCooldown|isOnPortalCooldown|portalProcess|void setPos\(|setOldPos|oldPosition|setYRot|getEyePosition|isPassenger|teleportTo' | cut -c1-240
+          echo "== Living"; javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -E 'yHeadRot|yBodyRot' | cut -c1-200
+          echo "== LocalPlayer"; javap -cp "$CP" -p net.minecraft.client.player.LocalPlayer | grep -E 'Bob|Last|portal|Portal' | cut -c1-200
+          echo "== SGPLI"; javap -cp "$CP" -p net.minecraft.server.network.ServerGamePacketListenerImpl | grep -E 'resetPosition|firstGood|lastGood|awaitingPosition|void teleport' | cut -c1-240
+          echo "== NPB"; javap -cp "$CP" -p net.minecraft.world.level.block.NetherPortalBlock | grep -E 'entityInside|getPortalDestination|getPortalTransitionTime' | cut -c1-300
+          echo "== ServerPlayer"; javap -cp "$CP" -p net.minecraft.server.level.ServerPlayer | grep -E 'teleportTo|connection;|snapTo|setPortalCooldown|getDimensionChangingDelay' | cut -c1-260
+          echo "== Player"; javap -cp "$CP" -p net.minecraft.world.entity.player.Player | grep -E 'getDimensionChangingDelay|getPortalCooldown' | cut -c1-200
+          echo "== setAsInsidePortal"; javap -cp "$CP" -p -c net.minecraft.world.entity.Entity | awk 'index($0," setAsInsidePortal("){p=1} p&&/^$/{p=0} p' | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -E 'Field|Method' | cut -c1-200
+          echo "== Minecraft"; javap -cp "$CP" -p net.minecraft.client.Minecraft | grep -E 'getCameraEntity|DeltaTracker' | cut -c1-200
           echo "===== END"

@@ -12,7 +12,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.PushReaction;
 
 /** Registration of the Lantern Slime (working name): entity type, attributes, spawn egg and its light block. */
 public final class LanternSlimes {
@@ -46,7 +45,6 @@ public final class LanternSlimes {
                         .noOcclusion()
                         .noLootTable()
                         .strength(-1.0F, 3600000.8F)
-                        .pushReaction(PushReaction.DESTROY)
                         .lightLevel(state -> LanternLightBlock.LIGHT_LEVEL)));
         Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY, LANTERN_SLIME);
         FabricDefaultAttributeRegistry.register(LANTERN_SLIME, LanternSlime.createAttributes());

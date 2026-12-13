@@ -1,6 +1,7 @@
 package net.mavenmc.monsters.mudblaze;
 
 import java.util.EnumSet;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -64,7 +65,7 @@ final class MudBlazeAttackGoal extends Goal {
             }
             if (attackTime <= 0) {
                 attackTime = 20;
-                blaze.doHurtTarget(getServerLevel(blaze), target);
+                blaze.doHurtTarget((ServerLevel) blaze.level(), target);
             }
             blaze.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.0);
         } else if (distanceSqr < followDistance() * followDistance() && canSee) {

@@ -107,7 +107,7 @@ public class MudBlaze extends Monster {
         if (target != null && target.getEyeY() > getEyeY() + allowedHeightOffset && canAttack(target)) {
             Vec3 movement = getDeltaMovement();
             setDeltaMovement(movement.add(0.0, (0.3 - movement.y) * 0.3, 0.0));
-            hasImpulse = true;
+            needsSync = true;
         }
         super.customServerAiStep(level);
     }

@@ -29,29 +29,35 @@ jobs:
         run: |
           JARS=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | grep -E 'minecraft|fabric' | grep -v sources)
           CP=$(echo "$JARS" | tr '\n' ':')
-          echo "===== LIST"
-          for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -o 'net/minecraft/client/animation/[A-Za-z$]*\.class\|net/minecraft/client/[a-z/]*/\(Warden\|Camel\|Sniffer\|Armadillo\|Ravager\|Breeze\|Creaking\|Hoglin\)[A-Za-z$]*\.class\|net/minecraft/client/renderer/entity/layers/[A-Za-z$]*\(Emissive\|Eyes\)[A-Za-z$]*\.class\|net/minecraft/world/entity/[a-z/]*/\(Warden\|Ravager\|Hoglin\|Camel\)\.class\|net/minecraft/world/entity/ai/goal/[A-Za-z]*\.class\|net/minecraft/world/entity/ai/goal/target/[A-Za-z]*\.class'; done | sort -u
-          dump() { echo "===== $1"; javap -cp "$CP" -p "$1" 2>&1 | grep -v 'lambda\$' | head -${2:-150}; }
-          for c in $(for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -o 'net/minecraft/client/animation/[A-Za-z$]*\.class'; done | sort -u | sed 's/\.class$//; s#/#.#g'); do dump "$c"; done
-          for c in net.minecraft.world.entity.AnimationState net.minecraft.client.model.geom.ModelPart net.minecraft.client.model.EntityModel net.minecraft.client.model.Model \
-            net.minecraft.client.renderer.entity.state.LivingEntityRenderState net.minecraft.client.renderer.entity.state.EntityRenderState \
-            net.minecraft.client.renderer.entity.MobRenderer net.minecraft.client.renderer.entity.LivingEntityRenderer net.minecraft.client.renderer.entity.layers.EyesLayer \
-            net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer 'net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer$AlphaFunction' 'net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer$DrawSelector' \
-            net.minecraft.client.renderer.rendertype.RenderTypes net.minecraft.client.model.geom.PartPose net.minecraft.client.model.geom.builders.CubeListBuilder net.minecraft.client.model.geom.builders.PartDefinition net.minecraft.client.model.geom.builders.LayerDefinition net.minecraft.client.model.geom.builders.MeshDefinition net.minecraft.client.model.geom.builders.CubeDeformation 'net.minecraft.client.model.geom.builders.UVPair' \
-            net.minecraft.world.entity.Mob net.minecraft.world.entity.PathfinderMob net.minecraft.world.entity.monster.Monster net.minecraft.world.entity.NeutralMob \
-            net.minecraft.world.entity.ai.goal.MeleeAttackGoal net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal net.minecraft.world.entity.ai.goal.LookAtPlayerGoal net.minecraft.world.entity.ai.goal.RandomLookAroundGoal net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal net.minecraft.world.entity.ai.goal.FloatGoal net.minecraft.world.entity.ai.goal.Goal \
-            'net.minecraft.world.entity.EntityType$Builder' net.minecraft.world.damagesource.DamageSources net.minecraft.world.level.pathfinder.PathType net.minecraft.world.item.SpawnEggItem net.minecraft.world.item.CreativeModeTabs \
-            net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry 'net.minecraft.client.renderer.entity.EntityRendererProvider$Context' net.minecraft.client.renderer.entity.layers.RenderLayer ; do dump "$c" 220; done
-          echo "===== FIELDS"
-          javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -E 'hurtServer|doHurtTarget|handleEntityEvent|aiStep|isSensitiveToWater|getAmbientSound|getHurtSound|getDeathSound|playStepSound|getStepHeight|createLivingAttributes|walkAnimation|swing|tickDeath|deathTime'
-          javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -E 'igniteForSeconds|setRemainingFireTicks|isInWaterOrRain|isInWater|isInLava|tickCount|getYRot|getXRot|position\(\)|getEyePosition|getLookAngle|getViewVector|calculateViewVector|fireImmune|isOnFire|getBbWidth|level\(\)|playSound'
-          javap -cp "$CP" -p net.minecraft.world.level.Level | grep -E 'broadcastEntityEvent|addParticle|getEntitiesOfClass|getEntities\('
-          javap -cp "$CP" -p net.minecraft.server.level.ServerLevel | grep -E 'sendParticles|broadcastEntityEvent'
-          javap -cp "$CP" -p net.minecraft.core.particles.ParticleTypes | grep -E ' (FLAME|SMALL_FLAME|LAVA|SMOKE|LARGE_SMOKE|CAMPFIRE_COSY_SMOKE|SOUL_FIRE_FLAME|DRIPPING_LAVA|FALLING_LAVA|ASH|WHITE_ASH);'
-          javap -cp "$CP" -p net.minecraft.sounds.SoundEvents | grep -E 'RAVAGER|HOGLIN|BLAZE_SHOOT|FIRECHARGE|STRIDER|SNIFFER|CAMEL_|BLAZE_AMBIENT|GENERIC_BURN|FIRE_AMBIENT|EVOKER_FANGS|GHAST_SHOOT' | head -60
-          for c in net.minecraft.client.renderer.entity.WardenRenderer net.minecraft.client.renderer.entity.CamelRenderer ; do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-z].*\(|invoke|getfield|putfield|new |ldc' | head -120; done
-          for c in $(for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -o 'net/minecraft/client/model/[a-z/]*/\(WardenModel\|CamelModel\)\.class'; done | sort -u | sed 's/\.class$//; s#/#.#g'); do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-z].*\(|invoke|getfield|putfield|getstatic|new |ldc' | head -200; done
-          for c in $(for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -o 'net/minecraft/client/animation/definitions/CamelAnimation\.class'; done | sort -u | sed 's/\.class$//; s#/#.#g'); do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E 'invoke|getstatic|ldc' | head -60; done
-          echo "===== WARDEN entity"
-          javap -cp "$CP" -p net.minecraft.world.entity.monster.warden.Warden 2>&1 | grep -E 'AnimationState|handleEntityEvent|onSyncedDataUpdated|tick\(\)'
+          for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -o 'net/minecraft/[A-Za-z0-9_/$]*\.class'; done | sort -u | sed 's/\.class$//; s#/#.#g' > /tmp/classes.txt
+          fq() { grep -E "\.$1\$" /tmp/classes.txt | head -3; }
+          dump() { for c in $(fq "$1"); do echo "===== $c"; javap -cp "$CP" -p "$c" 2>&1 | grep -v 'lambda\$' | head -${2:-200}; done; }
+          code() { for c in $(fq "$1"); do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-zA-Z].*\(|invoke|getfield|putfield|getstatic|new |ldc|sipush|bipush|ifn|ifl|ifg|ife|if_' | head -${2:-260}; done; }
+          for n in Spider WallClimberNavigation Blaze SmallFireball Fireball AbstractHurtingProjectile Projectile RangedAttackGoal RangedAttackMob IronGolem Ravager MeshTransformer LayerDefinition EntityTypeTags LeapAtTargetGoal MoveControl Silverfish Endermite MagmaCube Vex Allay; do dump "$n" 160; done
+          for n in 'Blaze\$BlazeAttackGoal' Spider IronGolem RangedAttackGoal SmallFireball MeshTransformer 'Ravager' SnowGolem SpiderModel IronGolemModel BlazeModel SpiderRenderer IronGolemRenderer GhastRenderer GiantMobRenderer WallClimberNavigation; do code "$n" 300; done
+          echo "===== FIELDS LivingEntity"
+          javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -E 'knockback|causeFallDamage|aiStep|travel|onClimbable|getGravity|getDefaultGravity|setLastHurtByMob|hasLineOfSight|getAttributeValue|isAlive|hurtServer|doHurtTarget|getJumpPower|jumpFromGround|checkFallDamage|calculateFallDamage|getVoicePitch|swing\('
+          echo "===== FIELDS Entity"
+          javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -E 'horizontalCollision|verticalCollision|onGround|setDeltaMovement|getDeltaMovement|push\(|setNoGravity|isNoGravity|fallDistance|resetFallDistance|distanceTo|distanceToSqr|getBoundingBox|getY\(|getEyeY|getX\(|getZ\(|getBbHeight|makeStuckInBlock|isSteppingCarefully|playStepSound|causeFallDamage|hurtMarked|igniteForSeconds|getType\(|is\(|hasImpulse|needsSync'
+          echo "===== FIELDS Mob"
+          javap -cp "$CP" -p net.minecraft.world.entity.Mob | grep -E 'createNavigation|getNavigation|getMaxHeadXRot|getMaxHeadYRot|getHeadRotSpeed|setTarget|getTarget|isWithinMeleeAttackRange|getAttackBoundingBox|checkSpawnRules|setNoAi|getMoveControl|getLookControl|getJumpControl|playAttackSound|isAggressive|setAggressive'
+          echo "===== FIELDS LivingEntityRenderer"
+          javap -cp "$CP" -p net.minecraft.client.renderer.entity.LivingEntityRenderer | grep -E 'scale|shadow|setupRotations|getFlipDegrees|getWhiteOverlayProgress|isShaking'
+          javap -cp "$CP" -p net.minecraft.client.renderer.entity.EntityRenderer | grep -E 'shadowRadius|shadowStrength|getShadow|getBlockLightLevel|getSkyLightLevel'
+          javap -cp "$CP" -p net.minecraft.client.renderer.entity.state.LivingEntityRenderState
+          javap -cp "$CP" -p net.minecraft.client.renderer.entity.state.EntityRenderState
+          echo "===== Attributes"
+          javap -cp "$CP" -p net.minecraft.world.entity.ai.attributes.Attributes | grep 'Holder'
+          echo "===== ParticleTypes"
+          javap -cp "$CP" -p net.minecraft.core.particles.ParticleTypes | grep -E 'static final' | sed 's/.*> //; s/.*Type //' | tr '\n' ' '
+          echo
+          echo "===== SoundEvents"
+          javap -cp "$CP" -p net.minecraft.sounds.SoundEvents | grep -oE ' (IRON_GOLEM|BLAZE|SPIDER|SILVERFISH|ENDERMITE|MAGMA_CUBE|WARDEN|GENERIC_EXPLODE|BASALT|DEEPSLATE|FIRECHARGE|STRIDER|VEX|ALLAY|BREEZE|RAVAGER|ZOGLIN|HOGLIN|LAVA|FIRE|STONE|NETHERRACK|ANCIENT_DEBRIS|DRAGON_FIREBALL|GHAST|WITHER_BREAK|ZOMBIE_ATTACK|PLAYER_ATTACK|MACE|HEAVY_CORE|CREAKING|ARMADILLO)[A-Z_0-9]*;' | tr '\n' ' '
+          echo
+          echo "===== Level/ServerLevel"
+          javap -cp "$CP" -p net.minecraft.world.level.Level | grep -E 'explode|addFreshEntity|getEntitiesOfClass|playSound|levelEvent|getGameRules|getBlockState'
+          javap -cp "$CP" -p net.minecraft.server.level.ServerLevel | grep -E 'sendParticles|getGameRules|addFreshEntity'
+          javap -cp "$CP" -p net.minecraft.world.damagesource.DamageSources | grep -E 'mobAttack|fireball|onFire|inFire|lava|hotFloor|mobProjectile|explosion|generic'
+          echo "===== gametest helper"
+          for c in $(grep -E '\.GameTestHelper$' /tmp/classes.txt); do javap -cp "$CP" -public "$c" | grep -E 'spawn|setBlock|makeMockPlayer|succeed|assert|runAfterDelay|runAtTickTime|absolute|relative|getLevel|onEachTick|startSequence|fail|kill' | head -80; done
           exit 0

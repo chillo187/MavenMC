@@ -35,8 +35,40 @@ jobs:
           dump() { for c in $(fq "$1"); do echo "===== $c"; javap -cp "$CP" -p "$c" 2>&1 | grep -v 'lambda\$' | head -${2:-200}; done; }
           code() { for c in $(fq "$1"); do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-zA-Z].*\(|invoke|getfield|putfield|getstatic|new |ldc|sipush|bipush|ifn|ifl|ifg|ife|if_' | head -${2:-260}; done; }
           set +e
-          for n in ValueOutput ValueInput; do dump "$n" 80; done
-          javap -cp "$CP" -p net.minecraft.world.entity.animal.frog.Frog 2>/dev/null | grep -E 'Variant|finalizeSpawn|SaveData'
-          javap -cp "$CP" -p -c net.minecraft.world.entity.animal.cow.MushroomCow | grep -A25 'addAdditionalSaveData\|readAdditionalSaveData' | grep -E 'invoke|ldc' | head -20
-          javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -E 'readAdditionalSaveData|addAdditionalSaveData'
+          E=net.minecraft.world.entity
+          javap -cp "$CP" -p net.minecraft.core.particles.DustParticleOptions | grep -E 'public|static'
+          javap -cp "$CP" -p net.minecraft.core.particles.ParticleTypes | grep -E 'LEAVES|NECTAR|POOF|DUST|SPORE|POLLEN|CLOUD|COMPOSTER|EGG_CRACK|WAX'
+          javap -cp "$CP" -p net.minecraft.world.effect.MobEffects | grep -E 'BLIND|DARK'
+          javap -cp "$CP" -p net.minecraft.tags.BlockTags | grep -E ' FLOWERS| DIRT| SMALL_FLOWERS| ANIMALS_SPAWNABLE| SAND;'
+          javap -cp "$CP" -p $E.Entity | grep -E 'teleportTo|refreshDimensions|getDefaultDimensions|getDimensions|setInvisible|isInvulnerableTo|setInvulnerable|resetFallDistance| push\(|getBlockStateOn|getOnPos|blockPosition\(\)|makeBoundingBox|isPickable|canBeHitByProjectile|isAttackable|getBoundingBox|setDeltaMovement|getDeltaMovement'
+          javap -cp "$CP" -p $E.LivingEntity | grep -E 'knockback|hurtServer|getAttributeValue|isInvulnerableTo|canBeSeenAsEnemy|getDimensions|getDefaultDimensions|getJumpPower|calculateFallDamage|swing\('
+          javap -cp "$CP" -p $E.Mob | grep -E 'getTarget|setTarget|isAggressive|setAggressive|getMaxHeadXRot|ate\(|isWithinMeleeAttackRange|getAttackBoundingBox|removeFreeWill|isNoAi|getNavigation|getLookControl|getMoveControl|getJumpControl|playAmbientSound|getAmbientSoundInterval'
+          javap -cp "$CP" -p $E.EntityDimensions | grep -E 'public'
+          javap -cp "$CP" -p $E.ai.goal.EatBlockGoal | head -20
+          javap -cp "$CP" -p -c $E.ai.goal.EatBlockGoal | grep -E 'broadcastEntityEvent|bipush|invoke' | head -20
+          javap -cp "$CP" -p $E.ai.control.LookControl | grep -E 'setLookAt'
+          javap -cp "$CP" -p $E.ai.goal.Goal | grep -E 'public|protected'
+          javap -cp "$CP" -p net.minecraft.world.level.Level | grep -E 'getEntitiesOfClass|getHeight\(|levelEvent|broadcastEntityEvent|addParticle\(|playSound\(Lnet.minecraft.world.entity.Entity|getBlockState\('
+          javap -cp "$CP" -p net.minecraft.server.level.ServerLevel | grep -E 'sendParticles|getHeight'
+          javap -cp "$CP" -p net.minecraft.world.level.levelgen.Heightmap\$Types | grep -E 'static'
+          javap -cp "$CP" -p net.minecraft.sounds.SoundEvents | grep -E ' (GOAT_(RAM|PREPARE|STEP|LONG|HORN)|HORSE_(BREATHE|HURT|DEATH|STEP|AMBIENT|GALLOP)|CAMEL_[A-Z_]*|MACE_SMASH_[A-Z_]*|ROOTED_DIRT_[A-Z_]*|SNIFFER_DIGGING[A-Z_]*|FOX_BITE|BAT_(HURT|DEATH|AMBIENT|TAKEOFF)|PHANTOM_(SWOOP|FLAP|BITE)|BEE_(POLLINATE|LOOP|HURT|DEATH|STING)|SPORE_BLOSSOM_[A-Z_]*|GRASS_(STEP|HIT|PLACE)|ARMADILLO_(DIG|LAND|BRUSH|ROLL)[A-Z_]*|AZALEA_LEAVES_[A-Z_]*|PARROT_FLY|ALLAY_[A-Z_]*|WOLF_[A-Z]*|GENERIC_SMALL_FALL|RAVAGER_STEP|IRON_GOLEM_ATTACK|SHEEP_[A-Z]*|COW_[A-Z]*)\b'
+          javap -cp "$CP" -p net.minecraft.world.level.block.Blocks | grep -E ' (SHORT_GRASS|OAK_LEAVES|GRASS_BLOCK|DIRT|COARSE_DIRT|ROOTED_DIRT|DANDELION|AZALEA_LEAVES)\b'
+          javap -cp "$CP" -p net.minecraft.world.entity.animal.goat.Goat 2>/dev/null | grep -E 'public|protected' | head -40
+          for c in $(grep -E '\.Goat$' /tmp/classes.txt); do echo "== $c"; done
+          grep -E 'goat\.' /tmp/classes.txt | head
+          javap -cp "$CP" -p net.minecraft.world.entity.animal.Animal | grep -E 'abstract|isFood|getBreedOffspring'
+          javap -cp "$CP" -p net.minecraft.world.entity.ai.util.DefaultRandomPos | grep -E 'static'
+          javap -cp "$CP" -p net.minecraft.world.entity.ai.util.LandRandomPos | grep -E 'static'
+          javap -cp "$CP" -p net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal | grep -E 'public'
+          javap -cp "$CP" -p net.minecraft.world.entity.ai.goal.PanicGoal | grep -E 'public'
+          javap -cp "$CP" -p net.minecraft.world.entity.ai.attributes.Attributes | grep -E 'KNOCKBACK|STEP|SAFE_FALL|SCALE'
+          javap -cp "$CP" -p net.minecraft.world.phys.Vec3 | grep -E 'horizontalDistance|normalize|subtract|scale|multiply\(DDD|add\(DDD|lengthSqr|length\(\)'
+          javap -cp "$CP" -p net.minecraft.world.entity.Pose | grep static
+          javap -cp "$CP" -p net.minecraft.world.level.block.state.BlockBehaviour\$BlockStateBase | grep -E ' is\(|isSolidRender|isFaceSturdy|isAir|blocksMotion|getBlock\(\)'
+          javap -cp "$CP" -p $E.Entity | grep -E 'getRandomZ|getEyeY|getBbWidth|getBbHeight|isInWater|onGround\(\)|position\(\)|distanceTo\(|playSound\('
+          javap -cp "$CP" -p net.minecraft.client.renderer.entity.LivingEntityRenderer | grep -E 'setupRotations|scale\(|getShadowRadius|shouldShowName|isShaking|getFlipDegrees'
+          javap -cp "$CP" -p net.minecraft.client.renderer.entity.EntityRenderer | grep -E 'getShadowRadius|shadowRadius|affectedByCulling|shouldRender'
+          javap -cp "$CP" -p net.minecraft.client.renderer.entity.state.EntityRenderState | grep -E 'public|boundingBox'
+          javap -cp "$CP" -p net.minecraft.client.renderer.entity.state.LivingEntityRenderState | grep -E 'public'
+          javap -cp "$CP" -p net.minecraft.client.model.geom.ModelPart | grep -E 'public'
           exit 0

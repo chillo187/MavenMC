@@ -42,3 +42,5 @@ Not released.
 - 2026-12-13: M5e - Ghost Stump without root grip, darker leg tops, loses interest in a far-away attacker.
 - 2026-12-13: M6 - Dryad (vanilla skeleton subclass: bow or wooden sword at random, no sun burning) and Carnivorous
   Plant (rooted, snap on a stretching stem, poison like the cave spider).
+- 2026-12-13: M6b - owner feedback: Dryad hair of strands (no helmet look); plant head rebuilt as a flower, reach 3.5,
+  aggro 12.

@@ -34,6 +34,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   a rooted purple flower with jaws on a long stem that rears back and snaps at whoever comes within reach and
   poisons them.
 ### Changed
+- M6b (owner feedback): the Dryad's hair is made of strands of different lengths (tufted crown, uneven fringe, locks,
+  a full back of hair) instead of three flat walls; the Carnivorous Plant's head is a flower with rounded petals and a
+  green calyx on the back instead of a cap, it reaches one block further (3.5 blocks) and notices players two blocks
+  further away (12 blocks).
 - M1b (owner feedback): the Magma Monitor is always aggressive; texture closer to the concept (chunky pixels, open
   lava cracks, dark face with big glowing eyes, orange jaw and lower flank, big claws); sprawling lizard legs (upper
   leg, shin, foot) with a new walk cycle.

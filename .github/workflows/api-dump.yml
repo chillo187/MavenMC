@@ -34,6 +34,9 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          javap -cp "$CP" -p -c net.minecraft.client.renderer.extract.LevelExtractor | awk '/ 453: new/{p=1} / 608: aload/{p=0} p' | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | cut -c1-200
-          javap -cp "$CP" -p -c net.minecraft.client.SectionUpdateTracker | awk '/lambda\$new\$0/{p=1} p' | head -20
+          for c in net.minecraft.client.Camera net.minecraft.client.renderer.state.level.CameraRenderState net.minecraft.client.renderer.culling.Frustum; do echo "== $c"; javap -cp "$CP" -p "$c" | cut -c1-260 || true; done
+          echo "== extractRenderState"
+          javap -cp "$CP" -p -c net.minecraft.client.Camera | awk 'index($0,"void extractRenderState("){p=1} p&&/^$/{p=0} p' | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -E 'Field|Method' | cut -c1-200
+          echo "== setRotation"
+          javap -cp "$CP" -p -c net.minecraft.client.Camera | awk 'index($0," setRotation("){p=1} p&&/^$/{p=0} p' | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -E 'Field|Method|ldc|setRotation' | cut -c1-200
           echo "===== END"

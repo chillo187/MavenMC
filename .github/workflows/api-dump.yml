@@ -91,5 +91,9 @@ jobs:
           javap -cp "$CP" -p net.minecraft.world.damagesource.DamageSources | grep -E 'mobAttack|fireball|onFire|inFire|lava|hotFloor|mobProjectile|explosion|generic'
           echo "===== gametest helper"
           for c in $(grep -E '\.GameTestHelper$' /tmp/classes.txt); do javap -cp "$CP" -public "$c" | grep -E 'spawn|setBlock|makeMockPlayer|succeed|assert|runAfterDelay|runAtTickTime|absolute|relative|getLevel|onEachTick|startSequence|fail|kill' | head -80; done
-          exit 0
+          javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -E 'moveRelative|void move\(|isControlledByLocalInstance|isInWater\(|isInLava\(|getRandomX|getRandomY|getRandomZ|playSound\(|isSilent'
+          javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -E 'calculateEntityAnimation|getFlyingSpeed|getSpeed\(|travelInAir|getFrictionInfluencedSpeed'
+          javap -cp "$CP" -p net.minecraft.world.entity.animal.allay.Allay -c | grep -A30 'public void travel' | grep -E 'invoke|ldc' | head -30
+          javap -cp "$CP" -p net.minecraft.world.entity.animal.allay.Allay -c | grep -B2 -A40 'Allay(net.minecraft.world.entity.EntityType' | grep -E 'invoke|new |ldc|putfield' | head -30
+          javap -cp "$CP" -p net.minecraft.world.entity.animal.allay.Allay -c | grep -A40 'createAttributes' | grep -E 'Attributes|ldc' | head -20
           exit 0

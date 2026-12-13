@@ -7,6 +7,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,12 +24,12 @@ public final class Beheading {
     public static final float CHANCE_PER_LEVEL = 0.03f;
 
     private static final Map<EntityType<?>, Item> HEADS = Map.of(
-            EntityType.ZOMBIE, Items.ZOMBIE_HEAD,
-            EntityType.SKELETON, Items.SKELETON_SKULL,
-            EntityType.WITHER_SKELETON, Items.WITHER_SKELETON_SKULL,
-            EntityType.CREEPER, Items.CREEPER_HEAD,
-            EntityType.PIGLIN, Items.PIGLIN_HEAD,
-            EntityType.PLAYER, Items.PLAYER_HEAD);
+            EntityTypes.ZOMBIE, Items.ZOMBIE_HEAD,
+            EntityTypes.SKELETON, Items.SKELETON_SKULL,
+            EntityTypes.WITHER_SKELETON, Items.WITHER_SKELETON_SKULL,
+            EntityTypes.CREEPER, Items.CREEPER_HEAD,
+            EntityTypes.PIGLIN, Items.PIGLIN_HEAD,
+            EntityTypes.PLAYER, Items.PLAYER_HEAD);
 
     private Beheading() {
     }

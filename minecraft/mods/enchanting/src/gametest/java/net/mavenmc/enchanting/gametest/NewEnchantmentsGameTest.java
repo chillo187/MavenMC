@@ -17,6 +17,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -61,7 +62,7 @@ public final class NewEnchantmentsGameTest {
     }
 
     private static AbstractArrow arrow(GameTestHelper helper, ServerPlayer shooter) {
-        AbstractArrow arrow = EntityType.ARROW.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+        AbstractArrow arrow = EntityTypes.ARROW.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         check(arrow != null, "no arrow");
         arrow.setOwner(shooter);
         return arrow;
@@ -82,8 +83,8 @@ public final class NewEnchantmentsGameTest {
         ServerPlayer player = player(helper);
         ItemStack sword = enchanted(helper, Items.IRON_SWORD, "illagers_bane", 5);
         DamageSource source = helper.getLevel().damageSources().playerAttack(player);
-        float vindicator = damage(helper, sword, helper.spawn(EntityType.VINDICATOR, MOB), source);
-        float zombie = damage(helper, sword, helper.spawn(EntityType.ZOMBIE, MOB), source);
+        float vindicator = damage(helper, sword, helper.spawn(EntityTypes.VINDICATOR, MOB), source);
+        float zombie = damage(helper, sword, helper.spawn(EntityTypes.ZOMBIE, MOB), source);
         check(vindicator == 17.5f, "Illager's Bane V against a vindicator: " + vindicator);
         check(zombie == 5.0f, "no bonus against a zombie: " + zombie);
         check(!EnchantmentHelper.isEnchantmentCompatible(java.util.List.of(enchantment(helper, Enchantments.SHARPNESS)), ours(helper, "illagers_bane")),
@@ -94,7 +95,7 @@ public final class NewEnchantmentsGameTest {
     @GameTest
     public void frostbiteFreezesAndSlows(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        Mob zombie = helper.spawn(EntityType.ZOMBIE, MOB);
+        Mob zombie = helper.spawn(EntityTypes.ZOMBIE, MOB);
         ItemStack sword = enchanted(helper, Items.IRON_SWORD, "frostbite", 2);
         EnchantmentHelper.doPostAttackEffectsWithItemSource(helper.getLevel(), zombie, helper.getLevel().damageSources().playerAttack(player), sword);
         check(zombie.getTicksFrozen() == 120, "Frostbite II should freeze for 120 ticks: " + zombie.getTicksFrozen());
@@ -109,7 +110,7 @@ public final class NewEnchantmentsGameTest {
     @GameTest
     public void executionerOnlyAgainstWoundedTargets(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        Mob zombie = helper.spawn(EntityType.ZOMBIE, MOB);
+        Mob zombie = helper.spawn(EntityTypes.ZOMBIE, MOB);
         ItemStack sword = enchanted(helper, Items.IRON_SWORD, "executioner", 3);
         DamageSource source = helper.getLevel().damageSources().playerAttack(player);
         check(damage(helper, sword, zombie, source) == 5.0f, "no bonus at full health");
@@ -122,7 +123,7 @@ public final class NewEnchantmentsGameTest {
     @GameTest
     public void ambushOnlyAgainstUnawareMobs(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        Mob zombie = helper.spawn(EntityType.ZOMBIE, MOB);
+        Mob zombie = helper.spawn(EntityTypes.ZOMBIE, MOB);
         ItemStack sword = enchanted(helper, Items.IRON_SWORD, "ambush", 1);
         DamageSource source = helper.getLevel().damageSources().playerAttack(player);
         float unaware = damage(helper, sword, zombie, source);
@@ -139,10 +140,10 @@ public final class NewEnchantmentsGameTest {
         while (RandomSource.create(seed).nextFloat() >= 0.09f) {
             seed++;
         }
-        check(Beheading.rollHead(EntityType.ZOMBIE, 3, RandomSource.create(seed)).is(Items.ZOMBIE_HEAD), "zombie head expected");
-        check(Beheading.rollHead(EntityType.WITHER_SKELETON, 3, RandomSource.create(seed)).is(Items.WITHER_SKELETON_SKULL), "wither skull expected");
-        check(Beheading.rollHead(EntityType.ZOMBIE, 0, RandomSource.create(seed)).isEmpty(), "no head without Beheading");
-        check(Beheading.rollHead(EntityType.COW, 3, RandomSource.create(seed)).isEmpty(), "cows have no head item");
+        check(Beheading.rollHead(EntityTypes.ZOMBIE, 3, RandomSource.create(seed)).is(Items.ZOMBIE_HEAD), "zombie head expected");
+        check(Beheading.rollHead(EntityTypes.WITHER_SKELETON, 3, RandomSource.create(seed)).is(Items.WITHER_SKELETON_SKULL), "wither skull expected");
+        check(Beheading.rollHead(EntityTypes.ZOMBIE, 0, RandomSource.create(seed)).isEmpty(), "no head without Beheading");
+        check(Beheading.rollHead(EntityTypes.COW, 3, RandomSource.create(seed)).isEmpty(), "cows have no head item");
         ItemStack axe = enchanted(helper, Items.IRON_AXE, "beheading", 2);
         check(TrueEnchantments.level(helper.getLevel().registryAccess(), TrueEnchantments.BEHEADING, axe) == 2, "level lookup");
         helper.succeed();
@@ -151,7 +152,7 @@ public final class NewEnchantmentsGameTest {
     @GameTest
     public void frostshotArrowsFreeze(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        Mob zombie = helper.spawn(EntityType.ZOMBIE, MOB);
+        Mob zombie = helper.spawn(EntityTypes.ZOMBIE, MOB);
         ItemStack bow = enchanted(helper, Items.BOW, "frostshot", 1);
         DamageSource source = helper.getLevel().damageSources().arrow(arrow(helper, player), player);
         EnchantmentHelper.doPostAttackEffectsWithItemSource(helper.getLevel(), zombie, source, bow);
@@ -174,7 +175,7 @@ public final class NewEnchantmentsGameTest {
     @GameTest
     public void longshotGrowsWithDistanceAndIsCapped(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        Mob zombie = helper.spawn(EntityType.ZOMBIE, MOB);
+        Mob zombie = helper.spawn(EntityTypes.ZOMBIE, MOB);
         ItemStack bow = enchanted(helper, Items.BOW, "longshot", 2);
         DamageSource source = helper.getLevel().damageSources().arrow(arrow(helper, player), player);
         check(damage(helper, bow, zombie, source) == 5.0f, "no bonus up close");

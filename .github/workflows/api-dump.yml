@@ -35,6 +35,8 @@ jobs:
           dump() { for c in $(fq "$1"); do echo "===== $c"; javap -cp "$CP" -p "$c" 2>&1 | grep -v 'lambda\$' | head -${2:-200}; done; }
           code() { for c in $(fq "$1"); do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-zA-Z].*\(|invoke|getfield|putfield|getstatic|new |ldc|sipush|bipush|ifn|ifl|ifg|ife|if_' | head -${2:-260}; done; }
           set +e
-          for n in BlockDisplayContext BlockModelRenderState BlockModelResolver IronGolemRenderer IronGolemRenderState; do dump "$n" 80; done
-          for n in IronGolemRenderer BlockDisplayContext IronGolemRenderState MushroomCowRenderer; do code "$n" 120 | grep -E 'static|BLOCK_DISPLAY|BlockDisplayContext|BlockModelRenderState|flowerBlock|POPPY|<init>|invoke'; done
+          for n in ValueOutput ValueInput; do dump "$n" 80; done
+          javap -cp "$CP" -p net.minecraft.world.entity.animal.frog.Frog 2>/dev/null | grep -E 'Variant|finalizeSpawn|SaveData'
+          javap -cp "$CP" -p -c net.minecraft.world.entity.animal.cow.MushroomCow | grep -A25 'addAdditionalSaveData\|readAdditionalSaveData' | grep -E 'invoke|ldc' | head -20
+          javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -E 'readAdditionalSaveData|addAdditionalSaveData'
           exit 0

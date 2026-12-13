@@ -29,13 +29,31 @@ jobs:
         run: |
           JARS=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | grep -E 'minecraft|fabric' | grep -v sources)
           CP=$(echo "$JARS" | tr '\n' ':')
-          for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -o 'net/minecraft/client/renderer/blockentity/state/Enchant[A-Za-z$]*\.class\|net/minecraft/client/renderer/blockentity/Enchant[A-Za-z$]*\.class'; done | sort -u
-          for c in net.minecraft.client.renderer.blockentity.EnchantTableRenderer net.minecraft.client.renderer.blockentity.state.EnchantTableRenderState 'net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider$Context' net.minecraft.world.level.block.entity.BlockEntity net.minecraft.world.inventory.ContainerLevelAccess net.minecraft.world.SimpleContainer net.minecraft.world.Containers net.minecraft.client.renderer.blockentity.BlockEntityRenderer; do
+          for c in net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect net.minecraft.world.item.enchantment.effects.Ignite net.minecraft.world.item.enchantment.LevelBasedValue net.minecraft.world.item.enchantment.EnchantedItemInUse net.minecraft.world.level.storage.loot.predicates.LootItemCondition net.minecraft.world.level.storage.loot.predicates.LootItemKilledByPlayerCondition net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceWithEnchantedBonusCondition net.minecraft.world.level.storage.loot.predicates.LootItemConditions net.minecraft.world.level.storage.loot.parameters.LootContextParams net.minecraft.world.level.storage.loot.LootContext net.minecraft.world.level.storage.loot.LootPool 'net.minecraft.world.level.storage.loot.LootPool$Builder' net.minecraft.world.level.storage.loot.entries.LootItem net.minecraft.world.level.storage.loot.functions.FillPlayerHead net.minecraft.world.level.storage.loot.providers.number.ConstantValue net.minecraft.world.item.BowItem net.minecraft.client.renderer.item.properties.numeric.UseDuration net.fabricmc.fabric.api.loot.v3.LootTableEvents 'net.fabricmc.fabric.api.loot.v3.LootTableEvents$Modify' net.fabricmc.fabric.api.loot.v3.LootTableSource net.minecraft.world.level.storage.loot.BuiltInLootTables net.minecraft.util.context.ContextKey; do
             echo "===== $c"
-            javap -cp "$CP" -p "$c" 2>&1 | grep -v lambda | head -120 || echo "MISSING $c"
+            javap -cp "$CP" -p "$c" 2>&1 | grep -v lambda | head -90 || echo "MISSING $c"
           done
-          for c in net.minecraft.world.inventory.EnchantmentMenu net.minecraft.client.renderer.blockentity.EnchantTableRenderer; do
+          echo "===== GREP"
+          javap -cp "$CP" -p net.minecraft.core.registries.BuiltInRegistries | grep -i "ENCHANTMENT_\|LOOT_CONDITION"
+          javap -cp "$CP" -p net.minecraft.world.entity.Entity | grep -i "frozen\|freeze"
+          javap -cp "$CP" -p net.minecraft.world.entity.EntityType | grep -i "loottable"
+          javap -cp "$CP" -p net.minecraft.client.player.AbstractClientPlayer | grep -i "fieldofview"
+          javap -cp "$CP" -p net.minecraft.world.entity.Mob | grep -i "getTarget"
+          javap -cp "$CP" -p net.minecraft.world.item.enchantment.EnchantmentHelper | grep -i "getItemEnchantmentLevel\|processProjectileSpread"
+          for c in net.minecraft.world.item.BowItem net.minecraft.client.renderer.item.properties.numeric.UseDuration net.minecraft.client.player.AbstractClientPlayer net.minecraft.world.item.enchantment.effects.Ignite; do
             echo "===== CODE $c"
-            javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-z].*\(|invoke|getstatic|getfield|putfield|new |ldc' | head -260
+            javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-z].*\(|invoke|getstatic|getfield|ldc|instanceof' | head -120
+          done
+          echo "===== DATA"
+          for j in $JARS; do
+            if unzip -l "$j" 2>/dev/null | grep -q 'data/minecraft/enchantment/sharpness.json'; then
+              for f in data/minecraft/tags/entity_type/illager.json data/minecraft/tags/item/enchantable/weapon.json data/minecraft/tags/item/enchantable/sharp_weapon.json data/minecraft/tags/item/enchantable/melee_weapon.json data/minecraft/tags/item/axes.json data/minecraft/tags/item/enchantable/bow.json data/minecraft/tags/item/enchantable/crossbow.json data/minecraft/tags/enchantment/exclusive_set/damage.json data/minecraft/tags/enchantment/non_treasure.json data/minecraft/tags/enchantment/in_enchanting_table.json data/minecraft/tags/enchantment/tradeable.json data/minecraft/tags/enchantment/on_random_loot.json data/minecraft/tags/enchantment/on_traded_equipment.json data/minecraft/tags/enchantment/on_mob_spawn_equipment.json data/minecraft/loot_table/entities/wither_skeleton.json data/minecraft/loot_table/entities/player.json; do
+                echo "--- $f"; unzip -p "$j" "$f" 2>&1 | tr -d ' \n' | head -c 3000; echo
+              done
+              unzip -l "$j" | grep -o 'data/minecraft/tags/enchantment/[a-z_/]*\.json'
+            fi
+            if unzip -l "$j" 2>/dev/null | grep -q 'assets/minecraft/items/bow.json'; then
+              echo "--- bow item model"; unzip -p "$j" assets/minecraft/items/bow.json | tr -d ' \n'; echo
+            fi
           done
           exit 0

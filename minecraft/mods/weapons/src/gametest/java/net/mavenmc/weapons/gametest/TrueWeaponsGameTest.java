@@ -282,4 +282,74 @@ public final class TrueWeaponsGameTest {
             throw new AssertionError(path + " damage " + damage + ", expected " + expected);
         }
     }
+
+    /** Experiment (not for main): arrows at partial draw against a husk close ahead; logs trajectory and damage. */
+    @GameTest(maxTicks = 2000)
+    public void zzArrowExperiment(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setOnGround(true);
+        ServerLevel level = helper.getLevel();
+        net.minecraft.world.phys.Vec3 base = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 0.5));
+        player.getInventory().add(new ItemStack(Items.ARROW, 64));
+        String[] bows = {"vanilla", "longbow"};
+        double[] distances = {1.5, 2.5, 4.0, 6.0};
+        int[] draws = {3, 5, 8, 12, 20, 30, 45};
+        List<Runnable> shots = new java.util.ArrayList<>();
+        for (String bowName : bows) {
+            for (double d : distances) {
+                for (int draw : draws) {
+                    if (bowName.equals("vanilla") && draw > 20) {
+                        continue;
+                    }
+                    shots.add(() -> shoot(helper, level, player, base, bowName, d, draw));
+                }
+            }
+        }
+        for (int i = 0; i < shots.size(); i++) {
+            helper.runAfterDelay(5 + i * 40L, shots.get(i));
+        }
+        helper.runAfterDelay(10 + shots.size() * 40L, helper::succeed);
+    }
+
+    private static void shoot(GameTestHelper helper, ServerLevel level, ServerPlayer player, net.minecraft.world.phys.Vec3 base,
+            String bowName, double d, int draw) {
+        player.snapTo(base.x, base.y, base.z, 0, 0);
+        player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        Mob husk = EntityType.HUSK.create(level, EntitySpawnReason.COMMAND);
+        husk.setNoAi(true);
+        husk.setNoGravity(true);
+        husk.snapTo(base.x, base.y, base.z + d, 0, 0);
+        level.addFreshEntity(husk);
+        ItemStack bow = bowName.equals("vanilla") ? new ItemStack(Items.BOW) : stack("longbow");
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, bow);
+        player.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+        bow.getItem().releaseUsing(bow, level, player, bow.getUseDuration(player) - draw);
+        player.stopUsingItem();
+        List<net.minecraft.world.entity.projectile.arrow.AbstractArrow> arrows = level.getEntitiesOfClass(
+                net.minecraft.world.entity.projectile.arrow.AbstractArrow.class, player.getBoundingBox().inflate(3),
+                a -> a.tickCount == 0);
+        net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow = arrows.isEmpty() ? null : arrows.get(0);
+        StringBuilder path = new StringBuilder();
+        if (arrow != null) {
+            path.append(String.format(java.util.Locale.ROOT, "v0=%.2f start(y%.2f z%.2f)", arrow.getDeltaMovement().length(),
+                    arrow.getY() - base.y, arrow.getZ() - base.z));
+            for (int t = 1; t <= 12; t++) {
+                helper.runAfterDelay(t, () -> path.append(String.format(java.util.Locale.ROOT, " [y%.2f z%.2f%s]",
+                        arrow.getY() - base.y, arrow.getZ() - base.z, arrow.isRemoved() ? " gone" : "")));
+            }
+        }
+        helper.runAfterDelay(30, () -> {
+            net.minecraft.world.phys.AABB box = husk.getBoundingBox();
+            LOGGER.info("ARROWEXP {} d={} draw={} dmg={} husk(y{}..{} z{}..{}) {}", bowName, d, draw,
+                    husk.getMaxHealth() - husk.getHealth(), String.format(java.util.Locale.ROOT, "%.2f", box.minY - base.y),
+                    String.format(java.util.Locale.ROOT, "%.2f", box.maxY - base.y),
+                    String.format(java.util.Locale.ROOT, "%.2f", box.minZ - base.z),
+                    String.format(java.util.Locale.ROOT, "%.2f", box.maxZ - base.z), arrow == null ? "NO ARROW" : path);
+            husk.discard();
+            if (arrow != null) {
+                arrow.discard();
+            }
+        });
+    }
 }

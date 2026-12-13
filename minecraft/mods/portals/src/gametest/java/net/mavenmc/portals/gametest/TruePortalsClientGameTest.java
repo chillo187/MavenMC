@@ -395,7 +395,9 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
 
         // Seamless passage (owner 2026-12-13): walking north into C must go on eastwards out of D without a break. The
         // client moves itself the moment its eye reaches the portal; the server follows without pushing it back.
-        world.getServer().runCommand("tp @a " + (cx + 2.3) + " " + y + " " + (z + 2.5) + " 180 0");
+        // A floor at the height of the opening (the frame's bottom row is one block high).
+        world.getServer().runCommand("fill " + cx + " " + y + " " + (z + 1) + " " + (cx + 3) + " " + y + " " + (z + 4) + " minecraft:stone");
+        world.getServer().runCommand("tp @a " + (cx + 2.3) + " " + (y + 1) + " " + (z + 2.5) + " 180 0");
         context.waitTicks(20);
         context.getInput().holdKey(options -> options.keyUp);
         context.waitTicks(16);

@@ -102,11 +102,11 @@ public class BlossomMoth extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(2, new DiveGoal(this));
-        goalSelector.addGoal(3, new RestOnWallGoal(this));
         goalSelector.addGoal(4, new FlowerVisitGoal(this));
-        goalSelector.addGoal(5, new MothWanderGoal(this));
-        goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
-        goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+        goalSelector.addGoal(5, new RestOnWallGoal(this));      // flowers come first, then a rest on a trunk
+        goalSelector.addGoal(6, new MothWanderGoal(this));
+        goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
+        goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         // Neutral: only whoever hurts it becomes its target, and it calls the moths around it (like bees).
         targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
     }

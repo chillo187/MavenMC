@@ -34,9 +34,12 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          javap -cp "$CP" -p -c net.minecraft.client.renderer.GameRenderer > /tmp/gr.txt
-          awk 'index($0," void renderLevel();"){p=1} p&&/^$/{p=0} p' /tmp/gr.txt | grep -E 'Buffer|Uniform|Lighting|setProjection|setShader|RenderSystem' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | sort -u
-          javap -cp "$CP" -p net.minecraft.client.renderer.GameRenderer | grep -iE 'Buffer|Uniform'
-          for c in net.minecraft.client.renderer.ProjectionMatrixBuffer net.minecraft.client.renderer.fog.FogRenderer com.mojang.blaze3d.systems.RenderSystem; do echo "===== $c"; javap -cp "$CP" -public "$c" 2>&1 | grep -iE 'ProjectionMatrixBuffer\(|getBuffer|updateBuffer|setProjectionMatrix|getProjectionMatrix|setShaderFog|setShaderLights|Uniform' | head -20; done
-          echo "===== LRBUF"; javap -cp "$CP" -p -c net.minecraft.client.renderer.LevelRenderer | awk 'index($0,"public void render(com.mojang.blaze3d.resource.GraphicsResourceAllocator"){p=1} p&&/^$/{p=0} p' | grep -E 'Buffer|Uniform|writeToBuffer|RenderSystem' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | sort -u | head -30
+          javap -cp "$CP" -p -c net.minecraft.client.renderer.LevelRenderer | awk 'index($0,"void compileSections("){p=1} p&&/^$/{p=0} p' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -vE '^(aload|iload|astore|istore|dup|pop|ifeq|ifne|goto|iconst|if_|return|areturn|ireturn|checkcast)' | head -80
+          echo "===== VIEWAREA"
+          javap -cp "$CP" -p -c net.minecraft.client.renderer.ViewArea | awk 'index($0,"getRenderSection(long)"){p=1} p&&/^$/{p=0} p' | sed -E 's/^ *[0-9]+: //; s/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | head -60
+          javap -cp "$CP" -p net.minecraft.client.renderer.ViewArea
+          echo "===== RS"
+          javap -cp "$CP" -p 'net.minecraft.client.renderer.chunk.SectionRenderDispatcher$RenderSection'
+          echo "===== SRD"
+          javap -cp "$CP" -public net.minecraft.client.renderer.chunk.SectionRenderDispatcher
           echo "===== END"

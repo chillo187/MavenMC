@@ -47,9 +47,9 @@ public class MagmaMonitor extends Monster {
     public static final double BREATH_MIN_DISTANCE = 2.2;
     public static final double BREATH_COS_HALF_ANGLE = Math.cos(Math.toRadians(30.0));
     public static final int BREATH_COOLDOWN_TICKS = 160;
-    /** Mouth position relative to the feet: 1.25 blocks in front (snout tip at 21 px), 0.7 blocks high. */
-    public static final double MOUTH_FORWARD = 1.25;
-    public static final double MOUTH_HEIGHT = 0.7;
+    /** Mouth position relative to the feet: 1.5 blocks in front (snout tip at 23.4 px), 0.65 blocks high. */
+    public static final double MOUTH_FORWARD = 1.5;
+    public static final double MOUTH_HEIGHT = 0.65;
     /** Entity event: a bite (starts the attack animation and the ember burst on the client). */
     public static final byte EVENT_BITE = 4;
 

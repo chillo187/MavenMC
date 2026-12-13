@@ -12,10 +12,15 @@ animations, attacks, effects, particles, attributes. Vanilla-friendly: looks and
   animations (`AnimationDefinition` / `KeyframeAnimation`, like the warden and the camel), glow via the vanilla emissive
   layer (`LivingEntityEmissiveLayer` + `entityTranslucentEmissive`, like the warden's spots), vanilla particles and
   sounds. Shader packs therefore style the glow and the particles on their own.
-- Model geometry and textures come from one generator per monster (`tools/monsters/`): the same file defines the
-  cuboids, paints the 16 px-per-block texture after the concept's palette and generates `createBodyLayer`. A software
-  preview (`preview_*.py`) checks model and texture before a game test; the client game test writes screenshots into
-  the CI log.
+- **One source per monster** (`tools/monsters/<monster>.py` on top of `tools/monsters/monsterkit.py`): the file defines
+  the cuboids, paints the 16 px-per-block texture after the concept's palette and defines the keyframe animations. The
+  kit packs the texture layout and generates `createBodyLayer` and the Java animation class, and renders previews of the
+  model and of any animation frame with the game's own matrices, UV mapping and interpolation - model, texture and
+  animations are compared with the concept sheet before a game test. The client game test then writes real in-game
+  screenshots into the CI log.
+- Quality bar (owner 2026-12-13, "less blocky, high quality"): many small cuboids instead of a few big ones (the
+  Magma Monitor has 91), stepped and rotated shapes, jointed limbs, separate claws/teeth/spikes, recessed eyes; lava
+  veins are 1 pixel wide lines that run on across cuboid edges (a 3D cell pattern evaluated on the posed model).
 
 ## 3. Monster 1: Magma Monitor (working name; concept "Feuerwaran", owner 2026-12-12)
 Owner decision 2026-12-12: build the finished monster first (spawn egg, model, textures, animations) so he can judge it
@@ -23,10 +28,11 @@ in game; size as recommended (~3.5 blocks instead of the concept's 6); names and
 
 | Topic | Value |
 |-------|-------|
-| Look | blocky basalt lizard, painted in the concept's chunky 2 x 2 pixels: mottled basalt grey/charcoal plates, open network of glowing lava cracks (orange, yellow-hot spots, a little ember red), glowing orange-red lower flank, dark face with big glowing yellow eyes, orange lower jaw and throat, ash-beige belly with orange scute lines, bone horns, dorsal spikes and big claws, black mouth with teeth |
-| Size | about 3.6 blocks long incl. tail, 1.5 blocks wide (splayed legs), hitbox 1.5 x 1.3 |
-| Legs | sprawling lizard legs (owner feedback 2026-12-13): upper leg out of the body side down to the knee, upright shin, flat foot with three big bone claws |
-| Animations | idle (breathing, tail sway), walk (legs swing around the shoulder and lift the knee while swinging forward, diagonal pairs, body sway, tail wave), bite, fire breath (wind-up, fire, back) |
+| Look | basalt lizard after the concept's turnaround: mottled charcoal/basalt plates, an open network of thin glowing lava veins (orange, yellow where veins meet, ember red edges), orange band along the belly edge, orange belly scutes, dewlap and lower jaw, bone horns, spikes, claws and teeth |
+| Head | skull with a sloped brow plate over recessed yellow eyes (angry: shadowed inner top), cheek glow, nose bridge, snout with nose pad and two nostrils, dark red mouth line, glowing lower lip, jaw with teeth and tongue, two-step horns, crest |
+| Size | about 4 blocks long incl. tail, 1.2 blocks wide, 1.1 high at the back (1.5 with horns), hitbox 1.5 x 1.3 |
+| Legs | sturdy upright legs outside the body like the concept: thigh, shin and flat paw (jointed), three separate claws per paw, each a thick base and a tip |
+| Animations | idle (breathing, nod, tail sway), walk (diagonal pairs; a leg folds, lifts its paw 2 px and travels forward, paws stay level; shoulders and hips swing against each other; tail wave), bite (rear up with open jaw, lunge, snap), fire breath (wind-up, braced legs, jaw wide open, raised tail, sweeping head) |
 | Behaviour | always aggressive (owner decision 2026-12-13, differs from the concept's "neutral"): hunts every player it sees and whoever hurts it |
 | Bite | 7 damage, ember particles |
 | Fire breath | target 2.2–4.5 blocks away and in sight: 0.5 s wind-up, 2.5 s fire, cone 5 blocks / 60°, 2 fire damage every 0.5 s, burning 5 s; every ~8 s; never sets blocks on fire; own damage type `true_monsters:fire_breath` (counts as fire: fire resistance protects; no knockback) |
@@ -42,4 +48,6 @@ Not yet decided (owner, later): final name, natural spawning (biomes, frequency)
 - **M1** (2026-12-12): mod skeleton + Magma Monitor complete for the owner's look in game (everything in section 3).
 - **M1b** (2026-12-13, owner feedback): always aggressive, texture closer to the concept (chunky pixels, open cracks,
   dark face, orange jaw and flank), sprawling three-part legs with a new walk cycle and big claws.
+- **M1c** (2026-12-13, owner feedback "too blocky, claws one line, eyes/nose/mouth/belly"): model rebuilt from 26 to
+  91 cuboids, new texture and animations from the new one-source tooling (section 2).
 - Later: spawning, drops, settings; next monsters and bosses.

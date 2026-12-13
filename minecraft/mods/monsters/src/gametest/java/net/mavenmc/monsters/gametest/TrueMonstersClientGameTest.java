@@ -38,7 +38,7 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                 command(server, "time set 6000");
-                BlockPos pos = player.blockPosition().south(5);
+                BlockPos pos = player.blockPosition().south(4);
                 MagmaMonitor monitor = MagmaMonitors.MAGMA_MONITOR.create(player.level(), EntitySpawnReason.COMMAND);
                 if (monitor == null) {
                     throw new AssertionError("Magma Monitor could not be created");
@@ -63,6 +63,14 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             dump(context, "magma-monitor-three-quarter");
 
+            turn(world, 225.0F);
+            context.waitTicks(10);
+            dump(context, "magma-monitor-three-quarter-other");
+
+            turn(world, 0.0F);
+            context.waitTicks(10);
+            dump(context, "magma-monitor-back");
+
             turn(world, 90.0F);
             context.waitTicks(5);
             world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(monitor(server),
@@ -83,15 +91,15 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             // Walk animation (owner feedback 2026-12-13): the monitor (no AI) is pushed along its facing, so the client
             // plays the walk cycle from the movement.
             turn(world, 90.0F);
-            world.getServer().runOnServer(server -> monitor(server).setPos(monitor(server).position().add(1.5, 0, 0)));
+            world.getServer().runOnServer(server -> monitor(server).setPos(monitor(server).position().add(1.2, 0, 0)));
             context.waitTicks(5);
             for (int i = 0; i < 24; i++) {
                 world.getServer().runOnServer(server -> {
                     MagmaMonitor walker = monitor(server);
-                    walker.setPos(walker.position().add(-0.12, 0, 0));
+                    walker.setPos(walker.position().add(-0.1, 0, 0));
                 });
                 context.waitTicks(1);
-                if (i == 12 || i == 17) {
+                if (i == 10 || i == 13 || i == 16) {
                     dump(context, "magma-monitor-walk-" + i);
                 }
             }
@@ -141,8 +149,8 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
                 return;
             }
             BufferedImage image = ImageIO.read(file.toFile());
-            int w = Math.min(image.getWidth(), 640);
-            int h = Math.min(image.getHeight(), 400);
+            int w = Math.min(image.getWidth(), 700);
+            int h = Math.min(image.getHeight(), 420);
             BufferedImage crop = image.getSubimage((image.getWidth() - w) / 2, (image.getHeight() - h) / 2, w, h);
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             ImageIO.write(crop, "png", out);

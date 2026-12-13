@@ -11,3 +11,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - M1b (owner feedback): the Magma Monitor is always aggressive; texture closer to the concept (chunky pixels, open
   lava cracks, dark face with big glowing eyes, orange jaw and lower flank, big claws); sprawling lizard legs (upper
   leg, shin, foot) with a new walk cycle.
+- M1c (owner feedback): the Magma Monitor's model rebuilt with 91 cuboids - brow plate over recessed eyes, nose
+  bridge, nose pad, jaw with teeth, two-step horns, dewlap, spine ridge, belly scutes, stepped spikes, jointed legs with
+  three separate claws, four-part tail; new texture with thin lava veins; new walk, idle, bite and fire breath
+  animations.

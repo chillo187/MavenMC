@@ -1,8 +1,6 @@
 package net.mavenmc.monsters.ghoststump;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -11,8 +9,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -29,7 +25,6 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -38,12 +33,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * <ul>
  * <li>by day it rests like an ordinary tree stump - it sits down (owner 2026-12-13), its eyes only glimmer, and it
  * leaves players alone unless they hurt it - then it wakes, stands up and keeps fighting whoever woke it until
- * they are dead, gone or more than 24 blocks away;</li>
+ * they are dead or gone, or stay more than 12 blocks away (or out of sight) for 10 s; then it sits down and sleeps
+ * again;</li>
  * <li>at night it wakes: its eyes glow, it wanders slowly and attacks players (like the vanilla spider's day and
  * night rule, the other way round for the day);</li>
- * <li>attack: a slow, heavy branch swing (5 damage, knockback);</li>
- * <li>special: root grip - every 12 s, with its target within 8 blocks, it raises both branches and slams them down;
- * roots burst from the ground under the target and hold it (Slowness III for 2 s). It never changes blocks;</li>
+ * <li>attack: a slow, heavy branch swing (5 damage, knockback) - its only attack (owner 2026-12-13);</li>
  * <li>it is wood: fire hurts it twice as much.</li>
  * </ul>
  * Values: 30 health, armour 4, branch swing 5, slow (0.2), sturdy (knockback resistance 0.6).
@@ -51,18 +45,21 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class GhostStump extends Monster {
     public static final byte EVENT_SWING = 4;
-    public static final byte EVENT_ROOTS = 5;
+    /** It gives up on whoever woke it once they stay more than 12 blocks away or out of sight for 10 s. */
+    public static final double LOSE_RANGE = 12.0;
+    public static final int LOSE_TICKS = 200;
 
     private static final EntityDataAccessor<Boolean> DATA_AWAKE = SynchedEntityData.defineId(GhostStump.class,
             EntityDataSerializers.BOOLEAN);
 
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState swingAnimationState = new AnimationState();
-    public final AnimationState rootsAnimationState = new AnimationState();
     private float sit;
     private float sitBefore;
     /** Whoever woke it by day: it keeps fighting them (owner 2026-12-13) until they are gone, dead or far away. */
     private LivingEntity provokedBy;
+    /** Ticks its attacker has been far away or out of sight. */
+    private int lostTicks;
 
     public GhostStump(EntityType<? extends GhostStump> type, Level level) {
         super(type, level);
@@ -82,7 +79,6 @@ public class GhostStump extends Monster {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new RootGripGoal(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false) {
             @Override
             public boolean canUse() {
@@ -146,10 +142,19 @@ public class GhostStump extends Monster {
             return;
         }
         if ((tickCount + getId()) % 20 == 0 && !isNoAi()) {
-            if (provokedBy != null && (!provokedBy.isAlive() || provokedBy.isRemoved()
+            if (provokedBy != null) {
+                boolean far = distanceToSqr(provokedBy) > LOSE_RANGE * LOSE_RANGE
+                        || !getSensing().hasLineOfSight(provokedBy);
+                lostTicks = far ? lostTicks + 20 : 0;
+            }
+            if (provokedBy != null && (!provokedBy.isAlive() || provokedBy.isRemoved() || lostTicks >= LOSE_TICKS
                     || distanceToSqr(provokedBy) > 24.0 * 24.0
                     || provokedBy instanceof Player player && (player.isCreative() || player.isSpectator()))) {
+                if (getTarget() == provokedBy) {
+                    setTarget(null);                // given up: by day it sits down and sleeps again
+                }
                 provokedBy = null;
+                lostTicks = 0;
             }
             if (provokedBy != null && getTarget() == null && getSensing().hasLineOfSight(provokedBy)) {
                 setTarget(provokedBy);              // lost sight for a moment: back after them
@@ -165,17 +170,6 @@ public class GhostStump extends Monster {
     /** How far it sits (0 standing, 1 sitting), between ticks. */
     public float sitAmount(float partialTicks) {
         return sitBefore + (sit - sitBefore) * partialTicks;
-    }
-
-    /** Roots burst from the ground under the target and hold it. */
-    public void rootGrip(ServerLevel level, LivingEntity target) {
-        BlockParticleOption roots = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ROOTED_DIRT.defaultBlockState());
-        level.sendParticles(roots, target.getX(), target.getY() + 0.1, target.getZ(), 30, 0.4, 0.1, 0.4, 0.15);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.HANGING_ROOTS.defaultBlockState()),
-                target.getX(), target.getY() + 0.4, target.getZ(), 12, 0.3, 0.3, 0.3, 0.05);
-        level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ROOTED_DIRT_BREAK,
-                getSoundSource(), 1.0F, 0.7F);
-        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, RootGripGoal.HOLD_TICKS, 2), this);
     }
 
     /** Wood: fire hurts it twice as much. */
@@ -200,8 +194,6 @@ public class GhostStump extends Monster {
     public void handleEntityEvent(byte id) {
         if (id == EVENT_SWING) {
             swingAnimationState.start(tickCount);
-        } else if (id == EVENT_ROOTS) {
-            rootsAnimationState.start(tickCount);
         } else {
             super.handleEntityEvent(id);
         }

@@ -38,3 +38,4 @@ Not released.
   sprouts.
 - 2026-12-13: M5d - Ghost Stump stays awake while it fights; Forest Spider abseils on a thread (owner choice 1)
   and climbs walls only now and then, part of the way.
+- 2026-12-13: M5e - Ghost Stump without root grip, darker leg tops, loses interest in a far-away attacker.

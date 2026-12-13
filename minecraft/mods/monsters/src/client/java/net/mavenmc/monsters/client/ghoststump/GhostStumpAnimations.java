@@ -85,24 +85,6 @@ public final class GhostStumpAnimations {
                     r(0.7F, 0.0F, 0.0F, 0.0F)))
             .build();
 
-    /**
-     * Root grip: both arms rise and slam down to the ground, the trunk dips.
-     */
-    public static final AnimationDefinition ROOTS = AnimationDefinition.Builder.withLength(1.0F)
-            .addAnimation("right_arm", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.4F, -150.0F, 0.0F, -20.0F), r(0.55F, -40.0F, 0.0F, 10.0F),
-                    r(1.0F, 0.0F, 0.0F, 0.0F)))
-            .addAnimation("left_arm", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.4F, -150.0F, 0.0F, 20.0F), r(0.55F, -40.0F, 0.0F, -10.0F),
-                    r(1.0F, 0.0F, 0.0F, 0.0F)))
-            .addAnimation("body", rotation(
-                    r(0.0F, 0.0F, 0.0F, 0.0F), r(0.4F, -8.0F, 0.0F, 0.0F), r(0.55F, 12.0F, 0.0F, 0.0F),
-                    r(1.0F, 0.0F, 0.0F, 0.0F)))
-            .addAnimation("body", position(
-                    p(0.0F, 0.0F, 0.0F, 0.0F), p(0.4F, 0.0F, 1.0F, 0.0F), p(0.55F, 0.0F, -1.0F, 0.0F),
-                    p(1.0F, 0.0F, 0.0F, 0.0F)))
-            .build();
-
     private GhostStumpAnimations() {
     }
 

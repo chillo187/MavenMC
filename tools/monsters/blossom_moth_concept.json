@@ -1,13 +1,12 @@
 {
-"palette": [[59, 51, 46], [92, 70, 55], [126, 93, 68], [157, 64, 96], [167, 127, 93], [182, 147, 108], [200, 170, 128], [210, 180, 138], [219, 192, 149], [234, 209, 164]],
-"share": [3, 5, 2, 2, 7, 6, 6, 14, 18, 12],
+"palette": [[58, 50, 44], [99, 74, 56], [126, 93, 68], [163, 124, 92], [182, 147, 109], [194, 155, 125], [204, 174, 133], [205, 99, 132], [212, 183, 140], [224, 198, 154]],
+"share": [7, 9, 2, 7, 6, 6, 11, 4, 19, 19],
 "faces": {
-"body/0/east": ["....D", "....F", "....C"],
-"body/0/north": ["......", "IGIIIH", "BIGHIB"],
-"body/0/west": ["D....", "F....", "C...."],
-"body/1/east": ["FIJH.", "FIHG.", "BEE.."],
-"body/1/south": ["JJJJJ", "IIJHI", "HIJIG"],
-"body/1/west": [".HJIF", ".GHIF", "..EEB"],
-"head/0/north": ["HJJJH", "HIIIG", "BHHHA", "AEEEA"]
+"body/0/east": ["JFHH.", "JIFDE", "BGBBC"],
+"body/0/north": ["......", "IGIJII", "BJGGJB"],
+"body/0/west": [".HHFJ", "EDFIJ", "CBBGB"],
+"head/0/east": ["JIJI", "JFIG", "GAIE", "DAE."],
+"head/0/north": ["IJJJI", "GJJJG", "BIIIA", "ADDDA"],
+"head/0/west": ["IJIJ", "GIFJ", "EIAG", ".EAD"]
 }
 }

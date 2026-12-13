@@ -1,0 +1,14 @@
+{
+"palette": [[51, 34, 18], [66, 45, 23], [77, 89, 26], [78, 53, 27], [87, 60, 31], [89, 108, 31], [96, 66, 35], [98, 119, 32], [105, 73, 38], [109, 133, 35], [113, 80, 41], [119, 144, 38], [126, 89, 48], [130, 155, 41], [140, 99, 55], [162, 146, 101], [194, 182, 126], [252, 239, 168]],
+"share": [27, 61, 22, 37, 46, 28, 58, 88, 45, 61, 49, 44, 48, 17, 62, 4, 1, 4],
+"faces": {
+"body/0/east": ["............", "............", "............", "MKGDKKBGJJAD", "MMMDMMDIJJBE", "BBAGOOGOGEBI", "BPBOOOIOKIDM", "EPBO....KKDM", "GBGO....MMDK", "KEKH....HMEK", "MMIH....JKEI", "IGHC....EKEG", "GEJF....GIGG", "EEOO....GGIG", ".MOO....A..."],
+"body/0/north": ["............", "............", "............", "JHHDEJEIOKFF", "JHFGEJIIOKIF", "HBGKDIKABBBE", "BDEBRDMBRBBI", "DIBBRDOBRQBK", "GKBBAEOBABBK", "EMBBAOODABBK", "EMMBIOOOBOOG", "GHHFGMKOEOOD", "GHHJLKKOGOOD", "GEHJLIKKGKKD", "GDAHABBAAAAB"],
+"body/0/south": ["............", "............", "............", "CCJADIEBGGJA", "EFJBEKIDIIJB", "IEHEIOMEOIGB", "MBBIMOOGMOKD", "MDDKMOOIMOOE", "ODDMOOOIHKKG", "MEEMMOOIJHGG", "KEEOIOMHJHGI", "GIIOGMLJFHHG", "EIKOGMIHBJJG", "DKKKGMIGDJCE", "DAAAABBAACCE"],
+"body/0/west": ["............", "............", "............", "DAJJGBKKDGKM", "EBJJIDMMDMMM", "IBEGOGOOGABB", "MDIKOIOOOBPB", "MDKK....OBPE", "KDMM....OGBG", "KEMH....HKEK", "IEKJ....HIMM", "GEKE....CHGI", "GGIG....FJEG", "GIGG....OOEE", "...A....OOM."],
+"body/1/east": ["LJLJHHHLLLHHHHH", "HHHJHHHLLLHHHHF", "FCHBBBCJJAHHFFF"],
+"body/1/north": ["JJLFNCLNLLLLLNNNJH", "JHFNNLJLLLJJHJJJHH", "FFCJJLFJLCCDDJJCFF"],
+"body/1/south": ["LLNNNNLLLLNNNNNLLH", "JJJHHNLJJLHHHJLHHH", "FHFHHLCCHJHBHJCCCC"],
+"body/1/west": ["HHHHHLLLHHHJLJL", "FHHHHLLLHHHJHHH", "FFFHHAJJCBBBHCF"]
+}
+}

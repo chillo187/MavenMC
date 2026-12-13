@@ -4,6 +4,9 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -35,12 +38,14 @@ import net.minecraft.world.phys.Vec3;
  * <li>peaceful - it flies from flower to flower and over meadows ({@link FlowerVisitGoal}, {@link MothWanderGoal});
  * it turns aggressive when threatened: whoever hurts one makes it and the moths around it attack (like bees);</li>
  * <li>attack: a dive at its target ({@link DiveGoal});</li>
- * <li>special: a pollen cloud that blinds briefly ({@link PollenCloudGoal});</li>
+ * <li>special: a pollen cloud that blinds briefly - shaken out where a dive hits;</li>
  * <li>effects: yellow pollen in the air.</li>
  * </ul>
  * Values: 8 health, dive 3, blindness 2.5 s. Anger lasts 20 s.
  * <p>Flight (owner 2026-12-13): slow and calm like a butterfly - a low flying speed, short flights close over the
- * ground with rests in between, soft wing beats up and down; at a flower it hangs still above it.
+ * ground with rests in between, soft wing beats up and down; at a flower it hangs still above it. Now and then it
+ * settles on a tree trunk (or another wall when there is no tree), climbs a little and rests there with slow wing
+ * movements ({@link RestOnWallGoal}). It does not hunt for long: after 1 to 3 dives it leaves its attacker alone.
  */
 public class BlossomMoth extends PathfinderMob {
     public static final int ANGER_TICKS = 400;
@@ -53,7 +58,11 @@ public class BlossomMoth extends PathfinderMob {
     public final AnimationState flutterAnimationState = new AnimationState();
     public final AnimationState diveAnimationState = new AnimationState();
     public final AnimationState pollenAnimationState = new AnimationState();
+    public final AnimationState restAnimationState = new AnimationState();
+    private static final EntityDataAccessor<Boolean> DATA_CLINGING = SynchedEntityData.defineId(BlossomMoth.class,
+            EntityDataSerializers.BOOLEAN);
     private int angerUntil;
+    private int divesLeft;
 
     public BlossomMoth(EntityType<? extends BlossomMoth> type, Level level) {
         super(type, level);
@@ -91,8 +100,8 @@ public class BlossomMoth extends PathfinderMob {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(1, new PollenCloudGoal(this));
         goalSelector.addGoal(2, new DiveGoal(this));
+        goalSelector.addGoal(3, new RestOnWallGoal(this));
         goalSelector.addGoal(4, new FlowerVisitGoal(this));
         goalSelector.addGoal(5, new MothWanderGoal(this));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -105,16 +114,49 @@ public class BlossomMoth extends PathfinderMob {
     public void setTarget(LivingEntity target) {
         if (target != null && target != getTarget()) {
             angerUntil = tickCount + ANGER_TICKS;
+            divesLeft = 1 + getRandom().nextInt(3);
         }
         super.setTarget(target);
+    }
+
+    /** One dive done; after the last one it leaves its attacker alone (owner 2026-12-13: 1 to 3 dives). */
+    public void diveDone() {
+        if (--divesLeft <= 0) {
+            setTarget(null);
+        }
+    }
+
+    public int divesLeft() {
+        return divesLeft;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_CLINGING, false);
+    }
+
+    /** Whether it sits on a tree trunk or a wall (drawn upright against it, resting). */
+    public boolean isClinging() {
+        return entityData.get(DATA_CLINGING);
+    }
+
+    public void setClinging(boolean clinging) {
+        entityData.set(DATA_CLINGING, clinging);
     }
 
     @Override
     public void tick() {
         super.tick();
         if (level().isClientSide()) {
-            flutterAnimationState.startIfStopped(tickCount);
-            if (getRandom().nextInt(10) == 0) {
+            if (isClinging()) {
+                flutterAnimationState.stop();
+                restAnimationState.startIfStopped(tickCount);
+            } else {
+                restAnimationState.stop();
+                flutterAnimationState.startIfStopped(tickCount);
+            }
+            if (!isClinging() && getRandom().nextInt(10) == 0) {
                 level().addParticle(pollen(0.5F), getRandomX(0.9), getY() + getRandom().nextDouble() * 0.6,
                         getRandomZ(0.9), 0.0, -0.02, 0.0);
             }
@@ -142,10 +184,14 @@ public class BlossomMoth extends PathfinderMob {
         }
     }
 
+    /** A dive hits: the touch hurts and the moth shakes out its pollen cloud. */
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         playSound(SoundEvents.PHANTOM_BITE, 0.6F, 1.6F);
-        return super.doHurtTarget(level, target);
+        boolean hurt = super.doHurtTarget(level, target);
+        level.broadcastEntityEvent(this, EVENT_POLLEN);
+        releasePollen(level);
+        return hurt;
     }
 
     @Override

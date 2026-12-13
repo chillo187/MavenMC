@@ -23,18 +23,26 @@ PACKAGE, CLASS = "blossommoth", "BlossomMoth"
 DARK_BROWN, BROWN, BEIGE, LIGHT_BEIGE = (101, 73, 55), (155, 113, 82), (206, 176, 135), (243, 222, 182)
 YELLOW, ROSE, PINK, GREEN, LIGHT_GREEN = (254, 212, 90), (234, 160, 178), (212, 108, 142), (113, 131, 42), (180, 198, 99)
 GOLD = (240, 182, 52)
-UPPER = (11, 7)       # upper wing: length out from the body, depth front to back
-LOWER = (7, 5)
 # Wings at rest (owner 2026-12-13: the body flies level, so the wings beat up and down like a bird's or a dragon's):
 # flat plates out from the body, raised a little, the back edge higher, swept back a touch.
 WING_REST = (0.25, -0.15, 0.6)
+# Wing plates (owner 2026-12-13: shaped and thick like the sheet's wings): u = out from the body, z front to back.
+UPPER_PLATES = ((1, 10, -1, 4, "wing"), (2, 9, -2, -1, "wing"), (2, 8, 4, 5, "wing"), (10, 11, 0, 3, "wing"),
+                (0, 1, 0, 3, "wing"), (8, 11, 5, 7, "leaf"))
+UPPER_SPAN = (11, -2, 5)          # length out, front z, back z (of the petals)
+LOWER_PLATES = ((1, 6, 4, 7, "wing"), (2, 5, 3, 4, "wing"), (2, 5, 7, 8, "wing"), (6, 7, 4, 6, "wing"),
+                (0, 1, 4, 7, "wing"), (5, 8, 8, 10, "leaf"))
+LOWER_SPAN = (7, 3, 8)
+# Abdomen tapering to a point like the sheet's (x0, x1, h0, h1, z0, z1).
+ABDOMEN = ((-2.5, 2.5, 2, 5, 2, 4), (-2, 2, 2.5, 4.5, 4, 6), (-1, 1, 3, 4, 6, 8))
 
 
 def build():
     r = mk.Rig()
     r.part("body", "root", 0, 3.5, 0)                                 # the body bobs while it flies
     r.box("body", -3, 3, 2, 5, -3, 2, "fur")                           # thorax with the fuzzy collar
-    r.box("body", -2.5, 2.5, 2, 5, 2, 7, "fur")                        # abdomen
+    for x0, x1, h0, h1, z0, z1 in ABDOMEN:                            # abdomen, tapering to a point
+        r.box("body", x0, x1, h0, h1, z0, z1, "fur")
     r.part("head", "body", 0, 5, -3)
     r.box("head", -2.5, 2.5, 4, 8, -6.5, -2.5, "fur")
     for side, sign in (("right", -1), ("left", 1)):
@@ -48,12 +56,14 @@ def build():
         r.part(name, "body", -2, 2, z)
         r.box(name, -2.5, -1.5, 0, 2, z - 0.5, z + 0.5, "leg", skin="leg")
         r.mirror(name, parent="body")
-    # Wings: flat flower-shaped plates (no thickness, cut-out petal corners) out from the body; they beat up and down
-    # round their root.
+    # Wings: flower-shaped plates one pixel thick, stepped like the petals of the sheet's wings (no flat rectangle),
+    # with green leaf tips at the back; they beat up and down round their root.
     r.part("right_wing", "body", -2.5, 5, 1, WING_REST)
-    r.box("right_wing", -2.5 - UPPER[0], -2.5, 5, 5, -2, -2 + UPPER[1], "wing", skin="upper_wing")
+    for u0, u1, z0, z1, mat in UPPER_PLATES:
+        r.box("right_wing", -2.5 - u1, -2.5 - u0, 4.5, 5.5, z0, z1, mat)
     r.part("right_lower_wing", "body", -2.5, 3.5, 4, (WING_REST[0], WING_REST[1] - 0.25, WING_REST[2] - 0.2))
-    r.box("right_lower_wing", -2.5 - LOWER[0], -2.5, 3.5, 3.5, 3, 3 + LOWER[1], "wing", skin="lower_wing")
+    for u0, u1, z0, z1, mat in LOWER_PLATES:
+        r.box("right_lower_wing", -2.5 - u1, -2.5 - u0, 3, 4, z0, z1, mat)
     r.mirror("right_wing", parent="body")
     r.mirror("right_lower_wing", parent="body")
     parts = r.parts
@@ -65,11 +75,10 @@ def build():
 
 SHEET_SCALE = 28.6
 SHEET = "/mnt/user-data/uploads/4ca4e4c1-image.png"
-_ONLY = (("body", 0), ("body", 1), "head")
+_ONLY = (("body", 0), "head")
 FRONT = View("front", (328.5, 530.0, 28.6, 28.6), only=_ONLY)
 SIDE = View("side", (889.0, 530.0, 28.6, 28.6), only=_ONLY)
-BACK = View("back", (1453.5, 530.0, 28.6, 28.6), only=(("body", 1),))
-VIEWS = [FRONT, SIDE, BACK]
+VIEWS = [FRONT, SIDE]
 CROPS = {"front": (20, 170, 640, 545), "side": (680, 170, 1130, 545), "back": (1150, 170, 1760, 545)}
 PREVIEW_SCALE, PREVIEW_CENTRE = 30, (0, 8, 1)
 CMP_SCALE = 34
@@ -92,31 +101,21 @@ def _local(part, world):
     return inv @ [world[0], world[1], world[2], 1.0]
 
 
-def _wing(u, v, size):
-    """Flower-shaped wing seen flat: u = distance out from the body, v = distance from the wing's back edge.
-    Rounded petals (transparent corners), a dark pink rim, rose petals, a yellow centre and green leaf tips at the
-    outer lower corner - like the sheet's wings."""
-    length, height = size
-    cu, cv = length * 0.55, height * 0.58
-    # Leaf tips first: they stick out under the outer petals.
-    if u > length - 3.0 and v < 1.0:
-        return LIGHT_GREEN if (math.floor(u) + math.floor(v)) % 3 else GREEN
-    corner = (u < 1 and v > height - 2) or (u > length - 1 and v > height - 2) or (u < 1 and v < 1) \
-        or (v > height - 1 and (u < 2 or u > length - 2))
-    if corner:
-        return None
-    rim = u < 1 or u > length - 1 or v < 1 or v > height - 1 or (v > height - 2 and (u < 2 or u > length - 2))
-    du, dv = abs(u - cu), abs(v - cv)
-    if size == LOWER:       # the small lower wings only have a pale centre
-        if du + dv < 1.2:
-            return LIGHT_ROSE
-    elif du + dv < 1.2:
-        return GOLD
-    if size == UPPER and du + dv < 2.3 and du < 2 and dv < 2:
-        return YELLOW
-    if rim:
+def _wing(u, v, span, upper, top):
+    """Petal colours at a point of a wing (u out from the body, v = distance from the front edge): dark pink rim,
+    rose petals with lighter flecks, on the upper wings a yellow centre like the sheet's flower."""
+    length, depth = span[0], span[2] - span[1]
+    cu, cv = length * 0.55, depth * 0.45
+    du, dv = abs(u - cu) / (length / 2), abs(v - cv) / (depth / 2)
+    if max(du, dv) > 0.82 or not top:
         return PINK
-    tone = mk.hash01("petal", math.floor(u), math.floor(v))
+    if upper and abs(u - cu) + abs(v - cv) < 1.3:
+        return GOLD
+    if upper and abs(u - cu) + abs(v - cv) < 2.4 and abs(u - cu) < 2 and abs(v - cv) < 2:
+        return YELLOW
+    if not upper and abs(u - cu) + abs(v - cv) < 1.2:
+        return LIGHT_ROSE
+    tone = mk.hash01("petal", upper, math.floor(u), math.floor(v))
     return LIGHT_ROSE if tone < 0.25 else ROSE if tone < 0.85 else PINK
 
 
@@ -124,12 +123,15 @@ LIGHT_ROSE = (244, 190, 204)
 
 
 def plate(part, box, face, world, palette, rock, hot):
-    if box.mat == "wing":
-        local = _local(part, world)
-        u = abs(local[0] - (box.x + box.w if part.name.startswith("right") else box.x))
-        v = (box.z + box.d) - local[2]
-        size = UPPER if box.w == UPPER[0] else LOWER
-        return _wing(u, v, size)
+    if box.mat in ("wing", "leaf"):
+        upper = "lower" not in part.name
+        span = UPPER_SPAN if upper else LOWER_SPAN
+        local = _local(part, world)         # in the wing's own frame: its root (pivot) at x = 0
+        u = abs(local[0])                    # out from the body
+        v = local[2] + (1 if upper else 4) - span[1]       # back from the front edge (pivot z 1 / 4)
+        if box.mat == "leaf":
+            return LIGHT_GREEN if (math.floor(u) + math.floor(v)) % 3 else GREEN
+        return _wing(u, v, span, upper, face in ("top", "bottom"))
     if box.mat == "antenna":
         local = _local(part, world)
         return BROWN if local[1] > -3 else (140, 100, 72)
@@ -219,7 +221,18 @@ def animations():
                                          (1.0, 0, 0, 35), (1.2, 0, 0, 0))},
               "body": {"pos": _keys((0, 0, 0, 0), (0.25, 0, 1.0, 0), (0.5, 0, -0.5, 0), (0.75, 0, 1.0, 0),
                                     (1.0, 0, -0.5, 0), (1.2, 0, 0, 0))}}
+    # Resting on a trunk: the wings stay raised over the back and open and close slowly, the antennae move a little.
+    rest = {"right_wing": {"rot": [(3.0 * i / 8, 0, 0, 35 + 7 * math.sin(2 * math.pi * i / 8)) for i in range(9)]},
+            "left_wing": {"rot": [(3.0 * i / 8, 0, 0, -35 - 7 * math.sin(2 * math.pi * i / 8)) for i in range(9)]},
+            "right_lower_wing": {"rot": [(3.0 * i / 8, 0, 0, 28 + 5 * math.sin(2 * math.pi * (i / 8 - 0.05)))
+                                         for i in range(9)]},
+            "left_lower_wing": {"rot": [(3.0 * i / 8, 0, 0, -28 - 5 * math.sin(2 * math.pi * (i / 8 - 0.05)))
+                                        for i in range(9)]},
+            "right_antenna": {"rot": mk.wave(3.0, (6, 0, 0), 0.3, 8)},
+            "left_antenna": {"rot": mk.wave(3.0, (6, 0, 0), 0.5, 8)}}
     return [
+        {"name": "REST", "length": 3.0, "loop": True, "bones": rest,
+         "doc": "Resting on a trunk or wall: the wings stay raised and open and close slowly, the antennae move."},
         {"name": "FLUTTER", "length": 0.8, "loop": True, "bones": flutter,
          "doc": "Flying (always running): slow, soft wing beats up and down round their root, the lower pair a "
                 "little behind, the body bobs, antennae and legs swing."},

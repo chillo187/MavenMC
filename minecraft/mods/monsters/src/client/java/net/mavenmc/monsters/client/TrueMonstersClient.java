@@ -11,8 +11,12 @@ import net.mavenmc.monsters.client.blossommoth.BlossomMothModel;
 import net.mavenmc.monsters.client.blossommoth.BlossomMothRenderer;
 import net.mavenmc.monsters.client.flameghost.FlameGhostModel;
 import net.mavenmc.monsters.client.flameghost.FlameGhostRenderer;
+import net.mavenmc.monsters.client.forestspider.ForestSpiderModel;
+import net.mavenmc.monsters.client.forestspider.ForestSpiderRenderer;
 import net.mavenmc.monsters.client.foreststag.ForestStagModel;
 import net.mavenmc.monsters.client.foreststag.ForestStagRenderer;
+import net.mavenmc.monsters.client.ghoststump.GhostStumpModel;
+import net.mavenmc.monsters.client.ghoststump.GhostStumpRenderer;
 import net.mavenmc.monsters.client.lanternslime.LanternSlimeModel;
 import net.mavenmc.monsters.client.lanternslime.LanternSlimeRenderer;
 import net.mavenmc.monsters.client.magmabeetle.MagmaBeetleModel;
@@ -23,7 +27,9 @@ import net.mavenmc.monsters.client.mudblaze.MudBlazeRenderer;
 import net.mavenmc.monsters.client.rootbiter.RootBiterModel;
 import net.mavenmc.monsters.client.rootbiter.RootBiterRenderer;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
+import net.mavenmc.monsters.forestspider.ForestSpiders;
 import net.mavenmc.monsters.foreststag.ForestStags;
+import net.mavenmc.monsters.ghoststump.GhostStumps;
 import net.mavenmc.monsters.lanternslime.LanternSlimes;
 import net.mavenmc.monsters.magmabeetle.MagmaBeetles;
 import net.mavenmc.monsters.magmamonitor.MagmaMonitors;
@@ -31,7 +37,7 @@ import net.mavenmc.monsters.mudblaze.MudBlazes;
 import net.mavenmc.monsters.rootbiter.RootBiters;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 
-/** Client side of True Monsters: models and renderers (the mud ball flies as its item, like the snowball). */
+/** Client side of True Monsters: models and renderers (the mud ball and the spider thread fly as their items, like the snowball). */
 public final class TrueMonstersClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
@@ -53,5 +59,10 @@ public final class TrueMonstersClient implements ClientModInitializer {
         EntityRendererRegistry.register(RootBiters.ROOT_BITER, RootBiterRenderer::new);
         ModelLayerRegistry.registerModelLayer(BlossomMothModel.LAYER, BlossomMothModel::createBodyLayer);
         EntityRendererRegistry.register(BlossomMoths.BLOSSOM_MOTH, BlossomMothRenderer::new);
+        ModelLayerRegistry.registerModelLayer(ForestSpiderModel.LAYER, ForestSpiderModel::createBodyLayer);
+        EntityRendererRegistry.register(ForestSpiders.FOREST_SPIDER, ForestSpiderRenderer::new);
+        EntityRendererRegistry.register(ForestSpiders.SPIDER_THREAD, ThrownItemRenderer::new);
+        ModelLayerRegistry.registerModelLayer(GhostStumpModel.LAYER, GhostStumpModel::createBodyLayer);
+        EntityRendererRegistry.register(GhostStumps.GHOST_STUMP, GhostStumpRenderer::new);
     }
 }

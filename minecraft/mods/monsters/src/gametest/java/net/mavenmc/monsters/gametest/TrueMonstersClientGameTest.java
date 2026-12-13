@@ -18,8 +18,12 @@ import net.mavenmc.monsters.blossommoth.BlossomMoth;
 import net.mavenmc.monsters.blossommoth.BlossomMoths;
 import net.mavenmc.monsters.flameghost.FlameGhost;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
+import net.mavenmc.monsters.forestspider.ForestSpider;
+import net.mavenmc.monsters.forestspider.ForestSpiders;
 import net.mavenmc.monsters.foreststag.ForestStag;
 import net.mavenmc.monsters.foreststag.ForestStags;
+import net.mavenmc.monsters.ghoststump.GhostStump;
+import net.mavenmc.monsters.ghoststump.GhostStumps;
 import net.mavenmc.monsters.lanternslime.LanternSlime;
 import net.mavenmc.monsters.lanternslime.LanternSlimes;
 import net.mavenmc.monsters.magmabeetle.MagmaBeetle;
@@ -322,6 +326,69 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(6);
             dump(context, "blossom-moth-dive");
+            // Resting on a trunk (owner 2026-12-13): upright against an oak log, wings slowly moving.
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos log = player.blockPosition().south(4).west(1);
+                for (int y = 0; y < 4; y++) {
+                    player.level().setBlock(log.above(y), net.minecraft.world.level.block.Blocks.OAK_LOG
+                            .defaultBlockState(), 3);
+                }
+                BlossomMoth moth = (BlossomMoth) mob(server);
+                moth.setPos(log.getX() + 1.32, log.getY() + 1.5, log.getZ() + 0.5);
+                face(moth, 90.0F);
+                moth.setClinging(true);
+            });
+            context.runOnClient(client -> client.player.setXRot(12.0F));
+            context.waitTicks(15);
+            dump(context, "blossom-moth-resting");
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos log = player.blockPosition().south(4).west(1);
+                for (int y = 0; y < 4; y++) {
+                    player.level().setBlock(log.above(y), net.minecraft.world.level.block.Blocks.AIR
+                            .defaultBlockState(), 3);
+                }
+            });
+
+            // The Forest Spider (concept sheet 2026-12-13): turnaround, the thread, a bite, glowing eyes at night.
+            context.runOnClient(client -> client.player.setXRot(15.0F));
+            show(context, world, "forest-spider", ForestSpiders.FOREST_SPIDER, 4);
+            world.getServer().runOnServer(server -> {
+                face(mob(server), 180.0F);
+                server.overworld().broadcastEntityEvent(mob(server), ForestSpider.EVENT_SHOOT);
+            });
+            context.waitTicks(5);
+            dump(context, "forest-spider-shoot");
+            world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(mob(server),
+                    ForestSpider.EVENT_BITE));
+            context.waitTicks(3);
+            dump(context, "forest-spider-bite");
+            world.getServer().runOnServer(server -> command(server, "time set 18000"));
+            context.waitTicks(30);
+            dump(context, "forest-spider-night");
+
+            // The Ghost Stump (concept sheet 2026-12-13): turnaround (asleep by day), awake at night, its attacks.
+            world.getServer().runOnServer(server -> command(server, "time set 6000"));
+            context.runOnClient(client -> client.player.setXRot(10.0F));
+            show(context, world, "ghost-stump", GhostStumps.GHOST_STUMP, 4);
+            world.getServer().runOnServer(server -> {
+                face(mob(server), 180.0F);
+                ((GhostStump) mob(server)).setAwake(true);
+                command(server, "time set 18000");
+            });
+            context.waitTicks(30);
+            dump(context, "ghost-stump-awake-night");
+            world.getServer().runOnServer(server -> {
+                command(server, "time set 6000");
+                server.overworld().broadcastEntityEvent(mob(server), GhostStump.EVENT_SWING);
+            });
+            context.waitTicks(5);
+            dump(context, "ghost-stump-swing");
+            world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(mob(server),
+                    GhostStump.EVENT_ROOTS));
+            context.waitTicks(8);
+            dump(context, "ghost-stump-roots");
         }
         LOGGER.info("[client-gametest] True Monsters: all monsters rendered (turnaround, attacks, glow, light)");
     }

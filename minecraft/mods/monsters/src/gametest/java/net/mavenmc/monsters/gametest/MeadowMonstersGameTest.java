@@ -3,8 +3,13 @@ package net.mavenmc.monsters.gametest;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.mavenmc.monsters.blossommoth.BlossomMoth;
 import net.mavenmc.monsters.blossommoth.BlossomMoths;
+import net.mavenmc.monsters.forestspider.ForestSpider;
+import net.mavenmc.monsters.forestspider.ForestSpiders;
+import net.mavenmc.monsters.forestspider.SpiderThread;
 import net.mavenmc.monsters.foreststag.ForestStag;
 import net.mavenmc.monsters.foreststag.ForestStags;
+import net.mavenmc.monsters.ghoststump.GhostStump;
+import net.mavenmc.monsters.ghoststump.GhostStumps;
 import net.mavenmc.monsters.rootbiter.RootBiter;
 import net.mavenmc.monsters.rootbiter.RootBiters;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -256,5 +261,102 @@ public final class MeadowMonstersGameTest {
             yaw[0] = moth.getYRot();
         });
         helper.succeedWhen(() -> helper.assertTrue(still[0] >= 40, "the moth does not hang still above the flower"));
+    }
+
+    /** It does not hunt for long (owner 2026-12-13): after 1 to 3 dives it leaves its attacker alone. */
+    @GameTest
+    public void blossomMothGivesUpAfterAFewDives(GameTestHelper helper) {
+        BlossomMoth moth = spawn(helper, BlossomMoths.BLOSSOM_MOTH, 2.5F, 2.0F, 2.5F);
+        LivingEntity husk = husk(helper, 2.5F, 5.5F);
+        moth.setTarget(husk);
+        int dives = moth.divesLeft();
+        helper.assertTrue(dives >= 1 && dives <= 3, "dives before it gives up: " + dives);
+        for (int i = 0; i < dives; i++) {
+            helper.assertTrue(moth.getTarget() == husk, "it gave up too early");
+            moth.diveDone();
+        }
+        helper.assertTrue(moth.getTarget() == null, "it does not give up after " + dives + " dives");
+        helper.succeed();
+    }
+
+    /** Now and then it settles on a tree trunk nearby (owner 2026-12-13). */
+    @GameTest(maxTicks = 1400)
+    public void blossomMothRestsOnATrunk(GameTestHelper helper) {
+        for (int x = 0; x <= 7; x++) {
+            for (int z = 0; z <= 7; z++) {
+                helper.setBlock(x, 0, z, Blocks.GRASS_BLOCK);
+            }
+        }
+        for (int y = 1; y <= 4; y++) {
+            helper.setBlock(5, y, 5, Blocks.OAK_LOG);
+        }
+        BlossomMoth moth = helper.spawn(BlossomMoths.BLOSSOM_MOTH, 2.5F, 2.5F, 2.5F);
+        helper.succeedWhen(() -> helper.assertTrue(moth.isClinging(), "the moth did not settle on the trunk"));
+    }
+
+    // ------------------------------------------------------------------ Forest Spider
+
+    @GameTest
+    public void forestSpiderIsAVanillaSpider(GameTestHelper helper) {
+        ForestSpider spider = spawn(helper, ForestSpiders.FOREST_SPIDER, 2.5F, 1.0F, 2.5F);
+        helper.assertTrue(spider instanceof net.minecraft.world.entity.monster.spider.Spider,
+                "the Forest Spider is not a spider");
+        helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(ForestSpiders.spawnEgg), ForestSpiders.FOREST_SPIDER),
+                "spawn egg");
+        helper.succeed();
+    }
+
+    /** The spider thread flies at its target, hurts a little and slows. */
+    @GameTest
+    public void forestSpiderThreadSlows(GameTestHelper helper) {
+        ForestSpider spider = spawn(helper, ForestSpiders.FOREST_SPIDER, 2.5F, 1.0F, 0.5F);
+        LivingEntity husk = husk(helper, 2.5F, 6.5F);
+        float before = husk.getHealth();
+        spider.shootThread(husk);
+        helper.assertTrue(!helper.getLevel().getEntitiesOfClass(SpiderThread.class, spider.getBoundingBox().inflate(3.0))
+                .isEmpty(), "no thread was shot");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(husk.getHealth() < before, "the thread has not hit");
+            helper.assertTrue(husk.hasEffect(MobEffects.SLOWNESS), "the thread did not slow its target");
+        });
+    }
+
+    // ------------------------------------------------------------------ Ghost Stump
+
+    @GameTest
+    public void ghostStumpIsHostileAndHasItsValues(GameTestHelper helper) {
+        GhostStump stump = spawn(helper, GhostStumps.GHOST_STUMP, 2.5F, 1.0F, 2.5F);
+        boolean[] found = targets(stump);
+        helper.assertTrue(found[0] && found[1], "the Ghost Stump does not hunt (at night) and fight back");
+        helper.assertTrue(stump.getAttributeValue(Attributes.MAX_HEALTH) == 30.0, "max health");
+        helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(GhostStumps.spawnEgg), GhostStumps.GHOST_STUMP),
+                "spawn egg");
+        helper.succeed();
+    }
+
+    /** The root grip holds its target (Slowness III). */
+    @GameTest
+    public void ghostStumpRootsHoldTheTarget(GameTestHelper helper) {
+        GhostStump stump = spawn(helper, GhostStumps.GHOST_STUMP, 2.5F, 1.0F, 1.5F);
+        LivingEntity husk = husk(helper, 2.5F, 6.5F);
+        stump.rootGrip(helper.getLevel(), husk);
+        helper.assertTrue(husk.hasEffect(MobEffects.SLOWNESS)
+                && husk.getEffect(MobEffects.SLOWNESS).getAmplifier() == 2, "the roots did not hold the target");
+        helper.succeed();
+    }
+
+    /** It is wood: fire hurts it more than other damage. */
+    @GameTest
+    public void ghostStumpBurnsEasily(GameTestHelper helper) {
+        GhostStump plain = spawn(helper, GhostStumps.GHOST_STUMP, 1.5F, 1.0F, 1.5F);
+        GhostStump burnt = spawn(helper, GhostStumps.GHOST_STUMP, 4.5F, 1.0F, 1.5F);
+        float before = burnt.getHealth();
+        float plainBefore = plain.getHealth();
+        burnt.hurtServer(helper.getLevel(), helper.getLevel().damageSources().onFire(), 2.0F);
+        plain.hurtServer(helper.getLevel(), helper.getLevel().damageSources().magic(), 2.0F);
+        helper.assertTrue(before - burnt.getHealth() > plainBefore - plain.getHealth(),
+                "fire does not hurt it more: fire " + (before - burnt.getHealth()) + ", magic "
+                        + (plainBefore - plain.getHealth()));
+        helper.succeed();
     }
 }

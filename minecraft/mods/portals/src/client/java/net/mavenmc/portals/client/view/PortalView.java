@@ -52,6 +52,15 @@ public final class PortalView {
     private static final Identifier TEXTURE_ID = TruePortals.id("portal_view");
     private static final double RANGE = 48;
     private static final int SUBDIVISIONS = 4;
+    private static final RenderType VEIL_TYPE = RenderTypes.entityTranslucent(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
+    private static final Matrix4f shownProjection = new Matrix4f();
+    private static boolean shownProjectionKnown;
+    private static Matrix4f cutView;
+    private static Vec3 cutCamera;
+    private static Vec3 cutNormalNow;
+    private static Vec3 cutPointNow;
+    /** For the game test: veil strength in percent instead of the setting's (-1 = the setting). */
+    private static int testVeil = -1;
     /** Blocks the opening is taken larger by when picking the sections seen through it. */
     private static final double WINDOW_MARGIN = 0.1;
     /** How far in front of the portal block's middle the picture is drawn (the block's faces lie at 0.125). */
@@ -101,13 +110,12 @@ public final class PortalView {
                 && !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
     }
 
-    public static boolean toggle() {
-        enabled = supported() && !enabled;
-        return enabled;
-    }
-
     public static void setEnabled(boolean on) {
         enabled = on && supported();
+    }
+
+    public static void setTestVeil(int percent) {
+        testVeil = percent;
     }
 
     public static boolean enabled() {
@@ -179,6 +187,19 @@ public final class PortalView {
     /** Average time per second picture since the start, in milliseconds. */
     public static double averageMillis() {
         return frames == 0 ? 0 : totalNanos / 1_000_000.0 / frames;
+    }
+
+    /**
+     * The level's finished projection matrix, on its way to the shaders. Main picture: remembered, so the portal's
+     * picture is placed exactly where the portal is on screen. Second picture: the cut behind the other portal goes in.
+     */
+    public static Matrix4f levelProjection(Matrix4f projection) {
+        if (rendering) {
+            return cutView == null ? projection : oblique(projection, cutView, cutCamera, cutNormalNow, cutPointNow);
+        }
+        shownProjection.set(projection);
+        shownProjectionKnown = true;
+        return projection;
     }
 
     /** Called at the start of {@code GameRenderer.renderLevel}: draws the second picture if a linked portal is in view. */
@@ -264,8 +285,12 @@ public final class PortalView {
             }
             // Nothing in front of the other portal may be drawn (its frame, its surface, things before it): the near
             // plane of the projection is tilted onto the other portal's plane ("oblique near plane").
-            view.projectionMatrix = oblique(new Matrix4f(main.projectionMatrix), view.viewRotationMatrix, camera.position(), cutNormal,
-                    ViewPlace.cutPoint(toCenter, cutNormal));
+            // The cut is put into the projection where the game has finished it (see levelProjection): bobbing, tilt and
+            // warp are added there, and the cut has to be made in the finished one.
+            cutView = view.viewRotationMatrix;
+            cutCamera = camera.position();
+            cutNormalNow = cutNormal;
+            cutPointNow = ViewPlace.cutPoint(toCenter, cutNormal);
             lastCamera = camera.position();
             ViewWindow window = narrow ? window(eye, best.from(), fromState, fromCenter, toCenter, turned, cutNormal) : null;
             lastTurned = turned;
@@ -341,49 +366,100 @@ public final class PortalView {
         CameraRenderState cam = minecraft.gameRenderer.gameRenderState().levelRenderState.cameraRenderState;
         Camera main = minecraft.gameRenderer.mainCamera();
         Vec3 c = main.position();
-        Matrix4f viewProj = new Matrix4f(cam.projectionMatrix).mul(cam.viewRotationMatrix);
+        // The projection the main picture is really drawn with (bobbing, tilt and warp included): with the plain one the
+        // picture swayed against the portal's frame while walking.
+        Matrix4f viewProj = new Matrix4f(shownProjectionKnown ? shownProjection : cam.projectionMatrix).mul(cam.viewRotationMatrix);
         PortalBox b = link.from();
         Vec3 faces = normal(portalState(minecraft.level, b), b);
-        boolean alongX = faces.z != 0;
-        boolean lying = faces.y != 0;
+        // The picture lies just in front of the portal block's face on the viewer's side: the block's own surface is so
+        // dense that hardly anything shows through it (tried 2026-12-13).
+        double side = faces.dot(c.subtract(aabb(b).getCenter())) >= 0 ? 1 : -1;
+        double at = 0.5 + side * QUAD_OFFSET;
+        double veilAt = 0.5 + side * (QUAD_OFFSET + 0.01);
+        net.minecraft.world.level.Level level = minecraft.level;
+        List<net.minecraft.core.BlockPos> cells = new ArrayList<>();
+        // Only the portal's own cells (not the whole box: a heart or circle would get black corners).
+        for (int x = b.minX(); x <= b.maxX(); x++) {
+            for (int y = b.minY(); y <= b.maxY(); y++) {
+                for (int z = b.minZ(); z <= b.maxZ(); z++) {
+                    net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(x, y, z);
+                    if (level != null && level.getBlockState(pos).getBlock() instanceof NetherPortalBlock) {
+                        cells.add(pos);
+                    }
+                }
+            }
+        }
+        if (cells.isEmpty()) {
+            return;
+        }
         // Opaque, unlit: the level picture's alpha is not meaningful, and the window must not be shaded like a block face.
         RenderType type = RenderTypes.beaconBeam(TEXTURE_ID, false);
         PoseStack poseStack = context.poseStack();
         poseStack.pushPose();
         poseStack.translate(-c.x, -c.y, -c.z);
-        net.minecraft.world.level.Level level = minecraft.level;
         context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, consumer) -> {
-            // Only the portal's own cells (not the whole box: a heart or circle would get black corners).
-            for (int x = b.minX(); x <= b.maxX(); x++) {
-                for (int y = b.minY(); y <= b.maxY(); y++) {
-                    for (int z = b.minZ(); z <= b.maxZ(); z++) {
-                        if (level == null || !(level.getBlockState(new net.minecraft.core.BlockPos(x, y, z)).getBlock()
-                                instanceof net.minecraft.world.level.block.NetherPortalBlock)) {
-                            continue;
-                        }
-                        if (lying) {
-                            quads(consumer, pose, viewProj, c, x, y + 0.5, z, 1, 0, 0, 0, 0, 1);
-                        } else if (alongX) {
-                            // Just in front of both faces of the portal block: its own surface is so dense that hardly
-                            // anything of the picture shows through it (tried 2026-12-13).
-                            quads(consumer, pose, viewProj, c, x, y, z + 0.5 - QUAD_OFFSET, 1, 0, 0, 0, 1, 0);
-                            quads(consumer, pose, viewProj, c, x, y, z + 0.5 + QUAD_OFFSET, 1, 0, 0, 0, 1, 0);
-                        } else {
-                            quads(consumer, pose, viewProj, c, x + 0.5 - QUAD_OFFSET, y, z, 0, 0, 1, 0, 1, 0);
-                            quads(consumer, pose, viewProj, c, x + 0.5 + QUAD_OFFSET, y, z, 0, 0, 1, 0, 1, 0);
-                        }
-                    }
+            for (net.minecraft.core.BlockPos cell : cells) {
+                // Finer pieces close to the eye: the picture's place on screen is only exact at their corners.
+                double distance = Math.sqrt(cell.distToCenterSqr(c.x, c.y, c.z));
+                int pieces = distance < 2.5 ? 16 : distance < 6 ? 8 : SUBDIVISIONS;
+                if (faces.y != 0) {
+                    quads(consumer, pose, viewProj, c, pieces, cell.getX(), cell.getY() + at, cell.getZ(), 1, 0, 0, 0, 0, 1);
+                } else if (faces.z != 0) {
+                    quads(consumer, pose, viewProj, c, pieces, cell.getX(), cell.getY(), cell.getZ() + at, 1, 0, 0, 0, 1, 0);
+                } else {
+                    quads(consumer, pose, viewProj, c, pieces, cell.getX() + at, cell.getY(), cell.getZ(), 0, 0, 1, 0, 1, 0);
                 }
             }
         });
+        int veil = testVeil >= 0 ? testVeil : TruePortals.config().viewVeil();
+        if (veil > 0) {
+            // The portal's own swirling surface thinly over the picture (like Immersive Portals' nether portal overlay).
+            int alpha = Math.round(veil * 255 / 100.0F);
+            float nx = (float) (faces.x * side);
+            float ny = (float) (faces.y * side);
+            float nz = (float) (faces.z * side);
+            context.submitNodeCollector().submitCustomGeometry(poseStack, VEIL_TYPE, (pose, consumer) -> {
+                for (net.minecraft.core.BlockPos cell : cells) {
+                    net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = minecraft.getModelManager().getBlockStateModelSet()
+                            .getParticleMaterial(level.getBlockState(cell)).sprite();
+                    float x = cell.getX();
+                    float y = cell.getY();
+                    float z = cell.getZ();
+                    float w = (float) veilAt;
+                    if (faces.y != 0) {
+                        veil(consumer, pose, sprite, alpha, nx, ny, nz, x, y + w, z, x + 1, y + w, z, x + 1, y + w, z + 1, x, y + w, z + 1);
+                    } else if (faces.z != 0) {
+                        veil(consumer, pose, sprite, alpha, nx, ny, nz, x, y, z + w, x + 1, y, z + w, x + 1, y + 1, z + w, x, y + 1, z + w);
+                    } else {
+                        veil(consumer, pose, sprite, alpha, nx, ny, nz, x + w, y, z, x + w, y, z + 1, x + w, y + 1, z + 1, x + w, y + 1, z);
+                    }
+                }
+            });
+        }
         poseStack.popPose();
     }
 
+    /** One see-through quad with the portal's texture: bottom left, bottom right, top right, top left. */
+    private static void veil(VertexConsumer consumer, PoseStack.Pose pose, net.minecraft.client.renderer.texture.TextureAtlasSprite sprite,
+                             int alpha, float nx, float ny, float nz, float ax, float ay, float az, float bx, float by, float bz,
+                             float cx, float cy, float cz, float dx, float dy, float dz) {
+        veilVertex(consumer, pose, ax, ay, az, sprite.getU0(), sprite.getV1(), alpha, nx, ny, nz);
+        veilVertex(consumer, pose, bx, by, bz, sprite.getU1(), sprite.getV1(), alpha, nx, ny, nz);
+        veilVertex(consumer, pose, cx, cy, cz, sprite.getU1(), sprite.getV0(), alpha, nx, ny, nz);
+        veilVertex(consumer, pose, dx, dy, dz, sprite.getU0(), sprite.getV0(), alpha, nx, ny, nz);
+    }
+
+    private static void veilVertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, float u, float v, int alpha,
+                                   float nx, float ny, float nz) {
+        consumer.addVertex(pose, x, y, z).setColor(255, 255, 255, alpha).setUv(u, v)
+                .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(pose, nx, ny, nz);
+    }
+
     /** A grid of small quads over the area origin + s·u + t·v; texture coordinates = the vertex's place on screen. */
-    private static void quads(VertexConsumer consumer, PoseStack.Pose pose, Matrix4f viewProj, Vec3 cam, double ox, double oy, double oz,
-                              double ux, double uy, double uz, double vx, double vy, double vz) {
-        int nu = (int) Math.max(1, Math.round(Math.abs(ux + uy + uz))) * SUBDIVISIONS;
-        int nv = (int) Math.max(1, Math.round(Math.abs(vx + vy + vz))) * SUBDIVISIONS;
+    private static void quads(VertexConsumer consumer, PoseStack.Pose pose, Matrix4f viewProj, Vec3 cam, int pieces, double ox, double oy,
+                              double oz, double ux, double uy, double uz, double vx, double vy, double vz) {
+        int nu = (int) Math.max(1, Math.round(Math.abs(ux + uy + uz))) * pieces;
+        int nv = (int) Math.max(1, Math.round(Math.abs(vx + vy + vz))) * pieces;
         for (int i = 0; i < nu; i++) {
             for (int j = 0; j < nv; j++) {
                 double s0 = (double) i / nu;
@@ -488,9 +564,9 @@ public final class PortalView {
         if (Math.abs(side) < QUAD_OFFSET + 0.15) {
             return null;
         }
-        // The opening where the picture is drawn: the surface nearer to the eye (the middle for lying portals), a little
-        // larger to be safe.
-        Vec3 surface = faces.y == 0 ? fromCenter.add(faces.scale(Math.signum(side) * QUAD_OFFSET)) : fromCenter;
+        // The opening where the picture is drawn (just in front of the portal block, on the eye's side), a little larger
+        // to be safe.
+        Vec3 surface = fromCenter.add(faces.scale(Math.signum(side) * QUAD_OFFSET));
         AABB box = aabb(from).inflate(WINDOW_MARGIN);
         Vec3[] corners;
         if (faces.y != 0) {
@@ -518,7 +594,7 @@ public final class PortalView {
         Vec3 pos = camera.position();
         int cx = net.minecraft.core.SectionPos.blockToSectionCoord(pos.x);
         int cz = net.minecraft.core.SectionPos.blockToSectionCoord(pos.z);
-        int radius = Math.min(renderDistance, MAX_SECTION_RADIUS);
+        int radius = Math.min(renderDistance, Math.min(MAX_SECTION_RADIUS, TruePortals.config().viewDistance()));
         net.minecraft.world.level.Level level = Minecraft.getInstance().level;
         int minY = net.minecraft.core.SectionPos.blockToSectionCoord(level.getMinY());
         int maxY = net.minecraft.core.SectionPos.blockToSectionCoord(level.getMaxY());

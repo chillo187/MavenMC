@@ -1,7 +1,8 @@
 # True Portals – changelog
 
 ## 0.1.0 (in development)
-- Portal view (experiment): the view no longer gets cut off; it draws the area around the other portal itself.
+- Portal view (experiment): the view no longer gets cut off; it draws and builds the area around the other portal
+  itself, also where the player never looked.
 - Smart Return: walking back through a nether portal leads to the portal you came from, even if another portal is
   closer (TP1).
 - Setting to switch off piglins spawning from nether portals (TP1).

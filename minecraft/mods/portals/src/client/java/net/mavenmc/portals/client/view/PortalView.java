@@ -111,6 +111,10 @@ public final class PortalView {
     }
 
     private static GlobalSettingsUniform globals;
+    /** Which render sections need a (re)build, from this frame's extraction. */
+    private static net.minecraft.client.SectionUpdateTracker sectionTracker;
+    /** Sections the view may hand to the builder per frame (nearest first), so a new view fills in without a stutter. */
+    private static final int MAX_COMPILES_PER_FRAME = 16;
     private static ProjectionMatrixBuffer projectionBuffer;
     private static ProjectionMatrixBuffer mainProjection;
     private static com.mojang.renderpearl.api.buffers.GpuBuffer mainGlobals;
@@ -123,6 +127,10 @@ public final class PortalView {
     private static boolean gRgss;
 
     /** The main frame's global shader settings (from the game's own update; ours are skipped). */
+    public static void rememberSectionTracker(net.minecraft.client.SectionUpdateTracker tracker) {
+        sectionTracker = tracker;
+    }
+
     public static void rememberGlobals(GlobalSettingsUniform uniform, int width, int height, double glint, long gameTime, float partial,
                                        int blur, boolean rgss) {
         if (uniform == globals) {
@@ -456,18 +464,56 @@ public final class PortalView {
                     }
                     SectionRenderDispatcher.RenderSection section = ((net.mavenmc.portals.client.mixin.ViewAreaInvoker) area)
                             .truePortals$getRenderSection(net.minecraft.core.SectionPos.asLong(x, y, z));
-                    if (section != null) {
+                    long node = net.minecraft.core.SectionPos.asLong(x, y, z);
+                    // The grid wraps around, so a slot can still hold a section of another position.
+                    if (section != null && section.getSectionNode() == node) {
                         found.add(section);
                     }
                 }
             }
         }
         found.sort(java.util.Comparator.comparingDouble(section -> section.getRenderOrigin().distToCenterSqr(pos)));
+        compileMissing(found, level);
         levelRenderer.visibleSections().addAll(found);
         for (SectionRenderDispatcher.RenderSection section : found) {
             if (section.getRenderOrigin().distToCenterSqr(pos) < 48 * 48) {
                 levelRenderer.nearbyVisibleSections().add(section);
             }
+        }
+    }
+
+    /**
+     * Vanilla builds (compiles) only the sections the player can see, so the area around the other portal stayed empty
+     * from the player's side of view on (owner's test 2026-12-13: the window was cut off at a line, only sky behind it).
+     * Hands sections that were never built, or changed since, to the builder like vanilla's extraction does
+     * (LevelExtractor: dirty state, region copy, compileAsync); they appear from the next frames on.
+     */
+    private static void compileMissing(List<SectionRenderDispatcher.RenderSection> sections, net.minecraft.world.level.Level level) {
+        net.minecraft.client.SectionUpdateTracker tracker = sectionTracker;
+        if (tracker == null || !(level instanceof net.minecraft.client.multiplayer.ClientLevel clientLevel)) {
+            return;
+        }
+        net.minecraft.client.renderer.chunk.RenderRegionCache cache = null;
+        int scheduled = 0;
+        for (SectionRenderDispatcher.RenderSection section : sections) {
+            if (scheduled >= MAX_COMPILES_PER_FRAME) {
+                return;
+            }
+            long node = section.getSectionNode();
+            net.minecraft.client.SectionUpdateTracker.SectionDirtyState state = tracker.getDirtyState(node);
+            if (state == null || state.getSectionNode() != node || !state.isDirty()) {
+                continue;
+            }
+            if (section.getSectionMesh() == net.minecraft.client.renderer.chunk.CompiledSectionMesh.UNCOMPILED
+                    && !tracker.hasAllNeighbors(clientLevel, node)) {
+                continue;
+            }
+            if (cache == null) {
+                cache = new net.minecraft.client.renderer.chunk.RenderRegionCache();
+            }
+            section.compileAsync(cache.createRegion(clientLevel, node));
+            state.setNotDirty();
+            scheduled++;
         }
     }
 

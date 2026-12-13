@@ -399,6 +399,10 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
   upright portals with different axes it turns by a quarter, the same turn as travelling (`ExitTurn`), and the cutting
   plane is the near portal's plane carried over with that turn. Lying ↔ upright pairs get no turn (as when travelling):
   the view then looks in the player's own direction from the other end.
+- Cost (2026-12-13): sections for the second picture are picked by the pyramid from the camera through the portal's
+  opening (`ViewWindow`, like Immersive Portals' frustum culling), whole chunk columns first. Game test scene, portal 12
+  blocks away: 84 → 10 sections. Tried and dropped: drawing the picture behind the portal block's own surface – that
+  surface is so dense that hardly anything shows through; a lighter own film is an open owner decision.
 - Range (owner decision 2026-12-13, option A): the client only holds the world inside the player's render distance, so
   the view switches on only while the other portal lies inside it minus 2 chunks (`ViewRange`); farther portals stay
   normal. Seeing over any distance (server loads and sends the area around the other end, client keeps a second copy,

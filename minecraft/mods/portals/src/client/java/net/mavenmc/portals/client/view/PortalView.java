@@ -54,6 +54,8 @@ public final class PortalView {
     private static final int SUBDIVISIONS = 4;
     /** Blocks the opening is taken larger by when picking the sections seen through it. */
     private static final double WINDOW_MARGIN = 0.1;
+    /** How far in front of the portal block's middle the picture is drawn (the block's faces lie at 0.125). */
+    private static final double QUAD_OFFSET = 0.14;
     /** Draw only the sections seen through the opening (off only for the game test's comparison). */
     private static boolean narrow = true;
     private static int lastSections;
@@ -362,11 +364,13 @@ public final class PortalView {
                         if (lying) {
                             quads(consumer, pose, viewProj, c, x, y + 0.5, z, 1, 0, 0, 0, 0, 1);
                         } else if (alongX) {
-                            // In the middle of the portal block: its own see-through surface (in the portal's colour) is
-                            // drawn over the picture afterwards, like Immersive Portals' nether portal overlay.
-                            quads(consumer, pose, viewProj, c, x, y, z + 0.5, 1, 0, 0, 0, 1, 0);
+                            // Just in front of both faces of the portal block: its own surface is so dense that hardly
+                            // anything of the picture shows through it (tried 2026-12-13).
+                            quads(consumer, pose, viewProj, c, x, y, z + 0.5 - QUAD_OFFSET, 1, 0, 0, 0, 1, 0);
+                            quads(consumer, pose, viewProj, c, x, y, z + 0.5 + QUAD_OFFSET, 1, 0, 0, 0, 1, 0);
                         } else {
-                            quads(consumer, pose, viewProj, c, x + 0.5, y, z, 0, 0, 1, 0, 1, 0);
+                            quads(consumer, pose, viewProj, c, x + 0.5 - QUAD_OFFSET, y, z, 0, 0, 1, 0, 1, 0);
+                            quads(consumer, pose, viewProj, c, x + 0.5 + QUAD_OFFSET, y, z, 0, 0, 1, 0, 1, 0);
                         }
                     }
                 }
@@ -480,26 +484,30 @@ public final class PortalView {
     private static ViewWindow window(Vec3 eye, PortalBox from, BlockState fromState, Vec3 fromCenter, Vec3 toCenter, boolean turned,
                                      Vec3 cutNormal) {
         Vec3 faces = normal(fromState, from);
-        if (Math.abs(faces.dot(eye.subtract(fromCenter))) < 0.1) {
+        double side = faces.dot(eye.subtract(fromCenter));
+        if (Math.abs(side) < QUAD_OFFSET + 0.15) {
             return null;
         }
-        // The opening at the middle of the portal blocks (where the picture is drawn), a little larger to be safe.
+        // The opening where the picture is drawn: the surface nearer to the eye (the middle for lying portals), a little
+        // larger to be safe.
+        Vec3 surface = faces.y == 0 ? fromCenter.add(faces.scale(Math.signum(side) * QUAD_OFFSET)) : fromCenter;
         AABB box = aabb(from).inflate(WINDOW_MARGIN);
         Vec3[] corners;
         if (faces.y != 0) {
-            corners = new Vec3[] {new Vec3(box.minX, fromCenter.y, box.minZ), new Vec3(box.maxX, fromCenter.y, box.minZ),
-                    new Vec3(box.maxX, fromCenter.y, box.maxZ), new Vec3(box.minX, fromCenter.y, box.maxZ)};
+            corners = new Vec3[] {new Vec3(box.minX, surface.y, box.minZ), new Vec3(box.maxX, surface.y, box.minZ),
+                    new Vec3(box.maxX, surface.y, box.maxZ), new Vec3(box.minX, surface.y, box.maxZ)};
         } else if (faces.z != 0) {
-            corners = new Vec3[] {new Vec3(box.minX, box.minY, fromCenter.z), new Vec3(box.maxX, box.minY, fromCenter.z),
-                    new Vec3(box.maxX, box.maxY, fromCenter.z), new Vec3(box.minX, box.maxY, fromCenter.z)};
+            corners = new Vec3[] {new Vec3(box.minX, box.minY, surface.z), new Vec3(box.maxX, box.minY, surface.z),
+                    new Vec3(box.maxX, box.maxY, surface.z), new Vec3(box.minX, box.maxY, surface.z)};
         } else {
-            corners = new Vec3[] {new Vec3(fromCenter.x, box.minY, box.minZ), new Vec3(fromCenter.x, box.minY, box.maxZ),
-                    new Vec3(fromCenter.x, box.maxY, box.maxZ), new Vec3(fromCenter.x, box.maxY, box.minZ)};
+            corners = new Vec3[] {new Vec3(surface.x, box.minY, box.minZ), new Vec3(surface.x, box.minY, box.maxZ),
+                    new Vec3(surface.x, box.maxY, box.maxZ), new Vec3(surface.x, box.maxY, box.minZ)};
         }
         for (int i = 0; i < corners.length; i++) {
             corners[i] = ViewPlace.carry(corners[i], fromCenter, toCenter, turned);
         }
-        return ViewWindow.of(ViewPlace.camera(eye, fromCenter, toCenter, turned), corners, toCenter, cutNormal,
+        return ViewWindow.of(ViewPlace.camera(eye, fromCenter, toCenter, turned), corners,
+                ViewPlace.carry(surface, fromCenter, toCenter, turned), cutNormal,
                 ViewPlace.cutPoint(toCenter, cutNormal));
     }
 

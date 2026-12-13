@@ -34,5 +34,7 @@ public repositories.
    Third fix 2026-12-13 (the real cause of the half window): between portals that face different ways (one along x,
    one along z) the view now turns by a quarter like the player does when walking through. Test with exactly such a
    pair: the whole window shows the other side, and stepping left/right no longer switches a visible half.
+   Cost (2026-12-13): only the world sections seen through the opening are drawn now – compare the FPS with J on/off
+   once close in front of the portal and once from 10–15 blocks away.
 2. Travelling between two portals facing different ways (e.g. frequency or network hub): you come out facing the
    opening and walk on out of the portal, not into the frame.

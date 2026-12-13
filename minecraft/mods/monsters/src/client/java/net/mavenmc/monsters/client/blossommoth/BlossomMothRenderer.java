@@ -15,6 +15,8 @@ import net.minecraft.resources.Identifier;
 public class BlossomMothRenderer extends MobRenderer<BlossomMoth, BlossomMothRenderState, BlossomMothModel> {
     /** Upright on the wall the moth is lifted by this much (blocks; model space points down). */
     private static final float CLING_LIFT = -0.3F;
+    /** ...and moved towards the wall it faces, so its legs touch the bark (model front is -z). */
+    private static final float CLING_TO_WALL = -0.3F;
     private static final Identifier TEXTURE = TrueMonsters.id("textures/entity/blossom_moth/blossom_moth.png");
 
     public BlossomMothRenderer(EntityRendererProvider.Context context) {
@@ -38,12 +40,12 @@ public class BlossomMothRenderer extends MobRenderer<BlossomMoth, BlossomMothRen
 
     /**
      * Sitting on a trunk or wall: drawn upright, head up and belly against the wall it faces (the entity turns to the
-     * wall), lifted so its tail stays clear of the ground.
+     * wall), lifted so its tail stays clear of the ground and moved against the wall.
      */
     @Override
     protected void scale(BlossomMothRenderState state, PoseStack poseStack) {
         if (state.clinging) {
-            poseStack.translate(0.0F, CLING_LIFT, 0.0F);
+            poseStack.translate(0.0F, CLING_LIFT, CLING_TO_WALL);
             poseStack.rotateAround(Axis.XP.rotationDegrees(-90.0F), 0.0F, 0.0F, 0.0F);
         }
     }

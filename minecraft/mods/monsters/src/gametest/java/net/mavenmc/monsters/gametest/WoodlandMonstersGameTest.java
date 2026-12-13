@@ -26,9 +26,13 @@ import net.minecraft.world.phys.Vec3;
 /** Server game tests for the Dryad and the Carnivorous Plant (owner concept sheets 2026-12-13). */
 public final class WoodlandMonstersGameTest {
 
-    @SuppressWarnings("unchecked")
     private static LivingEntity husk(GameTestHelper helper, float x, float z) {
-        var type = (EntityType<Mob>) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        return mob(helper, "husk", x, z);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static LivingEntity mob(GameTestHelper helper, String name, float x, float z) {
+        var type = (EntityType<Mob>) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(name));
         return helper.spawnWithNoFreeWill(type, x, 1, z);
     }
 
@@ -114,11 +118,12 @@ public final class WoodlandMonstersGameTest {
         });
     }
 
-    /** It snaps at prey within reach: the bite hurts and poisons like the cave spider's. */
+    /** It snaps at prey within reach: the bite hurts and poisons like the cave spider's (prey: a cow - undead such
+     * as husks are immune to poison). */
     @GameTest(maxTicks = 120)
     public void carnivorousPlantSnapsAndPoisons(GameTestHelper helper) {
         CarnivorousPlant plant = helper.spawn(CarnivorousPlants.CARNIVOROUS_PLANT, 2.5F, 1.0F, 2.5F);
-        LivingEntity husk = husk(helper, 2.5F, 4.5F);
+        LivingEntity husk = mob(helper, "cow", 2.5F, 4.5F);
         float before = husk.getHealth();
         plant.setTarget(husk);
         boolean poisons = helper.getLevel().getDifficulty() == Difficulty.NORMAL

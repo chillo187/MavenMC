@@ -7,7 +7,8 @@ M3 (2026-12-13): Mud Blaze (vanilla blaze model, mud balls) and Lantern Slime (g
 up to 3) after the owner's reference pictures (owner: "Perfekt");
 M4 (2026-12-13): Forest Stag, Root Biter and Blossom Moth after the owner's Steckbrief and concept sheets; M4b after
 the owner's first look (two eyes, female stag, calm butterfly flight, burying fixed); M5 (2026-12-13): moth wings,
-rest on trunks and short pursuit; Forest Spider and Ghost Stump - owner check pending.
+rest on trunks and short pursuit; Forest Spider and Ghost Stump (owner: "check" after M5e); M6 (2026-12-13): Dryad
+(archer / swordswoman) and Carnivorous Plant - owner check pending.
 Not released.
 
 ## Requests to other chats
@@ -39,3 +40,5 @@ Not released.
 - 2026-12-13: M5d - Ghost Stump stays awake while it fights; Forest Spider abseils on a thread (owner choice 1)
   and climbs walls only now and then, part of the way.
 - 2026-12-13: M5e - Ghost Stump without root grip, darker leg tops, loses interest in a far-away attacker.
+- 2026-12-13: M6 - Dryad (vanilla skeleton subclass: bow or wooden sword at random, no sun burning) and Carnivorous
+  Plant (rooted, snap on a stretching stem, poison like the cave spider).

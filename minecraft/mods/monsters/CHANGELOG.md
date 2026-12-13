@@ -28,6 +28,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   shoots a slowing spider thread from a distance; the Ghost Stump - a walking tree stump that sleeps by day, wakes at
   night, swings its branches at whoever comes too close. The Blossom Moth now rests on tree trunks and leaves its
   attacker alone after a few dives.
+- M6: two more monsters after the owner's concept sheets (working names, English and German): the Dryad - a
+  skeleton of branches with hair of red petals that comes as an archer with a bow (acts like a skeleton) or as a
+  swordswoman with a wooden sword (acts like a wither skeleton) and does not burn in the sun; the Carnivorous Plant -
+  a rooted purple flower with jaws on a long stem that rears back and snaps at whoever comes within reach and
+  poisons them.
 ### Changed
 - M1b (owner feedback): the Magma Monitor is always aggressive; texture closer to the concept (chunky pixels, open
   lava cracks, dark face with big glowing eyes, orange jaw and lower flank, big claws); sprawling lizard legs (upper

@@ -128,6 +128,22 @@ Names are working names (English; German from the sheets in de_de). Spawning and
 | Animations | walk (legs in alternating groups, knees lift), idle (fangs click), bite (fangs spread and snap), shoot | walk, idle (only when awake), branch swing, sitting (eyes closed) |
 | Sounds | vanilla spider; llama spit for the thread | creaking (ambient when awake, attack), wood hit/break/step |
 
+## 3f. Monsters 12-13 (owner concept sheets 2026-12-13)
+Names are working names (English; German from the sheets in de_de). Spawning and drops: later (owner). Owner:
+attributes are development's choice; both are hostile, not neutral.
+
+| Topic | Dryad (Dryade) | Carnivorous Plant (Fleischfressende Pflanze) |
+|---|---|---|
+| Owner note | a human / skeleton figure with a body and bones of branches, red hair of petals, some plants, vines and moss on the body; two kinds: archer with a bow acting like a skeleton, swordswoman with a wooden sword acting like a wither skeleton | stationary and poisonous; rears back to snap and has a little reach with its long flexible stem - realistic, like a carnivorous plant |
+| Look | vanilla humanoid parts (head, body, arms, legs): wooden face, petal hair (crown, sides, back, strands), sprouts, branch limbs with twig knots, chest, spine, pelvis, moss and leaves (32 cuboids) | purple flower head with petal lobes, upper jaw, lower jaw on its own hinge, teeth, tongue, throat, poison drool; three stem segments, broad and small leaves, dirt clump (47 cuboids) |
+| Size | 2 blocks with the hair; hitbox and eye height of the vanilla skeleton (0.6 x 1.99) | 2 blocks; hitbox 0.9 x 1.9 |
+| Texture | read from the sheet's front, side and back views; eyes painted on the face's front only, glow layer | head, stem and dirt read from the sheet; the head's sides and top and the leaves painted in its palette |
+| Behaviour | the vanilla skeleton's (subclass of the vanilla abstract skeleton): it attacks players; half spawn with a bow (keeps its distance and shoots arrows), half with a wooden sword (runs at you and strikes) - the vanilla base class picks the attack by the held item; never burns in the sun and does not keep out of daylight; never wears armour, picks nothing up | rooted: never walks, cannot be pushed or knocked back, turns to face its prey; attacks players within 2.5 blocks (centre to centre, feet at most 2 blocks higher or lower, in sight); poison does not harm it; poison drool drips from its mouth |
+| Attack | bow: vanilla skeleton arrows; sword: 5 (2 + the wooden sword's 3) | snap: rears back and opens wide (0.5 s), whips forward on its stretching stem (2.5 times its length, about 2 blocks out) and bites at 0.65 s if the prey is still within reach: 4 damage plus Poison like the vanilla cave spider (7 s normal, 15 s hard, none easy); again after 2.4 s |
+| Values | 22 health, armour 2, speed 0.25 (skeleton) | 24 health, armour 2, speed 0, knockback resistance 1 |
+| Animations | the vanilla skeleton model's (walk, bow drawn while aiming, arms raised while attacking, sword swing) | idle (the stem sways like a plant in the wind, the head bobs, the jaw works), snap |
+| Sounds | cherry leaves (ambient), wood hit / break, azalea step | big dripleaf (ambient), azalea leaves hit, azalea break, evoker fangs (bite) |
+
 ## 4. Packages
 - **M1** (2026-12-12): mod skeleton + Magma Monitor complete for the owner's look in game (everything in section 3).
 - **M1b** (2026-12-13, owner feedback): always aggressive, texture closer to the concept (chunky pixels, open cracks,
@@ -167,4 +183,5 @@ Names are working names (English; German from the sheets in de_de). Spawning and
 - **M5e** (2026-12-13, owner): Ghost Stump - no root grip (only the branch swing), the tops of its legs as dark as
   their sides, gives up on whoever woke it after 10 s more than 12 blocks away or out of sight (then it sits down and
   sleeps again by day).
+- **M6** (2026-12-13, owner): Dryad (archer and swordswoman) and Carnivorous Plant (section 3f).
 - Later: spawning, drops, settings; next monsters and bosses.

@@ -240,7 +240,7 @@ public class FrillLizard extends TamableAnimal {
         level().broadcastEntityEvent(this, EVENT_SPIT);
         getLookControl().setLookAt(target, 60.0F, 60.0F);
         LizardSpit spit = new LizardSpit(level(), this);
-        Vec3 mouth = position().add(Vec3.directionFromRotation(0.0F, yBodyRot).scale(1.2)).add(0.0, 1.2, 0.0);
+        Vec3 mouth = position().add(Vec3.directionFromRotation(0.0F, yBodyRot).scale(1.5)).add(0.0, 1.4, 0.0);
         spit.setPos(mouth);
         double dx = target.getX() - mouth.x;
         double dy = target.getEyeY() - 0.2 - mouth.y;

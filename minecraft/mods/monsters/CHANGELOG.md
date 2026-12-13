@@ -39,6 +39,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   can be ridden - with a saddle it is steered like a horse, without one it throws its rider off after 3 s. Running,
   it stretches its neck flat forward and folds its fan back.
 ### Changed
+- M7b (owner feedback): the Frill Lizard is about 20 % bigger and above all longer; its face has a detailed eye
+  (iris, slit pupil, lid, brow), teeth and a mouth line.
 - M6b (owner feedback): the Dryad's hair is made of strands of different lengths (tufted crown, uneven fringe, locks,
   a full back of hair) instead of three flat walls; the Carnivorous Plant's head is a flower with rounded petals and a
   green calyx on the back instead of a cap, it reaches one block further (3.5 blocks) and notices players two blocks

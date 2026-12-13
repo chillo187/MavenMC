@@ -47,3 +47,4 @@ Not released.
   aggro 12.
 - 2026-12-13: M7 - Frill Lizard: tameable (golden carrot, 10 %), rideable with a saddle (thrown off after 3 s
   without), flees from players who do not sneak, spits, flees and buries itself when attacked.
+- 2026-12-13: M7b - Frill Lizard bigger and longer, face with eye details, teeth and mouth line.

@@ -29,7 +29,8 @@ BELLY, BELLY_LIGHT, SPINE = (139, 161, 121), (162, 182, 140), (26, 57, 35)
 CREST_DARK, CREST, CREST_GREEN = (58, 95, 104), (67, 140, 136), (78, 161, 79)
 FACE, FACE_DETAIL, FACE_SHADE = (207, 174, 132), (189, 150, 118), (168, 138, 107)
 STRAP, SADDLE, METAL = (81, 47, 33), (128, 70, 42), (161, 158, 171)
-EYE, PUPIL = (232, 186, 40), (20, 16, 12)
+EYE, EYE_LOW, PUPIL, LID = (236, 196, 46), (214, 140, 30), (20, 16, 12), (70, 48, 32)
+TOOTH, MOUTH = (238, 232, 210), (96, 62, 44)
 
 # The fan of spikes around the back of the head: (angle from straight up towards its left in degrees, length, tilt
 # back in degrees, ring radius). An outer ring of long spikes and an inner ring of shorter ones between them.
@@ -48,9 +49,9 @@ SPIKE_PIVOTS = {}
 def build():
     r = mk.Rig()
     r.part("body", "root", 0, 11, 0)
-    r.box("body", -4, 4, 6, 16, -10, 10, "hide")                        # torso
+    r.box("body", -4, 4, 6, 16, -10, 12, "hide")                        # torso
     r.box("body", -3.5, 3.5, 7, 15, -12, -10, "hide")                   # chest
-    for z in (-9, -6, 7):                                               # spines along the back
+    for z in (-9, -6, 7, 10):                                           # spines along the back
         r.box("body", -1, 1, 16, 18, z, z + 2, "spine")
     # Saddle and harness (sheet): seat with pommel and cantle, flaps with buckles, girth, chest strap, side straps.
     r.part("saddle", "body", 0, 11, 0)
@@ -71,8 +72,17 @@ def build():
     r.box("head", -3, 3, 22, 28, -13, -7, "face")                       # skull
     r.box("head", -2.5, 2.5, 22, 25, -18, -13, "face")                  # snout
     r.box("head", -2, 2, 25, 26, -17, -13, "face")                      # bridge of the snout
+    # Teeth (owner 2026-12-13: more detail in the face): two at the front of the upper jaw, three along each side
+    # showing over the lower jaw.
+    for x in (-1.5, 0.5):
+        r.box("head", x, x + 1, 21, 22, -18, -17, "tooth")
+    for z in (-17, -15, -13):
+        r.box("head", -3, -2, 21, 22, z, z + 1, "tooth")
+        r.box("head", 2, 3, 21, 22, z, z + 1, "tooth")
     r.part("jaw", "head", 0, 22, -8)
     r.box("jaw", -2.5, 2.5, 20, 22, -17, -8, "face")
+    for x in (-1.5, 0.5):                                               # lower front teeth (seen when it opens)
+        r.box("jaw", x, x + 1, 22, 23, -17, -16, "tooth")
     r.part("bridle", "head", 0, 24, -9)
     r.box("bridle", -3, 3, 21.5, 25.5, -15, -14, "strap")               # noseband
     r.box("bridle", -3.5, -2.5, 22, 28, -10, -9, "strap")               # cheek straps
@@ -86,20 +96,21 @@ def build():
         r.part(name, "head", px, ph, pz, (-math.radians(tilt), 0.0, a))
         r.box(name, px - 1, px + 1, ph, ph + length, pz - 1, pz + 1, "crest")
         SPIKE_PIVOTS[name] = (px, 24.0 - ph, pz)
-    r.part("tail1", "body", 0, 11, 10)
-    r.box("tail1", -3.5, 3.5, 7, 15, 10, 18, "hide")
-    r.box("tail1", -1, 1, 15, 17, 12, 14, "spine")
-    r.part("tail2", "tail1", 0, 10, 18)
-    r.box("tail2", -2.5, 2.5, 7, 13, 18, 26, "hide")
-    r.box("tail2", -1, 1, 13, 15, 20, 22, "spine")
-    r.box("tail2", -1, 1, 13, 14, 24, 26, "spine")
-    r.part("tail3", "tail2", 0, 9, 26)
-    r.box("tail3", -2, 2, 7, 11, 26, 33, "hide")
-    r.box("tail3", -0.5, 0.5, 11, 13, 28, 29, "spine")
-    r.box("tail3", -0.5, 0.5, 11, 12, 31, 32, "spine")
-    r.part("tail4", "tail3", 0, 8, 33)
-    r.box("tail4", -1, 1, 7, 9, 33, 39, "hide")
-    r.box("tail4", -0.5, 0.5, 9, 10, 35, 36, "spine")
+    r.part("tail1", "body", 0, 11, 12)
+    r.box("tail1", -3.5, 3.5, 7, 15, 12, 21, "hide")
+    r.box("tail1", -1, 1, 15, 17, 14, 16, "spine")
+    r.box("tail1", -1, 1, 15, 16, 18, 20, "spine")
+    r.part("tail2", "tail1", 0, 10, 21)
+    r.box("tail2", -2.5, 2.5, 7, 13, 21, 30, "hide")
+    r.box("tail2", -1, 1, 13, 15, 23, 25, "spine")
+    r.box("tail2", -1, 1, 13, 14, 27, 29, "spine")
+    r.part("tail3", "tail2", 0, 9, 30)
+    r.box("tail3", -2, 2, 7, 11, 30, 38, "hide")
+    r.box("tail3", -0.5, 0.5, 11, 13, 32, 33, "spine")
+    r.box("tail3", -0.5, 0.5, 11, 12, 35, 36, "spine")
+    r.part("tail4", "tail3", 0, 8, 38)
+    r.box("tail4", -1, 1, 7, 9, 38, 45, "hide")
+    r.box("tail4", -0.5, 0.5, 9, 10, 40, 41, "spine")
     # Sprawling legs as on the sheet: the upper leg goes out and down from the body, the lower leg and the foot reach
     # forward (front) or back (hind), claws pointing forward at the front and outward at the back.
     r.part("right_front_leg", "root", -4, 11, -6)
@@ -109,11 +120,11 @@ def build():
     for x in (-10, -8, -6):
         r.box("right_front_leg", x, x + 1, 0, 1, -15, -14, "claw")
     r.mirror("right_front_leg")
-    r.part("right_back_leg", "root", -4, 11, 7)
-    r.box("right_back_leg", -9, -4, 6, 13, 4, 11, "hide")               # thigh
-    r.box("right_back_leg", -9, -6, 1, 6, 9, 13, "hide")                # shin
-    r.box("right_back_leg", -10, -5, 0, 2, 8, 15, "hide")               # foot
-    for z in (9, 11, 13):
+    r.part("right_back_leg", "root", -4, 11, 9)
+    r.box("right_back_leg", -9, -4, 6, 13, 6, 13, "hide")               # thigh
+    r.box("right_back_leg", -9, -6, 1, 6, 11, 15, "hide")               # shin
+    r.box("right_back_leg", -10, -5, 0, 2, 10, 17, "hide")              # foot
+    for z in (11, 13, 15):
         r.box("right_back_leg", -11, -10, 0, 1, z, z + 1, "claw")
     r.mirror("right_back_leg")
     parts = r.parts
@@ -161,6 +172,8 @@ def plate(part, box, face, world, palette, rock, hot):
         return _tone(face, world, [BODY, BODY_DARK, BODY_LIGHT, BODY, BODY], 2.0)
     if box.mat == "spine":
         return _tone(face, world, [SPINE, BODY_DARK, SPINE])
+    if box.mat == "tooth":
+        return TOOTH if face != "bottom" else (214, 206, 180)
     if box.mat == "claw":
         return _tone(face, world, [BELLY, BELLY_LIGHT])
     if box.mat == "face":
@@ -189,17 +202,24 @@ def prepare(parts, faces, palette):
 def finish(parts, filled, palette):
     """Eyes on the sides of the skull only (owner: two eyes), yellow with a black slit, as on the sheet; a buckle on
     each saddle flap and on the chest strap."""
-    skull = [p for p in parts if p.name == "head"][0]
     for face in ("east", "west"):
         grid = filled[mk.face_key("head", 0, face)]          # skull side: 6 wide (z), 6 high
         front = 0 if face == "west" else len(grid[0]) - 1    # the column at the front edge
-        step = 1 if front == 0 else -1
-        for row in (2, 3):
-            grid[row][front + step] = EYE
-            grid[row][front + 2 * step] = EYE
-        grid[2][front + step] = PUPIL
-        grid[3][front + step] = PUPIL
-    del skull
+        col = lambda i: front + (i if front == 0 else -i)   # noqa: E731 - i columns back from the front edge
+        # The eye as on the sheet: a yellow iris (orange below) with a black slit pupil, a dark lid at the front corner
+        # and a shadowed brow above it.
+        for i, (top, bottom) in enumerate(((LID, LID), (EYE, EYE_LOW), (PUPIL, PUPIL), (EYE, EYE_LOW))):
+            grid[2][col(i)] = top
+            grid[3][col(i)] = bottom
+        for i in range(4):
+            grid[1][col(i)] = FACE_SHADE
+    # The mouth: a dark line along the bottom of the snout, where it meets the lower jaw, on both sides and in front.
+    head_boxes = [p for p in parts if p.name == "head"][0].boxes
+    jaw_boxes = [p for p in parts if p.name == "jaw"][0].boxes
+    for face in ("east", "west", "north"):
+        grid = filled[mk.face_key("head", 1, face)]          # snout: its bottom row
+        grid[-1] = [MOUTH] * len(grid[-1])
+    del head_boxes, jaw_boxes
     saddle = [p for p in parts if p.name == "saddle"][0]
     for index, box in enumerate(saddle.boxes):
         if box.mat == "flap":

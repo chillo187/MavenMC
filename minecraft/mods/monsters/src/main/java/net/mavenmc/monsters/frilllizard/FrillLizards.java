@@ -18,14 +18,14 @@ public final class FrillLizards {
     public static final ResourceKey<EntityType<?>> SPIT_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
             TrueMonsters.id("lizard_spit"));
     /**
-     * Hitbox 1.3 x 1.3 blocks: the body with its sprawling legs up to its back (head, fan and tail reach beyond, like
-     * the vanilla camel's neck). The rider sits on the saddle, 1.05 blocks up.
+     * Hitbox 1.5 x 1.5 blocks: the body with its sprawling legs up to its back, drawn 15 % larger than the model (head,
+     * fan and tail reach beyond, like the vanilla camel's neck). The rider sits on the saddle, 1.2 blocks up.
      */
     public static final EntityType<FrillLizard> FRILL_LIZARD = EntityType.Builder
             .<FrillLizard>of(FrillLizard::new, MobCategory.CREATURE)
-            .sized(1.3F, 1.3F)
-            .eyeHeight(1.25F)
-            .passengerAttachments(1.05F)
+            .sized(1.5F, 1.5F)
+            .eyeHeight(1.45F)
+            .passengerAttachments(1.2F)
             .clientTrackingRange(10)
             .build(KEY);
     public static final EntityType<LizardSpit> LIZARD_SPIT = EntityType.Builder

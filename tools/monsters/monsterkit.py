@@ -4,6 +4,9 @@ A monster's Python file defines its parts (cuboids, vanilla model space), paints
 animations. This kit turns that single source into: the packed texture layout, the Java layer definition
 (createBodyLayer), the Java animation class, and software previews of any animation frame (same matrices, UV mapping and
 interpolation as the game), so model, texture and animations are checked against the concept before a game test.
+Since the second batch of monsters it also builds models from measurements of the concept sheet (Rig) and reads their
+textures from the sheet's views (View, read_concept, fill) - see "concept sheet -> texture" below; `run` is the shared
+command line of the monster files.
 
 Model space like every vanilla entity model: 1 unit = 1 pixel = 1/16 block, y points down, the feet stand on y = 24,
 the head points to -z; a part's pivot is relative to its parent.

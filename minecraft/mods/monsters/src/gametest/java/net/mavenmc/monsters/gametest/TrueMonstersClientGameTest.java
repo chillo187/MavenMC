@@ -30,7 +30,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Client game test: a real client enters a world and looks at a Magma Monitor (no AI) from the side, the front and
- * at three quarters, during a bite, during the fire breath and at night (glow layer). The screenshots are also written
+ * at three quarters, during a bite, during the fire breath and at night (glow layer), then at the Ash Guardian, the
+ * Flame Ghost and the Magma Beetle (turnaround, attacks, night glow). The screenshots are also written
  * into the log as base64 so the model, textures, animations and particles can be checked without CI artifacts.
  */
 public final class TrueMonstersClientGameTest implements FabricClientGameTest {
@@ -125,7 +126,7 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
 
             // The three monsters of 2026-12-13: turnaround in daylight, their attacks, then all three at night.
             world.getServer().runOnServer(server -> command(server, "time set 6000"));
-            show(context, world, "ash-guardian", AshGuardians.ASH_GUARDIAN, 6);
+            show(context, world, "ash-guardian", AshGuardians.ASH_GUARDIAN, 5);
             world.getServer().runOnServer(server -> {
                 AshGuardian guardian = (AshGuardian) mob(server);
                 guardian.startStrike(server.overworld(), server.getPlayerList().getPlayers().getFirst());
@@ -188,11 +189,11 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
         dump(context, name + "-three-quarter");
         for (float[] view : new float[][] {{180.0F, 0}, {90.0F, 1}, {0.0F, 2}}) {
             world.getServer().runOnServer(server -> face(mob(server), view[0]));
-            context.waitTicks(8);
+            context.waitTicks(14);
             dump(context, name + new String[] {"-front", "-side", "-back"}[(int) view[1]]);
         }
         world.getServer().runOnServer(server -> face(mob(server), 135.0F));
-        context.waitTicks(8);
+        context.waitTicks(14);
     }
 
     private static void place(ServerPlayer player, EntityType<? extends Mob> type, int distance, double sideways,

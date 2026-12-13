@@ -507,12 +507,16 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                 lizard.tame(player);
                 lizard.setPos(lizard.getX() + 6.0, lizard.getY(), lizard.getZ());
-                lizard.setNoAi(false);
+                lizard.setNoAi(false);              // a mob without AI never lands, so it can only path a moment later
+            });
+            context.waitTicks(4);
+            world.getServer().runOnServer(server -> {
+                FrillLizard lizard = (FrillLizard) mob(server);
                 if (!lizard.getNavigation().moveTo(lizard.getX() - 12.0, lizard.getY(), lizard.getZ(), 2.0)) {
                     throw new AssertionError("the Frill Lizard found no path to run along");
                 }
             });
-            context.waitTicks(10);
+            context.waitTicks(9);
             dump(context, "frill-lizard-running");
             world.getServer().runOnServer(server -> {
                 FrillLizard lizard = (FrillLizard) mob(server);

@@ -434,7 +434,7 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
                 }
             });
 
-            // The Ghost Stump (concept sheet 2026-12-13): turnaround (asleep by day), awake at night, its attacks.
+            // The Ghost Stump (concept sheet 2026-12-13): turnaround (asleep by day), awake at night, its branch swing.
             world.getServer().runOnServer(server -> command(server, "time set 6000"));
             context.runOnClient(client -> client.player.setXRot(10.0F));
             show(context, world, "ghost-stump", GhostStumps.GHOST_STUMP, 4);
@@ -454,10 +454,6 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
             dump(context, "ghost-stump-swing");
-            world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(mob(server),
-                    GhostStump.EVENT_ROOTS));
-            context.waitTicks(8);
-            dump(context, "ghost-stump-roots");
         }
         LOGGER.info("[client-gametest] True Monsters: all monsters rendered (turnaround, attacks, glow, light)");
     }

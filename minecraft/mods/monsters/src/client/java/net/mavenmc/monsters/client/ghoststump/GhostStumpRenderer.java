@@ -35,7 +35,6 @@ public class GhostStumpRenderer extends MobRenderer<GhostStump, GhostStumpRender
         super.extractRenderState(stump, state, partialTicks);
         state.idleAnimationState.copyFrom(stump.idleAnimationState);
         state.swingAnimationState.copyFrom(stump.swingAnimationState);
-        state.rootsAnimationState.copyFrom(stump.rootsAnimationState);
         state.awake = stump.isAwake();
         state.sit = stump.sitAmount(partialTicks);
     }

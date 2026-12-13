@@ -108,7 +108,7 @@ def plate(part, box, face, world, palette, rock, hot):
     if box.mat == "foot":
         return pick([DARK_WOOD, (84, 56, 34)])
     if box.mat == "wood" and face == "top":
-        return pick([RING, LIGHT_WOOD, RING])              # year rings on top of the legs
+        return rock(part, box, face, world)                # the legs' tops as dark as their sides (owner 2026-12-13)
     if box.mat == "wood" and face == "bottom":
         return pick([DARK_WOOD, WOOD])
     return None
@@ -183,11 +183,6 @@ def animations():
     # Branch swing: the right arm swings up and back, then sweeps down and across.
     swing = {"right_arm": {"rot": _keys((0, 0, 0, 0), (0.25, -110, 0, 10), (0.4, -20, -20, -20), (0.7, 0, 0, 0))},
              "body": {"rot": _keys((0, 0, 0, 0), (0.25, 0, 15, 0), (0.4, 0, -20, 0), (0.7, 0, 0, 0))}}
-    # Root grip: both arms rise and slam down to the ground; the trunk dips.
-    roots = {"right_arm": {"rot": _keys((0, 0, 0, 0), (0.4, -150, 0, -20), (0.55, -40, 0, 10), (1.0, 0, 0, 0))},
-             "left_arm": {"rot": _keys((0, 0, 0, 0), (0.4, -150, 0, 20), (0.55, -40, 0, -10), (1.0, 0, 0, 0))},
-             "body": {"rot": _keys((0, 0, 0, 0), (0.4, -8, 0, 0), (0.55, 12, 0, 0), (1.0, 0, 0, 0)),
-                      "pos": _keys((0, 0, 0, 0), (0.4, 0, 1, 0), (0.55, 0, -1, 0), (1.0, 0, 0, 0))}}
     return [
         {"name": "WALK", "length": 0.9, "loop": True, "bones": walk,
          "doc": "Walk: the stubby legs swing, the trunk rocks, the arms swing opposite to the legs, the grass sways."},
@@ -195,8 +190,6 @@ def animations():
          "doc": "Standing: the arms and the grass sway a little, the trunk breathes."},
         {"name": "SWING", "length": 0.7, "bones": swing,
          "doc": "Branch swing: the right arm swings up and back, then sweeps down and across."},
-        {"name": "ROOTS", "length": 1.0, "bones": roots,
-         "doc": "Root grip: both arms rise and slam down to the ground, the trunk dips."},
     ]
 
 

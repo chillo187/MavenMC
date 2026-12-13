@@ -37,7 +37,6 @@ public class GhostStumpModel extends EntityModel<GhostStumpRenderState> {
     private final KeyframeAnimation walkAnimation;
     private final KeyframeAnimation idleAnimation;
     private final KeyframeAnimation swingAnimation;
-    private final KeyframeAnimation rootsAnimation;
 
     public GhostStumpModel(ModelPart root) {
         super(root);
@@ -49,7 +48,6 @@ public class GhostStumpModel extends EntityModel<GhostStumpRenderState> {
         this.walkAnimation = GhostStumpAnimations.WALK.bake(root);
         this.idleAnimation = GhostStumpAnimations.IDLE.bake(root);
         this.swingAnimation = GhostStumpAnimations.SWING.bake(root);
-        this.rootsAnimation = GhostStumpAnimations.ROOTS.bake(root);
     }
 
     @Override
@@ -61,7 +59,6 @@ public class GhostStumpModel extends EntityModel<GhostStumpRenderState> {
             idleAnimation.apply(state.idleAnimationState, state.ageInTicks);     // asleep it stands still
         }
         swingAnimation.apply(state.swingAnimationState, state.ageInTicks);
-        rootsAnimation.apply(state.rootsAnimationState, state.ageInTicks);
         if (state.sit > 0.0F) {
             float sit = state.sit;
             body.y += SIT_DROP * sit;

@@ -367,17 +367,6 @@ public final class MeadowMonstersGameTest {
         helper.succeed();
     }
 
-    /** The root grip holds its target (Slowness III). */
-    @GameTest
-    public void ghostStumpRootsHoldTheTarget(GameTestHelper helper) {
-        GhostStump stump = spawn(helper, GhostStumps.GHOST_STUMP, 2.5F, 1.0F, 1.5F);
-        LivingEntity husk = husk(helper, 2.5F, 6.5F);
-        stump.rootGrip(helper.getLevel(), husk);
-        helper.assertTrue(husk.hasEffect(MobEffects.SLOWNESS)
-                && husk.getEffect(MobEffects.SLOWNESS).getAmplifier() == 2, "the roots did not hold the target");
-        helper.succeed();
-    }
-
     /** Woken by a hit (owner 2026-12-13): it stays awake and after its attacker, not only for the first seconds. */
     @GameTest(maxTicks = 200)
     public void ghostStumpStaysAwakeWhileItFights(GameTestHelper helper) {
@@ -388,6 +377,19 @@ public final class MeadowMonstersGameTest {
         helper.runAfterDelay(150, () -> {
             helper.assertTrue(stump.isAwake(), "it fell asleep again while it was fighting");
             helper.assertTrue(stump.getTarget() == husk, "it gave up on whoever woke it");
+            helper.succeed();
+        });
+    }
+
+    /** It gives up on whoever woke it when they stay far away for 10 s (owner 2026-12-13). */
+    @GameTest(maxTicks = 300)
+    public void ghostStumpGivesUpWhenItsAttackerStaysAway(GameTestHelper helper) {
+        GhostStump stump = spawn(helper, GhostStumps.GHOST_STUMP, 2.5F, 1.0F, 1.5F);
+        LivingEntity husk = husk(helper, 2.5F, 4.5F);
+        stump.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(husk), 1.0F);
+        husk.setPos(husk.getX() + 16.0, husk.getY(), husk.getZ());
+        helper.runAfterDelay(GhostStump.LOSE_TICKS + 40, () -> {
+            helper.assertTrue(stump.getTarget() == null, "it still hunts an attacker that stayed far away");
             helper.succeed();
         });
     }

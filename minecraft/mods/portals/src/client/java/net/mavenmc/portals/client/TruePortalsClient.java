@@ -73,9 +73,14 @@ public final class TruePortalsClient implements ClientModInitializer {
                 (payload, context) -> net.mavenmc.portals.client.view.PortalView.accept(payload));
         LevelRenderEvents.COLLECT_SUBMITS.register(net.mavenmc.portals.client.view.PortalView::collect);
         net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(VIEW_KEY);
+        net.mavenmc.portals.client.view.PortalView.setEnabled(TruePortals.config().portalView());
+        TruePortals.managedConfig().addListener(config -> net.mavenmc.portals.client.view.PortalView.setEnabled(config.portalView()));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (VIEW_KEY.consumeClick()) {
-                boolean on = net.mavenmc.portals.client.view.PortalView.toggle();
+                // The key flips the setting "See through portals" (saved, same switch as in the mod settings).
+                net.mavenmc.portals.config.PortalsConfig current = TruePortals.config();
+                TruePortals.managedConfig().save(current.withPortalView(!current.portalView()));
+                boolean on = net.mavenmc.portals.client.view.PortalView.enabled();
                 if (client.player != null) {
                     client.player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
                             on ? "true_portals.view.on" : net.mavenmc.portals.client.view.PortalView.supported()

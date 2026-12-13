@@ -386,7 +386,7 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
 - Goal of the test: can a portal show live what is behind its partner on 26.3, and at what cost? Decision about the
   full feature (other dimension, seamless travel, portals in portals, performance profiles) only after the owner's test.
 - Scope: two portals with the **same frequency in the same dimension**; the nearest visible one within 48 blocks shows
-  the other end. Off by default; key **J** switches it on/off (to compare the frame rate); top left shows the time of the
+  the other end. Off by default; key **J** switches it on/off (flips the setting); top left shows the time of the
   extra picture. With Sodium or Iris it stays off: both replace the renderer parts it uses (owner's test 2026-12-12 with
   Sodium + Iris + shader pack: black portal and a broken world). Needs an own compatibility layer like Immersive Portals has.
 - How (compared with Immersive Portals 1.21.1, same principle, adapted to the 26.3 renderer): before the level picture,
@@ -403,6 +403,15 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
   opening (`ViewWindow`, like Immersive Portals' frustum culling), whole chunk columns first. Game test scene, portal 12
   blocks away: 84 → 10 sections. Tried and dropped: drawing the picture behind the portal block's own surface – that
   surface is so dense that hardly anything shows through; a lighter own film is an open owner decision.
+- Steady picture (2026-12-13): `GameRenderer.renderLevel` multiplies view bobbing, hurt tilt and the nausea/portal
+  warp into the projection. The main picture's finished projection is remembered to place the portal's picture on
+  screen; the second picture's cut (oblique plane) is made in its finished projection (`PortalView.levelProjection`).
+  The picture's pieces are finer close to the eye (16/8/4 per block) and drawn on the viewer's side only.
+- Settings (owner 2026-12-13: "make the options adjustable in the mod settings"), category "Seeing through portals" in
+  `PortalsConfig` (read on the client): `portalView` (off by default, key J flips and saves it), `viewVeil` 0–100 %
+  (default 25: the portal's own texture drawn thinly over the picture, like Immersive Portals' nether portal overlay),
+  `viewDistance` 2–12 chunks (default 12). Open for the next package: leave out clouds/particles/entities in the
+  picture, half resolution (own proposal, approved as an option).
 - Range (owner decision 2026-12-13, option A): the client only holds the world inside the player's render distance, so
   the view switches on only while the other portal lies inside it minus 2 chunks (`ViewRange`); farther portals stay
   normal. Seeing over any distance (server loads and sends the area around the other end, client keeps a second copy,

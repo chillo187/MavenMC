@@ -36,5 +36,8 @@ public repositories.
    pair: the whole window shows the other side, and stepping left/right no longer switches a visible half.
    Cost (2026-12-13): only the world sections seen through the opening are drawn now – compare the FPS with J on/off
    once close in front of the portal and once from 10–15 blocks away.
+   2026-12-13 (steady + veil + settings): walk and sprint while looking at the portal – the picture must stay fixed in
+   the frame (before: it swayed with the view bobbing). Mod settings → "Seeing through portals": switch (same as key J),
+   portal surface over the picture 0–100 % (default 25), view distance through portals 2–12 chunks.
 2. Travelling between two portals facing different ways (e.g. frequency or network hub): you come out facing the
    opening and walk on out of the portal, not into the frame.

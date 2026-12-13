@@ -3,9 +3,11 @@ package net.mavenmc.portals.client.mixin;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.mavenmc.portals.client.view.PortalView;
 import net.minecraft.client.renderer.GameRenderer;
+import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -36,5 +38,18 @@ public abstract class GameRendererViewMixin {
         if (PortalView.rendering()) {
             ci.cancel();
         }
+    }
+
+    /**
+     * The level's final projection (with view bobbing, hurt tilt and the nausea/portal warp already in it): the main
+     * picture's one is remembered to place the portal picture exactly on screen, the second picture's one gets its cut
+     * behind the other portal. Without this the picture in the portal swayed against its frame while walking (owner's
+     * test 2026-12-13). Needed as a Mixin: the matrix only exists inside this method.
+     */
+    @ModifyArg(method = "renderLevel", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/ProjectionMatrixBuffer;getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;"),
+            index = 0)
+    private Matrix4f truePortals$levelProjection(Matrix4f projection) {
+        return PortalView.levelProjection(projection);
     }
 }

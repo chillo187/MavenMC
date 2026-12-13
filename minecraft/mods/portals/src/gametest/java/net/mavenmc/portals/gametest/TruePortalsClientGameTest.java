@@ -298,6 +298,24 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
         context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(true));
         context.waitTicks(40);
         context.takeScreenshot("true_portals-view-on");
+        // The portal's own surface over the picture, in three strengths (setting "Portal surface over the picture").
+        for (int veil : new int[] {0, 50, 25}) {
+            context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setTestVeil(veil));
+            context.waitTicks(5);
+            context.takeScreenshot("true_portals-view-veil-" + veil);
+        }
+        // Nausea warps the whole picture through the projection – the same place where view bobbing moves it while
+        // walking. The picture in the portal must warp with its frame ("steady"); "plain" shows the old placement for
+        // comparison (owner's test 2026-12-13: the picture swayed in the portal while walking).
+        world.getServer().runCommand("effect give @a minecraft:nausea 30 0 true");
+        context.waitTicks(120);
+        context.takeScreenshot("true_portals-view-warp-steady");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setTestPlainPlacement(true));
+        context.waitTicks(2);
+        context.takeScreenshot("true_portals-view-warp-plain");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setTestPlainPlacement(false));
+        world.getServer().runCommand("effect clear @a");
+        context.waitTicks(100);
         // The area behind the second portal lies outside the player's own view here, so vanilla would not rebuild it:
         // the emerald pillar must still show up in the portal (owner's test 2026-12-13, window cut off / stale).
         world.getServer().runCommand("fill " + (bx + 1) + " " + y + " " + (z - 4) + " " + (bx + 2) + " " + (y + 4) + " " + (z - 4) + " minecraft:emerald_block");

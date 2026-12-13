@@ -323,6 +323,7 @@ public final class TrueWeaponsGameTest {
         level.addFreshEntity(husk);
         ItemStack bow = bowName.equals("vanilla") ? new ItemStack(Items.BOW) : stack("longbow");
         player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, bow);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.ARROW, 64));
         player.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
         bow.getItem().releaseUsing(bow, level, player, bow.getUseDuration(player) - draw);
         player.stopUsingItem();

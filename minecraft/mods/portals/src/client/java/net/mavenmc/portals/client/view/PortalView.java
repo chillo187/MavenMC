@@ -408,7 +408,7 @@ public final class PortalView {
             ((net.mavenmc.portals.client.mixin.LevelExtractorInvoker) extractor).truePortals$extractVisibleEntities(camera,
                     camera.getCullFrustum(), delta, state);
             state.entityRenderStates.removeIf(entity -> {
-                boolean wanted = entity.entityType == net.minecraft.world.entity.EntityType.PLAYER ? config.viewPlayers()
+                boolean wanted = entity instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState ? config.viewPlayers()
                         : entity instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState ? config.viewMobs()
                         : config.viewEntities();
                 if (!wanted || window == null) {

@@ -111,7 +111,7 @@ public class NagaAttackGoal extends Goal {
                     if (naga.doHurtTarget(level, target)) {
                         Vec3 push = target.position().subtract(naga.position()).multiply(1.0, 0.0, 1.0).normalize();
                         target.setDeltaMovement(target.getDeltaMovement().add(push.x * 1.5, 0.5, push.z * 1.5));
-                        target.hurtMarked = true;
+                        target.needsSync = true;
                     }
                     enter(Phase.CIRCLE);
                 } else if (ticks >= CHARGE_TICKS || (ticks > 5 && naga.horizontalCollision)

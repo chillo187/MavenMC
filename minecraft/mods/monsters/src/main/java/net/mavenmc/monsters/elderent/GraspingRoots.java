@@ -75,7 +75,7 @@ public class GraspingRoots extends Mob {
         if (held.isAlive() && held.distanceToSqr(this) < HOLD_RANGE * HOLD_RANGE) {
             held.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 255, false, false));
             held.setDeltaMovement(0.0, Math.min(0.0, held.getDeltaMovement().y), 0.0);
-            held.hurtMarked = true;
+            held.needsSync = true;
             if (age % 20 == 0) {
                 held.hurtServer(server, source(), SQUEEZE_DAMAGE);
             }

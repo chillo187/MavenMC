@@ -234,7 +234,7 @@ public class ElderEnt extends Monster {
             }
             if (victim.hurtServer(level, damageSources().mobAttack(this), SLAM_DAMAGE)) {
                 victim.setDeltaMovement(victim.getDeltaMovement().add(dir.x * 1.2, 0.5, dir.z * 1.2));
-                victim.hurtMarked = true;
+                victim.needsSync = true;
             }
         }
     }

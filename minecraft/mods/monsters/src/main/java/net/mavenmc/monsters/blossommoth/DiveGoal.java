@@ -1,0 +1,83 @@
+package net.mavenmc.monsters.blossommoth;
+
+import java.util.EnumSet;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+
+/**
+ * The dive (sheet: "dive at the target"): the angry moth climbs to 3 blocks above its target, circles there for 1 to
+ * 2 s, folds its wings and dives; the first touch hurts. Then it climbs again.
+ */
+final class DiveGoal extends Goal {
+    static final double HEIGHT = 3.0;
+    static final int MAX_DIVE = 30;
+    private final BlossomMoth moth;
+    private int circleTicks;
+    private int diveTicks;
+    private boolean diving;
+
+    DiveGoal(BlossomMoth moth) {
+        this.moth = moth;
+        setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    }
+
+    @Override
+    public boolean canUse() {
+        LivingEntity target = moth.getTarget();
+        return target != null && target.isAlive();
+    }
+
+    @Override
+    public void start() {
+        startCircling();
+    }
+
+    private void startCircling() {
+        diving = false;
+        circleTicks = 20 + moth.getRandom().nextInt(20);
+    }
+
+    @Override
+    public void stop() {
+        moth.getNavigation().stop();
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        LivingEntity target = moth.getTarget();
+        if (target == null) {
+            return;
+        }
+        moth.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (!diving) {
+            float angle = (moth.tickCount + moth.getId()) * 0.15F;
+            double x = target.getX() + Math.cos(angle) * 2.0;
+            double z = target.getZ() + Math.sin(angle) * 2.0;
+            moth.getMoveControl().setWantedPosition(x, target.getY() + HEIGHT, z, 1.0);
+            if (--circleTicks <= 0 && moth.getSensing().hasLineOfSight(target)) {
+                diving = true;
+                diveTicks = 0;
+                moth.level().broadcastEntityEvent(moth, BlossomMoth.EVENT_DIVE);
+            }
+            return;
+        }
+        diveTicks++;
+        moth.getMoveControl().setWantedPosition(target.getX(), target.getY() + target.getBbHeight() * 0.5,
+                target.getZ(), 2.6);
+        double reach = moth.getBbWidth() * 0.5 + target.getBbWidth() * 0.5 + 0.5;
+        if (moth.distanceToSqr(target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ())
+                <= reach * reach && moth.level() instanceof ServerLevel level) {
+            moth.doHurtTarget(level, target);
+            startCircling();
+        } else if (diveTicks > MAX_DIVE) {
+            startCircling();
+        }
+    }
+}

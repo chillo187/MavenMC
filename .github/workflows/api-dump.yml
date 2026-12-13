@@ -29,12 +29,13 @@ jobs:
         run: |
           JARS=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | grep -E 'minecraft|fabric' | grep -v sources)
           CP=$(echo "$JARS" | tr '\n' ':')
-          for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -o 'net/minecraft/[A-Za-z0-9_/$]*\.class'; done | sort -u | sed 's/\.class$//; s#/#.#g' > /tmp/classes.txt
-          fq() { grep -E "\.$1\$" /tmp/classes.txt | head -3; }
+          for j in $JARS; do unzip -l "$j" 2>/dev/null | grep -o 'net/minecraft/[A-Za-z0-9_/$]*\.class' || true; done | sort -u | sed 's/\.class$//; s#/#.#g' > /tmp/classes.txt
+          wc -l /tmp/classes.txt
+          fq() { grep -E "\.$1\$" /tmp/classes.txt | head -3 || true; }
           dump() { for c in $(fq "$1"); do echo "===== $c"; javap -cp "$CP" -p "$c" 2>&1 | grep -v 'lambda\$' | head -${2:-200}; done; }
           code() { for c in $(fq "$1"); do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-zA-Z].*\(|invoke|getfield|putfield|getstatic|new |ldc|sipush|bipush|ifn|ifl|ifg|ife|if_' | head -${2:-260}; done; }
-          for n in Spider WallClimberNavigation Blaze SmallFireball Fireball AbstractHurtingProjectile Projectile RangedAttackGoal RangedAttackMob IronGolem Ravager MeshTransformer LayerDefinition EntityTypeTags LeapAtTargetGoal MoveControl Silverfish Endermite MagmaCube Vex Allay; do dump "$n" 160; done
-          for n in 'Blaze\$BlazeAttackGoal' Spider IronGolem RangedAttackGoal SmallFireball MeshTransformer 'Ravager' SnowGolem SpiderModel IronGolemModel BlazeModel SpiderRenderer IronGolemRenderer GhastRenderer GiantMobRenderer WallClimberNavigation; do code "$n" 300; done
+          for n in Spider WallClimberNavigation Blaze Chicken Strider SmallFireball Fireball AbstractHurtingProjectile Projectile RangedAttackGoal RangedAttackMob IronGolem Ravager MeshTransformer LayerDefinition EntityTypeTags LeapAtTargetGoal MoveControl Silverfish Endermite MagmaCube Vex Allay; do dump "$n" 160; done
+          for n in 'Blaze\$BlazeAttackGoal' 'Ravager' Spider IronGolem Chicken RangedAttackGoal SmallFireball MeshTransformer 'Ravager' SnowGolem SpiderModel IronGolemModel BlazeModel SpiderRenderer IronGolemRenderer GhastRenderer GiantMobRenderer WallClimberNavigation; do code "$n" 300; done
           echo "===== FIELDS LivingEntity"
           javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -E 'knockback|causeFallDamage|aiStep|travel|onClimbable|getGravity|getDefaultGravity|setLastHurtByMob|hasLineOfSight|getAttributeValue|isAlive|hurtServer|doHurtTarget|getJumpPower|jumpFromGround|checkFallDamage|calculateFallDamage|getVoicePitch|swing\('
           echo "===== FIELDS Entity"

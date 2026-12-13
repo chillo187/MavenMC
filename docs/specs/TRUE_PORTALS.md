@@ -395,6 +395,10 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
   frustum (own pick from the section grid around the other end; sections the player never saw are compiled by the view,
   2026-12-13), own global shader settings (camera position for terrain), no graph update in that pass, no hand. An oblique near plane (reversed depth) cuts away everything in front of the
   partner portal. The portal surface is then drawn with that picture in screen space (opaque, unlit).
+- Direction (2026-12-13): the view camera keeps the player's place relative to the near portal (`ViewPlace`); between two
+  upright portals with different axes it turns by a quarter, the same turn as travelling (`ExitTurn`), and the cutting
+  plane is the near portal's plane carried over with that turn. Lying ↔ upright pairs get no turn (as when travelling):
+  the view then looks in the player's own direction from the other end.
 - Range (owner decision 2026-12-13, option A): the client only holds the world inside the player's render distance, so
   the view switches on only while the other portal lies inside it minus 2 chunks (`ViewRange`); farther portals stay
   normal. Seeing over any distance (server loads and sends the area around the other end, client keeps a second copy,

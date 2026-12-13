@@ -31,5 +31,8 @@ public repositories.
    at the other end yourself. Option A (owner 2026-12-13): the view only switches on while the other portal lies within
    your render distance minus 2 chunks (render distance 12 → about 160 blocks); farther away the portal stays normal
    purple instead of a half picture.
+   Third fix 2026-12-13 (the real cause of the half window): between portals that face different ways (one along x,
+   one along z) the view now turns by a quarter like the player does when walking through. Test with exactly such a
+   pair: the whole window shows the other side, and stepping left/right no longer switches a visible half.
 2. Travelling between two portals facing different ways (e.g. frequency or network hub): you come out facing the
    opening and walk on out of the portal, not into the frame.

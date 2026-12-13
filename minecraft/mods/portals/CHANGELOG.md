@@ -5,6 +5,8 @@
   itself, also where the player never looked.
 - Portal view (experiment): only shown while the other portal lies inside the player's render distance (minus 2
   chunks); farther portals stay normal instead of showing a half picture.
+- Portal view (experiment): between portals that face different ways only half the window showed the other side
+  (the half switched when stepping left or right); the view now turns with the portals like the player does.
 - Smart Return: walking back through a nether portal leads to the portal you came from, even if another portal is
   closer (TP1).
 - Setting to switch off piglins spawning from nether portals (TP1).

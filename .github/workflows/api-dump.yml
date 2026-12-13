@@ -34,9 +34,8 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          for c in net.minecraft.client.renderer.extract.LevelExtractor net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.SectionOcclusionGraph; do
-            echo "== $c"; javap -cp "$CP" -p -c "$c" > /tmp/c.txt || true
-            grep -nE '^  [a-z].*\(|SectionUpdateRenderState|RenderRegionCache|RenderSectionRegion|isDirty|setNotDirty|setDirty|UNCOMPILED|compileAsync|createRegion|playerChanged|sectionUpdateRenderStates' /tmp/c.txt | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -B1 -E 'SectionUpdateRenderState|RenderRegionCache|RenderSectionRegion|isDirty|setNotDirty|setDirty|UNCOMPILED|compileAsync|createRegion|playerChanged|sectionUpdateRenderStates' | cut -c1-230
-          done
-          for c in net.minecraft.client.renderer.chunk.RenderRegionCache net.minecraft.client.renderer.state.level.SectionUpdateRenderState net.minecraft.client.renderer.chunk.SectionMesh net.minecraft.client.renderer.chunk.CompiledSectionMesh net.minecraft.client.renderer.chunk.RenderSectionRegion; do echo "== $c"; javap -cp "$CP" -p "$c" | cut -c1-230 || true; done
+          javap -cp "$CP" -p -c net.minecraft.client.renderer.extract.LevelExtractor | sed -n '330,400p' | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | cut -c1-200
+          for c in net.minecraft.client.SectionUpdateTracker 'net.minecraft.client.SectionUpdateTracker$SectionDirtyState'; do echo "== $c"; javap -cp "$CP" -p "$c" | cut -c1-230 || true; done
+          javap -cp "$CP" -p net.minecraft.client.renderer.extract.LevelExtractor | grep -iE 'tracker|regioncache|viewArea|LevelRenderer ' 
+          javap -cp "$CP" -p net.minecraft.client.renderer.LevelRenderer | grep -iE 'tracker|SectionUpdate'
           echo "===== END"

@@ -297,6 +297,11 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
         context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(true));
         context.waitTicks(40);
         context.takeScreenshot("true_portals-view-on");
+        // The area behind the second portal lies outside the player's own view here, so vanilla would not rebuild it:
+        // the emerald pillar must still show up in the portal (owner's test 2026-12-13, window cut off / stale).
+        world.getServer().runCommand("fill " + (bx + 1) + " " + y + " " + (z - 4) + " " + (bx + 2) + " " + (y + 4) + " " + (z - 4) + " minecraft:emerald_block");
+        context.waitTicks(40);
+        context.takeScreenshot("true_portals-view-update");
         world.getServer().runCommand("tp @a " + (bx + 2) + " " + y + " " + (z + 7) + " 180 0");
         context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(false));
         context.waitTicks(40);

@@ -407,11 +407,18 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
   warp into the projection. The main picture's finished projection is remembered to place the portal's picture on
   screen; the second picture's cut (oblique plane) is made in its finished projection (`PortalView.levelProjection`).
   The picture's pieces are finer close to the eye (16/8/4 per block) and drawn on the viewer's side only.
-- Settings (owner 2026-12-13: "make the options adjustable in the mod settings"), category "Seeing through portals" in
-  `PortalsConfig` (read on the client): `portalView` (off by default, key J flips and saves it), `viewVeil` 0–100 %
-  (default 25: the portal's own texture drawn thinly over the picture, like Immersive Portals' nether portal overlay),
-  `viewDistance` 2–12 chunks (default 12). Open for the next package: leave out clouds/particles/entities in the
-  picture, half resolution (own proposal, approved as an option).
+- Settings (owner 2026-12-13), category "Seeing through portals" in `PortalsConfig`, read on the client:
+  `viewVeil` – one slider: 0–99 = how strongly the portal's own surface lies over the picture (0 = clear window), 100 =
+  off, portals look and work like in vanilla (no picture, no seamless passage); default 50, so the feature is ON by
+  default where it is supported (owner decision; key J switches between 100 and the last value). `viewDistance` 2–12
+  chunks (default 12). `viewResolution` low/mid/high = the picture is drawn at a quarter/half/full of the screen's
+  width and height and stretched (default high). `viewPlayers`, `viewMobs`, `viewEntities` (items, boats, arrows, ...),
+  `viewEffects` (particles, rain, snow) – all on by default. `viewStats` shows the drawing time at the top left (off).
+- What the picture shows besides blocks (2026-12-13): mobs, players and other entities are collected anew for the
+  camera at the other end (`LevelExtractor.extractVisibleEntities` via invoker, filtered by the settings and by the
+  portal's opening), so a mob behind the other portal is in the picture and does not pop up after walking through; the
+  main picture's list is put back afterwards. Rain and snow are set up around that camera. Still only what the player
+  himself sees: particles, block entities (chests, signs, banners).
 - Seamless passage (owner 2026-12-13: "walking in must feel like walking on in the other place"; Immersive Portals
   does the same): for a player who sees through portals, an upright frequency pair in the same dimension is passed
   without a break. The client moves its own player before a picture is drawn, the moment the eye reaches the entry
@@ -431,8 +438,7 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
   the view switches on only while the other portal lies inside it minus 2 chunks (`ViewRange`); farther portals stay
   normal. Seeing over any distance (server loads and sends the area around the other end, client keeps a second copy,
   like Immersive Portals) is a separate package (option B), not decided yet.
-- Known limits of the test: entities near the other end only if the player also sees them; no particles from the other
-  end; one portal per frame; same dimension only.
+- Known limits of the test: particles and block entities near the other end only if the player also sees them; one portal per frame; same dimension only.
 
 ### TP5a / TP6a – destinations and network (owner 2026-12-12: "build as recommended")
 The designer's row "Destination" (◀ ▶) chooses **Standard** (overworld ↔ nether, same colour, Smart Return, fixed links),

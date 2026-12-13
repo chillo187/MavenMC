@@ -57,6 +57,8 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             world.getServer().runCommand("gamemode creative @a");
             world.getServer().runCommand("difficulty peaceful");
+            // Seeing through portals is on by default; the scenes switch it on where they test it.
+            context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(false));
 
             BlockPos spawn = world.getServer().computeOnServer(server -> player(server.getPlayerList().getPlayers()).blockPosition());
             int y = spawn.getY();
@@ -304,6 +306,21 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             context.takeScreenshot("true_portals-view-veil-" + veil);
         }
+        // A pig behind the second portal, outside the player's own view: it must be in the picture (the game only
+        // collects what the player himself sees), and the settings must take it out and make the picture coarser.
+        world.getServer().runCommand("summon minecraft:pig " + (bx + 1.0) + " " + y + " " + (z - 2.5) + " {NoAI:1b}");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setTestVeil(0));
+        context.waitTicks(20);
+        context.takeScreenshot("true_portals-view-pig");
+        context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withViewMobs(false)
+                .withViewResolution(net.mavenmc.portals.config.PortalsConfig.ViewResolution.LOW)));
+        context.waitTicks(10);
+        context.takeScreenshot("true_portals-view-no-mobs-low");
+        context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withViewMobs(true)
+                .withViewResolution(net.mavenmc.portals.config.PortalsConfig.ViewResolution.HIGH)));
+        world.getServer().runCommand("kill @e[type=minecraft:pig]");
+        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setTestVeil(25));
+        context.waitTicks(10);
         // Nausea warps the whole picture through the projection – the same place where view bobbing moves it while
         // walking. The picture in the portal must warp with its frame ("steady"); "plain" shows the old placement for
         // comparison (owner's test 2026-12-13: the picture swayed in the portal while walking).

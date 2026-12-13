@@ -165,8 +165,11 @@ public final class PortalView {
     private static boolean gRgss;
 
     /** The main frame's global shader settings (from the game's own update; ours are skipped). */
-    public static void rememberSectionTracker(net.minecraft.client.SectionUpdateTracker tracker) {
+    public static void rememberExtraction(net.minecraft.client.renderer.extract.LevelExtractor levelExtractor,
+                                          net.minecraft.client.SectionUpdateTracker tracker, float partial) {
+        extractor = levelExtractor;
         sectionTracker = tracker;
+        extractPartial = partial;
     }
 
     public static void rememberGlobals(GlobalSettingsUniform uniform, int width, int height, double glint, long gameTime, float partial,
@@ -255,13 +258,19 @@ public final class PortalView {
         }
         long start = System.nanoTime();
         RenderTarget mainTarget = gameRenderer.mainRenderTarget();
-        if (target == null || target.width != mainTarget.width || target.height != mainTarget.height) {
+        net.mavenmc.portals.config.PortalsConfig config = TruePortals.config();
+        // The picture can be drawn smaller than the screen (setting "Sharpness of the picture"); it is stretched over the
+        // portal when shown.
+        float scale = config.viewResolution().scale();
+        int width = Math.max(16, Math.round(mainTarget.width * scale));
+        int height = Math.max(16, Math.round(mainTarget.height * scale));
+        if (target == null || target.width != width || target.height != height) {
             if (target != null) {
                 target.destroyBuffers();
             }
             // Same formats as the main target: the level's pipelines are made for them.
             net.mavenmc.portals.client.mixin.RenderTargetAccessor formats = (net.mavenmc.portals.client.mixin.RenderTargetAccessor) mainTarget;
-            target = new TextureTarget("true_portals portal view", mainTarget.width, mainTarget.height, formats.truePortals$colorFormat(),
+            target = new TextureTarget("true_portals portal view", width, height, formats.truePortals$colorFormat(),
                     formats.truePortals$depthFormat());
             if (texture == null) {
                 texture = new PortalViewTexture();
@@ -329,6 +338,7 @@ public final class PortalView {
             // side of the view was cut off (owner's test 2026-12-13). All sections of the grid around the other end that
             // lie in the portal camera's frustum, near ones first.
             collectSections(levelRenderer, camera, minecraft.options.getEffectiveRenderDistance(), window);
+            fillPicture(state, config, delta, window);
             state.cameraRenderState = view;
             // Terrain is placed relative to the camera position in the global shader settings: give the second picture
             // its own copy with the portal camera's position, then switch back.
@@ -336,7 +346,7 @@ public final class PortalView {
             if (globals == null) {
                 globals = new GlobalSettingsUniform();
             }
-            globals.update(gWidth, gHeight, gGlint, gTime, gPartial, gBlur, camera.position(), gRgss);
+            globals.update(width, height, gGlint, gTime, gPartial, gBlur, camera.position(), gRgss);
             // Own projection buffer as well: the main picture writes the shared one again in the same frame, and the
             // graphics card may only draw later (owner's test 2026-12-12: the main world was cut by the portal's plane).
             GameRendererViewAccessor buffers = (GameRendererViewAccessor) gameRenderer;
@@ -360,6 +370,7 @@ public final class PortalView {
                 mainGlobals = null;
             }
             state.cameraRenderState = main;
+            restorePicture(state, main);
             LevelRenderer levelRenderer = minecraft.levelRenderer;
             levelRenderer.visibleSections().clear();
             levelRenderer.visibleSections().addAll(visibleBackup);
@@ -377,6 +388,88 @@ public final class PortalView {
         totalNanos += lastNanos;
         frames++;
     }
+
+    /**
+     * What is drawn in the picture besides the world's blocks (settings "Show ... in the picture"): the game only
+     * collects the mobs, players and things the player himself can see, so they are collected anew for the camera at the
+     * other end – otherwise a mob standing behind the other portal would only appear after walking through. Rain and
+     * snow are set up around that camera as well. The main picture's own lists are put back afterwards.
+     */
+    private static void fillPicture(LevelRenderState state, net.mavenmc.portals.config.PortalsConfig config, DeltaTracker delta,
+                                    ViewWindow window) {
+        entityBackup.clear();
+        entityBackup.addAll(state.entityRenderStates);
+        entityCountBackup = state.lastEntityRenderStateCount;
+        outlinesBackup = state.shouldShowEntityOutlines;
+        pictureChanged = true;
+        state.entityRenderStates.clear();
+        state.shouldShowEntityOutlines = false;
+        if (extractor != null && (config.viewPlayers() || config.viewMobs() || config.viewEntities())) {
+            ((net.mavenmc.portals.client.mixin.LevelExtractorInvoker) extractor).truePortals$extractVisibleEntities(camera,
+                    camera.getCullFrustum(), delta, state);
+            state.entityRenderStates.removeIf(entity -> {
+                boolean wanted = entity instanceof net.minecraft.client.renderer.entity.state.AvatarRenderState ? config.viewPlayers()
+                        : entity instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState ? config.viewMobs()
+                        : config.viewEntities();
+                if (!wanted || window == null) {
+                    return !wanted;
+                }
+                // Only what can be seen through the opening.
+                double half = entity.boundingBoxWidth / 2.0 + 0.5;
+                return !window.touches(entity.x - half, entity.y - 0.5, entity.z - half, entity.x + half,
+                        entity.y + entity.boundingBoxHeight + 0.5, entity.z + half);
+            });
+        }
+        particleBackup.clear();
+        if (!config.viewEffects()) {
+            particleBackup.addAll(state.particlesRenderState.particles);
+            state.particlesRenderState.particles.clear();
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        weatherChanged = !state.weatherRenderState.rainColumns.isEmpty() || !state.weatherRenderState.snowColumns.isEmpty()
+                || state.weatherRenderState.intensity > 0;
+        if (weatherChanged) {
+            state.weatherRenderState.reset();
+            if (config.viewEffects()) {
+                minecraft.levelRenderer.weatherEffectRenderer().extractRenderState(minecraft.level, extractPartial, camera.position(),
+                        state.weatherRenderState);
+            }
+        }
+    }
+
+    private static void restorePicture(LevelRenderState state, CameraRenderState main) {
+        if (!pictureChanged) {
+            return;
+        }
+        pictureChanged = false;
+        state.entityRenderStates.clear();
+        state.entityRenderStates.addAll(entityBackup);
+        entityBackup.clear();
+        state.lastEntityRenderStateCount = entityCountBackup;
+        state.shouldShowEntityOutlines = outlinesBackup;
+        if (!particleBackup.isEmpty()) {
+            state.particlesRenderState.particles.addAll(particleBackup);
+            particleBackup.clear();
+        }
+        if (weatherChanged) {
+            Minecraft minecraft = Minecraft.getInstance();
+            state.weatherRenderState.reset();
+            if (minecraft.level != null) {
+                minecraft.levelRenderer.weatherEffectRenderer().extractRenderState(minecraft.level, extractPartial, main.pos,
+                        state.weatherRenderState);
+            }
+        }
+    }
+
+    private static final List<net.minecraft.client.renderer.entity.state.EntityRenderState> entityBackup = new ArrayList<>();
+    private static final List<net.minecraft.client.renderer.state.level.ParticleGroupRenderState> particleBackup = new ArrayList<>();
+    private static int entityCountBackup;
+    private static boolean outlinesBackup;
+    private static boolean pictureChanged;
+    private static boolean weatherChanged;
+    /** The game's level extractor and the partial tick of this picture's extraction (from the extractor mixin). */
+    private static net.minecraft.client.renderer.extract.LevelExtractor extractor;
+    private static float extractPartial;
 
     /** Draws the surface of the shown portal with the second picture (level submit phase of the main picture). */
     public static void collect(LevelRenderContext context) {

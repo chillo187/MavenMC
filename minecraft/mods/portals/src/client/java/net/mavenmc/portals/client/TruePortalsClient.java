@@ -25,6 +25,8 @@ public final class TruePortalsClient implements ClientModInitializer {
     public static final net.minecraft.client.KeyMapping.Category KEY_CATEGORY =
             net.minecraft.client.KeyMapping.Category.register(net.mavenmc.portals.TruePortals.id("portals"));
     /** Portal view feasibility test: switches the view through portals on and off (J; Iris uses O). */
+    /** The veil strength key J goes back to after switching seeing through portals off. */
+    private static int lastVeil = net.mavenmc.portals.config.PortalsConfig.DEFAULTS.viewVeil();
     public static final net.minecraft.client.KeyMapping VIEW_KEY = new net.minecraft.client.KeyMapping("key.true_portals.view",
             com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD, com.mojang.blaze3d.platform.InputConstants.KEY_J, KEY_CATEGORY);
 
@@ -73,16 +75,21 @@ public final class TruePortalsClient implements ClientModInitializer {
                 (payload, context) -> net.mavenmc.portals.client.view.PortalView.accept(payload));
         LevelRenderEvents.COLLECT_SUBMITS.register(net.mavenmc.portals.client.view.PortalView::collect);
         net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(VIEW_KEY);
-        net.mavenmc.portals.client.view.PortalView.setEnabled(TruePortals.config().portalView());
+        net.mavenmc.portals.client.view.PortalView.setEnabled(TruePortals.config().seesThroughPortals());
         net.mavenmc.portals.view.Seamless.clientCheck(net.mavenmc.portals.client.view.PortalSeamless::applies);
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> net.mavenmc.portals.client.view.PortalSeamless.reset());
         ClientTickEvents.END_CLIENT_TICK.register(net.mavenmc.portals.client.view.PortalSeamless::tick);
-        TruePortals.managedConfig().addListener(config -> net.mavenmc.portals.client.view.PortalView.setEnabled(config.portalView()));
+        TruePortals.managedConfig().addListener(config -> net.mavenmc.portals.client.view.PortalView.setEnabled(config.seesThroughPortals()));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (VIEW_KEY.consumeClick()) {
-                // The key flips the setting "See through portals" (saved, same switch as in the mod settings).
+                // The key moves the slider "Portal surface over the picture" between OFF (100) and the value used before.
                 net.mavenmc.portals.config.PortalsConfig current = TruePortals.config();
-                TruePortals.managedConfig().save(current.withPortalView(!current.portalView()));
+                if (current.seesThroughPortals()) {
+                    lastVeil = current.viewVeil();
+                    TruePortals.managedConfig().save(current.withViewVeil(net.mavenmc.portals.config.PortalsConfig.VIEW_OFF));
+                } else {
+                    TruePortals.managedConfig().save(current.withViewVeil(lastVeil));
+                }
                 boolean on = net.mavenmc.portals.client.view.PortalView.enabled();
                 if (client.player != null) {
                     client.player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
@@ -96,7 +103,7 @@ public final class TruePortalsClient implements ClientModInitializer {
         LevelRenderEvents.COLLECT_SUBMITS.register(GhostRenderer::collect);
         HudElementRegistry.addLast(TruePortals.id("blueprint_placement"), BlueprintPlacement::hud);
         HudElementRegistry.addLast(TruePortals.id("portal_view"), (graphics, delta) -> {
-            if (net.mavenmc.portals.client.view.PortalView.lastMillis() > 0) {
+            if (TruePortals.config().viewStats() && net.mavenmc.portals.client.view.PortalView.lastMillis() > 0) {
                 net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
                 graphics.text(mc.font, net.minecraft.network.chat.Component.translatable("true_portals.view.stats",
                         String.format("%.1f", net.mavenmc.portals.client.view.PortalView.lastMillis()),

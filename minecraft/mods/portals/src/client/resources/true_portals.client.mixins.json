@@ -8,6 +8,7 @@
     "GameRendererViewMixin",
     "GlobalSettingsViewMixin",
     "HudMixin",
+    "LevelExtractorInvoker",
     "LevelExtractorViewMixin",
     "LevelLoadingScreenMixin",
     "LevelRendererViewAccessor",

@@ -23,6 +23,6 @@ public abstract class LevelExtractorViewMixin {
 
     @Inject(method = "extract", at = @At("HEAD"))
     private void truePortals$rememberTracker(DeltaTracker delta, Camera camera, float partial, CallbackInfo ci) {
-        PortalView.rememberSectionTracker(sectionUpdateTracker);
+        PortalView.rememberExtraction((LevelExtractor) (Object) this, sectionUpdateTracker, partial);
     }
 }

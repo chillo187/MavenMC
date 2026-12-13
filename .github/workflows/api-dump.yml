@@ -34,9 +34,15 @@ jobs:
           CJ=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/particle/PortalParticle.class" && echo "{}"' | head -1)
           echo "CJ=$CJ"; CP="$CP:$CJ"
           echo "===== FAPIR"
-          for c in net.minecraft.client.Camera net.minecraft.client.renderer.state.level.CameraRenderState net.minecraft.client.renderer.culling.Frustum; do echo "== $c"; javap -cp "$CP" -p "$c" | cut -c1-260 || true; done
-          echo "== extractRenderState"
-          javap -cp "$CP" -p -c net.minecraft.client.Camera | awk 'index($0,"void extractRenderState("){p=1} p&&/^$/{p=0} p' | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -E 'Field|Method' | cut -c1-200
-          echo "== setRotation"
-          javap -cp "$CP" -p -c net.minecraft.client.Camera | awk 'index($0," setRotation("){p=1} p&&/^$/{p=0} p' | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -E 'Field|Method|ldc|setRotation' | cut -c1-200
+          javap -cp "$CP" -p -c net.minecraft.client.renderer.GameRenderer > /tmp/gr.txt
+          echo "== renderLevel"
+          awk 'index($0," void renderLevel("){p=1} p&&/^$/{p=0} p' /tmp/gr.txt | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -E 'renderLevel|Field|Method|ldc|fmul|fdiv' | cut -c1-210
+          echo "== bob"
+          for m in bobView bobHurt; do awk -v m=" $m(" 'index($0,m){p=1} p&&/^$/{p=0} p' /tmp/gr.txt | sed -E 's/#[0-9]+(, *[0-9]+)? +//; s/\/\/ //' | grep -E "$m|Field|Method|ldc|fmul|fneg|fadd|fsub" | cut -c1-210; done
+          echo "== GR methods"
+          javap -cp "$CP" -p net.minecraft.client.renderer.GameRenderer | grep -iE 'bob|nausea|spin|projection|renderLevel|Matrix' | cut -c1-230
+          echo "== LR"
+          javap -cp "$CP" -p net.minecraft.client.renderer.LevelRenderer | grep -E 'Pass\(|void render\(|Cloud|Particle|Weather|Sky' | cut -c1-260
+          echo "== LRS"
+          javap -cp "$CP" -p net.minecraft.client.renderer.state.level.LevelRenderState | cut -c1-200
           echo "===== END"

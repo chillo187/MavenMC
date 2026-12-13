@@ -172,10 +172,13 @@ public final class PortalView {
         Vec3 eye = gameRenderer.mainCamera().position();
         ViewLinksPayload.Link best = null;
         double bestDistance = RANGE * RANGE;
+        int renderDistance = minecraft.options.getEffectiveRenderDistance();
         for (ViewLinksPayload.Link link : links) {
             AABB box = aabb(link.from());
             double distance = box.getCenter().distanceToSqr(eye);
-            if (distance < bestDistance && main.cullFrustum.isVisible(box)) {
+            Vec3 other = aabb(link.to()).getCenter();
+            if (distance < bestDistance && main.cullFrustum.isVisible(box)
+                    && net.mavenmc.portals.view.ViewRange.reachable(eye.x, eye.z, other.x, other.z, renderDistance)) {
                 best = link;
                 bestDistance = distance;
             }

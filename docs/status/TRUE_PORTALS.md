@@ -28,6 +28,8 @@ public repositories.
    `.\gradlew.bat :mods:portals:runClient`;
    compare the FPS (F3) with on and off, also with several chunks render distance.
    Since 2026-12-13 (second fix) the whole window shows the other side, also from the side and when you never looked
-   at the other end yourself (before: cut off at a line, only sky). Limit: the other portal must lie within your render distance.
+   at the other end yourself. Option A (owner 2026-12-13): the view only switches on while the other portal lies within
+   your render distance minus 2 chunks (render distance 12 → about 160 blocks); farther away the portal stays normal
+   purple instead of a half picture.
 2. Travelling between two portals facing different ways (e.g. frequency or network hub): you come out facing the
    opening and walk on out of the portal, not into the frame.

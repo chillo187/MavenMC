@@ -392,9 +392,13 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
 - How (compared with Immersive Portals 1.21.1, same principle, adapted to the 26.3 renderer): before the level picture,
   `GameRenderer.renderLevel` draws the level a second time into an own render target – camera shifted by the portal
   offset (state = copy of the main camera state with own position, frustum and projection), own section list for that
-  frustum from the same occlusion graph, own global shader settings (camera position for terrain), no section compiling
-  and no graph update in that pass, no hand. An oblique near plane (reversed depth) cuts away everything in front of the
+  frustum (own pick from the section grid around the other end; sections the player never saw are compiled by the view,
+  2026-12-13), own global shader settings (camera position for terrain), no graph update in that pass, no hand. An oblique near plane (reversed depth) cuts away everything in front of the
   partner portal. The portal surface is then drawn with that picture in screen space (opaque, unlit).
+- Range (owner decision 2026-12-13, option A): the client only holds the world inside the player's render distance, so
+  the view switches on only while the other portal lies inside it minus 2 chunks (`ViewRange`); farther portals stay
+  normal. Seeing over any distance (server loads and sends the area around the other end, client keeps a second copy,
+  like Immersive Portals) is a separate package (option B), not decided yet.
 - Known limits of the test: entities near the other end only if the player also sees them; no particles from the other
   end; one portal per frame; same dimension only; no teleport-seamless walking.
 

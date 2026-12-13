@@ -268,13 +268,14 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
     }
 
     /**
-     * Portal view feasibility test (owner 2026-12-12): two portals with the same frequency 50 blocks apart; behind the
+     * Portal view feasibility test (owner 2026-12-12): two portals with the same frequency 30 blocks apart; behind the
      * second one stands a gold wall with a diamond pillar. Looking at the first portal must show that wall.
      */
     private static void portalView(ClientGameTestContext context, TestSingleplayerContext world, BlockPos spawn) {
         int y = spawn.getY();
         int ax = spawn.getX() - 20;
-        int bx = spawn.getX() + 30;
+        // 30 blocks apart: the game test runs with render distance 5, and the view needs the other end inside it.
+        int bx = spawn.getX() + 10;
         int z = spawn.getZ() - 30;
         world.getServer().runCommand("forceload add " + ax + " " + z + " " + bx + " " + z);
         context.waitTicks(20);

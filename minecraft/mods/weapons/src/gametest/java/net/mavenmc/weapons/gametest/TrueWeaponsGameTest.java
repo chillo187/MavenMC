@@ -316,7 +316,7 @@ public final class TrueWeaponsGameTest {
             String bowName, double d, int draw) {
         player.snapTo(base.x, base.y, base.z, 0, 0);
         player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
-        Mob husk = EntityType.HUSK.create(level, EntitySpawnReason.COMMAND);
+        Mob husk = (Mob) BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk")).create(level, EntitySpawnReason.COMMAND);
         husk.setNoAi(true);
         husk.setNoGravity(true);
         husk.snapTo(base.x, base.y, base.z + d, 0, 0);

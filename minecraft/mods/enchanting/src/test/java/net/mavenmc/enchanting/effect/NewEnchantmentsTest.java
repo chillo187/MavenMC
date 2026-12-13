@@ -17,9 +17,9 @@ class NewEnchantmentsTest {
 
     @Test
     void freezeAddsUpToFullyFrozenAndNeverLowers() {
-        assertEquals(60, Freeze.frozenTicks(0, 60, 140));
-        assertEquals(140, Freeze.frozenTicks(100, 60, 140));
-        assertEquals(200, Freeze.frozenTicks(200, 60, 140));
+        assertEquals(60, EffectMath.frozenTicks(0, 60, 140));
+        assertEquals(140, EffectMath.frozenTicks(100, 60, 140));
+        assertEquals(200, EffectMath.frozenTicks(200, 60, 140));
     }
 
     @Test
@@ -34,10 +34,10 @@ class NewEnchantmentsTest {
 
     @Test
     void quickdrawScalesTicks() {
-        assertEquals(10, Quickdraw.scaled(10, 0));
-        assertEquals(12, Quickdraw.scaled(10, 1));
-        assertEquals(13, Quickdraw.scaled(10, 2));
-        assertEquals(0, Quickdraw.scaled(0, 2));
+        assertEquals(10, EffectMath.quickdrawTicks(10, 0));
+        assertEquals(12, EffectMath.quickdrawTicks(10, 1));
+        assertEquals(13, EffectMath.quickdrawTicks(10, 2));
+        assertEquals(0, EffectMath.quickdrawTicks(0, 2));
     }
 
     @Test

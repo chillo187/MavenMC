@@ -64,6 +64,18 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
             require(sword.stream().noneMatch(line -> line.contains("Increases attack damage.")), "sword: no description without Shift", sword);
             require(sword.stream().anyMatch(line -> line.contains("Hold Shift")), "sword: Shift hint", sword);
 
+            // E6: a book with a new enchantment shows its name and short description.
+            List<String> frostbite = context.computeOnClient(client -> {
+                Holder<Enchantment> holder = client.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                        .getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT, net.mavenmc.enchanting.TrueEnchanting.id("frostbite")));
+                return EnchantmentHelper.createBook(new EnchantmentInstance(holder, 2))
+                        .getTooltipLines(Item.TooltipContext.of(client.level), client.player, TooltipFlag.NORMAL)
+                        .stream().map(Component::getString).toList();
+            });
+            LOGGER.info("[client-gametest] frostbite book tooltip: {}", frostbite);
+            require(frostbite.stream().anyMatch(line -> line.equals("Frostbite II")), "new enchantment: name", frostbite);
+            require(frostbite.stream().anyMatch(line -> line.contains("Hits freeze and slow the target.")), "new enchantment: description", frostbite);
+
             // E2: the enchanting table screen with our changes opens and draws (loads the screen mixin).
             context.runOnClient(client -> client.gui.setScreen(new EnchantmentScreen(new EnchantmentMenu(0, client.player.getInventory()),
                     client.player.getInventory(), Component.translatable("container.enchant"))));

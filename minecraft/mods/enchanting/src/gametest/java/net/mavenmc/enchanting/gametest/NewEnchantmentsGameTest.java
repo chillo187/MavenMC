@@ -57,6 +57,8 @@ public final class NewEnchantmentsGameTest {
 
     private static ServerPlayer player(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        // Survival: mobs never target creative players.
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 2, 4.5)));
         return player;
     }

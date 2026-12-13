@@ -24,12 +24,7 @@ public record Freeze(LevelBasedValue duration) implements EnchantmentEntityEffec
             return;
         }
         int added = Math.max(0, Math.round(duration.calculate(enchantmentLevel)));
-        entity.setTicksFrozen(frozenTicks(entity.getTicksFrozen(), added, entity.getTicksRequiredToFreeze()));
-    }
-
-    /** The new frozen ticks: added to the current ones, never above fully frozen, never lowered. */
-    public static int frozenTicks(int current, int added, int fullyFrozen) {
-        return Math.max(current, Math.min(fullyFrozen, current + added));
+        entity.setTicksFrozen(EffectMath.frozenTicks(entity.getTicksFrozen(), added, entity.getTicksRequiredToFreeze()));
     }
 
     @Override

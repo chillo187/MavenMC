@@ -156,6 +156,15 @@ public final class TrueEnchantingGameTest {
         helper.succeed();
     }
 
+    private static String recompute(EnchantmentMenu menu) {
+        menu.slotsChanged(((net.mavenmc.enchanting.mixin.EnchantmentMenuAccessor) menu).trueEnchanting$enchantSlots());
+        return java.util.Arrays.toString(menu.costs);
+    }
+
+    private static TableItems tableItemsAt(GameTestHelper helper, BlockPos pos) {
+        return helper.getLevel().getBlockEntity(pos) instanceof TableItemsHolder holder ? holder.trueEnchanting$items() : null;
+    }
+
     private static TableItems tableItems(GameTestHelper helper) {
         BlockEntity table = helper.getLevel().getBlockEntity(helper.absolutePos(new BlockPos(1, 1, 1)));
         check(table instanceof TableItemsHolder, "enchanting table has no kept slots");
@@ -187,7 +196,10 @@ public final class TrueEnchantingGameTest {
         check(menu.costs[2] <= 8, "without shelves the third offer is at most 8, is " + java.util.Arrays.toString(menu.costs)
                 + " chosen=" + holder.trueEnchanting$chosenShelves().get() + " max=" + holder.trueEnchanting$maxShelves().get()
                 + " levelChoice=" + net.mavenmc.enchanting.TrueEnchanting.config().levelChoice()
-                + " open=" + (player.containerMenu == menu) + " item=" + menu.getSlot(0).getItem());
+                + " open=" + (player.containerMenu == menu) + " item=" + menu.getSlot(0).getItem()
+                + " shelvesFor15=" + LevelChoice.shelvesForOffers(menu, 15)
+                + " sameSlots=" + (((net.mavenmc.enchanting.mixin.EnchantmentMenuAccessor) menu).trueEnchanting$enchantSlots() == tableItemsAt(helper, table))
+                + " afterSlotsChanged=" + recompute(menu));
         check(menu.costs[0] >= 1 && menu.costs[0] <= 3, "first offer without shelves: " + menu.costs[0]);
 
         LevelChoice.choose(player, 99);

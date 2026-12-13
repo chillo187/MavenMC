@@ -35,9 +35,6 @@ jobs:
           dump() { for c in $(fq "$1"); do echo "===== $c"; javap -cp "$CP" -p "$c" 2>&1 | grep -v 'lambda\$' | head -${2:-200}; done; }
           code() { for c in $(fq "$1"); do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-zA-Z].*\(|invoke|getfield|putfield|getstatic|new |ldc|sipush|bipush|ifn|ifl|ifg|ife|if_' | head -${2:-260}; done; }
           set +e
-          for n in MushroomCowMushroomLayer SnowGolemHeadLayer IronGolemFlowerLayer MushroomCowRenderer; do dump "$n" 80; code "$n" 200; done
-          javap -cp "$CP" -p net.minecraft.client.renderer.SubmitNodeCollector | grep -iE 'block|model|order'
-          javap -cp "$CP" -p net.minecraft.client.renderer.OrderedSubmitNodeCollector | grep -iE 'block|model'
-          javap -cp "$CP" -p net.minecraft.client.model.geom.ModelPart | grep -E 'translateAndRotate'
-          javap -cp "$CP" -p net.minecraft.client.renderer.entity.state.LivingEntityRenderState | grep -iE 'block|outline'
+          for n in BlockDisplayContext BlockModelRenderState BlockModelResolver IronGolemRenderer IronGolemRenderState; do dump "$n" 80; done
+          for n in IronGolemRenderer BlockDisplayContext IronGolemRenderState MushroomCowRenderer; do code "$n" 120 | grep -E 'static|BLOCK_DISPLAY|BlockDisplayContext|BlockModelRenderState|flowerBlock|POPPY|<init>|invoke'; done
           exit 0

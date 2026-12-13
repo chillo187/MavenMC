@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AnimationState;
@@ -182,6 +183,15 @@ public class BlossomMoth extends PathfinderMob {
         for (LivingEntity e : near) {
             e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLINDNESS_TICKS, 0), this);
         }
+    }
+
+    /** Sitting on a wall it never takes suffocation damage from it (owner 2026-12-13: moths died on some walls). */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (isClinging() && source.is(DamageTypes.IN_WALL)) {
+            return false;
+        }
+        return super.hurtServer(level, source, amount);
     }
 
     /** A dive hits: the touch hurts and the moth shakes out its pollen cloud. */

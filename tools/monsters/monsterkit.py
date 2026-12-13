@@ -835,7 +835,7 @@ def textures(monster, parts):
 
     # The sheet's darkest tones are its outlines and shadows: lift them to the darkest rock tone.
     floor = min(rock_colours, key=sum)
-    for rows in faces.values():
+    for rows in ([] if getattr(monster, "KEEP_DARK", False) else faces.values()):   # KEEP_DARK: dark contours stay
         for row in rows:
             for i, c in enumerate(row):
                 if c is not None and not lava(c) and sum(c) < sum(floor):

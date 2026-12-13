@@ -16,7 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class RestOnWallGoal extends Goal {
     static final int RANGE = 8;
-    static final double OFF_WALL = 0.32;
+    /** Distance of the moth's middle from the wall: more than half its hitbox, so it never sits inside the wall. */
+    static final double OFF_WALL = 0.46;
     private final BlossomMoth moth;
     private BlockPos air;
     private Direction out;

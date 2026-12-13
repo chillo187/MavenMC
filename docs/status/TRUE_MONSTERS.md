@@ -32,3 +32,5 @@ Not released.
   Root Biters start buried and dig in reliably.
 - 2026-12-13: M5 - moth: petal wings, pointed abdomen, rests on trunks, gives up after 1-3 dives; new Forest Spider
   (vanilla spider subclass with bent legs and a spider thread) and Ghost Stump (asleep by day, root grip).
+- 2026-12-13: M5b - owner feedback: moth off the wall and no suffocation, leaf accents in the wings; spider lower,
+  no leaping, upright when climbing; Ghost Stump without flower, sits by day, dark contours in the texture.

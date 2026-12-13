@@ -14,7 +14,6 @@ import net.mavenmc.monsters.client.magmabeetle.MagmaBeetleModel;
 import net.mavenmc.monsters.client.magmabeetle.MagmaBeetleRenderer;
 import net.mavenmc.monsters.client.magmamonitor.MagmaMonitorModel;
 import net.mavenmc.monsters.client.magmamonitor.MagmaMonitorRenderer;
-import net.mavenmc.monsters.client.mudblaze.MudBlazeLayer;
 import net.mavenmc.monsters.client.mudblaze.MudBlazeRenderer;
 import net.mavenmc.monsters.flameghost.FlameGhosts;
 import net.mavenmc.monsters.lanternslime.LanternSlimes;
@@ -35,7 +34,6 @@ public final class TrueMonstersClient implements ClientModInitializer {
         EntityRendererRegistry.register(FlameGhosts.FLAME_GHOST, FlameGhostRenderer::new);
         ModelLayerRegistry.registerModelLayer(MagmaBeetleModel.LAYER, MagmaBeetleModel::createBodyLayer);
         EntityRendererRegistry.register(MagmaBeetles.MAGMA_BEETLE, MagmaBeetleRenderer::new);
-        ModelLayerRegistry.registerModelLayer(MudBlazeLayer.LAYER, MudBlazeLayer::createBodyLayer);
         EntityRendererRegistry.register(MudBlazes.MUD_BLAZE, MudBlazeRenderer::new);
         EntityRendererRegistry.register(MudBlazes.MUD_BALL, ThrownItemRenderer::new);
         ModelLayerRegistry.registerModelLayer(LanternSlimeModel.LAYER, LanternSlimeModel::createBodyLayer);

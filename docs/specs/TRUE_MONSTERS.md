@@ -79,9 +79,9 @@ Names are working names (owner decides later). Spawning and drops: later (owner)
 
 | Topic | Mud Blaze (Schlamm-Blaze) | Lantern Slime (Laternenschleim) |
 |---|---|---|
-| Owner note | use the original blaze model and change only the texture; earth/mud attack instead of fire | small, green, half see-through, flying, glowing lantern plant slimes; neutral, give light, swarms of up to 3 when several spawn, slow, atmospheric |
-| Model | the vanilla blaze mesh, rendered by the vanilla `BlazeModel` (same parts, texture offsets and animation), plus the picture's flower: two crossed flat planes on the head like a vanilla flower | translucent shell 8 x 10 x 8 with four glowing seed cubes inside, a crown of eight flat leaves, a curled stem on top, two lobes underneath |
-| Texture | read from the picture per texel (head front, four rods, flower; `mud_blaze_concept.json`): grass-topped dirt, white eyes, red flower | painted after the picture in its colours (a night shot with a shader, no turnaround); shell half transparent |
+| Owner note | use the original blaze model and change only the texture; earth/mud attack instead of fire; a vanilla poppy on its head | small, green, half see-through, flying, glowing lantern plant slimes; neutral, give light, swarms of up to 3 when several spawn, slow, atmospheric |
+| Model | the original blaze model (vanilla `BlazeModel` and model layer) plus the vanilla poppy on its head (owner 2026-12-13): the game's own poppy block model, drawn like the iron golem's flower, turning with the head | translucent shell 8 x 10 x 8 with four glowing seed cubes inside, a crown of eight flat leaves, a curled stem on top, two lobes underneath |
+| Texture | read from the picture per texel (head front, four rods; `mud_blaze_concept.json`): grass-topped dirt, white eyes | painted after the picture in its colours (a night shot with a shader, no turnaround); shell half transparent |
 | Rendering | normal light (no blaze glow) | inner parts, glow layer for seeds and lobes, glowing translucent shell (like the vanilla slime's outer layer) |
 | Values | the vanilla blaze's: 20 health, 6 melee, speed 0.23, follow range 48; not immune to fire, does not mind water | 8 health, bump 2, flying speed 0.12 (slow), category ambient |
 | Behaviour | hostile; like the vanilla blaze it hovers, sinks slowly and rises to its target | neutral: whoever hurts one is bumped by it and the Lantern Slimes around it (like bees) for 20 s |

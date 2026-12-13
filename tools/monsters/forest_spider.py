@@ -86,9 +86,6 @@ def build():
         r.box("abdomen", x0, x1, h0 - d, h1 - d, z0, z1, "sprout")
     r.part("head", "body", 0, 12 - d, -2)
     r.box("head", -4, 4, 8 - d, 16 - d, -10, -2, "dirt")
-    for x0, x1, h0, h1, z0, z1 in ((-3, -2, 16, 18, -6, -5), (-4, -3, 17, 18, -6, -5), (2, 3, 16, 18, -5, -4),
-                                   (3, 4, 17, 19, -5, -4)):
-        r.box("head", x0, x1, h0 - d, h1 - d, z0, z1, "sprout")
     r.part("right_fang", "head", -2, 8 - d, -9.5)
     r.box("right_fang", -3, -1, 5 - d, 8 - d, -10.5, -8.5, "fang", skin="fang")
     r.mirror("right_fang", parent="head")

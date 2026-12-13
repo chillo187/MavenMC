@@ -34,3 +34,5 @@ Not released.
   (vanilla spider subclass with bent legs and a spider thread) and Ghost Stump (asleep by day, root grip).
 - 2026-12-13: M5b - owner feedback: moth off the wall and no suffocation, leaf accents in the wings; spider lower,
   no leaping, upright when climbing; Ghost Stump without flower, sits by day, dark contours in the texture.
+- 2026-12-13: M5c - Ghost Stump walks with visible steps and closes its eyes while resting; spider without head
+  sprouts. Open: owner decision on the spider's fall damage.

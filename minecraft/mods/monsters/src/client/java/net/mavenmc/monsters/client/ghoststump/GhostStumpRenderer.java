@@ -9,17 +9,19 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 /**
- * Renders the Ghost Stump: texture read from the owner's concept sheet, a glow layer for its eyes (bright while it is
- * awake, a faint glimmer while it sleeps by day). Only grass grows on its head (owner 2026-12-13: no flower).
+ * Renders the Ghost Stump: texture read from the owner's concept sheet, a glow layer for its eyes while it is awake;
+ * while it sits and rests by day its eyes are closed (a second texture, no glow). Only grass grows on its head (owner 2026-12-13: no flower).
  */
 public class GhostStumpRenderer extends MobRenderer<GhostStump, GhostStumpRenderState, GhostStumpModel> {
     private static final Identifier TEXTURE = TrueMonsters.id("textures/entity/ghost_stump/ghost_stump.png");
     private static final Identifier GLOW = TrueMonsters.id("textures/entity/ghost_stump/ghost_stump_glow.png");
+    /** Resting by day it closes its eyes (owner 2026-12-13). */
+    private static final Identifier SLEEPING = TrueMonsters.id("textures/entity/ghost_stump/ghost_stump_sleeping.png");
 
     public GhostStumpRenderer(EntityRendererProvider.Context context) {
         super(context, new GhostStumpModel(context.bakeLayer(GhostStumpModel.LAYER)), 0.6F);
-        addLayer(new LivingEntityEmissiveLayer<>(this, state -> GLOW, (state, ageInTicks) -> state.awake ? 1.0F : 0.25F,
-                new GhostStumpModel(context.bakeLayer(GhostStumpModel.LAYER)), RenderTypes::entityTranslucentEmissive,
+        addLayer(new LivingEntityEmissiveLayer<>(this, state -> GLOW,
+                (state, ageInTicks) -> eyesClosed(state) ? 0.0F : 1.0F, new GhostStumpModel(context.bakeLayer(GhostStumpModel.LAYER)), RenderTypes::entityTranslucentEmissive,
                 false));
     }
 
@@ -38,8 +40,13 @@ public class GhostStumpRenderer extends MobRenderer<GhostStump, GhostStumpRender
         state.sit = stump.sitAmount(partialTicks);
     }
 
+    /** Its eyes are closed while it sits and rests. */
+    static boolean eyesClosed(GhostStumpRenderState state) {
+        return !state.awake && state.sit > 0.5F;
+    }
+
     @Override
     public Identifier getTextureLocation(GhostStumpRenderState state) {
-        return TEXTURE;
+        return eyesClosed(state) ? SLEEPING : TEXTURE;
     }
 }

@@ -157,4 +157,6 @@ Names are working names (English; German from the sheets in de_de). Spawning and
   (about 12 %) with lower knees, no leaping (runs after its target), drawn upright while it climbs a wall with its
   legs walking, shoots only if the target is still 4+ blocks away; Ghost Stump - no flower, sits down while it is
   peaceful (by day), texture with the sheet's dark contours (eye sockets, furrows, shadows under the moss).
+- **M5c** (2026-12-13, owner feedback): Ghost Stump - bigger, visible steps (legs swing 50 degrees and lift), eyes
+  closed while it sits and rests by day (second texture, no glow); Forest Spider - no sprouts on its head.
 - Later: spawning, drops, settings; next monsters and bosses.

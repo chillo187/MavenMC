@@ -53,12 +53,14 @@ Invent nothing beyond the references; own ideas only labelled "EIGENER VORSCHLAG
   book; everyone at the table shares the same two slots (no duplication); dropped when the table is removed. Server
   setting, default on. Built in E2b.
 - **Descriptions** on the hint (3.1), client setting. Built in E2a.
-- **Choose the enchanting level** (E3, owner: variant a, after the Enchanter of Enhanced Enchanting): the player
-  picks a level between 1 and the table's current maximum (bookshelves); the result is random like a vanilla
-  offer of that level; costs as vanilla for that level. UI (owner 2026-12-12): a small slim slider without text, centred in the free
-  strip above the offers (inset track, green filled part, small button-style knob; drag, click or mouse wheel); it sets the
-  level of the third offer between 3 and what vanilla's third row can reach with the bookshelves (max. 30); the
-  window size stays. Built in E3.
+- **Choose the enchanting level** (E3; owner decision 2026-12-13 replaces variant a): the slider sets how many of
+  the bookshelves around the table count, from 0 up to all (vanilla counts at most 15). All three offers are computed
+  exactly as vanilla would with that many shelves (like covering shelves with torches); costs (1/2/3 levels and
+  lapis), random enchantments and hints stay vanilla. The slider starts at the right end (all shelves = plain
+  vanilla) and is hidden without bookshelves. UI (owner 2026-12-12): a small slim slider without text, centred in
+  the free strip above the offers (inset track, green filled part, small button-style knob; drag, click or mouse
+  wheel); the window size stays. Note: the Enchanter of Enhanced Enchanting is a separate block where a level is
+  typed in; the slider inside the vanilla table is our adaptation. Built in E3, reworked 2026-12-13.
 
 ### 3.3 Grindstone disenchanting (E4, Grind Enchantments)
 - Enchanted item + plain book → enchanted book with all non-curse enchantments at full level; the item stays,
@@ -158,7 +160,7 @@ Enchanter Fix, each enchantment), client game test entering a world (tooltips, s
 
 ## 9. Owner decisions 2026-12-12
 1. Core selection of 22 enchantments: yes. 2. Obtainable like vanilla, curses only from loot: yes.
-3. Keep `auto_smelt` next to the Pickaxe Heater: yes. 4. Level choice: variant (a), the result stays random.
+3. Keep `auto_smelt` next to the Pickaxe Heater: yes. 4. Level choice: the slider sets how many bookshelves count, all three offers follow (2026-12-13, replaces variant a); the result stays random.
 5. Descriptions: books always, equipment on Shift: yes. 6. Grindstone cost 1 level per enchantment: yes.
 7. Enchanter Fix only for non-full blocks: yes. 8. Visible effects: at the end, Fire Aspect/Flame first, then
 frost and optional glow. 9. Anvil: **no** – vanilla stays. 10. Book textures: later. 11. Items stay in the

@@ -51,7 +51,7 @@ public final class TrueEnchanting implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(RulesPayload.TYPE, RulesPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(LevelPayload.TYPE, LevelPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(RerollPayload.TYPE, (payload, context) -> Reroll.reroll(context.player()));
-        ServerPlayNetworking.registerGlobalReceiver(LevelPayload.TYPE, (payload, context) -> LevelChoice.choose(context.player(), payload.level()));
+        ServerPlayNetworking.registerGlobalReceiver(LevelPayload.TYPE, (payload, context) -> LevelChoice.choose(context.player(), payload.shelves()));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, s) ->
                 ServerPlayNetworking.send(handler.getPlayer(), RulesPayload.of(config())));
         ServerLifecycleEvents.SERVER_STARTED.register(s -> server = s);

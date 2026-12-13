@@ -80,7 +80,7 @@
   "true_enchanting.config.grindCost.tooltip": "Experience levels charged per enchantment moved onto the book. Free in creative mode.",
   "true_enchanting.grindstone.cost": "Cost: %s",
   "true_enchanting.config.levelChoice": "Level slider",
-  "true_enchanting.config.levelChoice.tooltip": "A slim slider under the offers picks the level of the third offer, up to what the bookshelves allow. The enchantments stay random.",
+  "true_enchanting.config.levelChoice.tooltip": "A slim slider above the offers sets how many bookshelves count. All three offers change like vanilla with that many shelves. The enchantments stay random.",
   "true_enchanting.config.enchanterFix": "Decorations don't block bookshelves",
   "true_enchanting.config.enchanterFix.tooltip": "Carpets, torches, lanterns, fences and other blocks that are not full blocks no longer block the bookshelves around the enchanting table. Full blocks still do."
 }

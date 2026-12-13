@@ -3,7 +3,7 @@ _Owned by the True Enchanting chat. Only that chat edits this file._
 
 **Current:** 0.1.0 in development. Spec approved 2026-12-12 (`docs/specs/TRUE_ENCHANTING.md`). E0 (mod
 skeleton) in `main`; E1 descriptions reworked after the owner review (short, no values, no max level); E2a (reroll button,
-descriptions on table hints) checked by the owner; E2b (items stay in the table) checked by the owner; E4 (grindstone disenchanting) checked by the owner; E3 (level slider) checked by the owner; E5 (Enchanter Fix) built, owner check pending. Next: E6 new enchantments
+descriptions on table hints) checked by the owner; E2b (items stay in the table) checked by the owner; E4 (grindstone disenchanting) checked by the owner; E3 (level slider) checked by the owner; E5 (Enchanter Fix) built, owner check pending; level slider reworked 2026-12-13 (shelf count, all three offers), owner check pending. Next: E6 new enchantments
 part 1. Not released.
 
 ## Requests to other chats
@@ -29,3 +29,5 @@ part 1. Not released.
 - 2026-12-12: owner checked E4 (shorter cost label done). E3: slim level slider for the third offer, built in game
   after the owner rejected drawn mockups ("must see it in game").
 - 2026-12-12: owner checked E3 (slider smaller, above the offers). E5 Enchanter Fix built (rule: non-full blocks transmit).
+- 2026-12-13: owner review of the slider: it now sets how many bookshelves count (0 to all), all three offers follow
+  vanilla's calculation, it starts at the right end (plain vanilla). Enchanting without lapis only happens in creative (vanilla).

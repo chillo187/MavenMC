@@ -80,7 +80,7 @@
   "true_enchanting.config.grindCost.tooltip": "Erfahrungslevel pro Verzauberung, die auf das Buch wandert. Im Kreativmodus kostenlos.",
   "true_enchanting.grindstone.cost": "Kosten: %s",
   "true_enchanting.config.levelChoice": "Stufen-Regler",
-  "true_enchanting.config.levelChoice.tooltip": "Ein schlanker Regler unter den Angeboten wählt die Stufe des dritten Angebots, bis zu dem, was die Bücherregale erlauben. Die Verzauberungen bleiben zufällig.",
+  "true_enchanting.config.levelChoice.tooltip": "Ein schlanker Regler über den Angeboten stellt ein, wie viele Bücherregale zählen. Alle drei Angebote ändern sich wie in Vanilla mit so vielen Regalen. Die Verzauberungen bleiben zufällig.",
   "true_enchanting.config.enchanterFix": "Deko blockiert keine Regale",
   "true_enchanting.config.enchanterFix.tooltip": "Teppiche, Fackeln, Laternen, Zäune und andere Blöcke, die keine vollen Blöcke sind, blockieren die Bücherregale um den Zaubertisch nicht mehr. Volle Blöcke blockieren weiterhin."
 }

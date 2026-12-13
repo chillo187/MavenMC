@@ -90,6 +90,14 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
                 BlockPos pos = player.blockPosition().relative(player.getDirection().getClockWise(), 2);
                 server.overworld().setBlockAndUpdate(pos, Blocks.ENCHANTING_TABLE.defaultBlockState());
+                // Ten bookshelves, so the slider (how many shelves count) is shown.
+                int shelves = 0;
+                for (BlockPos offset : net.minecraft.world.level.block.EnchantingTableBlock.BOOKSHELF_OFFSETS) {
+                    if (shelves++ == 10) {
+                        break;
+                    }
+                    server.overworld().setBlockAndUpdate(pos.offset(offset), Blocks.BOOKSHELF.defaultBlockState());
+                }
                 player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new EnchantmentMenu(id, inventory,
                         ContainerLevelAccess.create(server.overworld(), pos)), Component.translatable("container.enchant")));
                 player.containerMenu.getSlot(0).set(new ItemStack(Items.DIAMOND_SWORD));

@@ -24,3 +24,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
 - The level slider is smaller and sits centred in the free strip above the offers (owner review).
 - E5: Enchanter Fix – carpets, torches, lanterns, fences and other non-full blocks between the enchanting table
   and its bookshelves no longer block them; full blocks still do (setting).
+- The level slider now sets how many bookshelves count (0 up to all): all three offers change exactly as vanilla
+  with that many shelves, costs stay 1/2/3 levels and lapis; it starts at the right end, so an untouched table is
+  plain vanilla (owner review).

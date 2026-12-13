@@ -599,4 +599,40 @@ public final class TrueCombatGameTest {
                 "heavy and special weapon types are in the kit");
         helper.succeed();
     }
+
+    /** Experiment: arrows at partial draw against a husk close ahead. */
+    @GameTest(maxTicks = 400)
+    public void zzArrowExperiment(GameTestHelper helper) {
+        ServerPlayer player = roller(helper);
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Mob>) net.minecraft.core.registries.BuiltInRegistries
+                .ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("husk"));
+        var husk = helper.spawnWithNoFreeWill(type, 1.5F, 0, 5.5F);
+        husk.setHealth(1000);
+        player.snapTo(husk.getX(), husk.getY(), husk.getZ() - 4.0, 0, 0);
+        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+        player.getInventory().add(new ItemStack(Items.ARROW, 64));
+        int[] draws = {3, 5, 8, 12, 20, 3, 5, 8};
+        int[] step = {0};
+        float[] last = {husk.getHealth()};
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < draws.length; i++) {
+            int index = i;
+            helper.runAfterDelay(5 + i * 40, () -> {
+                ItemStack bow = player.getMainHandItem();
+                player.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+                bow.getItem().releaseUsing(bow, helper.getLevel(), player, bow.getUseDuration(player) - draws[index]);
+                player.stopUsingItem();
+            });
+            helper.runAfterDelay(5 + i * 40 + 35, () -> {
+                float h = husk.getHealth();
+                out.append(" draw").append(draws[index]).append(":").append(last[0] - h);
+                last[0] = h;
+            });
+        }
+        helper.runAfterDelay(5 + draws.length * 40, () -> {
+            org.slf4j.LoggerFactory.getLogger("arrowexp").info("ARROWEXP damage per shot:{}", out);
+            helper.succeed();
+        });
+    }
 }

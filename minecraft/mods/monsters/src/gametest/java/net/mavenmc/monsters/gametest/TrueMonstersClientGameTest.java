@@ -198,9 +198,9 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
                 for (Mob old : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(24))) {
                     old.discard();
                 }
-                float[][] spots = {{-1.2F, 1.3F, 0.0F}, {0.6F, 2.1F, 0.6F}, {1.5F, 1.0F, -0.5F}};
+                float[][] spots = {{-1.3F, 0.9F, 0.0F}, {0.4F, 1.5F, 0.7F}, {1.4F, 1.1F, -0.4F}};
                 for (float[] spot : spots) {
-                    BlockPos pos = player.blockPosition().south(3);
+                    BlockPos pos = player.blockPosition().south(4);
                     LanternSlime slime = LanternSlimes.LANTERN_SLIME.create(player.level(), EntitySpawnReason.COMMAND);
                     if (slime == null) {
                         throw new AssertionError("Lantern Slime could not be created");
@@ -211,6 +211,7 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
                     player.level().addFreshEntity(slime);
                 }
             });
+            context.runOnClient(client -> client.player.setXRot(8.0F));
             context.waitTicks(30);
             dump(context, "lantern-slimes-day");
             world.getServer().runOnServer(server -> server.overworld().broadcastEntityEvent(mob(server),

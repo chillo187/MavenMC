@@ -123,14 +123,14 @@ def paint():
     # make the blaze darker than the picture.
     head = [[_lift(c, 1.08) for c in row] for row in head]
     rod = [[_lift(c, 1.08) for c in row] for row in rod]
-    greens = [c for row in head[:3] for c in row]
+    greens = [c for row in head[:2] for c in row]       # the top face: grass only
     dirt = [c for row in head[5:] for c in row]
     img = Image.new("RGBA", (TEX_W, TEX_H), (0, 0, 0, 0))
 
     def put(x, y, c, a=255):
         img.putpixel((x, y), tuple(c) + (a,))
 
-    eyes = {(1, 4), (2, 4), (5, 4), (6, 4)}
+    eyes = {(1, 3), (2, 3), (5, 3), (6, 3)}       # white and pupil of both eyes (row 3 of the picture)
     regions = mk.face_regions(_box(0, 0, 8, 8, 8))
     for face, (u, v, w, h) in regions.items():
         for b in range(h):

@@ -15,17 +15,21 @@ public final class MagmaMonitorAnimations {
     private static final AnimationChannel.Interpolation SMOOTH = AnimationChannel.Interpolations.CATMULLROM;
     private static final AnimationChannel.Interpolation LINEAR = AnimationChannel.Interpolations.LINEAR;
 
-    /** Lizard gait: diagonal leg pairs, the body sways sideways, the head stays steady, the tail waves behind. */
+    /**
+     * Lizard gait (owner feedback 2026-12-13): the sprawled legs swing forward and back around the shoulder and lift
+     * the knee while they swing forward; diagonal pairs move together, the body sways, the head stays steady and the
+     * tail waves behind.
+     */
     public static final AnimationDefinition WALK = AnimationDefinition.Builder.withLength(1.0F).looping()
-            .addAnimation("right_front_leg", wave(1.0F, 28, 0, 0, 0.0F))
-            .addAnimation("left_hind_leg", wave(1.0F, 28, 0, 0, 0.0F))
-            .addAnimation("left_front_leg", wave(1.0F, 28, 0, 0, 0.5F))
-            .addAnimation("right_hind_leg", wave(1.0F, 28, 0, 0, 0.5F))
-            .addAnimation("body", wave(1.0F, 0, 4, 0, 0.0F))
-            .addAnimation("head", wave(1.0F, 0, -4, 0, 0.0F))
-            .addAnimation("tail", wave(1.0F, 0, -7, 0, 0.1F))
-            .addAnimation("tail_mid", wave(1.0F, 0, -9, 0, 0.2F))
-            .addAnimation("tail_tip", wave(1.0F, 0, -11, 0, 0.3F))
+            .addAnimation("right_front_leg", stride(-1, 0.0F))
+            .addAnimation("left_hind_leg", stride(1, 0.0F))
+            .addAnimation("left_front_leg", stride(1, 0.5F))
+            .addAnimation("right_hind_leg", stride(-1, 0.5F))
+            .addAnimation("body", wave(1.0F, 0, 5, 0, 0.0F))
+            .addAnimation("head", wave(1.0F, 0, -5, 0, 0.0F))
+            .addAnimation("tail", wave(1.0F, 0, -8, 0, 0.1F))
+            .addAnimation("tail_mid", wave(1.0F, 0, -10, 0, 0.2F))
+            .addAnimation("tail_tip", wave(1.0F, 0, -12, 0, 0.3F))
             .build();
 
     /** Calm breathing: the body rises and sinks, the head nods a little, the tail sways slowly. */
@@ -93,6 +97,25 @@ public final class MagmaMonitorAnimations {
 
     private static AnimationChannel rotation(Keyframe... keyframes) {
         return new AnimationChannel(AnimationChannel.Targets.ROTATION, keyframes);
+    }
+
+    private static final float STRIDE_SWING = 22.0F;
+    private static final float STRIDE_LIFT = 14.0F;
+
+    /**
+     * One leg's step over a 1 s loop: swing around the vertical axis (the foot moves along the body) and, only while
+     * the foot travels forward, a lift of the knee. side: -1 right leg (model -x), +1 left leg; for both the foot is
+     * furthest back at a quarter of the loop.
+     */
+    private static AnimationChannel stride(int side, float phase) {
+        Keyframe[] keyframes = new Keyframe[17];
+        for (int i = 0; i <= 16; i++) {
+            double t = i / 16.0 - phase;
+            float swing = (float) (-side * STRIDE_SWING * Math.sin(2.0 * Math.PI * t));
+            float lift = (float) (STRIDE_LIFT * Math.max(0.0, Math.sin(2.0 * Math.PI * (t - 0.25))));
+            keyframes[i] = rot(i / 16.0F, 0, swing, -side * lift);
+        }
+        return rotation(keyframes);
     }
 
     /** Looping sine rotation (degrees per axis) with a phase shift as a fraction of the loop. */

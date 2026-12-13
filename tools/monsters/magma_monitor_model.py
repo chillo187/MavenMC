@@ -8,8 +8,25 @@ the head points to -z. Parts: (name, parent, pivot, rotation in radians (x, y, z
 
 TEX_W, TEX_H = 128, 64
 
-# Leg shape shared by all four legs (foot with three claws in front).
-_LEG = [(0, 30, -3, 0, -3, 6, 9, 6), (24, 30, -2.5, 7, -5, 5, 2, 2)]
+# Sprawling lizard legs: a thick upper leg leaves the body sideways and slopes down to the knee/elbow, a slimmer
+# shin stands upright, a flat foot carries three bone claws. KNEE = atan(3/4): the knee sits 4 px out, 3 px down.
+KNEE = 0.6435
+
+
+def _leg(side, prefix, z):
+    """Three parts of one leg; side -1 = right (model -x), +1 = left."""
+    upper_box = (0, 30, -6, -2.5, -2.5, 6, 5, 5) if side < 0 else (0, 30, 0, -2.5, -2.5, 6, 5, 5)
+    return [
+        (prefix + "_leg", "root", (5 * side, 14, z), (0, 0, KNEE * side), [upper_box]),
+        (prefix + "_shin", prefix + "_leg", (5 * side, 0, 0), (0, 0, -KNEE * side), [
+            (22, 30, -2, -1, -2, 4, 6, 4),
+        ]),
+        (prefix + "_foot", prefix + "_shin", (0, 5, 0), (0, 0, 0), [
+            (108, 45, -2.5, 0, -3, 5, 2, 5),          # foot
+            (108, 52, -3, 0.5, -5, 6, 2, 2),         # three big claws
+        ]),
+    ]
+
 
 PARTS = [
     # name, parent, pivot (x, y, z), rotation (x, y, z), boxes
@@ -51,17 +68,14 @@ PARTS = [
         (98, 30, -2, -1.5, 0, 4, 3, 7),
         (104, 0, -1, -1, 7, 2, 2, 3),
     ]),
-    ("right_front_leg", "root", (-9, 15, -3), (0, 0, 0), _LEG),
-    ("left_front_leg", "root", (9, 15, -3), (0, 0, 0), _LEG),
-    ("right_hind_leg", "root", (-9, 15, 9), (0, 0, 0), _LEG),
-    ("left_hind_leg", "root", (9, 15, 9), (0, 0, 0), _LEG),
 ]
+PARTS += _leg(-1, "right_front", -2) + _leg(1, "left_front", -2) + _leg(-1, "right_hind", 9) + _leg(1, "left_hind", 9)
 
 # What each texture region shows (for painting): key = (texU, texV).
 MATERIAL = {
     (0, 0): "scales", (64, 0): "skull", (0, 45): "throat", (64, 18): "snout", (114, 0): "crest", (32, 45): "jaw",
     (114, 18): "horn", (106, 18): "horn_tip", (38, 30): "scales", (70, 30): "scales", (98, 30): "scales",
-    (104, 0): "scales", (0, 30): "leg", (24, 30): "claws", (68, 45): "spike", (104, 5): "spike_tip",
+    (104, 0): "scales", (0, 30): "leg", (22, 30): "shin", (108, 45): "foot", (108, 52): "claw", (68, 45): "spike", (104, 5): "spike_tip",
     (94, 18): "spike", (112, 5): "spike", (84, 45): "scales",
 }
 

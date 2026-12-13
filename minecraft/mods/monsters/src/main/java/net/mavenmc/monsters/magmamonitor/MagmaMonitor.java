@@ -23,6 +23,7 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -31,8 +32,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The Magma Monitor (working name; owner concept sheet "Feuerwaran" 2026-12-12): a basalt lizard with glowing lava
- * cracks. Neutral: it wanders, looks at players and only fights back when hurt – with a bite (ember particles) and a
- * short-range fire breath (flames, sets targets on fire, never sets blocks on fire). Values as recommended to the
+ * cracks. Hostile (owner decision 2026-12-13): it hunts every player it sees and also whoever hurts it – with a bite
+ * (ember particles) and a short-range fire breath (flames, sets targets on fire, never sets blocks on fire). Values as recommended to the
  * owner (2026-12-12): 40 health, bite 7, armour 6, breath every ~8 s for 2.5 s, 5 blocks, 5 s burning.
  */
 public class MagmaMonitor extends Monster {
@@ -84,8 +85,9 @@ public class MagmaMonitor extends Monster {
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-        // Neutral: no target search of its own, only whoever hurt it.
+        // Always aggressive (owner 2026-12-13): fights back when hurt and hunts players it can see.
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
     @Override

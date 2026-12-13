@@ -14,6 +14,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Blocks;
@@ -49,6 +54,35 @@ public final class TrueMonstersGameTest {
                 + monitor.getBbWidth() + " x " + monitor.getBbHeight());
         helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(MagmaMonitors.spawnEgg), MagmaMonitors.MAGMA_MONITOR),
                 "spawn egg does not spawn the Magma Monitor");
+        helper.succeed();
+    }
+
+    /**
+     * Owner decision 2026-12-13: always aggressive. Game-test mock players always count as creative (no mob targets
+     * them), so the test checks the target goals themselves: players on sight, and whoever hurts it.
+     */
+    @GameTest
+    public void magmaMonitorHuntsPlayersOnSight(GameTestHelper helper) {
+        MagmaMonitor monitor = monitor(helper);
+        boolean huntsPlayers = false;
+        boolean fightsBack = false;
+        try {
+            java.lang.reflect.Field field = Mob.class.getDeclaredField("targetSelector");
+            field.setAccessible(true);
+            GoalSelector targets = (GoalSelector) field.get(monitor);
+            java.lang.reflect.Field type = NearestAttackableTargetGoal.class.getDeclaredField("targetType");
+            type.setAccessible(true);
+            for (WrappedGoal wrapped : targets.getAvailableGoals()) {
+                if (wrapped.getGoal() instanceof NearestAttackableTargetGoal<?> goal && type.get(goal) == Player.class) {
+                    huntsPlayers = true;
+                }
+                fightsBack |= wrapped.getGoal() instanceof HurtByTargetGoal;
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("target goals not readable: " + e);
+        }
+        helper.assertTrue(huntsPlayers, "the Magma Monitor does not hunt players");
+        helper.assertTrue(fightsBack, "the Magma Monitor does not fight back");
         helper.succeed();
     }
 

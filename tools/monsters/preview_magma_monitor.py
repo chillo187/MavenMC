@@ -21,9 +21,10 @@ POSES = {
     "bite": {"head": (0, 0, -1.5, -14 * D, 0, 0), "jaw": (0, 0, 0, 32 * D, 0, 0), "body": (0, 0, 1, -3 * D, 0, 0)},
     "breath": {"head": (0, -0.5, -1, -8 * D, 0, 0), "jaw": (0, 0, 0, 35 * D, 0, 0), "body": (0, 1, 1, -3 * D, 0, 0),
                "tail": (0, 0, 0, 10 * D, 0, 0)},
-    "walk": {"right_front_leg": (0, 0, 0, 30 * D, 0, 0), "left_hind_leg": (0, 0, 0, 30 * D, 0, 0),
-             "left_front_leg": (0, 0, 0, -30 * D, 0, 0), "right_hind_leg": (0, 0, 0, -30 * D, 0, 0),
-             "body": (0, 0, 0, 0, 5 * D, 0), "tail": (0, 0, 0, 0, -10 * D, 0), "tail_mid": (0, 0, 0, 0, -12 * D, 0)},
+    # WALK at 0.375 s: right front + left hind travel forward lifted, the other pair pushes back on the ground
+    "walk": {"right_front_leg": (0, 0, 0, 0, 15.6 * D, 9.9 * D), "left_hind_leg": (0, 0, 0, 0, -15.6 * D, -9.9 * D),
+             "left_front_leg": (0, 0, 0, 0, 15.6 * D, 0), "right_hind_leg": (0, 0, 0, 0, -15.6 * D, 0),
+             "body": (0, 0, 0, 0, 3.5 * D, 0), "tail": (0, 0, 0, 0, -8 * D, 0), "tail_mid": (0, 0, 0, 0, -10 * D, 0)},
 }
 
 

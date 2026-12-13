@@ -14,7 +14,9 @@ import net.minecraft.util.Mth;
 
 /**
  * Vanilla-style cuboid model of the Magma Monitor after the owner's concept sheet: blocky basalt lizard with bone
- * horns, dorsal spikes and claws, an opening jaw, a three-part tail and four splayed legs. About 3.6 blocks long.
+ * horns, dorsal spikes and claws, an opening jaw and a three-part tail. Sprawling lizard legs (owner feedback
+ * 2026-12-13): upper leg out of the body side down to the knee, upright shin, flat foot with three big claws.
+ * About 3.6 blocks long.
  * The geometry is generated from tools/monsters/magma_monitor_model.py (same file paints the texture).
  */
 public class MagmaMonitorModel extends EntityModel<MagmaMonitorRenderState> {
@@ -92,22 +94,47 @@ public class MagmaMonitorModel extends EntityModel<MagmaMonitorRenderState> {
                 .texOffs(104, 0).addBox(-1.0F, -1.0F, 7.0F, 2, 2, 3),
                 PartPose.offsetAndRotation(0.0F, 0.5F, 8.0F, -0.1F, 0.0F, 0.0F));
         PartDefinition rightFrontLeg = root.addOrReplaceChild("right_front_leg", CubeListBuilder.create()
-                .texOffs(0, 30).addBox(-3.0F, 0.0F, -3.0F, 6, 9, 6)
-                .texOffs(24, 30).addBox(-2.5F, 7.0F, -5.0F, 5, 2, 2),
-                PartPose.offset(-9.0F, 15.0F, -3.0F));
+                .texOffs(0, 30).addBox(-6.0F, -2.5F, -2.5F, 6, 5, 5),
+                PartPose.offsetAndRotation(-5.0F, 14.0F, -2.0F, 0.0F, 0.0F, -0.6435F));
+        PartDefinition rightFrontShin = rightFrontLeg.addOrReplaceChild("right_front_shin", CubeListBuilder.create()
+                .texOffs(22, 30).addBox(-2.0F, -1.0F, -2.0F, 4, 6, 4),
+                PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.6435F));
+        PartDefinition rightFrontFoot = rightFrontShin.addOrReplaceChild("right_front_foot", CubeListBuilder.create()
+                .texOffs(108, 45).addBox(-2.5F, 0.0F, -3.0F, 5, 2, 5)
+                .texOffs(108, 52).addBox(-3.0F, 0.5F, -5.0F, 6, 2, 2),
+                PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition leftFrontLeg = root.addOrReplaceChild("left_front_leg", CubeListBuilder.create()
-                .texOffs(0, 30).addBox(-3.0F, 0.0F, -3.0F, 6, 9, 6)
-                .texOffs(24, 30).addBox(-2.5F, 7.0F, -5.0F, 5, 2, 2),
-                PartPose.offset(9.0F, 15.0F, -3.0F));
+                .texOffs(0, 30).addBox(0.0F, -2.5F, -2.5F, 6, 5, 5),
+                PartPose.offsetAndRotation(5.0F, 14.0F, -2.0F, 0.0F, 0.0F, 0.6435F));
+        PartDefinition leftFrontShin = leftFrontLeg.addOrReplaceChild("left_front_shin", CubeListBuilder.create()
+                .texOffs(22, 30).addBox(-2.0F, -1.0F, -2.0F, 4, 6, 4),
+                PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.6435F));
+        PartDefinition leftFrontFoot = leftFrontShin.addOrReplaceChild("left_front_foot", CubeListBuilder.create()
+                .texOffs(108, 45).addBox(-2.5F, 0.0F, -3.0F, 5, 2, 5)
+                .texOffs(108, 52).addBox(-3.0F, 0.5F, -5.0F, 6, 2, 2),
+                PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition rightHindLeg = root.addOrReplaceChild("right_hind_leg", CubeListBuilder.create()
-                .texOffs(0, 30).addBox(-3.0F, 0.0F, -3.0F, 6, 9, 6)
-                .texOffs(24, 30).addBox(-2.5F, 7.0F, -5.0F, 5, 2, 2),
-                PartPose.offset(-9.0F, 15.0F, 9.0F));
+                .texOffs(0, 30).addBox(-6.0F, -2.5F, -2.5F, 6, 5, 5),
+                PartPose.offsetAndRotation(-5.0F, 14.0F, 9.0F, 0.0F, 0.0F, -0.6435F));
+        PartDefinition rightHindShin = rightHindLeg.addOrReplaceChild("right_hind_shin", CubeListBuilder.create()
+                .texOffs(22, 30).addBox(-2.0F, -1.0F, -2.0F, 4, 6, 4),
+                PartPose.offsetAndRotation(-5.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.6435F));
+        PartDefinition rightHindFoot = rightHindShin.addOrReplaceChild("right_hind_foot", CubeListBuilder.create()
+                .texOffs(108, 45).addBox(-2.5F, 0.0F, -3.0F, 5, 2, 5)
+                .texOffs(108, 52).addBox(-3.0F, 0.5F, -5.0F, 6, 2, 2),
+                PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition leftHindLeg = root.addOrReplaceChild("left_hind_leg", CubeListBuilder.create()
-                .texOffs(0, 30).addBox(-3.0F, 0.0F, -3.0F, 6, 9, 6)
-                .texOffs(24, 30).addBox(-2.5F, 7.0F, -5.0F, 5, 2, 2),
-                PartPose.offset(9.0F, 15.0F, 9.0F));
+                .texOffs(0, 30).addBox(0.0F, -2.5F, -2.5F, 6, 5, 5),
+                PartPose.offsetAndRotation(5.0F, 14.0F, 9.0F, 0.0F, 0.0F, 0.6435F));
+        PartDefinition leftHindShin = leftHindLeg.addOrReplaceChild("left_hind_shin", CubeListBuilder.create()
+                .texOffs(22, 30).addBox(-2.0F, -1.0F, -2.0F, 4, 6, 4),
+                PartPose.offsetAndRotation(5.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.6435F));
+        PartDefinition leftHindFoot = leftHindShin.addOrReplaceChild("left_hind_foot", CubeListBuilder.create()
+                .texOffs(108, 45).addBox(-2.5F, 0.0F, -3.0F, 5, 2, 5)
+                .texOffs(108, 52).addBox(-3.0F, 0.5F, -5.0F, 6, 2, 2),
+                PartPose.offset(0.0F, 5.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 64);
+
 
     }
 }

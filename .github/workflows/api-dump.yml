@@ -35,27 +35,14 @@ jobs:
           dump() { for c in $(fq "$1"); do echo "===== $c"; javap -cp "$CP" -p "$c" 2>&1 | grep -v 'lambda\$' | head -${2:-200}; done; }
           code() { for c in $(fq "$1"); do echo "===== CODE $c"; javap -cp "$CP" -p -c "$c" 2>&1 | grep -E '^  [a-zA-Z].*\(|invoke|getfield|putfield|getstatic|new |ldc|sipush|bipush|ifn|ifl|ifg|ife|if_' | head -${2:-260}; done; }
           set +e
-          E=net.minecraft.world.entity
-          javap -cp "$CP" -p $E.monster.spider.Spider 2>/dev/null | head -60 || true
-          grep -E '\.Spider$|SpiderModel$|SpiderRenderer$|SpiderEyesLayer$' /tmp/classes.txt
-          for c in $(grep -E '\.Spider$' /tmp/classes.txt); do javap -cp "$CP" -p $c | head -60; done
-          for c in $(grep -E '\.SpiderRenderer$|\.SpiderEyesLayer$' /tmp/classes.txt); do javap -cp "$CP" -p $c | head -30; done
-          javap -cp "$CP" -p net.minecraft.world.item.Items | grep -E ' (STRING|COBWEB)\b'
-          javap -cp "$CP" -p net.minecraft.tags.BlockTags | grep -E ' (LOGS|LOGS_THAT_BURN|LEAVES)\b'
-          javap -cp "$CP" -p net.minecraft.tags.DamageTypeTags | grep -E ' IS_FIRE\b'
-          javap -cp "$CP" -p net.minecraft.sounds.SoundEvents | grep -E ' (CREAKING_[A-Z_]*|WOOD_[A-Z_]*|SPIDER_[A-Z_]*|BAMBOO_WOOD_[A-Z_]*|SWEET_BERRY_BUSH_[A-Z_]*|BIG_DRIPLEAF_[A-Z_]*|HANGING_ROOTS_[A-Z_]*|LLAMA_SPIT)\b'
-          javap -cp "$CP" -p net.minecraft.world.level.block.Blocks | grep -E ' (OXEYE_DAISY|COBWEB|OAK_LOG|HANGING_ROOTS)\b'
-          javap -cp "$CP" -p com.mojang.math.Axis | grep -E 'static|rotation'
-          javap -cp "$CP" -p com.mojang.blaze3d.vertex.PoseStack | grep -E 'mulPose|translate|rotateAround'
-          javap -cp "$CP" -p net.minecraft.core.Direction | grep -E 'toYRot|getStepX|getStepZ|getOpposite|Plane|HORIZONTAL|get2DDataValue|from2DDataValue'
-          javap -cp "$CP" -p net.minecraft.core.Direction\$Plane | grep -E 'HORIZONTAL|iterator|stream'
-          javap -cp "$CP" -p net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile 2>/dev/null | head -20 || true
-          grep -E '\.ThrowableItemProjectile$|\.Snowball$|\.LlamaSpit$' /tmp/classes.txt
-          for c in $(grep -E '\.ThrowableItemProjectile$' /tmp/classes.txt); do javap -cp "$CP" -p $c | head -20; done
-          for c in $(grep -E 'mudblaze' /tmp/classes.txt); do echo $c; done
-          javap -cp "$CP" -p $E.Mob | grep -E 'finalizeSpawn|getMaxSpawnClusterSize'
-          javap -cp "$CP" -p $E.LivingEntity | grep -E 'canBeAffected|addEffect\(|isSensitiveToWater|getArmorValue'
-          javap -cp "$CP" -p net.minecraft.world.level.Level | grep -E 'isDarkOutside|isBrightOutside|isDay\(|isNight\(|getDayTime|getSkyDarken'
-          javap -cp "$CP" -p net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal | grep -E 'public|protected'
-          javap -cp "$CP" -p net.minecraft.world.entity.ai.goal.LeapAtTargetGoal | grep -E 'public'
+          for n in AbstractSkeleton WitherSkeleton Skeleton; do for c in $(grep -E "\.$n\$" /tmp/classes.txt); do echo "== $c"; javap -cp "$CP" -p $c | grep -v lambda; done; done
+          for n in SkeletonModel HumanoidModel SkeletonRenderState HumanoidRenderState ArmedRenderState AbstractSkeletonRenderer HumanoidMobRenderer ItemInHandLayer ArmedModel WitherSkeletonRenderer; do for c in $(grep -E "\.$n\$" /tmp/classes.txt); do echo "== $c"; javap -cp "$CP" -p $c | grep -v lambda | head -60; done; done
+          javap -cp "$CP" -p net.minecraft.world.entity.Mob | grep -E 'populateDefaultEquipment|setDropChance|isSunBurnTick|burnUndead|isSunSensitive|setItemSlot|getMainHandItem|finalizeSpawn|setCanPickUpLoot'
+          javap -cp "$CP" -p net.minecraft.world.entity.LivingEntity | grep -E 'setItemSlot|getMainHandItem|isHolding'
+          javap -cp "$CP" -p net.minecraft.world.item.Items | grep -E ' (BOW|WOODEN_SWORD|ARROW)\b'
+          javap -cp "$CP" -p net.minecraft.world.entity.EquipmentSlot | grep -E 'MAINHAND|OFFHAND'
+          javap -cp "$CP" -p net.minecraft.world.level.ServerLevelAccessor | grep -E 'getCurrentDifficultyAt'
+          javap -cp "$CP" -p net.minecraft.world.level.Level | grep -E 'getCurrentDifficultyAt'
+          javap -cp "$CP" -p net.minecraft.sounds.SoundEvents | grep -E ' (SKELETON_[A-Z_]*|WITHER_SKELETON_[A-Z_]*|EVOKER_FANGS_ATTACK|BIG_DRIPLEAF_TILT_UP|SLIME_SQUISH_SMALL|SLIME_JUMP_SMALL|HONEY_BLOCK_[A-Z]*|MOSS_[A-Z_]*|CHERRY_LEAVES_[A-Z_]*|AZALEA_[A-Z_]*|FLOWERING_AZALEA_[A-Z_]*)\b'
+          javap -cp "$CP" -p net.minecraft.world.effect.MobEffects | grep -E ' (POISON|REGENERATION)\b'
           exit 0

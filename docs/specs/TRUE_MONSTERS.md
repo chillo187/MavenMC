@@ -160,6 +160,23 @@ saddle and harness; it spawns without them.
 | Animations | walk/run (diagonal legs, body sway, tail swing), idle (tail swings slowly, head looks about), spit (head draws back and thrusts, jaw opens); in code: neck lean from 38 degrees (standing, strolling) to 82 degrees (running, flat forward) with the head held level and the body 3 px lower (saddle and rider go down with it), the fan breathing slowly when standing, opening and folding with its steps when walking, folded back and closed up when running |
 | Sounds | armadillo (ambient, hurt, death, step, eating), llama spit, gravel while it digs, horse saddle / saddle unequip |
 
+## 3h. Bosses: Elder Ent and Naga Queen (owner concept sheets 2026-12-13)
+Names from the owner (English; German "Elder-Ent" and "Naga-Queen" in de_de). Owner: models first, further details
+are discussed when the models are done; boss mechanics included, attributes are development's choice. Spawning,
+arenas and drops: later (owner).
+
+| Topic | Elder Ent (Elder-Ent) | Naga Queen (Naga-Queen) |
+|---|---|---|
+| Owner note | a stationary giant tree with an evil face whose eyes and mouth work; it moves its roots and strikes at the player with them, also comes at the player under the ground with an effect on the ground and breaks out next to them, binding them with roots; its weak spot is its face | a giant snake like the Twilight Forest mod's Naga |
+| Look | thick trunk with a face (angry brows in a V, glowing eyes with pupils, nose, upper lip, dark mouth, a lower lip that drops), eight buttress roots with moss, a big crown of red-orange leaves with clumps, six hanging vines (84 cuboids, drawn twice the size: about 6 blocks tall, 6.5 wide) | olive cobra: coil on the ground, neck rising in an S-curve, wide hood, head with five golden horns, glowing yellow eyes, fangs, long red forked tongue (22 cuboids, drawn twice the size: about 3.5 blocks tall, hood 2.75 wide); her body follows as up to 12 segments (each about 0.9 blocks thick, tapering to the tail) |
+| Texture | painted in the sheet's palette (bark furrows, moss on the roots, leaves, vines), eyes glow (glow layer) | painted in the sheet's palette (mottled olive scales, cream belly plates, golden horns), eyes glow |
+| Behaviour | never moves or turns; the eyes follow the target, it blinks every 5 s; roars with its mouth wide open when it first notices a player | as the Twilight Forest Naga: circles her target (3-5 s, 7 blocks out), rears up and hisses (1 s), charges (up to 2 s; a wall ends it); bites a target within 3.5 blocks; gets shorter and slower as she loses health (segments: 12 at full health, at least 3; speed down to 75 %) |
+| Attacks | root strike: target within 7 blocks - the nearest root rises and slams down, the ground cracks along its direction; whoever stands there within 7 blocks (40-degree cone) takes 10 damage and is thrown back (every 2.5 s). Roots under the ground: target 4-28 blocks away - a trail of breaking ground runs to them (0.45 blocks a tick), roots break out at their feet: 4 damage, held fast 3 s, 2 damage a second (every 6 s, one at a time) | bite 8; charge hit 8 and a strong throw back; her body hurts whoever touches it while she fights (4) |
+| Weak spot / damage | hits on the face (a blow aimed at it, an arrow in it) do 1.5 times the damage, hits on the bark a tenth | a hit on any body segment hurts her |
+| Values | 300 health, armour 8, cannot be pushed or knocked back; boss bar (yellow); never despawns | 200 health, armour 6, speed 0.3, knockback resistance 0.8; boss bar (green); never despawns |
+| Animations | idle (crown sways, vines swing), roar (mouth opens, crown shakes); in code: pupils follow, blinking, root strike (rise, slam, settle) | idle (fore-body sways, tongue flicks), slither (while moving), hiss, bite; in code: the neck's S-curve, the head follows the target |
+| Sounds | creaking (ambient, strike, death), creaking heart (hurt), ravager roar, warden impact, roots and rooted dirt, wood hit on the bark | ender dragon growl (hiss, ambient), hurt and death; evoker fangs (bite) |
+
 ## 4. Packages
 - **M1** (2026-12-12): mod skeleton + Magma Monitor complete for the owner's look in game (everything in section 3).
 - **M1b** (2026-12-13, owner feedback): always aggressive, texture closer to the concept (chunky pixels, open cracks,
@@ -208,4 +225,5 @@ saddle and harness; it spawns without them.
   15 % larger); more detail in the face: bigger eye with lid and brow, teeth, mouth line.
 - **M7c** (2026-12-13, owner feedback): it no longer runs from players in creative mode; the rider goes down with the
   saddle when it runs low.
+- **M8** (2026-12-13, owner): bosses Elder Ent and Naga Queen - models and boss mechanics (section 3h).
 - Later: spawning, drops, settings; next monsters and bosses.

@@ -9,7 +9,8 @@ M4 (2026-12-13): Forest Stag, Root Biter and Blossom Moth after the owner's Stec
 the owner's first look (two eyes, female stag, calm butterfly flight, burying fixed); M5 (2026-12-13): moth wings,
 rest on trunks and short pursuit; Forest Spider and Ghost Stump (owner: "check" after M5e); M6 (2026-12-13): Dryad
 (archer / swordswoman) and Carnivorous Plant (owner: "Optimal!" after M6b); M7 (2026-12-13): Frill Lizard, a tameable,
-rideable mount - owner check pending.
+rideable mount (owner feedback M7b/M7c done); M8 (2026-12-13): bosses Elder Ent and Naga Queen - models first, owner
+check pending.
 Not released.
 
 ## Requests to other chats
@@ -49,3 +50,5 @@ Not released.
   without), flees from players who do not sneak, spits, flees and buries itself when attacked.
 - 2026-12-13: M7b - Frill Lizard bigger and longer, face with eye details, teeth and mouth line.
 - 2026-12-13: M7c - Frill Lizard ignores creative players; rider sinks with the saddle while it runs.
+- 2026-12-14: M8 - bosses Elder Ent (stationary tree, working eyes and mouth, root strikes, roots from under the
+  ground, face as weak spot) and Naga Queen (Twilight-Forest-like segmented snake: circle, hiss, charge, bite).

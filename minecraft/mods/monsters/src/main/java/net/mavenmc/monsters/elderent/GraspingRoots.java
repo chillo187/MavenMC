@@ -68,11 +68,11 @@ public class GraspingRoots extends Mob {
         if (!(level() instanceof ServerLevel server)) {
             return;
         }
-        if (age >= GRIP_TICKS || held == null) {
+        if (age >= GRIP_TICKS) {
             discard();
             return;
         }
-        if (held.isAlive() && held.distanceToSqr(this) < HOLD_RANGE * HOLD_RANGE) {
+        if (held != null && held.isAlive() && held.distanceToSqr(this) < HOLD_RANGE * HOLD_RANGE) {
             held.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 255, false, false));
             held.setDeltaMovement(0.0, Math.min(0.0, held.getDeltaMovement().y), 0.0);
             held.needsSync = true;

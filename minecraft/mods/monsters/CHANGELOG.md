@@ -38,6 +38,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   blindness at whoever attacks it and then buries itself and is gone; golden carrots tame it (10 % each); tamed it
   can be ridden - with a saddle it is steered like a horse, without one it throws its rider off after 3 s. Running,
   it stretches its neck flat forward and folds its fan back.
+- M8: two bosses after the owner's concept sheets, each with a boss bar: the Elder Ent - a giant stationary tree
+  with an evil face whose eyes follow you and blink and whose mouth opens; it strikes with its roots, sends roots
+  under the ground that break out at your feet and hold you, and its face is its weak spot; the Naga Queen - a giant
+  cobra with a hood and golden horns whose body follows her as a chain of segments: she circles, hisses, charges and
+  bites, her body hurts on touch and she gets shorter as she loses health.
 ### Changed
 - M7c (owner feedback): the Frill Lizard no longer runs from players in creative mode; its rider goes down with the
   saddle when it runs low over the ground.

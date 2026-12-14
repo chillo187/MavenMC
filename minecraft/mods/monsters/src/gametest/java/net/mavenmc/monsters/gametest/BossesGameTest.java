@@ -34,7 +34,9 @@ public final class BossesGameTest {
     /** Points the player's eyes at a spot. */
     private static void lookAt(Player player, Vec3 at) {
         Vec3 d = at.subtract(player.getEyePosition());
-        player.setYRot((float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90.0F);
+        float yaw = (float) (Mth.atan2(d.z, d.x) * Mth.RAD_TO_DEG) - 90.0F;
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);                     // a living entity looks along its head's turn
         player.setXRot((float) -(Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG));
     }
 

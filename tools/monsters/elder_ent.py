@@ -2,8 +2,8 @@
 
 Owner concept sheet (2026-12-13): a giant stationary tree with an evil face - glowing slanted eyes under angry
 brows, a nose, a frowning open mouth - a thick bark trunk, buttress roots spreading wide with moss on them, a big
-blocky crown of red-orange leaves and green vines hanging from it. Drawn twice the model's size: about 6 blocks tall
-and 6 blocks wide. Owner: its eyes and mouth work (the pupils follow the player, it blinks, it opens its mouth), its
+blocky crown of red-orange leaves and green vines hanging from it. About 9.6 blocks tall and 10 wide (owner 2026-12-14: bigger,
+finer textures - see DETAIL). Owner: its eyes and mouth work (the pupils follow the player, it blinks, it opens its mouth), its
 roots move and strike.
 
   python3 tools/monsters/elder_ent.py                  textures + Java (layer + animations)
@@ -18,13 +18,18 @@ import monsterkit as mk  # noqa: E402
 from monsterkit import View  # noqa: E402
 
 NAME = "elder_ent"
-TEX_W, TEX_H = 256, 256
+TEX_W, TEX_H = 1024, 512
+# Owner 2026-12-14: bigger and less pixelated. The model is built in design pixels (the measurements below) times
+# DETAIL texels, and drawn at RENDER_SCALE: one texel is about a vanilla pixel (3.2 / 3 = 1.07), the tree about
+# 9.6 blocks tall and 10 wide (1.6 times the first version).
+DETAIL = 3
+RENDER_SCALE = 3.2 / DETAIL
 PACKAGE, CLASS = "elderent", "ElderEnt"
 # The sheet's palette.
 BARK_DARK, BARK, BARK_LIGHT, PALE = (68, 48, 41), (112, 79, 60), (170, 141, 107), (184, 163, 117)
 MOSS, MOSS_DARK = (138, 153, 68), (101, 111, 47)
 LEAF, LEAF_DARK, AMBER = (149, 73, 52), (133, 60, 51), (217, 151, 51)
-LEAF_LIGHT, HOLLOW = (178, 92, 58), (30, 20, 16)
+LEAF_LIGHT, HOLLOW = (184, 96, 56), (30, 20, 16)
 EYE, PUPIL = (255, 196, 80), (40, 22, 12)
 
 # Buttress roots spreading from the trunk (angle from the front towards its left, degrees); none straight in front,
@@ -41,8 +46,22 @@ CLUMPS = ((-24, -19, 31, 36, -9, 3), (19, 24, 32, 37, -6, 6), (-13, -4, 29, 33, 
 ROOT_PIVOTS = {}
 
 
+class _Scaled:
+    """A rig taking design pixels: positions and sizes are multiplied by DETAIL."""
+
+    def __init__(self):
+        self.rig = mk.Rig()
+        self.parts, self.by_name = self.rig.parts, self.rig.by_name
+
+    def part(self, name, parent, x, h, z, rot=(0.0, 0.0, 0.0)):
+        return self.rig.part(name, parent, x * DETAIL, h * DETAIL, z * DETAIL, rot)
+
+    def box(self, part, x0, x1, h0, h1, z0, z1, mat):
+        return self.rig.box(part, *[v * DETAIL for v in (x0, x1, h0, h1, z0, z1)], mat)
+
+
 def build():
-    r = mk.Rig()
+    r = _Scaled()
     r.part("body", "root", 0, 0, 0)
     r.box("body", -12, 12, 0, 8, -11, 11, "bark")                       # flared base
     r.box("body", -10, 10, 8, 34, -9, 9, "bark")                        # trunk
@@ -87,7 +106,7 @@ def build():
         r.part(name, "root", px, 0, pz, (0.0, a, 0.0))
         for z0, z1, w, h in ((0, 6, 7, 15), (6, 11, 6, 10), (11, 16, 5, 6), (16, 20, 4, 3)):
             r.box(name, px - w / 2, px + w / 2, 0, h, pz - z1, pz - z0, "root")
-        ROOT_PIVOTS[name] = (px, 24.0, pz)
+        ROOT_PIVOTS[name] = (px * DETAIL, 24.0, pz * DETAIL)
     parts = r.parts
     mk.pack(parts, TEX_W, TEX_H)
     return parts
@@ -118,32 +137,93 @@ def _tone(face, world, tones, cell=1.0, seed="ent"):
     return tones[int(mk.hash01(seed, face, *[math.floor(v / cell) for v in world]) * len(tones))]
 
 
+def _noise(seed, x, y, sx, sy):
+    """Smooth value noise in [0, 1): random values on a grid of sx by sy texels, blended in between."""
+    gx, gy = x / sx, y / sy
+    x0, y0 = math.floor(gx), math.floor(gy)
+    fx, fy = gx - x0, gy - y0
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    v = [[mk.hash01(seed, x0 + i, y0 + j) for i in (0, 1)] for j in (0, 1)]
+    top = v[0][0] + (v[0][1] - v[0][0]) * fx
+    bottom = v[1][0] + (v[1][1] - v[1][0]) * fx
+    return top + (bottom - top) * fy
+
+
+def _uv(face, world):
+    """The two texture directions of a face in model texels: across, and along (up for the sides)."""
+    if face in ("north", "south"):
+        return world[0], world[1]
+    if face in ("east", "west"):
+        return world[2], world[1]
+    return world[0], world[2]
+
+
+def _shade(c, k):
+    return tuple(max(0, min(255, int(v * k))) for v in c)
+
+
+def _bark(face, world, seed="bark"):
+    """Bark: long vertical ridges and dark furrows between them, a few lighter flakes."""
+    u, v = _uv(face, world)
+    if face in ("top", "bottom"):
+        n = _noise(seed + "t", u, v, 3, 3)
+        return _shade(BARK, 0.75 + 0.45 * n)
+    ridge = _noise(seed, u, v, 2.5, 14) * 0.7 + _noise(seed + "2", u, v, 1.2, 5) * 0.3
+    if ridge < 0.32:
+        return _shade(BARK_DARK, 0.8 + ridge)                      # furrow
+    if ridge > 0.72:
+        return BARK_LIGHT if mk.hash01(seed, face, math.floor(u), math.floor(v)) < 0.5 else _shade(BARK_LIGHT, 0.9)
+    return _shade(BARK, 0.85 + 0.35 * (ridge - 0.32))
+
+
+def _leaves(face, world):
+    """Leaves: clusters of red-orange leaves with light edges and dark gaps; dark underneath."""
+    u, v = _uv(face, world)
+    n = _noise("leaf", u, v, 4, 4) * 0.65 + _noise("leaf2", u, v, 1.5, 1.5) * 0.35
+    if face == "bottom":
+        return _shade(LEAF_DARK, 0.55 + 0.4 * n)
+    if face == "top":
+        n = min(0.999, n + 0.12)                                    # the sunlit top is brighter
+    if n < 0.2:
+        return _shade(LEAF_DARK, 0.7)                               # gaps between the clusters
+    if n < 0.38:
+        return LEAF_DARK
+    if n < 0.62:
+        return LEAF
+    if n < 0.84:
+        return LEAF_LIGHT
+    return AMBER if n > 0.92 else (200, 112, 56)
+
+
+def _moss(face, world):
+    u, v = _uv(face, world)
+    n = _noise("moss", u, v, 2.5, 2.5)
+    return MOSS_DARK if n < 0.4 else MOSS if n < 0.8 else (162, 178, 84)
+
+
 def plate(part, box, face, world, palette, rock, hot):
-    if box.mat in ("bark", "brow"):
-        if face in ("top", "bottom"):
-            return _tone(face, world, [BARK, BARK_DARK, BARK_LIGHT])
-        # bark: vertical furrows - each column keeps its tone over a few texels
-        column = math.floor(world[0] if face in ("north", "south") else world[2])
-        tones = [BARK, BARK, BARK_DARK, BARK_LIGHT, BARK]
-        tone = tones[int(mk.hash01("furrow", face, column, math.floor(world[1] / 3)) * len(tones))]
-        if box.mat == "brow":                       # the brows stand out dark over the glowing eyes
-            return _tone(face, world, [BARK_DARK, HOLLOW, BARK_DARK])
-        return tone
+    if box.mat == "bark":
+        return _bark(face, world)
+    if box.mat == "brow":                                           # the brows stand out dark over the glowing eyes
+        return _shade(_bark(face, world, "brow"), 0.55)
     if box.mat == "root":
-        if face == "top" or (face in ("east", "west") and mk.hash01("moss", face, *[math.floor(v) for v in world]) < 0.15):
-            return _tone(face, world, [MOSS, MOSS_DARK, MOSS, BARK])        # moss on the roots, as on the sheet
-        column = math.floor(world[0] if face in ("north", "south") else world[2])
-        return [BARK, BARK_DARK, BARK_LIGHT, BARK][int(mk.hash01("rootbark", face, column) * 4)]
+        u, v = _uv(face, world)
+        if face == "top" and _noise("rootmoss", u, v, 4, 4) > 0.35:
+            return _moss(face, world)                               # moss on the roots, as on the sheet
+        if face in ("east", "west") and _noise("rootmoss2", u, v, 5, 3) > 0.78:
+            return _moss(face, world)
+        return _bark(face, world, "rootbark")
     if box.mat == "leaves":
-        if face == "bottom":
-            return _tone(face, world, [LEAF_DARK, BARK_DARK, LEAF_DARK])
-        return _tone(face, world, [LEAF, LEAF_DARK, LEAF_LIGHT, LEAF, AMBER, LEAF], 2.0)
+        return _leaves(face, world)
     if box.mat == "vine":
-        return _tone(face, world, [MOSS, MOSS_DARK, MOSS_DARK])
+        u, v = _uv(face, world)
+        return _shade(MOSS, 0.7 + 0.5 * _noise("vine", u, v, 1, 3))
     if box.mat == "hollow":
-        return HOLLOW
-    if box.mat == "eye":
-        return EYE
+        u, v = _uv(face, world)
+        return _shade(HOLLOW, 0.8 + 0.4 * _noise("hollow", u, v, 2, 2))
+    if box.mat == "eye":                                            # bright in the middle, deeper amber at the rim
+        rim = abs(abs(world[0]) - 4 * DETAIL) > 1.4 * DETAIL or abs(world[1] - (24.0 - 23 * DETAIL)) > 0.6 * DETAIL
+        return AMBER if rim else EYE
     if box.mat == "pupil":
         return PUPIL
     return None
@@ -177,7 +257,7 @@ def animations():
     for i in range(len(VINES)):
         idle[f"vine{i}"] = {"rot": mk.wave(4.0, (6, 0, 5), i / len(VINES), 12)}
     # Roar: the mouth opens wide, the crown shakes.
-    roar = {"jaw": {"pos": _keys((0, 0, 0, 0), (0.3, 0, -3, 0), (1.6, 0, -3, 0), (2.0, 0, 0, 0))},
+    roar = {"jaw": {"pos": _keys((0, 0, 0, 0), (0.3, 0, -3 * DETAIL, 0), (1.6, 0, -3 * DETAIL, 0), (2.0, 0, 0, 0))},
             "crown": {"rot": _keys((0, 0, 0, 0), (0.3, 3, 0, 2), (0.6, -2, 0, -3), (0.9, 3, 0, 2), (1.2, -2, 0, -2),
                                    (1.6, 1, 0, 1), (2.0, 0, 0, 0))}}
     return [

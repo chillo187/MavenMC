@@ -10,14 +10,18 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
-/** Renders the Elder Ent twice the model's size, with glowing eyes; it blinks now and then. */
+/**
+ * Renders the Elder Ent with glowing eyes; it blinks now and then. Its model has three texels per design pixel
+ * (tools/monsters/elder_ent.py, DETAIL) and is drawn at 3.2 / 3: about 9.6 blocks tall with fine textures (owner
+ * 2026-12-14: bigger and less pixelated).
+ */
 public class ElderEntRenderer extends MobRenderer<ElderEnt, ElderEntRenderState, ElderEntModel> {
     private static final Identifier TEXTURE = TrueMonsters.id("textures/entity/elder_ent/elder_ent.png");
     private static final Identifier GLOW = TrueMonsters.id("textures/entity/elder_ent/elder_ent_glow.png");
-    public static final float SCALE = 2.0F;
+    public static final float SCALE = 3.2F / 3.0F;
 
     public ElderEntRenderer(EntityRendererProvider.Context context) {
-        super(context, new ElderEntModel(context.bakeLayer(ElderEntModel.LAYER)), 3.0F);
+        super(context, new ElderEntModel(context.bakeLayer(ElderEntModel.LAYER)), 4.8F);
         addLayer(new LivingEntityEmissiveLayer<>(this, state -> GLOW, (state, ageInTicks) -> state.blink ? 0.0F : 1.0F,
                 new ElderEntModel(context.bakeLayer(ElderEntModel.LAYER)), RenderTypes::entityTranslucentEmissive,
                 false));
@@ -46,7 +50,7 @@ public class ElderEntRenderer extends MobRenderer<ElderEnt, ElderEntRenderState,
     /** Roots and crown reach far beyond the trunk's hitbox. */
     @Override
     protected AABB getBoundingBoxForCulling(ElderEnt ent, float partialTicks) {
-        return ent.getBoundingBox().inflate(3.5, 0.5, 3.5);
+        return ent.getBoundingBox().inflate(4.5, 0.5, 4.5);
     }
 
     @Override

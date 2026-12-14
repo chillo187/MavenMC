@@ -63,13 +63,13 @@ public final class BossesGameTest {
             ent.setYBodyRot(0.0F);
         }
         Vec3 front = faced.faceCentre().add(faced.forward().scale(2.0));
-        player.setPos(front.x, faced.getY() + 1.4, front.z);
+        player.setPos(front.x, faced.getY() + 2.6, front.z);
         lookAt(player, faced.faceCentre());
         helper.assertTrue(faced.inFace(faced.faceCentre(), 0.0), "the face centre is not on the face");
         float before = faced.getHealth();
         faced.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 10.0F);
         float faceHit = before - faced.getHealth();
-        lookAt(player, barked.position().add(0.0, 5.0, 0.0));        // the trunk above the face
+        lookAt(player, barked.position().add(0.0, 8.5, 0.0));        // the trunk above the face
         before = barked.getHealth();
         barked.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 10.0F);
         float barkHit = before - barked.getHealth();

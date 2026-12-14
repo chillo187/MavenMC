@@ -18,11 +18,11 @@ public final class ElderEnts {
             TrueMonsters.id("elder_ent"));
     public static final ResourceKey<EntityType<?>> ROOTS_KEY = ResourceKey.create(Registries.ENTITY_TYPE,
             TrueMonsters.id("grasping_roots"));
-    /** Hitbox 2.5 x 6 blocks: its trunk with the face up to the crown (roots and crown reach beyond). */
+    /** Hitbox 4 x 9.6 blocks: its trunk with the face up to the crown (roots and crown reach beyond). */
     public static final EntityType<ElderEnt> ELDER_ENT = EntityType.Builder
             .<ElderEnt>of(ElderEnt::new, MobCategory.MONSTER)
-            .sized(2.5F, 6.0F)
-            .eyeHeight(2.9F)
+            .sized(4.0F, 9.6F)
+            .eyeHeight(4.6F)
             .clientTrackingRange(12)
             .build(KEY);
     public static final EntityType<GraspingRoots> GRASPING_ROOTS = EntityType.Builder

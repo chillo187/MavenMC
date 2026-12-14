@@ -64,7 +64,7 @@ public final class ElderEntAnimations {
      */
     public static final AnimationDefinition ROAR = AnimationDefinition.Builder.withLength(2.0F)
             .addAnimation("jaw", position(
-                    p(0.0F, 0.0F, 0.0F, 0.0F), p(0.3F, 0.0F, -3.0F, 0.0F), p(1.6F, 0.0F, -3.0F, 0.0F),
+                    p(0.0F, 0.0F, 0.0F, 0.0F), p(0.3F, 0.0F, -9.0F, 0.0F), p(1.6F, 0.0F, -9.0F, 0.0F),
                     p(2.0F, 0.0F, 0.0F, 0.0F)))
             .addAnimation("crown", rotation(
                     r(0.0F, 0.0F, 0.0F, 0.0F), r(0.3F, 3.0F, 0.0F, 2.0F), r(0.6F, -2.0F, 0.0F, -3.0F),

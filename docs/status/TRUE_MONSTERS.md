@@ -52,3 +52,4 @@ Not released.
 - 2026-12-13: M7c - Frill Lizard ignores creative players; rider sinks with the saddle while it runs.
 - 2026-12-14: M8 - bosses Elder Ent (stationary tree, working eyes and mouth, root strikes, roots from under the
   ground, face as weak spot) and Naga Queen (Twilight-Forest-like segmented snake: circle, hiss, charge, bite).
+- 2026-12-14: M8b - Elder Ent bigger (about 9.6 blocks) with finer textures.

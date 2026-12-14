@@ -38,9 +38,9 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li>it never moves or turns; its eyes follow its target (ElderEntModel), it blinks, it roars with its mouth wide
  * open when it first notices a player;</li>
- * <li>root strike: a target within 7 blocks - the root nearest to them rises and slams down; whoever stands in that
- * direction within 7 blocks takes 10 damage and is thrown back (every 2.5 s);</li>
- * <li>roots under the ground: a target 4-28 blocks away - a trail of breaking ground runs towards them, roots break
+ * <li>root strike: a target within 9 blocks - the root nearest to them rises and slams down; whoever stands in that
+ * direction within 9 blocks takes 10 damage and is thrown back (every 2.5 s);</li>
+ * <li>roots under the ground: a target 6-28 blocks away - a trail of breaking ground runs towards them, roots break
  * out at their feet ({@link GraspingRoots}): 4 damage, held fast for 3 s, 2 damage a second (every 6 s, one at a
  * time);</li>
  * <li>weak spot: hits on its face (melee aimed at it, arrows that strike it) do 1.5 times the damage; hits on the
@@ -56,26 +56,26 @@ public class ElderEnt extends Monster {
     public static final int ROOTS = 8;
     /** Root angles from the front, degrees; the model's roots (tools/monsters/elder_ent.py). */
     static final float[] ROOT_ANGLES = {-157.5F, -112.5F, -67.5F, -22.5F, 22.5F, 67.5F, 112.5F, 157.5F};
-    public static final double SLAM_RANGE = 7.0;
+    public static final double SLAM_RANGE = 9.0;
     public static final int SLAM_HIT_TICK = 12;
     public static final int SLAM_LENGTH = 24;
     static final int SLAM_COOLDOWN = 50;
     static final float SLAM_DAMAGE = 10.0F;
     static final double SLAM_CONE = Math.cos(Math.toRadians(40.0));
-    public static final double BURROW_MIN = 4.0;
+    public static final double BURROW_MIN = 6.0;
     public static final double BURROW_MAX = 28.0;
     static final int BURROW_COOLDOWN = 120;
     static final double BURROW_SPEED = 0.45;
     static final int BURROW_MAX_TICKS = 140;
     public static final float FACE_FACTOR = 1.5F;
     public static final float BARK_FACTOR = 0.1F;
-    /** The face in blocks, relative to the tree's position and facing (model: twice the size, face x -6..6 px,
-     * height 15..27 px, front of the trunk at 9-11 px). */
-    static final double FACE_HALF_WIDTH = 0.8;
-    static final double FACE_BOTTOM = 1.8;
-    static final double FACE_TOP = 3.45;
-    static final double FACE_FRONT_MIN = 0.85;
-    static final double FACE_FRONT_MAX = 1.7;
+    /** The face in blocks, relative to the tree's position and facing (model drawn at 3.2 blocks per 16 design
+     * pixels: face x -6..6 px, height 15..27 px, front of the trunk at 9-11 px; owner 2026-12-14: bigger). */
+    static final double FACE_HALF_WIDTH = 1.28;
+    static final double FACE_BOTTOM = 2.9;
+    static final double FACE_TOP = 5.5;
+    static final double FACE_FRONT_MIN = 1.36;
+    static final double FACE_FRONT_MAX = 2.72;
 
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState roarAnimationState = new AnimationState();
@@ -170,7 +170,7 @@ public class ElderEnt extends Monster {
             if (slamTicks == 0 && slamCooldown <= 0 && distance <= SLAM_RANGE) {
                 startSlam(target);
             } else if (burrowCooldown <= 0 && burrows.isEmpty() && distance >= BURROW_MIN && distance <= BURROW_MAX) {
-                burrows.add(new Burrow(position().add(forward().scale(1.6)), target));
+                burrows.add(new Burrow(position().add(forward().scale(2.6)), target));
                 burrowCooldown = BURROW_COOLDOWN;
                 playSound(SoundEvents.ROOTS_BREAK, 2.0F, 0.6F);
             }
@@ -217,7 +217,7 @@ public class ElderEnt extends Monster {
     private void slamHit(ServerLevel level) {
         Vec3 dir = rootDirection(strikingRoot);
         playSound(SoundEvents.WARDEN_ATTACK_IMPACT, 2.5F, 0.7F);
-        for (double d = 2.0; d <= SLAM_RANGE; d += 1.0) {                // the ground cracks along the strike
+        for (double d = 3.0; d <= SLAM_RANGE; d += 1.0) {                // the ground cracks along the strike
             Vec3 p = position().add(dir.scale(d));
             BlockState ground = level.getBlockState(BlockPos.containing(p).below());
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,

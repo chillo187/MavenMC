@@ -44,6 +44,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   cobra with a hood and golden horns whose body follows her as a chain of segments: she circles, hisses, charges and
   bites, her body hurts on touch and she gets shorter as she loses health.
 ### Changed
+- M8b (owner feedback): the Elder Ent is 1.6 times bigger (about 9.6 blocks tall) with much finer textures (bark,
+  moss, leaves at about the size of vanilla pixels).
 - M7c (owner feedback): the Frill Lizard no longer runs from players in creative mode; its rider goes down with the
   saddle when it runs low over the ground.
 - M7b (owner feedback): the Frill Lizard is about 20 % bigger and above all longer; its face has a detailed eye

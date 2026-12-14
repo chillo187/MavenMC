@@ -538,7 +538,7 @@ public final class TrueMonstersClientGameTest implements FabricClientGameTest {
             dump(context, "frill-lizard-burrowing");
 
             // The Elder Ent (boss, concept sheet 2026-12-13): turnaround, roaring, a root strike, grasping roots.
-            show(context, world, "elder-ent", ElderEnts.ELDER_ENT, 12);
+            show(context, world, "elder-ent", ElderEnts.ELDER_ENT, 18);
             world.getServer().runOnServer(server -> {
                 ElderEnt ent = ent(server);
                 face(ent, 180.0F);

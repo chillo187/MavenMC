@@ -69,7 +69,10 @@ public final class BossesGameTest {
         float before = faced.getHealth();
         faced.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 10.0F);
         float faceHit = before - faced.getHealth();
-        lookAt(player, barked.position().add(0.0, 8.5, 0.0));        // the trunk above the face
+        Vec3 side = barked.position().add(0.0, 4.2, 0.0);                 // the middle of the trunk, face height
+        Vec3 beside = barked.position().add(new Vec3(3.5, 0.0, 1.0));    // beside the trunk, hitting its flank
+        player.setPos(beside.x, barked.getY() + 2.6, beside.z);
+        lookAt(player, side);
         before = barked.getHealth();
         barked.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 10.0F);
         float barkHit = before - barked.getHealth();

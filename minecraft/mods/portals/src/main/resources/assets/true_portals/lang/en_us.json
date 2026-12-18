@@ -16,7 +16,7 @@
   "true_portals.config.lyingPortals.tooltip": "Nether portals also light in closed frames lying flat on the floor; step or fall in to travel.",
   "true_portals.config.category.portal_view": "Seeing through portals (experimental)",
   "true_portals.config.viewVeil": "Portal surface over the picture (%)",
-  "true_portals.config.viewVeil.tooltip": "Portals with the same frequency in the same world show live what lies behind the other portal, and you walk through them without a break. The slider sets how strongly the portal's own swirling surface lies over that picture: 0 = clear window, 99 = almost only the surface, 100 = OFF (portals look and work like in vanilla). Costs frames. Does not work with Sodium/Iris yet. Key J switches between off and your value.",
+  "true_portals.config.viewVeil.tooltip": "Portals with the same frequency in the same world show live what lies behind the other portal, and you walk through them without a break. The slider sets how strongly the portal's own swirling surface lies over that picture: 0 = clear window, 99 = almost only the surface, 100 = OFF (portals look and work like in vanilla). Costs frames. Does not work with Sodium/Iris yet.",
   "true_portals.config.viewDistance": "View distance through portals (chunks)",
   "true_portals.config.viewDistance.tooltip": "How far the picture behind a portal reaches. Less is faster. Never farther than your own render distance.",
   "true_portals.config.viewResolution": "Sharpness of the picture",
@@ -200,10 +200,5 @@
   "true_portals.ui.label.frame": "Frame",
   "true_portals.ui.label.name_tag": "Name tag",
   "true_portals.ui.label.ignition": "Lighting",
-  "key.true_portals.view": "See through portals on/off",
-  "key.category.true_portals.portals": "True Portals",
-  "true_portals.view.on": "Portal view: on",
-  "true_portals.view.off": "Portal view: off",
-  "true_portals.view.stats": "Portal view: %s ms (avg %s ms)",
-  "true_portals.view.unsupported": "Portal view does not work with Sodium/Iris yet"
+  "true_portals.view.stats": "Portal view: %s ms (avg %s ms)"
 }

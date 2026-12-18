@@ -10,8 +10,9 @@
 - Portal view (experiment): draws only the part of the world that can be seen through the portal's opening.
 - Portal view (experiment): the picture no longer sways in the portal while walking (view bobbing, hurt tilt and
   nausea now move it together with its frame).
+- Portal view: off by default and without a hotkey – it is switched on in the mod settings (slider below 100).
 - Portal view: one slider for it (0–99 = how strongly the portal surface lies over the picture, 100 = off like
-  vanilla; default 50), sharpness of the picture (low/mid/high), and switches for players, mobs, other entities and
+  vanilla), sharpness of the picture (low/mid/high), and switches for players, mobs, other entities and
   effects in the picture. Mobs and players behind the other portal are now visible through it.
 - Portal view (experiment): seamless passage – walking into a portal that shows the other end goes straight on
   there, without a break, warp or waiting time (upright portals in the same dimension).

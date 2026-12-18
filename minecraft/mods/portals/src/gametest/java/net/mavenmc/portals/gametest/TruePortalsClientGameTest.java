@@ -57,8 +57,6 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             world.getServer().runCommand("gamemode creative @a");
             world.getServer().runCommand("difficulty peaceful");
-            // Seeing through portals is on by default; the scenes switch it on where they test it.
-            context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(false));
 
             BlockPos spawn = world.getServer().computeOnServer(server -> player(server.getPlayerList().getPlayers()).blockPosition());
             int y = spawn.getY();
@@ -307,12 +305,13 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("true_portals-view-veil-" + veil);
         }
         // A pig behind the second portal, outside the player's own view: it must be in the picture (the game only
-        // collects what the player himself sees), and the settings must take it out and make the picture coarser.
+        // collects what the player himself sees), and the settings must take it out and make the picture coarser. The
+        // settings are saved the way the mod menu does it; the slider below 100 keeps seeing through portals on.
         world.getServer().runCommand("summon minecraft:pig " + (bx + 1.0) + " " + y + " " + (z - 2.5) + " {NoAI:1b}");
         context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setTestVeil(0));
         context.waitTicks(20);
         context.takeScreenshot("true_portals-view-pig");
-        context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withViewMobs(false)
+        context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withViewVeil(50).withViewMobs(false)
                 .withViewResolution(net.mavenmc.portals.config.PortalsConfig.ViewResolution.LOW)));
         context.waitTicks(10);
         context.takeScreenshot("true_portals-view-no-mobs-low");
@@ -435,7 +434,13 @@ public final class TruePortalsClientGameTest implements FabricClientGameTest {
         world.getServer().runCommand("tp @a " + (cx + 2.6) + " " + y + " " + (z - 4.5) + " 0 0");
         context.waitTicks(30);
         context.takeScreenshot("true_portals-view-turned-back");
-        context.runOnClient(client -> net.mavenmc.portals.client.view.PortalView.setEnabled(false));
+        // Back to the default: the slider at 100 switches seeing through portals off.
+        context.runOnClient(client -> TruePortals.managedConfig().save(TruePortals.config().withViewVeil(net.mavenmc.portals.config.PortalsConfig.VIEW_OFF)));
+        context.waitTicks(2);
+        if (context.computeOnClient(client -> net.mavenmc.portals.client.view.PortalView.enabled())) {
+            throw new AssertionError("Seeing through portals must be off with the slider at 100");
+        }
+
     }
 
     private static ServerPlayer player(java.util.List<ServerPlayer> players) {

@@ -16,7 +16,7 @@
   "true_portals.config.lyingPortals.tooltip": "Netherportale lassen sich auch in geschlossenen Rahmen anzünden, die flach auf dem Boden liegen; hineintreten oder hineinfallen zum Reisen.",
   "true_portals.config.category.portal_view": "Durch Portale sehen (experimentell)",
   "true_portals.config.viewVeil": "Portalfläche über dem Bild (%)",
-  "true_portals.config.viewVeil.tooltip": "Portale mit derselben Frequenz in derselben Welt zeigen live, was hinter dem anderen Portal liegt, und man läuft ohne Unterbrechung hindurch. Der Regler bestimmt, wie stark die wirbelnde Portalfläche über diesem Bild liegt: 0 = klares Fenster, 99 = fast nur die Fläche, 100 = AUS (Portale sehen aus und funktionieren wie in Vanilla). Kostet FPS. Geht mit Sodium/Iris noch nicht. Die Taste J schaltet zwischen Aus und deinem Wert.",
+  "true_portals.config.viewVeil.tooltip": "Portale mit derselben Frequenz in derselben Welt zeigen live, was hinter dem anderen Portal liegt, und man läuft ohne Unterbrechung hindurch. Der Regler bestimmt, wie stark die wirbelnde Portalfläche über diesem Bild liegt: 0 = klares Fenster, 99 = fast nur die Fläche, 100 = AUS (Portale sehen aus und funktionieren wie in Vanilla). Kostet FPS. Geht mit Sodium/Iris noch nicht.",
   "true_portals.config.viewDistance": "Sichtweite durch Portale (Chunks)",
   "true_portals.config.viewDistance.tooltip": "Wie weit das Bild hinter einem Portal reicht. Weniger ist schneller. Nie weiter als deine eigene Sichtweite.",
   "true_portals.config.viewResolution": "Schärfe des Bildes",
@@ -200,10 +200,5 @@
   "true_portals.ui.label.frame": "Rahmen",
   "true_portals.ui.label.name_tag": "Namensschild",
   "true_portals.ui.label.ignition": "Anzünden",
-  "key.true_portals.view": "Durch Portale sehen an/aus",
-  "key.category.true_portals.portals": "True Portals",
-  "true_portals.view.on": "Portal-Durchblick: an",
-  "true_portals.view.off": "Portal-Durchblick: aus",
-  "true_portals.view.stats": "Portal-Durchblick: %s ms (Ø %s ms)",
-  "true_portals.view.unsupported": "Portal-Durchblick geht mit Sodium/Iris noch nicht"
+  "true_portals.view.stats": "Portal-Durchblick: %s ms (Ø %s ms)"
 }

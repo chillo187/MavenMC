@@ -23,7 +23,8 @@ import net.mavenmc.core.settings.SettingsSchema;
  * @param viewVeil       seeing through portals (client side): portals with the same frequency in the same dimension show
  *                       live what lies behind the other one, with the portal's own surface over that picture at this
  *                       strength in percent (0 = clear window); {@link #VIEW_OFF} = off, portals look and work like in
- *                       vanilla (owner decision 2026-12-13: one slider, default 50). Not with Sodium/Iris.
+ *                       vanilla (owner decision 2026-12-13: one slider; 2026-12-18: off by default, set in the mod settings
+ *                       only). Not with Sodium/Iris.
  * @param viewDistance   how far the picture behind a portal reaches, in chunks
  * @param viewResolution how sharp that picture is drawn
  * @param viewPlayers    other players are drawn in the picture
@@ -55,7 +56,7 @@ public record PortalsConfig(boolean smartReturn, boolean fixedLinks, boolean pig
     /** The value of {@code viewVeil} that switches seeing through portals off. */
     public static final int VIEW_OFF = 100;
     public static final String MOD_ID = "true_portals";
-    public static final PortalsConfig DEFAULTS = new PortalsConfig(true, false, true, false, 441, false, 50, 12, ViewResolution.HIGH,
+    public static final PortalsConfig DEFAULTS = new PortalsConfig(true, false, true, false, 441, false, VIEW_OFF, 12, ViewResolution.HIGH,
             true, true, true, true, false);
     public static final int MAX_PORTAL_SIZE_LIMIT = 1024;
     public static final int MIN_VIEW_DISTANCE = 2;

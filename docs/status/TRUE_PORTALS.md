@@ -42,7 +42,9 @@ public repositories.
    Seamless passage (2026-12-13): with J on, walk, sprint and jump through a frequency pair (upright portals) – no
    flash of what lies behind the portal, no warp, no waiting time (also in survival); you simply walk on at the other
    end. Also: turn around and walk straight back; walk in at an angle; pairs facing different ways.
-   Options (2026-12-13): slider "Portal surface over the picture" 0–99 and 100 = off (default 50, J switches);
+   Since 2026-12-18 there is no key J any more and the default is off: switch it on in the mod settings by moving the
+   slider "Portal surface over the picture" below 100 (wherever "key J" is written above, use the slider).
+   Options (2026-12-13): slider "Portal surface over the picture" 0–99 and 100 = off;
    sharpness low/mid/high; switches for players, mobs, other things and effects in the picture (put a mob behind the
    other portal: it must be visible through the portal); "Show drawing time" for the ms display.
 2. Travelling between two portals facing different ways (e.g. frequency or network hub): you come out facing the

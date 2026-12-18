@@ -386,7 +386,7 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
 - Goal of the test: can a portal show live what is behind its partner on 26.3, and at what cost? Decision about the
   full feature (other dimension, seamless travel, portals in portals, performance profiles) only after the owner's test.
 - Scope: two portals with the **same frequency in the same dimension**; the nearest visible one within 48 blocks shows
-  the other end. Off by default; key **J** switches it on/off (flips the setting); top left shows the time of the
+  the other end. Off by default, switched on in the mod settings; top left can show the time of the
   extra picture. With Sodium or Iris it stays off: both replace the renderer parts it uses (owner's test 2026-12-12 with
   Sodium + Iris + shader pack: black portal and a broken world). Needs an own compatibility layer like Immersive Portals has.
 - How (compared with Immersive Portals 1.21.1, same principle, adapted to the 26.3 renderer): before the level picture,
@@ -409,8 +409,8 @@ in Custom Portal API. "Build directly" opens at once; obsidian portals in the wo
   The picture's pieces are finer close to the eye (16/8/4 per block) and drawn on the viewer's side only.
 - Settings (owner 2026-12-13), category "Seeing through portals" in `PortalsConfig`, read on the client:
   `viewVeil` – one slider: 0–99 = how strongly the portal's own surface lies over the picture (0 = clear window), 100 =
-  off, portals look and work like in vanilla (no picture, no seamless passage); default 50, so the feature is ON by
-  default where it is supported (owner decision; key J switches between 100 and the last value). `viewDistance` 2–12
+  off, portals look and work like in vanilla (no picture, no seamless passage). Default 100 = off, and no hotkey: it is
+  set in the mod settings only (owner decision 2026-12-18). `viewDistance` 2–12
   chunks (default 12). `viewResolution` low/mid/high = the picture is drawn at a quarter/half/full of the screen's
   width and height and stretched (default high). `viewPlayers`, `viewMobs`, `viewEntities` (items, boats, arrows, ...),
   `viewEffects` (particles, rain, snow) – all on by default. `viewStats` shows the drawing time at the top left (off).

@@ -20,7 +20,7 @@ Mod id `true_enchanting`, Java package `net.mavenmc.enchanting`, folder `minecra
 | Enchantment Descriptions (Darkhax, Fabric 26.3) | tooltip hook, description keys `.desc` / `.description` / `.info`, "books always / gear on Shift" |
 | Enchantment Descriptions Compat, Enhanced Enchanting descriptions (resource packs) | nothing (own texts) |
 | Enchant Icons (resource pack) | 14 category icons – postponed (section 4, E10) |
-| Beautiful Enchanted Books (NeoForge 26.1.2) | per-book look – decision postponed (E8) |
+| Beautiful Enchanted Books (NeoForge 26.1.2) | per-book look – not used (E8 dropped 2026-12-18) |
 | Enchantment Glows (resource pack) | optional glow of enchanted items (E9) |
 | Grind Enchantments (Fabric 26.3) | grindstone: item + book → book; multi-book + book → move one enchantment |
 | Dis-Enchanting Table (Fabric 26.3) | idea only; no extra block (owner) |
@@ -134,10 +134,10 @@ fishing (`#minecraft:curse`, `treasure`, `on_random_loot`).
 The 18 optional enchantments and the rejected ones are listed in the owner doc; none is built unless the owner
 adds it.
 
-### 3.6 Enchanted book look (E8) – owner idea, details open
-Instead of a hand-drawn texture per enchantment (no designer): show the number of enchantments as a small number
-on the book, and/or show the book's strength in 3 tiers computed from a tier score of its enchantments.
-Whether Beautiful Enchanted Books' 46 vanilla books are used is decided after E7/E9.
+### 3.6 Enchanted book look (E8) – dropped (owner decision 2026-12-18)
+Not built. Own book textures per enchantment (BEB plus 15 drawn ones) and a number of enchantments on the book
+were shown as pictures and rejected: a per-enchantment look confuses on books with several enchantments, the
+number looks bad. Enchanted books keep the vanilla look.
 
 ### 3.7 Visible effects (E9, last feature package)
 Fire Aspect: burning blade (animated overlay layer, a few sparks in third person); Flame: burning bow string and
@@ -172,7 +172,7 @@ Each package adds its own settings.
 | E5 | Enchanter Fix | decorations between table and shelves |
 | E6 | enchantments 1–9 (weapons, ranged) | each enchantment |
 | E7 | enchantments 10–22 (tools, armour, elytra, shield, curses) | each enchantment |
-| E8 | book look (3.6) | books in inventory and shelves |
+| E8 | ~~book look (3.6)~~ dropped 2026-12-18 | – |
 | E9 | visible effects (3.7) | first and third person, Sodium/Iris |
 | E10 | icons and colours – only if the owner wants them | tooltip look |
 | E11 | icon 128 px, changelog, benchmark, CurseForge text, release check | full test |
@@ -193,4 +193,4 @@ table: **yes**. Icons and colours: postponed. The gamble at the table stays – 
 1. "Show all enchantments of an offer" (instead of the vanilla hint): the owner did not understand the proposal.
    Recommendation now: **do not build it**, because together with the reroll button it would let players reroll
    until the wanted enchantment shows – against the decision that the gamble stays.
-2. Book look (E8): number only, tier look only, or both; how the three tiers look. Asked before E8.
+2. ~~Book look (E8)~~ decided 2026-12-18: dropped, books stay vanilla.

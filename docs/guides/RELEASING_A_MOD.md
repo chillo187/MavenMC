@@ -27,7 +27,7 @@ three times – with Fabric API only, with Sodium and Iris, and with an active s
 kept as artifact `release-check`, the tested jars as artifact `release-jars`. Only these jars are handed out.
 
 ### CurseForge beta (owner decision 2026-12-10)
-True Perspective and True ModMenu: the owner uploads them himself as **beta**. Page texts and 400 × 400 logos are in
+True Perspective and True ModMenu (2026-12-19 also True HealthBar): the owner uploads them himself as **beta**. Page texts and 400 × 400 logos are in
 `docs/curseforge/`; every page follows the binding template `docs/curseforge/TEMPLATE.md`. Mod ids are permanent from then on.
 
 ## 4. Tag and store

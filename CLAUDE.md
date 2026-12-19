@@ -21,7 +21,8 @@ in the same change (short – details belong in `docs/`).
   2026-12-05, owner decision); mod releases/downloads stay unpublished until all mods and the launcher are done. **True Combat is GPL-3.0-or-later** (ADR-0015, to port Epic Fight code); Epic Fight *assets* are
   "All rights reserved" and may only be used with the Epic Fight team's written permission.
   Never publish releases, push to other remotes or change repo visibility without owner approval.
-  Exception (owner 2026-12-10): the owner uploads True Perspective and True ModMenu (2026-12-19 also True HealthBar)
+  Exception (owner 2026-12-10): the owner uploads True Perspective and True ModMenu (2026-12-19 also True HealthBar
+  and True HUD)
   himself to CurseForge as **beta**;
   texts and logos in `docs/curseforge/`, jars only from the workflow "Release check". CurseForge texts always follow
   `docs/curseforge/TEMPLATE.md` (owner rule 2026-12-11).

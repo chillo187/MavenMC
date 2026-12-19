@@ -3,7 +3,7 @@
   "id": "true_backpacks",
   "version": "${version}",
   "name": "True Backpacks",
-  "description": "Backpacks in five tiers: carry them, place them like a chest and wear them on your back. Backpack model by Lupin (EnderPack, https://modrinth.com/mod/enderpack), used with permission.",
+  "description": "Backpacks with up to 54 slots that you carry, place like a chest and wear on your back, in 15 designs, with bays for a quiver, a tool belt and a magnet.",
   "authors": [
     "MavenMC"
   ],
@@ -28,7 +28,10 @@
     "trinkets_updated": ">=4.2.1"
   },
   "contributors": [
-    "Lupin (backpack model, EnderPack)"
+    "Lupin (backpack model, EnderPack)",
+    "MrCrayfish (backpack design models, Backpacked)",
+    "Strubbelkopp (quiver model, Simple Quiver, MIT)",
+    "gigaherz (tool belt model and icon, Tool Belt, BSD-3-Clause)"
   ],
   "mixins": [
     "true_backpacks.mixins.json",

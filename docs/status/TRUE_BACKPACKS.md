@@ -5,6 +5,7 @@ _Owned by the True Backpacks chat. Only that chat edits this file (see `docs/sta
 **Current:** 0.5.0 finished; modules rework M1–M5 (spec section 13, owner decision 2026-12-10) – M1–M4 done and owner-checked, wheel redesign and quiver pickup owner-checked (2026-12-11); M5 done: recipes, tests, benchmark, version 0.6.0 (owner-checked 2026-12-11).
 
 ## Requests to other chats
+- **True Monsters (2026-12-19):** the game test `bosses_game_test_elder_ent_grips_from_underground` is flaky: it failed with "the roots did not hold on tick 202" in run 50546132112 on a branch that only differs from the green `main` 3b637103 in True Backpacks docs and `fabric.mod.json`. Please make it deterministic.
 - **Info to True Accessories (2026-12-08):** the backpack side panel is gone (rework R1). Nothing to change on your side; your sidebar no longer has anything to give way to. `BackpackPanelClient` no longer exists.
 - **True Essentials (2026-12-11):** R does not sort a *renamed* backpack. `InventoryScreens.opened` marks the menu as
   `foreignMenu` because the renamed title is no `TranslatableContents` and the worn/hand backpack was not opened by

@@ -87,7 +87,7 @@ Never upload a jar from your own build folder – only this file passed the rele
 ## Upload form (not part of the page text)
 | Field | Value |
 |---|---|
-| File | `true_essentials-0.1.0+mc26.3.jar` – workflow "Release check", artifact `release-jars` |
+| File | `true_essentials-0.1.0+mc26.3.jar` – workflow "Release check", artifact `release-jars` (run 50547910578: https://github.com/chillo187/MavenMC/actions/runs/50547910578), SHA-256 `92202c9f5629c0369cf11884c4476fd748c3f4fa07fc238777dbf336bd25c34f` |
 | Logo | `true_essentials_logo.png` (400 × 400) |
 | Class / main category | Mods / Utility & QoL (also: Storage, Map and Information) |
 | License | All Rights Reserved |

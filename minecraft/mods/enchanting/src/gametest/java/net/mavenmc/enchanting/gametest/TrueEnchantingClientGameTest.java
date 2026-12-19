@@ -59,7 +59,7 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
             LOGGER.info("[client-gametest] book tooltip: {}", book);
             LOGGER.info("[client-gametest] sword tooltip: {}", sword);
 
-            require(book.stream().anyMatch(line -> line.equals("Sharpness III")), "book: plain name", book);
+            require(book.stream().anyMatch(line -> line.endsWith("Sharpness III")), "book: plain name", book);
             require(book.stream().anyMatch(line -> line.contains("Increases attack damage.")), "book: description", book);
             require(sword.stream().noneMatch(line -> line.contains("Increases attack damage.")), "sword: no description without Shift", sword);
             require(sword.stream().anyMatch(line -> line.contains("Hold Shift")), "sword: Shift hint", sword);
@@ -73,7 +73,7 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
                         .stream().map(Component::getString).toList();
             });
             LOGGER.info("[client-gametest] frostbite book tooltip: {}", frostbite);
-            require(frostbite.stream().anyMatch(line -> line.equals("Frostbite II")), "new enchantment: name", frostbite);
+            require(frostbite.stream().anyMatch(line -> line.endsWith("Frostbite II")), "new enchantment: name", frostbite);
             require(frostbite.stream().anyMatch(line -> line.contains("Hits freeze and slow the target.")), "new enchantment: description", frostbite);
 
             // E2: the enchanting table screen with our changes opens and draws (loads the screen mixin).
@@ -119,6 +119,13 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
             dump(context, "true_enchanting-table-slider", 420, 360);
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
             context.waitTicks(5);
+            // E10: every vanilla and True Enchanting enchantment has an icon and colour; the name starts with the icon.
+            List<String> unstyled = context.computeOnClient(client -> client.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                    .listElementIds().map(key -> key.identifier().toString())
+                    .filter(id -> id.startsWith("minecraft:") || id.startsWith("true_enchanting:"))
+                    .filter(id -> !net.mavenmc.enchanting.client.tooltip.NameStyle.has(id)).toList());
+            require(unstyled.isEmpty(), "enchantments without icon and colour", unstyled);
+            require(book.stream().anyMatch(line -> line.startsWith("\uE7A4 ")), "book: sword icon before Sharpness", book);
             if (!rules) {
                 throw new AssertionError("the server did not send the enchanting table rules");
             }

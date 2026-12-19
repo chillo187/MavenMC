@@ -19,7 +19,7 @@ Mod id `true_enchanting`, Java package `net.mavenmc.enchanting`, folder `minecra
 | Tons Of Enchants (Forge 1.20.1) | nothing taken (duplicates of vanilla or far too strong) |
 | Enchantment Descriptions (Darkhax, Fabric 26.3) | tooltip hook, description keys `.desc` / `.description` / `.info`, "books always / gear on Shift" |
 | Enchantment Descriptions Compat, Enhanced Enchanting descriptions (resource packs) | nothing (own texts) |
-| Enchant Icons (resource pack) | 14 category icons – postponed (section 4, E10) |
+| Enchant Icons (resource pack) | 14 category icons and colours – used in E10 (owner 2026-12-19) |
 | Beautiful Enchanted Books (NeoForge 26.1.2) | per-book look – not used (E8 dropped 2026-12-18) |
 | Enchantment Glows (resource pack) | optional glow of enchanted items (E9) |
 | Grind Enchantments (Fabric 26.3) | grindstone: item + book → book; multi-book + book → move one enchantment |
@@ -41,6 +41,10 @@ Invent nothing beyond the references; own ideas only labelled "EIGENER VORSCHLAG
   Descriptions), so existing description packs keep working. Missing description: no line, logged once.
 - English and German.
 - No icons and no extra colours in E1 (owner 2026-12-12: icons and colours are decided after everything else).
+- E10 (owner 2026-12-19, after in-game screenshots): a small item icon in front of each enchantment name and a theme
+  colour, as in Enchant Icons (vanilla icons and colours 1:1 from it, ours in the same scheme; curses dark red with a
+  skull). Glyphs in the default font at U+E7A0… (outside Enchant Icons' range). Two client settings, both on:
+  `nameIcons`, `nameColors`. Enchantments of other mods stay unstyled.
 - Also shown in the enchanting table hint (E2).
 
 ### 3.2 Enchanting table (E2, E3)
@@ -147,7 +151,7 @@ nocked arrow; then Frostbite/Frostshot rime; optional soft glow for all enchante
 ## 4. Not in scope (owner 2026-12-12)
 - Anvil changes: vanilla stays (no "Too expensive" removal, no repair cost tooltip).
 - Free choice of enchantments (Enchanting Infuser style).
-- Icons and colours in the tooltip: postponed until everything else is done (E10, owner decides then).
+- Icons and colours in the tooltip: built in E10 (owner 2026-12-19).
 
 ## 5. Settings (True Core ManagedConfig, True settings screen)
 Client: descriptions on books, descriptions on equipment (Shift / always / never), visible effects.
@@ -174,7 +178,7 @@ Each package adds its own settings.
 | E7 | enchantments 10–22 (tools, armour, elytra, shield, curses) | each enchantment |
 | E8 | ~~book look (3.6)~~ dropped 2026-12-18 | – |
 | E9 | visible effects (3.7) | first and third person, Sodium/Iris |
-| E10 | icons and colours – only if the owner wants them | tooltip look |
+| E10 | icons and colours in names (owner 2026-12-19: yes) | tooltip look |
 | E11 | icon 128 px, changelog, benchmark, CurseForge text, release check | full test |
 
 ## 8. Tests

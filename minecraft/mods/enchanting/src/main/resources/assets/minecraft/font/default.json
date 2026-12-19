@@ -1,0 +1,130 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/helmet.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7a0"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/chestplate.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7a1"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/leggings.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7a2"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/boots.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7a3"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/sword.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7a4"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/pickaxe.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7a5"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/trident.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7a6"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/bow.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7a7"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/crossbow.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7a8"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/fishing.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7a9"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/star.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7aa"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/skull.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7ab"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/mace.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7ac"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "true_enchanting:font/spear.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue7ad"
+      ]
+    }
+  ]
+}

@@ -59,7 +59,7 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
             LOGGER.info("[client-gametest] book tooltip: {}", book);
             LOGGER.info("[client-gametest] sword tooltip: {}", sword);
 
-            require(book.stream().anyMatch(line -> line.equals("Sharpness III")), "book: plain name", book);
+            require(book.stream().anyMatch(line -> line.endsWith("Sharpness III")), "book: plain name", book);
             require(book.stream().anyMatch(line -> line.contains("Increases attack damage.")), "book: description", book);
             require(sword.stream().noneMatch(line -> line.contains("Increases attack damage.")), "sword: no description without Shift", sword);
             require(sword.stream().anyMatch(line -> line.contains("Hold Shift")), "sword: Shift hint", sword);
@@ -73,7 +73,7 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
                         .stream().map(Component::getString).toList();
             });
             LOGGER.info("[client-gametest] frostbite book tooltip: {}", frostbite);
-            require(frostbite.stream().anyMatch(line -> line.equals("Frostbite II")), "new enchantment: name", frostbite);
+            require(frostbite.stream().anyMatch(line -> line.endsWith("Frostbite II")), "new enchantment: name", frostbite);
             require(frostbite.stream().anyMatch(line -> line.contains("Hits freeze and slow the target.")), "new enchantment: description", frostbite);
 
             // E2: the enchanting table screen with our changes opens and draws (loads the screen mixin).
@@ -119,6 +119,11 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
             dump(context, "true_enchanting-table-slider", 420, 360);
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
             context.waitTicks(5);
+            // E10 preview: icons and colours in front of enchantment names, shown in the real inventory.
+            tooltipShot(context, world, "true_enchanting-e10-vanilla", new String[] {"minecraft:sharpness", "minecraft:fire_aspect",
+                    "minecraft:looting", "minecraft:unbreaking", "minecraft:mending", "minecraft:vanishing_curse"}, new int[] {5, 2, 3, 3, 1, 1});
+            tooltipShot(context, world, "true_enchanting-e10-ours", new String[] {"true_enchanting:frostshot", "true_enchanting:longshot",
+                    "true_enchanting:quickdraw", "minecraft:power", "true_enchanting:fragility_curse"}, new int[] {2, 3, 2, 5, 1});
             if (!rules) {
                 throw new AssertionError("the server did not send the enchanting table rules");
             }
@@ -137,6 +142,37 @@ public final class TrueEnchantingClientGameTest implements FabricClientGameTest 
         }
         return stack.getTooltipLines(Item.TooltipContext.of(client.level), client.player, TooltipFlag.NORMAL)
                 .stream().map(Component::getString).toList();
+    }
+
+    /** Puts a book with these enchantments into the first hotbar slot, opens the inventory and hovers over it. */
+    private static void tooltipShot(ClientGameTestContext context, TestSingleplayerContext world, String name, String[] ids, int[] levels) {
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            var lookup = server.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+            ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+            EnchantmentHelper.updateEnchantments(book, enchantments -> {
+                for (int i = 0; i < ids.length; i++) {
+                    enchantments.set(lookup.getOrThrow(net.minecraft.resources.ResourceKey.create(Registries.ENCHANTMENT,
+                            net.minecraft.resources.Identifier.parse(ids[i]))), levels[i]);
+                }
+            });
+            player.getInventory().setItem(0, book);
+        });
+        context.waitTicks(5);
+        context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player)));
+        context.waitTicks(5);
+        double[] cursor = context.computeOnClient(client -> {
+            var window = client.getWindow();
+            int left = (window.getGuiScaledWidth() - 176) / 2;
+            int top = (window.getGuiScaledHeight() - 166) / 2;
+            double scale = window.getGuiScale();
+            return new double[] {(left + 8 + 8) * scale, (top + 142 + 8) * scale};
+        });
+        context.getInput().setCursorPos(cursor[0], cursor[1]);
+        context.waitTicks(5);
+        dump(context, name, 4000, 4000);
+        context.runOnClient(client -> client.gui.setScreen(null));
+        context.waitTicks(3);
     }
 
     private static void require(boolean condition, String what, List<String> lines) {

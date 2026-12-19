@@ -31,3 +31,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemV
   Frostshot, Quickdraw, Longshot, Steady Aim – obtainable like vanilla, with short descriptions (EN/DE).
 - E7: thirteen more enchantments – Replenish, Auto Smelt, Vein Miner, Steadfast, Cushioning, Featherstep, Silk Step,
   Last Stand, Smartstop, Glider, Counterguard, Curse of Fragility, Curse of Irreparability (curses only from loot).
+- E10: a small item icon and a theme colour in front of every enchantment name (vanilla and True Enchanting), both
+  switchable in the settings.

@@ -21,6 +21,7 @@ class EnchantingConfigTest {
         assertEquals(DescriptionMode.ALWAYS, EnchantingConfig.DEFAULTS.bookDescriptions());
         assertEquals(DescriptionMode.SHIFT, EnchantingConfig.DEFAULTS.gearDescriptions());
         assertTrue(EnchantingConfig.DEFAULTS.shiftHint());
+        assertTrue(EnchantingConfig.DEFAULTS.nameIcons() && EnchantingConfig.DEFAULTS.nameColors(), "icons and colours on by default");
     }
 
     @Test

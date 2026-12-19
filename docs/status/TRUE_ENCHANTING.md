@@ -3,7 +3,7 @@ _Owned by the True Enchanting chat. Only that chat edits this file._
 
 **Current:** 0.1.0 in development. Spec approved 2026-12-12 (`docs/specs/TRUE_ENCHANTING.md`). E0 (mod
 skeleton) in `main`; E1 descriptions reworked after the owner review (short, no values, no max level); E2a (reroll button,
-descriptions on table hints) checked by the owner; E2b (items stay in the table) checked by the owner; E4 (grindstone disenchanting) checked by the owner; E3 (level slider) checked by the owner; E5 (Enchanter Fix) built, owner check pending; level slider reworked 2026-12-13 (shelf count) checked by the owner; E6 and E7 (all 22 enchantments) built, owner checks them together later. E8 (book look) dropped by the owner 2026-12-18. Next: E9 visible effects. Not released.
+descriptions on table hints) checked by the owner; E2b (items stay in the table) checked by the owner; E4 (grindstone disenchanting) checked by the owner; E3 (level slider) checked by the owner; E5 (Enchanter Fix) built, owner check pending; level slider reworked 2026-12-13 (shelf count) checked by the owner; E6 and E7 (all 22 enchantments) built, owner checks them together later. E8 (book look) dropped by the owner 2026-12-18. E10 (icons and colours) built 2026-12-19. Next: E9 visible effects. Not released.
 
 ## Requests to other chats
 - (none)
@@ -38,3 +38,4 @@ descriptions on table hints) checked by the owner; E2b (items stay in the table)
   (Last Stand, Counterguard), client tick (Smartstop, Glider), mixins for Featherstep (game events), Silk Step
   (farmland, big dripleaf) and the Curse of Irreparability (anvil, grindstone).
 - 2026-12-18: E8 dropped by the owner after seeing drawn books and numbers as pictures: books stay vanilla.
+- 2026-12-19: owner saw icons and colours in in-game screenshots and approved both; E10 built with two client settings.

@@ -3,7 +3,8 @@
   "id": "true_essentials",
   "version": "${version}",
   "name": "True Essentials",
-  "description": "Quality-of-life features for Minecraft: sorting, mouse functions, auto refill, shulker boxes and stackable potions.",
+  "description": "Vanilla-friendly quality of life: inventory sorting, mouse functions, auto refill, shulker boxes, stackable potions, building helpers, food values, loot beams and more.",
+  "icon": "assets/true_essentials/icon.png",
   "authors": [
     "MavenMC"
   ],

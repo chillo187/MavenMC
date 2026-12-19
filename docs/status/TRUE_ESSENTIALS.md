@@ -2,7 +2,7 @@
 _Owned by the True Essentials chat. Only that chat edits this file._
 
 **Current (2026-12-12):** first version (0.1.0) complete and checked by the owner – see the completion report below.
-Not released yet (releases only with owner approval). Later: inventory trash can, tooltip rework (owner's own project), icon.
+Not released yet. CurseForge beta page prepared on owner request (2026-12-19): `docs/curseforge/TRUE_ESSENTIALS.md`. Later: inventory trash can, tooltip rework (owner's own project).
 
 Shared mixin target: `AbstractContainerScreen` (key press, position, click) with the read-only accessors of True Accessories and
 True Backpacks. Key R is also True Combat's sheath key: ours works only inside inventory screens, but the vanilla controls
@@ -10,7 +10,7 @@ screen marks both as a conflict. Other mixins: `LocalPlayer.handleEntityEvent`, 
 
 Measured in CI: sorting a full double chest on the server takes 0.36 ms (median of 50; the very first one 14 ms).
 
-Open: icon 128 px (before the release).
+Icon: `tools/essentials/make_icon.py` (128 px mod icon, 400 px CurseForge logo).
 
 ## Completion report – first version 0.1.0 (2026-12-12)
 **Scope:** three packages, every feature approved before building and checked in-game by the owner.
@@ -46,6 +46,7 @@ tooltip rework; icon 128 px before the release; release only with owner approval
 - **True Backpacks chat:** R in the backpack screen uses `BackpackMenu.SORT` (menu button id 1); please keep the id.
 
 ## History
+- 2026-12-19: icon and CurseForge beta page (owner: prepare for CurseForge); release check run.
 - 2026-12-12: armor stand menu also opens from the plate edge outside the stand's hit box (owner: did not open with boots).
 - 2026-12-12: armor stand inventory (owner request): base plate right click, 4 armor + 2 hand slots, live preview, pose button; game test and screenshot green.
 - 2026-12-12: bookshelf glint (Handy Bookshelf port, book mask) checked, with and without shaders. Owner: trash can stays for later; completion report for the first version written.

@@ -8,11 +8,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 /**
- * PREVIEW (E10, not released): a small item icon in front of each enchantment name and a theme colour, like
- * Enchant Icons. Icons are glyphs of the default font (assets/minecraft/font/default.json, private-use
- * characters U+E7A0…); vanilla colours and icon choices follow Enchant Icons, ours follow the same themes.
+ * Icons and colours in enchantment names (spec 3.1, E10, owner decision 2026-12-19): a small item icon in front of
+ * each name and a theme colour, like Enchant Icons. Icons are glyphs of the default font
+ * (assets/minecraft/font/default.json, private-use characters U+E7A0…, outside Enchant Icons' range); vanilla
+ * colours and icon choices follow Enchant Icons, ours follow the same themes. Both can be switched off.
  */
-final class NameStyle {
+public final class NameStyle {
     private static final Map<String, Entry> STYLES = new HashMap<>();
 
     private record Entry(char icon, ChatFormatting color) {
@@ -67,12 +68,20 @@ final class NameStyle {
     }
 
     /** The name with icon and colour, or unchanged for enchantments without a style. */
-    static Component style(Holder<Enchantment> enchantment, Component name) {
+    static Component style(Holder<Enchantment> enchantment, Component name, boolean icons, boolean colors) {
         Entry entry = enchantment.unwrapKey().map(key -> STYLES.get(key.identifier().toString())).orElse(null);
-        if (entry == null) {
+        if (entry == null || !icons && !colors) {
             return name;
         }
-        return Component.literal(entry.icon() + " ").withStyle(ChatFormatting.WHITE)
-                .append(name.copy().withStyle(entry.color()));
+        Component styled = colors ? name.copy().withStyle(entry.color()) : name;
+        if (!icons) {
+            return styled;
+        }
+        return Component.literal(entry.icon() + " ").withStyle(ChatFormatting.WHITE).append(styled);
+    }
+
+    /** Whether an enchantment has an icon and colour (for tests). */
+    public static boolean has(String id) {
+        return STYLES.containsKey(id);
     }
 }

@@ -51,7 +51,7 @@ public final class EnchantmentLines implements Consumer<Component> {
 
     @Override
     public void accept(Component line) {
-        delegate.accept(pending != null ? NameStyle.style(pending, line) : line);
+        delegate.accept(pending != null ? NameStyle.style(pending, line, config.nameIcons(), config.nameColors()) : line);
         if (pending != null) {
             Holder<Enchantment> enchantment = pending;
             pending = null;

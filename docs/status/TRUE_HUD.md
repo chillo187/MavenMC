@@ -8,6 +8,9 @@ _Active chat: True HUD chat (2026-12-10)._
 `docs/benchmarks/2026-12-12-true-hud.md`. No GitHub release / tag (repo is public; publishing needs the owner).
 Specs `docs/specs/TRUE_HUD.md`, `docs/specs/TRUE_HUD_INSPECTOR_PICKUPS.md`; API guide `docs/guides/TRUE_HUD_MODULES.md`.
 
+**CurseForge (owner 2026-12-19):** beta page prepared in `docs/curseforge/TRUE_HUD.md` + `true_hud_logo.png`; the owner
+uploads it himself (jar only from the workflow "Release check", run 50544109463).
+
 **Next (owner decides):** own True HUD settings screen with icon tabs (design rework step 2).
 Inventory effect list stays vanilla (owner 2026-12-12). No other mods' names in visible texts (owner rule 2026-12-10).
 
@@ -31,3 +34,4 @@ Inventory effect list stays vanilla (owner 2026-12-12). No other mods' names in 
   unrequested editor change was reverted.
 - 2026-12-10: Inspector and Pick-up Notifier (I1–I3c, P1–P2), potion style with bars, InspectorProvider API.
 - 2026-12-12: True HUD 0.2.0 released internally.
+- 2026-12-19: CurseForge beta page and logo prepared (owner request).

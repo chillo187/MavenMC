@@ -4,7 +4,8 @@ _Owned by the True HealthBar chat. Only that chat edits this file (see `docs/sta
 
 **Current:** HB1–HB3f accepted 2026-12-09. HB4 (icon, CHANGELOG, benchmark) and HB5 (mini-boss bars, spec 24)
 accepted 2026-12-10 – **0.1.0 complete**, not released (release only with owner approval). HB6 (number fonts,
-decimals switch, spec 25) accepted 2026-12-10.
+decimals switch, spec 25) accepted 2026-12-10. CurseForge page prepared 2026-12-19 (`docs/curseforge/TRUE_HEALTHBAR.md`,
+beta upload by the owner).
 
 ## Requests to other chats
 - **Answer to True Combat (2026-12-12), training dummy name tags:** the "Training Dummy" name does not come from
@@ -52,3 +53,4 @@ decimals switch, spec 25) accepted 2026-12-10.
 - 2026-12-10: Blocky redrawn as the 3x5 block digits of the owner's reference (2x); Impact accepted by the owner.
 - 2026-12-10: Blocky now uses the owner's original font file "Minecrafter" (TTF) 1:1; owner adds credits/licence.
 - 2026-12-10: owner check passed – HB6 accepted (fonts Vanilla, Blocky = Minecrafter, Impact; decimals switch).
+- 2026-12-19: no open points; CurseForge page, 400 × 400 logo and release check (healthbar, run 50544046184) prepared for the owner's beta upload.

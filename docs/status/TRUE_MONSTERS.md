@@ -53,3 +53,5 @@ Not released.
 - 2026-12-14: M8 - bosses Elder Ent (stationary tree, working eyes and mouth, root strikes, roots from under the
   ground, face as weak spot) and Naga Queen (Twilight-Forest-like segmented snake: circle, hiss, charge, bite).
 - 2026-12-14: M8b - Elder Ent bigger (about 9.6 blocks) with finer textures.
+- 2026-12-21: fix - Elder Ent grasping roots cancel the knockback of their break-out hit, so they really hold the
+  target (the game test elderEntGripsFromUnderground failed now and then).

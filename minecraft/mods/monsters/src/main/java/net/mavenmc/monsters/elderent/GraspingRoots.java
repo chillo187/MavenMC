@@ -43,6 +43,9 @@ public class GraspingRoots extends Mob {
         this.held = target;
         if (level() instanceof ServerLevel server) {
             target.hurtServer(server, source(), BREAK_OUT_DAMAGE);
+            // The roots close around the target: cancel the knockback of the break-out hit, which would otherwise
+            // throw it out of the roots' reach before they could hold it.
+            hold(target);
             playSound(SoundEvents.ROOTS_BREAK, 2.0F, 0.5F);
             BlockState ground = server.getBlockState(BlockPos.containing(position()).below());
             server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK,
@@ -73,9 +76,7 @@ public class GraspingRoots extends Mob {
             return;
         }
         if (held != null && held.isAlive() && held.distanceToSqr(this) < HOLD_RANGE * HOLD_RANGE) {
-            held.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 255, false, false));
-            held.setDeltaMovement(0.0, Math.min(0.0, held.getDeltaMovement().y), 0.0);
-            held.needsSync = true;
+            hold(held);
             if (age % 20 == 0) {
                 held.hurtServer(server, source(), SQUEEZE_DAMAGE);
             }
@@ -85,6 +86,12 @@ public class GraspingRoots extends Mob {
     /** The player it holds (for tests). */
     public LivingEntity held() {
         return held;
+    }
+
+    private static void hold(LivingEntity target) {
+        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 5, 255, false, false));
+        target.setDeltaMovement(0.0, Math.min(0.0, target.getDeltaMovement().y), 0.0);
+        target.needsSync = true;
     }
 
     @Override

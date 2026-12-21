@@ -91,23 +91,34 @@ public final class BossesGameTest {
         ent.setYBodyRot(0.0F);
         LivingEntity cow = mob(helper, "cow", 4.5F, 6.5F);
         float before = cow.getHealth();
-        ent.setTarget(cow);
+        // Mock players of tests running nearby are players within its follow range: keep its target on the cow.
+        helper.onEachTick(() -> ent.setTarget(cow));
         helper.succeedWhen(() -> helper.assertTrue(cow.getHealth() < before, "no root struck the cow 5 blocks away"));
     }
 
-    /** Further away its roots come under the ground, break out at the target's feet and hold it. */
-    @GameTest(maxTicks = 200)
+    /**
+     * Further away its roots come under the ground, break out at the target's feet and hold it. The hold lasts 3 s
+     * (its slowness 5 ticks at a time), so it is noted on the tick it is seen, not checked at the end.
+     */
+    @GameTest(maxTicks = 240)
     public void elderEntGripsFromUnderground(GameTestHelper helper) {
         ElderEnt ent = helper.spawn(ElderEnts.ELDER_ENT, 1.5F, 1.0F, 1.5F);
         LivingEntity cow = mob(helper, "cow", 1.5F, 11.5F);
         float before = cow.getHealth();
-        ent.setTarget(cow);
         boolean[] gripped = new boolean[1];
-        helper.onEachTick(() -> gripped[0] |= !helper.getLevel().getEntitiesOfClass(GraspingRoots.class,
-                cow.getBoundingBox().inflate(2.0)).isEmpty());
+        boolean[] held = new boolean[1];
+        helper.onEachTick(() -> {
+            // Mock players of tests running nearby are players within its follow range: keep its target on the cow.
+            ent.setTarget(cow);
+            boolean roots = !helper.getLevel().getEntitiesOfClass(GraspingRoots.class,
+                    cow.getBoundingBox().inflate(2.0), r -> r.held() == cow).isEmpty();
+            gripped[0] |= roots;
+            held[0] |= roots && cow.hasEffect(MobEffects.SLOWNESS);
+        });
         helper.succeedWhen(() -> {
             helper.assertTrue(gripped[0], "no roots broke out at the cow");
-            helper.assertTrue(cow.getHealth() < before && cow.hasEffect(MobEffects.SLOWNESS), "the roots did not hold");
+            helper.assertTrue(held[0], "the roots did not hold the cow");
+            helper.assertTrue(cow.getHealth() < before, "the roots did not hurt the cow");
         });
     }
 

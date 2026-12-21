@@ -98,7 +98,7 @@ Never upload a jar from your own build folder – only this file passed the rele
 ## Upload form (not part of the page text)
 | Field | Value |
 |---|---|
-| File | `true_combat-0.9.0+mc26.3.jar` – workflow "Release check", artifact `release-jars` (run RUN_ID: https://github.com/chillo187/MavenMC/actions/runs/RUN_ID), SHA-256 `SHA256` |
+| File | `true_combat-0.9.0+mc26.3.jar` – workflow "Release check", artifact `release-jars` (run 50857142104: https://github.com/chillo187/MavenMC/actions/runs/50857142104), SHA-256 `a0e910e300d5499521c0617c682e9429bf5a45ae0474e2905cca969245c1b824` |
 | Logo | `true_combat_logo.png` (400 × 400) |
 | Class / main category | Mods / Combat (also: Adventure and RPG) |
 | License | GNU General Public License v3.0 (GPL-3.0-or-later); source: https://github.com/chillo187/MavenMC |

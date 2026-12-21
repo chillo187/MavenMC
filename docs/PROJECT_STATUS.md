@@ -19,7 +19,7 @@ continues as a permanent parallel track, one chat per mod. **The status of each 
 | True ModMenu | 0.3.0 | 0.3.0 done 2026-12-11 (owner check passed): works for every mod without Mod Menu, takes Mod Menu's place next to it (ADR-0020); CurseForge beta 0.3.0 prepared (owner uploads) | `docs/status/TRUE_MODMENU.md` |
 | True Timber | 0.1.0 | released internally | `docs/status/TRUE_TIMBER.md` |
 | True HUD | 0.2.0 | released internally 2026-12-12 (Inspector, Pick-up Notifier, server part) | `docs/status/TRUE_HUD.md` |
-| True Combat | 0.8.0 | in development (own chat) | `docs/status/TRUE_COMBAT.md` |
+| True Combat | 0.9.0 | CurseForge beta prepared 2026-12-21, owner uploads (own chat) | `docs/status/TRUE_COMBAT.md` |
 | True Weapons | 0.1.0 | 0.1.0 complete 2026-12-06 (W1–W5 checked by the owner); not released (own chat) | `docs/status/TRUE_WEAPONS.md` |
 | True Backpacks | 0.6.0 | 0.6.0 finished 2026-12-11: modules rework M1–M5 (quiver, tool belt, magnet as bay modules, wheel, models; spec section 13); not released (own chat) | `docs/status/TRUE_BACKPACKS.md` |
 | True Accessories | 0.3.1 ready (not published) | A1–A5 (0.1.0), special abilities S1–S4 and Mimic (0.2.0), 4 new pieces S5 (0.3.0) done (own chat) | `docs/status/TRUE_ACCESSORIES.md` |

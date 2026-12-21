@@ -2,9 +2,11 @@
 
 _Owned by the True Combat chat. Only that chat edits this file (see `docs/status/README.md`)._
 
-**Current (2026-12-09):** True Combat 0.8.0 (internal, changelog): E3 bow/crossbow, stamina/roll rework with
-arrows, sprint attack fix – all owner-checked 2026-12-09. Open: enchantments move to True Enchantments once that
-mod exists (owner 2026-12-08); later per plan: charged attack (postponed 2026-12-05), mobs with movesets, players
+**Current (2026-12-21):** True Combat **0.9.0 = first CurseForge beta** (owner 2026-12-21: upload as beta, he
+uploads himself; page and logo `docs/curseforge/TRUE_COMBAT.md`, jar only from the workflow "Release check", which
+now also attacks a husk and starts with Bendable Cuboids). Swing through and item frames owner-checked 2026-12-21.
+**Enchantments Acrobat, Longfooted and Stamina stay in True Combat for good** (owner 2026-12-21, replaces the move
+of 2026-12-08); they must stay compatible with True Enchanting (request below). Later per plan: charged attack (postponed 2026-12-05), mobs with movesets, players
 stunned in PvP, first-person polish; known 2 ms elbow flip in 4 EFX clips. Lock-on and parrying dropped (owner
 2026-12-05).
 
@@ -86,6 +88,11 @@ it within reach (max(entity interaction range, weapon reach) + impact reach); ot
 vanilla (a sword cuts cobwebs) – waiting for the owner's check.
 
 ## Requests to other chats
+- **To True Enchanting (2026-12-21, owner decision): True Combat's enchantments stay in True Combat for good** and
+  must stay compatible. Descriptions are done (your lang files + `DescriptionTextTest`). Missing: icons and colours
+  (E10, `NameStyle`) for `true_combat:acrobat` (chest/legs, stamina refill), `true_combat:longfooted` (boots, roll
+  distance) and `true_combat:stamina` (chest, more stamina) – please add them in your themes and cover them in a
+  test, like the descriptions. Ids, slots and levels (I–III) are permanent from the 0.9.0 beta on.
 - **To True HealthBar (2026-12-12, owner request): training dummy name tags** – the "Training Dummy" names above
   dummies come from True HealthBar's bar (`HealthBarRenderer`, `showName`; range setting, default 24). Owner wish:
   a dummy's name shows only within **8 blocks**, up to **32 blocks only while aimed at directly**, and **never through
@@ -135,3 +142,10 @@ roll invulnerability, guard). Findings for True Weapons: the longbow fires no ar
 20 ticks (vanilla full draw) it shoots at 1.66 blocks/tick and 4.9 damage versus the vanilla bow's 3.0 and 7.9.
 Vanilla rule that looks like "hit but no damage": within 0.5 s after a hit, a weaker hit does nothing and the arrow
 bounces off.
+
+2026-12-21 – CurseForge beta 0.9.0 prepared (owner: enchantments stay in True Combat, owner tests of swing through
+and item frames OK, upload as beta): version 0.9.0 and changelog; guard tooltip names the spear; fabric.mod.json
+description and contributors updated; release check extended for True Combat (bundled animation library loaded, one
+real sword attack hits a husk, stance screenshot; extra run with Bendable Cuboids) – green on the branch (run
+50854655306, all five starts); CurseForge page, credits block and logo in `docs/curseforge/`. Request to True
+Enchanting: icons and colours for the three enchantments.

@@ -22,7 +22,7 @@ in the same change (short – details belong in `docs/`).
   "All rights reserved" and may only be used with the Epic Fight team's written permission.
   Never publish releases, push to other remotes or change repo visibility without owner approval.
   Exception (owner 2026-12-10): the owner uploads True Perspective and True ModMenu (2026-12-19 also True HealthBar
-  and True HUD)
+  and True HUD, 2026-12-21 True Combat)
   himself to CurseForge as **beta**;
   texts and logos in `docs/curseforge/`, jars only from the workflow "Release check". CurseForge texts always follow
   `docs/curseforge/TEMPLATE.md` (owner rule 2026-12-11).

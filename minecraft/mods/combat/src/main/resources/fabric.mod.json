@@ -3,7 +3,7 @@
   "id": "true_combat",
   "version": "${version}",
   "name": "True Combat",
-  "description": "New combat mechanics for Minecraft, each switchable: dodge roll, stamina wheel, weapon combos with weapon types, guard. Credits: see CREDITS.md.",
+  "description": "New combat mechanics for Minecraft, each switchable: dodge roll, stamina, weapon combos with weapon types, guard, sheathed weapons, bow and crossbow animations. Credits: see CREDITS.md.",
   "authors": [
     "MavenMC"
   ],
@@ -40,7 +40,8 @@
     }
   ],
   "contributors": [
-    "Epic Fight Team (combat animations and biped armature, used with permission)"
+    "Epic Fight Team (combat animations and biped armature, used with permission)",
+    "Asanginxst, P1nero and Super-Awesome-Baby (attack animations, used with permission)"
   ],
   "recommends": {
     "bendable_cuboids": ">=2.1.0"

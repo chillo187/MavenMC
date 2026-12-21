@@ -3,11 +3,14 @@
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: SemVer + `+mc<minecraft>`.
 
 ## [Unreleased]
+
+## [0.9.0+mc26.3] – 2026-12-21 (first beta)
 ### Changed
 - Weapons swing through grass, flowers and cobwebs only when an enemy stands behind them; otherwise these blocks
   are mined as in vanilla (a sword cuts cobwebs again).
 - A left click on item frames, paintings, armor stands, boats and minecarts works as in vanilla again (it started an
   attack, so frames kept their item).
+- The guard tooltip names the spear too (it can guard since 0.8.0).
 
 ## [0.8.0+mc26.3] – 2026-12-09 (internal)
 ### Changed

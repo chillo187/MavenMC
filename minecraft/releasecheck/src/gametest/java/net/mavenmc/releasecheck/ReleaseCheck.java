@@ -71,6 +71,9 @@ public final class ReleaseCheck implements FabricClientGameTest {
             if (loader.isModLoaded("true_perspective")) {
                 views(context, world);
             }
+            if (loader.isModLoaded("true_combat")) {
+                combat(context, world, loader);
+            }
         }
         LOGGER.info("[release-check] OK: {}", mods);
     }
@@ -127,6 +130,41 @@ public final class ReleaseCheck implements FabricClientGameTest {
         if (type != CameraType.FIRST_PERSON) {
             throw new AssertionError("the fifth press should lead back to first person, is " + type);
         }
+    }
+
+    /**
+     * True Combat from the outside: the bundled animation library is there, a real attack click hits a husk in front
+     * (server-checked combo), and the stance is shown in third person.
+     */
+    private static void combat(ClientGameTestContext context, TestSingleplayerContext world, FabricLoader loader) {
+        check(loader.isModLoaded("player_animation_library"), "the bundled Player Animation Library is not loaded");
+        LOGGER.info("[release-check] True Combat: Bendable Cuboids {}", loader.isModLoaded("bendable_cuboids") ? "loaded" : "not installed");
+        world.getServer().runCommand("item replace entity @a weapon.mainhand with minecraft:iron_sword");
+        world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
+        world.getServer().runCommand("execute at @a run summon minecraft:husk ~ ~ ~2.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"rc_target\"]}");
+        context.waitTicks(20);
+        context.getInput().pressKey(options -> options.keyAttack);
+        context.waitTicks(6);
+        shot(context, "combat-attack");
+        context.waitTicks(20);
+        float health = world.getServer().computeOnServer(server -> {
+            for (var level : server.getAllLevels()) {
+                for (var entity : level.getAllEntities()) {
+                    if (entity.entityTags().contains("rc_target") && entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                        return living.getHealth();
+                    }
+                }
+            }
+            return -1.0F;
+        });
+        LOGGER.info("[release-check] True Combat: husk health after one sword attack {}", health);
+        check(health >= 0 && health < 20, "the sword attack did not hit the husk (health " + health + ")");
+        world.getServer().runCommand("kill @e[tag=rc_target]");
+        context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        context.waitTicks(20);
+        shot(context, "combat-stance");
+        context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+        context.waitTicks(5);
     }
 
     /** Screenshot, also written to the log in small pieces so that it can be read from there. */

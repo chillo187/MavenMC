@@ -23,6 +23,7 @@ val runtimeMods by configurations.creating { isTransitive = false }
 val shaderMods by configurations.creating { isTransitive = false }
 val modMenuMods by configurations.creating { isTransitive = false }
 val shaderPack by configurations.creating
+val bendableMods by configurations.creating { isTransitive = false }
 
 dependencies {
     runtimeMods("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
@@ -33,6 +34,8 @@ dependencies {
     // The original Mod Menu next to True ModMenu (ADR-0020): True ModMenu must take its place.
     modMenuMods("maven.modrinth:modmenu:${providers.gradleProperty("modmenu_version").get()}")
     modMenuMods("maven.modrinth:placeholder-api:${providers.gradleProperty("placeholder_api_version").get()}")
+    // True Combat recommends Bendable Cuboids (separate library, not bundled): checked together once.
+    bendableMods("maven.modrinth:bendable-cuboids:${providers.gradleProperty("bendable_cuboids_version").get()}")
     shaderPack("maven.modrinth:complementary-reimagined:${providers.gradleProperty("shader_pack_version").get()}@zip")
 }
 
@@ -43,7 +46,7 @@ val checkMod by tasks.registering(Jar::class) {
 
 val releaseJars = providers.gradleProperty("releaseJars").map { fileTree(it) { include("*.jar") } }
 
-fun check(name: String, shaders: Boolean, modMenu: Boolean = false) = tasks.register<ClientProductionRunTask>("check$name") {
+fun check(name: String, shaders: Boolean, modMenu: Boolean = false, bendable: Boolean = false) = tasks.register<ClientProductionRunTask>("check$name") {
     mods.setFrom(checkMod, runtimeMods)
     if (releaseJars.isPresent) {
         mods.from(releaseJars)
@@ -54,6 +57,9 @@ fun check(name: String, shaders: Boolean, modMenu: Boolean = false) = tasks.regi
     if (modMenu) {
         mods.from(modMenuMods)
     }
+    if (bendable) {
+        mods.from(bendableMods)
+    }
     jvmArgs.add("-Dfabric.client.gametest")
     // Known GitHub Actions issue (Fabric docs): the network synchronizer can fail on CI runners.
     jvmArgs.add("-Dfabric.client.gametest.disableNetworkSynchronizer=true")
@@ -63,6 +69,7 @@ fun check(name: String, shaders: Boolean, modMenu: Boolean = false) = tasks.regi
 check("Plain", false)
 check("Sodium", true)
 check("ModMenu", false, modMenu = true)
+check("Bendable", false, bendable = true)
 
 val preparePack by tasks.registering(Copy::class) {
     from(shaderPack)

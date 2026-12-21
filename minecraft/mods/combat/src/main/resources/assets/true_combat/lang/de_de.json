@@ -42,7 +42,7 @@
   "true_combat.testkit.trident": "Test: Dreizack",
   "true_combat.config.category.stamina": "Abwehr und Ausdauer (Server)",
   "true_combat.config.guardEnabled": "Abwehr aktiv",
-  "true_combat.config.guardEnabled.tooltip": "Rechtsklick halten mit Schwert, Großschwert, Langschwert, Tachi oder Katana wehrt Nahkampftreffer von vorn ab. Jeder abgewehrte Treffer kostet 10 Ausdauer (einen halben Pfeil); ohne Ausdauer bricht die Abwehr und du taumelst. Pfeile, Explosionen, Magie und Feuer werden nicht abgewehrt.",
+  "true_combat.config.guardEnabled.tooltip": "Rechtsklick halten mit Schwert, Großschwert, Langschwert, Tachi, Katana oder Speer wehrt Nahkampftreffer von vorn ab. Jeder abgewehrte Treffer kostet 10 Ausdauer (einen halben Pfeil); ohne Ausdauer bricht die Abwehr und du taumelst. Pfeile, Explosionen, Magie und Feuer werden nicht abgewehrt.",
   "true_combat.config.staminaRegen": "Ausdauer-Erholung (%)",
   "true_combat.config.staminaRegen.tooltip": "Wie schnell die Ausdauer zurückkommt, in Prozent: 100 % = 5 Punkte pro Sekunde. Sie füllt sich immer auf und pausiert nur 1 Sekunde, nachdem Ausdauer verbraucht wurde.",
   "key.true_combat.dodge_roll": "Ausweichrolle",

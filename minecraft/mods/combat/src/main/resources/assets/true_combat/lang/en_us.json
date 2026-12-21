@@ -42,7 +42,7 @@
   "true_combat.testkit.trident": "Test: Trident",
   "true_combat.config.category.stamina": "Guard and stamina (server)",
   "true_combat.config.guardEnabled": "Guard active",
-  "true_combat.config.guardEnabled.tooltip": "Hold right click with a sword, greatsword, longsword, tachi or katana to block melee hits from the front. Each blocked hit costs 10 stamina (half an arrow); without stamina the guard breaks and you stagger. Arrows, explosions, magic and fire are not blocked.",
+  "true_combat.config.guardEnabled.tooltip": "Hold right click with a sword, greatsword, longsword, tachi, katana or spear to block melee hits from the front. Each blocked hit costs 10 stamina (half an arrow); without stamina the guard breaks and you stagger. Arrows, explosions, magic and fire are not blocked.",
   "true_combat.config.staminaRegen": "Stamina regeneration (%)",
   "true_combat.config.staminaRegen.tooltip": "How fast stamina comes back, in percent: 100 % = 5 points per second. It always refills, only pausing 1 second after stamina was spent.",
   "key.true_combat.dodge_roll": "Dodge roll",

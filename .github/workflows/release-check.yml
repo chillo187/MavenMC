@@ -1,7 +1,7 @@
 name: Release check
 
 # Builds finished mod jars and starts them in a normal Minecraft client (no development environment): alone with Fabric
-# API, with Sodium and Iris, and with an active shader pack. Publishes nothing; the jars are kept as a build artifact.
+# API, with Sodium and Iris, and with an active shader pack (True Combat also with Bendable Cuboids). Publishes nothing; the jars are kept as a build artifact.
 # Guide: docs/guides/RELEASING_A_MOD.md. Runs on branches "release-check/**" or manually.
 on:
   push:
@@ -73,6 +73,10 @@ jobs:
       - name: Start with the original Mod Menu
         if: ${{ !cancelled() && contains(env.MODS, 'modmenu') }}
         run: ./gradlew :releasecheck:checkModMenu "-PreleaseJars=$PWD/release-jars" --no-configuration-cache --stacktrace
+
+      - name: Start True Combat with Bendable Cuboids
+        if: ${{ !cancelled() && contains(env.MODS, 'combat') }}
+        run: ./gradlew :releasecheck:checkBendable "-PreleaseJars=$PWD/release-jars" --no-configuration-cache --stacktrace
 
       - name: Upload screenshots
         if: ${{ !cancelled() }}
